@@ -1,55 +1,290 @@
 {
-  "source": "ONS Long-term international migration, provisional: year ending December 2025 (released 21 May 2026). Tables 1, 2, 4a, 5, 6a, 6b, 8.",
-  "lastUpdated": "2026-05-21",
-  "release_date": "2026-05-21",
-  "period_covered": "YE Jun 2012 through YE Dec 2025",
-  "methodology": "ONS replaced the International Passenger Survey (IPS) with the Home Office Borders and Immigration Data (HOBID) for visa-holder nationals from YE June 2021 onwards, and the Registration and Population Interaction Database (RAPID) for British nationals from November 2025. Estimates before YE June 2021 use the older IPS-based method and are NOT directly comparable to current figures. British emigration estimates for YE December 2024 moved from 77,000 (old IPS estimate) to 257,000 (new RAPID estimate), a 180,000 upward revision driven by the methodology change. Migration Observatory: the 2024 revision 'results from a change of methodology, not a change in the underlying trend.'",
+  "source": "ONS Long-term international migration, provisional: year ending June 2026 (released 26 November 2026). Tables 1, 2, 4b, 5, 6a, 6b, 8.",
+  "source_title": "Long-term international migration, provisional: year ending June 2026",
+  "source_url": "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/bulletins/longterminternationalmigrationprovisional/yearendingjune2026",
+  "dataset_url": "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/datasets/longterminternationalimmigrationemigrationandnetmigrationflowsprovisional",
+  "source_file": {
+    "name": "ltim-ye-jun-2026-nov2026publication.xlsx",
+    "sha256": "589660bb050a4706aecb79c5615e2cdac1cb259b3d76ee67d774c1b47127cafc"
+  },
+  "lastUpdated": "2026-11-26",
+  "release_date": "2026-11-26",
+  "next_release": "2027-05-27",
+  "period_covered": "YE Jun 2012 through YE Jun 2026",
+  "release_notes": [
+    "British figures in this release rest on a projection. The latest Registration and Population Interaction Database (RAPID) data were not available, so ONS carried its British estimates forward with a 15-month projection, longer than it would normally use, and says they are subject to greater uncertainty than usual.",
+    "The uncertainty intervals changed with this release. For the total, EU+ and non-EU+ estimates they are now revision-based: the range within which ONS expects its own later revisions to fall. ONS says they cannot be compared with the intervals it published up to May 2026.",
+    "ONS revised its EU+ and non-EU+ estimates for the years ending March 2025 to December 2025. The British estimates for those periods were not revised and are due their revisions in the next release."
+  ],
+  "uncertainty": {
+    "level_percent": 90,
+    "ons_note": "Uncertainty intervals are provided for statistics created using administrative data. From November 2026, we have introduced revision-based intervals for non-EU+, EU+ and total long-term international migration estimates. The revision-based intervals have been constructed by modelling revisions to provide users with a likely revision range, based on the trend and pattern of previous revisions. The interval suggests that the current estimates will be revised within the range of the 90% interval. A 90% revision interval does not mean that all outcomes within the interval are equally likely; revisions are generally more likely to fall near the centre of the interval than towards its extremes. We maintain a simulation-based approach for British National estimates, such that there is a 90% probability that intervals contain the true value, mainly quantifying uncertainty associated with adjustments. We aim to shift British national uncertainty intervals to revision-based intervals in future publications."
+  },
+  "methodology": "ONS no longer uses the International Passenger Survey (IPS) for current estimates. Non-EU+ nationals, EU+ visa holders and EU settled status holders are estimated from Home Office Borders and Immigration data, and British nationals from the Registration and Population Interaction Database (RAPID), both from YE June 2021 onwards. Estimates before YE June 2021 use older methods and are NOT directly comparable to current figures. British emigration estimates for YE December 2024 moved from 77,000 (old IPS estimate) to 257,000 (new RAPID estimate), a 180,000 upward revision driven by the methodology change. Migration Observatory: the 2024 revision 'results from a change of methodology, not a change in the underlying trend.'",
   "caveats": [
-    "Uncertainty intervals around the YE Dec 2025 net migration headline are 145,000 to 197,000 (95 percent). ONS notes the interval does not include uncertainty from the emigration re-arrival adjustment, so the real spread is wider.",
+    "The 90 percent interval around the year ending June 2026 net migration estimate of 77,000 is 31,000 to 128,000. It is the range within which ONS expects its own later revisions to fall.",
     "Visa overstayers who do not claim asylum are assumed to have emigrated in the current method. Irregular migrants who do not claim asylum are not counted at all.",
-    "Provisional estimates are routinely revised; YE Dec 2024 was revised down by 100,000 (-23 percent) versus its initial estimate.",
+    "Provisional estimates are routinely revised; YE Dec 2024 was revised down by 100,000 (-23 percent) versus its initial estimate (ONS year ending December 2025 edition, Table 5).",
     "The YE Mar 2023 peak figure (944,000) was itself revised upward from previously published 906,000. Even historical reference points are not stable across publications."
   ],
   "headline": {
-    "ye_dec_25": {
-      "label": "YE Dec 25",
-      "immigration_all": 813000,
-      "emigration_all": 642000,
-      "net_migration_all": 171000,
-      "net_migration_non_eu_plus": 350000,
-      "immigration_uncertainty_95": {
-        "flow": "immigration",
-        "period": "YE Dec 25 P",
-        "estimate": 813000,
-        "lower_95": 789000,
-        "upper_95": 823000
+    "latest": {
+      "label": "YE Jun 26",
+      "period": "YE Jun 26 P",
+      "period_long": "year ending June 2026",
+      "provisional": true,
+      "immigration_all": 738000,
+      "emigration_all": 661000,
+      "net_migration_all": 77000,
+      "british": {
+        "immigration": 109000,
+        "emigration": 245000,
+        "net_migration": -137000
       },
-      "emigration_uncertainty_95": {
-        "flow": "emigration",
-        "period": "YE Dec 25 P",
-        "estimate": 642000,
-        "lower_95": 616000,
-        "upper_95": 655000
+      "eu_plus": {
+        "immigration": 79000,
+        "emigration": 124000,
+        "net_migration": -45000
       },
-      "net_migration_uncertainty_95": {
-        "flow": "net_migration",
-        "period": "YE Dec 25 P",
-        "estimate": 171000,
-        "lower_95": 145000,
-        "upper_95": 197000
+      "non_eu_plus": {
+        "immigration": 550000,
+        "emigration": 292000,
+        "net_migration": 258000
+      },
+      "uncertainty": {
+        "immigration": {
+          "estimate": 738000,
+          "lower": 696000,
+          "upper": 788000,
+          "british": {
+            "estimate": 109000,
+            "lower": 100000,
+            "upper": 120000
+          },
+          "eu_plus": {
+            "estimate": 79000,
+            "lower": 64000,
+            "upper": 96000
+          },
+          "non_eu_plus": {
+            "estimate": 550000,
+            "lower": 493000,
+            "upper": 611000
+          }
+        },
+        "emigration": {
+          "estimate": 661000,
+          "lower": 622000,
+          "upper": 702000,
+          "british": {
+            "estimate": 245000,
+            "lower": 216000,
+            "upper": 248000
+          },
+          "eu_plus": {
+            "estimate": 124000,
+            "lower": 104000,
+            "upper": 147000
+          },
+          "non_eu_plus": {
+            "estimate": 292000,
+            "lower": 261000,
+            "upper": 324000
+          }
+        },
+        "net_migration": {
+          "estimate": 77000,
+          "lower": 31000,
+          "upper": 128000,
+          "british": {
+            "estimate": -137000,
+            "lower": -141000,
+            "upper": -103000
+          },
+          "eu_plus": {
+            "estimate": -45000,
+            "lower": -68000,
+            "upper": -24000
+          },
+          "non_eu_plus": {
+            "estimate": 258000,
+            "lower": 197000,
+            "upper": 321000
+          }
+        }
       }
     },
-    "ye_dec_24_revised": {
-      "label": "YE Dec 24",
-      "immigration_all": 1012000,
-      "emigration_all": 680000,
-      "net_migration_all": 331000
+    "year_earlier": {
+      "label": "YE Jun 25",
+      "period": "YE Jun 25 P R",
+      "period_long": "year ending June 2025",
+      "provisional": true,
+      "immigration_all": 893000,
+      "emigration_all": 689000,
+      "net_migration_all": 204000,
+      "british": {
+        "immigration": 127000,
+        "emigration": 251000,
+        "net_migration": -125000
+      },
+      "eu_plus": {
+        "immigration": 95000,
+        "emigration": 145000,
+        "net_migration": -51000
+      },
+      "non_eu_plus": {
+        "immigration": 671000,
+        "emigration": 292000,
+        "net_migration": 379000
+      },
+      "uncertainty": {
+        "immigration": {
+          "estimate": 893000,
+          "lower": 859000,
+          "upper": 928000,
+          "british": {
+            "estimate": 127000,
+            "lower": 122000,
+            "upper": 136000
+          },
+          "eu_plus": {
+            "estimate": 95000,
+            "lower": 83000,
+            "upper": 108000
+          },
+          "non_eu_plus": {
+            "estimate": 671000,
+            "lower": 628000,
+            "upper": 717000
+          }
+        },
+        "emigration": {
+          "estimate": 689000,
+          "lower": 662000,
+          "upper": 716000,
+          "british": {
+            "estimate": 251000,
+            "lower": 235000,
+            "upper": 264000
+          },
+          "eu_plus": {
+            "estimate": 145000,
+            "lower": 128000,
+            "upper": 164000
+          },
+          "non_eu_plus": {
+            "estimate": 292000,
+            "lower": 273000,
+            "upper": 312000
+          }
+        },
+        "net_migration": {
+          "estimate": 204000,
+          "lower": 169000,
+          "upper": 239000,
+          "british": {
+            "estimate": -125000,
+            "lower": -137000,
+            "upper": -105000
+          },
+          "eu_plus": {
+            "estimate": -51000,
+            "lower": -66000,
+            "upper": -36000
+          },
+          "non_eu_plus": {
+            "estimate": 379000,
+            "lower": 339000,
+            "upper": 422000
+          }
+        }
+      }
     },
-    "ye_mar_23_peak": {
+    "peak": {
       "label": "YE Mar 23",
+      "period": "YE Mar 23",
+      "period_long": "year ending March 2023",
+      "provisional": false,
       "immigration_all": 1469000,
       "emigration_all": 525000,
-      "net_migration_all": 944000
+      "net_migration_all": 944000,
+      "british": {
+        "immigration": 166000,
+        "emigration": 249000,
+        "net_migration": -83000
+      },
+      "eu_plus": {
+        "immigration": 133000,
+        "emigration": 154000,
+        "net_migration": -21000
+      },
+      "non_eu_plus": {
+        "immigration": 1170000,
+        "emigration": 122000,
+        "net_migration": 1047000
+      },
+      "uncertainty": {
+        "immigration": {
+          "estimate": 1469000,
+          "lower": 1422000,
+          "upper": 1518000,
+          "british": {
+            "estimate": 166000,
+            "lower": 160000,
+            "upper": 174000
+          },
+          "eu_plus": {
+            "estimate": 133000,
+            "lower": 118000,
+            "upper": 150000
+          },
+          "non_eu_plus": {
+            "estimate": 1170000,
+            "lower": 1101000,
+            "upper": 1241000
+          }
+        },
+        "emigration": {
+          "estimate": 525000,
+          "lower": 508000,
+          "upper": 542000,
+          "british": {
+            "estimate": 249000,
+            "lower": 236000,
+            "upper": 262000
+          },
+          "eu_plus": {
+            "estimate": 154000,
+            "lower": 138000,
+            "upper": 171000
+          },
+          "non_eu_plus": {
+            "estimate": 122000,
+            "lower": 115000,
+            "upper": 130000
+          }
+        },
+        "net_migration": {
+          "estimate": 944000,
+          "lower": 900000,
+          "upper": 990000,
+          "british": {
+            "estimate": -83000,
+            "lower": -97000,
+            "upper": -67000
+          },
+          "eu_plus": {
+            "estimate": -21000,
+            "lower": -35000,
+            "upper": -6000
+          },
+          "non_eu_plus": {
+            "estimate": 1047000,
+            "lower": 982000,
+            "upper": 1116000
+          }
+        }
+      }
     }
   },
   "time_series_by_nationality": {
@@ -300,34 +535,44 @@
         "value": 1299000
       },
       {
-        "period": "YE Sep 24 R",
+        "period": "YE Sep 24",
         "flow": "immigration",
         "value": 1159000
       },
       {
-        "period": "YE Dec 24 R",
+        "period": "YE Dec 24",
         "flow": "immigration",
         "value": 1012000
       },
       {
         "period": "YE Mar 25 P R",
         "flow": "immigration",
-        "value": 945000
+        "value": 938000
       },
       {
         "period": "YE Jun 25 P R",
         "flow": "immigration",
-        "value": 888000
+        "value": 893000
       },
       {
-        "period": "YE Sep 25 P",
+        "period": "YE Sep 25 P R",
         "flow": "immigration",
-        "value": 862000
+        "value": 881000
       },
       {
-        "period": "YE Dec 25 P",
+        "period": "YE Dec 25 P R",
         "flow": "immigration",
-        "value": 813000
+        "value": 839000
+      },
+      {
+        "period": "YE Mar 26 P",
+        "flow": "immigration",
+        "value": 795000
+      },
+      {
+        "period": "YE Jun 26 P",
+        "flow": "immigration",
+        "value": 738000
       },
       {
         "period": "YE Jun 12",
@@ -575,34 +820,44 @@
         "value": 650000
       },
       {
-        "period": "YE Sep 24 R",
+        "period": "YE Sep 24",
         "flow": "emigration",
         "value": 662000
       },
       {
-        "period": "YE Dec 24 R",
+        "period": "YE Dec 24",
         "flow": "emigration",
         "value": 680000
       },
       {
         "period": "YE Mar 25 P R",
         "flow": "emigration",
-        "value": 685000
+        "value": 691000
       },
       {
         "period": "YE Jun 25 P R",
         "flow": "emigration",
-        "value": 669000
+        "value": 689000
       },
       {
-        "period": "YE Sep 25 P",
+        "period": "YE Sep 25 P R",
+        "flow": "emigration",
+        "value": 677000
+      },
+      {
+        "period": "YE Dec 25 P R",
+        "flow": "emigration",
+        "value": 672000
+      },
+      {
+        "period": "YE Mar 26 P",
+        "flow": "emigration",
+        "value": 683000
+      },
+      {
+        "period": "YE Jun 26 P",
         "flow": "emigration",
         "value": 661000
-      },
-      {
-        "period": "YE Dec 25 P",
-        "flow": "emigration",
-        "value": 642000
       },
       {
         "period": "YE Jun 12",
@@ -850,34 +1105,44 @@
         "value": 649000
       },
       {
-        "period": "YE Sep 24 R",
+        "period": "YE Sep 24",
         "flow": "net_migration",
         "value": 497000
       },
       {
-        "period": "YE Dec 24 R",
+        "period": "YE Dec 24",
         "flow": "net_migration",
         "value": 331000
       },
       {
         "period": "YE Mar 25 P R",
         "flow": "net_migration",
-        "value": 260000
+        "value": 247000
       },
       {
         "period": "YE Jun 25 P R",
         "flow": "net_migration",
-        "value": 219000
+        "value": 204000
       },
       {
-        "period": "YE Sep 25 P",
+        "period": "YE Sep 25 P R",
         "flow": "net_migration",
-        "value": 202000
+        "value": 204000
       },
       {
-        "period": "YE Dec 25 P",
+        "period": "YE Dec 25 P R",
         "flow": "net_migration",
-        "value": 171000
+        "value": 167000
+      },
+      {
+        "period": "YE Mar 26 P",
+        "flow": "net_migration",
+        "value": 112000
+      },
+      {
+        "period": "YE Jun 26 P",
+        "flow": "net_migration",
+        "value": 77000
       }
     ],
     "british": [
@@ -1127,12 +1392,12 @@
         "value": 142000
       },
       {
-        "period": "YE Sep 24 R",
+        "period": "YE Sep 24",
         "flow": "immigration",
         "value": 142000
       },
       {
-        "period": "YE Dec 24 R",
+        "period": "YE Dec 24",
         "flow": "immigration",
         "value": 140000
       },
@@ -1147,14 +1412,24 @@
         "value": 127000
       },
       {
-        "period": "YE Sep 25 P",
+        "period": "YE Sep 25 P R",
         "flow": "immigration",
         "value": 121000
       },
       {
-        "period": "YE Dec 25 P",
+        "period": "YE Dec 25 P R",
         "flow": "immigration",
         "value": 110000
+      },
+      {
+        "period": "YE Mar 26 P",
+        "flow": "immigration",
+        "value": 117000
+      },
+      {
+        "period": "YE Jun 26 P",
+        "flow": "immigration",
+        "value": 109000
       },
       {
         "period": "YE Jun 12",
@@ -1402,12 +1677,12 @@
         "value": 257000
       },
       {
-        "period": "YE Sep 24 R",
+        "period": "YE Sep 24",
         "flow": "emigration",
         "value": 257000
       },
       {
-        "period": "YE Dec 24 R",
+        "period": "YE Dec 24",
         "flow": "emigration",
         "value": 257000
       },
@@ -1422,14 +1697,24 @@
         "value": 251000
       },
       {
-        "period": "YE Sep 25 P",
+        "period": "YE Sep 25 P R",
         "flow": "emigration",
         "value": 252000
       },
       {
-        "period": "YE Dec 25 P",
+        "period": "YE Dec 25 P R",
         "flow": "emigration",
         "value": 246000
+      },
+      {
+        "period": "YE Mar 26 P",
+        "flow": "emigration",
+        "value": 253000
+      },
+      {
+        "period": "YE Jun 26 P",
+        "flow": "emigration",
+        "value": 245000
       },
       {
         "period": "YE Jun 12",
@@ -1677,12 +1962,12 @@
         "value": -115000
       },
       {
-        "period": "YE Sep 24 R",
+        "period": "YE Sep 24",
         "flow": "net_migration",
         "value": -115000
       },
       {
-        "period": "YE Dec 24 R",
+        "period": "YE Dec 24",
         "flow": "net_migration",
         "value": -117000
       },
@@ -1697,14 +1982,24 @@
         "value": -125000
       },
       {
-        "period": "YE Sep 25 P",
+        "period": "YE Sep 25 P R",
         "flow": "net_migration",
         "value": -132000
       },
       {
-        "period": "YE Dec 25 P",
+        "period": "YE Dec 25 P R",
         "flow": "net_migration",
         "value": -136000
+      },
+      {
+        "period": "YE Mar 26 P",
+        "flow": "net_migration",
+        "value": -136000
+      },
+      {
+        "period": "YE Jun 26 P",
+        "flow": "net_migration",
+        "value": -137000
       }
     ],
     "eu_plus": [
@@ -1954,34 +2249,44 @@
         "value": 94000
       },
       {
-        "period": "YE Sep 24 R",
+        "period": "YE Sep 24",
         "flow": "immigration",
         "value": 94000
       },
       {
-        "period": "YE Dec 24 R",
+        "period": "YE Dec 24",
         "flow": "immigration",
         "value": 91000
       },
       {
         "period": "YE Mar 25 P R",
         "flow": "immigration",
-        "value": 91000
+        "value": 94000
       },
       {
         "period": "YE Jun 25 P R",
         "flow": "immigration",
-        "value": 84000
+        "value": 95000
       },
       {
-        "period": "YE Sep 25 P",
+        "period": "YE Sep 25 P R",
         "flow": "immigration",
-        "value": 83000
+        "value": 98000
       },
       {
-        "period": "YE Dec 25 P",
+        "period": "YE Dec 25 P R",
         "flow": "immigration",
-        "value": 76000
+        "value": 92000
+      },
+      {
+        "period": "YE Mar 26 P",
+        "flow": "immigration",
+        "value": 87000
+      },
+      {
+        "period": "YE Jun 26 P",
+        "flow": "immigration",
+        "value": 79000
       },
       {
         "period": "YE Jun 12",
@@ -2229,34 +2534,44 @@
         "value": 155000
       },
       {
-        "period": "YE Sep 24 R",
+        "period": "YE Sep 24",
         "flow": "emigration",
         "value": 158000
       },
       {
-        "period": "YE Dec 24 R",
+        "period": "YE Dec 24",
         "flow": "emigration",
         "value": 155000
       },
       {
         "period": "YE Mar 25 P R",
         "flow": "emigration",
-        "value": 148000
+        "value": 154000
       },
       {
         "period": "YE Jun 25 P R",
         "flow": "emigration",
-        "value": 137000
+        "value": 145000
       },
       {
-        "period": "YE Sep 25 P",
+        "period": "YE Sep 25 P R",
+        "flow": "emigration",
+        "value": 134000
+      },
+      {
+        "period": "YE Dec 25 P R",
         "flow": "emigration",
         "value": 130000
       },
       {
-        "period": "YE Dec 25 P",
+        "period": "YE Mar 26 P",
         "flow": "emigration",
-        "value": 118000
+        "value": 133000
+      },
+      {
+        "period": "YE Jun 26 P",
+        "flow": "emigration",
+        "value": 124000
       },
       {
         "period": "YE Jun 12",
@@ -2504,34 +2819,44 @@
         "value": -61000
       },
       {
-        "period": "YE Sep 24 R",
+        "period": "YE Sep 24",
         "flow": "net_migration",
         "value": -64000
       },
       {
-        "period": "YE Dec 24 R",
+        "period": "YE Dec 24",
         "flow": "net_migration",
         "value": -63000
       },
       {
         "period": "YE Mar 25 P R",
         "flow": "net_migration",
-        "value": -58000
+        "value": -60000
       },
       {
         "period": "YE Jun 25 P R",
         "flow": "net_migration",
-        "value": -53000
+        "value": -51000
       },
       {
-        "period": "YE Sep 25 P",
+        "period": "YE Sep 25 P R",
         "flow": "net_migration",
-        "value": -47000
+        "value": -36000
       },
       {
-        "period": "YE Dec 25 P",
+        "period": "YE Dec 25 P R",
         "flow": "net_migration",
-        "value": -42000
+        "value": -38000
+      },
+      {
+        "period": "YE Mar 26 P",
+        "flow": "net_migration",
+        "value": -46000
+      },
+      {
+        "period": "YE Jun 26 P",
+        "flow": "net_migration",
+        "value": -45000
       }
     ],
     "non_eu_plus": [
@@ -2781,34 +3106,44 @@
         "value": 1063000
       },
       {
-        "period": "YE Sep 24 R",
+        "period": "YE Sep 24",
         "flow": "immigration",
         "value": 924000
       },
       {
-        "period": "YE Dec 24 R",
+        "period": "YE Dec 24",
         "flow": "immigration",
         "value": 780000
       },
       {
         "period": "YE Mar 25 P R",
         "flow": "immigration",
-        "value": 718000
+        "value": 708000
       },
       {
         "period": "YE Jun 25 P R",
         "flow": "immigration",
-        "value": 677000
+        "value": 671000
       },
       {
-        "period": "YE Sep 25 P",
+        "period": "YE Sep 25 P R",
         "flow": "immigration",
-        "value": 659000
+        "value": 662000
       },
       {
-        "period": "YE Dec 25 P",
+        "period": "YE Dec 25 P R",
         "flow": "immigration",
-        "value": 627000
+        "value": 636000
+      },
+      {
+        "period": "YE Mar 26 P",
+        "flow": "immigration",
+        "value": 591000
+      },
+      {
+        "period": "YE Jun 26 P",
+        "flow": "immigration",
+        "value": 550000
       },
       {
         "period": "YE Jun 12",
@@ -3056,34 +3391,44 @@
         "value": 238000
       },
       {
-        "period": "YE Sep 24 R",
+        "period": "YE Sep 24",
         "flow": "emigration",
         "value": 247000
       },
       {
-        "period": "YE Dec 24 R",
+        "period": "YE Dec 24",
         "flow": "emigration",
         "value": 269000
       },
       {
         "period": "YE Mar 25 P R",
         "flow": "emigration",
-        "value": 279000
+        "value": 280000
       },
       {
         "period": "YE Jun 25 P R",
         "flow": "emigration",
-        "value": 280000
+        "value": 292000
       },
       {
-        "period": "YE Sep 25 P",
+        "period": "YE Sep 25 P R",
         "flow": "emigration",
-        "value": 278000
+        "value": 291000
       },
       {
-        "period": "YE Dec 25 P",
+        "period": "YE Dec 25 P R",
         "flow": "emigration",
-        "value": 278000
+        "value": 295000
+      },
+      {
+        "period": "YE Mar 26 P",
+        "flow": "emigration",
+        "value": 297000
+      },
+      {
+        "period": "YE Jun 26 P",
+        "flow": "emigration",
+        "value": 292000
       },
       {
         "period": "YE Jun 12",
@@ -3331,34 +3676,44 @@
         "value": 825000
       },
       {
-        "period": "YE Sep 24 R",
+        "period": "YE Sep 24",
         "flow": "net_migration",
         "value": 676000
       },
       {
-        "period": "YE Dec 24 R",
+        "period": "YE Dec 24",
         "flow": "net_migration",
         "value": 511000
       },
       {
         "period": "YE Mar 25 P R",
         "flow": "net_migration",
-        "value": 439000
+        "value": 428000
       },
       {
         "period": "YE Jun 25 P R",
         "flow": "net_migration",
-        "value": 397000
+        "value": 379000
       },
       {
-        "period": "YE Sep 25 P",
+        "period": "YE Sep 25 P R",
         "flow": "net_migration",
-        "value": 381000
+        "value": 372000
       },
       {
-        "period": "YE Dec 25 P",
+        "period": "YE Dec 25 P R",
         "flow": "net_migration",
-        "value": 350000
+        "value": 341000
+      },
+      {
+        "period": "YE Mar 26 P",
+        "flow": "net_migration",
+        "value": 294000
+      },
+      {
+        "period": "YE Jun 26 P",
+        "flow": "net_migration",
+        "value": 258000
       }
     ]
   },
@@ -3367,1102 +3722,2698 @@
       "flow": "immigration",
       "period": "YE Jun 22",
       "estimate": 1167000,
-      "lower_95": 1151000,
-      "upper_95": 1185000
+      "lower": 1130000,
+      "upper": 1206000,
+      "british": {
+        "estimate": 172000,
+        "lower": 161000,
+        "upper": 177000
+      },
+      "eu_plus": {
+        "estimate": 157000,
+        "lower": 139000,
+        "upper": 176000
+      },
+      "non_eu_plus": {
+        "estimate": 838000,
+        "lower": 789000,
+        "upper": 889000
+      }
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Sep 22",
+      "estimate": 1317000,
+      "lower": 1275000,
+      "upper": 1361000,
+      "british": {
+        "estimate": 169000,
+        "lower": 161000,
+        "upper": 178000
+      },
+      "eu_plus": {
+        "estimate": 150000,
+        "lower": 133000,
+        "upper": 168000
+      },
+      "non_eu_plus": {
+        "estimate": 999000,
+        "lower": 940000,
+        "upper": 1060000
+      }
     },
     {
       "flow": "immigration",
       "period": "YE Dec 22",
       "estimate": 1398000,
-      "lower_95": 1391000,
-      "upper_95": 1422000
+      "lower": 1353000,
+      "upper": 1444000,
+      "british": {
+        "estimate": 166000,
+        "lower": 162000,
+        "upper": 177000
+      },
+      "eu_plus": {
+        "estimate": 141000,
+        "lower": 125000,
+        "upper": 159000
+      },
+      "non_eu_plus": {
+        "estimate": 1091000,
+        "lower": 1027000,
+        "upper": 1158000
+      }
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Mar 23",
+      "estimate": 1469000,
+      "lower": 1422000,
+      "upper": 1518000,
+      "british": {
+        "estimate": 166000,
+        "lower": 160000,
+        "upper": 174000
+      },
+      "eu_plus": {
+        "estimate": 133000,
+        "lower": 118000,
+        "upper": 150000
+      },
+      "non_eu_plus": {
+        "estimate": 1170000,
+        "lower": 1101000,
+        "upper": 1241000
+      }
     },
     {
       "flow": "immigration",
       "period": "YE Jun 23",
       "estimate": 1466000,
-      "lower_95": 1458000,
-      "upper_95": 1484000
+      "lower": 1419000,
+      "upper": 1515000,
+      "british": {
+        "estimate": 161000,
+        "lower": 155000,
+        "upper": 171000
+      },
+      "eu_plus": {
+        "estimate": 124000,
+        "lower": 110000,
+        "upper": 139000
+      },
+      "non_eu_plus": {
+        "estimate": 1182000,
+        "lower": 1113000,
+        "upper": 1254000
+      }
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Sep 23",
+      "estimate": 1461000,
+      "lower": 1414000,
+      "upper": 1509000,
+      "british": {
+        "estimate": 156000,
+        "lower": 149000,
+        "upper": 165000
+      },
+      "eu_plus": {
+        "estimate": 112000,
+        "lower": 99000,
+        "upper": 125000
+      },
+      "non_eu_plus": {
+        "estimate": 1193000,
+        "lower": 1124000,
+        "upper": 1266000
+      }
     },
     {
       "flow": "immigration",
       "period": "YE Dec 23",
       "estimate": 1441000,
-      "lower_95": 1432000,
-      "upper_95": 1454000
+      "lower": 1394000,
+      "upper": 1488000,
+      "british": {
+        "estimate": 150000,
+        "lower": 144000,
+        "upper": 158000
+      },
+      "eu_plus": {
+        "estimate": 103000,
+        "lower": 91000,
+        "upper": 115000
+      },
+      "non_eu_plus": {
+        "estimate": 1188000,
+        "lower": 1118000,
+        "upper": 1260000
+      }
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Mar 24",
+      "estimate": 1359000,
+      "lower": 1315000,
+      "upper": 1404000,
+      "british": {
+        "estimate": 146000,
+        "lower": 140000,
+        "upper": 153000
+      },
+      "eu_plus": {
+        "estimate": 99000,
+        "lower": 88000,
+        "upper": 111000
+      },
+      "non_eu_plus": {
+        "estimate": 1115000,
+        "lower": 1050000,
+        "upper": 1183000
+      }
     },
     {
       "flow": "immigration",
       "period": "YE Jun 24",
       "estimate": 1299000,
-      "lower_95": 1291000,
-      "upper_95": 1310000
+      "lower": 1257000,
+      "upper": 1341000,
+      "british": {
+        "estimate": 142000,
+        "lower": 137000,
+        "upper": 152000
+      },
+      "eu_plus": {
+        "estimate": 94000,
+        "lower": 83000,
+        "upper": 105000
+      },
+      "non_eu_plus": {
+        "estimate": 1063000,
+        "lower": 1001000,
+        "upper": 1128000
+      }
     },
     {
       "flow": "immigration",
-      "period": "YE Dec 24 R",
+      "period": "YE Sep 24",
+      "estimate": 1159000,
+      "lower": 1122000,
+      "upper": 1198000,
+      "british": {
+        "estimate": 142000,
+        "lower": 135000,
+        "upper": 150000
+      },
+      "eu_plus": {
+        "estimate": 94000,
+        "lower": 83000,
+        "upper": 105000
+      },
+      "non_eu_plus": {
+        "estimate": 924000,
+        "lower": 870000,
+        "upper": 980000
+      }
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Dec 24",
       "estimate": 1012000,
-      "lower_95": 1003000,
-      "upper_95": 1020000
+      "lower": 979000,
+      "upper": 1045000,
+      "british": {
+        "estimate": 140000,
+        "lower": 134000,
+        "upper": 147000
+      },
+      "eu_plus": {
+        "estimate": 91000,
+        "lower": 81000,
+        "upper": 102000
+      },
+      "non_eu_plus": {
+        "estimate": 780000,
+        "lower": 734000,
+        "upper": 828000
+      }
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Mar 25 P R",
+      "estimate": 938000,
+      "lower": 904000,
+      "upper": 974000,
+      "british": {
+        "estimate": 136000,
+        "lower": 132000,
+        "upper": 143000
+      },
+      "eu_plus": {
+        "estimate": 94000,
+        "lower": 83000,
+        "upper": 106000
+      },
+      "non_eu_plus": {
+        "estimate": 708000,
+        "lower": 663000,
+        "upper": 756000
+      }
     },
     {
       "flow": "immigration",
       "period": "YE Jun 25 P R",
-      "estimate": 888000,
-      "lower_95": 872000,
-      "upper_95": 892000
+      "estimate": 893000,
+      "lower": 859000,
+      "upper": 928000,
+      "british": {
+        "estimate": 127000,
+        "lower": 122000,
+        "upper": 136000
+      },
+      "eu_plus": {
+        "estimate": 95000,
+        "lower": 83000,
+        "upper": 108000
+      },
+      "non_eu_plus": {
+        "estimate": 671000,
+        "lower": 628000,
+        "upper": 717000
+      }
     },
     {
       "flow": "immigration",
-      "period": "YE Dec 25 P",
-      "estimate": 813000,
-      "lower_95": 789000,
-      "upper_95": 823000
+      "period": "YE Sep 25 P R",
+      "estimate": 881000,
+      "lower": 846000,
+      "upper": 920000,
+      "british": {
+        "estimate": 121000,
+        "lower": 105000,
+        "upper": 122000
+      },
+      "eu_plus": {
+        "estimate": 98000,
+        "lower": 84000,
+        "upper": 113000
+      },
+      "non_eu_plus": {
+        "estimate": 662000,
+        "lower": 616000,
+        "upper": 709000
+      }
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Dec 25 P R",
+      "estimate": 839000,
+      "lower": 804000,
+      "upper": 879000,
+      "british": {
+        "estimate": 110000,
+        "lower": 96000,
+        "upper": 113000
+      },
+      "eu_plus": {
+        "estimate": 92000,
+        "lower": 78000,
+        "upper": 107000
+      },
+      "non_eu_plus": {
+        "estimate": 636000,
+        "lower": 590000,
+        "upper": 685000
+      }
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Mar 26 P",
+      "estimate": 795000,
+      "lower": 753000,
+      "upper": 844000,
+      "british": {
+        "estimate": 117000,
+        "lower": 105000,
+        "upper": 125000
+      },
+      "eu_plus": {
+        "estimate": 87000,
+        "lower": 73000,
+        "upper": 103000
+      },
+      "non_eu_plus": {
+        "estimate": 591000,
+        "lower": 537000,
+        "upper": 651000
+      }
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Jun 26 P",
+      "estimate": 738000,
+      "lower": 696000,
+      "upper": 788000,
+      "british": {
+        "estimate": 109000,
+        "lower": 100000,
+        "upper": 120000
+      },
+      "eu_plus": {
+        "estimate": 79000,
+        "lower": 64000,
+        "upper": 96000
+      },
+      "non_eu_plus": {
+        "estimate": 550000,
+        "lower": 493000,
+        "upper": 611000
+      }
     },
     {
       "flow": "emigration",
       "period": "YE Jun 22",
       "estimate": 486000,
-      "lower_95": 482000,
-      "upper_95": 521000
+      "lower": 470000,
+      "upper": 502000,
+      "british": {
+        "estimate": 240000,
+        "lower": 235000,
+        "upper": 268000
+      },
+      "eu_plus": {
+        "estimate": 159000,
+        "lower": 142000,
+        "upper": 177000
+      },
+      "non_eu_plus": {
+        "estimate": 88000,
+        "lower": 83000,
+        "upper": 94000
+      }
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Sep 22",
+      "estimate": 496000,
+      "lower": 479000,
+      "upper": 512000,
+      "british": {
+        "estimate": 244000,
+        "lower": 234000,
+        "upper": 267000
+      },
+      "eu_plus": {
+        "estimate": 153000,
+        "lower": 137000,
+        "upper": 170000
+      },
+      "non_eu_plus": {
+        "estimate": 98000,
+        "lower": 93000,
+        "upper": 104000
+      }
     },
     {
       "flow": "emigration",
       "period": "YE Dec 22",
       "estimate": 508000,
-      "lower_95": 504000,
-      "upper_95": 541000
+      "lower": 491000,
+      "upper": 524000,
+      "british": {
+        "estimate": 247000,
+        "lower": 233000,
+        "upper": 263000
+      },
+      "eu_plus": {
+        "estimate": 151000,
+        "lower": 135000,
+        "upper": 168000
+      },
+      "non_eu_plus": {
+        "estimate": 110000,
+        "lower": 103000,
+        "upper": 116000
+      }
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Mar 23",
+      "estimate": 525000,
+      "lower": 508000,
+      "upper": 542000,
+      "british": {
+        "estimate": 249000,
+        "lower": 236000,
+        "upper": 262000
+      },
+      "eu_plus": {
+        "estimate": 154000,
+        "lower": 138000,
+        "upper": 171000
+      },
+      "non_eu_plus": {
+        "estimate": 122000,
+        "lower": 115000,
+        "upper": 130000
+      }
     },
     {
       "flow": "emigration",
       "period": "YE Jun 23",
       "estimate": 543000,
-      "lower_95": 533000,
-      "upper_95": 572000
+      "lower": 525000,
+      "upper": 560000,
+      "british": {
+        "estimate": 252000,
+        "lower": 234000,
+        "upper": 265000
+      },
+      "eu_plus": {
+        "estimate": 153000,
+        "lower": 137000,
+        "upper": 171000
+      },
+      "non_eu_plus": {
+        "estimate": 137000,
+        "lower": 129000,
+        "upper": 145000
+      }
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Sep 23",
+      "estimate": 570000,
+      "lower": 552000,
+      "upper": 589000,
+      "british": {
+        "estimate": 253000,
+        "lower": 233000,
+        "upper": 264000
+      },
+      "eu_plus": {
+        "estimate": 155000,
+        "lower": 139000,
+        "upper": 172000
+      },
+      "non_eu_plus": {
+        "estimate": 163000,
+        "lower": 153000,
+        "upper": 173000
+      }
     },
     {
       "flow": "emigration",
       "period": "YE Dec 23",
       "estimate": 593000,
-      "lower_95": 576000,
-      "upper_95": 611000
+      "lower": 574000,
+      "upper": 612000,
+      "british": {
+        "estimate": 255000,
+        "lower": 239000,
+        "upper": 269000
+      },
+      "eu_plus": {
+        "estimate": 156000,
+        "lower": 140000,
+        "upper": 174000
+      },
+      "non_eu_plus": {
+        "estimate": 182000,
+        "lower": 172000,
+        "upper": 193000
+      }
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Mar 24",
+      "estimate": 625000,
+      "lower": 605000,
+      "upper": 646000,
+      "british": {
+        "estimate": 257000,
+        "lower": 244000,
+        "upper": 272000
+      },
+      "eu_plus": {
+        "estimate": 156000,
+        "lower": 140000,
+        "upper": 174000
+      },
+      "non_eu_plus": {
+        "estimate": 212000,
+        "lower": 200000,
+        "upper": 225000
+      }
     },
     {
       "flow": "emigration",
       "period": "YE Jun 24",
       "estimate": 650000,
-      "lower_95": 631000,
-      "upper_95": 667000
+      "lower": 628000,
+      "upper": 671000,
+      "british": {
+        "estimate": 257000,
+        "lower": 245000,
+        "upper": 275000
+      },
+      "eu_plus": {
+        "estimate": 155000,
+        "lower": 138000,
+        "upper": 172000
+      },
+      "non_eu_plus": {
+        "estimate": 238000,
+        "lower": 224000,
+        "upper": 252000
+      }
     },
     {
       "flow": "emigration",
-      "period": "YE Dec 24 R",
+      "period": "YE Sep 24",
+      "estimate": 662000,
+      "lower": 640000,
+      "upper": 684000,
+      "british": {
+        "estimate": 257000,
+        "lower": 245000,
+        "upper": 275000
+      },
+      "eu_plus": {
+        "estimate": 158000,
+        "lower": 141000,
+        "upper": 176000
+      },
+      "non_eu_plus": {
+        "estimate": 247000,
+        "lower": 233000,
+        "upper": 262000
+      }
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Dec 24",
       "estimate": 680000,
-      "lower_95": 666000,
-      "upper_95": 701000
+      "lower": 658000,
+      "upper": 703000,
+      "british": {
+        "estimate": 257000,
+        "lower": 243000,
+        "upper": 272000
+      },
+      "eu_plus": {
+        "estimate": 155000,
+        "lower": 138000,
+        "upper": 172000
+      },
+      "non_eu_plus": {
+        "estimate": 269000,
+        "lower": 253000,
+        "upper": 285000
+      }
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Mar 25 P R",
+      "estimate": 691000,
+      "lower": 666000,
+      "upper": 717000,
+      "british": {
+        "estimate": 257000,
+        "lower": 241000,
+        "upper": 268000
+      },
+      "eu_plus": {
+        "estimate": 154000,
+        "lower": 137000,
+        "upper": 173000
+      },
+      "non_eu_plus": {
+        "estimate": 280000,
+        "lower": 263000,
+        "upper": 299000
+      }
     },
     {
       "flow": "emigration",
       "period": "YE Jun 25 P R",
-      "estimate": 669000,
-      "lower_95": 652000,
-      "upper_95": 687000
+      "estimate": 689000,
+      "lower": 662000,
+      "upper": 716000,
+      "british": {
+        "estimate": 251000,
+        "lower": 235000,
+        "upper": 264000
+      },
+      "eu_plus": {
+        "estimate": 145000,
+        "lower": 128000,
+        "upper": 164000
+      },
+      "non_eu_plus": {
+        "estimate": 292000,
+        "lower": 273000,
+        "upper": 312000
+      }
     },
     {
       "flow": "emigration",
-      "period": "YE Dec 25 P",
-      "estimate": 642000,
-      "lower_95": 616000,
-      "upper_95": 655000
+      "period": "YE Sep 25 P R",
+      "estimate": 677000,
+      "lower": 647000,
+      "upper": 708000,
+      "british": {
+        "estimate": 252000,
+        "lower": 226000,
+        "upper": 258000
+      },
+      "eu_plus": {
+        "estimate": 134000,
+        "lower": 118000,
+        "upper": 151000
+      },
+      "non_eu_plus": {
+        "estimate": 291000,
+        "lower": 269000,
+        "upper": 313000
+      }
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Dec 25 P R",
+      "estimate": 672000,
+      "lower": 639000,
+      "upper": 705000,
+      "british": {
+        "estimate": 246000,
+        "lower": 220000,
+        "upper": 252000
+      },
+      "eu_plus": {
+        "estimate": 130000,
+        "lower": 113000,
+        "upper": 148000
+      },
+      "non_eu_plus": {
+        "estimate": 295000,
+        "lower": 272000,
+        "upper": 320000
+      }
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Mar 26 P",
+      "estimate": 683000,
+      "lower": 645000,
+      "upper": 721000,
+      "british": {
+        "estimate": 253000,
+        "lower": 224000,
+        "upper": 258000
+      },
+      "eu_plus": {
+        "estimate": 133000,
+        "lower": 114000,
+        "upper": 155000
+      },
+      "non_eu_plus": {
+        "estimate": 297000,
+        "lower": 269000,
+        "upper": 327000
+      }
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Jun 26 P",
+      "estimate": 661000,
+      "lower": 622000,
+      "upper": 702000,
+      "british": {
+        "estimate": 245000,
+        "lower": 216000,
+        "upper": 248000
+      },
+      "eu_plus": {
+        "estimate": 124000,
+        "lower": 104000,
+        "upper": 147000
+      },
+      "non_eu_plus": {
+        "estimate": 292000,
+        "lower": 261000,
+        "upper": 324000
+      }
     },
     {
       "flow": "net_migration",
       "period": "YE Jun 22",
       "estimate": 681000,
-      "lower_95": 639000,
-      "upper_95": 691000
+      "lower": 646000,
+      "upper": 717000,
+      "british": {
+        "estimate": -67000,
+        "lower": -101000,
+        "upper": -64000
+      },
+      "eu_plus": {
+        "estimate": -1000,
+        "lower": -17000,
+        "upper": 14000
+      },
+      "non_eu_plus": {
+        "estimate": 750000,
+        "lower": 703000,
+        "upper": 799000
+      }
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Sep 22",
+      "estimate": 822000,
+      "lower": 782000,
+      "upper": 863000,
+      "british": {
+        "estimate": -75000,
+        "lower": -99000,
+        "upper": -63000
+      },
+      "eu_plus": {
+        "estimate": -3000,
+        "lower": -18000,
+        "upper": 12000
+      },
+      "non_eu_plus": {
+        "estimate": 901000,
+        "lower": 844000,
+        "upper": 959000
+      }
     },
     {
       "flow": "net_migration",
       "period": "YE Dec 22",
       "estimate": 891000,
-      "lower_95": 858000,
-      "upper_95": 907000
+      "lower": 849000,
+      "upper": 934000,
+      "british": {
+        "estimate": -81000,
+        "lower": -96000,
+        "upper": -62000
+      },
+      "eu_plus": {
+        "estimate": -9000,
+        "lower": -24000,
+        "upper": 5000
+      },
+      "non_eu_plus": {
+        "estimate": 981000,
+        "lower": 920000,
+        "upper": 1045000
+      }
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Mar 23",
+      "estimate": 944000,
+      "lower": 900000,
+      "upper": 990000,
+      "british": {
+        "estimate": -83000,
+        "lower": -97000,
+        "upper": -67000
+      },
+      "eu_plus": {
+        "estimate": -21000,
+        "lower": -35000,
+        "upper": -6000
+      },
+      "non_eu_plus": {
+        "estimate": 1047000,
+        "lower": 982000,
+        "upper": 1116000
+      }
     },
     {
       "flow": "net_migration",
       "period": "YE Jun 23",
       "estimate": 924000,
-      "lower_95": 895000,
-      "upper_95": 942000
+      "lower": 880000,
+      "upper": 969000,
+      "british": {
+        "estimate": -91000,
+        "lower": -104000,
+        "upper": -70000
+      },
+      "eu_plus": {
+        "estimate": -30000,
+        "lower": -43000,
+        "upper": -16000
+      },
+      "non_eu_plus": {
+        "estimate": 1045000,
+        "lower": 979000,
+        "upper": 1114000
+      }
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Sep 23",
+      "estimate": 891000,
+      "lower": 847000,
+      "upper": 936000,
+      "british": {
+        "estimate": -97000,
+        "lower": -109000,
+        "upper": -74000
+      },
+      "eu_plus": {
+        "estimate": -43000,
+        "lower": -57000,
+        "upper": -30000
+      },
+      "non_eu_plus": {
+        "estimate": 1031000,
+        "lower": 964000,
+        "upper": 1100000
+      }
     },
     {
       "flow": "net_migration",
       "period": "YE Dec 23",
       "estimate": 848000,
-      "lower_95": 828000,
-      "upper_95": 870000
+      "lower": 805000,
+      "upper": 892000,
+      "british": {
+        "estimate": -104000,
+        "lower": -119000,
+        "upper": -86000
+      },
+      "eu_plus": {
+        "estimate": -53000,
+        "lower": -67000,
+        "upper": -40000
+      },
+      "non_eu_plus": {
+        "estimate": 1005000,
+        "lower": 940000,
+        "upper": 1074000
+      }
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Mar 24",
+      "estimate": 734000,
+      "lower": 693000,
+      "upper": 776000,
+      "british": {
+        "estimate": -112000,
+        "lower": -127000,
+        "upper": -97000
+      },
+      "eu_plus": {
+        "estimate": -57000,
+        "lower": -71000,
+        "upper": -44000
+      },
+      "non_eu_plus": {
+        "estimate": 903000,
+        "lower": 842000,
+        "upper": 966000
+      }
     },
     {
       "flow": "net_migration",
       "period": "YE Jun 24",
       "estimate": 649000,
-      "lower_95": 631000,
-      "upper_95": 671000
+      "lower": 609000,
+      "upper": 689000,
+      "british": {
+        "estimate": -115000,
+        "lower": -132000,
+        "upper": -99000
+      },
+      "eu_plus": {
+        "estimate": -61000,
+        "lower": -75000,
+        "upper": -48000
+      },
+      "non_eu_plus": {
+        "estimate": 825000,
+        "lower": 768000,
+        "upper": 885000
+      }
     },
     {
       "flow": "net_migration",
-      "period": "YE Dec 24 R",
+      "period": "YE Sep 24",
+      "estimate": 497000,
+      "lower": 461000,
+      "upper": 534000,
+      "british": {
+        "estimate": -115000,
+        "lower": -134000,
+        "upper": -100000
+      },
+      "eu_plus": {
+        "estimate": -64000,
+        "lower": -78000,
+        "upper": -51000
+      },
+      "non_eu_plus": {
+        "estimate": 676000,
+        "lower": 627000,
+        "upper": 728000
+      }
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Dec 24",
       "estimate": 331000,
-      "lower_95": 309000,
-      "upper_95": 348000
+      "lower": 299000,
+      "upper": 364000,
+      "british": {
+        "estimate": -117000,
+        "lower": -133000,
+        "upper": -101000
+      },
+      "eu_plus": {
+        "estimate": -63000,
+        "lower": -77000,
+        "upper": -50000
+      },
+      "non_eu_plus": {
+        "estimate": 511000,
+        "lower": 470000,
+        "upper": 554000
+      }
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Mar 25 P R",
+      "estimate": 247000,
+      "lower": 213000,
+      "upper": 281000,
+      "british": {
+        "estimate": -121000,
+        "lower": -132000,
+        "upper": -102000
+      },
+      "eu_plus": {
+        "estimate": -60000,
+        "lower": -76000,
+        "upper": -46000
+      },
+      "non_eu_plus": {
+        "estimate": 428000,
+        "lower": 387000,
+        "upper": 472000
+      }
     },
     {
       "flow": "net_migration",
       "period": "YE Jun 25 P R",
-      "estimate": 219000,
-      "lower_95": 193000,
-      "upper_95": 233000
+      "estimate": 204000,
+      "lower": 169000,
+      "upper": 239000,
+      "british": {
+        "estimate": -125000,
+        "lower": -137000,
+        "upper": -105000
+      },
+      "eu_plus": {
+        "estimate": -51000,
+        "lower": -66000,
+        "upper": -36000
+      },
+      "non_eu_plus": {
+        "estimate": 379000,
+        "lower": 339000,
+        "upper": 422000
+      }
     },
     {
       "flow": "net_migration",
-      "period": "YE Dec 25 P",
-      "estimate": 171000,
-      "lower_95": 145000,
-      "upper_95": 197000
+      "period": "YE Sep 25 P R",
+      "estimate": 204000,
+      "lower": 166000,
+      "upper": 245000,
+      "british": {
+        "estimate": -132000,
+        "lower": -146000,
+        "upper": -110000
+      },
+      "eu_plus": {
+        "estimate": -36000,
+        "lower": -52000,
+        "upper": -20000
+      },
+      "non_eu_plus": {
+        "estimate": 372000,
+        "lower": 328000,
+        "upper": 416000
+      }
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Dec 25 P R",
+      "estimate": 167000,
+      "lower": 128000,
+      "upper": 210000,
+      "british": {
+        "estimate": -136000,
+        "lower": -149000,
+        "upper": -113000
+      },
+      "eu_plus": {
+        "estimate": -38000,
+        "lower": -55000,
+        "upper": -21000
+      },
+      "non_eu_plus": {
+        "estimate": 341000,
+        "lower": 296000,
+        "upper": 387000
+      }
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Mar 26 P",
+      "estimate": 112000,
+      "lower": 67000,
+      "upper": 161000,
+      "british": {
+        "estimate": -136000,
+        "lower": -146000,
+        "upper": -107000
+      },
+      "eu_plus": {
+        "estimate": -46000,
+        "lower": -68000,
+        "upper": -25000
+      },
+      "non_eu_plus": {
+        "estimate": 294000,
+        "lower": 236000,
+        "upper": 354000
+      }
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Jun 26 P",
+      "estimate": 77000,
+      "lower": 31000,
+      "upper": 128000,
+      "british": {
+        "estimate": -137000,
+        "lower": -141000,
+        "upper": -103000
+      },
+      "eu_plus": {
+        "estimate": -45000,
+        "lower": -68000,
+        "upper": -24000
+      },
+      "non_eu_plus": {
+        "estimate": 258000,
+        "lower": 197000,
+        "upper": 321000
+      }
     }
   ],
   "non_eu_plus_by_reason": [
     {
       "flow": "immigration",
+      "period": "YE Jun 19",
+      "all_reasons": 347000,
+      "work_all": 89000,
+      "work_main": 56000,
+      "work_dependant": 33000,
+      "study_all": 126000,
+      "study_main": 119000,
+      "study_dependant": 7000,
+      "family": 65000,
+      "humanitarian_all": 6000,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 6000,
+      "humanitarian_ukraine": 0,
+      "asylum": 39000,
+      "other": 22000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Sep 19",
+      "all_reasons": 351000,
+      "work_all": 95000,
+      "work_main": 59000,
+      "work_dependant": 35000,
+      "study_all": 116000,
+      "study_main": 109000,
+      "study_dependant": 8000,
+      "family": 71000,
+      "humanitarian_all": 6000,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 6000,
+      "humanitarian_ukraine": 0,
+      "asylum": 41000,
+      "other": 22000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Dec 19",
+      "all_reasons": 368000,
+      "work_all": 99000,
+      "work_main": 62000,
+      "work_dependant": 37000,
+      "study_all": 120000,
+      "study_main": 112000,
+      "study_dependant": 9000,
+      "family": 78000,
+      "humanitarian_all": 6000,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 6000,
+      "humanitarian_ukraine": 0,
+      "asylum": 42000,
+      "other": 23000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Mar 20",
+      "all_reasons": 388000,
+      "work_all": 102000,
+      "work_main": 63000,
+      "work_dependant": 39000,
+      "study_all": 135000,
+      "study_main": 124000,
+      "study_dependant": 11000,
+      "family": 82000,
+      "humanitarian_all": 5000,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 5000,
+      "humanitarian_ukraine": 0,
+      "asylum": 42000,
+      "other": 23000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Jun 20",
+      "all_reasons": 331000,
+      "work_all": 80000,
+      "work_main": 49000,
+      "work_dependant": 30000,
+      "study_all": 124000,
+      "study_main": 114000,
+      "study_dependant": 10000,
+      "family": 68000,
+      "humanitarian_all": 4000,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 4000,
+      "humanitarian_ukraine": 0,
+      "asylum": 38000,
+      "other": 17000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Sep 20",
+      "all_reasons": 260000,
+      "work_all": 68000,
+      "work_main": 42000,
+      "work_dependant": 26000,
+      "study_all": 77000,
+      "study_main": 69000,
+      "study_dependant": 8000,
+      "family": 59000,
+      "humanitarian_all": 2000,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 2000,
+      "humanitarian_ukraine": 0,
+      "asylum": 37000,
+      "other": 16000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Dec 20",
+      "all_reasons": 294000,
+      "work_all": 71000,
+      "work_main": 42000,
+      "work_dependant": 29000,
+      "study_all": 112000,
+      "study_main": 100000,
+      "study_dependant": 12000,
+      "family": 56000,
+      "humanitarian_all": 1000,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 1000,
+      "humanitarian_ukraine": 0,
+      "asylum": 35000,
+      "other": 20000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Mar 21",
+      "all_reasons": 297000,
+      "work_all": 70000,
+      "work_main": 40000,
+      "work_dependant": 30000,
+      "study_all": 124000,
+      "study_main": 109000,
+      "study_dependant": 15000,
+      "family": 51000,
+      "humanitarian_all": 1000,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 0,
+      "asylum": 31000,
+      "other": 21000
+    },
+    {
+      "flow": "immigration",
       "period": "YE Jun 21",
-      "all_reasons": 5000,
-      "work_all": 5000,
-      "work_main": 4000,
-      "work_dependant": 0,
-      "study_all": 0,
-      "study_main": 0,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 363000,
+      "work_all": 95000,
+      "work_main": 55000,
+      "work_dependant": 41000,
+      "study_all": 133000,
+      "study_main": 115000,
+      "study_dependant": 18000,
+      "family": 64000,
+      "humanitarian_all": 10000,
+      "humanitarian_bno": 9000,
+      "humanitarian_resettlement": 1000,
+      "humanitarian_ukraine": 0,
+      "asylum": 36000,
+      "other": 25000
     },
     {
       "flow": "immigration",
       "period": "YE Sep 21",
-      "all_reasons": 20000,
-      "work_all": 10000,
-      "work_main": 9000,
-      "work_dependant": 2000,
-      "study_all": 9000,
-      "study_main": 9000,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 531000,
+      "work_all": 121000,
+      "work_main": 68000,
+      "work_dependant": 53000,
+      "study_all": 225000,
+      "study_main": 199000,
+      "study_dependant": 26000,
+      "family": 69000,
+      "humanitarian_all": 44000,
+      "humanitarian_bno": 28000,
+      "humanitarian_resettlement": 16000,
+      "humanitarian_ukraine": 0,
+      "asylum": 43000,
+      "other": 28000
     },
     {
       "flow": "immigration",
       "period": "YE Dec 21",
-      "all_reasons": 25000,
-      "work_all": 14000,
-      "work_main": 12000,
-      "work_dependant": 2000,
-      "study_all": 10000,
-      "study_main": 10000,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 610000,
+      "work_all": 145000,
+      "work_main": 82000,
+      "work_dependant": 64000,
+      "study_all": 259000,
+      "study_main": 223000,
+      "study_dependant": 36000,
+      "family": 68000,
+      "humanitarian_all": 57000,
+      "humanitarian_bno": 39000,
+      "humanitarian_resettlement": 18000,
+      "humanitarian_ukraine": 0,
+      "asylum": 55000,
+      "other": 26000
     },
     {
       "flow": "immigration",
       "period": "YE Mar 22",
-      "all_reasons": 30000,
-      "work_all": 18000,
-      "work_main": 15000,
-      "work_dependant": 3000,
-      "study_all": 11000,
-      "study_main": 11000,
-      "study_dependant": 0,
-      "family": 1000,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 719000,
+      "work_all": 179000,
+      "work_main": 102000,
+      "work_dependant": 77000,
+      "study_all": 304000,
+      "study_main": 252000,
+      "study_dependant": 52000,
+      "family": 71000,
+      "humanitarian_all": 77000,
+      "humanitarian_bno": 50000,
+      "humanitarian_resettlement": 19000,
+      "humanitarian_ukraine": 7000,
+      "asylum": 63000,
+      "other": 26000
     },
     {
       "flow": "immigration",
       "period": "YE Jun 22",
-      "all_reasons": 30000,
-      "work_all": 18000,
-      "work_main": 15000,
-      "work_dependant": 3000,
-      "study_all": 11000,
-      "study_main": 11000,
-      "study_dependant": 0,
-      "family": 1000,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 838000,
+      "work_all": 209000,
+      "work_main": 119000,
+      "work_dependant": 90000,
+      "study_all": 315000,
+      "study_main": 258000,
+      "study_dependant": 57000,
+      "family": 64000,
+      "humanitarian_all": 151000,
+      "humanitarian_bno": 57000,
+      "humanitarian_resettlement": 20000,
+      "humanitarian_ukraine": 74000,
+      "asylum": 70000,
+      "other": 28000
     },
     {
       "flow": "immigration",
       "period": "YE Sep 22",
-      "all_reasons": 32000,
-      "work_all": 19000,
-      "work_main": 15000,
-      "work_dependant": 4000,
-      "study_all": 12000,
-      "study_main": 12000,
-      "study_dependant": 0,
-      "family": 1000,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 999000,
+      "work_all": 253000,
+      "work_main": 143000,
+      "work_dependant": 109000,
+      "study_all": 401000,
+      "study_main": 325000,
+      "study_dependant": 76000,
+      "family": 62000,
+      "humanitarian_all": 174000,
+      "humanitarian_bno": 56000,
+      "humanitarian_resettlement": 7000,
+      "humanitarian_ukraine": 112000,
+      "asylum": 80000,
+      "other": 28000
     },
     {
       "flow": "immigration",
       "period": "YE Dec 22",
-      "all_reasons": 32000,
-      "work_all": 19000,
-      "work_main": 15000,
-      "work_dependant": 4000,
-      "study_all": 11000,
-      "study_main": 11000,
-      "study_dependant": 0,
-      "family": 1000,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 1091000,
+      "work_all": 291000,
+      "work_main": 162000,
+      "work_dependant": 130000,
+      "study_all": 430000,
+      "study_main": 326000,
+      "study_dependant": 104000,
+      "family": 67000,
+      "humanitarian_all": 190000,
+      "humanitarian_bno": 56000,
+      "humanitarian_resettlement": 6000,
+      "humanitarian_ukraine": 129000,
+      "asylum": 85000,
+      "other": 27000
     },
     {
       "flow": "immigration",
       "period": "YE Mar 23",
-      "all_reasons": 32000,
-      "work_all": 19000,
-      "work_main": 15000,
-      "work_dependant": 4000,
-      "study_all": 11000,
-      "study_main": 11000,
-      "study_dependant": 0,
-      "family": 1000,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 1170000,
+      "work_all": 333000,
+      "work_main": 181000,
+      "work_dependant": 151000,
+      "study_all": 461000,
+      "study_main": 337000,
+      "study_dependant": 124000,
+      "family": 76000,
+      "humanitarian_all": 190000,
+      "humanitarian_bno": 53000,
+      "humanitarian_resettlement": 4000,
+      "humanitarian_ukraine": 133000,
+      "asylum": 86000,
+      "other": 25000
     },
     {
       "flow": "immigration",
       "period": "YE Jun 23",
-      "all_reasons": 32000,
-      "work_all": 18000,
+      "all_reasons": 1182000,
+      "work_all": 389000,
+      "work_main": 206000,
+      "work_dependant": 183000,
+      "study_all": 473000,
+      "study_main": 341000,
+      "study_dependant": 131000,
+      "family": 88000,
+      "humanitarian_all": 126000,
+      "humanitarian_bno": 48000,
+      "humanitarian_resettlement": 3000,
+      "humanitarian_ukraine": 75000,
+      "asylum": 85000,
+      "other": 21000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Sep 23",
+      "all_reasons": 1193000,
+      "work_all": 426000,
+      "work_main": 218000,
+      "work_dependant": 208000,
+      "study_all": 486000,
+      "study_main": 349000,
+      "study_dependant": 137000,
+      "family": 93000,
+      "humanitarian_all": 88000,
+      "humanitarian_bno": 41000,
+      "humanitarian_resettlement": 2000,
+      "humanitarian_ukraine": 45000,
+      "asylum": 82000,
+      "other": 18000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Dec 23",
+      "all_reasons": 1188000,
+      "work_all": 471000,
+      "work_main": 231000,
+      "work_dependant": 240000,
+      "study_all": 461000,
+      "study_main": 328000,
+      "study_dependant": 133000,
+      "family": 89000,
+      "humanitarian_all": 75000,
+      "humanitarian_bno": 35000,
+      "humanitarian_resettlement": 4000,
+      "humanitarian_ukraine": 36000,
+      "asylum": 75000,
+      "other": 16000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Mar 24",
+      "all_reasons": 1115000,
+      "work_all": 468000,
+      "work_main": 213000,
+      "work_dependant": 255000,
+      "study_all": 402000,
+      "study_main": 301000,
+      "study_dependant": 101000,
+      "family": 84000,
+      "humanitarian_all": 67000,
+      "humanitarian_bno": 31000,
+      "humanitarian_resettlement": 7000,
+      "humanitarian_ukraine": 30000,
+      "asylum": 78000,
+      "other": 15000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Jun 24",
+      "all_reasons": 1063000,
+      "work_all": 435000,
+      "work_main": 190000,
+      "work_dependant": 245000,
+      "study_all": 386000,
+      "study_main": 299000,
+      "study_dependant": 87000,
+      "family": 84000,
+      "humanitarian_all": 62000,
+      "humanitarian_bno": 27000,
+      "humanitarian_resettlement": 8000,
+      "humanitarian_ukraine": 27000,
+      "asylum": 81000,
+      "other": 15000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Sep 24",
+      "all_reasons": 924000,
+      "work_all": 367000,
+      "work_main": 155000,
+      "work_dependant": 212000,
+      "study_all": 322000,
+      "study_main": 264000,
+      "study_dependant": 57000,
+      "family": 86000,
+      "humanitarian_all": 55000,
+      "humanitarian_bno": 22000,
+      "humanitarian_resettlement": 10000,
+      "humanitarian_ukraine": 23000,
+      "asylum": 80000,
+      "other": 14000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Dec 24",
+      "all_reasons": 780000,
+      "work_all": 272000,
+      "work_main": 115000,
+      "work_dependant": 157000,
+      "study_all": 274000,
+      "study_main": 254000,
+      "study_dependant": 20000,
+      "family": 84000,
+      "humanitarian_all": 49000,
+      "humanitarian_bno": 21000,
+      "humanitarian_resettlement": 8000,
+      "humanitarian_ukraine": 20000,
+      "asylum": 87000,
+      "other": 14000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Mar 25 R",
+      "all_reasons": 708000,
+      "work_all": 214000,
+      "work_main": 97000,
+      "work_dependant": 118000,
+      "study_all": 280000,
+      "study_main": 264000,
+      "study_dependant": 16000,
+      "family": 72000,
+      "humanitarian_all": 44000,
+      "humanitarian_bno": 18000,
+      "humanitarian_resettlement": 8000,
+      "humanitarian_ukraine": 18000,
+      "asylum": 89000,
+      "other": 9000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Jun 25 R",
+      "all_reasons": 671000,
+      "work_all": 180000,
+      "work_main": 85000,
+      "work_dependant": 95000,
+      "study_all": 290000,
+      "study_main": 275000,
+      "study_dependant": 15000,
+      "family": 61000,
+      "humanitarian_all": 39000,
+      "humanitarian_bno": 16000,
+      "humanitarian_resettlement": 7000,
+      "humanitarian_ukraine": 15000,
+      "asylum": 93000,
+      "other": 8000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Sep 25 P R",
+      "all_reasons": 662000,
+      "work_all": 169000,
+      "work_main": 78000,
+      "work_dependant": 91000,
+      "study_all": 303000,
+      "study_main": 286000,
+      "study_dependant": 17000,
+      "family": 52000,
+      "humanitarian_all": 35000,
+      "humanitarian_bno": 13000,
+      "humanitarian_resettlement": 7000,
+      "humanitarian_ukraine": 15000,
+      "asylum": 95000,
+      "other": 9000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Dec 25 P R",
+      "all_reasons": 636000,
+      "work_all": 159000,
+      "work_main": 72000,
+      "work_dependant": 87000,
+      "study_all": 299000,
+      "study_main": 281000,
+      "study_dependant": 18000,
+      "family": 47000,
+      "humanitarian_all": 33000,
+      "humanitarian_bno": 12000,
+      "humanitarian_resettlement": 6000,
+      "humanitarian_ukraine": 15000,
+      "asylum": 88000,
+      "other": 10000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Mar 26 P",
+      "all_reasons": 591000,
+      "work_all": 149000,
+      "work_main": 66000,
+      "work_dependant": 83000,
+      "study_all": 273000,
+      "study_main": 258000,
+      "study_dependant": 16000,
+      "family": 45000,
+      "humanitarian_all": 31000,
+      "humanitarian_bno": 11000,
+      "humanitarian_resettlement": 5000,
+      "humanitarian_ukraine": 15000,
+      "asylum": 82000,
+      "other": 12000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Jun 26 P",
+      "all_reasons": 550000,
+      "work_all": 135000,
+      "work_main": 60000,
+      "work_dependant": 75000,
+      "study_all": 257000,
+      "study_main": 242000,
+      "study_dependant": 15000,
+      "family": 43000,
+      "humanitarian_all": 28000,
+      "humanitarian_bno": 10000,
+      "humanitarian_resettlement": 4000,
+      "humanitarian_ukraine": 15000,
+      "asylum": 73000,
+      "other": 13000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Jun 19",
+      "all_reasons": 167000,
+      "work_all": 44000,
+      "work_main": 30000,
+      "work_dependant": 14000,
+      "study_all": 103000,
+      "study_main": 96000,
+      "study_dependant": 7000,
+      "family": 10000,
+      "humanitarian_all": 0,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 0,
+      "asylum": 2000,
+      "other": 8000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Sep 19",
+      "all_reasons": 180000,
+      "work_all": 52000,
+      "work_main": 36000,
+      "work_dependant": 16000,
+      "study_all": 106000,
+      "study_main": 100000,
+      "study_dependant": 7000,
+      "family": 11000,
+      "humanitarian_all": 0,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 0,
+      "asylum": 2000,
+      "other": 8000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Dec 19",
+      "all_reasons": 182000,
+      "work_all": 52000,
+      "work_main": 35000,
+      "work_dependant": 17000,
+      "study_all": 108000,
+      "study_main": 101000,
+      "study_dependant": 7000,
+      "family": 11000,
+      "humanitarian_all": 0,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 0,
+      "asylum": 2000,
+      "other": 9000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Mar 20",
+      "all_reasons": 222000,
+      "work_all": 54000,
+      "work_main": 36000,
+      "work_dependant": 18000,
+      "study_all": 142000,
+      "study_main": 134000,
+      "study_dependant": 8000,
+      "family": 13000,
+      "humanitarian_all": 0,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 0,
+      "asylum": 2000,
+      "other": 11000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Jun 20",
+      "all_reasons": 216000,
+      "work_all": 48000,
+      "work_main": 33000,
+      "work_dependant": 15000,
+      "study_all": 142000,
+      "study_main": 134000,
+      "study_dependant": 8000,
+      "family": 14000,
+      "humanitarian_all": 0,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 0,
+      "asylum": 1000,
+      "other": 11000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Sep 20",
+      "all_reasons": 199000,
+      "work_all": 42000,
+      "work_main": 28000,
+      "work_dependant": 14000,
+      "study_all": 131000,
+      "study_main": 124000,
+      "study_dependant": 7000,
+      "family": 16000,
+      "humanitarian_all": 0,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 0,
+      "asylum": 1000,
+      "other": 10000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Dec 20",
+      "all_reasons": 192000,
+      "work_all": 42000,
+      "work_main": 28000,
+      "work_dependant": 15000,
+      "study_all": 122000,
+      "study_main": 116000,
+      "study_dependant": 6000,
+      "family": 18000,
+      "humanitarian_all": 0,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 0,
+      "asylum": 1000,
+      "other": 9000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Mar 21",
+      "all_reasons": 147000,
+      "work_all": 38000,
+      "work_main": 24000,
+      "work_dependant": 14000,
+      "study_all": 83000,
+      "study_main": 77000,
+      "study_dependant": 6000,
+      "family": 18000,
+      "humanitarian_all": 0,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 0,
+      "asylum": 1000,
+      "other": 6000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Jun 21",
+      "all_reasons": 120000,
+      "work_all": 36000,
+      "work_main": 24000,
+      "work_dependant": 12000,
+      "study_all": 73000,
+      "study_main": 69000,
+      "study_dependant": 4000,
+      "family": 9000,
+      "humanitarian_all": 0,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 0,
+      "asylum": 0,
+      "other": 2000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Sep 21",
+      "all_reasons": 98000,
+      "work_all": 32000,
+      "work_main": 21000,
+      "work_dependant": 11000,
+      "study_all": 55000,
+      "study_main": 50000,
+      "study_dependant": 5000,
+      "family": 9000,
+      "humanitarian_all": 0,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 0,
+      "asylum": 0,
+      "other": 2000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Dec 21",
+      "all_reasons": 88000,
+      "work_all": 28000,
+      "work_main": 19000,
+      "work_dependant": 10000,
+      "study_all": 49000,
+      "study_main": 44000,
+      "study_dependant": 4000,
+      "family": 9000,
+      "humanitarian_all": 0,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 0,
+      "asylum": 0,
+      "other": 2000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Mar 22",
+      "all_reasons": 85000,
+      "work_all": 26000,
+      "work_main": 17000,
+      "work_dependant": 9000,
+      "study_all": 47000,
+      "study_main": 42000,
+      "study_dependant": 4000,
+      "family": 10000,
+      "humanitarian_all": 0,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 0,
+      "asylum": 0,
+      "other": 2000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Jun 22",
+      "all_reasons": 88000,
+      "work_all": 26000,
+      "work_main": 17000,
+      "work_dependant": 9000,
+      "study_all": 50000,
+      "study_main": 45000,
+      "study_dependant": 5000,
+      "family": 10000,
+      "humanitarian_all": 0,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 0,
+      "asylum": 0,
+      "other": 2000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Sep 22",
+      "all_reasons": 98000,
+      "work_all": 25000,
+      "work_main": 16000,
+      "work_dependant": 9000,
+      "study_all": 61000,
+      "study_main": 55000,
+      "study_dependant": 5000,
+      "family": 11000,
+      "humanitarian_all": 0,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 0,
+      "asylum": 0,
+      "other": 2000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Dec 22",
+      "all_reasons": 110000,
+      "work_all": 26000,
+      "work_main": 16000,
+      "work_dependant": 9000,
+      "study_all": 71000,
+      "study_main": 66000,
+      "study_dependant": 6000,
+      "family": 10000,
+      "humanitarian_all": 0,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 0,
+      "asylum": 0,
+      "other": 2000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Mar 23",
+      "all_reasons": 122000,
+      "work_all": 28000,
+      "work_main": 18000,
+      "work_dependant": 10000,
+      "study_all": 81000,
+      "study_main": 75000,
+      "study_dependant": 7000,
+      "family": 10000,
+      "humanitarian_all": 0,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 0,
+      "asylum": 1000,
+      "other": 2000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Jun 23",
+      "all_reasons": 137000,
+      "work_all": 31000,
+      "work_main": 19000,
+      "work_dependant": 11000,
+      "study_all": 91000,
+      "study_main": 83000,
+      "study_dependant": 8000,
+      "family": 11000,
+      "humanitarian_all": 1000,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 1000,
+      "asylum": 1000,
+      "other": 2000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Sep 23",
+      "all_reasons": 163000,
+      "work_all": 36000,
+      "work_main": 22000,
+      "work_dependant": 13000,
+      "study_all": 106000,
+      "study_main": 97000,
+      "study_dependant": 9000,
+      "family": 13000,
+      "humanitarian_all": 4000,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 3000,
+      "asylum": 2000,
+      "other": 3000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Dec 23",
+      "all_reasons": 182000,
+      "work_all": 41000,
+      "work_main": 26000,
+      "work_dependant": 15000,
+      "study_all": 114000,
+      "study_main": 103000,
+      "study_dependant": 10000,
+      "family": 16000,
+      "humanitarian_all": 6000,
+      "humanitarian_bno": 1000,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 5000,
+      "asylum": 2000,
+      "other": 3000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Mar 24",
+      "all_reasons": 212000,
+      "work_all": 47000,
+      "work_main": 30000,
+      "work_dependant": 18000,
+      "study_all": 130000,
+      "study_main": 116000,
+      "study_dependant": 14000,
+      "family": 19000,
+      "humanitarian_all": 8000,
+      "humanitarian_bno": 1000,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 7000,
+      "asylum": 3000,
+      "other": 4000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Jun 24",
+      "all_reasons": 238000,
+      "work_all": 55000,
+      "work_main": 34000,
+      "work_dependant": 21000,
+      "study_all": 142000,
+      "study_main": 124000,
+      "study_dependant": 18000,
+      "family": 23000,
+      "humanitarian_all": 10000,
+      "humanitarian_bno": 1000,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 8000,
+      "asylum": 4000,
+      "other": 5000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Sep 24",
+      "all_reasons": 247000,
+      "work_all": 60000,
+      "work_main": 38000,
+      "work_dependant": 22000,
+      "study_all": 152000,
+      "study_main": 132000,
+      "study_dependant": 20000,
+      "family": 15000,
+      "humanitarian_all": 11000,
+      "humanitarian_bno": 2000,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 9000,
+      "asylum": 4000,
+      "other": 5000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Dec 24",
+      "all_reasons": 269000,
+      "work_all": 68000,
+      "work_main": 43000,
+      "work_dependant": 25000,
+      "study_all": 160000,
+      "study_main": 138000,
+      "study_dependant": 23000,
+      "family": 17000,
+      "humanitarian_all": 13000,
+      "humanitarian_bno": 2000,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 11000,
+      "asylum": 5000,
+      "other": 7000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Mar 25 R",
+      "all_reasons": 280000,
+      "work_all": 71000,
+      "work_main": 45000,
+      "work_dependant": 27000,
+      "study_all": 168000,
+      "study_main": 141000,
+      "study_dependant": 27000,
+      "family": 15000,
+      "humanitarian_all": 14000,
+      "humanitarian_bno": 2000,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 13000,
+      "asylum": 5000,
+      "other": 6000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Jun 25 R",
+      "all_reasons": 292000,
+      "work_all": 75000,
+      "work_main": 47000,
+      "work_dependant": 28000,
+      "study_all": 168000,
+      "study_main": 142000,
+      "study_dependant": 26000,
+      "family": 17000,
+      "humanitarian_all": 20000,
+      "humanitarian_bno": 2000,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 18000,
+      "asylum": 5000,
+      "other": 7000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Sep 25 P R",
+      "all_reasons": 291000,
+      "work_all": 75000,
+      "work_main": 47000,
+      "work_dependant": 28000,
+      "study_all": 165000,
+      "study_main": 141000,
+      "study_dependant": 24000,
+      "family": 17000,
+      "humanitarian_all": 21000,
+      "humanitarian_bno": 2000,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 20000,
+      "asylum": 6000,
+      "other": 7000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Dec 25 P R",
+      "all_reasons": 295000,
+      "work_all": 77000,
+      "work_main": 48000,
+      "work_dependant": 28000,
+      "study_all": 167000,
+      "study_main": 143000,
+      "study_dependant": 24000,
+      "family": 18000,
+      "humanitarian_all": 22000,
+      "humanitarian_bno": 2000,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 20000,
+      "asylum": 6000,
+      "other": 6000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Mar 26 P",
+      "all_reasons": 297000,
+      "work_all": 83000,
+      "work_main": 53000,
+      "work_dependant": 30000,
+      "study_all": 163000,
+      "study_main": 143000,
+      "study_dependant": 20000,
+      "family": 19000,
+      "humanitarian_all": 21000,
+      "humanitarian_bno": 2000,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 19000,
+      "asylum": 6000,
+      "other": 6000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Jun 26 P",
+      "all_reasons": 292000,
+      "work_all": 85000,
+      "work_main": 53000,
+      "work_dependant": 32000,
+      "study_all": 155000,
+      "study_main": 134000,
+      "study_dependant": 21000,
+      "family": 20000,
+      "humanitarian_all": 18000,
+      "humanitarian_bno": 3000,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 16000,
+      "asylum": 6000,
+      "other": 7000
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Jun 19",
+      "all_reasons": 179000,
+      "work_all": 45000,
+      "work_main": 26000,
+      "work_dependant": 19000,
+      "study_all": 24000,
+      "study_main": 23000,
+      "study_dependant": 0,
+      "family": 55000,
+      "humanitarian_all": 6000,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 6000,
+      "humanitarian_ukraine": 0,
+      "asylum": 36000,
+      "other": 14000
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Sep 19",
+      "all_reasons": 171000,
+      "work_all": 43000,
+      "work_main": 24000,
+      "work_dependant": 19000,
+      "study_all": 10000,
+      "study_main": 9000,
+      "study_dependant": 1000,
+      "family": 60000,
+      "humanitarian_all": 6000,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 6000,
+      "humanitarian_ukraine": 0,
+      "asylum": 39000,
+      "other": 14000
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Dec 19",
+      "all_reasons": 186000,
+      "work_all": 47000,
+      "work_main": 27000,
+      "work_dependant": 21000,
+      "study_all": 12000,
+      "study_main": 10000,
+      "study_dependant": 2000,
+      "family": 66000,
+      "humanitarian_all": 6000,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 6000,
+      "humanitarian_ukraine": 0,
+      "asylum": 40000,
+      "other": 14000
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Mar 20",
+      "all_reasons": 166000,
+      "work_all": 48000,
+      "work_main": 27000,
+      "work_dependant": 21000,
+      "study_all": -7000,
+      "study_main": -10000,
+      "study_dependant": 3000,
+      "family": 69000,
+      "humanitarian_all": 5000,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 5000,
+      "humanitarian_ukraine": 0,
+      "asylum": 40000,
+      "other": 11000
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Jun 20",
+      "all_reasons": 115000,
+      "work_all": 32000,
+      "work_main": 17000,
+      "work_dependant": 15000,
+      "study_all": -18000,
+      "study_main": -20000,
+      "study_dependant": 2000,
+      "family": 54000,
+      "humanitarian_all": 4000,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 4000,
+      "humanitarian_ukraine": 0,
+      "asylum": 37000,
+      "other": 6000
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Sep 20",
+      "all_reasons": 60000,
+      "work_all": 26000,
       "work_main": 14000,
-      "work_dependant": 4000,
-      "study_all": 11000,
-      "study_main": 11000,
-      "study_dependant": 0,
-      "family": 2000,
-      "other": 0,
-      "asylum": 0
+      "work_dependant": 12000,
+      "study_all": -53000,
+      "study_main": -55000,
+      "study_dependant": 2000,
+      "family": 43000,
+      "humanitarian_all": 2000,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 2000,
+      "humanitarian_ukraine": 0,
+      "asylum": 36000,
+      "other": 6000
     },
     {
-      "flow": "immigration",
-      "period": "YE Sep 23",
-      "all_reasons": 32000,
-      "work_all": 17000,
-      "work_main": 13000,
-      "work_dependant": 4000,
-      "study_all": 12000,
-      "study_main": 12000,
-      "study_dependant": 0,
-      "family": 2000,
-      "other": 0,
-      "asylum": 0
+      "flow": "net_migration",
+      "period": "YE Dec 20",
+      "all_reasons": 101000,
+      "work_all": 29000,
+      "work_main": 15000,
+      "work_dependant": 14000,
+      "study_all": -11000,
+      "study_main": -16000,
+      "study_dependant": 6000,
+      "family": 38000,
+      "humanitarian_all": 1000,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 1000,
+      "humanitarian_ukraine": 0,
+      "asylum": 34000,
+      "other": 11000
     },
     {
-      "flow": "immigration",
-      "period": "YE Dec 23",
-      "all_reasons": 31000,
-      "work_all": 17000,
-      "work_main": 13000,
-      "work_dependant": 4000,
-      "study_all": 12000,
-      "study_main": 11000,
-      "study_dependant": 0,
-      "family": 2000,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "immigration",
-      "period": "YE Mar 24",
-      "all_reasons": 31000,
-      "work_all": 16000,
-      "work_main": 12000,
-      "work_dependant": 4000,
-      "study_all": 11000,
-      "study_main": 11000,
-      "study_dependant": 0,
-      "family": 3000,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "immigration",
-      "period": "YE Jun 24",
-      "all_reasons": 31000,
-      "work_all": 16000,
-      "work_main": 12000,
-      "work_dependant": 4000,
-      "study_all": 12000,
-      "study_main": 11000,
-      "study_dependant": 0,
-      "family": 3000,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "immigration",
-      "period": "YE Sep 24 R",
-      "all_reasons": 33000,
-      "work_all": 16000,
-      "work_main": 12000,
-      "work_dependant": 4000,
-      "study_all": 13000,
-      "study_main": 13000,
-      "study_dependant": 0,
-      "family": 3000,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "immigration",
-      "period": "YE Dec 24 R",
-      "all_reasons": 34000,
-      "work_all": 16000,
-      "work_main": 12000,
-      "work_dependant": 4000,
-      "study_all": 14000,
-      "study_main": 14000,
-      "study_dependant": 0,
-      "family": 3000,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "immigration",
-      "period": "YE Mar 25 P R",
-      "all_reasons": 34000,
-      "work_all": 16000,
-      "work_main": 12000,
-      "work_dependant": 4000,
-      "study_all": 14000,
-      "study_main": 14000,
-      "study_dependant": 0,
-      "family": 3000,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "immigration",
-      "period": "YE Jun 25 P R",
-      "all_reasons": 33000,
-      "work_all": 16000,
-      "work_main": 12000,
-      "work_dependant": 4000,
-      "study_all": 14000,
-      "study_main": 13000,
-      "study_dependant": 0,
-      "family": 3000,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "immigration",
-      "period": "YE Sep 25 P",
-      "all_reasons": 35000,
-      "work_all": 16000,
-      "work_main": 12000,
-      "work_dependant": 4000,
-      "study_all": 15000,
-      "study_main": 14000,
-      "study_dependant": 0,
-      "family": 3000,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "immigration",
-      "period": "YE Dec 25 P",
-      "all_reasons": 34000,
-      "work_all": 16000,
-      "work_main": 12000,
-      "work_dependant": 4000,
-      "study_all": 14000,
-      "study_main": 14000,
-      "study_dependant": 0,
-      "family": 3000,
-      "other": 1000,
-      "asylum": 0
-    },
-    {
-      "flow": "emigration",
-      "period": "YE Jun 21",
-      "all_reasons": 0,
-      "work_all": 0,
-      "work_main": 0,
-      "work_dependant": 0,
-      "study_all": 0,
-      "study_main": 0,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "emigration",
-      "period": "YE Sep 21",
-      "all_reasons": 0,
-      "work_all": 0,
-      "work_main": 0,
-      "work_dependant": 0,
-      "study_all": 0,
-      "study_main": 0,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "emigration",
-      "period": "YE Dec 21",
-      "all_reasons": 0,
-      "work_all": 0,
-      "work_main": 0,
-      "work_dependant": 0,
-      "study_all": 0,
-      "study_main": 0,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "emigration",
-      "period": "YE Mar 22",
-      "all_reasons": 0,
-      "work_all": 0,
-      "work_main": 0,
-      "work_dependant": 0,
-      "study_all": 0,
-      "study_main": 0,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "emigration",
-      "period": "YE Jun 22",
-      "all_reasons": 0,
-      "work_all": 0,
-      "work_main": 0,
-      "work_dependant": 0,
-      "study_all": 0,
-      "study_main": 0,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "emigration",
-      "period": "YE Sep 22",
-      "all_reasons": 1000,
-      "work_all": 0,
-      "work_main": 0,
-      "work_dependant": 0,
-      "study_all": 0,
-      "study_main": 0,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "emigration",
-      "period": "YE Dec 22",
-      "all_reasons": 2000,
-      "work_all": 1000,
-      "work_main": 1000,
-      "work_dependant": 0,
-      "study_all": 1000,
-      "study_main": 1000,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "emigration",
-      "period": "YE Mar 23",
-      "all_reasons": 3000,
-      "work_all": 1000,
-      "work_main": 1000,
-      "work_dependant": 0,
-      "study_all": 2000,
-      "study_main": 2000,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "emigration",
-      "period": "YE Jun 23",
-      "all_reasons": 5000,
-      "work_all": 2000,
-      "work_main": 2000,
-      "work_dependant": 0,
-      "study_all": 2000,
-      "study_main": 2000,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "emigration",
-      "period": "YE Sep 23",
-      "all_reasons": 6000,
-      "work_all": 3000,
-      "work_main": 2000,
-      "work_dependant": 0,
-      "study_all": 3000,
-      "study_main": 3000,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "emigration",
-      "period": "YE Dec 23",
-      "all_reasons": 7000,
-      "work_all": 4000,
-      "work_main": 3000,
-      "work_dependant": 1000,
-      "study_all": 4000,
-      "study_main": 4000,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "emigration",
-      "period": "YE Mar 24",
-      "all_reasons": 8000,
-      "work_all": 4000,
-      "work_main": 4000,
-      "work_dependant": 1000,
-      "study_all": 4000,
-      "study_main": 4000,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "emigration",
-      "period": "YE Jun 24",
-      "all_reasons": 10000,
-      "work_all": 5000,
-      "work_main": 4000,
-      "work_dependant": 1000,
-      "study_all": 5000,
-      "study_main": 4000,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "emigration",
-      "period": "YE Sep 24 R",
-      "all_reasons": 12000,
-      "work_all": 6000,
-      "work_main": 5000,
-      "work_dependant": 1000,
-      "study_all": 6000,
-      "study_main": 6000,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "emigration",
-      "period": "YE Dec 24 R",
-      "all_reasons": 13000,
-      "work_all": 7000,
-      "work_main": 5000,
-      "work_dependant": 1000,
-      "study_all": 6000,
-      "study_main": 6000,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "emigration",
-      "period": "YE Mar 25 P R",
-      "all_reasons": 13000,
-      "work_all": 6000,
-      "work_main": 5000,
-      "work_dependant": 1000,
-      "study_all": 6000,
-      "study_main": 6000,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "emigration",
-      "period": "YE Jun 25 P R",
-      "all_reasons": 13000,
-      "work_all": 6000,
-      "work_main": 5000,
-      "work_dependant": 1000,
-      "study_all": 6000,
-      "study_main": 6000,
-      "study_dependant": 0,
-      "family": 1000,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "emigration",
-      "period": "YE Sep 25 P",
-      "all_reasons": 13000,
-      "work_all": 6000,
-      "work_main": 5000,
-      "work_dependant": 1000,
-      "study_all": 7000,
-      "study_main": 7000,
-      "study_dependant": 0,
-      "family": 1000,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "emigration",
-      "period": "YE Dec 25 P",
-      "all_reasons": 14000,
-      "work_all": 5000,
-      "work_main": 4000,
-      "work_dependant": 1000,
-      "study_all": 7000,
-      "study_main": 7000,
-      "study_dependant": 0,
-      "family": 1000,
-      "other": 0,
-      "asylum": 0
+      "flow": "net_migration",
+      "period": "YE Mar 21",
+      "all_reasons": 150000,
+      "work_all": 32000,
+      "work_main": 16000,
+      "work_dependant": 16000,
+      "study_all": 41000,
+      "study_main": 32000,
+      "study_dependant": 9000,
+      "family": 32000,
+      "humanitarian_all": 1000,
+      "humanitarian_bno": 0,
+      "humanitarian_resettlement": 0,
+      "humanitarian_ukraine": 0,
+      "asylum": 30000,
+      "other": 15000
     },
     {
       "flow": "net_migration",
       "period": "YE Jun 21",
-      "all_reasons": 5000,
-      "work_all": 5000,
-      "work_main": 4000,
-      "work_dependant": 0,
-      "study_all": 0,
-      "study_main": 0,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 242000,
+      "work_all": 59000,
+      "work_main": 31000,
+      "work_dependant": 28000,
+      "study_all": 59000,
+      "study_main": 46000,
+      "study_dependant": 14000,
+      "family": 54000,
+      "humanitarian_all": 10000,
+      "humanitarian_bno": 9000,
+      "humanitarian_resettlement": 1000,
+      "humanitarian_ukraine": 0,
+      "asylum": 36000,
+      "other": 24000
     },
     {
       "flow": "net_migration",
       "period": "YE Sep 21",
-      "all_reasons": 19000,
-      "work_all": 10000,
-      "work_main": 9000,
-      "work_dependant": 2000,
-      "study_all": 9000,
-      "study_main": 9000,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 433000,
+      "work_all": 89000,
+      "work_main": 47000,
+      "work_dependant": 42000,
+      "study_all": 171000,
+      "study_main": 149000,
+      "study_dependant": 22000,
+      "family": 60000,
+      "humanitarian_all": 44000,
+      "humanitarian_bno": 28000,
+      "humanitarian_resettlement": 16000,
+      "humanitarian_ukraine": 0,
+      "asylum": 43000,
+      "other": 26000
     },
     {
       "flow": "net_migration",
       "period": "YE Dec 21",
-      "all_reasons": 25000,
-      "work_all": 14000,
-      "work_main": 12000,
-      "work_dependant": 2000,
-      "study_all": 10000,
-      "study_main": 10000,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 522000,
+      "work_all": 117000,
+      "work_main": 63000,
+      "work_dependant": 54000,
+      "study_all": 211000,
+      "study_main": 179000,
+      "study_dependant": 32000,
+      "family": 59000,
+      "humanitarian_all": 57000,
+      "humanitarian_bno": 39000,
+      "humanitarian_resettlement": 18000,
+      "humanitarian_ukraine": 0,
+      "asylum": 55000,
+      "other": 24000
     },
     {
       "flow": "net_migration",
       "period": "YE Mar 22",
-      "all_reasons": 29000,
-      "work_all": 18000,
-      "work_main": 15000,
-      "work_dependant": 3000,
-      "study_all": 11000,
-      "study_main": 11000,
-      "study_dependant": 0,
-      "family": 0,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 634000,
+      "work_all": 153000,
+      "work_main": 84000,
+      "work_dependant": 68000,
+      "study_all": 257000,
+      "study_main": 210000,
+      "study_dependant": 48000,
+      "family": 61000,
+      "humanitarian_all": 77000,
+      "humanitarian_bno": 50000,
+      "humanitarian_resettlement": 19000,
+      "humanitarian_ukraine": 7000,
+      "asylum": 63000,
+      "other": 24000
     },
     {
       "flow": "net_migration",
       "period": "YE Jun 22",
-      "all_reasons": 30000,
-      "work_all": 18000,
-      "work_main": 15000,
-      "work_dependant": 3000,
-      "study_all": 11000,
-      "study_main": 11000,
-      "study_dependant": 0,
-      "family": 1000,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 750000,
+      "work_all": 184000,
+      "work_main": 102000,
+      "work_dependant": 81000,
+      "study_all": 265000,
+      "study_main": 213000,
+      "study_dependant": 53000,
+      "family": 54000,
+      "humanitarian_all": 151000,
+      "humanitarian_bno": 57000,
+      "humanitarian_resettlement": 20000,
+      "humanitarian_ukraine": 74000,
+      "asylum": 70000,
+      "other": 26000
     },
     {
       "flow": "net_migration",
       "period": "YE Sep 22",
-      "all_reasons": 31000,
-      "work_all": 19000,
-      "work_main": 15000,
-      "work_dependant": 4000,
-      "study_all": 12000,
-      "study_main": 12000,
-      "study_dependant": 0,
-      "family": 1000,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 901000,
+      "work_all": 228000,
+      "work_main": 128000,
+      "work_dependant": 100000,
+      "study_all": 341000,
+      "study_main": 270000,
+      "study_dependant": 71000,
+      "family": 51000,
+      "humanitarian_all": 174000,
+      "humanitarian_bno": 56000,
+      "humanitarian_resettlement": 7000,
+      "humanitarian_ukraine": 112000,
+      "asylum": 80000,
+      "other": 27000
     },
     {
       "flow": "net_migration",
       "period": "YE Dec 22",
-      "all_reasons": 30000,
-      "work_all": 18000,
-      "work_main": 14000,
-      "work_dependant": 4000,
-      "study_all": 10000,
-      "study_main": 10000,
-      "study_dependant": 0,
-      "family": 1000,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 981000,
+      "work_all": 266000,
+      "work_main": 146000,
+      "work_dependant": 120000,
+      "study_all": 359000,
+      "study_main": 260000,
+      "study_dependant": 98000,
+      "family": 57000,
+      "humanitarian_all": 190000,
+      "humanitarian_bno": 55000,
+      "humanitarian_resettlement": 6000,
+      "humanitarian_ukraine": 129000,
+      "asylum": 84000,
+      "other": 25000
     },
     {
       "flow": "net_migration",
       "period": "YE Mar 23",
-      "all_reasons": 29000,
-      "work_all": 17000,
-      "work_main": 13000,
-      "work_dependant": 4000,
-      "study_all": 9000,
-      "study_main": 9000,
-      "study_dependant": 0,
-      "family": 1000,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 1047000,
+      "work_all": 305000,
+      "work_main": 164000,
+      "work_dependant": 141000,
+      "study_all": 379000,
+      "study_main": 263000,
+      "study_dependant": 117000,
+      "family": 66000,
+      "humanitarian_all": 190000,
+      "humanitarian_bno": 52000,
+      "humanitarian_resettlement": 4000,
+      "humanitarian_ukraine": 133000,
+      "asylum": 85000,
+      "other": 23000
     },
     {
       "flow": "net_migration",
       "period": "YE Jun 23",
-      "all_reasons": 27000,
-      "work_all": 16000,
-      "work_main": 13000,
-      "work_dependant": 4000,
-      "study_all": 9000,
-      "study_main": 9000,
-      "study_dependant": 0,
-      "family": 2000,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 1045000,
+      "work_all": 359000,
+      "work_main": 187000,
+      "work_dependant": 172000,
+      "study_all": 382000,
+      "study_main": 259000,
+      "study_dependant": 123000,
+      "family": 77000,
+      "humanitarian_all": 125000,
+      "humanitarian_bno": 48000,
+      "humanitarian_resettlement": 3000,
+      "humanitarian_ukraine": 74000,
+      "asylum": 84000,
+      "other": 19000
     },
     {
       "flow": "net_migration",
       "period": "YE Sep 23",
-      "all_reasons": 26000,
-      "work_all": 14000,
-      "work_main": 11000,
-      "work_dependant": 3000,
-      "study_all": 9000,
-      "study_main": 9000,
-      "study_dependant": 0,
-      "family": 2000,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 1031000,
+      "work_all": 391000,
+      "work_main": 196000,
+      "work_dependant": 195000,
+      "study_all": 381000,
+      "study_main": 252000,
+      "study_dependant": 128000,
+      "family": 79000,
+      "humanitarian_all": 84000,
+      "humanitarian_bno": 40000,
+      "humanitarian_resettlement": 2000,
+      "humanitarian_ukraine": 42000,
+      "asylum": 80000,
+      "other": 15000
     },
     {
       "flow": "net_migration",
       "period": "YE Dec 23",
-      "all_reasons": 24000,
-      "work_all": 13000,
-      "work_main": 10000,
-      "work_dependant": 3000,
-      "study_all": 8000,
-      "study_main": 8000,
-      "study_dependant": 0,
-      "family": 2000,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 1005000,
+      "work_all": 430000,
+      "work_main": 205000,
+      "work_dependant": 225000,
+      "study_all": 348000,
+      "study_main": 225000,
+      "study_dependant": 123000,
+      "family": 73000,
+      "humanitarian_all": 70000,
+      "humanitarian_bno": 35000,
+      "humanitarian_resettlement": 4000,
+      "humanitarian_ukraine": 31000,
+      "asylum": 73000,
+      "other": 12000
     },
     {
       "flow": "net_migration",
       "period": "YE Mar 24",
-      "all_reasons": 23000,
-      "work_all": 12000,
-      "work_main": 9000,
-      "work_dependant": 3000,
-      "study_all": 8000,
-      "study_main": 7000,
-      "study_dependant": 0,
-      "family": 2000,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 903000,
+      "work_all": 421000,
+      "work_main": 184000,
+      "work_dependant": 238000,
+      "study_all": 272000,
+      "study_main": 186000,
+      "study_dependant": 86000,
+      "family": 65000,
+      "humanitarian_all": 60000,
+      "humanitarian_bno": 30000,
+      "humanitarian_resettlement": 7000,
+      "humanitarian_ukraine": 23000,
+      "asylum": 75000,
+      "other": 11000
     },
     {
       "flow": "net_migration",
       "period": "YE Jun 24",
-      "all_reasons": 21000,
-      "work_all": 11000,
-      "work_main": 8000,
-      "work_dependant": 3000,
-      "study_all": 7000,
-      "study_main": 7000,
-      "study_dependant": 0,
-      "family": 3000,
-      "other": 0,
-      "asylum": 0
+      "all_reasons": 825000,
+      "work_all": 381000,
+      "work_main": 156000,
+      "work_dependant": 225000,
+      "study_all": 244000,
+      "study_main": 175000,
+      "study_dependant": 69000,
+      "family": 61000,
+      "humanitarian_all": 52000,
+      "humanitarian_bno": 25000,
+      "humanitarian_resettlement": 8000,
+      "humanitarian_ukraine": 19000,
+      "asylum": 77000,
+      "other": 10000
     },
     {
       "flow": "net_migration",
-      "period": "YE Sep 24 R",
-      "all_reasons": 21000,
-      "work_all": 10000,
-      "work_main": 7000,
-      "work_dependant": 3000,
-      "study_all": 8000,
-      "study_main": 8000,
-      "study_dependant": 0,
-      "family": 3000,
-      "other": 0,
-      "asylum": 0
+      "period": "YE Sep 24",
+      "all_reasons": 676000,
+      "work_all": 307000,
+      "work_main": 117000,
+      "work_dependant": 190000,
+      "study_all": 169000,
+      "study_main": 132000,
+      "study_dependant": 37000,
+      "family": 71000,
+      "humanitarian_all": 45000,
+      "humanitarian_bno": 21000,
+      "humanitarian_resettlement": 10000,
+      "humanitarian_ukraine": 14000,
+      "asylum": 76000,
+      "other": 9000
     },
     {
       "flow": "net_migration",
-      "period": "YE Dec 24 R",
-      "all_reasons": 20000,
-      "work_all": 9000,
+      "period": "YE Dec 24",
+      "all_reasons": 511000,
+      "work_all": 205000,
+      "work_main": 73000,
+      "work_dependant": 132000,
+      "study_all": 114000,
+      "study_main": 116000,
+      "study_dependant": -2000,
+      "family": 66000,
+      "humanitarian_all": 36000,
+      "humanitarian_bno": 19000,
+      "humanitarian_resettlement": 8000,
+      "humanitarian_ukraine": 10000,
+      "asylum": 82000,
+      "other": 7000
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Mar 25 R",
+      "all_reasons": 428000,
+      "work_all": 143000,
+      "work_main": 52000,
+      "work_dependant": 91000,
+      "study_all": 112000,
+      "study_main": 123000,
+      "study_dependant": -11000,
+      "family": 57000,
+      "humanitarian_all": 30000,
+      "humanitarian_bno": 17000,
+      "humanitarian_resettlement": 8000,
+      "humanitarian_ukraine": 5000,
+      "asylum": 84000,
+      "other": 3000
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Jun 25 R",
+      "all_reasons": 379000,
+      "work_all": 105000,
+      "work_main": 38000,
+      "work_dependant": 67000,
+      "study_all": 122000,
+      "study_main": 133000,
+      "study_dependant": -11000,
+      "family": 44000,
+      "humanitarian_all": 18000,
+      "humanitarian_bno": 14000,
+      "humanitarian_resettlement": 7000,
+      "humanitarian_ukraine": -3000,
+      "asylum": 87000,
+      "other": 1000
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Sep 25 P R",
+      "all_reasons": 372000,
+      "work_all": 94000,
+      "work_main": 31000,
+      "work_dependant": 63000,
+      "study_all": 138000,
+      "study_main": 145000,
+      "study_dependant": -7000,
+      "family": 35000,
+      "humanitarian_all": 13000,
+      "humanitarian_bno": 11000,
+      "humanitarian_resettlement": 7000,
+      "humanitarian_ukraine": -5000,
+      "asylum": 89000,
+      "other": 2000
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Dec 25 P R",
+      "all_reasons": 341000,
+      "work_all": 82000,
+      "work_main": 24000,
+      "work_dependant": 59000,
+      "study_all": 132000,
+      "study_main": 138000,
+      "study_dependant": -6000,
+      "family": 29000,
+      "humanitarian_all": 12000,
+      "humanitarian_bno": 10000,
+      "humanitarian_resettlement": 6000,
+      "humanitarian_ukraine": -5000,
+      "asylum": 82000,
+      "other": 4000
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Mar 26 P",
+      "all_reasons": 294000,
+      "work_all": 66000,
+      "work_main": 13000,
+      "work_dependant": 53000,
+      "study_all": 110000,
+      "study_main": 115000,
+      "study_dependant": -4000,
+      "family": 26000,
+      "humanitarian_all": 10000,
+      "humanitarian_bno": 10000,
+      "humanitarian_resettlement": 5000,
+      "humanitarian_ukraine": -5000,
+      "asylum": 76000,
+      "other": 6000
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Jun 26 P",
+      "all_reasons": 258000,
+      "work_all": 50000,
       "work_main": 6000,
-      "work_dependant": 3000,
-      "study_all": 7000,
-      "study_main": 7000,
-      "study_dependant": 0,
-      "family": 3000,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "net_migration",
-      "period": "YE Mar 25 P R",
-      "all_reasons": 20000,
-      "work_all": 9000,
-      "work_main": 7000,
-      "work_dependant": 3000,
-      "study_all": 7000,
-      "study_main": 7000,
-      "study_dependant": 0,
-      "family": 3000,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "net_migration",
-      "period": "YE Jun 25 P R",
-      "all_reasons": 21000,
-      "work_all": 10000,
-      "work_main": 7000,
-      "work_dependant": 3000,
-      "study_all": 8000,
-      "study_main": 8000,
-      "study_dependant": 0,
-      "family": 3000,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "net_migration",
-      "period": "YE Sep 25 P",
-      "all_reasons": 21000,
-      "work_all": 10000,
-      "work_main": 7000,
-      "work_dependant": 3000,
-      "study_all": 8000,
-      "study_main": 8000,
-      "study_dependant": 0,
-      "family": 2000,
-      "other": 0,
-      "asylum": 0
-    },
-    {
-      "flow": "net_migration",
-      "period": "YE Dec 25 P",
-      "all_reasons": 21000,
-      "work_all": 11000,
-      "work_main": 8000,
-      "work_dependant": 3000,
-      "study_all": 7000,
-      "study_main": 7000,
-      "study_dependant": 0,
-      "family": 2000,
-      "other": 0,
-      "asylum": 0
+      "work_dependant": 43000,
+      "study_all": 102000,
+      "study_main": 108000,
+      "study_dependant": -6000,
+      "family": 23000,
+      "humanitarian_all": 10000,
+      "humanitarian_bno": 7000,
+      "humanitarian_resettlement": 4000,
+      "humanitarian_ukraine": -1000,
+      "asylum": 68000,
+      "other": 6000
     }
   ],
   "revisions": [
     {
-      "period": "YE Sep 24",
-      "publication": "May 25",
-      "estimate_stage": "Initial provisional estimate",
-      "immigration_all": 1104000,
-      "immigration_british": 58000,
-      "immigration_eu_plus": 126000,
-      "immigration_non_eu_plus": 919000,
-      "emigration_all": 503000,
-      "emigration_british": 79000,
-      "emigration_eu_plus": 213000,
-      "emigration_non_eu_plus": 211000,
-      "net_migration_all": 601000
-    },
-    {
-      "period": "YE Sep 24",
-      "publication": "Nov 25",
-      "estimate_stage": "Revised provisional estimate",
-      "immigration_all": 1168000,
-      "immigration_british": 143000,
-      "immigration_eu_plus": 89000,
-      "immigration_non_eu_plus": 937000,
-      "emigration_all": 661000,
-      "emigration_british": 259000,
-      "emigration_eu_plus": 153000,
-      "emigration_non_eu_plus": 249000,
-      "net_migration_all": 508000
-    },
-    {
-      "period": "YE Sep 24",
-      "publication": "May 26",
-      "estimate_stage": "Completed estimate",
-      "immigration_all": 1159000,
-      "immigration_british": 142000,
-      "immigration_eu_plus": 94000,
-      "immigration_non_eu_plus": 924000,
-      "emigration_all": 662000,
-      "emigration_british": 257000,
-      "emigration_eu_plus": 158000,
-      "emigration_non_eu_plus": 247000,
-      "net_migration_all": 497000
-    },
-    {
-      "period": "YE Sep 24",
-      "publication": "May 26",
-      "estimate_stage": "Revision for 12 months travel data",
-      "immigration_all": -9000,
-      "immigration_british": -1000,
-      "immigration_eu_plus": 5000,
-      "immigration_non_eu_plus": -13000,
-      "emigration_all": 1000,
-      "emigration_british": -2000,
-      "emigration_eu_plus": 5000,
-      "emigration_non_eu_plus": -2000,
-      "net_migration_all": -11000
-    },
-    {
-      "period": "YE Dec 24",
-      "publication": "May 25",
-      "estimate_stage": "Initial provisional estimate",
-      "immigration_all": 948000,
-      "immigration_british": 60000,
-      "immigration_eu_plus": 122000,
-      "immigration_non_eu_plus": 766000,
-      "emigration_all": 517000,
-      "emigration_british": 77000,
-      "emigration_eu_plus": 218000,
-      "emigration_non_eu_plus": 222000,
-      "net_migration_all": 431000
-    },
-    {
-      "period": "YE Dec 24",
-      "publication": "Nov 25",
-      "estimate_stage": "Revised provisional estimate",
-      "immigration_all": 1015000,
-      "immigration_british": 143000,
-      "immigration_eu_plus": 82000,
-      "immigration_non_eu_plus": 790000,
-      "emigration_all": 669000,
-      "emigration_british": 257000,
-      "emigration_eu_plus": 150000,
-      "emigration_non_eu_plus": 261000,
-      "net_migration_all": 345000
-    },
-    {
-      "period": "YE Dec 24",
-      "publication": "May 26",
-      "estimate_stage": "Completed estimate",
-      "immigration_all": 1012000,
-      "immigration_british": 140000,
-      "immigration_eu_plus": 91000,
-      "immigration_non_eu_plus": 780000,
-      "emigration_all": 680000,
-      "emigration_british": 257000,
-      "emigration_eu_plus": 155000,
-      "emigration_non_eu_plus": 269000,
-      "net_migration_all": 331000
-    },
-    {
-      "period": "YE Dec 24",
-      "publication": "May 26",
-      "estimate_stage": "Revision for 12 months travel data",
-      "immigration_all": -3000,
-      "immigration_british": -3000,
-      "immigration_eu_plus": 9000,
-      "immigration_non_eu_plus": -10000,
-      "emigration_all": 11000,
-      "emigration_british": 0,
-      "emigration_eu_plus": 5000,
-      "emigration_non_eu_plus": 8000,
-      "net_migration_all": -14000
-    },
-    {
-      "period": "YE Mar 25",
-      "publication": "May 25",
-      "estimate_stage": "Not published",
-      "immigration_all": null,
-      "immigration_british": null,
-      "immigration_eu_plus": null,
-      "immigration_non_eu_plus": null,
-      "emigration_all": null,
-      "emigration_british": null,
-      "emigration_eu_plus": null,
-      "emigration_non_eu_plus": null,
-      "net_migration_all": null
-    },
-    {
       "period": "YE Mar 25",
       "publication": "Nov 25",
-      "estimate_stage": "Initial estimate",
+      "estimate_stage": "Initial provisional estimate",
       "immigration_all": 942000,
       "immigration_british": 143000,
       "immigration_eu_plus": 80000,
@@ -4471,7 +6422,10 @@
       "emigration_british": 255000,
       "emigration_eu_plus": 150000,
       "emigration_non_eu_plus": 280000,
-      "net_migration_all": 256000
+      "net_migration_all": 256000,
+      "net_migration_british": -112000,
+      "net_migration_eu_plus": -71000,
+      "net_migration_non_eu_plus": 439000
     },
     {
       "period": "YE Mar 25",
@@ -4485,40 +6439,49 @@
       "emigration_british": 257000,
       "emigration_eu_plus": 148000,
       "emigration_non_eu_plus": 279000,
-      "net_migration_all": 260000
+      "net_migration_all": 260000,
+      "net_migration_british": -121000,
+      "net_migration_eu_plus": -58000,
+      "net_migration_non_eu_plus": 439000
     },
     {
       "period": "YE Mar 25",
-      "publication": "May 26",
-      "estimate_stage": "Revision for 6 months travel data",
-      "immigration_all": 3000,
-      "immigration_british": -7000,
-      "immigration_eu_plus": 11000,
-      "immigration_non_eu_plus": -1000,
-      "emigration_all": 0,
-      "emigration_british": 2000,
-      "emigration_eu_plus": -2000,
-      "emigration_non_eu_plus": -1000,
-      "net_migration_all": 4000
+      "publication": "Nov 26",
+      "estimate_stage": "Completed estimate",
+      "immigration_all": 938000,
+      "immigration_british": 136000,
+      "immigration_eu_plus": 94000,
+      "immigration_non_eu_plus": 708000,
+      "emigration_all": 691000,
+      "emigration_british": 257000,
+      "emigration_eu_plus": 154000,
+      "emigration_non_eu_plus": 280000,
+      "net_migration_all": 247000,
+      "net_migration_british": -121000,
+      "net_migration_eu_plus": -60000,
+      "net_migration_non_eu_plus": 428000
     },
     {
-      "period": "YE Jun 25",
-      "publication": "May 25",
-      "estimate_stage": "Not published",
-      "immigration_all": null,
-      "immigration_british": null,
-      "immigration_eu_plus": null,
-      "immigration_non_eu_plus": null,
-      "emigration_all": null,
-      "emigration_british": null,
-      "emigration_eu_plus": null,
-      "emigration_non_eu_plus": null,
-      "net_migration_all": null
+      "period": "YE Mar 25",
+      "publication": "Nov 26",
+      "estimate_stage": "Revision for 12 months travel data",
+      "immigration_all": -7000,
+      "immigration_british": 0,
+      "immigration_eu_plus": 3000,
+      "immigration_non_eu_plus": -10000,
+      "emigration_all": 6000,
+      "emigration_british": 0,
+      "emigration_eu_plus": 6000,
+      "emigration_non_eu_plus": 1000,
+      "net_migration_all": -13000,
+      "net_migration_british": 0,
+      "net_migration_eu_plus": -2000,
+      "net_migration_non_eu_plus": -11000
     },
     {
       "period": "YE Jun 25",
       "publication": "Nov 25",
-      "estimate_stage": "Initial estimate",
+      "estimate_stage": "Initial provisional estimate",
       "immigration_all": 898000,
       "immigration_british": 143000,
       "immigration_eu_plus": 85000,
@@ -4527,7 +6490,10 @@
       "emigration_british": 252000,
       "emigration_eu_plus": 155000,
       "emigration_non_eu_plus": 286000,
-      "net_migration_all": 204000
+      "net_migration_all": 204000,
+      "net_migration_british": -109000,
+      "net_migration_eu_plus": -70000,
+      "net_migration_non_eu_plus": 383000
     },
     {
       "period": "YE Jun 25",
@@ -4541,38 +6507,183 @@
       "emigration_british": 251000,
       "emigration_eu_plus": 137000,
       "emigration_non_eu_plus": 280000,
-      "net_migration_all": 219000
+      "net_migration_all": 219000,
+      "net_migration_british": -125000,
+      "net_migration_eu_plus": -53000,
+      "net_migration_non_eu_plus": 397000
     },
     {
       "period": "YE Jun 25",
+      "publication": "Nov 26",
+      "estimate_stage": "Completed estimate",
+      "immigration_all": 893000,
+      "immigration_british": 127000,
+      "immigration_eu_plus": 95000,
+      "immigration_non_eu_plus": 671000,
+      "emigration_all": 689000,
+      "emigration_british": 251000,
+      "emigration_eu_plus": 145000,
+      "emigration_non_eu_plus": 292000,
+      "net_migration_all": 204000,
+      "net_migration_british": -125000,
+      "net_migration_eu_plus": -51000,
+      "net_migration_non_eu_plus": 379000
+    },
+    {
+      "period": "YE Jun 25",
+      "publication": "Nov 26",
+      "estimate_stage": "Revision for 12 months travel data",
+      "immigration_all": 5000,
+      "immigration_british": 0,
+      "immigration_eu_plus": 11000,
+      "immigration_non_eu_plus": -6000,
+      "emigration_all": 20000,
+      "emigration_british": 0,
+      "emigration_eu_plus": 8000,
+      "emigration_non_eu_plus": 12000,
+      "net_migration_all": -15000,
+      "net_migration_british": 0,
+      "net_migration_eu_plus": 2000,
+      "net_migration_non_eu_plus": -18000
+    },
+    {
+      "period": "YE Sep 25",
+      "publication": "Nov 25",
+      "estimate_stage": "Not published",
+      "immigration_all": null,
+      "immigration_british": null,
+      "immigration_eu_plus": null,
+      "immigration_non_eu_plus": null,
+      "emigration_all": null,
+      "emigration_british": null,
+      "emigration_eu_plus": null,
+      "emigration_non_eu_plus": null,
+      "net_migration_all": null,
+      "net_migration_british": null,
+      "net_migration_eu_plus": null,
+      "net_migration_non_eu_plus": null
+    },
+    {
+      "period": "YE Sep 25",
       "publication": "May 26",
+      "estimate_stage": "Initial estimate",
+      "immigration_all": 862000,
+      "immigration_british": 121000,
+      "immigration_eu_plus": 83000,
+      "immigration_non_eu_plus": 659000,
+      "emigration_all": 661000,
+      "emigration_british": 252000,
+      "emigration_eu_plus": 130000,
+      "emigration_non_eu_plus": 278000,
+      "net_migration_all": 202000,
+      "net_migration_british": -132000,
+      "net_migration_eu_plus": -47000,
+      "net_migration_non_eu_plus": 381000
+    },
+    {
+      "period": "YE Sep 25",
+      "publication": "Nov 26",
+      "estimate_stage": "Revised provisional estimate",
+      "immigration_all": 881000,
+      "immigration_british": 121000,
+      "immigration_eu_plus": 98000,
+      "immigration_non_eu_plus": 662000,
+      "emigration_all": 677000,
+      "emigration_british": 252000,
+      "emigration_eu_plus": 134000,
+      "emigration_non_eu_plus": 291000,
+      "net_migration_all": 204000,
+      "net_migration_british": -132000,
+      "net_migration_eu_plus": -36000,
+      "net_migration_non_eu_plus": 372000
+    },
+    {
+      "period": "YE Sep 25",
+      "publication": "Nov 26",
       "estimate_stage": "Revision for 6 months travel data",
-      "immigration_all": -10000,
-      "immigration_british": -16000,
-      "immigration_eu_plus": -1000,
-      "immigration_non_eu_plus": 7000,
-      "emigration_all": -24000,
-      "emigration_british": -1000,
-      "emigration_eu_plus": -18000,
-      "emigration_non_eu_plus": -6000,
-      "net_migration_all": 15000
+      "immigration_all": 19000,
+      "immigration_british": 0,
+      "immigration_eu_plus": 15000,
+      "immigration_non_eu_plus": 3000,
+      "emigration_all": 16000,
+      "emigration_british": 0,
+      "emigration_eu_plus": 4000,
+      "emigration_non_eu_plus": 13000,
+      "net_migration_all": 2000,
+      "net_migration_british": 0,
+      "net_migration_eu_plus": 11000,
+      "net_migration_non_eu_plus": -9000
+    },
+    {
+      "period": "YE Dec 25",
+      "publication": "Nov 25",
+      "estimate_stage": "Not published",
+      "immigration_all": null,
+      "immigration_british": null,
+      "immigration_eu_plus": null,
+      "immigration_non_eu_plus": null,
+      "emigration_all": null,
+      "emigration_british": null,
+      "emigration_eu_plus": null,
+      "emigration_non_eu_plus": null,
+      "net_migration_all": null,
+      "net_migration_british": null,
+      "net_migration_eu_plus": null,
+      "net_migration_non_eu_plus": null
+    },
+    {
+      "period": "YE Dec 25",
+      "publication": "May 26",
+      "estimate_stage": "Initial estimate",
+      "immigration_all": 813000,
+      "immigration_british": 110000,
+      "immigration_eu_plus": 76000,
+      "immigration_non_eu_plus": 627000,
+      "emigration_all": 642000,
+      "emigration_british": 246000,
+      "emigration_eu_plus": 118000,
+      "emigration_non_eu_plus": 278000,
+      "net_migration_all": 171000,
+      "net_migration_british": -136000,
+      "net_migration_eu_plus": -42000,
+      "net_migration_non_eu_plus": 350000
+    },
+    {
+      "period": "YE Dec 25",
+      "publication": "Nov 26",
+      "estimate_stage": "Revised provisional estimate",
+      "immigration_all": 839000,
+      "immigration_british": 110000,
+      "immigration_eu_plus": 92000,
+      "immigration_non_eu_plus": 636000,
+      "emigration_all": 672000,
+      "emigration_british": 246000,
+      "emigration_eu_plus": 130000,
+      "emigration_non_eu_plus": 295000,
+      "net_migration_all": 167000,
+      "net_migration_british": -136000,
+      "net_migration_eu_plus": -38000,
+      "net_migration_non_eu_plus": 341000
+    },
+    {
+      "period": "YE Dec 25",
+      "publication": "Nov 26",
+      "estimate_stage": "Revision for 6 months travel data",
+      "immigration_all": 26000,
+      "immigration_british": 0,
+      "immigration_eu_plus": 16000,
+      "immigration_non_eu_plus": 9000,
+      "emigration_all": 30000,
+      "emigration_british": 0,
+      "emigration_eu_plus": 12000,
+      "emigration_non_eu_plus": 17000,
+      "net_migration_all": -4000,
+      "net_migration_british": 0,
+      "net_migration_eu_plus": 4000,
+      "net_migration_non_eu_plus": -9000
     }
   ],
   "triangulation_eu_plus": [
-    {
-      "period": "YE Dec 21",
-      "eu_plus_visa_holder_ltim": 25000,
-      "eu_plus_visas_granted_ho": 39000,
-      "eu_plus_nino_allocations": 188000,
-      "all_eu_plus_ltim": 173000
-    },
-    {
-      "period": "YE Mar 22",
-      "eu_plus_visa_holder_ltim": 29000,
-      "eu_plus_visas_granted_ho": 44000,
-      "eu_plus_nino_allocations": 187000,
-      "all_eu_plus_ltim": 183000
-    },
     {
       "period": "YE Jun 22",
       "eu_plus_visa_holder_ltim": 30000,
@@ -4637,150 +6748,164 @@
       "all_eu_plus_ltim": 93000
     },
     {
-      "period": "YE Sep 24 R",
+      "period": "YE Sep 24",
       "eu_plus_visa_holder_ltim": 33000,
       "eu_plus_visas_granted_ho": 48000,
       "eu_plus_nino_allocations": 66000,
       "all_eu_plus_ltim": 93000
     },
     {
-      "period": "YE Dec 24 R",
+      "period": "YE Dec 24",
       "eu_plus_visa_holder_ltim": 33000,
       "eu_plus_visas_granted_ho": 48000,
       "eu_plus_nino_allocations": 64000,
       "all_eu_plus_ltim": 91000
     },
     {
-      "period": "YE Mar 25 P R",
-      "eu_plus_visa_holder_ltim": 33000,
+      "period": "YE Mar 25 R",
+      "eu_plus_visa_holder_ltim": 32000,
       "eu_plus_visas_granted_ho": 48000,
       "eu_plus_nino_allocations": 61000,
-      "all_eu_plus_ltim": 90000
+      "all_eu_plus_ltim": 93000
     },
     {
-      "period": "YE Jun 25 P R",
-      "eu_plus_visa_holder_ltim": 33000,
+      "period": "YE Jun 25 R",
+      "eu_plus_visa_holder_ltim": 32000,
       "eu_plus_visas_granted_ho": 49000,
       "eu_plus_nino_allocations": 60000,
-      "all_eu_plus_ltim": 84000
+      "all_eu_plus_ltim": 94000
     },
     {
-      "period": "YE Sep 25 P",
-      "eu_plus_visa_holder_ltim": 34000,
+      "period": "YE Sep 25 P R",
+      "eu_plus_visa_holder_ltim": 35000,
       "eu_plus_visas_granted_ho": 48000,
       "eu_plus_nino_allocations": 60000,
-      "all_eu_plus_ltim": 82000
+      "all_eu_plus_ltim": 98000
     },
     {
-      "period": "YE Dec 25 P",
-      "eu_plus_visa_holder_ltim": 34000,
+      "period": "YE Dec 25 P R",
+      "eu_plus_visa_holder_ltim": 36000,
       "eu_plus_visas_granted_ho": 48000,
       "eu_plus_nino_allocations": 58000,
-      "all_eu_plus_ltim": 76000
+      "all_eu_plus_ltim": 92000
+    },
+    {
+      "period": "YE Mar 26 P",
+      "eu_plus_visa_holder_ltim": 37000,
+      "eu_plus_visas_granted_ho": 48000,
+      "eu_plus_nino_allocations": 56000,
+      "all_eu_plus_ltim": 87000
+    },
+    {
+      "period": "YE Jun 26 P",
+      "eu_plus_visa_holder_ltim": 37000,
+      "eu_plus_visas_granted_ho": 47000,
+      "eu_plus_nino_allocations": null,
+      "all_eu_plus_ltim": 79000
     }
   ],
   "triangulation_non_eu_plus": [
     {
-      "period": "YE Dec 21",
-      "non_eu_plus_visa_holder_ltim": 537000,
-      "non_eu_plus_visas_granted_ho": 756000,
-      "non_eu_plus_nino_allocations": 417000
-    },
-    {
-      "period": "YE Mar 22",
-      "non_eu_plus_visa_holder_ltim": 637000,
-      "non_eu_plus_visas_granted_ho": 842000,
-      "non_eu_plus_nino_allocations": 591000
-    },
-    {
       "period": "YE Jun 22",
       "non_eu_plus_visa_holder_ltim": 748000,
       "non_eu_plus_visas_granted_ho": 991000,
-      "non_eu_plus_nino_allocations": 697000
+      "non_eu_plus_nino_allocations": 693000
     },
     {
       "period": "YE Sep 22",
       "non_eu_plus_visa_holder_ltim": 912000,
       "non_eu_plus_visas_granted_ho": 1176000,
-      "non_eu_plus_nino_allocations": 808000
+      "non_eu_plus_nino_allocations": 805000
     },
     {
       "period": "YE Dec 22",
       "non_eu_plus_visa_holder_ltim": 1000000,
       "non_eu_plus_visas_granted_ho": 1267000,
-      "non_eu_plus_nino_allocations": 909000
+      "non_eu_plus_nino_allocations": 905000
     },
     {
       "period": "YE Mar 23",
       "non_eu_plus_visa_holder_ltim": 1080000,
       "non_eu_plus_visas_granted_ho": 1331000,
-      "non_eu_plus_nino_allocations": 971000
+      "non_eu_plus_nino_allocations": 968000
     },
     {
       "period": "YE Jun 23",
       "non_eu_plus_visa_holder_ltim": 1093000,
       "non_eu_plus_visas_granted_ho": 1302000,
-      "non_eu_plus_nino_allocations": 980000
+      "non_eu_plus_nino_allocations": 977000
     },
     {
       "period": "YE Sep 23",
       "non_eu_plus_visa_holder_ltim": 1110000,
       "non_eu_plus_visas_granted_ho": 1298000,
-      "non_eu_plus_nino_allocations": 993000
+      "non_eu_plus_nino_allocations": 991000
     },
     {
       "period": "YE Dec 23",
       "non_eu_plus_visa_holder_ltim": 1108000,
       "non_eu_plus_visas_granted_ho": 1265000,
-      "non_eu_plus_nino_allocations": 1015000
+      "non_eu_plus_nino_allocations": 1012000
     },
     {
       "period": "YE Mar 24",
       "non_eu_plus_visa_holder_ltim": 1030000,
       "non_eu_plus_visas_granted_ho": 1193000,
-      "non_eu_plus_nino_allocations": 923000
+      "non_eu_plus_nino_allocations": 921000
     },
     {
       "period": "YE Jun 24",
       "non_eu_plus_visa_holder_ltim": 974000,
       "non_eu_plus_visas_granted_ho": 1104000,
-      "non_eu_plus_nino_allocations": 870000
+      "non_eu_plus_nino_allocations": 868000
     },
     {
-      "period": "YE Sep 24 R",
+      "period": "YE Sep 24",
       "non_eu_plus_visa_holder_ltim": 834000,
       "non_eu_plus_visas_granted_ho": 917000,
-      "non_eu_plus_nino_allocations": 752000
+      "non_eu_plus_nino_allocations": 750000
     },
     {
-      "period": "YE Dec 24 R",
+      "period": "YE Dec 24",
       "non_eu_plus_visa_holder_ltim": 685000,
       "non_eu_plus_visas_granted_ho": 799000,
-      "non_eu_plus_nino_allocations": 616000
+      "non_eu_plus_nino_allocations": 614000
     },
     {
-      "period": "YE Mar 25 P R",
-      "non_eu_plus_visa_holder_ltim": 622000,
-      "non_eu_plus_visas_granted_ho": 725000,
-      "non_eu_plus_nino_allocations": 583000
+      "period": "YE Mar 25 R",
+      "non_eu_plus_visa_holder_ltim": 612000,
+      "non_eu_plus_visas_granted_ho": 724000,
+      "non_eu_plus_nino_allocations": 581000
     },
     {
-      "period": "YE Jun 25 P R",
-      "non_eu_plus_visa_holder_ltim": 577000,
-      "non_eu_plus_visas_granted_ho": 702000,
-      "non_eu_plus_nino_allocations": 571000
+      "period": "YE Jun 25 R",
+      "non_eu_plus_visa_holder_ltim": 571000,
+      "non_eu_plus_visas_granted_ho": 701000,
+      "non_eu_plus_nino_allocations": 569000
     },
     {
-      "period": "YE Sep 25 P",
-      "non_eu_plus_visa_holder_ltim": 557000,
-      "non_eu_plus_visas_granted_ho": 692000,
-      "non_eu_plus_nino_allocations": 586000
+      "period": "YE Sep 25 P R",
+      "non_eu_plus_visa_holder_ltim": 561000,
+      "non_eu_plus_visas_granted_ho": 689000,
+      "non_eu_plus_nino_allocations": 584000
     },
     {
-      "period": "YE Dec 25 P",
-      "non_eu_plus_visa_holder_ltim": 533000,
-      "non_eu_plus_visas_granted_ho": 664000,
-      "non_eu_plus_nino_allocations": 550000
+      "period": "YE Dec 25 P R",
+      "non_eu_plus_visa_holder_ltim": 542000,
+      "non_eu_plus_visas_granted_ho": 660000,
+      "non_eu_plus_nino_allocations": 549000
+    },
+    {
+      "period": "YE Mar 26 P",
+      "non_eu_plus_visa_holder_ltim": 505000,
+      "non_eu_plus_visas_granted_ho": 627000,
+      "non_eu_plus_nino_allocations": 505000
+    },
+    {
+      "period": "YE Jun 26 P",
+      "non_eu_plus_visa_holder_ltim": 473000,
+      "non_eu_plus_visas_granted_ho": 582000,
+      "non_eu_plus_nino_allocations": null
     }
   ],
   "eu_plus_breakdown": [
@@ -4890,7 +7015,7 @@
     },
     {
       "flow": "immigration",
-      "period": "YE Sep 24 R",
+      "period": "YE Sep 24",
       "all_eu_plus": 94000,
       "eu_settled_status": 53000,
       "eu_plus_visa_holder": 33000,
@@ -4898,7 +7023,7 @@
     },
     {
       "flow": "immigration",
-      "period": "YE Dec 24 R",
+      "period": "YE Dec 24",
       "all_eu_plus": 91000,
       "eu_settled_status": 51000,
       "eu_plus_visa_holder": 34000,
@@ -4906,34 +7031,50 @@
     },
     {
       "flow": "immigration",
-      "period": "YE Mar 25 P R",
-      "all_eu_plus": 91000,
-      "eu_settled_status": 49000,
-      "eu_plus_visa_holder": 34000,
+      "period": "YE Mar 25 R",
+      "all_eu_plus": 94000,
+      "eu_settled_status": 53000,
+      "eu_plus_visa_holder": 32000,
       "irish_nationals": 8000
     },
     {
       "flow": "immigration",
-      "period": "YE Jun 25 P R",
-      "all_eu_plus": 84000,
-      "eu_settled_status": 43000,
+      "period": "YE Jun 25 R",
+      "all_eu_plus": 95000,
+      "eu_settled_status": 54000,
       "eu_plus_visa_holder": 33000,
       "irish_nationals": 8000
     },
     {
       "flow": "immigration",
-      "period": "YE Sep 25 P",
-      "all_eu_plus": 83000,
-      "eu_settled_status": 41000,
-      "eu_plus_visa_holder": 35000,
-      "irish_nationals": 7000
+      "period": "YE Sep 25 P R",
+      "all_eu_plus": 98000,
+      "eu_settled_status": 54000,
+      "eu_plus_visa_holder": 36000,
+      "irish_nationals": 9000
     },
     {
       "flow": "immigration",
-      "period": "YE Dec 25 P",
-      "all_eu_plus": 76000,
+      "period": "YE Dec 25 P R",
+      "all_eu_plus": 92000,
+      "eu_settled_status": 48000,
+      "eu_plus_visa_holder": 36000,
+      "irish_nationals": 8000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Mar 26 P",
+      "all_eu_plus": 87000,
+      "eu_settled_status": 42000,
+      "eu_plus_visa_holder": 37000,
+      "irish_nationals": 8000
+    },
+    {
+      "flow": "immigration",
+      "period": "YE Jun 26 P",
+      "all_eu_plus": 79000,
       "eu_settled_status": 35000,
-      "eu_plus_visa_holder": 34000,
+      "eu_plus_visa_holder": 37000,
       "irish_nationals": 7000
     },
     {
@@ -5042,7 +7183,7 @@
     },
     {
       "flow": "emigration",
-      "period": "YE Sep 24 R",
+      "period": "YE Sep 24",
       "all_eu_plus": 158000,
       "eu_settled_status": 139000,
       "eu_plus_visa_holder": 12000,
@@ -5050,7 +7191,7 @@
     },
     {
       "flow": "emigration",
-      "period": "YE Dec 24 R",
+      "period": "YE Dec 24",
       "all_eu_plus": 155000,
       "eu_settled_status": 135000,
       "eu_plus_visa_holder": 13000,
@@ -5058,34 +7199,50 @@
     },
     {
       "flow": "emigration",
-      "period": "YE Mar 25 P R",
-      "all_eu_plus": 148000,
-      "eu_settled_status": 129000,
+      "period": "YE Mar 25 R",
+      "all_eu_plus": 154000,
+      "eu_settled_status": 134000,
       "eu_plus_visa_holder": 13000,
       "irish_nationals": 6000
     },
     {
       "flow": "emigration",
-      "period": "YE Jun 25 P R",
-      "all_eu_plus": 137000,
-      "eu_settled_status": 119000,
-      "eu_plus_visa_holder": 13000,
+      "period": "YE Jun 25 R",
+      "all_eu_plus": 145000,
+      "eu_settled_status": 125000,
+      "eu_plus_visa_holder": 14000,
       "irish_nationals": 6000
     },
     {
       "flow": "emigration",
-      "period": "YE Sep 25 P",
+      "period": "YE Sep 25 P R",
+      "all_eu_plus": 134000,
+      "eu_settled_status": 114000,
+      "eu_plus_visa_holder": 15000,
+      "irish_nationals": 6000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Dec 25 P R",
       "all_eu_plus": 130000,
-      "eu_settled_status": 111000,
-      "eu_plus_visa_holder": 13000,
+      "eu_settled_status": 109000,
+      "eu_plus_visa_holder": 15000,
       "irish_nationals": 5000
     },
     {
       "flow": "emigration",
-      "period": "YE Dec 25 P",
-      "all_eu_plus": 118000,
-      "eu_settled_status": 100000,
-      "eu_plus_visa_holder": 14000,
+      "period": "YE Mar 26 P",
+      "all_eu_plus": 133000,
+      "eu_settled_status": 111000,
+      "eu_plus_visa_holder": 16000,
+      "irish_nationals": 5000
+    },
+    {
+      "flow": "emigration",
+      "period": "YE Jun 26 P",
+      "all_eu_plus": 124000,
+      "eu_settled_status": 103000,
+      "eu_plus_visa_holder": 16000,
       "irish_nationals": 5000
     },
     {
@@ -5194,7 +7351,7 @@
     },
     {
       "flow": "net_migration",
-      "period": "YE Sep 24 R",
+      "period": "YE Sep 24",
       "all_eu_plus": -64000,
       "eu_settled_status": -86000,
       "eu_plus_visa_holder": 21000,
@@ -5202,7 +7359,7 @@
     },
     {
       "flow": "net_migration",
-      "period": "YE Dec 24 R",
+      "period": "YE Dec 24",
       "all_eu_plus": -63000,
       "eu_settled_status": -84000,
       "eu_plus_visa_holder": 20000,
@@ -5210,33 +7367,49 @@
     },
     {
       "flow": "net_migration",
-      "period": "YE Mar 25 P R",
-      "all_eu_plus": -58000,
-      "eu_settled_status": -80000,
-      "eu_plus_visa_holder": 20000,
+      "period": "YE Mar 25 R",
+      "all_eu_plus": -60000,
+      "eu_settled_status": -81000,
+      "eu_plus_visa_holder": 19000,
       "irish_nationals": 2000
     },
     {
       "flow": "net_migration",
-      "period": "YE Jun 25 P R",
-      "all_eu_plus": -53000,
-      "eu_settled_status": -76000,
+      "period": "YE Jun 25 R",
+      "all_eu_plus": -51000,
+      "eu_settled_status": -72000,
+      "eu_plus_visa_holder": 19000,
+      "irish_nationals": 3000
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Sep 25 P R",
+      "all_eu_plus": -36000,
+      "eu_settled_status": -60000,
+      "eu_plus_visa_holder": 21000,
+      "irish_nationals": 3000
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Dec 25 P R",
+      "all_eu_plus": -38000,
+      "eu_settled_status": -62000,
+      "eu_plus_visa_holder": 21000,
+      "irish_nationals": 3000
+    },
+    {
+      "flow": "net_migration",
+      "period": "YE Mar 26 P",
+      "all_eu_plus": -46000,
+      "eu_settled_status": -69000,
       "eu_plus_visa_holder": 21000,
       "irish_nationals": 2000
     },
     {
       "flow": "net_migration",
-      "period": "YE Sep 25 P",
-      "all_eu_plus": -47000,
-      "eu_settled_status": -71000,
-      "eu_plus_visa_holder": 21000,
-      "irish_nationals": 2000
-    },
-    {
-      "flow": "net_migration",
-      "period": "YE Dec 25 P",
-      "all_eu_plus": -42000,
-      "eu_settled_status": -65000,
+      "period": "YE Jun 26 P",
+      "all_eu_plus": -45000,
+      "eu_settled_status": -68000,
       "eu_plus_visa_holder": 21000,
       "irish_nationals": 2000
     }
