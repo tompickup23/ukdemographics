@@ -365,8 +365,8 @@ export const journeySource = {
   nextRelease: journey.next_release as string | null,
   tableCode: journey.table.code as string,
   tableTitle: display(journey.table.title),
-  notes: journey.notes as { number: number; text: string }[],
-  definitions: journey.definitions as { key: string; text: string }[],
+  notes: (journey.notes as { number: number; text: string }[]).map((n) => ({ ...n, text: display(n.text) })),
+  definitions: (journey.definitions as { key: string; text: string }[]).map((d) => ({ ...d, text: display(d.text) })),
   shareNote: journey.share_note as string
 };
 

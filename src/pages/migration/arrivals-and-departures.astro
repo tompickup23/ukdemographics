@@ -84,7 +84,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
 >
   <nav class="ad-crumb" aria-label="Breadcrumb"><a href="/migration/">Net migration</a></nav>
   <h1>Arrivals and departures</h1>
-  <p class="ad-lede">Who came to live in the UK and who left, by age, sex and broad nationality group, with what official records show about the routes people arrive on. Every figure is an observed count from an official release, printed as the publisher gives it. Nothing on this page is modelled, and the page makes no estimate of cost. The <a href="#sources">sources</a> are listed at the foot of the page.</p>
+  <p class="ad-lede">Who came to live in the UK and who left, by age, sex and broad nationality group, with what official records show about the routes people arrive on. Every figure is an observed count from one of four official releases: the Office for National Statistics' long-term international migration estimates, the Home Office's visa holder earnings statistics and Migrant journey report, and DWP's Universal Credit statistics. Each is printed as the publisher gives it. Nothing on this page is modelled, and the page makes no estimate of cost. The <a href="#sources">sources</a> are listed in full at the foot of the page.</p>
 
   <section aria-labelledby="ad-latest">
     <h2 id="ad-latest" class="ad-h2">The {latestLong}{latestMarks.provisional ? ", provisional" : ""}</h2>
@@ -110,14 +110,6 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
   <section aria-labelledby="ad-pyramid" class="flow-pyramids" data-flow-pyramids>
     <h2 id="ad-pyramid" class="ad-h2">Arrivals and departures by age and sex</h2>
     <p class="ad-text">Each chart puts departures on the left and arrivals on the right, with the age bands ONS publishes. In each band the upper bar is males and the lower bar females. All four charts share one scale, so a longer bar is more people wherever it appears.</p>
-    <div class="fp-british-notes">
-      <strong>Two notes on the British figures.</strong>
-      <ul>
-        {BRITISH_METHOD_FROM && <li>ONS changed its method for British nationals: its estimates from the year ending {BRITISH_METHOD_FROM} come from tax and benefit records, and ONS says earlier British figures should not be compared with them.</li>}
-        <li>The latest period is provisional{BRITISH_PROJECTION_NOTE ? `. ${BRITISH_PROJECTION_NOTE}` : "."}</li>
-      </ul>
-    </div>
-
     <div class="fp-controls" data-fp="controls">
       <label for="fp-period">Period</label>
       <select id="fp-period" data-fp="period">
@@ -135,6 +127,15 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
             <span class="fp-period" data-fp="period-label">{periodLabel(g.key, latest)}</span>
             <span class="fp-what">{g.what}</span>
           </figcaption>
+          {g.key === "british" && (
+            <div class="fp-british-notes" data-fp="british-notes">
+              <strong>Two notes on the British figures.</strong>
+              <ul>
+                {BRITISH_METHOD_FROM && <li>ONS changed its method for British nationals: its estimates from the year ending {BRITISH_METHOD_FROM} come from tax and benefit records, and ONS says earlier British figures should not be compared with them.</li>}
+                <li>The latest period is provisional{BRITISH_PROJECTION_NOTE ? `. ${BRITISH_PROJECTION_NOTE}` : "."}</li>
+              </ul>
+            </div>
+          )}
           <div class="fp-plot" style={`aspect-ratio: ${FLOW_GEOMETRY.width} / ${FLOW_GEOMETRY.height}`} set:html={renderFlowPyramidSvg(g.key, latest, `fp-${g.key}`)} />
           <div class="ad-scroll" tabindex="0" role="region" aria-label={`${g.label}, figures for the chart`}>
             <table class="ad-table fp-table">
@@ -206,7 +207,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
 
   <section aria-labelledby="ad-paye" class="ad-paye">
     <h2 id="ad-paye" class="ad-h2">What visa holders paid through PAYE, by route</h2>
-    <p class="ad-text">The Home Office matched visa records to HMRC's Pay As You Earn records. For each route and type of applicant in the {payeYear} it gives how many people could work, the share found with PAYE earnings, their median annual earnings, how many had Income Tax deducted through PAYE, the total deducted and the median. Rows keep the publisher's fixed order: grant type, then work, study and family routes. Nothing is sorted by value.</p>
+    <p class="ad-text">The Home Office matched visa records to HMRC's Pay As You Earn records. For each route and type of applicant in the {payeYear} it gives how many people were eligible to earn, the share found with PAYE earnings, their median annual earnings, how many had Income Tax deducted through PAYE, the total deducted and the median. Rows keep the publisher's fixed order: grant type, then work, study and family routes. Nothing is sorted by value.</p>
     <div class="paye-caveats" data-ad="paye-caveats">
       <h3 class="ad-h3">Read these before the figures</h3>
       <dl>
@@ -230,7 +231,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
           <div class="ad-scroll" tabindex="0" role="region" aria-label={`${gt.label}, PAYE figures by route`}>
             <table class="ad-table paye-table" data-grant={gt.key}>
               <caption>{gt.label}, {payeYear}, {payeSource.geography}. Home Office, {payeSource.title}.</caption>
-              <thead><tr><th scope="col">Route</th><th scope="col">Applicant</th><th scope="col">Could work</th><th scope="col">Found with PAYE earnings</th><th scope="col">Median annual earnings</th><th scope="col">Income Tax deducted: people</th><th scope="col">Income Tax deducted: total</th><th scope="col">Income Tax deducted: median</th></tr></thead>
+              <thead><tr><th scope="col">Route</th><th scope="col">Applicant</th><th scope="col">Eligible to earn</th><th scope="col">Found with PAYE earnings</th><th scope="col">Median annual earnings</th><th scope="col">Income Tax deducted: people</th><th scope="col">Income Tax deducted: total</th><th scope="col">Income Tax deducted: median</th></tr></thead>
               {groups.map((grp) => (
                 <tbody>
                   <tr class="paye-group"><th scope="rowgroup" colspan="8">{grp}</th></tr>
@@ -269,7 +270,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
 
   <section aria-labelledby="ad-uc" class="ad-uc">
     <h2 id="ad-uc" class="ad-h2">Universal Credit by immigration status</h2>
-    <p class="ad-text">DWP counts the people on Universal Credit in {ucSource.geography} by the immigration status recorded in its Habitual Residence Test data. The categories are DWP's own, in DWP's order. They are not the ONS nationality groups used above and are not matched to them. DWP: “{ucSource.status}” “{ucSource.referenceDay}”</p>
+    <p class="ad-text">DWP counts the people on Universal Credit in {ucSource.geography} by the immigration status recorded in its Habitual Residence Test data. The categories are DWP's own, in DWP's order. They are not the ONS nationality groups used above and are not matched to them. DWP says: “{ucSource.status}” Each count is taken on one day of the month: “{ucSource.referenceDay}”</p>
     <div class="ad-scroll" tabindex="0" role="region" aria-label="People on Universal Credit by immigration status, table">
       <table class="ad-table uc-table">
         <caption>People on Universal Credit by immigration status, {ucSource.geography}. DWP, {ucSource.title}, table {ucSource.table1.number}. The bar shows {monthLong(UC_LATEST_MONTH)} on one scale.</caption>

@@ -14,6 +14,8 @@ import {
   flowSource,
   flowValue,
   irishInLatest,
+  BRITISH_PROJECTION_NOTE,
+  journeySource,
   REASONS_TABLE,
   ltimSource,
   reasonsLatest,
@@ -239,6 +241,32 @@ describe("copy rules", () => {
     expect(display("CTA - UK, Ireland, Right of Abode")).toBe("CTA (UK, Ireland, Right of Abode)");
     expect(display("Tier 2 - General")).toBe("Tier 2: General");
     expect(display("self-employment")).toBe("self-employment");
+  });
+
+  it("prints no dash in any publisher text the page shows", () => {
+    const texts = [
+      ...flowSource.notes,
+      ...flowSource.tables.map((t) => t.title),
+      ...FLOW_GROUPS.map((g) => g.what),
+      BRITISH_PROJECTION_NOTE ?? "",
+      ...payeSource.caveats.map((c) => `${c.text} ${c.source}`),
+      ...payeSource.tables.map((t) => t.title),
+      payeSource.title,
+      payeSource.nextReleaseNote ?? "",
+      ...ucSource.notes,
+      ucSource.status,
+      ucSource.referenceDay,
+      ucSource.title,
+      ucSource.table1.title,
+      ucSource.table2.title,
+      ...Object.values(ucSource.employmentStates),
+      ...journeySource.notes.map((n) => n.text),
+      ...journeySource.definitions.map((d) => d.text),
+      journeySource.tableTitle,
+      journeySource.shareNote,
+      journeySource.title
+    ];
+    for (const t of texts) expect(t).not.toMatch(DASHES);
   });
 
   it("types no figure into the page template", () => {
