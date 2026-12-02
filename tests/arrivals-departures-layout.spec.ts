@@ -37,7 +37,7 @@ test.describe("arrivals and departures", () => {
       await expect(panel.locator(".fp-table tbody tr")).toHaveCount(8);
     }
     await expect(page.locator("svg.sc-svg").first()).toBeVisible();
-    await expect(page.locator(".paye-caveats [data-caveat]")).toHaveCount(7);
+    await expect(page.locator(".paye-caveats [data-caveat]")).toHaveCount(8);
     await expect(page.locator(".paye-table")).toHaveCount(2);
     await expect(page.locator(".uc-table tbody tr").first()).toBeVisible();
     await expect(page.locator("#sources")).toBeVisible();

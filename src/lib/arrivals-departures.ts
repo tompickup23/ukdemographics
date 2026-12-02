@@ -156,7 +156,7 @@ export function flowHeadline(period = LATEST_FLOW_PERIOD) {
 /** One scale for every panel and every period, so neither the period control nor the group moves it. */
 function niceScale(max: number): { max: number; step: number } {
   if (!(max > 0)) return { max: 1, step: 1 };
-  const raw = max / 4;
+  const raw = max / 5;
   const pow = Math.pow(10, Math.floor(Math.log10(raw)));
   const step = [1, 2, 2.5, 5, 10].map((m) => m * pow).find((s) => s >= raw)!;
   return { max: Math.ceil(max / step) * step, step };
@@ -463,6 +463,7 @@ export const PAYE_LATEST_YEAR: string = paye.years[paye.years.length - 1];
 /** The caveats BUILD_CONTROL requires beside the figures, in this order. */
 export const PAYE_REQUIRED_CAVEATS = [
   { key: "not_final_liability", heading: "Not the final Income Tax bill" },
+  { key: "unmatched_counted_as_no_earnings", heading: "Unmatched records count as no PAYE earnings" },
   { key: "paye_only", heading: "PAYE only" },
   { key: "no_national_insurance", heading: "No National Insurance" },
   { key: "no_self_assessment", heading: "No Self Assessment" },
