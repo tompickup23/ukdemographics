@@ -183,7 +183,7 @@ export const FLOW_GEOMETRY = {
   top: 44,
   rowHeight: 32,
   barHeight: 11,
-  gutter: 76,
+  gutter: 84,
   margin: 14
 };
 
@@ -349,10 +349,9 @@ export function renderReasonsSvg(data: NonNullable<ReturnType<typeof reasonsLate
   data.rows.forEach((r, i) => {
     const y = top + i * row;
     parts.push(`<text class="fp-age" x="${labelW - 8}" y="${y + bh + 5}" text-anchor="end">${esc(r.label)}</text>`);
-    const wa = r1(((r.arrivals ?? 0) / max.max) * span);
-    const wd = r1(((r.departures ?? 0) / max.max) * span);
-    parts.push(`<rect class="fp-m" x="${labelW}" y="${y}" width="${Math.max(0, wa)}" height="${bh}" />`);
-    parts.push(`<rect class="fp-f" x="${labelW}" y="${y + bh + 2}" width="${Math.max(0, wd)}" height="${bh}" />`);
+    // A missing value draws no bar; the table beneath says "Not available".
+    if (r.arrivals != null) parts.push(`<rect class="fp-m" x="${labelW}" y="${y}" width="${Math.max(0, r1((r.arrivals / max.max) * span))}" height="${bh}" />`);
+    if (r.departures != null) parts.push(`<rect class="fp-f" x="${labelW}" y="${y + bh + 2}" width="${Math.max(0, r1((r.departures / max.max) * span))}" height="${bh}" />`);
   });
   parts.push(`<line class="fp-axis" x1="${labelW}" x2="${labelW}" y1="${top - 4}" y2="${H - 10}" />`);
   parts.push(`</svg>`);
@@ -469,6 +468,7 @@ export const PAYE_LATEST_YEAR: string = paye.years[paye.years.length - 1];
 
 /** The caveats BUILD_CONTROL requires beside the figures, in this order. */
 export const PAYE_REQUIRED_CAVEATS = [
+  { key: "lower_bound", heading: "A lower bound" },
   { key: "not_final_liability", heading: "Not the final Income Tax bill" },
   { key: "unmatched_counted_as_no_earnings", heading: "Unmatched records count as no PAYE earnings" },
   { key: "paye_only", heading: "PAYE only" },

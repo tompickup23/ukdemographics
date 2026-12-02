@@ -37,7 +37,8 @@ test.describe("arrivals and departures", () => {
       await expect(panel.locator(".fp-table tbody tr")).toHaveCount(8);
     }
     await expect(page.locator("svg.sc-svg").first()).toBeVisible();
-    await expect(page.locator(".paye-caveats [data-caveat]")).toHaveCount(8);
+    // Nine Home Office caveats: lower bound, final liability, unmatched records, PAYE only, NI, SA, switch, settlement, match rate.
+    await expect(page.locator(".paye-caveats [data-caveat]")).toHaveCount(9);
     await expect(page.locator(".paye-table")).toHaveCount(2);
     await expect(page.locator(".uc-table tbody tr").first()).toBeVisible();
     await expect(page.locator("#sources")).toBeVisible();

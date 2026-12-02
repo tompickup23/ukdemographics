@@ -130,10 +130,10 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
           </figcaption>
           {g.key === "british" && (
             <div class="fp-british-notes" data-fp="british-notes">
-              <strong>Two notes on the British figures.</strong>
+              <strong>Notes on the British figures.</strong>
               <ul>
-                {BRITISH_METHOD_FROM && <li>ONS changed its method for British nationals: its estimates from the year ending {BRITISH_METHOD_FROM} come from tax and benefit records, and ONS says earlier British figures should not be compared with them.</li>}
-                <li>The latest period is provisional{BRITISH_PROJECTION_NOTE ? `. ${BRITISH_PROJECTION_NOTE}` : "."}</li>
+                {BRITISH_METHOD_FROM && <li>ONS changed its method for British nationals: its estimates from the year ending {BRITISH_METHOD_FROM} come from tax and benefit records, and ONS says earlier British figures should not be compared with them (Notes sheet of the data tables).</li>}
+                {periodMarkers("british", latest).provisional && <li>The latest period is provisional{BRITISH_PROJECTION_NOTE ? `. ${BRITISH_PROJECTION_NOTE}` : "."}</li>}
               </ul>
             </div>
           )}
@@ -164,7 +164,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
 
   <section aria-labelledby="ad-stay" class="ad-stay">
     <h2 id="ad-stay" class="ad-h2">How long people keep their leave, by route</h2>
-    <p class="ad-text">The Home Office follows each person from their first grant of leave and records, at the end of each year, whether they still hold valid leave, have been granted indefinite leave to remain (settlement), or their leave has expired. The charts follow journeys that started in {STAY_COHORT}, the most recent year the table follows for ten full years or more, by the route of first leave, in the order the table gives them. Leave expired means the permission ended. It does not show that the person left the country.</p>
+    <p class="ad-text">The Home Office follows each person from their first grant of leave and records, at the end of each year, whether they still hold valid leave, have been granted indefinite leave to remain (settlement), or their leave has expired. The charts follow journeys that started in {STAY_COHORT}, the most recent year the table follows for ten full years or more, by the route of first leave, in alphabetical order. Leave expired means the permission ended. It does not show that the person left the country.</p>
     {journeyStart && <p class="ad-note">Home Office: “{journeyStart}”</p>}
     {leaveNotPresence && <p class="ad-note">Home Office: “{leaveNotPresence}”</p>}
     {validNotPresence && <p class="ad-note">Home Office, note to the table: “{validNotPresence}”</p>}
@@ -283,7 +283,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
               <th scope="row">{r.status}</th>
               <td>{fmt(r.latest)}</td>
               <td>{fmt(r.yearEarlier)}</td>
-              <td class="uc-bar-cell" aria-hidden="true"><span class="uc-bar" style={`width: ${(((r.latest ?? 0) / ucMax) * 100).toFixed(1)}%`}></span></td>
+              <td class="uc-bar-cell" aria-hidden="true">{r.latest != null && <span class="uc-bar" style={`width: ${((r.latest / ucMax) * 100).toFixed(1)}%`}></span>}</td>
             </tr>
           ))}
         </tbody>
@@ -323,7 +323,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
   {reasons && (
     <section aria-labelledby="ad-reasons" class="ad-reasons">
       <h2 id="ad-reasons" class="ad-h2">Non-EU+ arrivals and departures by reason</h2>
-      <p class="ad-text">For non-EU+ nationals ONS gives the reason for migration of the people arriving and of the people leaving in the {periodLong(reasons.period)}{reasons.provisional ? ", provisional" : ""}. ONS says the reasons are “the initial reasons for why individuals arrive in the UK” and “do not show visas an individual may have transferred to”. Asylum counts people who claimed asylum within a year of arriving, whether they came by a regular route or arrived irregularly. The reasons are in ONS's order.</p>
+      <p class="ad-text">For non-EU+ nationals ONS gives the reason for migration of the people arriving and of the people leaving in the {periodLong(reasons.period)}{reasons.provisional ? ", provisional" : ""}. ONS says the reasons are “the initial reasons for why individuals arrive in the UK” and “do not show visas an individual may have transferred to” (Notes sheet of the data tables). Asylum counts people who claimed asylum within a year of arriving, whether they came by a regular route or arrived irregularly. The reasons are in ONS's order.</p>
       <div class="ad-chart" set:html={renderReasonsSvg(reasons)} />
       <div class="ad-scroll" tabindex="0" role="region" aria-label="Non-EU+ arrivals and departures by reason, table">
         <table class="ad-table rs-table">
@@ -421,7 +421,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
   .fp-m { fill: var(--series-1); }
   .fp-f { fill: var(--series-2); }
   .fp-head { fill: var(--text); font-size: 14px; font-weight: 600; }
-  .fp-sub, .fp-tick { fill: var(--text-muted); font-size: 12px; }
+  .fp-sub, .fp-tick { fill: var(--text-muted); font-size: 13px; }
   .fp-age { fill: var(--text); font-size: 13px; }
   .fp-grid { stroke: var(--border); stroke-width: 1; }
   .fp-axis { stroke: var(--text-muted); stroke-width: 1; }
