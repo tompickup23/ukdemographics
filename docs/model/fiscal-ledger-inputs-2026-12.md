@@ -77,13 +77,44 @@ Every input comes from a `figures_ledger.csv` row marked verified (MAC-01 to MAC
 | IPPR, SW adult dependants | 75,000 × £3,000 = £0.225bn | 0 | Pass |
 | IPPR, H&C adult dependants | 129,000 × minus £67,000 = minus £8.643bn | -9 | Pass |
 | IPPR, total | £114.784bn, from unrounded lines | roughly £115 billion | Pass. The printed rows add to 114; IPPR's table note says "Figures may not sum due to rounding" |
-| OBR C4.13 at 82, low / average / high | sum of yearly values from 25 | minus 653 / plus 405 / plus 1,010 (£ thousand) | Pass, and equal to the stored cell to 9 decimals |
+| OBR C4.13 at 82, low / average / high | sum of yearly values from 25 | minus 653 / plus 405 / plus 1,010 (£ thousand) | Pass. Equal to the stored cell to 9 decimals, which is true by construction (see below) |
 | OBR C4.13 at 100, low / average / high | sum of yearly values from 25 | minus 1,554.7 / minus 405.0 / plus 251.9 | Pass, as above |
 | OBR C4.13 resident line against C4.6 bands (extra) | running total of C4.6 net contribution, ten years per band | C4.13 resident line at 9, 19, ... 99 | Pass to 9 decimals |
 
 No tier A figure failed, so there is no documented expected failure.
 
 **What the OBR tier A test proves, and what it does not.** The C4.13 sheet publishes only the cumulative series; it has no yearly migrant series. The engine takes the yearly values as the year on year differences of the stored cumulative series (the first year, age 25, is the stored value itself, which includes the £20,000 capital cost at arrival), then sums them back. Summing those differences returns the stored value by construction, so for the migrant paths this test checks the engine's age indexing, start age and summation, not the OBR's model. The resident check against C4.6 is the independent one: two sheets, one banded and one cumulative, agree exactly.
+
+### 4.1 What the harness can and cannot detect
+
+Added after the independent source check of this pull request (Reports repo, `Website_Audits/ukd_fiscal_in_v_out_research_2026-12-02/prs_188_189_190_source_check.md`, defects 1 and 2).
+
+**The rounding blind spot.** Tier A compares the engine with totals printed to £0.1 billion (Home Office) or to a whole billion (IPPR). On its own it cannot see an input error whose effect on a line stays inside half a printed step. With the other input of each line held at its stored value, these ranges of a single input all reproduce the printed row:
+
+| Line | Printed | Per person value that still passes | People that still pass |
+|---|---|---|---|
+| Home Office, care workers | £4.2 billion | minus £35,470.1 to minus £36,324.8 | 115,277.8 to 118,055.6 |
+| Home Office, adult dependants | £5.3 billion | minus £66,455.7 to minus £67,721.5 | 78,358.2 to 79,850.7 |
+| IPPR, SW main applicants | 113 | £685,975.6 to £692,073.2 | 163,280.1 to 164,731.5 |
+| IPPR, H&C main applicants | 10 | £50,264.6 to £55,555.6 | 175,925.9 to 194,444.4 |
+| IPPR, SW adult dependants | 0 | minus £6,666.7 to £6,666.7 | any number up to 166,666.7 |
+| IPPR, H&C adult dependants | -9 | minus £65,891.5 to minus £73,643.4 | 126,865.7 to 141,791.0 |
+
+Each end is half a printed step divided by the other input; the end values themselves sit on the rounding boundary. So the source check's examples (£689,000 changed to £690,000; 75,000 SW dependants changed to 57,000) pass tier A alone.
+
+**What now closes it** (`tests/fiscal-ledger.test.ts`, "tier A without the rounding"):
+
+1. Every input and target must equal the number printed in its own quoted source words (`source.quoted`), exactly. Any change to a value that does not also change its quotation fails, at any size, including £1 or one person.
+2. Every quoted sentence must appear in the held raw text of its document (MAC 2025 report, MAC annual report 2025, Home Office note, IPPR article; Reports research folder). This catches a value changed together with its quotation, when the raw text is present. Bare IPPR table cells ("113", "-9") are too short to locate and are not searched for.
+3. Each line's unrounded product is pinned exactly (for example 164,000 × £689,000 = £112,996,000,000), and so are both scenario totals. Any change to any input moves a product and fails.
+
+**What it still cannot detect.**
+
+- A value changed together with its quotation when the held raw text is absent: in CI, where the Reports repo is not checked out, test 2 is skipped and says so by name. Tests 1 and 3 run everywhere, so in CI such an edit needs the value, the quotation and the pinned product all changed together.
+- An error in the source document itself, or a quotation taken from the wrong place in the right document. Those are what the source check is for; every value was confirmed there against the raw text.
+- Whether IPPR used exactly the MAC values the ledger notes identify (section 5).
+
+**The OBR extract.** The C4.13 test above sums year on year differences of the stored cumulative series, which returns the stored cell whatever the data. Its test names now say so. The cells themselves are checked by `tests/fiscal-ledger-cells.test.ts`, which re-reads 37 cells by fixed address (18 in C4.13, 5 in C4.6, 4 in CC.1, 5 in CC.2, 5 in CC.3), each with its row label and column header, then compares every stored value (484 in the 2024 workbook, 160 in the 2026 one) with its cell. It checks each workbook's sha256 first. A workbook that is absent skips its tests, and the skipped test's name gives the missing path and how to get it; neither workbook is committed, so in CI these tests are skipped and the check is a local one, run before any change to the extract. Raising one C4.13 cell or one CC.3 cell by 5 fails four of its six tests.
 
 ### Tier B (reported, not asserted)
 
@@ -102,6 +133,7 @@ Discounting alone turns the average wage path at 100 from negative to positive, 
 ## 5. What could not be verified
 
 - The volumes 117,000 and 79,000 (Home Office) and 164,000, 75,000, 189,000 and 129,000 (IPPR) are the bodies' own derived figures. Their derivations (settlement forecasts, the 62% and 47% shares, IPPR's use of Migrant Journey and Home Office management information) were not re-checked; the harness takes them as printed.
+- The Home Office volumes are printed with their derivation ("189,000 * 62% = 117,000" and "274,000 * 62% * 47% = 79,000", section 2.2). The first agrees with its own arithmetic (117,180 to the nearest thousand). The second does not: 274,000 × 0.62 × 0.47 is 79,843.6, which is 80,000 to the nearest thousand, not 79,000. The note does not say whether it worked from unrounded shares. The harness uses 79,000, the figure the note multiplies by in section 2.3 to reach its £5.3 billion; nothing here changes it.
 - IPPR does not print its per person values. The tier A pass shows that the MAC values identified in the ledger notes (section 4, item 6) reproduce every IPPR row; it does not show IPPR used exactly those values. Any per person value from £50,265 to £55,555 for the 189,000 would also round to 10 (pr186 check, N2).
 - The 2026 profiles' price base beyond "2030-31" is not stated.
 - Whether the 2026 bands are plain means of single years, as the 2024 bands are, cannot be tested from the 2026 workbook.

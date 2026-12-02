@@ -9,6 +9,7 @@
  */
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -69,13 +70,111 @@ describe("tier A: IPPR, plus £115 billion (2 November 2026)", () => {
   });
 });
 
+/**
+ * Tier A reconciles to totals printed to £0.1 billion (Home Office) or a whole billion (IPPR),
+ * so an input can be wrong by an amount the rounding hides (source check of PR 188, defect 2).
+ * These tests close that gap: each input must equal the number printed in its own quoted
+ * source words, those words must appear in the held raw text where it is present, and each
+ * line's unrounded product is pinned exactly. Detection limits: docs/model/fiscal-ledger-inputs-2026-12.md, 4.1.
+ */
+describe("tier A without the rounding: exact inputs and unrounded products", () => {
+  /** A number as printed: optional sign, optional £, digits with commas, optional " billion". */
+  const printed = (token: string): number => {
+    const m = /^([+-]?)£?\s?([\d,]+(?:\.\d+)?)( billion)?$/.exec(token.trim());
+    if (!m) throw new Error(`not a printed number: ${token}`);
+    const n = Number(m[2].replace(/,/g, "")) * (m[3] ? 1e9 : 1);
+    return m[1] === "-" ? -n : n;
+  };
+
+  // [record, the token in its quoted words that carries the value, multiplier for the printed
+  // unit, sign the record applies]. The Home Office prints costs as positive "net cost"; the
+  // engine carries the sign of a net contribution. IPPR's table is in £ billions.
+  const INPUTS: [string, Sourced, string, number, 1 | -1][] = [
+    ["MAC SW excl. H&C", MAC.skilledWorkerExclHC, "+£689,000", 1, 1],
+    ["MAC SW stayers", MAC.skilledWorkerExclHCStayers, "+£931,000", 1, 1],
+    ["MAC SW leavers", MAC.skilledWorkerExclHCLeavers, "+£174,000", 1, 1],
+    ["MAC care worker", MAC.careWorker, "-£36,000", 1, 1],
+    ["MAC H&C main applicant", MAC.healthCareMainApplicant, "+£54,000", 1, 1],
+    ["MAC SW adult dependant", MAC.skilledWorkerExclHCAdultDependant, "+£3,000", 1, 1],
+    ["MAC H&C adult dependant", MAC.healthCareAdultDependant, "-£67,000", 1, 1],
+    ["HO care workers", VOLUMES.hoCareWorkers, "117,000", 1, 1],
+    ["HO adult dependants", VOLUMES.hoCareAdultDependants, "79,000", 1, 1],
+    ["IPPR SW main", VOLUMES.ipprSkilledWorkerMain, "164,000", 1, 1],
+    ["IPPR SW dependants", VOLUMES.ipprSkilledWorkerAdultDependants, "75,000", 1, 1],
+    ["IPPR H&C main", VOLUMES.ipprHealthCareMain, "189,000", 1, 1],
+    ["IPPR H&C dependants", VOLUMES.ipprHealthCareAdultDependants, "129,000", 1, 1],
+    ["HO target care workers", TARGETS.hoCareWorkers, "£4.2 billion", 1, -1],
+    ["HO target dependants", TARGETS.hoAdultDependants, "£5.3 billion", 1, -1],
+    ["HO target total", TARGETS.hoTotalTenth, "£9.5 billion", 1, -1],
+    ["HO target total, nearest billion", TARGETS.hoTotalBillion, "£10 billion", 1, -1],
+    ["IPPR row SW main", TARGETS.ipprSkilledWorkerMain, "113", 1e9, 1],
+    ["IPPR row H&C main", TARGETS.ipprHealthCareMain, "10", 1e9, 1],
+    ["IPPR row SW dependants", TARGETS.ipprSkilledWorkerAdultDependants, "0", 1e9, 1],
+    ["IPPR row H&C dependants", TARGETS.ipprHealthCareAdultDependants, "-9", 1e9, 1],
+    ["IPPR total", TARGETS.ipprTotal, "£115 billion", 1, 1]
+  ];
+
+  it("every input and target equals the number printed in its own quoted source words", () => {
+    for (const [name, rec, token, unit, sign] of INPUTS) {
+      expect(rec.source.quoted, `${name}: quoted words`).toContain(token);
+      expect(rec.value, name).toBe(sign * printed(token) * unit);
+    }
+  });
+
+  // The held raw text of each document (Reports repo research folder). Skipped, by name, when absent.
+  const RESEARCH = process.env.FISCAL_RESEARCH_DIR ?? path.join(os.homedir(), "reports/Website_Audits/ukd_fiscal_in_v_out_research_2026-12-02");
+  const RAW_TEXT: Record<string, string> = {
+    "Migration Advisory Committee|The Fiscal Impact of Immigration: Static and Dynamic Estimates for the UK": "source_text/mac2025.txt",
+    "Migration Advisory Committee|Migration Advisory Committee (MAC) annual report, 2025": "ledger_sources/mac_ar2025.txt",
+    "Home Office|Estimated lifetime net fiscal costs for care workers and their adult dependants": "ledger_sources/ho_carework_note.txt",
+    "Institute for Public Policy Research (Morris, M.)|Earned settlement: Decision time": "ledger_sources/ippr_paper.txt"
+  };
+  const squash = (t: string) => t.replace(/[\s\u00a0]+/g, " ").trim();
+  const rawFiles = Object.values(RAW_TEXT).map((f) => path.join(RESEARCH, f));
+  const rawPresent = rawFiles.every((f) => fs.existsSync(f));
+  const rawTest = rawPresent ? it : it.skip;
+  rawTest(
+    rawPresent
+      ? "each quoted source sentence appears in the held raw text of its document"
+      : `SKIPPED: held raw text absent (needs ${rawFiles.join("; ")}); set FISCAL_RESEARCH_DIR`,
+    () => {
+      for (const [name, rec] of INPUTS) {
+        const quoted = rec.source.quoted as string;
+        // The bare table cells ("113", "-9") would match anywhere; only sentences are checked.
+        if (quoted.length < 15) continue;
+        const file = RAW_TEXT[`${rec.source.publisher}|${rec.source.title}`];
+        expect(file, `${name}: no raw text mapped`).toBeTruthy();
+        const raw = squash(fs.readFileSync(path.join(RESEARCH, file), "utf8"));
+        expect(raw.includes(squash(quoted)), `${name}: "${quoted}" not found in ${file}`).toBe(true);
+      }
+    }
+  );
+
+  it("each line's unrounded product is exact (any change to an input moves it)", () => {
+    const products = [...HOME_OFFICE_LINES, ...IPPR_LINES].map((l) => [l.label, lineTotal(l)]);
+    expect(products).toEqual([
+      ["Care workers", -4_212_000_000],
+      ["Adult dependants", -5_293_000_000],
+      ["Skilled worker main applicant (excluding health and care)", 112_996_000_000],
+      ["Health and care worker main applicant", 10_206_000_000],
+      ["Skilled worker adult dependant (excluding health and care)", 225_000_000],
+      ["Health and care worker adult dependant", -8_643_000_000]
+    ]);
+    expect(scenarioTotal(HOME_OFFICE_LINES)).toBe(-9_505_000_000);
+    expect(scenarioTotal(IPPR_LINES)).toBe(114_784_000_000);
+  });
+});
+
 describe("tier A: OBR Chart 4.13 (September 2024, corrected 14 November 2024)", () => {
   for (const { label, age, target } of OBR_C413_TARGETS) {
-    it(`${label} at age ${age}: sum of the yearly series from arrival at 25`, () => {
+    it(`${label} at age ${age}: sum of the yearly series from arrival at 25 (the sum equals the stored cell by construction; the printed reading is the data check)`, () => {
       const cumulative = chart413Cumulative(label);
       const yearly = yearlyFromCumulative(cumulative);
       const sum = cumulativeTo(yearly, age);
-      // Exact against the workbook's own stored value at that age.
+      // True by construction: the yearly values are differences of the stored cumulative series,
+      // so their sum telescopes back to the stored cell whatever the data. This catches faults in
+      // the engine's age indexing, start age and summation only. The stored cells themselves are
+      // checked against the workbooks in tests/fiscal-ledger-cells.test.ts.
       expect(sum).toBeCloseTo(cumulative.values[age] as number, 9);
       // And to the rounding the reading was printed to.
       expect(roundToStep(sum, target.printedStep)).toBeCloseTo(target.value, 9);
