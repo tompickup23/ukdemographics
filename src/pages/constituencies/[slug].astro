@@ -1,5 +1,8 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import CiteThisPage from "../../components/CiteThisPage.astro";
+import { constituencyCitation } from "../../lib/cite";
+import { PCON_SOURCES, pconCsvLatestDate, pconCsvPath } from "../../lib/pcon-downloads";
 import StatCard from "../../components/StatCard.astro";
 import RaceBar from "../../components/RaceBar.astro";
 import MiniMap from "../../components/MiniMap.astro";
@@ -85,6 +88,7 @@ const pageDescription = buildConstituencyDescription(pcon.name, {
 });
 const canonicalUrl = buildAbsoluteUrl(`/constituencies/${pcon.slug}/`);
 const structuredData = buildConstituencyStructuredData(pcon, {
+  csv: { path: pconCsvPath(pcon.slug), dateModified: pconCsvLatestDate() },
   canonicalUrl,
   description: pageDescription,
   snapshotDate: pconDatasetDate(),
@@ -246,6 +250,13 @@ const structuredData = buildConstituencyStructuredData(pcon, {
       </div>
     </section>
   )}
+
+  <CiteThisPage
+    citation={constituencyCitation({ title: pageTitle, url: canonicalUrl, year: pconCsvLatestDate().slice(0, 4), sources: Object.values(PCON_SOURCES), csvPath: pconCsvPath(pcon.slug) }).text}
+    csvPath={pconCsvPath(pcon.slug)}
+    placeName={pcon.name}
+    csvNote={`The CSV holds the election result, PIP count and postcode shares shown above, with a source and date for each row${demog ? "; the estimated snapshot is not in it" : ""}`}
+  />
 </BaseLayout>
 
 <style>
