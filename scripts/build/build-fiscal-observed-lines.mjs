@@ -273,6 +273,16 @@ function buildSlc() {
   const fe = slcBlock(wb, "Table 3A (iii)(iv)", /^Table 3A\. Further Education - England & EU: ICR Student Loans borrowers with a loan balance by repayment cohort and repayment status/, 25, "Table 3A (iii)", "fe_england_eu");
   const eu = slcBlock(wb, "Table 3B", /^Table 3B: Higher Education - EU: ICR Student Loans borrowers with a loan balance by repayment cohort and repayment status/, 34, "Table 3B (i)", "he_eu_tuition");
   const values = [...he, ...fe, ...eu];
+  // The notes on counting, checked where they sit so the counts text below cites real cells.
+  // Footnote [10] is attached to the heading over every column carried (D7, merged D7:R7).
+  for (const [sheetName, fn10, fn14] of [["Table 3A (i)(ii)", 92, 94], ["Table 3A (iii)(iv)", 60, 62], ["Table 3B", 78, 80]]) {
+    const s = wb.Sheets[sheetName];
+    expect(s, sheetName, "D7", /^Number of borrowers with a loan balance \(000s\) \[10\]$/);
+    expect(s, sheetName, `B${fn10}`, /^\[10\]$/);
+    expect(s, sheetName, `C${fn10}`, /The repayment status may be different for each loan account\. Numbers in the Total ICR loans column count each borrower once only\./);
+    expect(s, sheetName, `B${fn14}`, /^\[14\]$/);
+    expect(s, sheetName, `C${fn14}`, /^Borrowers with income contingent loans are shown in the table by their known status at the end of the financial year\./);
+  }
   const check = (sector, name) => ({
     description: `${name}: every repayment status adds to the printed total still owing`,
     total: `${sector}.total_still_owing`,
@@ -295,7 +305,7 @@ function buildSlc() {
     edition_updated_at,
     file,
     counts:
-      "People: borrowers with an outstanding income contingent repayment (ICR) loan balance who have become liable to repay, in thousands, each borrower counted once, by the repayment status SLC held for them at 30 April 2026. Four statuses are under SLC's heading Resident overseas: above the earnings threshold for their country and repaying; above it and defaulted in arrears; below it; and no details of income provided, so placed in arrears. The other statuses and the printed total are carried so the parts can be checked against the total.",
+      "People: borrowers with an outstanding income contingent repayment (ICR) loan balance who have become liable to repay, in thousands, by the repayment status SLC held for them at 30 April 2026. Four statuses are under SLC's heading Resident overseas: above the earnings threshold for their country and repaying; above it and defaulted in arrears; below it; and no details of income provided, so placed in arrears. The other statuses and the printed total are carried so the parts can be checked against the total. On counting, SLC's footnote [10], attached to the heading over every column carried, says each borrower has a loan account for each academic year and that the repayment status may be different for each loan account; its sentence that numbers count each borrower once only refers to a Total ICR loans column, which these tables do not have. Footnote [14] says borrowers are shown by their known status at the end of the financial year. The publication does not say how a borrower whose loan accounts have different statuses is placed. Notes: Table 3A (i)(ii) cells C92 and C94, Table 3A (iii)(iv) C60 and C62, Table 3B C78 and C80.",
     period: "Position at 30 April 2026 (effective date printed on each table).",
     coverage:
       "England: borrowers who took loans as England domiciled students studying in the UK, or as EU domiciled students studying in England (Table 3A). Table 3B is the part of the higher education figures that is EU domiciled tuition fee loan borrowers, so it is inside Table 3A (i), not added to it. Borrowers funded by Scotland, Wales or Northern Ireland are not included.",
@@ -337,9 +347,10 @@ function buildHmrc() {
   const values = [];
   const checks = [];
   const years = {};
+  const tableTitles = [];
   for (const [sheetName, table, group, groupLabel, titlePattern] of HMRC_TABLES) {
     const s = wb.Sheets[sheetName];
-    expect(s, sheetName, "A1", titlePattern);
+    const published_title = expect(s, sheetName, "A1", titlePattern);
     expect(s, sheetName, "A7", /^Tax Year Ending$/);
     expect(s, sheetName, "B7", /^Data Status$/);
     for (const [col, , , , pattern] of HMRC_MEASURES) expect(s, sheetName, `${col}7`, pattern);
@@ -369,6 +380,15 @@ function buildHmrc() {
         tolerance: 1.5
       });
     }
+    const entry = { table, sheet: sheetName, cell: "A1", published_title };
+    const range = /between tax year ending (\d{4}) and tax year ending (\d{4})$/.exec(published_title);
+    if (!range) throw new Error(`${sheetName}!A1 has no year range: ${published_title}`);
+    const [first, last] = [years[group][0], years[group].at(-1)];
+    if (range[1] !== first || range[2] !== last) {
+      const at = (col) => readText(s, `${col}8`);
+      entry.note = `HMRC's own title (${sheetName}!A1) says between tax year ending ${range[1]} and tax year ending ${range[2]}, but its rows run from tax year ending ${first} to ${last}. The first row (${sheetName}!A8, data status ${at("B")}) gives ${at("C")} individuals and £${at("G")} million total tax and NICs liabilities. The rows are carried as printed; the mismatch is in HMRC's table and is not corrected here.`;
+    }
+    tableTitles.push(entry);
   }
   // Table 1 is the published total of the two groups in Tables 2 and 4.
   for (const year of years.combined) {
@@ -395,6 +415,7 @@ function buildHmrc() {
     document: "Statistics on non-domiciled taxpayers in the UK: statistical tables",
     file_title: file.attachment_title,
     tables: HMRC_TABLES.map(([sheetName, table]) => `${table}, sheet ${sheetName}`),
+    table_titles: tableTitles,
     landing: "https://www.gov.uk/government/statistics/statistics-on-non-domiciled-taxpayers-in-the-uk",
     edition_first_published_at,
     edition_updated_at,

@@ -41,6 +41,8 @@ Robots: `www.gov.uk/robots.txt` allows the content API path used to find each fi
 - Table 2's country rows for 2025/26 add to £5,669.2 million against £5,670 million in Table 1a; that is within rounding of 167 rows each to £0.1 million.
 - SLC's overseas counts include EU domiciled students who returned home, so they are not a count of British emigrants. Table 3B gives the EU domiciled part for higher education tuition fee loans only.
 - The SLC correction of 2 July 2026 changed the Future cohorts row, not the row carried here.
+- SLC does not say each borrower is counted once across the repayment statuses. Footnote [10], attached to the heading over every column carried (D7), says a borrower has a loan account for each academic year and the repayment status may be different for each account; its sentence that numbers count each borrower once only refers to a Total ICR loans column, which Tables 3A and 3B do not have. Footnote [14] says borrowers are shown by their known status at the end of the financial year. How a borrower whose accounts have different statuses is placed is not stated (Table 3A (i)(ii) C92 and C94; Table 3A (iii)(iv) C60 and C62; Table 3B C78 and C80). An earlier draft said each borrower was counted once; that claim had no source and was removed after the source check.
+- HMRC's Table 4 title (Table_4!A1) says between tax year ending 2019 and tax year ending 2025, but its rows start at tax year ending 2018 (8,500 individuals, £2,326 million total liabilities, final). The data file stores every table title verbatim (`table_titles`) with a note on this mismatch, and carries the rows as printed.
 
 ## References
 

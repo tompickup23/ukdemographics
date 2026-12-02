@@ -140,10 +140,43 @@ describe("fiscal observed lines: totals", () => {
   });
 });
 
+describe("fiscal observed lines: publisher titles and counting notes", () => {
+  type Title = { table: string; sheet: string; cell: string; published_title: string; note?: string };
+  const hmrc = series.find((s) => s.id === "hmrc_non_dom") as Series & { table_titles: Title[] };
+
+  it("HMRC: every table title is stored verbatim, and a title whose years differ from its rows carries a note", () => {
+    expect(hmrc.table_titles.map((t) => t.table)).toEqual(["Table 1", "Table 2", "Table 3", "Table 4"]);
+    for (const t of hmrc.table_titles) {
+      const range = /between tax year ending (\d{4}) and tax year ending (\d{4})$/.exec(t.published_title);
+      expect(range, t.table).not.toBeNull();
+      const periods = hmrc.values.filter((v) => v.table === t.table).map((v) => String(v.period).replace("tax year ending ", ""));
+      const [first, last] = [periods[0], periods.at(-1)];
+      if (range![1] === first && range![2] === last) expect(t.note, t.table).toBeUndefined();
+      else expect(t.note, t.table).toContain(`rows run from tax year ending ${first} to ${last}`);
+    }
+  });
+
+  it("HMRC Table 4: the title says 2019 but the first row is 2018, as HMRC printed it", () => {
+    const t4 = hmrc.table_titles.find((t) => t.table === "Table 4")!;
+    expect(t4.published_title).toBe("Table 4 Deemed domicile taxpayers, between tax year ending 2019 and tax year ending 2025");
+    const first = hmrc.values.find((v) => v.id === "deemed_dom.individuals.2018")!;
+    expect(first.value).toBe(8500);
+    expect(first.ref).toEqual({ sheet: "Table_4", cell: "C8" });
+    expect(t4.note).toContain("8,500 individuals and £2,326 million");
+  });
+
+  it("SLC: the counts text makes no unsourced claim that each borrower is counted once", () => {
+    const slc = series.find((s) => s.id === "slc_borrowers_overseas")!;
+    expect(slc.counts).not.toMatch(/each borrower counted once/);
+    expect(slc.counts).toContain("footnote [10]");
+    expect(slc.counts).toContain("Table 3A (i)(ii) cells C92 and C94");
+  });
+});
+
 describe("fiscal observed lines: copy", () => {
   // Verbatim publisher text keeps its own punctuation; everything written here may not
   // use a dash. En and em dashes, and their entities, are refused everywhere.
-  const VERBATIM = new Set(["published_label", "file_title", "attachment_title", "published_file_name"]);
+  const VERBATIM = new Set(["published_label", "published_title", "file_title", "attachment_title", "published_file_name"]);
   const HARD = /[‒–—―]|&ndash;|&mdash;|&#821[12];/;
   const SPACED = /\s-\s/;
 

@@ -477,7 +477,7 @@
         "attachment_title": "Student Loans in England: Financial Year 2025-26 - Tables",
         "retrieved_at": "2026-12-02T21:34:17.438Z"
       },
-      "counts": "People: borrowers with an outstanding income contingent repayment (ICR) loan balance who have become liable to repay, in thousands, each borrower counted once, by the repayment status SLC held for them at 30 April 2026. Four statuses are under SLC's heading Resident overseas: above the earnings threshold for their country and repaying; above it and defaulted in arrears; below it; and no details of income provided, so placed in arrears. The other statuses and the printed total are carried so the parts can be checked against the total.",
+      "counts": "People: borrowers with an outstanding income contingent repayment (ICR) loan balance who have become liable to repay, in thousands, by the repayment status SLC held for them at 30 April 2026. Four statuses are under SLC's heading Resident overseas: above the earnings threshold for their country and repaying; above it and defaulted in arrears; below it; and no details of income provided, so placed in arrears. The other statuses and the printed total are carried so the parts can be checked against the total. On counting, SLC's footnote [10], attached to the heading over every column carried, says each borrower has a loan account for each academic year and that the repayment status may be different for each loan account; its sentence that numbers count each borrower once only refers to a Total ICR loans column, which these tables do not have. Footnote [14] says borrowers are shown by their known status at the end of the financial year. The publication does not say how a borrower whose loan accounts have different statuses is placed. Notes: Table 3A (i)(ii) cells C92 and C94, Table 3A (iii)(iv) C60 and C62, Table 3B C78 and C80.",
       "period": "Position at 30 April 2026 (effective date printed on each table).",
       "coverage": "England: borrowers who took loans as England domiciled students studying in the UK, or as EU domiciled students studying in England (Table 3A). Table 3B is the part of the higher education figures that is EU domiciled tuition fee loan borrowers, so it is inside Table 3A (i), not added to it. Borrowers funded by Scotland, Wales or Northern Ireland are not included.",
       "does_not_show": "It does not show money: balances owed and amounts repaid by borrowers overseas are not in Table 3A, and the repayments SLC collects directly (Table 4C and others) mix overseas borrowers with voluntary repayments, so no overseas amount is carried. It does not show the country of residence or the nationality of borrowers, and overseas borrowers include EU domiciled students who went home (see Table 3B). Borrowers whose status is still to be confirmed (column O) may include people abroad but SLC does not count them as overseas. Counts by repayment cohort are in the table but only the all cohorts row is carried.",
@@ -539,6 +539,33 @@
         "Table 2, sheet Table_2",
         "Table 3, sheet Table_3",
         "Table 4, sheet Table_4"
+      ],
+      "table_titles": [
+        {
+          "table": "Table 1",
+          "sheet": "Table_1",
+          "cell": "A1",
+          "published_title": "Table 1 UK Tax Statistics for all non-domiciled and deemed domiciled taxpayers combined, between tax year ending 2019 and tax year ending 2025"
+        },
+        {
+          "table": "Table 2",
+          "sheet": "Table_2",
+          "cell": "A1",
+          "published_title": "Table 2 UK Tax Statistics for all non-domiciled taxpayers which include UK resident and non-UK resident, between tax year ending 2008 and tax year ending 2025"
+        },
+        {
+          "table": "Table 3",
+          "sheet": "Table_3",
+          "cell": "A1",
+          "published_title": "Table 3 Non-domiciled UK resident taxpayers, between tax year ending 2015 and tax year ending 2025"
+        },
+        {
+          "table": "Table 4",
+          "sheet": "Table_4",
+          "cell": "A1",
+          "published_title": "Table 4 Deemed domicile taxpayers, between tax year ending 2019 and tax year ending 2025",
+          "note": "HMRC's own title (Table_4!A1) says between tax year ending 2019 and tax year ending 2025, but its rows run from tax year ending 2018 to 2025. The first row (Table_4!A8, data status final) gives 8,500 individuals and £2,326 million total tax and NICs liabilities. The rows are carried as printed; the mismatch is in HMRC's table and is not corrected here."
+        }
       ],
       "landing": "https://www.gov.uk/government/statistics/statistics-on-non-domiciled-taxpayers-in-the-uk",
       "edition_first_published_at": "2017-08-31T00:00:00+01:00",
