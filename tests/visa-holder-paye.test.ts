@@ -114,9 +114,10 @@ describe("visa holder PAYE earnings and Income Tax file", () => {
   // label. Every other string, prose included, carries no dash.
   it("carries the publisher's caveats as strings, with no dashes outside verbatim labels", () => {
     const keys = data.caveats.map((c: any) => c.key);
-    for (const k of ["paye_only", "no_national_insurance", "no_self_assessment", "switch_detection", "settlement_not_detected", "match_rate", "unmatched_counted_as_no_earnings"]) {
+    for (const k of ["paye_only", "no_national_insurance", "no_self_assessment", "switch_detection", "settlement_not_detected", "match_rate", "unmatched_counted_as_no_earnings", "lower_bound"]) {
       expect(keys).toContain(k);
     }
+    expect(data.caveats.find((c: any) => c.key === "lower_bound").text).toMatch(/best interpreted as lower bounds\.$/);
     for (const c of data.caveats) {
       expect(typeof c.text).toBe("string");
       expect(c.text.length).toBeGreaterThan(20);
