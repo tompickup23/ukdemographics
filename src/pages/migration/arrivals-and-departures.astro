@@ -157,6 +157,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
         </figure>
       ))}
     </div>
+    <p class="ad-note">ONS rounds every figure in these tables to the nearest thousand after calculating, so males and females do not always add to all, nor the age bands to all ages.</p>
     <script type="application/json" data-fp="data" is:inline set:html={JSON.stringify(client)} />
   </section>
 
@@ -207,7 +208,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
 
   <section aria-labelledby="ad-paye" class="ad-paye">
     <h2 id="ad-paye" class="ad-h2">What visa holders paid through PAYE, by route</h2>
-    <p class="ad-text">The Home Office matched visa records to HMRC's Pay As You Earn records. For each route and type of applicant in the {payeYear} it gives how many people were eligible to earn, the share found with PAYE earnings, their median annual earnings, how many had Income Tax deducted through PAYE, the total deducted and the median. Rows keep the publisher's fixed order: grant type, then work, study and family routes. Nothing is sorted by value.</p>
+    <p class="ad-text">The Home Office matched visa records to HMRC's Pay As You Earn records. For each route and type of applicant in the {payeYear} it gives how many people were eligible to earn, the share found with PAYE earnings, their median annual earnings, how many had Income Tax deducted through PAYE, the total deducted and the median. Rows are in a fixed order: grant type, then work, study and family routes, then route and applicant type alphabetically. Nothing is sorted by value.</p>
     <div class="paye-caveats" data-ad="paye-caveats">
       <h3 class="ad-h3">Read these before the figures</h3>
       <dl>
@@ -274,7 +275,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
     <div class="ad-scroll" tabindex="0" role="region" aria-label="People on Universal Credit by immigration status, table">
       <table class="ad-table uc-table">
         <caption>People on Universal Credit by immigration status, {ucSource.geography}. DWP, {ucSource.title}, table {ucSource.table1.number}. The bar shows {monthLong(UC_LATEST_MONTH)} on one scale.</caption>
-        <thead><tr><th scope="col">Immigration status (DWP)</th><th scope="col">{monthLong(UC_LATEST_MONTH)}{ucRows.some((r) => r.latestProvisional) ? ", provisional" : ""}</th><th scope="col">{monthLong(UC_YEAR_EARLIER)}</th><th scope="col"><span class="uc-bar-head">Bar</span></th></tr></thead>
+        <thead><tr><th scope="col">Immigration status (DWP)</th><th scope="col">{monthLong(UC_LATEST_MONTH)}{ucRows.some((r) => r.latestProvisional) ? ", provisional" : ""}</th><th scope="col">{monthLong(UC_YEAR_EARLIER)}</th><th scope="col"><span class="uc-bar-head">Bar chart</span></th></tr></thead>
         <tbody>
           {ucRows.map((r) => (
             <tr>
@@ -350,7 +351,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
       </div>
       <div>
         <dt>{payeSource.publisher}: <a href={payeSource.url}>{payeSource.title}</a></dt>
-        <dd>Released {formatDay(payeSource.releaseDate)}{payeSource.nextRelease ? `; next release ${formatDay(payeSource.nextRelease)}` : payeSource.nextReleaseNote ? `. ${payeSource.nextReleaseNote}` : ""}. With the <a href={payeSource.userGuide.url}>user guide</a>. Tables:</dd>
+        <dd>Released {formatDay(payeSource.releaseDate)}{payeSource.nextRelease ? `; next release ${formatDay(payeSource.nextRelease)}.` : "."}{!payeSource.nextRelease && payeSource.nextReleaseNote ? ` ${payeSource.nextReleaseNote}` : ""} Read with the <a href={payeSource.userGuide.url}>user guide</a>. Tables:</dd>
         {payeSource.tables.map((t) => <dd class="ad-source-table">{t.sheet}: {t.title}</dd>)}
       </div>
       <div>
