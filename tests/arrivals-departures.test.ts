@@ -14,6 +14,12 @@ import {
   flowSource,
   flowValue,
   irishInLatest,
+  UC_LATEST_MONTH,
+  UC_YEAR_EARLIER,
+  monthLong,
+  ucByStatus,
+  ucEmployment,
+  ucSource,
   GRANT_TYPES,
   PAYE_LATEST_YEAR,
   PAYE_REQUIRED_CAVEATS,
@@ -38,6 +44,7 @@ const flows = read("migration-flows.json");
 const ltim = read("ons-ltim.json");
 const journey = read("migrant-journey.json");
 const paye = read("visa-holder-paye.json");
+const uc = read("uc-immigration-status.json");
 const page = readFileSync(new URL("../src/pages/migration/arrivals-and-departures.astro", import.meta.url), "utf8");
 
 const DASHES = /[–—]|\s-\s|&mdash;|&ndash;/;
@@ -172,6 +179,34 @@ describe("PAYE by route", () => {
       expect(raw, c.key).toBeTruthy();
       expect(payeSource.caveats.find((x) => x.key === c.key)!.text).toBe(raw.text);
     }
+  });
+});
+
+describe("Universal Credit by immigration status", () => {
+  it("prints each DWP category's count for the latest month and a year earlier, in DWP's order", () => {
+    expect(UC_LATEST_MONTH).toBe(uc.tables.by_status.last_month);
+    expect(monthLong("2026-08")).toBe("August 2026");
+    const rows = ucByStatus();
+    expect(rows).toHaveLength(uc.by_status.length);
+    uc.by_status.forEach((s: any, i: number) => {
+      const at = (m: string) => s.months.find((x: any) => x.month === m);
+      expect(rows[i].latest).toBe(at(UC_LATEST_MONTH)?.people ?? null);
+      expect(rows[i].yearEarlier).toBe(at(UC_YEAR_EARLIER)?.people ?? null);
+      expect(rows[i].status).toBe(display(s.immigration_status));
+      expect(rows[i].status).not.toMatch(DASHES);
+    });
+  });
+
+  it("prints the employment table cells as DWP gives them, with DWP's labels and no dashes", () => {
+    const rows = ucEmployment();
+    const keys = Object.keys(uc.employment_states);
+    uc.by_status_nationality_employment.forEach((s: any, i: number) => {
+      const m = s.months.find((x: any) => x.month === uc.tables.by_status_nationality_employment.last_month);
+      expect(rows[i].cells).toEqual(keys.map((k) => m[k] ?? null));
+      expect(rows[i].nationality).not.toMatch(DASHES);
+    });
+    for (const n of ucSource.notes) expect(n).not.toMatch(DASHES);
+    for (const d of ucSource.statusDefinitions) expect(`${d.label} ${d.text}`).not.toMatch(DASHES);
   });
 });
 

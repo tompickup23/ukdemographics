@@ -562,23 +562,3 @@ export function ucEmployment() {
     };
   });
 }
-
-export function renderUcSvg(rows: ReturnType<typeof ucByStatus>): string {
-  const W = 480, rowH = 46, top = 8, labelH = 16, bh = 14, L = 4, R = 90;
-  const H = top + rows.length * rowH + 4;
-  const max = Math.max(1, ...rows.map((r) => r.latest ?? 0));
-  const span = W - L - R;
-  const parts: string[] = [];
-  parts.push(`<svg class="uc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="uc-t uc-d">`);
-  parts.push(`<title id="uc-t">People on Universal Credit by immigration status, ${esc(monthLong(UC_LATEST_MONTH))}</title>`);
-  parts.push(`<desc id="uc-d">One bar for each DWP immigration status category, in DWP's order, on one scale. Every value is in the table below the chart.</desc>`);
-  rows.forEach((r, i) => {
-    const y = top + i * rowH;
-    const w = r1(((r.latest ?? 0) / max) * span);
-    parts.push(`<text class="fp-age" x="${L}" y="${y + 12}">${esc(r.status)}</text>`);
-    parts.push(`<rect class="fp-m" x="${L}" y="${y + labelH + 2}" width="${w}" height="${bh}" />`);
-    parts.push(`<text class="fp-tick" x="${r1(L + w + 6)}" y="${y + labelH + 13}">${esc(fmt(r.latest))}</text>`);
-  });
-  parts.push(`</svg>`);
-  return parts.join("");
-}
