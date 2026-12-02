@@ -4,7 +4,7 @@ date: "2026-12-02"
 category: migration
 content_type: article
 stat_value: "£689,000"
-stat_label: "MAC average lifetime value, in present value, of a Skilled Worker main applicant outside Health and Care from the 2022/23 cohort"
+stat_label: "MAC average lifetime net fiscal contribution, in present value, of a Skilled Worker main applicant outside Health and Care from the 2022/23 cohort"
 verdict: info
 source_url: "https://assets.publishing.service.gov.uk/media/6938108633c7ace9c4a41e42/The_Fiscal_Impact_of_Immigration_Final__1_.pdf"
 source_label: "Migration Advisory Committee, The Fiscal Impact of Immigration (December 2025)"
