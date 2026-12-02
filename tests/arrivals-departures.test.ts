@@ -14,6 +14,13 @@ import {
   flowSource,
   flowValue,
   irishInLatest,
+  GRANT_TYPES,
+  PAYE_LATEST_YEAR,
+  PAYE_REQUIRED_CAVEATS,
+  fmtGbp,
+  fmtGbpM,
+  payeRows,
+  payeSource,
   JOURNEY_GROUPS,
   STAY_COHORT,
   fmtPct,
@@ -30,6 +37,7 @@ const read = (p: string) => JSON.parse(readFileSync(new URL(`../src/data/live/${
 const flows = read("migration-flows.json");
 const ltim = read("ons-ltim.json");
 const journey = read("migrant-journey.json");
+const paye = read("visa-holder-paye.json");
 const page = readFileSync(new URL("../src/pages/migration/arrivals-and-departures.astro", import.meta.url), "utf8");
 
 const DASHES = /[–—]|\s-\s|&mdash;|&ndash;/;
@@ -126,6 +134,44 @@ describe("stay curves", () => {
       expect(svg).not.toMatch(DASHES);
     }
     expect(fmtPct(0.4516)).toBe("45.2%");
+  });
+});
+
+describe("PAYE by route", () => {
+  it("prints every route's figures for the latest year as the file holds them, in the file's order", () => {
+    expect(PAYE_LATEST_YEAR).toBe(paye.years[paye.years.length - 1]);
+    for (const gt of GRANT_TYPES) {
+      const raw = paye.rows.filter((r: any) => r.grant_type === gt.key);
+      const rows = payeRows(gt.key);
+      expect(rows).toHaveLength(raw.length);
+      raw.forEach((r: any, i: number) => {
+        const y = r.by_year.find((x: any) => x.year_ending === PAYE_LATEST_YEAR);
+        expect(rows[i].liable).toBe(y.count_with_income_tax_liability);
+        expect(rows[i].totalTaxM).toBe(y.total_income_tax_liability_gbp_m);
+        expect(rows[i].medianTax).toBe(y.median_income_tax_liability_gbp);
+        expect(rows[i].medianEarnings).toBe(y.median_annual_earnings_gbp);
+        expect(rows[i].eligible).toBe(y.count_eligible_to_earn);
+        expect(rows[i].pctWithPaye).toBe(y.percent_with_paye_earnings);
+        expect(rows[i].suppressed).toBe(y.suppressed);
+        expect(rows[i].route).not.toMatch(DASHES);
+      });
+    }
+  });
+
+  it("matches the Skilled Worker pin in BUILD_CONTROL", () => {
+    if (PAYE_LATEST_YEAR !== "March 2026") return;
+    const sw = payeRows("entry_clearance").find((r) => r.route === "Skilled Worker" && r.applicant === "Main Applicant")!;
+    expect(sw.liable).toBe(117143);
+    expect(fmtGbp(sw.medianTax)).toBe("£6,400");
+    expect(fmtGbpM(3015.21)).toBe("£3,015.21m");
+  });
+
+  it("has every caveat BUILD_CONTROL requires beside the figures, verbatim from the file", () => {
+    for (const c of PAYE_REQUIRED_CAVEATS) {
+      const raw = paye.caveats.find((x: any) => x.key === c.key);
+      expect(raw, c.key).toBeTruthy();
+      expect(payeSource.caveats.find((x) => x.key === c.key)!.text).toBe(raw.text);
+    }
   });
 });
 

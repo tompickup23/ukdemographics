@@ -459,7 +459,7 @@ export const PAYE_LATEST_YEAR: string = paye.years[paye.years.length - 1];
 
 /** The caveats BUILD_CONTROL requires beside the figures, in this order. */
 export const PAYE_REQUIRED_CAVEATS = [
-  { key: "not_final_liability", heading: "A lower bound, not a final bill" },
+  { key: "not_final_liability", heading: "Not the final Income Tax bill" },
   { key: "paye_only", heading: "PAYE only" },
   { key: "no_national_insurance", heading: "No National Insurance" },
   { key: "no_self_assessment", heading: "No Self Assessment" },
