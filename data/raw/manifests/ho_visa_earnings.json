@@ -1,0 +1,81 @@
+{
+  "dataset": "ho_visa_earnings",
+  "publisher": "Home Office",
+  "cadence": "annual (next edition to be confirmed by the publisher)",
+  "landing": "https://www.gov.uk/government/collections/visa-holder-earnings-employment-and-income-tax-statistics",
+  "discovery": "https://www.gov.uk/api/search.json?filter_organisations=home-office&filter_content_store_document_type=official_statistics&q=visa+holder+earnings+employment+income+tax&count=50&fields=title,link,public_timestamp",
+  "note": "Stored under a stable stem; the publisher's file name is published_file_name. Edition, dates and figures are read from the workbook by scripts/transform/transform_ho_visa_earnings.py. guide_attempts records the user guide's GOV.UK content record, from which the transform quotes the caveats.",
+  "guide_current": {
+    "fileName": "visa-holder-earnings-user-guide_2026.json",
+    "fileSha256": "12bd10b9e0149171c51cbe297ea1049ff253ba2ee2ed65c185741e51b5027661",
+    "sizeBytes": 64684,
+    "sourceUrl": "https://www.gov.uk/api/content/government/statistics/visa-holder-earnings-employment-and-income-tax-statistics-year-ending-march-2026/user-guide-to-visa-holder-earnings-employment-and-income-tax-statistics",
+    "landingPage": "https://www.gov.uk/government/statistics/visa-holder-earnings-employment-and-income-tax-statistics-year-ending-march-2026/user-guide-to-visa-holder-earnings-employment-and-income-tax-statistics"
+  },
+  "guide_attempts": [
+    {
+      "url": "https://www.gov.uk/api/content/government/statistics/visa-holder-earnings-employment-and-income-tax-statistics-year-ending-march-2026/user-guide-to-visa-holder-earnings-employment-and-income-tax-statistics",
+      "attempted_at": "2026-12-02T11:01:34.752Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "allowed",
+      "blob_sha256": "12bd10b9e0149171c51cbe297ea1049ff253ba2ee2ed65c185741e51b5027661",
+      "bytes": 64684,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "visa-holder-earnings-user-guide_2026.json",
+      "attachment_title": "User guide to: visa holder earnings, employment and Income Tax statistics",
+      "landing_page": "https://www.gov.uk/government/statistics/visa-holder-earnings-employment-and-income-tax-statistics-year-ending-march-2026/user-guide-to-visa-holder-earnings-employment-and-income-tax-statistics",
+      "role": "user_guide",
+      "etag": "W/\"12bd10b9e0149171c51cbe297ea1049f\"",
+      "last_modified": null
+    }
+  ],
+  "current": {
+    "fileName": "visa-holder-earnings_2026.ods",
+    "fileSha256": "9b4bc0629612babdb88c6009d683839f47f49fb63a39801524d75292dd132b2a",
+    "sizeBytes": 378671,
+    "sourceUrl": "https://assets.publishing.service.gov.uk/media/6b06ccf2c29db7468056bfc8/visa-holder-earnings-employment-and-income-tax-statistics-year-ending-2026.ods",
+    "edition": "Visa holder earnings, employment and Income Tax statistics, year ending March 2026",
+    "landingPage": "https://www.gov.uk/government/statistics/visa-holder-earnings-employment-and-income-tax-statistics-year-ending-march-2026"
+  },
+  "attempts": [
+    {
+      "url": "https://assets.publishing.service.gov.uk/media/6b06ccf2c29db7468056bfc8/visa-holder-earnings-employment-and-income-tax-statistics-year-ending-2026.ods",
+      "attempted_at": "2026-12-02T10:57:12.590Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "9b4bc0629612babdb88c6009d683839f47f49fb63a39801524d75292dd132b2a",
+      "bytes": 378671,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "visa-holder-earnings_2026.ods",
+      "published_file_name": "visa-holder-earnings-employment-and-income-tax-statistics-year-ending-2026.ods",
+      "attachment_title": "Visa holder earnings, employment and Income Tax, year ending 2026",
+      "landing_page": "https://www.gov.uk/government/statistics/visa-holder-earnings-employment-and-income-tax-statistics-year-ending-march-2026",
+      "edition": "Visa holder earnings, employment and Income Tax statistics, year ending March 2026",
+      "edition_first_published_at": "2026-11-26T09:30:09+00:00",
+      "edition_updated_at": "2026-11-26T09:30:09+00:00",
+      "etag": "\"6b06ccf2-5c72f\"",
+      "last_modified": "Wed, 25 Nov 2026 11:56:34 GMT"
+    },
+    {
+      "url": "https://assets.publishing.service.gov.uk/media/6b06ccf2c29db7468056bfc8/visa-holder-earnings-employment-and-income-tax-statistics-year-ending-2026.ods",
+      "attempted_at": "2026-12-02T11:01:34.378Z",
+      "outcome": "unchanged",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "9b4bc0629612babdb88c6009d683839f47f49fb63a39801524d75292dd132b2a",
+      "bytes": 378671,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "visa-holder-earnings_2026.ods",
+      "published_file_name": "visa-holder-earnings-employment-and-income-tax-statistics-year-ending-2026.ods",
+      "attachment_title": "Visa holder earnings, employment and Income Tax, year ending 2026",
+      "landing_page": "https://www.gov.uk/government/statistics/visa-holder-earnings-employment-and-income-tax-statistics-year-ending-march-2026",
+      "edition": "Visa holder earnings, employment and Income Tax statistics, year ending March 2026",
+      "edition_first_published_at": "2026-11-26T09:30:09+00:00",
+      "edition_updated_at": "2026-11-26T09:30:09+00:00",
+      "etag": "\"6b06ccf2-5c72f\"",
+      "last_modified": "Wed, 25 Nov 2026 11:56:34 GMT"
+    }
+  ]
+}
