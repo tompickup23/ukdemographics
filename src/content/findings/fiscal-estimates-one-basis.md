@@ -1,5 +1,5 @@
 ---
-headline: "Minus £10 billion or plus £115 billion: same MAC report, different people counted"
+headline: "Minus £10 billion or plus £115 billion: same MAC estimates, different people counted"
 date: "2026-12-02"
 category: migration
 content_type: article
@@ -8,14 +8,14 @@ stat_label: "MAC average lifetime value, in present value, of a Skilled Worker m
 verdict: info
 source_url: "https://assets.publishing.service.gov.uk/media/6938108633c7ace9c4a41e42/The_Fiscal_Impact_of_Immigration_Final__1_.pdf"
 source_label: "Migration Advisory Committee, The Fiscal Impact of Immigration (December 2025)"
-summary: "The published estimates of the lifetime effect of immigration on the public finances count different people on different assumptions. The Home Office puts care workers and their adult dependants expected to settle from 2026 to 2030 at minus £10 billion. IPPR puts all skilled workers and their adult dependants at plus £115 billion. Both take their per person values from the same Migration Advisory Committee report and apply them to the same Home Office settlement forecast. They differ in which groups they multiply. Five estimates are set out here on one page."
+summary: "The published estimates of the lifetime effect of immigration on the public finances count different people on different assumptions. The Home Office puts care workers and their adult dependants expected to settle from 2026 to 2030 at minus £10 billion. IPPR puts all skilled workers and their adult dependants at plus £115 billion. Both take their per person values from the same Migration Advisory Committee estimates, for people who arrived in 2022/23, and apply them to the same Home Office settlement forecast. They differ in which groups they multiply. Five estimates are set out here on one page."
 ---
 
-**The Home Office puts the lifetime effect on the public finances of care workers and their adult dependants expected to settle from 2026 to 2030 at minus £10 billion. IPPR puts all skilled workers and their adult dependants expected to settle in the same years at plus £115 billion. Both take their per person values from the same Migration Advisory Committee (MAC) report of December 2025 and apply them to the same Home Office settlement forecast. They differ in which groups they multiply.**
+**The Home Office puts the lifetime effect on the public finances of care workers and their adult dependants expected to settle from 2026 to 2030 at minus £10 billion. IPPR puts all skilled workers and their adult dependants expected to settle in the same years at plus £115 billion. Both take their per person values from the same Migration Advisory Committee (MAC) estimates, for people who arrived in 2022/23, and apply them to the same Home Office settlement forecast. They differ in which groups they multiply.**
 
 Across all five published estimates set out below, the disagreement comes mainly from counting different people on different assumptions.
 
-### Same values, different groups
+### Same MAC estimates, different groups
 
 The Home Office note of 5 March 2026 counts care workers on the Health and Care route and their adult dependants. It multiplies 117,000 care workers by the MAC value for care workers, minus £36,000, which gives a net cost of £4.2 billion. It multiplies 79,000 adult dependants by the MAC value for Health and Care adult dependants, minus £67,000, which gives £5.3 billion. The total is £9.5 billion, which the note gives as £10 billion to the nearest billion.
 
