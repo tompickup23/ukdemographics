@@ -92,6 +92,25 @@ if (guides.length === 1) {
   console.warn(`${landing} lists ${guides.length} user guides; the caveats cannot be refreshed`);
 }
 
+// The "lower bounds" caveat on the employment figures is in the release's commentary
+// reports, not in the user guide. The work-related report's content record is held
+// beside the guide so the transform quotes that paragraph from a hashed copy.
+const reportAttempts = manifest.report_attempts ?? [];
+const reports = (content.details?.attachments ?? []).filter(
+  (a) => /^Work-related visa holder earnings/i.test(a.title ?? "") && typeof a.url === "string" && a.url.startsWith(edition.link + "/")
+);
+if (reports.length === 1) {
+  const reportAttempt = await download(`https://www.gov.uk/api/content${reports[0].url}`, rawDir, `visa-holder-earnings-work-report_${edition.year}.json`, {
+    attachment_title: reports[0].title,
+    landing_page: `https://www.gov.uk${reports[0].url}`,
+    role: "work_related_report"
+  });
+  reportAttempts.push(reportAttempt);
+  console.log(`${reportAttempt.outcome} ${reportAttempt.file_name} ${reportAttempt.blob_sha256 ?? ""}`);
+} else {
+  console.warn(`${landing} lists ${reports.length} work-related reports; the lower bounds caveat cannot be refreshed`);
+}
+
 writeManifest(
   manifestPath,
   {
@@ -100,12 +119,17 @@ writeManifest(
     cadence: "annual (next edition to be confirmed by the publisher)",
     landing: "https://www.gov.uk/government/collections/visa-holder-earnings-employment-and-income-tax-statistics",
     discovery: SEARCH,
-    note: "Stored under a stable stem; the publisher's file name is published_file_name. Edition, dates and figures are read from the workbook by scripts/transform/transform_ho_visa_earnings.py. guide_attempts records the user guide's GOV.UK content record, from which the transform quotes the caveats.",
+    note: "Stored under a stable stem; the publisher's file name is published_file_name. Edition, dates and figures are read from the workbook by scripts/transform/transform_ho_visa_earnings.py. guide_attempts records the user guide's GOV.UK content record, and report_attempts the work-related report's, from which the transform quotes the caveats.",
     guide_current: (() => {
       const g = [...guideAttempts].reverse().find((a) => a.blob_sha256);
       return g ? { fileName: g.file_name, fileSha256: g.blob_sha256, sizeBytes: g.bytes, sourceUrl: g.url, landingPage: g.landing_page } : null;
     })(),
-    guide_attempts: guideAttempts
+    guide_attempts: guideAttempts,
+    report_current: (() => {
+      const r = [...reportAttempts].reverse().find((a) => a.blob_sha256);
+      return r ? { fileName: r.file_name, fileSha256: r.blob_sha256, sizeBytes: r.bytes, sourceUrl: r.url, landingPage: r.landing_page } : null;
+    })(),
+    report_attempts: reportAttempts
   },
   attempts
 );

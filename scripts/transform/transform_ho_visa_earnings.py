@@ -91,6 +91,10 @@ GUIDE_CAVEATS = [
     ("no_travel_history", "not currently matched to any reliable indicator of visa holder travel history"),
     ("next_release", "The exact date of the next release is to be confirmed"),
 ]
+# From the release's work-related report: the whole paragraph that ends "lower bounds".
+REPORT_CAVEATS = [
+    ("lower_bound", "Employment figures show the proportion of visa holders found to have PAYE earnings", 3),
+]
 
 
 def fail(msg: str):
@@ -191,6 +195,12 @@ def main() -> None:
     sha = hashlib.sha256(raw).hexdigest()
     if sha != cur["fileSha256"]:
         fail(f"{src.name} sha256 {sha} is not the manifest's {cur['fileSha256']}")
+    report_cur = manifest.get("report_current")
+    if not report_cur:
+        fail("the manifest names no work-related report; run scripts/fetch/fetch-ho-visa-earnings.mjs")
+    report_raw = (RAW_DIR / report_cur["fileName"]).read_bytes()
+    if hashlib.sha256(report_raw).hexdigest() != report_cur["fileSha256"]:
+        fail(f"{report_cur['fileName']} sha256 is not the manifest's")
     guide_path = RAW_DIR / guide_cur["fileName"]
     guide_raw = guide_path.read_bytes()
     if hashlib.sha256(guide_raw).hexdigest() != guide_cur["fileSha256"]:
@@ -215,6 +225,13 @@ def main() -> None:
 
     caveats = [{"key": c[0], "source": "Notes sheet of the data tables", "text": quote(notes_text, c[1], "the Notes sheet", *c[2:])} for c in NOTES_CAVEATS]
     caveats += [{"key": c[0], "source": f"{guide['title']} (GOV.UK)", "text": quote(guide_text, c[1], "the user guide", *c[2:])} for c in GUIDE_CAVEATS]
+    report = json.loads(report_raw)
+    report_body = re.sub(r"</(p|li|h[1-6]|td|th|div)>|<br\s*/?>", "\n", report["details"]["body"])
+    report_text = html.unescape(re.sub(r"<[^>]+>", "", report_body))
+    lower = [{"key": c[0], "source": f"{report['title']} (GOV.UK)", "text": quote(report_text, c[1], "the work-related report", *c[2:])} for c in REPORT_CAVEATS]
+    if not lower[0]["text"].endswith("best interpreted as lower bounds."):
+        fail("the work-related report's employment paragraph no longer ends on lower bounds")
+    caveats += lower
     for c in caveats:
         if re.search(r"[–—]| - ", c["text"]):
             c["text"] = re.sub(r"\s*[–—]\s*", ", ", c["text"]).replace(" - ", ", ")
