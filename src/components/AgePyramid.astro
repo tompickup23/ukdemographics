@@ -22,16 +22,15 @@ import {
   yearIndex,
   type Pyramid
 } from "../lib/age-pyramid";
+import { pyramidImagePath } from "../lib/pyramid-image";
 
 interface Props {
   pyramid: Pyramid;
-  /** File name for the saved image, without its extension. */
-  imageName: string;
   /** Heading level for the figures panel: 2 on a page of its own. */
   headingLevel?: 2 | 3;
 }
 
-const { pyramid, imageName, headingLevel = 2 } = Astro.props;
+const { pyramid, headingLevel = 2 } = Astro.props;
 const year = PYRAMID_LATEST_YEAR;
 const base = PYRAMID_BASE_YEAR;
 const now = summarise(pyramid, year);
@@ -81,7 +80,7 @@ const startAge = 30;
   <div class="ap-layout">
     <figure class="ap-figure">
       <div class="ap-plot" data-ap="plot" style={`aspect-ratio: ${PYRAMID_GEOMETRY.width} / ${PYRAMID_GEOMETRY.height}`} set:html={svg} />
-      <ChartActions source={PYRAMID_SOURCE_LINE} sourceUrl={PYRAMID_SOURCE.landing} downloadFilename={imageName} />
+      <ChartActions source={PYRAMID_SOURCE_LINE} sourceUrl={PYRAMID_SOURCE.landing} imageHref={pyramidImagePath(pyramid.code)} />
     </figure>
 
     <div class="ap-panel">
