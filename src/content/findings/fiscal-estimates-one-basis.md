@@ -54,7 +54,7 @@ The OBR chart runs to age 100; the table reads it at age 82.
 
 Three assumptions in the MAC's own figures show how far one choice moves the answer.
 
-**Staying or leaving.** A Skilled Worker main applicant outside Health and Care from the 2022/23 cohort is worth plus £689,000 over a lifetime on average, in present value. Those who stay are worth plus £931,000. Those who leave are worth plus £174,000 (p.31). The average already includes the people who leave.
+**Staying or leaving.** The MAC puts the average lifetime contribution of a Skilled Worker main applicant outside Health and Care from the 2022/23 cohort at plus £689,000, in present value. For those who stay it is plus £931,000. For those who leave it is plus £174,000 (p.31). The average already includes the people who leave.
 
 **Discounting.** The MAC discounts future years at 3.0% a year in real terms, broadly in line with the Treasury Green Book (p.28). On that basis a UK resident aged 25 in 2022 has a future lifetime contribution of plus £184,000. Without discounting, the same person is minus £186,000 (p.30). The OBR chart is not discounted.
 
