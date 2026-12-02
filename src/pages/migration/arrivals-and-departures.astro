@@ -14,6 +14,13 @@ import {
   flowValue,
   fmt,
   irishInLatest,
+  JOURNEY_GROUPS,
+  STAY_COHORT,
+  firstCohort,
+  fmtPct,
+  journeySource,
+  renderStaySvg,
+  stayCurve,
   periodLabel,
   periodLong,
   periodMarkers,
@@ -39,6 +46,9 @@ const COLS = [
 ] as const;
 const tableSpan = `${flowSource.tables[0].code} to ${flowSource.tables[flowSource.tables.length - 1].code}`;
 const client = flowClientData();
+const leaveNotPresence = journeySource.definitions.find((d) => d.key === "leave_not_presence")?.text ?? null;
+const validNotPresence = journeySource.notes.find((n) => n.number === 1)?.text ?? null;
+const journeyStart = journeySource.definitions.find((d) => d.key === "journey_start")?.text ?? null;
 const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
 ---
 
@@ -123,6 +133,51 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
     <script type="application/json" data-fp="data" is:inline set:html={JSON.stringify(client)} />
   </section>
 
+  <section aria-labelledby="ad-stay" class="ad-stay">
+    <h2 id="ad-stay" class="ad-h2">How long people keep their leave, by route</h2>
+    <p class="ad-text">The Home Office follows each person from their first grant of leave and records, at the end of each year, whether they still hold valid leave, have been granted indefinite leave to remain (settlement), or their leave has expired. The charts follow journeys that started in {STAY_COHORT}, the most recent year the table follows for ten full years or more, by the route of first leave, in the order the table gives them. Leave expired means the permission ended. It does not show that the person left the country.</p>
+    {journeyStart && <p class="ad-note">Home Office: “{journeyStart}”</p>}
+    {leaveNotPresence && <p class="ad-note">Home Office: “{leaveNotPresence}”</p>}
+    {validNotPresence && <p class="ad-note">Home Office, note to the table: “{validNotPresence}”</p>}
+    <p class="fp-key" aria-hidden="true"><span class="sc-key sc-key-valid"></span> Still holding valid leave <span class="sc-key sc-key-settled"></span> Indefinite leave to remain</p>
+    <div class="fp-panels">
+      {JOURNEY_GROUPS.map((group, gi) => {
+        const points = stayCurve(group);
+        return (
+          <figure class="fp-panel" data-stay-group={group}>
+            <figcaption class="fp-caption"><span class="fp-group">{group}</span><span class="fp-period">Journeys starting in {STAY_COHORT}</span></figcaption>
+            {points ? (
+              <>
+                <div class="ad-chart" set:html={renderStaySvg(group, points, `sc-${gi}`)} />
+                <div class="ad-scroll" tabindex="0" role="region" aria-label={`${group}, figures for the chart`}>
+                  <table class="ad-table">
+                    <caption>{group}, journeys starting in {STAY_COHORT}: status at the end of each year. Home Office, {journeySource.title}, table {journeySource.tableCode}.</caption>
+                    <thead><tr><th scope="col">Time since grant</th><th scope="col">End of</th><th scope="col">Journeys</th><th scope="col">Valid leave</th><th scope="col">Settled</th><th scope="col">Leave expired</th></tr></thead>
+                    <tbody>
+                      {points.map((p) => (
+                        <tr>
+                          <th scope="row">{p.years_into_journey}</th>
+                          <td>{p.year}</td>
+                          <td>{fmt(p.journeys)}</td>
+                          <td>{fmtPct(p.share_valid_leave)}</td>
+                          <td>{fmtPct(p.share_indefinite_leave)}</td>
+                          <td>{fmtPct(p.share_expired)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            ) : (
+              <p class="ad-note">The table follows this route from journeys starting in {firstCohort(group)}, so it has no curve for {STAY_COHORT}.</p>
+            )}
+          </figure>
+        );
+      })}
+    </div>
+    <p class="ad-note">{journeySource.shareNote} Main applicants and dependants are counted together, and nationality is not used.</p>
+  </section>
+
   <section aria-labelledby="sources" class="ad-sources">
     <h2 id="sources" class="ad-h2">Sources</h2>
     <dl class="ad-source-list">
@@ -131,6 +186,10 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
         <dd>Released {releaseDay}{flowSource.nextRelease ? `; next release ${formatDay(flowSource.nextRelease)}` : ""}. <a href={flowSource.datasetUrl}>Data tables</a>, workbook {flowSource.file.name}:</dd>
         {flowSource.tables.map((t) => <dd class="ad-source-table">{t.title}</dd>)}
         {flowSource.notes.map((n) => <dd class="ad-source-note">ONS: “{n}”</dd>)}
+      </div>
+      <div>
+        <dt>{journeySource.publisher}: <a href={journeySource.url}>{journeySource.title}</a></dt>
+        <dd>Released {formatDay(journeySource.releaseDate)}{journeySource.nextRelease ? `; next release ${formatDay(journeySource.nextRelease)}` : ""}. Table {journeySource.tableCode}: {journeySource.tableTitle}.</dd>
       </div>
     </dl>
   </section>
@@ -194,6 +253,16 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
   .fp-axis { stroke: var(--text-muted); stroke-width: 1; }
   .flow-pyramids.fp-js [data-fp-bar] { transition: x 0.3s ease-out, width 0.3s ease-out; }
   @media (prefers-reduced-motion: reduce) { .flow-pyramids.fp-js [data-fp-bar] { transition: none; } }
+
+  .sc-valid, .sc-settled { fill: none; stroke-width: 2.5; }
+  .sc-valid { stroke: var(--series-1); }
+  .sc-settled { stroke: var(--series-3); }
+  .sc-valid-dot { fill: var(--series-1); }
+  .sc-settled-dot { fill: var(--series-3); }
+  .sc-key { display: inline-block; width: 1.2rem; height: 0.2rem; border-radius: 2px; }
+  .sc-key-valid { background: var(--series-1); }
+  .sc-key-settled { background: var(--series-3); margin-left: 0.6rem; }
+  .ad-chart { max-width: 36rem; }
 
   .ad-sources { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
   .ad-source-list { margin: 0; display: grid; gap: 1rem; max-width: 50rem; }

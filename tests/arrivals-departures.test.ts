@@ -14,6 +14,11 @@ import {
   flowSource,
   flowValue,
   irishInLatest,
+  JOURNEY_GROUPS,
+  STAY_COHORT,
+  fmtPct,
+  renderStaySvg,
+  stayCurve,
   periodLong,
   renderFlowPyramidSvg,
   tableTitle
@@ -24,6 +29,7 @@ import {
 const read = (p: string) => JSON.parse(readFileSync(new URL(`../src/data/live/${p}`, import.meta.url), "utf8"));
 const flows = read("migration-flows.json");
 const ltim = read("ons-ltim.json");
+const journey = read("migrant-journey.json");
 const page = readFileSync(new URL("../src/pages/migration/arrivals-and-departures.astro", import.meta.url), "utf8");
 
 const DASHES = /[–—]|\s-\s|&mdash;|&ndash;/;
@@ -95,6 +101,31 @@ describe("flow pyramid figures", () => {
     expect(flowSource.tables[0].title).toBe(tableTitle(flows.tables.british.title));
     expect(flowSource.tables[0].title).not.toMatch(/\[/);
     expect(flows.source_file.sha256).toBe(ltim.source_file.sha256);
+  });
+});
+
+describe("stay curves", () => {
+  it("keeps the route groups in the table's order and picks the latest cohort followed for ten years after grant", () => {
+    const groups = journey.series.filter((s: any) => s.level === "group").map((s: any) => s.initial_leave_type_group);
+    expect(JOURNEY_GROUPS).toEqual(Array.from(new Set(groups)));
+    const full = journey.series.filter((s: any) => s.level === "all" && s.by_year.length >= 11).map((s: any) => s.cohort);
+    expect(STAY_COHORT).toBe(Math.max(...full));
+    expect(journey.series.find((s: any) => s.level === "all" && s.cohort === STAY_COHORT + 1).by_year.length).toBeLessThan(11);
+  });
+
+  it("prints each share as the file holds it", () => {
+    for (const g of JOURNEY_GROUPS) {
+      const raw = journey.series.find((s: any) => s.level === "group" && s.initial_leave_type_group === g && s.cohort === STAY_COHORT);
+      const pts = stayCurve(g);
+      if (!raw) { expect(pts).toBeNull(); continue; }
+      expect(pts).toEqual(raw.by_year);
+      const last = raw.by_year[raw.by_year.length - 1];
+      const svg = renderStaySvg(g, pts!, "t");
+      expect(svg).toContain(`${fmtPct(last.share_valid_leave)} still held valid leave`);
+      expect(svg).toContain(`${fmtPct(last.share_indefinite_leave)} held indefinite leave to remain`);
+      expect(svg).not.toMatch(DASHES);
+    }
+    expect(fmtPct(0.4516)).toBe("45.2%");
   });
 });
 
