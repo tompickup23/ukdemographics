@@ -6,6 +6,7 @@ import rawProjections from "../data/live/ethnic-projections.json";
 import { pconDatasetDate } from "../lib/search-listing";
 import { PYRAMID_HUB_PATH, PYRAMID_PUBLISHED_ISO } from "../lib/age-pyramid";
 import { CHANGE_HUB_PATH, CHANGE_PUBLISHED_ISO } from "../lib/population-change";
+import { DATASET_HUB_FILES, DATASET_HUB_PATHS } from "../lib/dataset-hub-paths";
 
 export const prerender = true;
 
@@ -101,6 +102,7 @@ export const GET: APIRoute = async () => {
       : path.startsWith("/places/regions/") ? latest(regionDate, placeDate, countyDate)
       : path === PYRAMID_HUB_PATH || /^\/places\/[^/]+\/population-pyramid\/$/.test(path) ? pyramidDate
       : path === CHANGE_HUB_PATH || /^\/places\/[^/]+\/population-change\/$/.test(path) ? changeDate
+      : (DATASET_HUB_PATHS as readonly string[]).includes(path) ? lastCommitDate(DATASET_HUB_FILES)
       : /^\/places\/[^/]+\/$/.test(path) ? placeDate
       : /^\/constituencies\/[^/]+\/$/.test(path) ? pconDate
       : null;
