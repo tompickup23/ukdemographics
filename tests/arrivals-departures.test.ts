@@ -36,6 +36,8 @@ import {
   JOURNEY_GROUPS,
   STAY_COHORT,
   fmtPct,
+  pctOf,
+  EU_BREAKDOWN_TABLE,
   renderStaySvg,
   stayCurve,
   periodLong,
@@ -142,11 +144,15 @@ describe("stay curves", () => {
       expect(pts).toEqual(raw.by_year);
       const last = raw.by_year[raw.by_year.length - 1];
       const svg = renderStaySvg(g, pts!, "t");
-      expect(svg).toContain(`${fmtPct(last.share_valid_leave)} still held valid leave`);
-      expect(svg).toContain(`${fmtPct(last.share_indefinite_leave)} held indefinite leave to remain`);
+      // Printed shares are worked out once from the published counts, not from the stored rounded share.
+      const once = (c: number) => `${(Math.round((c * 1000) / last.journeys) / 10).toFixed(1)}%`;
+      expect(svg).toContain(`${once(last.valid_leave)} still held valid leave`);
+      expect(svg).toContain(`${once(last.indefinite_leave)} held indefinite leave to remain`);
+      for (const p of raw.by_year) expect(pctOf(p.expired, p.journeys)).toBe(`${(Math.round((p.expired * 1000) / p.journeys) / 10).toFixed(1)}%`);
       expect(svg).not.toMatch(DASHES);
     }
-    expect(fmtPct(0.4516)).toBe("45.2%");
+    expect(pctOf(20776, 20870)).toBe("99.5%");
+    expect(pctOf(782, 9362)).toBe("8.4%");
   });
 });
 
@@ -225,6 +231,7 @@ describe("reasons for migration", () => {
     expect(r).not.toBeNull();
     expect(ltim.source).toMatch(new RegExp(`\\b${REASONS_TABLE}\\b`));
     expect(ltimSource.sameWorkbook).toBe(true);
+    expect(ltim.source).toMatch(new RegExp(`\\b${EU_BREAKDOWN_TABLE}\\b`));
     expect(r!.all).toEqual({ arrivals: raw("immigration").all_reasons, departures: raw("emigration").all_reasons, net: raw("net_migration").all_reasons });
     for (const row of r!.rows) {
       expect(row.arrivals).toBe(raw("immigration")[row.key]);
@@ -273,7 +280,8 @@ describe("copy rules", () => {
     const template = page.split(/^---$/m)[2].split("<style")[0];
     // Text between tags, with every {expression} taken out.
     const text = template
-      .replace(/<script[\s\S]*?<\/script>/g, "")
+      .replace(/<script\b[^>]*\/>/g, "")
+      .replace(/<script\b[\s\S]*?<\/script>/g, "")
       .replace(/\{[^{}]*(\{[^{}]*\}[^{}]*)*\}/g, " ")
       .replace(/<[^>]+>/g, " ");
     expect(text.match(/\d[\d,.]*/g) ?? []).toEqual([]);

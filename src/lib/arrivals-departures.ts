@@ -61,6 +61,9 @@ export function monthLong(month: string): string {
 }
 
 export const fmt = (v: number | null | undefined) => (v === null || v === undefined ? "Not available" : v.toLocaleString("en-GB"));
+/** A count as a percentage of a total, rounded once to one decimal place. */
+export const pctOf = (count: number | null | undefined, total: number | null | undefined) =>
+  typeof count === "number" && typeof total === "number" && total > 0 ? `${(Math.round((count * 1000) / total) / 10).toFixed(1)}%` : "Not available";
 export const fmtPct = (share: number | null | undefined) => (share === null || share === undefined ? "Not available" : `${(share * 100).toFixed(1)}%`);
 export const fmtGbp = (v: number | null | undefined) => (v === null || v === undefined ? "Not available" : `£${v.toLocaleString("en-GB")}`);
 export const fmtGbpM = (v: number | null | undefined) =>
@@ -75,7 +78,7 @@ export type BandKey = "under_16" | "16_24" | "25_34" | "35_44" | "45_54" | "55_6
 
 /** ONS's order, Tables 7a to 7d. */
 export const FLOW_GROUPS: { key: FlowGroupKey; label: string; what: string }[] = [
-  { key: "british", label: "British nationals", what: "People ONS counts as British: anyone with a National Insurance number who is not in the Migrant Worker Scan." },
+  { key: "british", label: "British nationals", what: "British nationals as ONS defines them for these estimates, from National Insurance and Migrant Worker Scan records (definition 2 in the ONS workbook)." },
   { key: "eu_plus_visa", label: "EU+ nationals holding a visa", what: "Nationals of the EU, Norway, Iceland, Liechtenstein and Switzerland who came on a visa." },
   { key: "eu_settled", label: "EU+ nationals with settled status", what: "EU+ nationals moving under the EU Settlement Scheme." },
   { key: "non_eu_plus", label: "Non-EU+ nationals", what: "Nationals of every other country, British nationals excepted." }
@@ -244,7 +247,7 @@ export function renderFlowPyramidSvg(group: FlowGroupKey, period: string, idBase
   });
   parts.push(`<line class="fp-axis" x1="${r1(leftEdge)}" x2="${r1(leftEdge)}" y1="${G.top}" y2="${plotBottom}" />`);
   parts.push(`<line class="fp-axis" x1="${r1(rightEdge)}" x2="${r1(rightEdge)}" y1="${G.top}" y2="${plotBottom}" />`);
-  parts.push(`<text class="fp-tick" x="${centre}" y="${G.height - 6}" text-anchor="middle">People, one scale for every chart on this page</text>`);
+  parts.push(`<text class="fp-tick" x="${centre}" y="${G.height - 6}" text-anchor="middle">People, one scale for all four charts in this section</text>`);
   parts.push(`</svg>`);
   return parts.join("");
 }
@@ -293,8 +296,9 @@ export function irishInLatest(): number | null {
 
 /* ---------------------------------------------------------- reasons (4b) */
 
-/** The ONS table the reasons come from, held in ons-ltim.json. */
+/** The ONS tables the reasons and the Irish figure come from, held in ons-ltim.json. */
 export const REASONS_TABLE = "4b";
+export const EU_BREAKDOWN_TABLE = "8";
 
 /** ONS Table 4b columns, in ONS's order. */
 export const REASONS: { key: string; label: string }[] = [
@@ -374,6 +378,9 @@ export interface JourneyPoint {
   year: number;
   years_into_journey: string;
   journeys: number | null;
+  valid_leave: number | null;
+  indefinite_leave: number | null;
+  expired: number | null;
   share_valid_leave: number | null;
   share_indefinite_leave: number | null;
   share_expired: number | null;
@@ -423,7 +430,7 @@ export function renderStaySvg(group: string, points: JourneyPoint[], idBase: str
   const parts: string[] = [];
   parts.push(`<svg class="sc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="${idBase}-t ${idBase}-d">`);
   parts.push(`<title id="${idBase}-t">${esc(group)}, journeys starting in ${STAY_COHORT}: share holding valid leave and share settled, by year</title>`);
-  parts.push(`<desc id="${idBase}-d">${esc(`At the end of ${last.year}, ${fmtPct(last.share_valid_leave)} still held valid leave and ${fmtPct(last.share_indefinite_leave)} held indefinite leave to remain. Every value is in the table below the chart.`)}</desc>`);
+  parts.push(`<desc id="${idBase}-d">${esc(`At the end of ${last.year}, ${pctOf(last.valid_leave, last.journeys)} still held valid leave and ${pctOf(last.indefinite_leave, last.journeys)} held indefinite leave to remain. Every value is in the table below the chart.`)}</desc>`);
   for (const t of [0, 0.25, 0.5, 0.75, 1]) {
     parts.push(`<line class="fp-grid" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" />`);
     parts.push(`<text class="fp-tick" x="${L - 6}" y="${y(t) + 4.5}" text-anchor="end">${t * 100}%</text>`);
@@ -526,7 +533,20 @@ export const ucSource = {
   table1: { number: uc.tables.by_status.number as string, title: display(uc.tables.by_status.title) },
   table2: { number: uc.tables.by_status_nationality_employment.number as string, title: display(uc.tables.by_status_nationality_employment.title) },
   notes: (uc.tables.by_status.notes as string[]).map(display),
-  statusDefinitions: ((uc.definitions?.["Immigration Status Categories"] ?? []) as { label: string; text: string }[]).map((d) => ({ label: display(d.label), text: display(d.text) })),
+  statusDefinitions: ((uc.definitions?.["Immigration Status Categories"] ?? []) as { label: string; text: string }[]).map((d) => {
+    // DWP writes its list of schemes inline with asterisks; split it into items so it reads as a list.
+    const [lead, ...rest] = display(d.text).split(" * ");
+    const last = rest.length ? rest[rest.length - 1] : "";
+    const tail = /\)\s+(Before|So)\b|\)\s+[A-Z]/.exec(last);
+    const items = rest.slice();
+    let after = "";
+    if (tail && items.length) {
+      const cut = tail.index + 1;
+      items[items.length - 1] = last.slice(0, cut).trim();
+      after = last.slice(cut).trim();
+    }
+    return { label: display(d.label), text: lead.trim(), items, after };
+  }),
   employmentStates: uc.employment_states as Record<string, string>
 };
 

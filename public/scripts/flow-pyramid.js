@@ -61,6 +61,9 @@
     }
 
     select.addEventListener("change", function () { draw(select.value); });
+    // A browser may restore an earlier choice; draw what the control shows.
+    var built = Array.prototype.find.call(select.options, function (o) { return o.defaultSelected; });
+    if (built && select.value !== built.value) draw(select.value);
     root.classList.add("fp-js");
   }
 

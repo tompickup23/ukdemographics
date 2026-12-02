@@ -15,6 +15,8 @@ import {
   fmt,
   irishInLatest,
   REASONS_TABLE,
+  EU_BREAKDOWN_TABLE,
+  pctOf,
   reasonsLatest,
   renderReasonsSvg,
   UC_LATEST_MONTH,
@@ -34,7 +36,6 @@ import {
   JOURNEY_GROUPS,
   STAY_COHORT,
   firstCohort,
-  fmtPct,
   journeySource,
   renderStaySvg,
   stayCurve,
@@ -80,11 +81,11 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
 
 <BaseLayout
   title="Arrivals and departures: who came and who left"
-  description={`Long-term arrivals to and departures from the UK by age, sex and broad nationality group, ${latestLong}, from ONS Tables ${tableSpan}. Observed counts only, with no model and no estimate of cost.`}
+  description={`Long-term arrivals to and departures from the UK by age, sex and broad nationality group, ${latestLong}, from ONS Tables ${tableSpan}. ONS estimates as published, with no model added and no estimate of cost.`}
 >
   <nav class="ad-crumb" aria-label="Breadcrumb"><a href="/migration/">Net migration</a></nav>
   <h1>Arrivals and departures</h1>
-  <p class="ad-lede">Who came to live in the UK and who left, by age, sex and broad nationality group, with what official records show about the routes people arrive on. Every figure is an observed count from one of four official releases: the Office for National Statistics' long-term international migration estimates, the Home Office's visa holder earnings statistics and Migrant journey report, and DWP's Universal Credit statistics. Each is printed as the publisher gives it. Nothing on this page is modelled, and the page makes no estimate of cost. The <a href="#sources">sources</a> are listed in full at the foot of the page.</p>
+  <p class="ad-lede">Who came to live in the UK and who left, by age, sex and broad nationality group, with what official records show about the routes people arrive on. Every figure comes from one of four official releases: the Office for National Statistics' long-term international migration estimates, the Home Office's visa holder earnings statistics and Migrant journey report, and DWP's Universal Credit statistics. ONS's figures are its own estimates, built from administrative records, with assumptions for the latest periods; the stay shares are worked out here from the Home Office's published counts. The page adds no model of its own and makes no estimate of cost. The <a href="#sources">sources</a> are listed in full at the foot of the page.</p>
 
   <section aria-labelledby="ad-latest">
     <h2 id="ad-latest" class="ad-h2">The {latestLong}{latestMarks.provisional ? ", provisional" : ""}</h2>
@@ -104,7 +105,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
         </tbody>
       </table>
     </div>
-    <p class="ad-note">ONS calculates net migration from unrounded figures and rounds each figure to the nearest thousand, so a row does not always add exactly. A negative net figure means more people left than arrived. The two EU+ rows are given separately because ONS publishes them separately; ONS's EU+ total also includes Irish nationals{irish !== null ? `, ${fmt(irish)} of whom arrived in the ${latestLong}` : ""}, who are not in Tables {tableSpan} and are not shown on this page.</p>
+    <p class="ad-note">ONS calculates net migration from unrounded figures and rounds each figure to the nearest thousand, so a row does not always add exactly. A negative net figure means more people left than arrived. The two EU+ rows are given separately because ONS publishes them separately; ONS's EU+ total also includes Irish nationals{irish !== null ? `, ${fmt(irish)} of whom arrived in the ${latestLong} (ONS Table ${EU_BREAKDOWN_TABLE})` : ""}, who are not in Tables {tableSpan} and are not shown on this page.</p>
   </section>
 
   <section aria-labelledby="ad-pyramid" class="flow-pyramids" data-flow-pyramids>
@@ -112,7 +113,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
     <p class="ad-text">Each chart puts departures on the left and arrivals on the right, with the age bands ONS publishes. In each band the upper bar is males and the lower bar females. All four charts share one scale, so a longer bar is more people wherever it appears.</p>
     <div class="fp-controls" data-fp="controls">
       <label for="fp-period">Period</label>
-      <select id="fp-period" data-fp="period">
+      <select id="fp-period" data-fp="period" autocomplete="off">
         {client.periods.map((p) => <option value={p.code} selected={p.code === latest}>{p.long}</option>)}
       </select>
       <p class="fp-status" role="status" aria-live="polite" data-fp="status"></p>
@@ -187,9 +188,9 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
                           <th scope="row">{p.years_into_journey}</th>
                           <td>{p.year}</td>
                           <td>{fmt(p.journeys)}</td>
-                          <td>{fmtPct(p.share_valid_leave)}</td>
-                          <td>{fmtPct(p.share_indefinite_leave)}</td>
-                          <td>{fmtPct(p.share_expired)}</td>
+                          <td>{pctOf(p.valid_leave, p.journeys)}</td>
+                          <td>{pctOf(p.indefinite_leave, p.journeys)}</td>
+                          <td>{pctOf(p.expired, p.journeys)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -239,7 +240,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
                   {rows.filter((r) => r.group === grp).map((r) => (
                     <tr>
                       <th scope="row">{r.route}</th>
-                      <td class="paye-app">{r.applicant}</td>
+                      <th scope="row" class="paye-app">{r.applicant}</th>
                       {r.suppressed ? (
                         <td colspan="6" class="paye-supp">Not published: fewer than the publisher's minimum count</td>
                       ) : (
@@ -297,7 +298,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
           <thead><tr><th scope="col">Immigration status</th><th scope="col">Nationality (DWP)</th>{Object.values(ucSource.employmentStates).map((l) => <th scope="col">{l}</th>)}</tr></thead>
           <tbody>
             {ucEmp.map((r) => (
-              <tr><th scope="row">{r.status}</th><td class="uc-nat">{r.nationality}</td>{r.cells.map((v) => <td>{fmt(v)}</td>)}</tr>
+              <tr><th scope="row">{r.status}</th><th scope="row" class="uc-nat">{r.nationality}</th>{r.cells.map((v) => <td>{fmt(v)}</td>)}</tr>
             ))}
           </tbody>
         </table>
@@ -306,7 +307,12 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
     <details class="ad-details">
       <summary>What DWP's status categories mean, and DWP's notes to the tables</summary>
       <dl class="uc-defs">
-        {ucSource.statusDefinitions.map((d) => <div><dt>{d.label}</dt><dd>{d.text}</dd></div>)}
+        {ucSource.statusDefinitions.map((d) => (
+          <div>
+            <dt>{d.label}</dt>
+            <dd>{d.text}{!!d.items.length && <ul>{d.items.map((i) => <li>{i}</li>)}</ul>}{d.after && <p>{d.after}</p>}</dd>
+          </div>
+        ))}
       </dl>
       <ul class="ad-notes">
         {ucSource.notes.map((n) => <li>{n}</li>)}
@@ -317,7 +323,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
   {reasons && (
     <section aria-labelledby="ad-reasons" class="ad-reasons">
       <h2 id="ad-reasons" class="ad-h2">Non-EU+ arrivals and departures by reason</h2>
-      <p class="ad-text">For non-EU+ nationals ONS gives the reason for migration of the people arriving and of the people leaving in the {periodLong(reasons.period)}{reasons.provisional ? ", provisional" : ""}. The reason is the one on the visa a person first arrived on; ONS says it does not show any visa they moved to later. The reasons are in ONS's order.</p>
+      <p class="ad-text">For non-EU+ nationals ONS gives the reason for migration of the people arriving and of the people leaving in the {periodLong(reasons.period)}{reasons.provisional ? ", provisional" : ""}. ONS says the reasons are “the initial reasons for why individuals arrive in the UK” and “do not show visas an individual may have transferred to”. Asylum counts people who claimed asylum within a year of arriving, whether they came by a regular route or arrived irregularly. The reasons are in ONS's order.</p>
       <div class="ad-chart" set:html={renderReasonsSvg(reasons)} />
       <div class="ad-scroll" tabindex="0" role="region" aria-label="Non-EU+ arrivals and departures by reason, table">
         <table class="ad-table rs-table">
@@ -342,7 +348,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
         <dt>{flowSource.publisher}: <a href={flowSource.url}>{flowSource.title}</a></dt>
         <dd>Released {releaseDay}{flowSource.nextRelease ? `; next release ${formatDay(flowSource.nextRelease)}` : ""}. <a href={flowSource.datasetUrl}>Data tables</a>, workbook {flowSource.file.name}:</dd>
         {flowSource.tables.map((t) => <dd class="ad-source-table">{t.title}</dd>)}
-        {reasons && <dd class="ad-source-table">Table {REASONS_TABLE}: non-EU+ nationals by reason for migration</dd>}
+        {reasons && <dd class="ad-source-table">Also Table {REASONS_TABLE} (non-EU+ nationals by reason) and Table {EU_BREAKDOWN_TABLE} (EU+ nationals by status), read from the same workbook.</dd>}
         {flowSource.notes.map((n) => <dd class="ad-source-note">ONS: “{n}”</dd>)}
       </div>
       <div>
@@ -362,9 +368,8 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
       </div>
     </dl>
   </section>
+  <script is:inline src="/scripts/flow-pyramid.js" defer></script>
 </BaseLayout>
-
-<script is:inline src="/scripts/flow-pyramid.js" defer></script>
 
 <style is:global>
   .ad-crumb { font-size: 0.9rem; margin: 0 0 0.5rem; }
@@ -377,7 +382,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
   .ad-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.6rem 0 0; }
 
   .ad-scroll { overflow-x: auto; max-width: 100%; }
-  .ad-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  div.ad-scroll[tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .ad-table { border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; min-width: 100%; }
   .ad-table caption { caption-side: bottom; text-align: left; font-size: 0.8rem; color: var(--text-muted); padding-top: 0.45rem; }
   .ad-table th, .ad-table td { padding: 0.3rem 0.55rem; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
@@ -441,7 +446,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
   .paye-cite { color: var(--text-muted); font-size: 0.8rem; }
   .paye-table .paye-group th { text-align: left; font-weight: 600; background: var(--bg-subtle); }
   .paye-table tbody th[scope="row"] { min-width: 10rem; }
-  .paye-table .paye-app { text-align: left; }
+  .paye-table .paye-app, .uc-emp th.uc-nat { text-align: left; font-weight: 400; white-space: normal; }
   .paye-table .paye-supp { text-align: left; color: var(--text-muted); white-space: normal; }
   .ad-details { margin: 1rem 0 0; max-width: 50rem; }
   .ad-details summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 0.6rem 0; min-height: 44px; }
