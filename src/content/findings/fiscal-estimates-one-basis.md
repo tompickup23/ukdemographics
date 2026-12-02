@@ -62,7 +62,7 @@ Three assumptions in the MAC's own figures show how far one choice moves the ans
 
 ### What none of them covers
 
-None puts a value on residents who emigrate: the only departures any of them models are migrants' own. None reports separately the costs or receipts that fall to councils. Between them they cover the Skilled Worker, Health and Care and Article 8 routes and stylised migrants; the MAC lists the family route, other work routes and humanitarian and asylum routes as analyses it intends to do (p.39). The [migration page](/migration/) shows ONS counts of arrivals and departures.
+None puts a value on residents who emigrate: the only departures any of them models are migrants' own. The MAC counts council tax and business rates among its receipts (Table 3, p.14), but none of the five reports the costs and receipts that fall to councils as a total of their own. Between them they cover the Skilled Worker, Health and Care and Article 8 routes and stylised migrants; the MAC lists the family route, other work routes and humanitarian and asylum routes as analyses it intends to do (p.39). The [migration page](/migration/) shows ONS counts of arrivals and departures.
 
 ### The Centre for Policy Studies note
 
@@ -70,7 +70,7 @@ A 2025 Centre for Policy Studies paper on the same question now opens with a not
 
 ### Sources
 
-- Migration Advisory Committee, *The Fiscal Impact of Immigration: Static and Dynamic Estimates for the UK*, December 2025: p.17, p.28, Table 14 p.29, p.30 footnote 5, p.31, p.33, p.37, p.39, p.43, p.50. [PDF on gov.uk](https://assets.publishing.service.gov.uk/media/6938108633c7ace9c4a41e42/The_Fiscal_Impact_of_Immigration_Final__1_.pdf)
+- Migration Advisory Committee, *The Fiscal Impact of Immigration: Static and Dynamic Estimates for the UK*, December 2025: Table 3 p.14, p.17, p.28, Table 14 p.29, p.30 footnote 5, p.31, p.33, p.37, p.39, p.43, p.50. [PDF on gov.uk](https://assets.publishing.service.gov.uk/media/6938108633c7ace9c4a41e42/The_Fiscal_Impact_of_Immigration_Final__1_.pdf)
 - Office for Budget Responsibility, *Fiscal risks and sustainability*, September 2024: Chart 4.13 and paras 4.32 to 4.33, pp.107 to 108; charts and tables workbook for Chapter 4, sheet C4.13, as corrected 14 November 2024. [Workbook](https://obr.uk/download/september-2024-fiscal-risks-and-sustainability-charts-and-tables-chapter-4/)
 - Office for Budget Responsibility, *Supplementary forecast information release: Migration analysis in September 2024 Fiscal risks and sustainability report*, 6 March 2025: paras 1.3 to 1.11. [PDF](https://obr.uk/docs/dlm_uploads/FRS-migration-supplementary-forecast-information-release-Mar-2025.pdf)
 - Home Office, *Estimated lifetime net fiscal costs for care workers and their adult dependants*, 5 March 2026: sections 1 to 3. [gov.uk](https://www.gov.uk/government/publications/estimated-lifetime-net-fiscal-costs-for-care-workers-and-their-adult-dependants/estimated-lifetime-net-fiscal-costs-for-care-workers-and-their-adult-dependants)
