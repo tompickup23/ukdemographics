@@ -19,7 +19,7 @@ Across all five published estimates set out below, the disagreement comes mainly
 
 The Home Office note of 5 March 2026 counts care workers on the Health and Care route and their adult dependants. It multiplies 117,000 care workers by the MAC value for care workers, minus £36,000, which gives a net cost of £4.2 billion. It multiplies 79,000 adult dependants by the MAC value for Health and Care adult dependants, minus £67,000, which gives £5.3 billion. The total is £9.5 billion, which the note gives as £10 billion to the nearest billion.
 
-IPPR's article of 2 November 2026 says it follows the same approach as the Home Office. It counts every main applicant and adult dependant on the Skilled Worker and Health and Care routes expected to settle. Its table, in billions of pounds at 2022/23 prices, gives:
+IPPR's article of 2 November 2026 says it follows the same approach as the Home Office. It counts every main applicant and adult dependant on the Skilled Worker and Health and Care routes expected to settle. Its methodology gives the numbers of people, and its table the totals in billions of pounds at 2022/23 prices:
 
 - 164,000 Skilled Worker main applicants outside Health and Care: plus £113 billion
 - 75,000 of their adult dependants: 0, in a table of whole billions
