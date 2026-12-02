@@ -9,9 +9,11 @@ interface Props {
   citation: string;
   csvPath: string | null;
   placeName: string;
+  /** Who published the figures in the CSV; the place pages hold ONS figures only. */
+  publisher?: string;
 }
 
-const { citation, csvPath, placeName } = Astro.props;
+const { citation, csvPath, placeName, publisher = "ONS" } = Astro.props;
 ---
 
 <aside class="cite-page" aria-labelledby="cite-page-heading" data-cite-page>
@@ -24,7 +26,7 @@ const { citation, csvPath, placeName } = Astro.props;
       <a class="cite-page-download" href={csvPath} download>Download the {placeName} figures (CSV)</a>
     )}
   </p>
-  <p class="cite-page-note">Add the date you read the page. The CSV holds the published ONS figures behind this citation, with a source column for each row; <a href="/data/">all downloads</a>.</p>
+  <p class="cite-page-note">Add the date you read the page. The CSV holds the published {publisher} figures behind this citation, with a source column for each row; <a href="/data/">all downloads</a>.</p>
 </aside>
 
 <script>

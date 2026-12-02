@@ -1,0 +1,169 @@
+---
+/**
+ * Live births by mother's country of birth, every council, from ONS Table 6a (search
+ * plan of 2 December 2026, action 5). Figures are read from
+ * src/data/live/births-by-mother-cob.json through src/lib/dataset-hubs.ts. Councils are
+ * listed A to Z; none is ranked.
+ */
+import DatasetHub from "../../components/DatasetHub.astro";
+import DistributionChart from "../../components/DistributionChart.astro";
+import {
+  BIRTHS_CSV_PATH,
+  BIRTHS_HUB_PATH,
+  BIRTHS_SOURCE,
+  BIRTHS_YEAR,
+  birthsAllRegistered,
+  birthsAnswer,
+  birthsChartValues,
+  birthsEnglandAndWales,
+  birthsJoint,
+  birthsRows,
+  fmt,
+  sourceLine
+} from "../../lib/dataset-hubs";
+import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../../lib/site";
+
+const rows = birthsRows();
+const ew = birthsEnglandAndWales();
+const joint = birthsJoint();
+const jointRows = rows.filter((r) => r.joint);
+const ownRows = rows.filter((r) => r.births).length;
+const heading = "Births by mother's country of birth, by local authority";
+const title = `Births to mothers born outside the UK, by local authority, ${BIRTHS_YEAR} | UK Demographics`;
+const description = `Live births registered in ${BIRTHS_YEAR} in every local authority in England and Wales, split by whether the mother was born in the UK or outside it, with England and Wales. From ONS Table 6a, with a CSV of every figure.`;
+const url = buildAbsoluteUrl(BIRTHS_HUB_PATH);
+const citation = `UK Demographics (${BIRTHS_SOURCE.dateIso.slice(0, 4)}) Births by mother's country of birth, by local authority, ${BIRTHS_YEAR}. Data: ${sourceLine(BIRTHS_SOURCE)}. Available at: ${url} (Accessed: [date]).`;
+const values = birthsChartValues();
+
+const structuredData: StructuredDataNode[] = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: buildAbsoluteUrl("/") },
+      { "@type": "ListItem", position: 2, name: "Migration", item: buildAbsoluteUrl("/migration/") },
+      { "@type": "ListItem", position: 3, name: heading, item: url }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: `Live births by mother's country of birth, by local authority, England and Wales, ${BIRTHS_YEAR}`,
+    description,
+    url,
+    isAccessibleForFree: true,
+    license: DATA_LICENCE_URL,
+    dateModified: BIRTHS_SOURCE.dateIso,
+    temporalCoverage: String(BIRTHS_YEAR),
+    spatialCoverage: { "@type": "Place", name: "England and Wales" },
+    variableMeasured: ["Live births", "Live births to mothers born in the UK", "Live births to mothers born outside the UK", "Share of live births to mothers born outside the UK"],
+    isBasedOn: BIRTHS_SOURCE.url,
+    includedInDataCatalog: { "@type": "DataCatalog", name: "UK Demographics data downloads", url: buildAbsoluteUrl("/data/") },
+    distribution: [{
+      "@type": "DataDownload",
+      name: `Live births by mother's country of birth and local authority, ${BIRTHS_YEAR}`,
+      encodingFormat: "text/csv",
+      contentUrl: buildAbsoluteUrl(BIRTHS_CSV_PATH),
+      license: DATA_LICENCE_URL,
+      dateModified: BIRTHS_SOURCE.dateIso
+    }],
+    creator: { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` }
+  }
+];
+---
+
+<DatasetHub
+  title={title}
+  description={description}
+  heading={heading}
+  eyebrow={`ONS, births registered in ${BIRTHS_YEAR}`}
+  section={{ label: "Migration", href: "/migration/" }}
+  answer={birthsAnswer()}
+  citation={citation}
+  csvPath={BIRTHS_CSV_PATH}
+  csvLabel={`births by mother's country of birth, ${BIRTHS_YEAR},`}
+  publisher="ONS"
+  structuredData={structuredData}
+>
+  <h2>How councils compare</h2>
+  <DistributionChart
+    id="births-distribution"
+    title={`Councils by share of births to mothers born outside the UK, ${BIRTHS_YEAR}`}
+    values={values}
+    step={5}
+    min={0}
+    axisLabel="Share of births to mothers born outside the UK, %"
+    unit="%"
+    noun="council rows"
+    markers={[{ at: ew.nonUkBornMotherPct, label: "England and Wales" }]}
+    source={sourceLine(BIRTHS_SOURCE)}
+    note={`Each bar counts council rows as ONS publishes them: ${ownRows} councils, and Cornwall with the Isles of Scilly as one row. None is named or ranked. Shares as ONS publishes them.`}
+  />
+
+  <h2>Every council, A to Z</h2>
+  <p class="ds-intro">
+    Births by the mother's local authority of usual residence. The CSV adds the regions of the world ONS groups mothers' countries of birth into.
+    Each council's name opens its profile.
+  </p>
+  <div class="ds-scroll" tabindex="0" role="region" aria-label="Births by mother's country of birth by council, table">
+    <table class="ds-table">
+      <caption>Live births registered in {BIRTHS_YEAR} by mother's country of birth. {sourceLine(BIRTHS_SOURCE)}.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Local authority</th>
+          <th scope="col">All births</th>
+          <th scope="col">Mother born in the UK</th>
+          <th scope="col">Mother born outside the UK</th>
+          <th scope="col">Born outside the UK, %</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="ds-total">
+          <th scope="row">England and Wales</th>
+          <td>{fmt(ew.totalBirths)}</td>
+          <td>{fmt(ew.ukBornMother)}</td>
+          <td>{fmt(ew.nonUkBornMother)}</td>
+          <td>{ew.nonUkBornMotherPct.toFixed(1)}%</td>
+        </tr>
+        {rows.map((r) => (
+          <>
+            <tr>
+              <th scope="row"><a href={r.href}>{r.name}</a></th>
+              {r.births ? (
+                <>
+                  <td>{fmt(r.births.totalBirths)}</td>
+                  <td>{fmt(r.births.ukBornMother)}</td>
+                  <td>{fmt(r.births.nonUkBornMother)}</td>
+                  <td>{r.births.nonUkBornMotherPct.toFixed(1)}%</td>
+                </>
+              ) : (
+                <td colspan="4" class="ds-gap">{r.joint ? "Published together with the Isles of Scilly: see the next row." : "Not published for this council."}</td>
+              )}
+            </tr>
+            {r.code === "E06000052" && (
+              <tr data-joint-row>
+                <th scope="row">Cornwall and Isles of Scilly, published together</th>
+                <td>{fmt(joint.totalBirths)}</td>
+                <td>{fmt(joint.ukBornMother)}</td>
+                <td>{fmt(joint.nonUkBornMother)}</td>
+                <td>{joint.nonUkBornMotherPct.toFixed(1)}%</td>
+              </tr>
+            )}
+          </>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>What these figures count</h2>
+  <ul class="ds-notes">
+    <li>Each figure counts live births registered in {BIRTHS_YEAR}, by the area where the mother usually lives. Births are counted in the year they are registered, and they are a count of babies born in one year, not of the people living in an area.</li>
+    <li>Country of birth is the mother's, as recorded when the birth was registered. It is not her nationality or her ethnic group. The babies themselves were born in England or Wales.</li>
+    <li>The England and Wales row counts mothers who live in England and Wales. ONS's headline figure, {fmt(birthsAllRegistered().totalBirths)} live births in {BIRTHS_YEAR}, also counts births registered here to mothers who live elsewhere; Table 6a gives both rows, and both put {birthsAllRegistered().nonUkBornMotherPct}% of births to mothers born outside the UK.</li>
+    <li>Births where the mother's country of birth was not stated are in "All births" but in neither of the next two columns, so the two can add up to slightly less than the total.</li>
+    <li>The share born outside the UK is as ONS publishes it: births to mothers born outside the UK divided by all live births.</li>
+    <li>ONS publishes Cornwall and the Isles of Scilly as one row ({jointRows.map((r) => r.name).join(" and ")} each have a profile on this site), so neither has a figure of its own here.</li>
+    <li>Source: <a href={BIRTHS_SOURCE.url} rel="noopener">{sourceLine(BIRTHS_SOURCE)}</a>. For the England and Wales series over time, see <a href="/national/">national trends</a>.</li>
+  </ul>
+</DatasetHub>
