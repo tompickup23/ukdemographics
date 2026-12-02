@@ -66,7 +66,7 @@ None puts a value on residents who emigrate: the only departures any of them mod
 
 ### The Centre for Policy Studies note
 
-A 2025 Centre for Policy Studies paper on the same question now opens with a note that "the overall cost estimates should not be used".
+A 2025 Centre for Policy Studies paper on the same question opens with a note that "the overall cost estimates should not be used".
 
 ### Sources
 
