@@ -3,11 +3,11 @@ headline: "Minus £10 billion or plus £115 billion: same MAC estimates, differe
 date: "2026-12-02"
 category: migration
 content_type: article
-stat_value: "£689,000"
-stat_label: "MAC average lifetime net fiscal contribution, in present value, of a Skilled Worker main applicant outside Health and Care from the 2022/23 cohort"
+stat_value: "-£10bn vs +£115bn"
+stat_label: "Home Office, care workers and their adult dependants, against IPPR, all skilled workers and their adult dependants, expected to settle 2026 to 2030, both from the same MAC estimates"
 verdict: info
-source_url: "https://assets.publishing.service.gov.uk/media/6938108633c7ace9c4a41e42/The_Fiscal_Impact_of_Immigration_Final__1_.pdf"
-source_label: "Migration Advisory Committee, The Fiscal Impact of Immigration (December 2025)"
+source_url: "https://www.gov.uk/government/publications/estimated-lifetime-net-fiscal-costs-for-care-workers-and-their-adult-dependants/estimated-lifetime-net-fiscal-costs-for-care-workers-and-their-adult-dependants"
+source_label: "Home Office, Estimated lifetime net fiscal costs for care workers and their adult dependants (5 March 2026), and IPPR, Earned settlement: Decision time (2 November 2026)"
 summary: "The published estimates of the lifetime effect of immigration on the public finances count different people on different assumptions. The Home Office puts care workers and their adult dependants expected to settle from 2026 to 2030 at minus £10 billion. IPPR puts all skilled workers and their adult dependants expected to settle in the same years at plus £115 billion. Both take their per person values from the same Migration Advisory Committee estimates, for people who arrived in 2022/23, and apply them to the same Home Office settlement forecast. They differ in which groups they multiply. Five estimates are set out here on one page."
 ---
 
@@ -44,11 +44,11 @@ IPPR names a limit of both estimates: the volumes count only people expected to 
 | **Earnings source** | HMRC pay records matched to visa records (pp.47 and 50) | Labour Force Survey 2021 to 2023: UK average, and the 25th and 75th percentiles of migrants' first year earnings (release paras 1.4 and 1.5) | Not stated; uses MAC values | Home Office application data aligned with HMRC earnings (section 3) | Not stated; uses MAC values |
 | **Dependants** | Adult and child dependants costed as groups of their own; children who arrive and stay more than 8 years left out (p.37) | None: individuals only (release para 1.9) | Adult dependants only: the 47% of dependants aged 18 and over (section 2.2) | Excluded: main applicants only (section 4) | Adult dependants only: children split out and not counted (methodology) |
 | **People who leave** | Emigration rates from Home Office Migrant Journey data (p.43); leaving implicitly assumed random (p.39) | No exit rate; length of stay discussed beside the chart (FRS para 4.33, p.108) | Only people expected to settle are counted | Emigration and settlement from Migrant Journey data (section 2.2) | Only people expected to settle are counted; IPPR notes the MAC values already allow for departures |
-| **Result** | Plus £689,000 per Skilled Worker main applicant excluding Health and Care (p.31); minus £36,000 per care worker (p.33) | Cumulative at age 82: minus £653,000 low wage, plus £405,000 average wage, plus £1,010,000 high wage (Chart 4.13) | Minus £9.5 billion, given as minus £10 billion | Minus £141,000 per main applicant, the Family and Private Life (in-country) value used as a proxy for Article 8 (sections 1, 3 and 4); a net cost of £4.9 billion for the 2025 group (section 6) | Plus £115 billion, 2022/23 prices |
+| **Result** | Plus £689,000 per Skilled Worker main applicant excluding Health and Care (p.31); minus £36,000 per care worker (p.33) | Cumulative at age 82: minus £653,000 low wage, plus £405,000 average wage, plus £1,010,000 high wage. At age 100: minus £1,555,000 low wage, minus £405,000 average wage, plus £252,000 high wage (Chart 4.13) | Minus £9.5 billion, given as minus £10 billion | Minus £141,000 per main applicant, the Family and Private Life (in-country) value used as a proxy for Article 8 (sections 1, 3 and 4); a net cost of £4.9 billion for the 2025 group (section 6) | Plus £115 billion, 2022/23 prices |
 
 </div>
 
-The OBR chart runs to age 100; the table reads it at age 82.
+The OBR chart runs from arrival at 25 to age 100. The table reads it at 82, where the representative UK resident's running total is close to zero (minus £7,000), and at 100, the end of the chart and the age the OBR's own text uses (FRS para 4.33). Between the two ages the average wage migrant's total turns from plus to minus.
 
 ### What one assumption does
 
