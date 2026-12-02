@@ -293,6 +293,9 @@ export function irishInLatest(): number | null {
 
 /* ---------------------------------------------------------- reasons (4b) */
 
+/** The ONS table the reasons come from, held in ons-ltim.json. */
+export const REASONS_TABLE = "4b";
+
 /** ONS Table 4b columns, in ONS's order. */
 export const REASONS: { key: string; label: string }[] = [
   { key: "work_all", label: "Work" },

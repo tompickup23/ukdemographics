@@ -14,6 +14,10 @@ import {
   flowSource,
   flowValue,
   irishInLatest,
+  REASONS_TABLE,
+  ltimSource,
+  reasonsLatest,
+  renderReasonsSvg,
   UC_LATEST_MONTH,
   UC_YEAR_EARLIER,
   monthLong,
@@ -207,6 +211,25 @@ describe("Universal Credit by immigration status", () => {
     });
     for (const n of ucSource.notes) expect(n).not.toMatch(DASHES);
     for (const d of ucSource.statusDefinitions) expect(`${d.label} ${d.text}`).not.toMatch(DASHES);
+  });
+});
+
+describe("reasons for migration", () => {
+  it("prints non-EU+ arrivals, departures and net by reason from Table 4b for the pyramid's latest period", () => {
+    const r = reasonsLatest();
+    const stem = (p: string) => p.replace(/(\s+[PR])+$/, "");
+    const raw = (flow: string) => ltim.non_eu_plus_by_reason.find((x: any) => x.flow === flow && stem(x.period) === LATEST_FLOW_PERIOD);
+    if (!raw("immigration") || !raw("emigration")) { expect(r).toBeNull(); return; }
+    expect(r).not.toBeNull();
+    expect(ltim.source).toMatch(new RegExp(`\\b${REASONS_TABLE}\\b`));
+    expect(ltimSource.sameWorkbook).toBe(true);
+    expect(r!.all).toEqual({ arrivals: raw("immigration").all_reasons, departures: raw("emigration").all_reasons, net: raw("net_migration").all_reasons });
+    for (const row of r!.rows) {
+      expect(row.arrivals).toBe(raw("immigration")[row.key]);
+      expect(row.departures).toBe(raw("emigration")[row.key]);
+      expect(row.net).toBe(raw("net_migration")[row.key]);
+    }
+    expect(renderReasonsSvg(r!)).not.toMatch(DASHES);
   });
 });
 

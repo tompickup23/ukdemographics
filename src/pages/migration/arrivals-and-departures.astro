@@ -14,6 +14,9 @@ import {
   flowValue,
   fmt,
   irishInLatest,
+  REASONS_TABLE,
+  reasonsLatest,
+  renderReasonsSvg,
   UC_LATEST_MONTH,
   UC_TABLE2_MONTH,
   UC_YEAR_EARLIER,
@@ -71,6 +74,7 @@ const ucRows = ucByStatus();
 const ucMax = Math.max(1, ...ucRows.map((r) => r.latest ?? 0));
 const ucEmp = ucEmployment();
 const ucEmpProvisional = ucEmp.some((r) => r.provisional);
+const reasons = reasonsLatest();
 const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
 ---
 
@@ -308,6 +312,27 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
     </details>
   </section>
 
+  {reasons && (
+    <section aria-labelledby="ad-reasons" class="ad-reasons">
+      <h2 id="ad-reasons" class="ad-h2">Non-EU+ arrivals and departures by reason</h2>
+      <p class="ad-text">For non-EU+ nationals ONS gives the reason for migration of the people arriving and of the people leaving in the {periodLong(reasons.period)}{reasons.provisional ? ", provisional" : ""}. The reason is the one on the visa a person first arrived on; ONS says it does not show any visa they moved to later. The reasons are in ONS's order.</p>
+      <div class="ad-chart" set:html={renderReasonsSvg(reasons)} />
+      <div class="ad-scroll" tabindex="0" role="region" aria-label="Non-EU+ arrivals and departures by reason, table">
+        <table class="ad-table rs-table">
+          <caption>Non-EU+ nationals by reason for migration, {periodLong(reasons.period)}. ONS Table {REASONS_TABLE}.</caption>
+          <thead><tr><th scope="col">Reason</th><th scope="col">Arrived</th><th scope="col">Left</th><th scope="col">Net</th></tr></thead>
+          <tbody>
+            {reasons.rows.map((r) => (
+              <tr data-reason={r.key}><th scope="row">{r.label}</th><td>{fmt(r.arrivals)}</td><td>{fmt(r.departures)}</td><td>{fmt(r.net)}</td></tr>
+            ))}
+            <tr class="fp-all" data-reason="all_reasons"><th scope="row">All reasons</th><td>{fmt(reasons.all.arrivals)}</td><td>{fmt(reasons.all.departures)}</td><td>{fmt(reasons.all.net)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="ad-note">ONS adds the reasons up from unrounded figures, so the rounded reasons may not sum to the rounded total. Work and study include dependants.</p>
+    </section>
+  )}
+
   <section aria-labelledby="sources" class="ad-sources">
     <h2 id="sources" class="ad-h2">Sources</h2>
     <dl class="ad-source-list">
@@ -315,6 +340,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
         <dt>{flowSource.publisher}: <a href={flowSource.url}>{flowSource.title}</a></dt>
         <dd>Released {releaseDay}{flowSource.nextRelease ? `; next release ${formatDay(flowSource.nextRelease)}` : ""}. <a href={flowSource.datasetUrl}>Data tables</a>, workbook {flowSource.file.name}:</dd>
         {flowSource.tables.map((t) => <dd class="ad-source-table">{t.title}</dd>)}
+        {reasons && <dd class="ad-source-table">Table {REASONS_TABLE}: non-EU+ nationals by reason for migration</dd>}
         {flowSource.notes.map((n) => <dd class="ad-source-note">ONS: “{n}”</dd>)}
       </div>
       <div>
@@ -431,6 +457,8 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
   .uc-defs { margin: 0.25rem 0 0.75rem; display: grid; gap: 0.5rem; font-size: 0.86rem; line-height: 1.5; }
   .uc-defs dt { font-weight: 600; }
   .uc-defs dd { margin: 0.1rem 0 0; }
+
+  .rs-table { max-width: 32rem; min-width: 0; }
 
   .ad-sources { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
   .ad-source-list { margin: 0; display: grid; gap: 1rem; max-width: 50rem; }
