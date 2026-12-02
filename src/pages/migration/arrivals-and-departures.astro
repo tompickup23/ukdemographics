@@ -8,6 +8,7 @@ import {
   FLOW_GROUPS,
   FLOW_GEOMETRY,
   LATEST_FLOW_PERIOD,
+  flowClientData,
   flowHeadline,
   flowSource,
   flowValue,
@@ -37,6 +38,7 @@ const COLS = [
   { flow: "net_migration", sex: "all", label: "Net" }
 ] as const;
 const tableSpan = `${flowSource.tables[0].code} to ${flowSource.tables[flowSource.tables.length - 1].code}`;
+const client = flowClientData();
 const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
 ---
 
@@ -80,6 +82,13 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
       </ul>
     </div>
 
+    <div class="fp-controls" data-fp="controls">
+      <label for="fp-period">Period</label>
+      <select id="fp-period" data-fp="period">
+        {client.periods.map((p) => <option value={p.code} selected={p.code === latest}>{p.long}</option>)}
+      </select>
+      <p class="fp-status" role="status" aria-live="polite" data-fp="status"></p>
+    </div>
     <p class="fp-key" aria-hidden="true"><span class="fp-swatch fp-swatch-m"></span> Males <span class="fp-swatch fp-swatch-f"></span> Females</p>
 
     <div class="fp-panels">
@@ -111,6 +120,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
         </figure>
       ))}
     </div>
+    <script type="application/json" data-fp="data" is:inline set:html={JSON.stringify(client)} />
   </section>
 
   <section aria-labelledby="sources" class="ad-sources">
@@ -125,6 +135,8 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
     </dl>
   </section>
 </BaseLayout>
+
+<script is:inline src="/scripts/flow-pyramid.js" defer></script>
 
 <style is:global>
   .ad-crumb { font-size: 0.9rem; margin: 0 0 0.5rem; }
@@ -158,7 +170,7 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
   .fp-controls label { font-weight: 600; }
   .fp-controls select { min-height: 44px; padding: 0.3rem 0.8rem; font: inherit; color: var(--text); background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
   .fp-controls select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .fp-controls output { font-variant-numeric: tabular-nums; color: var(--text); }
+  .fp-status { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .fp-key { font-size: 0.88rem; margin: 0 0 0.5rem; display: flex; align-items: center; gap: 0.4rem; }
   .fp-swatch { display: inline-block; width: 0.85rem; height: 0.85rem; border-radius: 2px; }
   .fp-swatch-m { background: var(--series-1); }
