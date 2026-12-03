@@ -5,12 +5,15 @@
  * time. Nothing here is modelled, estimated or interpolated: every figure the page
  * prints is a cell of a data file, and tests/arrivals-departures.test.ts re-reads each
  * one. Groups and routes keep the publisher's order; nothing is sorted by value.
+ * The one exception to "observed" is the OBR's published age profile for the average
+ * resident, shown on its own and never multiplied by the flows.
  */
 import flowsJson from "../data/live/migration-flows.json";
 import ltimJson from "../data/live/ons-ltim.json";
 import payeJson from "../data/live/visa-holder-paye.json";
 import ucJson from "../data/live/uc-immigration-status.json";
 import journeyJson from "../data/live/migrant-journey.json";
+import { chart413Cumulative, yearlyFromCumulative } from "./fiscal-ledger";
 
 const flows = flowsJson as any;
 const ltim = ltimJson as any;
@@ -585,4 +588,85 @@ export function ucEmployment() {
       cells: Object.keys(uc.employment_states).map((k) => (typeof m[k] === "number" ? (m[k] as number) : null))
     };
   });
+}
+
+/* ------------------------------------------------------------ OBR age profile */
+
+/**
+ * The OBR's net fiscal contribution of the average UK resident at each age, 0 to 100.
+ * Chart 4.13 publishes it as a running total from birth; the value at each age is the
+ * running total at that age minus the one before (yearlyFromCumulative, which the ledger
+ * harness checks against sheet C4.6). It describes residents, not movers, and the page
+ * never multiplies the flows by it: see decision 2 of the 3 December 2026 decisions record.
+ */
+export function residentProfile(): { age: number; value: number }[] {
+  const yearly = yearlyFromCumulative(chart413Cumulative("Representative UK resident"));
+  return yearly.ages.map((age, i) => ({ age, value: yearly.values[i] as number }));
+}
+
+export const profileSource = (() => {
+  const s = chart413Cumulative("Representative UK resident").source;
+  return { publisher: s.publisher, title: s.title, date: s.date, url: s.url, chart: "Chart 4.13", row: "Representative UK resident" };
+})();
+
+/** The OBR's own words on who the extra British emigrants are; ledger row OBR-EFO-01, read in the PDF text. */
+export const EMIGRANT_ASSUMPTION = {
+  quote: "concentrated among younger adults with slightly higher employment rates but lower earnings than the average for the UK adult population",
+  title: "Economic and fiscal outlook, March 2026",
+  url: "https://obr.uk/download/economic-and-fiscal-outlook-march-2026/",
+  locator: "para 2.13, p.22",
+  forecast: "March 2026"
+};
+
+/** Wording with figures in it, kept here so the page template types none. */
+export const PROFILE_TEXT = {
+  span: "from birth to 100",
+  terms: "for the financial year 2028 to 2029",
+  rounding: "Rounded to the nearest £100.",
+  newer: "Its July 2026 profiles are newer but give ten year bands only, which do not line up with the ONS bands."
+};
+
+/** The edges of the ONS age bands, as ages where a band starts. */
+export const ONS_BAND_STARTS = [0, 16, 25, 35, 45, 55, 65];
+
+/** A profile value (£ thousand) as the page prints it: whole pounds rounded to the nearest £100, sign in words. */
+export function profileText(thousand: number): string {
+  const pounds = Math.round(thousand * 10) * 100;
+  if (pounds === 0) return "£0";
+  return `${pounds < 0 ? "minus" : "plus"} £${Math.abs(pounds).toLocaleString("en-GB")}`;
+}
+
+/** Bars by single year of age, above or below zero, with the ONS age bands shaded behind. */
+export function renderProfileSvg(idBase: string): string {
+  const pts = residentProfile();
+  const W = 480, H = 260, L = 74, R = 10, T = 12, B = 46;
+  const pw = W - L - R, ph = H - T - B;
+  const lo = -60, hi = 30;
+  const step = pw / pts.length;
+  const x = (age: number) => r1(L + age * step);
+  const y = (v: number) => r1(T + ((hi - v) / (hi - lo)) * ph);
+  const first = pts[0], last = pts[pts.length - 1];
+  const crossings = pts.filter((p, i) => i > 0 && Math.sign(p.value) !== Math.sign(pts[i - 1].value)).map((p) => p.age);
+  const parts: string[] = [];
+  parts.push(`<svg class="pf-svg" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="${idBase}-t ${idBase}-d">`);
+  parts.push(`<title id="${idBase}-t">Net fiscal contribution of the average UK resident at each age, 0 to 100, OBR ${esc(profileSource.chart)}</title>`);
+  parts.push(`<desc id="${idBase}-d">${esc(`At age 0 the value is ${profileText(first.value)} and at age ${last.age} ${profileText(last.value)}. It turns from minus to plus at age ${crossings[0]} and back to minus at age ${crossings[1]}. The shaded bands are the ONS age bands. Every value is in the table below the chart.`)}</desc>`);
+  ONS_BAND_STARTS.forEach((start, i) => {
+    const end = ONS_BAND_STARTS[i + 1] ?? last.age + 1;
+    if (i % 2 === 1) parts.push(`<rect class="pf-band" x="${x(start)}" y="${T}" width="${r1((end - start) * step)}" height="${ph}" />`);
+  });
+  for (const t of [-60, -40, -20, 0, 20]) {
+    parts.push(`<line class="${t === 0 ? "fp-axis" : "fp-grid"}" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" />`);
+    parts.push(`<text class="fp-tick" x="${L - 6}" y="${y(t) + 4.5}" text-anchor="end">${t === 0 ? "£0" : `${t < 0 ? "minus " : ""}${Math.abs(t)}k`}</text>`);
+  }
+  for (const p of pts) {
+    const top = y(Math.max(p.value, 0)), bottom = y(Math.min(p.value, 0));
+    parts.push(`<rect class="pf-bar" x="${r1(x(p.age) + step * 0.1)}" y="${top}" width="${r1(step * 0.8)}" height="${r1(Math.max(bottom - top, 0.5))}" />`);
+  }
+  for (const start of [...ONS_BAND_STARTS, last.age]) {
+    parts.push(`<text class="fp-tick" x="${r1(x(start) + (start === last.age ? step : 0))}" y="${H - B + 18}" text-anchor="middle">${start}</text>`);
+  }
+  parts.push(`<text class="fp-tick" x="${r1(L + pw / 2)}" y="${H - 6}" text-anchor="middle">Age (marks at the ONS age band edges)</text>`);
+  parts.push(`</svg>`);
+  return parts.join("");
 }

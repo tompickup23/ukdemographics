@@ -30,6 +30,7 @@ Observed figures (ONS, DfE, DWP, Home Office, DHSC) and projections are labelled
 - [Population pyramids](${SITE_URL}/population-pyramids/): population by single year of age and sex for each place, every year from mid-${PYRAMID_BASE_YEAR} to mid-${PYRAMID_LATEST_YEAR}
 - [Population change](${SITE_URL}/population-change/): births, deaths, moves within the UK and international migration for each place, every year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}, adding up to the ONS estimate
 - [National](${SITE_URL}/national/): England and Wales series
+- [Arrivals and departures](${SITE_URL}/migration/arrivals-and-departures/): who came to live in the UK and who left, by age, sex and broad nationality group, with stay rates and PAYE by visa route and Universal Credit by immigration status
 - [Findings](${SITE_URL}/findings/): short articles with their figures and sources
 
 ## Data and method

@@ -38,6 +38,13 @@ import {
   firstCohort,
   journeySource,
   renderStaySvg,
+  ONS_BAND_STARTS,
+  profileSource,
+  profileText,
+  renderProfileSvg,
+  EMIGRANT_ASSUMPTION,
+  PROFILE_TEXT,
+  residentProfile,
   stayCurve,
   periodLabel,
   periodLong,
@@ -160,6 +167,37 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
     </div>
     <p class="ad-note">ONS rounds every figure in these tables to the nearest thousand after calculating, so males and females do not always add to all, nor the age bands to all ages.</p>
     <script type="application/json" data-fp="data" is:inline set:html={JSON.stringify(client)} />
+  </section>
+
+  <section aria-labelledby="ad-profile" class="ad-profile">
+    <h2 id="ad-profile" class="ad-h2">What the average resident pays and receives at each age</h2>
+    <p class="ad-text">The Office for Budget Responsibility (OBR) publishes what the average UK resident pays in tax, less what they receive in public spending, at each age {PROFILE_TEXT.span}. {profileSource.chart} gives it as a running total from birth; the value at each age below is the running total at that age less the one before. The shaded bands are the ONS age bands used in the charts above.</p>
+    <div class="fp-british-notes">
+      <p>This is the profile of the average resident. No official body publishes one for people who arrive or leave. For the extra British emigration in its {EMIGRANT_ASSUMPTION.forecast} forecast, the OBR assumed the leavers were “{EMIGRANT_ASSUMPTION.quote}”, and called that highly uncertain (<a href={EMIGRANT_ASSUMPTION.url}>{EMIGRANT_ASSUMPTION.title}</a>, {EMIGRANT_ASSUMPTION.locator}).</p>
+      <p>So this page does not multiply the arrivals and departures above by this profile. The result would describe movers only if they paid and received what residents of their age do, and the published evidence says they do not.</p>
+    </div>
+    <figure class="fp-panel pf-panel">
+      <figcaption class="fp-caption"><span class="fp-group">Average UK resident</span><span class="fp-period">Tax paid less public spending received, per person, {PROFILE_TEXT.terms}</span></figcaption>
+      <div class="ad-chart" set:html={renderProfileSvg("pf")} />
+    </figure>
+    <details class="pf-details">
+      <summary>Every value in the chart, by single year of age</summary>
+      <div class="ad-scroll" tabindex="0" role="region" aria-label="Average UK resident, value at each age">
+        <table class="ad-table">
+          <caption>{profileSource.publisher}, {profileSource.title}, {profileSource.chart}, row “{profileSource.row}”, as the running total at each age less the one before. {PROFILE_TEXT.rounding}</caption>
+          <thead><tr><th scope="col">Age</th><th scope="col">ONS band</th><th scope="col">Tax paid less spending received</th></tr></thead>
+          <tbody>
+            {residentProfile().map((p) => {
+              const i = ONS_BAND_STARTS.findLastIndex((start) => p.age >= start);
+              const start = ONS_BAND_STARTS[i], next = ONS_BAND_STARTS[i + 1];
+              const band = start === 0 ? "Under 16" : next === undefined ? `${start} and over` : `${start} to ${next - 1}`;
+              return (<tr><th scope="row">{p.age}</th><td>{band}</td><td>{profileText(p.value)}</td></tr>);
+            })}
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <p class="ad-note">The OBR’s figures leave out debt interest, and this chart combines its separate profiles for men and women. {PROFILE_TEXT.newer}</p>
   </section>
 
   <section aria-labelledby="ad-stay" class="ad-stay">
@@ -352,6 +390,10 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
         {flowSource.notes.map((n) => <dd class="ad-source-note">ONS: “{n}”</dd>)}
       </div>
       <div>
+        <dt>{profileSource.publisher}: <a href={profileSource.url}>{profileSource.title}</a></dt>
+        <dd>{profileSource.date}. {profileSource.chart}, row “{profileSource.row}”.</dd>
+      </div>
+      <div>
         <dt>{journeySource.publisher}: <a href={journeySource.url}>{journeySource.title}</a></dt>
         <dd>Released {formatDay(journeySource.releaseDate)}{journeySource.nextRelease ? `; next release ${formatDay(journeySource.nextRelease)}` : ""}. Table {journeySource.tableCode}: {journeySource.tableTitle}.</dd>
       </div>
@@ -473,5 +515,13 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
   .ad-source-list dd { margin: 0.25rem 0 0; font-size: 0.88rem; line-height: 1.5; color: var(--text); }
   .ad-source-list dd.ad-source-table { padding-left: 1rem; color: var(--text-muted); }
   .ad-source-list dd.ad-source-note { padding-left: 1rem; color: var(--text-muted); font-size: 0.82rem; }
+  .pf-panel { max-width: 36rem; margin-top: 1rem; }
+  .pf-band { fill: color-mix(in srgb, var(--text) 7%, transparent); }
+  .pf-bar { fill: var(--series-1); }
+  .pf-details { margin: 0.75rem 0 0; max-width: 36rem; }
+  .pf-details summary { cursor: pointer; font-weight: 600; min-height: 44px; padding: 0.6rem 0; }
+  .pf-details .ad-scroll { max-height: 24rem; overflow-y: auto; }
+  .fp-british-notes p { margin: 0 0 0.5rem; }
+  .fp-british-notes p:last-child { margin-bottom: 0; }
   @media print { .flow-pyramids .fp-controls { display: none !important; } }
 </style>
