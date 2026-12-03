@@ -283,6 +283,13 @@ count is a separate change, to test after this one.
     (`470f68d3`) green at 01:37 UTC; the runs between were cancelled by the next merge. No
     rendered page changes; `/`, `/places/burnley/` and `/migration/` read live after the
     last deploy.
+  - PR 195 (this log, docs only): merged `202083e9`, run 47016568929 green at 02:17 UTC on 3
+    December. No page changes.
+  - PR 186 (the finding `/findings/fiscal-estimates-one-basis/`) and PR 187 (the new page
+    `/migration/arrivals-and-departures/`, with entries in `/migration/`, site search, the
+    sitemap and `llms.txt`): merged `88e6d889` and `6b90e8f2`. Run 47081139633 (`6b90e8f2`)
+    green at 10:11 UTC on 3 December; the run for `88e6d889` was cancelled by it. No place page
+    changes; `/places/burnley/` read live after the deploy carries no link to the new page.
 - None of these changes a place page title or meta description, and each change after 5
   November reached every arm alike. Read the arms as planned and report these dates beside
   the result.
