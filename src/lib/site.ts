@@ -53,6 +53,7 @@ const INDEXABLE_STATIC_PATHS = [
   "/migration/",
   "/migration/arrivals-and-departures/",
   "/migration/fiscal-estimates/",
+  "/migration/money-sent-abroad/",
   "/national/",
   "/maps/",
   "/places/",
