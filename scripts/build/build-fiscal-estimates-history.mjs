@@ -80,6 +80,13 @@ export const DOCUMENTS = {
     reference:
       "Migration Watch UK (2016) The Fiscal Effects of Immigration to the UK 2014/15. May. Available at: https://www.migrationwatchuk.org/?p=4361 (Accessed 3 December 2026)."
   },
+  oxford_economics_2018: {
+    publisher: "Oxford Economics, for the Migration Advisory Committee",
+    cite: "Oxford Economics, 2018",
+    title: "The Fiscal Impact of Immigration on the UK",
+    reference:
+      "Oxford Economics (2018) The Fiscal Impact of Immigration on the UK. A report for the Migration Advisory Committee, June. Available at: https://assets.publishing.service.gov.uk/media/5bfd2209e5274a0fce0e285f/The_Fiscal_Impact_of_Immigration_on_the_UK.pdf (Accessed 3 December 2026)."
+  },
   obr_fsr_2013: {
     publisher: "Office for Budget Responsibility",
     cite: "OBR, 2013",
@@ -259,6 +266,23 @@ export const QUOTES = [
     page: "section 5.2",
     quote: "the total expenditures on immigrants exceeds revenues by £16.8 bn.",
     figures: { total_bn: "16.8" }
+  },
+  {
+    id: "oe_box3",
+    source: "oxford_economics_2018",
+    pdf_page: 23,
+    page: "Box 3 and Fig. 11, p. 22",
+    quote:
+      "we estimate that natives contributed £41.4 billion to public sector net borrowing in 2016/17, and that non-EEA migrants contributed £9 billion. Meanwhile, EEA migrants from both older member states and new member states actually reduced the government's borrowing requirements by around £4.4 billion and £0.3 billion respectively",
+    figures: { natives_bn: "41.4", non_eea_bn: "9", eea_oms_bn: "4.4", eea_nms_bn: "0.3" }
+  },
+  {
+    id: "oe_box3_deficit",
+    source: "oxford_economics_2018",
+    pdf_page: 23,
+    page: "Box 3, p. 22",
+    quote: "In that year, the government ran a budget deficit, spending around £46 billion more than it generated in revenue.",
+    figures: { deficit_bn: "46" }
   },
   // OBR
   {
@@ -630,7 +654,7 @@ export function build() {
       ratio_of_ratios: { value: r.ratio_of_ratios.value, printed: r.ratio_of_ratios.printed, derived: false },
       price_basis: "Not stated in the appendix",
       source: "ippr_2005",
-      locator: "Appendix 1, p. 12"
+      locator: "Appendix 1, PDF p. 14"
     });
   }
   for (const r of dfSeries) {
@@ -671,6 +695,27 @@ export function build() {
     source: "migrationwatch_2016",
     locator: "Table 1 and section 5.2",
     note: `Table 1's four EEA rows add to minus £${Math.abs(sum(mwEea)).toLocaleString("en-GB")} million, but the text says minus £${quoteById("mw16_text").figures.eea_bn} billion. Both are shown; neither is chosen.`
+  });
+
+  const oeEea = bn(fig("oe_box3", "eea_oms_bn")) + bn(fig("oe_box3", "eea_nms_bn"));
+  const oeNon = -bn(fig("oe_box3", "non_eea_bn"));
+  register.push({
+    id: "oe_2016",
+    study: "oxford_economics_2018",
+    period: { label: "2016/17", start: 2016, end: 2016 },
+    kind: "single_year",
+    population:
+      "Adults born abroad living in UK private households, each carrying a share of the costs of the children they care for, wherever the children were born (the study's accountable adult)",
+    group: "all_immigrants",
+    value_m: oeEea + oeNon,
+    printed: null,
+    derived: "EEA migrants from older and newer member states plus non-EEA migrants, from the printed figures in Box 3, added here",
+    parts: { eea: oeEea, non_eea: oeNon },
+    uk_born: { value_m: -bn(fig("oe_box3", "natives_bn")), printed: "£41.4 billion added to borrowing" },
+    ratio_of_ratios: null,
+    price_basis: "Not stated for these totals; they are for the 2016/17 year",
+    ...cite("oe_box3"),
+    note: `The study's own focus is each group's figure per adult against the UK average, because in a year when the government spent around £${quoteById("oe_box3_deficit").figures.deficit_bn} billion more than it raised almost every group comes out negative (Box 3). It also gives lifetime figures, which are compared in the finding on fiscal estimates.`
   });
 
   // Totals over a span, £ million at 2011 prices.
@@ -751,7 +796,7 @@ export function build() {
       id: "obr_2016",
       edition: "Economic and fiscal outlook, November 2016",
       horizon: "5 years, to 2020-21",
-      comparison: "Lower migration after the referendum against the earlier higher assumption",
+      comparison: "The ONS principal migration assumption used after the referendum, against the ONS high migration variant that would otherwise have been used",
       effect: `Borrowing £${quoteById("obr_2016").figures.borrowing_bn} billion higher in 2020-21`,
       ...cite("obr_2016")
     },
@@ -767,7 +812,7 @@ export function build() {
       id: "obr_2022",
       edition: "Fiscal risks and sustainability, July 2022",
       horizon: "50 years, to 2071-72",
-      comparison: "ONS interim projections, with higher net migration, against the baseline",
+      comparison: "Net migration of 205,000 a year in the ONS interim projections, against 129,000 in the OBR baseline",
       effect: `Net debt around ${quoteById("obr_2022").figures.debt_interim} per cent of GDP in 2071-72, against ${quoteById("obr_2022").figures.debt_baseline} per cent in the baseline`,
       ...cite("obr_2022")
     },
@@ -867,7 +912,7 @@ export function build() {
       { what: "House of Lords Economic Affairs Committee (2008), The Economic Impact of Immigration", why: "The report page could not be read (HTTP 403)." },
       { what: "Rowthorn (2014), Civitas", why: "The report could not be reached; its figures were seen only in a later summary." },
       { what: "Dustmann and Frattini (2014), Economic Journal", why: "The published version is paywalled. Its totals differ from the 2013 discussion paper used here." },
-      { what: "Oxford Economics (2018) and later estimates of what arrivals pay and receive over their lifetimes", why: "These count different things, over a lifetime rather than a year, and are compared on one basis in the finding on fiscal estimates." }
+      { what: "Estimates of what arrivals pay and receive over their lifetimes, including those in Oxford Economics (2018) and later studies", why: "These count different things, over a lifetime rather than a year, and are compared on one basis in the finding on fiscal estimates." }
     ]
   };
 }

@@ -65,9 +65,9 @@ export const UK_BORN_SWING = (() => {
 
 /** Studies in the single-year panel, in order of first year covered, with mark and colour. */
 const SINGLE_STUDIES = Array.from(new Set(REGISTER.map((r) => r.study)));
-const MARKS = ["circle", "square", "triangle", "diamond", "cross"] as const;
+const MARKS = ["circle", "square", "triangle", "diamond", "cross", "ring"] as const;
 export const STUDY_STYLE: Record<string, { cls: string; mark: (typeof MARKS)[number] }> = Object.fromEntries(
-  SINGLE_STUDIES.map((s, i) => [s, { cls: `fh-s${(i % 5) + 1}`, mark: MARKS[i % MARKS.length] }])
+  SINGLE_STUDIES.map((s, i) => [s, { cls: `fh-s${(i % MARKS.length) + 1}`, mark: MARKS[i % MARKS.length] }])
 );
 export const SINGLE_LEGEND = SINGLE_STUDIES.map((s) => ({ study: s, cite: cite(s), ...STUDY_STYLE[s] }));
 
@@ -84,6 +84,8 @@ function mark(kind: string, x: number, y: number, cls: string): string {
       return `<path class="${cls}" d="M${x} ${y - r - 1}L${x + r + 1} ${y}L${x} ${y + r + 1}L${x - r - 1} ${y}Z"/>`;
     case "cross":
       return `<path class="${cls} fh-cross" d="M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}"/>`;
+    case "ring":
+      return `<circle class="${cls} fh-ring" cx="${x}" cy="${y}" r="${r}"/>`;
     default:
       return `<circle class="${cls}" cx="${x}" cy="${y}" r="${r}"/>`;
   }

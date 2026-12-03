@@ -31,6 +31,24 @@
           "note": "The direct fetch on 3 December 2026 returned an Internet Archive HTML page, not the PDF. This copy was downloaded earlier the same day from the same capture (20091207171801) by the research session and is a 44 page PDF.",
           "bytes": 131675,
           "sha256": "b22b6f37a1741a10321f6a0ed3160595d7013ca9f9035b67bfd241a9503dd37c"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:13.023Z",
+          "url": "http://web.archive.org/web/20091207171801id_/http://www.homeoffice.gov.uk/rds/pdfs/occ77migrant.pdf",
+          "http_status": 200,
+          "final_url": "http://web.archive.org/web/20091207171801id_/http://www.homeoffice.gov.uk/rds/pdfs/occ77migrant.pdf",
+          "bytes": 131675,
+          "sha256": "b22b6f37a1741a10321f6a0ed3160595d7013ca9f9035b67bfd241a9503dd37c",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:07.756Z",
+          "url": "http://web.archive.org/web/20091207171801id_/http://www.homeoffice.gov.uk/rds/pdfs/occ77migrant.pdf",
+          "http_status": 200,
+          "final_url": "http://web.archive.org/web/20091207171801id_/http://www.homeoffice.gov.uk/rds/pdfs/occ77migrant.pdf",
+          "bytes": 131675,
+          "sha256": "b22b6f37a1741a10321f6a0ed3160595d7013ca9f9035b67bfd241a9503dd37c",
+          "outcome": "stored"
         }
       ],
       "url": "http://web.archive.org/web/20091207171801id_/http://www.homeoffice.gov.uk/rds/pdfs/occ77migrant.pdf",
@@ -39,8 +57,7 @@
       "current": {
         "sha256": "b22b6f37a1741a10321f6a0ed3160595d7013ca9f9035b67bfd241a9503dd37c",
         "bytes": 131675,
-        "retrieved_at": "2026-12-03T10:00:00Z",
-        "held_copy": true
+        "retrieved_at": "2026-12-03T14:42:07.756Z"
       }
     },
     "migrationwatch_bp1_9": {
@@ -54,13 +71,31 @@
           "bytes": 360506,
           "sha256": "54467a7688bd2cf157fa599e0f005f93606c50e1e3d2914cbbee8c5c04ac775d",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:18.783Z",
+          "url": "https://www.migrationwatchuk.org/pdfs/BP1_9.pdf",
+          "http_status": 200,
+          "final_url": "https://www.migrationwatchuk.org/wp-content/uploads/2026/07/BP1_9.pdf",
+          "bytes": 360506,
+          "sha256": "54467a7688bd2cf157fa599e0f005f93606c50e1e3d2914cbbee8c5c04ac775d",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:14.348Z",
+          "url": "https://www.migrationwatchuk.org/pdfs/BP1_9.pdf",
+          "http_status": 200,
+          "final_url": "https://www.migrationwatchuk.org/wp-content/uploads/2026/07/BP1_9.pdf",
+          "bytes": 360506,
+          "sha256": "54467a7688bd2cf157fa599e0f005f93606c50e1e3d2914cbbee8c5c04ac775d",
+          "outcome": "stored"
         }
       ],
       "url": "https://www.migrationwatchuk.org/pdfs/BP1_9.pdf",
       "current": {
         "sha256": "54467a7688bd2cf157fa599e0f005f93606c50e1e3d2914cbbee8c5c04ac775d",
         "bytes": 360506,
-        "retrieved_at": "2026-12-03T12:18:49.438Z"
+        "retrieved_at": "2026-12-03T14:42:14.348Z"
       }
     },
     "ippr_2005": {
@@ -74,13 +109,31 @@
           "bytes": 304060,
           "sha256": "43fbc58ebd1240a3007d33522b49200668ddca82db3a10e3f4734b40f3ffbe64",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:19.946Z",
+          "url": "https://ippr-org.files.svdcdn.com/production/Downloads/Paying-Their-Way_1352.pdf",
+          "http_status": 200,
+          "final_url": "https://ippr-org.files.svdcdn.com/production/Downloads/Paying-Their-Way_1352.pdf",
+          "bytes": 304060,
+          "sha256": "43fbc58ebd1240a3007d33522b49200668ddca82db3a10e3f4734b40f3ffbe64",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:14.615Z",
+          "url": "https://ippr-org.files.svdcdn.com/production/Downloads/Paying-Their-Way_1352.pdf",
+          "http_status": 200,
+          "final_url": "https://ippr-org.files.svdcdn.com/production/Downloads/Paying-Their-Way_1352.pdf",
+          "bytes": 304060,
+          "sha256": "43fbc58ebd1240a3007d33522b49200668ddca82db3a10e3f4734b40f3ffbe64",
+          "outcome": "stored"
         }
       ],
       "url": "https://ippr-org.files.svdcdn.com/production/Downloads/Paying-Their-Way_1352.pdf",
       "current": {
         "sha256": "43fbc58ebd1240a3007d33522b49200668ddca82db3a10e3f4734b40f3ffbe64",
         "bytes": 304060,
-        "retrieved_at": "2026-12-03T12:18:50.206Z"
+        "retrieved_at": "2026-12-03T14:42:14.615Z"
       }
     },
     "dfh_2010": {
@@ -94,13 +147,31 @@
           "bytes": 347133,
           "sha256": "5f6b5cb9a8a69bd9b52235a5d2d785362a68ea7afca68f40956cf96b53731621",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:20.804Z",
+          "url": "https://www.homepages.ucl.ac.uk/~uctpb21/Cpapers/DustmannFrattiniHalls2010.pdf",
+          "http_status": 200,
+          "final_url": "https://www.homepages.ucl.ac.uk/~uctpb21/Cpapers/DustmannFrattiniHalls2010.pdf",
+          "bytes": 347133,
+          "sha256": "5f6b5cb9a8a69bd9b52235a5d2d785362a68ea7afca68f40956cf96b53731621",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:14.941Z",
+          "url": "https://www.homepages.ucl.ac.uk/~uctpb21/Cpapers/DustmannFrattiniHalls2010.pdf",
+          "http_status": 200,
+          "final_url": "https://www.homepages.ucl.ac.uk/~uctpb21/Cpapers/DustmannFrattiniHalls2010.pdf",
+          "bytes": 347133,
+          "sha256": "5f6b5cb9a8a69bd9b52235a5d2d785362a68ea7afca68f40956cf96b53731621",
+          "outcome": "stored"
         }
       ],
       "url": "https://www.homepages.ucl.ac.uk/~uctpb21/Cpapers/DustmannFrattiniHalls2010.pdf",
       "current": {
         "sha256": "5f6b5cb9a8a69bd9b52235a5d2d785362a68ea7afca68f40956cf96b53731621",
         "bytes": 347133,
-        "retrieved_at": "2026-12-03T12:18:50.642Z"
+        "retrieved_at": "2026-12-03T14:42:14.941Z"
       }
     },
     "df_2013": {
@@ -114,13 +185,31 @@
           "bytes": 831225,
           "sha256": "12e763b456d5944d121c4eb39e94a811a63b4ab1a57bd42327ca15abc48f4b19",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:22.224Z",
+          "url": "https://www.cream-migration.org/publ_uploads/CDP_22_13.pdf",
+          "http_status": 200,
+          "final_url": "https://www.cream-migration.org/publ_uploads/CDP_22_13.pdf",
+          "bytes": 831225,
+          "sha256": "12e763b456d5944d121c4eb39e94a811a63b4ab1a57bd42327ca15abc48f4b19",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:15.205Z",
+          "url": "https://www.cream-migration.org/publ_uploads/CDP_22_13.pdf",
+          "http_status": 200,
+          "final_url": "https://www.cream-migration.org/publ_uploads/CDP_22_13.pdf",
+          "bytes": 831225,
+          "sha256": "12e763b456d5944d121c4eb39e94a811a63b4ab1a57bd42327ca15abc48f4b19",
+          "outcome": "stored"
         }
       ],
       "url": "https://www.cream-migration.org/publ_uploads/CDP_22_13.pdf",
       "current": {
         "sha256": "12e763b456d5944d121c4eb39e94a811a63b4ab1a57bd42327ca15abc48f4b19",
         "bytes": 831225,
-        "retrieved_at": "2026-12-03T12:18:51.321Z"
+        "retrieved_at": "2026-12-03T14:42:15.205Z"
       }
     },
     "migrationwatch_2014": {
@@ -134,13 +223,31 @@
           "bytes": 1740222,
           "sha256": "8f014ec9c6854e31198e7e0021c424ffb594ad2646f6c1ac64f32c86576020d9",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:23.795Z",
+          "url": "https://www.migrationwatchuk.org/pdfs/BP1_37.pdf",
+          "http_status": 200,
+          "final_url": "https://www.migrationwatchuk.org/wp-content/uploads/2026/07/BP1_37.pdf",
+          "bytes": 1740222,
+          "sha256": "8f014ec9c6854e31198e7e0021c424ffb594ad2646f6c1ac64f32c86576020d9",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:15.499Z",
+          "url": "https://www.migrationwatchuk.org/pdfs/BP1_37.pdf",
+          "http_status": 200,
+          "final_url": "https://www.migrationwatchuk.org/wp-content/uploads/2026/07/BP1_37.pdf",
+          "bytes": 1740222,
+          "sha256": "8f014ec9c6854e31198e7e0021c424ffb594ad2646f6c1ac64f32c86576020d9",
+          "outcome": "stored"
         }
       ],
       "url": "https://www.migrationwatchuk.org/pdfs/BP1_37.pdf",
       "current": {
         "sha256": "8f014ec9c6854e31198e7e0021c424ffb594ad2646f6c1ac64f32c86576020d9",
         "bytes": 1740222,
-        "retrieved_at": "2026-12-03T12:18:51.731Z"
+        "retrieved_at": "2026-12-03T14:42:15.499Z"
       }
     },
     "migrationwatch_2016": {
@@ -154,13 +261,31 @@
           "bytes": 315042,
           "sha256": "865b1d47a186c7f8a07f0fdbee8f4024f91bd0a7788ffe049e944c24596d923f",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:25.084Z",
+          "url": "https://www.migrationwatchuk.org/?p=4361",
+          "http_status": 200,
+          "final_url": "https://www.migrationwatchuk.org/the-fiscal-effects-of-immigration-to-the-uk-2014-15/",
+          "bytes": 315042,
+          "sha256": "865b1d47a186c7f8a07f0fdbee8f4024f91bd0a7788ffe049e944c24596d923f",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:15.734Z",
+          "url": "https://www.migrationwatchuk.org/?p=4361",
+          "http_status": 200,
+          "final_url": "https://www.migrationwatchuk.org/the-fiscal-effects-of-immigration-to-the-uk-2014-15/",
+          "bytes": 315042,
+          "sha256": "865b1d47a186c7f8a07f0fdbee8f4024f91bd0a7788ffe049e944c24596d923f",
+          "outcome": "stored"
         }
       ],
       "url": "https://www.migrationwatchuk.org/?p=4361",
       "current": {
         "sha256": "865b1d47a186c7f8a07f0fdbee8f4024f91bd0a7788ffe049e944c24596d923f",
         "bytes": 315042,
-        "retrieved_at": "2026-12-03T12:18:52.394Z"
+        "retrieved_at": "2026-12-03T14:42:15.734Z"
       }
     },
     "obr_fsr_2013": {
@@ -174,13 +299,31 @@
           "bytes": 1647874,
           "sha256": "56069f624c0245e2a0d2b9355bb9d6176d3281aca96f767d7b7196bef51aff01",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:25.441Z",
+          "url": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/243446/9780108512452.pdf",
+          "http_status": 200,
+          "final_url": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/243446/9780108512452.pdf",
+          "bytes": 1647874,
+          "sha256": "56069f624c0245e2a0d2b9355bb9d6176d3281aca96f767d7b7196bef51aff01",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:16.179Z",
+          "url": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/243446/9780108512452.pdf",
+          "http_status": 200,
+          "final_url": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/243446/9780108512452.pdf",
+          "bytes": 1647874,
+          "sha256": "56069f624c0245e2a0d2b9355bb9d6176d3281aca96f767d7b7196bef51aff01",
+          "outcome": "stored"
         }
       ],
       "url": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/243446/9780108512452.pdf",
       "current": {
         "sha256": "56069f624c0245e2a0d2b9355bb9d6176d3281aca96f767d7b7196bef51aff01",
         "bytes": 1647874,
-        "retrieved_at": "2026-12-03T12:18:52.667Z"
+        "retrieved_at": "2026-12-03T14:42:16.179Z"
       }
     },
     "obr_efo_2016_11": {
@@ -194,13 +337,31 @@
           "bytes": 2480570,
           "sha256": "c81ebdcb6edbed1bc073b27ca083b95da256c984fd6598f5fa500136bbb416b5",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:26.076Z",
+          "url": "https://obr.uk/download/economic-and-fiscal-outlook-november-2016/",
+          "http_status": 200,
+          "final_url": "https://obr.uk/docs/dlm_uploads/Nov2016EFO.pdf",
+          "bytes": 2480570,
+          "sha256": "c81ebdcb6edbed1bc073b27ca083b95da256c984fd6598f5fa500136bbb416b5",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:16.455Z",
+          "url": "https://obr.uk/download/economic-and-fiscal-outlook-november-2016/",
+          "http_status": 200,
+          "final_url": "https://obr.uk/docs/dlm_uploads/Nov2016EFO.pdf",
+          "bytes": 2480570,
+          "sha256": "c81ebdcb6edbed1bc073b27ca083b95da256c984fd6598f5fa500136bbb416b5",
+          "outcome": "stored"
         }
       ],
       "url": "https://obr.uk/download/economic-and-fiscal-outlook-november-2016/",
       "current": {
         "sha256": "c81ebdcb6edbed1bc073b27ca083b95da256c984fd6598f5fa500136bbb416b5",
         "bytes": 2480570,
-        "retrieved_at": "2026-12-03T12:18:53.151Z"
+        "retrieved_at": "2026-12-03T14:42:16.455Z"
       }
     },
     "obr_fsr_2018": {
@@ -214,13 +375,31 @@
           "bytes": 1905737,
           "sha256": "9abf9eb3fd192e4f7fa31e19f133bdbf63a6d2ace08b632fabfa654dd8b380d7",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:26.641Z",
+          "url": "https://obr.uk/docs/dlm_uploads/FSR-July-2018.pdf",
+          "http_status": 200,
+          "final_url": "https://obr.uk/docs/dlm_uploads/FSR-July-2018.pdf",
+          "bytes": 1905737,
+          "sha256": "9abf9eb3fd192e4f7fa31e19f133bdbf63a6d2ace08b632fabfa654dd8b380d7",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:16.709Z",
+          "url": "https://obr.uk/docs/dlm_uploads/FSR-July-2018.pdf",
+          "http_status": 200,
+          "final_url": "https://obr.uk/docs/dlm_uploads/FSR-July-2018.pdf",
+          "bytes": 1905737,
+          "sha256": "9abf9eb3fd192e4f7fa31e19f133bdbf63a6d2ace08b632fabfa654dd8b380d7",
+          "outcome": "stored"
         }
       ],
       "url": "https://obr.uk/docs/dlm_uploads/FSR-July-2018.pdf",
       "current": {
         "sha256": "9abf9eb3fd192e4f7fa31e19f133bdbf63a6d2ace08b632fabfa654dd8b380d7",
         "bytes": 1905737,
-        "retrieved_at": "2026-12-03T12:18:53.877Z"
+        "retrieved_at": "2026-12-03T14:42:16.709Z"
       }
     },
     "obr_frs_2022": {
@@ -234,13 +413,31 @@
           "bytes": 1914914,
           "sha256": "6d0cd4d0de9c0540b11da4745b67a2de953cb59c3a0449d3ae14034c3c613c62",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:26.779Z",
+          "url": "https://obr.uk/docs/dlm_uploads/Fiscal_risks_and_sustainability_2022-1.pdf",
+          "http_status": 200,
+          "final_url": "https://obr.uk/docs/dlm_uploads/Fiscal_risks_and_sustainability_2022-1.pdf",
+          "bytes": 1914914,
+          "sha256": "6d0cd4d0de9c0540b11da4745b67a2de953cb59c3a0449d3ae14034c3c613c62",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:16.992Z",
+          "url": "https://obr.uk/docs/dlm_uploads/Fiscal_risks_and_sustainability_2022-1.pdf",
+          "http_status": 200,
+          "final_url": "https://obr.uk/docs/dlm_uploads/Fiscal_risks_and_sustainability_2022-1.pdf",
+          "bytes": 1914914,
+          "sha256": "6d0cd4d0de9c0540b11da4745b67a2de953cb59c3a0449d3ae14034c3c613c62",
+          "outcome": "stored"
         }
       ],
       "url": "https://obr.uk/docs/dlm_uploads/Fiscal_risks_and_sustainability_2022-1.pdf",
       "current": {
         "sha256": "6d0cd4d0de9c0540b11da4745b67a2de953cb59c3a0449d3ae14034c3c613c62",
         "bytes": 1914914,
-        "retrieved_at": "2026-12-03T12:18:54.322Z"
+        "retrieved_at": "2026-12-03T14:42:16.992Z"
       }
     },
     "obr_frs_2023": {
@@ -254,13 +451,31 @@
           "bytes": 3349022,
           "sha256": "718717fda3bbfea976e9063c0488ebca2286b570549d0629b58f9c87ec1671bb",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:26.983Z",
+          "url": "https://obr.uk/download/fiscal-risks-and-sustainability-report-july-2023/",
+          "http_status": 200,
+          "final_url": "https://obr.uk/docs/dlm_uploads/Fiscal_risks_and_sustainability_report_July_2023.pdf",
+          "bytes": 3349022,
+          "sha256": "718717fda3bbfea976e9063c0488ebca2286b570549d0629b58f9c87ec1671bb",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:17.109Z",
+          "url": "https://obr.uk/download/fiscal-risks-and-sustainability-report-july-2023/",
+          "http_status": 200,
+          "final_url": "https://obr.uk/docs/dlm_uploads/Fiscal_risks_and_sustainability_report_July_2023.pdf",
+          "bytes": 3349022,
+          "sha256": "718717fda3bbfea976e9063c0488ebca2286b570549d0629b58f9c87ec1671bb",
+          "outcome": "stored"
         }
       ],
       "url": "https://obr.uk/download/fiscal-risks-and-sustainability-report-july-2023/",
       "current": {
         "sha256": "718717fda3bbfea976e9063c0488ebca2286b570549d0629b58f9c87ec1671bb",
         "bytes": 3349022,
-        "retrieved_at": "2026-12-03T12:18:54.490Z"
+        "retrieved_at": "2026-12-03T14:42:17.109Z"
       }
     },
     "obr_box_2024_03": {
@@ -274,13 +489,31 @@
           "bytes": 99363,
           "sha256": "0c82d5152e8d4a7c53358cc2eecc7afec4ee255fcba55d3866f3157110c15cb9",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:27.596Z",
+          "url": "https://obr.uk/box/the-impact-of-migration-on-the-fiscal-forecast/",
+          "http_status": 200,
+          "final_url": "https://obr.uk/box/the-impact-of-migration-on-the-fiscal-forecast/",
+          "bytes": 99363,
+          "sha256": "8e71cff2a59ee9f01bda15b0072bef32123353a4bb08e011cc7bea9924da6b5f",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:17.281Z",
+          "url": "https://obr.uk/box/the-impact-of-migration-on-the-fiscal-forecast/",
+          "http_status": 200,
+          "final_url": "https://obr.uk/box/the-impact-of-migration-on-the-fiscal-forecast/",
+          "bytes": 99363,
+          "sha256": "306ac007a7e65c4b0b685387ef8c557900fbb9d704a3114f09f3affec5dc5145",
+          "outcome": "stored"
         }
       ],
       "url": "https://obr.uk/box/the-impact-of-migration-on-the-fiscal-forecast/",
       "current": {
-        "sha256": "0c82d5152e8d4a7c53358cc2eecc7afec4ee255fcba55d3866f3157110c15cb9",
+        "sha256": "306ac007a7e65c4b0b685387ef8c557900fbb9d704a3114f09f3affec5dc5145",
         "bytes": 99363,
-        "retrieved_at": "2026-12-03T12:18:54.801Z"
+        "retrieved_at": "2026-12-03T14:42:17.281Z"
       }
     },
     "hmrc_2013_2016": {
@@ -294,13 +527,31 @@
           "bytes": 261698,
           "sha256": "1f419d7753ab9df45e267226ba2936a512b5b2b57e3e97e77d5930f321258675",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:27.710Z",
+          "url": "https://assets.publishing.service.gov.uk/media/5d5bf61eed915d08cf1026c6/Income_Tax__NICs__tax_credits_and_Child_Benefit_statistics_for_non-UK_nationals_2013-2014_to_2015-2016.xlsx",
+          "http_status": 200,
+          "final_url": "https://assets.publishing.service.gov.uk/media/5d5bf61eed915d08cf1026c6/Income_Tax__NICs__tax_credits_and_Child_Benefit_statistics_for_non-UK_nationals_2013-2014_to_2015-2016.xlsx",
+          "bytes": 261698,
+          "sha256": "1f419d7753ab9df45e267226ba2936a512b5b2b57e3e97e77d5930f321258675",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:17.315Z",
+          "url": "https://assets.publishing.service.gov.uk/media/5d5bf61eed915d08cf1026c6/Income_Tax__NICs__tax_credits_and_Child_Benefit_statistics_for_non-UK_nationals_2013-2014_to_2015-2016.xlsx",
+          "http_status": 200,
+          "final_url": "https://assets.publishing.service.gov.uk/media/5d5bf61eed915d08cf1026c6/Income_Tax__NICs__tax_credits_and_Child_Benefit_statistics_for_non-UK_nationals_2013-2014_to_2015-2016.xlsx",
+          "bytes": 261698,
+          "sha256": "1f419d7753ab9df45e267226ba2936a512b5b2b57e3e97e77d5930f321258675",
+          "outcome": "stored"
         }
       ],
       "url": "https://assets.publishing.service.gov.uk/media/5d5bf61eed915d08cf1026c6/Income_Tax__NICs__tax_credits_and_Child_Benefit_statistics_for_non-UK_nationals_2013-2014_to_2015-2016.xlsx",
       "current": {
         "sha256": "1f419d7753ab9df45e267226ba2936a512b5b2b57e3e97e77d5930f321258675",
         "bytes": 261698,
-        "retrieved_at": "2026-12-03T12:18:55.348Z"
+        "retrieved_at": "2026-12-03T14:42:17.315Z"
       }
     },
     "hmrc_2016_17": {
@@ -314,13 +565,31 @@
           "bytes": 1590129,
           "sha256": "4101aeb289afe4d75f71e6b8145fa605c579f0b8bceacfb4ec13b0ec7cb850cd",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:27.841Z",
+          "url": "https://assets.publishing.service.gov.uk/media/5e174fe640f0b65dc85c673b/Income_Tax_NICs_tax_credits_and_Child_Benefit_statistics_for_non-UK_nationals_2016-2017.pdf",
+          "http_status": 200,
+          "final_url": "https://assets.publishing.service.gov.uk/media/5e174fe640f0b65dc85c673b/Income_Tax_NICs_tax_credits_and_Child_Benefit_statistics_for_non-UK_nationals_2016-2017.pdf",
+          "bytes": 1590129,
+          "sha256": "4101aeb289afe4d75f71e6b8145fa605c579f0b8bceacfb4ec13b0ec7cb850cd",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:17.353Z",
+          "url": "https://assets.publishing.service.gov.uk/media/5e174fe640f0b65dc85c673b/Income_Tax_NICs_tax_credits_and_Child_Benefit_statistics_for_non-UK_nationals_2016-2017.pdf",
+          "http_status": 200,
+          "final_url": "https://assets.publishing.service.gov.uk/media/5e174fe640f0b65dc85c673b/Income_Tax_NICs_tax_credits_and_Child_Benefit_statistics_for_non-UK_nationals_2016-2017.pdf",
+          "bytes": 1590129,
+          "sha256": "4101aeb289afe4d75f71e6b8145fa605c579f0b8bceacfb4ec13b0ec7cb850cd",
+          "outcome": "stored"
         }
       ],
       "url": "https://assets.publishing.service.gov.uk/media/5e174fe640f0b65dc85c673b/Income_Tax_NICs_tax_credits_and_Child_Benefit_statistics_for_non-UK_nationals_2016-2017.pdf",
       "current": {
         "sha256": "4101aeb289afe4d75f71e6b8145fa605c579f0b8bceacfb4ec13b0ec7cb850cd",
         "bytes": 1590129,
-        "retrieved_at": "2026-12-03T12:18:55.450Z"
+        "retrieved_at": "2026-12-03T14:42:17.353Z"
       }
     },
     "hmrc_2017_18": {
@@ -334,13 +603,31 @@
           "bytes": 142362,
           "sha256": "7dc0bfc864ec78b9660a60ae7c817eb052a13156a54b6d3d0cbcb629043ae5f3",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:28.578Z",
+          "url": "https://www.gov.uk/government/statistics/income-tax-nics-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2017-to-2018/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2017-to-2018",
+          "http_status": 200,
+          "final_url": "https://www.gov.uk/government/statistics/income-tax-nics-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2017-to-2018/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2017-to-2018",
+          "bytes": 142362,
+          "sha256": "bdb444bac5a8444df34a4578e46ebfb6780939a8f320ad3ab6500b57c4a3dbfd",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:17.543Z",
+          "url": "https://www.gov.uk/government/statistics/income-tax-nics-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2017-to-2018/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2017-to-2018",
+          "http_status": 200,
+          "final_url": "https://www.gov.uk/government/statistics/income-tax-nics-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2017-to-2018/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2017-to-2018",
+          "bytes": 142362,
+          "sha256": "a31873b4f67c72e32dc6c8e40f2d253cee2b70efb5a11a522b9dbc4942b5b568",
+          "outcome": "stored"
         }
       ],
       "url": "https://www.gov.uk/government/statistics/income-tax-nics-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2017-to-2018/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2017-to-2018",
       "current": {
-        "sha256": "7dc0bfc864ec78b9660a60ae7c817eb052a13156a54b6d3d0cbcb629043ae5f3",
+        "sha256": "a31873b4f67c72e32dc6c8e40f2d253cee2b70efb5a11a522b9dbc4942b5b568",
         "bytes": 142362,
-        "retrieved_at": "2026-12-03T12:18:56.037Z"
+        "retrieved_at": "2026-12-03T14:42:17.543Z"
       }
     },
     "hmrc_2018_19": {
@@ -354,13 +641,31 @@
           "bytes": 113481,
           "sha256": "d7cdbb6a60459fd53ae0d38630b3f5c7127d9e6a395385654d6858d0e9a704b1",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:28.829Z",
+          "url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2018-to-2019/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2018-to-2019",
+          "http_status": 200,
+          "final_url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2018-to-2019/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2018-to-2019",
+          "bytes": 113481,
+          "sha256": "0e4c6fec3618eab2d3c13469ea5cd170463f768bb22740a863526d13abc9eaad",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:17.709Z",
+          "url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2018-to-2019/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2018-to-2019",
+          "http_status": 200,
+          "final_url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2018-to-2019/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2018-to-2019",
+          "bytes": 113481,
+          "sha256": "e85cd856644a9b9ddccc5e96f2223d81b44422db1ed75b1712799aff53781fc5",
+          "outcome": "stored"
         }
       ],
       "url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2018-to-2019/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2018-to-2019",
       "current": {
-        "sha256": "d7cdbb6a60459fd53ae0d38630b3f5c7127d9e6a395385654d6858d0e9a704b1",
+        "sha256": "e85cd856644a9b9ddccc5e96f2223d81b44422db1ed75b1712799aff53781fc5",
         "bytes": 113481,
-        "retrieved_at": "2026-12-03T12:18:56.324Z"
+        "retrieved_at": "2026-12-03T14:42:17.709Z"
       }
     },
     "hmrc_2018_19_method": {
@@ -374,13 +679,31 @@
           "bytes": 187078,
           "sha256": "8c3884bea45a60942c4d9ab782469ca41a8d91b34a2e036e99ddaacf04625fe2",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:29.001Z",
+          "url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2018-to-2019/quality-report-and-methodology",
+          "http_status": 200,
+          "final_url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2018-to-2019/quality-report-and-methodology",
+          "bytes": 187078,
+          "sha256": "38a9cafec03fabe34fe05db5bf5542c36c55e6adc1e0cab3594b9d0e86d14bec",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:17.793Z",
+          "url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2018-to-2019/quality-report-and-methodology",
+          "http_status": 200,
+          "final_url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2018-to-2019/quality-report-and-methodology",
+          "bytes": 187078,
+          "sha256": "9746e4f1f5f4b1b843e194694bcf52fe9847c837a86923dacbc01338e5178000",
+          "outcome": "stored"
         }
       ],
       "url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2018-to-2019/quality-report-and-methodology",
       "current": {
-        "sha256": "8c3884bea45a60942c4d9ab782469ca41a8d91b34a2e036e99ddaacf04625fe2",
+        "sha256": "9746e4f1f5f4b1b843e194694bcf52fe9847c837a86923dacbc01338e5178000",
         "bytes": 187078,
-        "retrieved_at": "2026-12-03T12:18:56.437Z"
+        "retrieved_at": "2026-12-03T14:42:17.793Z"
       }
     },
     "hmrc_2019_20": {
@@ -394,13 +717,31 @@
           "bytes": 113527,
           "sha256": "e6c40936673546279c6d99be4499a9e25e1602f57d91928ccf067443c97e3c4c",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:29.141Z",
+          "url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2019-to-2020/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2019-to-2020",
+          "http_status": 200,
+          "final_url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2019-to-2020/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2019-to-2020",
+          "bytes": 113527,
+          "sha256": "864b341980067a85bd31b32045b536c05c3c1674d0053b30f7771919200dc8c8",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:17.904Z",
+          "url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2019-to-2020/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2019-to-2020",
+          "http_status": 200,
+          "final_url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2019-to-2020/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2019-to-2020",
+          "bytes": 113527,
+          "sha256": "eee5cbe9a3bb4b486c97500671e2060af5880a173a200d88d4a7a6771a703c31",
+          "outcome": "stored"
         }
       ],
       "url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2019-to-2020/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2019-to-2020",
       "current": {
-        "sha256": "e6c40936673546279c6d99be4499a9e25e1602f57d91928ccf067443c97e3c4c",
+        "sha256": "eee5cbe9a3bb4b486c97500671e2060af5880a173a200d88d4a7a6771a703c31",
         "bytes": 113527,
-        "retrieved_at": "2026-12-03T12:18:56.569Z"
+        "retrieved_at": "2026-12-03T14:42:17.904Z"
       }
     },
     "hmrc_2019_20_method": {
@@ -414,13 +755,31 @@
           "bytes": 195178,
           "sha256": "136702cb249710092cefdf7705a2adddac1bce29b17e9a293e2e9420ea952424",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:29.248Z",
+          "url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2019-to-2020/quality-report-and-methodology",
+          "http_status": 200,
+          "final_url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2019-to-2020/quality-report-and-methodology",
+          "bytes": 195178,
+          "sha256": "7bb6f5359667acf2c130ebe3d80a312df15514ae0ba2781001b8ae52b0f7171f",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:18.012Z",
+          "url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2019-to-2020/quality-report-and-methodology",
+          "http_status": 200,
+          "final_url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2019-to-2020/quality-report-and-methodology",
+          "bytes": 195178,
+          "sha256": "c61433af32d365ab317e8337b2bb7097e596f1d3a05d30e46d6e92a5fc2dbc73",
+          "outcome": "stored"
         }
       ],
       "url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2019-to-2020/quality-report-and-methodology",
       "current": {
-        "sha256": "136702cb249710092cefdf7705a2adddac1bce29b17e9a293e2e9420ea952424",
+        "sha256": "c61433af32d365ab317e8337b2bb7097e596f1d3a05d30e46d6e92a5fc2dbc73",
         "bytes": 195178,
-        "retrieved_at": "2026-12-03T12:18:56.699Z"
+        "retrieved_at": "2026-12-03T14:42:18.012Z"
       }
     },
     "ho_ara_2023_24": {
@@ -434,13 +793,31 @@
           "bytes": 4890492,
           "sha256": "ab16cb60fea3ea9a364f10c96166c1ae7abd9464890a82122d298fe8855ba447",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:29.374Z",
+          "url": "https://assets.publishing.service.gov.uk/media/66b249b40808eaf43b50de07/2023-24_Home_Office_Annual_Report_and_Accounts.pdf",
+          "http_status": 200,
+          "final_url": "https://assets.publishing.service.gov.uk/media/66b249b40808eaf43b50de07/2023-24_Home_Office_Annual_Report_and_Accounts.pdf",
+          "bytes": 4890492,
+          "sha256": "ab16cb60fea3ea9a364f10c96166c1ae7abd9464890a82122d298fe8855ba447",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:18.107Z",
+          "url": "https://assets.publishing.service.gov.uk/media/66b249b40808eaf43b50de07/2023-24_Home_Office_Annual_Report_and_Accounts.pdf",
+          "http_status": 200,
+          "final_url": "https://assets.publishing.service.gov.uk/media/66b249b40808eaf43b50de07/2023-24_Home_Office_Annual_Report_and_Accounts.pdf",
+          "bytes": 4890492,
+          "sha256": "ab16cb60fea3ea9a364f10c96166c1ae7abd9464890a82122d298fe8855ba447",
+          "outcome": "stored"
         }
       ],
       "url": "https://assets.publishing.service.gov.uk/media/66b249b40808eaf43b50de07/2023-24_Home_Office_Annual_Report_and_Accounts.pdf",
       "current": {
         "sha256": "ab16cb60fea3ea9a364f10c96166c1ae7abd9464890a82122d298fe8855ba447",
         "bytes": 4890492,
-        "retrieved_at": "2026-12-03T12:18:56.824Z"
+        "retrieved_at": "2026-12-03T14:42:18.107Z"
       }
     },
     "ho_ara_2025_26": {
@@ -454,13 +831,51 @@
           "bytes": 18763104,
           "sha256": "c8cda7ee5f28700b4a2174b3889cb203c410503c60222e6a03102d92642c1350",
           "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:33:29.788Z",
+          "url": "https://assets.publishing.service.gov.uk/media/6a58e9953ae256c99b702f50/36.54_HO_ARA_25-26_WEB.pdf",
+          "http_status": 200,
+          "final_url": "https://assets.publishing.service.gov.uk/media/6a58e9953ae256c99b702f50/36.54_HO_ARA_25-26_WEB.pdf",
+          "bytes": 18763104,
+          "sha256": "c8cda7ee5f28700b4a2174b3889cb203c410503c60222e6a03102d92642c1350",
+          "outcome": "stored"
+        },
+        {
+          "attempted_at": "2026-12-03T14:42:18.548Z",
+          "url": "https://assets.publishing.service.gov.uk/media/6a58e9953ae256c99b702f50/36.54_HO_ARA_25-26_WEB.pdf",
+          "http_status": 200,
+          "final_url": "https://assets.publishing.service.gov.uk/media/6a58e9953ae256c99b702f50/36.54_HO_ARA_25-26_WEB.pdf",
+          "bytes": 18763104,
+          "sha256": "c8cda7ee5f28700b4a2174b3889cb203c410503c60222e6a03102d92642c1350",
+          "outcome": "stored"
         }
       ],
       "url": "https://assets.publishing.service.gov.uk/media/6a58e9953ae256c99b702f50/36.54_HO_ARA_25-26_WEB.pdf",
       "current": {
         "sha256": "c8cda7ee5f28700b4a2174b3889cb203c410503c60222e6a03102d92642c1350",
         "bytes": 18763104,
-        "retrieved_at": "2026-12-03T12:18:57.104Z"
+        "retrieved_at": "2026-12-03T14:42:18.548Z"
+      }
+    },
+    "oxford_economics_2018": {
+      "file": "data/raw/fiscal_studies/oxford_economics_2018.pdf",
+      "attempts": [
+        {
+          "attempted_at": "2026-12-03T14:42:15.807Z",
+          "url": "https://assets.publishing.service.gov.uk/media/5bfd2209e5274a0fce0e285f/The_Fiscal_Impact_of_Immigration_on_the_UK.pdf",
+          "http_status": 200,
+          "final_url": "https://assets.publishing.service.gov.uk/media/5bfd2209e5274a0fce0e285f/The_Fiscal_Impact_of_Immigration_on_the_UK.pdf",
+          "bytes": 1353165,
+          "sha256": "c311a08ace53423bf5a13674b4280ad5332bff9bbb3b9dad853cc1fce9535763",
+          "outcome": "stored"
+        }
+      ],
+      "url": "https://assets.publishing.service.gov.uk/media/5bfd2209e5274a0fce0e285f/The_Fiscal_Impact_of_Immigration_on_the_UK.pdf",
+      "current": {
+        "sha256": "c311a08ace53423bf5a13674b4280ad5332bff9bbb3b9dad853cc1fce9535763",
+        "bytes": 1353165,
+        "retrieved_at": "2026-12-03T14:42:15.807Z"
       }
     }
   }

@@ -65,7 +65,7 @@ const title = `What immigration costs or contributes: UK estimates, ${FIRST_YEAR
     <div class="fp-british-notes">
       <p><strong>Each one follows the national budget.</strong> Every study shares out the whole of government spending and revenue, so in a year of deficit almost every group comes out negative. In {cite("df_2013")} the UK-born go from {gbpBn(UK_BORN_SWING.high.natives)} in {UK_BORN_SWING.high.year} to {gbpBn(UK_BORN_SWING.low.natives)} in {UK_BORN_SWING.low.year}. A line through immigrant figures for the years after the financial crisis mostly shows the crisis.</p>
       <p><strong>The same years give opposite answers under different rules.</strong> For people who arrived from {dfRecent.period.start} to {dfRecent.period.end}, {cite("df_2013")} find {gbpBn(dfRecent.value_m)}; {cite("migrationwatch_2014")}, using the same survey data with its own assumptions, find {gbpBn(mwRecent.value_m)}. For {gj.period.label}, {cite("gott_johnston_2002")} find {gbpM(gj.value_m)} and {cite("migrationwatch_bp1_9")} {gbpM(bp.value_m)}, after counting children differently.</p>
-      <p><strong>They count different people and use different prices.</strong> Some count people born abroad and their children, some only recent arrivals, one only nationals of the countries that joined the EU in {A8[0].period.start - 1}. Some figures are in pounds of the year, some in pounds of a later year, and one does not say.</p>
+      <p><strong>They count different people and use different prices.</strong> Some count people born abroad and their children, some only recent arrivals, one only nationals of the countries that joined the EU in {A8[0].period.start - 1}. Some figures are in pounds of the year, some in pounds of a later year, and some do not say.</p>
     </div>
     <p class="ad-text">So the charts below never join figures from different studies. A line appears only inside one study's own series, beside that study's line for the UK-born.</p>
   </section>
@@ -193,7 +193,7 @@ const title = `What immigration costs or contributes: UK estimates, ${FIRST_YEAR
 
   <section aria-labelledby="fh-hmrc">
     <h2 id="fh-hmrc" class="ad-h2">Income Tax and National Insurance less tax credits and Child Benefit, by nationality</h2>
-    <p class="ad-text">HMRC published, for each tax year, what non-UK nationals paid in Income Tax and National Insurance and received in tax credits and Child Benefit, by the nationality they gave when they got a National Insurance number, however long ago. It leaves out VAT, other taxes, other benefits and all public services, so it is not a net fiscal figure. HMRC stopped the series after {hmrc.at(-1)?.year}.</p>
+    <p class="ad-text">HMRC published, for each tax year, what non-UK nationals paid in Income Tax and National Insurance and received in tax credits and Child Benefit, by the nationality they gave when they got a National Insurance number, however long ago. It leaves out VAT, other taxes, other benefits and all public services, so it is not a net fiscal figure. HMRC's latest edition covers {hmrc.at(-1)?.year}.</p>
     <div class="ad-scroll" tabindex="0" role="region" aria-label="HMRC tax less credits by nationality">
       <table class="ad-table fh-small" data-fh="hmrc">
         <thead><tr><th scope="col">Tax year</th><th scope="col">EEA and Swiss nationals</th><th scope="col">Non-EEA nationals</th><th scope="col">Where</th></tr></thead>
@@ -224,7 +224,7 @@ const title = `What immigration costs or contributes: UK estimates, ${FIRST_YEAR
   <section aria-labelledby="fh-out">
     <h2 id="fh-out" class="ad-h2">What is not here, and why</h2>
     <ul class="ad-notes">{LEFT_OUT.map((l) => <li><strong>{l.what}.</strong> {l.why}</li>)}</ul>
-    <p class="ad-note">Every figure above was read in the document itself. Nothing seen only in a search result or a summary by someone else is used. No whole budget estimate for a single year has been published since {mw16.period.label}.</p>
+    <p class="ad-note">Every figure above was read in the document itself. Nothing seen only in a search result or a summary by someone else is used.</p>
   </section>
 
   <section aria-labelledby="sources" class="ad-sources">
@@ -287,7 +287,9 @@ const title = `What immigration costs or contributes: UK estimates, ${FIRST_YEAR
   .fh-s4 { fill: var(--series-4); stroke: var(--series-4); }
   .fh-s5 { fill: var(--series-neutral); stroke: var(--series-neutral); }
   .fh-uk { fill: var(--series-neutral); stroke: var(--series-neutral); }
+  .fh-s6 { fill: none; stroke: var(--text); }
   .fh-cross { fill: none; stroke-width: 2.5; }
+  .fh-ring { fill: none; stroke-width: 2.5; }
   .fh-line { fill: none !important; stroke-width: 2.5; }
   .fh-uk.fh-line { stroke-dasharray: 6 4; }
   .fh-legend { list-style: none; margin: 0 0 0.5rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.86rem; }

@@ -40,6 +40,11 @@ export const SOURCES = [
   { id: "migrationwatch_2014", file: "migrationwatch_2014.pdf", url: "https://www.migrationwatchuk.org/pdfs/BP1_37.pdf" },
   { id: "migrationwatch_2016", file: "migrationwatch_2016.html", url: "https://www.migrationwatchuk.org/?p=4361" },
   {
+    id: "oxford_economics_2018",
+    file: "oxford_economics_2018.pdf",
+    url: "https://assets.publishing.service.gov.uk/media/5bfd2209e5274a0fce0e285f/The_Fiscal_Impact_of_Immigration_on_the_UK.pdf"
+  },
+  {
     id: "obr_fsr_2013",
     file: "obr_fsr_2013.pdf",
     url: "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/243446/9780108512452.pdf"
