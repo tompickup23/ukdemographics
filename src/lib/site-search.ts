@@ -63,6 +63,15 @@ const STATIC_PAGE_ENTRIES: SiteSearchEntry[] = [
     searchText: "arrivals departures immigration emigration migration flows age sex british eu non-eu visa route paye income tax universal credit migrant journey settlement"
   },
   {
+    href: "/migration/money-sent-abroad/",
+    title: "Money sent abroad",
+    kind: "page",
+    kicker: "Migration",
+    description: "Money sent from the UK to other countries and received back: the ONS household total, what Pakistan and EU countries record receiving from the UK, and State Pension paid abroad.",
+    priority: 110,
+    searchText: "remittances money sent abroad personal transfers pakistan state bank eu eurostat romania poland state pension abroad balance of payments pink book"
+  },
+  {
     href: "/compare/",
     title: "Compare",
     kind: "page",
