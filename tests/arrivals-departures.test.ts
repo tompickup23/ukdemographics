@@ -2,6 +2,12 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   AGE_BANDS,
+  EMIGRANT_ASSUMPTION,
+  ONS_BAND_STARTS,
+  PROFILE_TEXT,
+  profileText,
+  renderProfileSvg,
+  residentProfile,
   BRITISH_METHOD_FROM,
   FLOW_GROUPS,
   FLOW_PERIODS,
@@ -286,5 +292,51 @@ describe("copy rules", () => {
       .replace(/<[^>]+>/g, " ");
     expect(text.match(/\d[\d,.]*/g) ?? []).toEqual([]);
     expect(text).not.toMatch(DASHES);
+  });
+});
+
+describe("OBR age profile of the average resident", () => {
+  // Read the stored cells directly, not through the library, and difference them here.
+  const stored = JSON.parse(readFileSync("src/data/live/obr-fiscal-profiles.json", "utf8")).frs2024.chart413;
+  const cumulative: number[] = stored.series["Representative UK resident"];
+
+  it("is the stored running total at each age less the one before, for ages 0 to 100", () => {
+    const p = residentProfile();
+    expect(p.map((r) => r.age)).toEqual(stored.ages);
+    expect(p).toHaveLength(101);
+    p.forEach((r, i) => expect(r.value).toBeCloseTo(i === 0 ? cumulative[0] : cumulative[i] - cumulative[i - 1], 9));
+  });
+
+  it("prints to the nearest £100 with the sign in words", () => {
+    expect(profileText(-22.527)).toBe("minus £22,500");
+    expect(profileText(5.77)).toBe("plus £5,800");
+    expect(profileText(0.04)).toBe("£0");
+  });
+
+  it("the chart description gives the ages where the line crosses zero, read from the cells", () => {
+    const yearly = cumulative.map((v, i) => (i === 0 ? v : v - cumulative[i - 1]));
+    const crossings = yearly.flatMap((v, i) => (i > 0 && Math.sign(v) !== Math.sign(yearly[i - 1]) ? [i] : []));
+    expect(crossings).toEqual([22, 67]);
+    const svg = renderProfileSvg("t");
+    expect(svg).toContain(`turns from minus to plus at age ${crossings[0]} and back to minus at age ${crossings[1]}`);
+    expect(svg).toContain(`At age 0 the value is ${profileText(yearly[0])}`);
+    expect(svg.match(/class="pf-bar"/g)).toHaveLength(101);
+  });
+
+  it("marks the ONS band edges the flow tables use", () => {
+    const fromBands = AGE_BANDS.map((b) => (b.key === "under_16" ? 0 : Number(b.key.split("_")[0])));
+    expect(ONS_BAND_STARTS).toEqual(fromBands);
+  });
+
+  it("is never multiplied by the flows: the page library imports no ledger totals", () => {
+    const lib = readFileSync("src/lib/arrivals-departures.ts", "utf8");
+    expect(lib).not.toMatch(/scenarioTotal|lineTotal|presentValueTo|cumulativeTo|stayerWeight/);
+  });
+
+  it("quotes the OBR emigrant assumption word for word as held in the ledger source text", () => {
+    expect(EMIGRANT_ASSUMPTION.quote).toBe(
+      "concentrated among younger adults with slightly higher employment rates but lower earnings than the average for the UK adult population"
+    );
+    for (const t of [EMIGRANT_ASSUMPTION.quote, EMIGRANT_ASSUMPTION.title, ...Object.values(PROFILE_TEXT)]) expect(t).not.toMatch(DASHES);
   });
 });
