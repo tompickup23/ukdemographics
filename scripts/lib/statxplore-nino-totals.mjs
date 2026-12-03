@@ -29,6 +29,11 @@ export const FIRST_YEAR = 2002;
 /**
  * Return the key from the environment, or stop the process with a message that names the
  * variable and nothing else. The key's value is never printed, logged or written.
+ *
+ * @param {Record<string, string | undefined>} [env]
+ * @param {(code: number) => void} [exit]
+ * @param {(message: string) => void} [log]
+ * @returns {string | null}
  */
 export function requireStatXploreKey(env = process.env, exit = (code) => process.exit(code), log = console.error) {
   const key = env[STATXPLORE_KEY_VAR];
