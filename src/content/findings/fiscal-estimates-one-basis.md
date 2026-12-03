@@ -48,7 +48,7 @@ IPPR names a limit of both estimates: the volumes count only people expected to 
 
 </div>
 
-The OBR chart runs from arrival at 25 to age 100. The table reads it at 82, where the representative UK resident's running total is close to zero (minus £7,000), and at 100, the end of the chart and the age the OBR's own text uses (FRS para 4.33). Between the two ages the average wage migrant's total turns from plus to minus.
+The OBR chart runs from arrival at 25 to age 100. The table reads it at two ages. Age 82 is the life expectancy the OBR gives for 2028, at which it says an average person "can be expected to be broadly fiscally neutral over their lifetime" (FRS para 4.15); the representative UK resident's running total there is close to zero (minus £7,000). Age 100 is the end of the chart and the age the OBR's own text uses (FRS para 4.33). Between the two ages the average wage migrant's total turns from plus to minus.
 
 ### What one assumption does
 
