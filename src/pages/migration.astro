@@ -103,6 +103,8 @@ function fmtChange(v: number): string {
     This is the range within which ONS expects its own later revisions of the {fmtFull(latest.net_migration_all)} figure to fall, with values near the middle the most likely. It is not a margin of error from a survey: the estimate is built from visa, travel, tax and benefit records.
   </div>
 
+  <p class="ts-note">Who arrived and who left by age, sex and nationality group, and what official records show by visa route: <a class="ad-link" href="/migration/arrivals-and-departures/">arrivals and departures</a>.</p>
+
   {releaseNotes.length > 0 && (
     <>
       <h2 class="section-title">What to know about this release</h2>
@@ -320,5 +322,6 @@ function fmtChange(v: number): string {
 
   .meth-text { font-size: 0.88rem; color: var(--muted); max-width: 760px; margin: 0 0 0.75rem; line-height: 1.55; }
   /* Underlined so a link in the sentence is not told apart by colour alone. */
+  .ad-link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
   .meth-text a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 </style>
