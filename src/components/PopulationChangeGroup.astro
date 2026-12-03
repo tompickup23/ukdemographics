@@ -1,0 +1,145 @@
+---
+/**
+ * The population change page of a region, of Wales or of a county council area: the
+ * exact sum of its whole councils (docs/product/arrivals-departures-by-area-spec-2026-12-02.md).
+ * Shared by the two routes under /places/regions/ and /places/counties/. Every figure
+ * is ONS table MYEB3 added up over the area's councils, never typed.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
+import PopulationChange from "./PopulationChange.astro";
+import MigrationFlows from "./MigrationFlows.astro";
+import ChangeNotes from "./PopulationChangeNotes.astro";
+import CiteThisPage from "./CiteThisPage.astro";
+import type { ChangeGroup } from "../lib/change-areas";
+import {
+  CHANGE_BASE_YEAR,
+  CHANGE_HUB_PATH,
+  CHANGE_LATEST_YEAR,
+  CHANGE_PUBLISHED_ISO,
+  CHANGE_SOURCE,
+  ENGLAND_AND_WALES,
+  changeCitation,
+  changeFor,
+  changeOnsName,
+  changePath,
+  proseName,
+  spanSentences,
+  yearSentences
+} from "../lib/population-change";
+import { FLOWS_HUB_PATH } from "../lib/migration-flows";
+import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../lib/site";
+
+interface Props { group: ChangeGroup }
+const { group } = Astro.props;
+const change = group.change;
+const national = changeFor(ENGLAND_AND_WALES)!;
+const isCounty = group.kind === "county";
+const what = isCounty ? "county council area" : group.code.startsWith("W") ? "nation" : "region";
+const memberNoun = isCounty ? "districts" : "councils";
+const members = group.members
+  .map((code) => ({ name: changeFor(code)!.name, href: changePath(changeOnsName(code)!) }))
+  .sort((a, b) => a.name.localeCompare(b.name));
+const canonicalUrl = buildAbsoluteUrl(group.path);
+const span = `${CHANGE_BASE_YEAR} to ${CHANGE_LATEST_YEAR}`;
+const heading = `${group.name} population change`;
+const pageTitle = `${group.name} population change: births, deaths and migration, ${span} | UK Demographics`;
+const description = `How the population of ${proseName(change)} changed each year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}: births, deaths, moves to and from the rest of the UK and international migration, as the sum of its ${members.length} ${memberNoun}. From ONS table ${CHANGE_SOURCE.table}.`;
+const citation = changeCitation({ title: pageTitle.replace(/ \| UK Demographics$/, ""), url: canonicalUrl });
+const trail = isCounty
+  ? [{ label: "Places", href: "/places/" }, { label: "County council areas", href: "/places/counties/" }, { label: group.name, href: group.placePath }, { label: "Population change" }]
+  : [{ label: "Places", href: "/places/" }, { label: group.name, href: group.placePath }, { label: "Population change" }];
+
+const structuredData: StructuredDataNode[] = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [{ label: "Home", href: "/" }, ...trail].map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.label, item: buildAbsoluteUrl(t.href ?? group.path) }))
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: `${group.name}: components of population change, mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}`,
+    description,
+    url: canonicalUrl,
+    identifier: group.code,
+    isAccessibleForFree: true,
+    license: DATA_LICENCE_URL,
+    ...(CHANGE_PUBLISHED_ISO ? { dateModified: CHANGE_PUBLISHED_ISO } : {}),
+    temporalCoverage: `${CHANGE_BASE_YEAR}/${CHANGE_LATEST_YEAR}`,
+    spatialCoverage: { "@type": "AdministrativeArea", name: group.name, identifier: group.code },
+    variableMeasured: ["Births", "Deaths", "Net moves to and from the rest of the UK", "International migration in and out", "Other changes", "Usual resident population at 30 June"],
+    isBasedOn: CHANGE_SOURCE.landing,
+    includedInDataCatalog: { "@type": "DataCatalog", name: "UK Demographics data downloads", url: buildAbsoluteUrl("/data/") },
+    distribution: [{
+      "@type": "DataDownload",
+      name: `${group.name}: components of population change by year`,
+      encodingFormat: "text/csv",
+      contentUrl: buildAbsoluteUrl(group.csvPath),
+      license: DATA_LICENCE_URL,
+      ...(CHANGE_PUBLISHED_ISO ? { dateModified: CHANGE_PUBLISHED_ISO } : {})
+    }],
+    creator: { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` }
+  }
+];
+---
+
+<BaseLayout title={pageTitle} description={description} structuredData={structuredData}>
+  <article class="change-page shell">
+    <Breadcrumbs items={trail} />
+
+    <header class="change-header">
+      <p class="eyebrow">Births, deaths and migration, mid-{CHANGE_BASE_YEAR} to mid-{CHANGE_LATEST_YEAR}</p>
+      <h1>{heading}</h1>
+      <p class="lede" data-change-answer>{yearSentences(change).join(" ")}</p>
+      <p class="change-sum" data-change-sum>
+        These figures are for the {what} as a whole: the ONS figures for its {members.length} {memberNoun}, added together.
+      </p>
+    </header>
+
+    <PopulationChange change={change} imageName={`${group.slug}-population-change`} />
+
+    <section class="change-span" aria-labelledby="change-span-heading">
+      <h2 id="change-span-heading">Since mid-{CHANGE_BASE_YEAR}</h2>
+      <p data-change-span>{spanSentences(change).join(" ")}</p>
+    </section>
+
+    <MigrationFlows change={change} compare={national} comparators={[national]} imageName={group.slug} />
+
+    <section class="change-members" aria-labelledby="change-members-heading">
+      <h2 id="change-members-heading">The {members.length} {memberNoun} added together, A to Z</h2>
+      <ul>
+        {members.map((m) => <li><a href={m.href}>{m.name}</a></li>)}
+      </ul>
+    </section>
+
+    <ChangeNotes change={change} certainty={null}>
+      <li>
+        {group.name} here is the sum of {members.length} whole {memberNoun}, so every figure on this page is ONS's council figures added up.
+        ONS publishes no confidence interval for the sum.
+      </li>
+      <li>
+        <a href={group.csvPath} download>Download every year for {group.name} (CSV)</a>, or see{" "}
+        <a href={group.placePath}>the {group.name} page</a>,{" "}
+        <a href={FLOWS_HUB_PATH}>moves in and out of the UK by region</a> and{" "}
+        <a href={CHANGE_HUB_PATH}>population change for England and Wales and every council</a>.
+      </li>
+    </ChangeNotes>
+
+    <CiteThisPage citation={citation} csvPath={group.csvPath} placeName={`${group.name} population change`} />
+  </article>
+</BaseLayout>
+
+<style>
+  .change-page { padding-block: var(--space-6, 1.5rem) var(--space-8, 3rem); }
+  .change-header h1 { margin: 0 0 0.75rem; }
+  .change-header .eyebrow { margin: 1rem 0 0.35rem; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); }
+  .change-header .lede, .change-sum { max-width: 46rem; }
+  .change-span { margin-top: 2rem; max-width: 46rem; }
+  .change-span h2, .change-members h2 { font-size: 1.25rem; }
+  .change-members { margin-top: 2rem; }
+  .change-members ul { list-style: none; padding: 0; margin: 0; columns: 14rem; column-gap: 1.5rem; }
+  .change-members li { break-inside: avoid; }
+  .change-members a { display: inline-block; padding: 0.55rem 0; min-height: 44px; box-sizing: border-box; }
+</style>

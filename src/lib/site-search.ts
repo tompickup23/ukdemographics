@@ -63,6 +63,15 @@ const STATIC_PAGE_ENTRIES: SiteSearchEntry[] = [
     searchText: "arrivals departures immigration emigration migration flows age sex british eu non-eu visa route paye income tax universal credit migrant journey settlement"
   },
   {
+    href: "/migration/by-region/",
+    title: "International migration by region",
+    kind: "page",
+    kicker: "Migration",
+    description: "Moves in from outside the UK and moves out of the UK for each region of England, Wales, county council area and council, as counts and for every 1,000 residents.",
+    priority: 111,
+    searchText: "international migration region county council moves in out emigration immigration per 1000 residents mid-year estimates wales england"
+  },
+  {
     href: "/compare/",
     title: "Compare",
     kind: "page",

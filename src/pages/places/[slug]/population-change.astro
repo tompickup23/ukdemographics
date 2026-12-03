@@ -10,6 +10,7 @@ import type { GetStaticPaths } from "astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
 import PopulationChange from "../../../components/PopulationChange.astro";
+import MigrationFlows from "../../../components/MigrationFlows.astro";
 import ChangeNotes from "../../../components/PopulationChangeNotes.astro";
 import CiteThisPage from "../../../components/CiteThisPage.astro";
 import {
@@ -18,6 +19,7 @@ import {
   CHANGE_LATEST_YEAR,
   CHANGE_PUBLISHED_ISO,
   CHANGE_SOURCE,
+  ENGLAND_AND_WALES,
   certaintyFor,
   changeCitation,
   changeCodes,
@@ -28,6 +30,8 @@ import {
   spanSentences,
   yearSentences
 } from "../../../lib/population-change";
+import { regionOfCouncil } from "../../../lib/change-areas";
+import { FLOWS_HUB_PATH } from "../../../lib/migration-flows";
 import { pyramidPath } from "../../../lib/age-pyramid";
 import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, buildPlacePath, slugifyAreaName, type StructuredDataNode } from "../../../lib/site";
 
@@ -47,6 +51,8 @@ const pageTitle = `${name} population change: births, deaths and migration, ${sp
 const description = `How the population of ${name} changed each year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}: births, deaths, moves within the UK and international migration, adding up exactly to the ONS estimate. From ONS table ${CHANGE_SOURCE.table}.`;
 const citation = changeCitation({ title: pageTitle.replace(/ \| UK Demographics$/, ""), url: canonicalUrl });
 const certainty = certaintyFor(code);
+const region = regionOfCouncil(code)!;
+const national = changeFor(ENGLAND_AND_WALES)!;
 
 const structuredData: StructuredDataNode[] = [
   {
@@ -109,7 +115,13 @@ const structuredData: StructuredDataNode[] = [
       <p data-change-span>{spanSentences(change).join(" ")}</p>
     </section>
 
+    <MigrationFlows change={change} compare={national} comparators={[region.change, national]} imageName={slugifyAreaName(onsName)} />
+
     <ChangeNotes change={change} certainty={certainty}>
+      <li>
+        For the area around {name}, see <a href={region.path}>population change for {region.change.prose ?? region.name}</a> and{" "}
+        <a href={FLOWS_HUB_PATH}>moves in and out of the UK by region</a>.
+      </li>
       <li>
         <a href={csvPath} download>Download every year for {name} (CSV)</a>, or see{" "}
         <a href={placePath}>the full {name} profile</a>,{" "}
