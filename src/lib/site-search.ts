@@ -54,6 +54,15 @@ const STATIC_PAGE_ENTRIES: SiteSearchEntry[] = [
     searchText: "national england wales uk projections white british ethnic change nino births"
   },
   {
+    href: "/migration/arrivals-and-departures/",
+    title: "Arrivals and departures",
+    kind: "page",
+    kicker: "Migration",
+    description: "Who came to live in the UK and who left, by age, sex and broad nationality group, with stay rates and PAYE by route, and Universal Credit by DWP immigration status.",
+    priority: 112,
+    searchText: "arrivals departures immigration emigration migration flows age sex british eu non-eu visa route paye income tax universal credit migrant journey settlement"
+  },
+  {
     href: "/compare/",
     title: "Compare",
     kind: "page",
