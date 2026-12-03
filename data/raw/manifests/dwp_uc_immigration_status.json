@@ -1,0 +1,38 @@
+{
+  "dataset": "dwp_uc_immigration_status",
+  "publisher": "Department for Work and Pensions",
+  "cadence": "quarterly (February, May, August, November)",
+  "landing": "https://www.gov.uk/government/collections/universal-credit-statistics",
+  "discovery": "https://www.gov.uk/api/search.json?filter_organisations=department-for-work-pensions&filter_content_store_document_type=official_statistics&q=universal+credit+statistics&count=50&order=-public_timestamp&fields=title,link,public_timestamp",
+  "note": "Stored under a stable stem dated by the release's first publication; the publisher's file name is published_file_name. Edition, dates and figures are read from the workbook by scripts/transform/transform_dwp_uc_immigration_status.py.",
+  "current": {
+    "fileName": "uc-immigration-status_2026-11-17.ods",
+    "fileSha256": "2120d4fee22a4449ffe35dd9fdee4eaf33a899a6353fdf090036d1508644f469",
+    "sizeBytes": 63198,
+    "sourceUrl": "https://assets.publishing.service.gov.uk/media/6af728c99be17c68c69ca828/uc_immigration_status_and_nationality_statistics-april-2022-to-august-2026.ods",
+    "edition": "Universal Credit immigration status and nationality statistics: April 2022 to August 2026",
+    "landingPage": "https://www.gov.uk/government/statistics/universal-credit-statistics-29-april-2013-to-13-august-2026"
+  },
+  "attempts": [
+    {
+      "url": "https://assets.publishing.service.gov.uk/media/6af728c99be17c68c69ca828/uc_immigration_status_and_nationality_statistics-april-2022-to-august-2026.ods",
+      "attempted_at": "2026-12-02T10:57:13.128Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "2120d4fee22a4449ffe35dd9fdee4eaf33a899a6353fdf090036d1508644f469",
+      "bytes": 63198,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "uc-immigration-status_2026-11-17.ods",
+      "published_file_name": "uc_immigration_status_and_nationality_statistics-april-2022-to-august-2026.ods",
+      "attachment_title": "Universal Credit immigration status and nationality statistics: April 2022 to August 2026",
+      "landing_page": "https://www.gov.uk/government/statistics/universal-credit-statistics-29-april-2013-to-13-august-2026",
+      "edition": "Universal Credit immigration status and nationality statistics: April 2022 to August 2026",
+      "release_title": "Universal Credit Statistics, 29 April 2013 to 13 August 2026",
+      "edition_first_published_at": "2026-11-17T09:30:00+00:00",
+      "edition_updated_at": "2026-11-17T09:30:00+00:00",
+      "etag": "\"6af728c9-f6de\"",
+      "last_modified": "Fri, 13 Nov 2026 15:12:09 GMT"
+    }
+  ]
+}

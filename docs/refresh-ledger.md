@@ -21,6 +21,17 @@ Runs: [12 Oct](https://github.com/tompickup23/ukdemographics/actions/runs/382855
 [9 Nov](https://github.com/tompickup23/ukdemographics/actions/runs/42675269074),
 [16 Nov](https://github.com/tompickup23/ukdemographics/actions/runs/43926329336).
 
+## Datasets refreshed by hand
+
+These are not run by the `Refresh data` workflow. One row per edition taken into the repository. `docs/REFRESH.md` gives the commands and what to read in each diff.
+
+| Output | Source edition | Published | Raw file sha256 (first 12) | Taken in | Next release |
+|---|---|---|---|---|---|
+| `migration-flows.json` | ONS, Long-term international migration, provisional: year ending June 2026, Tables 7a to 7d | 26 November 2026 | `589660bb050a` (the held `ltim-ye-jun-2026-nov2026publication.xlsx`, as recorded in `ons-ltim.json`) | Session A draft, [PR 184](https://github.com/tompickup23/ukdemographics/pull/184), 2 December 2026 | 27 May 2027 |
+| `visa-holder-paye.json` | Home Office, Visa holder earnings, employment and Income Tax statistics, year ending March 2026 | 26 November 2026 | `9b4bc0629612` | 2 December 2026 | To be confirmed |
+| `uc-immigration-status.json` | DWP, Universal Credit immigration status and nationality statistics: April 2022 to August 2026 | 17 November 2026 | `2120d4fee22a` | 2 December 2026 | 16 February 2027 |
+| `migrant-journey.json` | Home Office, Migrant journey: 2025 report, MJ_D01 | 21 May 2026 | `b30f3a40ad17` | 2 December 2026 | 21 May 2027 |
+
 ## Changes after the 2 November run
 
 The 2 November failure opened no issue, because only a test failure opened one. From 4 November 2026 the workflow keeps one open `refresh-failed` issue, "Data refresh: an ingest failed", for any fetch or transform failure. It quotes the end of each failed step's log and closes when all six ingests pass. Stop and search became a secondary ingest like the other five. Its fetch now reads robots.txt, sends the neutral user agent, makes one request per file with no retry and records a manifest. A local replay on 4 November 2026 had data.police.uk answer HTTP 429 to 5 of 92 back-to-back requests, so requests are now spaced two seconds apart. `docs/REFRESH.md` describes every step.
