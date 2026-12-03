@@ -13,7 +13,7 @@ Built from `research_E_regional_and_improvements.md` (Reports, `Website_Audits/u
 No new data and no download. Every count is ONS table MYEB3, already in `src/data/live/population-change.json`. The payroll table is `payroll-by-region-industry.json` (HM Revenue and Customs), already held and already used on place pages.
 
 - A region or county is the plain sum of its whole councils (`sumChange` in `src/lib/population-change.ts`; membership in `src/lib/change-areas.ts`, from the same region names and county lookup the site already uses).
-- `tests/migration-flows.test.ts` checks the sums against figures ONS itself publishes, held in `population-estimates.json` from a different workbook: every county's population in every year and its latest parts; Wales the same; the nine regions together against England. The ten areas' international moves add up to England and Wales in every year. ONS's own region rows are not held, so a single English region is checked only through those totals.
+- `tests/migration-flows-by-area.test.ts` checks the sums against figures ONS itself publishes, held in `population-estimates.json` from a different workbook: every county's population in every year and its latest parts; Wales the same; the nine regions together against England. The ten areas' international moves add up to England and Wales in every year. ONS's own region rows are not held, so a single English region is checked only through those totals.
 - The one figure worked out here is the rate: moves in the twelve months divided by the population at the start of them, times 1,000, to one decimal place. Both inputs are published; the page says the rate is worked out here.
 
 ## Decisions and what each rests on

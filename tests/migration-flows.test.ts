@@ -1,288 +1,213 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import XLSX from "xlsx";
 import { describe, expect, it } from "vitest";
-
-import { changeCounties, changeGroups, changeRegions, regionOfCouncil, REGION_CODES } from "../src/lib/change-areas";
-import {
-  COMPARE_SHORT,
-  flowRows,
-  flowSentences,
-  flowTotal,
-  latestFlow,
-  perThousand,
-  rateText,
-  rateTop,
-  renderAreaGridSvg,
-  renderFlowsSvg,
-  renderRatesSvg,
-  spreadLabels
-} from "../src/lib/migration-flows";
-import {
-  CHANGE_BASE_YEAR,
-  CHANGE_LATEST_YEAR,
-  CHANGE_SOURCE,
-  CHANGE_SUM_CSV_COLUMNS,
-  CHART_WIDTH,
-  ENGLAND_AND_WALES,
-  changeCodes,
-  changeFor,
-  changeSumCsvRows,
-  isWhole,
-  partsBetween,
-  renderYearSvg,
-  renderYearsSvg,
-  spanSentences,
-  textEdges,
-  yearParts,
-  yearSentences,
-  type Change,
-  type Drawn
-} from "../src/lib/population-change";
-import { DASHES, LOADED_WORDS, RANKING_WORDS } from "../src/lib/map";
+import flows from "../src/data/live/migration-flows.json";
+import ltim from "../src/data/live/ons-ltim.json";
 
 /**
- * Checks for the arrivals and departures layer and for regions and counties as sums of
- * councils (docs/product/arrivals-departures-by-area-spec-2026-12-02.md).
- *
- * No published figure is pinned: next year's edition must pass without editing this
- * file. The sums are checked against population-estimates.json, which is built from a
- * different ONS workbook by a different script and holds ONS's own county, England and
- * Wales rows.
+ * migration-flows.json is built by scripts/transform/transform_ons_ltim_flows.py
+ * (openpyxl) from Tables 7a to 7d of the ONS long-term international migration
+ * workbook. The workbook is not in git. Where it is on disk, every value is read
+ * again here with a different reader (SheetJS) and a different way of finding the
+ * columns: by the sex and age printed in the header, not by position. In CI the
+ * workbook is absent, those checks skip, and the rest still run: two figures pinned
+ * from the workbook, the shape, rounding, and agreement with ons-ltim.json.
  */
+const data = flows as any;
+const series = (ltim as any).time_series_by_nationality;
+const GROUPS = ["british", "eu_plus_visa", "eu_settled", "non_eu_plus"] as const;
+const SHEETS: Record<string, string> = { british: "7a", eu_plus_visa: "7b", eu_settled: "7c", non_eu_plus: "7d" };
+const FLOWS = ["immigration", "emigration", "net_migration"];
+const SEXES = ["all", "male", "female"];
+const AGES = ["all", "under_16", "16_24", "25_34", "35_44", "45_54", "55_64", "65_plus"];
 
-const read = (p: string) => JSON.parse(fs.readFileSync(path.resolve(p), "utf8"));
-const change = read("src/data/live/population-change.json");
-const estimates = read("src/data/live/population-estimates.json");
-const years: number[] = change.years;
-const BURNLEY = "E07000117";
-const national = changeFor(ENGLAND_AND_WALES)!;
-const councils = changeCodes().map((code) => changeFor(code)!);
-const groups = changeGroups();
-const everyArea: Change[] = [...councils, ...groups.map((g) => g.change), national];
-const compareFor = (c: Change) => (c.code === ENGLAND_AND_WALES ? null : national);
+const XLSX_PATH = path.resolve("data/raw/ons_ltim", data.source_file.name);
+const haveWorkbook = fs.existsSync(XLSX_PATH);
 
-describe("regions and counties as sums of councils", () => {
-  it("places every council in exactly one region, and the regions in ONS code order", () => {
-    const regions = changeRegions();
-    expect(regions.map((r) => r.code)).toEqual(Object.values(REGION_CODES));
-    expect([...regions.map((r) => r.code)].sort()).toEqual(regions.map((r) => r.code));
-    const placed = regions.flatMap((r) => r.members);
-    expect(placed.length).toBe(changeCodes().length);
-    expect(new Set(placed).size).toBe(placed.length);
-    expect([...placed].sort()).toEqual([...changeCodes()].sort());
-  });
+const stem = (p: string) => p.replace(/(\s+[PR])+$/, "");
+const markers = (p: string) => (p.match(/(\s+[PR])+$/)?.[0] ?? "").trim().split(/\s+/).filter(Boolean);
 
-  it("gives Wales and England the populations ONS publishes for them, in every year", () => {
-    const wales = changeRegions().find((r) => r.code === "W92000004")!.change;
-    years.forEach((y, i) => expect(wales.population[i], `Wales ${y}`).toBe(estimates.countries.W92000004.series[y]));
-    const english = changeRegions().filter((r) => r.code.startsWith("E12"));
-    expect(english.length).toBe(9);
-    years.forEach((y, i) => expect(english.reduce((t, r) => t + r.change.population[i], 0), `England ${y}`).toBe(estimates.countries.E92000001.series[y]));
-  });
-
-  it("gives Wales and England the latest parts ONS publishes for them (table MYE3)", () => {
-    const sums = (rs: Change[]) => {
-      const ps = rs.map((r) => partsBetween(r, CHANGE_LATEST_YEAR - 1, CHANGE_LATEST_YEAR));
-      const t = (f: (p: (typeof ps)[number]) => number) => ps.reduce((s, p) => s + f(p), 0);
-      return [t((p) => p.births), t((p) => p.deaths), t((p) => p.internalNet), t((p) => p.internationalNet), t((p) => p.other)];
-    };
-    const want = (code: string) => {
-      const e = estimates.countries[code].components;
-      return [e.births, e.deaths, e.internalMigrationNet, e.internationalMigrationNet, e.other];
-    };
-    expect(sums([changeRegions().find((r) => r.code === "W92000004")!.change])).toEqual(want("W92000004"));
-    expect(sums(changeRegions().filter((r) => r.code.startsWith("E12")).map((r) => r.change))).toEqual(want("E92000001"));
-  });
-
-  it("gives every county the population and the latest parts ONS publishes for it", () => {
-    const counties = changeCounties();
-    expect(counties.length).toBe(Object.keys(estimates.counties).length);
-    for (const g of counties) {
-      const e = estimates.counties[g.code];
-      years.forEach((y, i) => expect(g.change.population[i], `${g.name} ${y}`).toBe(e.series[y]));
-      const p = partsBetween(g.change, CHANGE_LATEST_YEAR - 1, CHANGE_LATEST_YEAR);
-      expect([p.births, p.deaths, p.internalNet, p.internationalNet, p.other], g.name)
-        .toEqual([e.components.births, e.components.deaths, e.components.internalMigrationNet, e.components.internationalMigrationNet, e.components.other]);
-    }
-  });
-
-  it("adds up in every year, and adds up to England and Wales over all regions", () => {
-    for (const g of groups) {
-      expect(g.change.sumOf, g.name).toBe(g.members.length);
-      expect(isWhole(g.change), g.name).toBe(true);
-      for (const p of yearParts(g.change)) {
-        expect(p.start + p.natural + p.internalNet + p.internationalNet + p.other, `${g.name} ${p.to}`).toBe(p.end);
-      }
-    }
-    for (const key of ["internationalIn", "internationalOut", "births", "deaths", "other"] as const) {
-      national[key].forEach((v, i) => expect(changeRegions().reduce((t, r) => t + r.change[key][i], 0), `${key} ${years[i + 1]}`).toBe(v));
-    }
-  });
-
-  it("never gives gross UK moves for a summed area, and says where its net flow goes", () => {
-    for (const g of groups) {
-      const words = yearSentences(g.change).join(" ");
-      expect(words, g.name).not.toMatch(/from elsewhere in the UK/);
-      expect(words, g.name).toMatch(/Moves to and from the rest of the UK gave/);
-      const csv = changeSumCsvRows(g.change);
-      expect(Object.keys(csv[0])).toEqual([...CHANGE_SUM_CSV_COLUMNS]);
-      expect(Object.keys(csv[0])).not.toContain("internal_in");
-      expect(csv.length).toBe(years.length - 1);
-    }
-    expect(() => changeSumCsvRows(changeFor(BURNLEY)!)).toThrow();
-  });
-
-  it("names a region inside a sentence as it is spoken", () => {
-    const northWest = changeRegions().find((r) => r.name === "North West")!.change;
-    expect(yearSentences(northWest)[0]).toContain("the population of the North West");
-    expect(spanSentences(northWest)[0]).toContain("the population of the North West");
-    expect(regionOfCouncil(BURNLEY)!.name).toBe("North West");
-  });
-});
-
-describe("moves in and out of the UK", () => {
-  it("reads every count from the data and works the rate out from the two published figures", () => {
-    for (const code of changeCodes()) {
-      const raw = change.areas[code];
-      const rows = flowRows(changeFor(code)!);
-      expect(rows.length, code).toBe(years.length - 1);
-      rows.forEach((r, i) => {
-        expect([r.from, r.to, r.start, r.arrivals, r.departures], `${code} ${r.to}`)
-          .toEqual([years[i], years[i + 1], raw.population[i], raw.internationalIn[i], raw.internationalOut[i]]);
-        expect(r.net).toBe(r.arrivals - r.departures);
-        expect(Math.abs(r.arrivalRate - (raw.internationalIn[i] / raw.population[i]) * 1000)).toBeLessThanOrEqual(0.05 + 1e-9);
-        expect(Math.abs(r.departureRate - (raw.internationalOut[i] / raw.population[i]) * 1000)).toBeLessThanOrEqual(0.05 + 1e-9);
-      });
-    }
-    expect(perThousand(1234, 100000)).toBe(12.3);
-    expect(rateText(12)).toBe("12.0");
-  });
-
-  it("totals the same net figure the population change page gives", () => {
-    for (const c of everyArea) {
-      const t = flowTotal(c);
-      expect(t.net, c.code).toBe(partsBetween(c, CHANGE_BASE_YEAR, CHANGE_LATEST_YEAR).internationalNet);
-      expect(latestFlow(c).net, c.code).toBe(partsBetween(c, CHANGE_LATEST_YEAR - 1, CHANGE_LATEST_YEAR).internationalNet);
-    }
-  });
-
-  it("writes sentences whose every number is in the data or is a rate worked out from it", () => {
-    for (const code of changeCodes()) {
-      const c = changeFor(code)!;
-      const region = regionOfCouncil(code)!.change;
-      const allowed = new Set<string>(["1,000", ...years.map(String)]);
-      for (const a of [c, region, national]) {
-        const l = latestFlow(a);
-        allowed.add(rateText(l.arrivalRate));
-        allowed.add(rateText(l.departureRate));
-      }
-      const t = flowTotal(c);
-      for (const v of [t.arrivals, t.departures, Math.abs(t.net)]) allowed.add(v.toLocaleString("en-GB"));
-      const sentences = flowSentences(c, [region, national]);
-      expect(sentences.length).toBe(3);
-      for (const s of sentences) {
-        for (const m of s.matchAll(/\d+(?:,\d{3})*(?:\.\d+)?/g)) expect(allowed.has(m[0]), `${code}: ${m[0]} in "${s}"`).toBe(true);
-      }
-    }
-    expect(flowSentences(national).length).toBe(2);
-    expect(flowSentences(national, [national]).length).toBe(2);
-  });
-
-  it("puts no dash, ranking word or loaded verb in anything people read", () => {
-    const faults: string[] = [];
-    for (const c of everyArea) {
-      const a = renderFlowsSvg(c);
-      const b = renderRatesSvg(c, compareFor(c));
-      for (const t of [...flowSentences(c, [national]), a.alt, b.alt, ...a.texts.map((x) => x.text), ...b.texts.map((x) => x.text)]) {
-        if (DASHES.test(t) || RANKING_WORDS.test(t) || LOADED_WORDS.test(t)) faults.push(`${c.code}: ${t}`);
-      }
-    }
-    expect(faults).toEqual([]);
-  }, 60_000);
-});
-
-const boxOf = (t: Drawn["texts"][number]) => {
-  const [x0, x1] = textEdges(t);
-  return { x0, x1, y0: t.y - t.size * 0.78, y1: t.y + t.size * 0.22 };
-};
-type Box = { x0: number; x1: number; y0: number; y1: number };
-const overlaps = (a: Box, b: Box) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
-
-function layoutFaults(d: Drawn, where: string): string[] {
-  const faults: string[] = [];
-  const boxes = d.texts.map(boxOf);
-  boxes.forEach((b, i) => {
-    const t = d.texts[i];
-    if (b.x0 < 2 || b.x1 > CHART_WIDTH - 2 || b.y0 < 0 || b.y1 > d.height) faults.push(`${where}: "${t.text}" leaves the picture`);
-    if (t.size < 9.5) faults.push(`${where}: "${t.text}" is set at ${t.size}`);
-    for (let j = i + 1; j < boxes.length; j++) if (overlaps(b, boxes[j])) faults.push(`${where}: "${t.text}" overlaps "${d.texts[j].text}"`);
-    for (const m of d.marks) {
-      if (overlaps(b, { x0: m.x, x1: m.x + m.width, y0: m.y, y1: m.y + m.height })) faults.push(`${where}: "${t.text}" sits on a mark`);
-    }
-  });
-  return faults;
+function row(group: string, period: string, flow: string, sex: string) {
+  const hits = data.by_age_sex[group].filter(
+    (r: any) => r.period === period && r.flow === flow && r.sex === sex,
+  );
+  expect(hits, `${group} ${period} ${flow} ${sex}`).toHaveLength(1);
+  return hits[0];
 }
 
-describe("the charts", () => {
-  it("keep every label inside the picture, readable, clear of every other label and off every bar, for every area", () => {
-    const faults: string[] = [];
-    for (const c of everyArea) {
-      faults.push(...layoutFaults(renderFlowsSvg(c), `${c.code} flows`), ...layoutFaults(renderRatesSvg(c, compareFor(c)), `${c.code} rates`));
-    }
-    // The summed areas also draw the two population change charts.
-    for (const g of groups) faults.push(...layoutFaults(renderYearSvg(g.change), `${g.code} year`), ...layoutFaults(renderYearsSvg(g.change), `${g.code} years`));
-    faults.push(...layoutFaults(renderAreaGridSvg(changeRegions().map((r) => r.change), "Regions of England, and Wales"), "grid"));
-    expect(faults.slice(0, 20)).toEqual([]);
-  }, 120_000);
+const periodsOf = (group: string): string[] =>
+  Array.from(new Set(data.by_age_sex[group].map((r: any) => r.period))) as string[];
 
-  it("keep every column and every line inside its panel", () => {
-    for (const c of everyArea) {
-      const rows = flowRows(c);
-      const top = rateTop(Math.max(...rows.flatMap((r) => [r.arrivalRate, r.departureRate])));
-      expect(top, c.code).toBeGreaterThanOrEqual(1);
-      for (const r of rows) expect(r.arrivalRate <= top && r.departureRate <= top, `${c.code} ${r.to}`).toBe(true);
-      const d = renderFlowsSvg(c);
-      for (const m of d.marks) expect(m.y >= 0 && m.y + m.height <= d.height && m.x >= 0 && m.x + m.width <= CHART_WIDTH, c.code).toBe(true);
-    }
+describe("migration flows by age and sex: file", () => {
+  it("is the same workbook and release as ons-ltim.json", () => {
+    expect(data.source_file.sha256).toBe((ltim as any).source_file.sha256);
+    expect(data.source_file.name).toBe((ltim as any).source_file.name);
+    expect(data.release_date).toBe((ltim as any).release_date);
+    expect(data.next_release).toBe((ltim as any).next_release);
+    expect(data.source_title).toBe((ltim as any).source_title);
+    expect(data.source).toContain(data.source_title);
+    expect(data.source_url).toContain("ons.gov.uk");
+    expect(data.notes.length).toBeGreaterThan(0);
   });
 
-  it("print the latest rates exactly as the sentences give them, and label the comparison line", () => {
-    for (const c of councils) {
-      const texts = renderRatesSvg(c, national).texts.map((t) => t.text);
-      const l = latestFlow(c);
-      const n = latestFlow(national);
-      expect(texts, c.code).toContain(rateText(l.arrivalRate));
-      expect(texts, c.code).toContain(rateText(l.departureRate));
-      expect(texts, c.code).toContain(`${COMPARE_SHORT} ${rateText(n.arrivalRate)}`);
-      expect(texts, c.code).toContain(`${COMPARE_SHORT} ${rateText(n.departureRate)}`);
-      expect(texts, c.code).toContain(`England and Wales (${COMPARE_SHORT})`);
-    }
-    expect(renderRatesSvg(national, null).svg).not.toContain("stroke-dasharray");
+  // Pinned from the workbook, Table 7a and Table 7d, row "YE Jun 26 P", column
+  // "All / All Ages" (ONS, Long-term international migration, provisional: year
+  // ending June 2026, released 26 November 2026).
+  it("holds the pinned year ending June 2026 figures", () => {
+    const british = row("british", "YE Jun 26", "emigration", "all");
+    expect(british.ages.all).toBe(245000);
+    expect(british.provisional).toBe(true);
+    expect(row("non_eu_plus", "YE Jun 26", "immigration", "all").ages.all).toBe(550000);
   });
 
-  it("tell the two lines apart by line style as well as by colour", () => {
-    const d = renderRatesSvg(changeFor(BURNLEY)!, national);
-    expect((d.svg.match(/class="if-compare"[^>]*stroke-dasharray/g) ?? []).length).toBeGreaterThanOrEqual(3);
-    expect(d.svg).not.toMatch(/class="if-line"[^>]*stroke-dasharray/);
-  });
-
-  it("are named, with a title and a description that give the source", () => {
-    const burnley = changeFor(BURNLEY)!;
-    for (const d of [renderFlowsSvg(burnley), renderRatesSvg(burnley, national), renderAreaGridSvg(changeRegions().map((r) => r.change), "Regions of England, and Wales")]) {
-      expect(d.svg).toMatch(/^<svg [^>]*role="img"[^>]*aria-labelledby="[^"]+-title [^"]+-desc"/);
-      expect(d.svg).toContain(`table ${CHANGE_SOURCE.table}`);
-      expect(d.alt).toContain("Source: ONS");
+  it("has every period, flow, sex and age band once in each group", () => {
+    for (const g of GROUPS) {
+      const periods = periodsOf(g);
+      expect(periods.length, g).toBeGreaterThan(0);
+      expect(data.by_age_sex[g]).toHaveLength(periods.length * FLOWS.length * SEXES.length);
+      for (const r of data.by_age_sex[g]) {
+        expect(r.period).toMatch(/^YE (Mar|Jun|Sep|Dec) \d{2}$/);
+        expect(typeof r.provisional).toBe("boolean");
+        expect(typeof r.revised).toBe("boolean");
+        expect(Object.keys(r.ages)).toEqual(AGES);
+        for (const a of AGES) expect(r.ages[a] === null || Number.isInteger(r.ages[a])).toBe(true);
+      }
+      for (const p of periods) for (const f of FLOWS) for (const s of SEXES) row(g, p, f, s);
     }
   });
 
-  it("keeps two line-end labels apart, in order and inside the panel", () => {
-    expect(spreadLabels(10, 40, 12, 0, 100)).toEqual([10, 40]);
-    const [a, b] = spreadLabels(50, 52, 12, 0, 100);
-    expect(b - a).toBe(12);
-    const [c, d] = spreadLabels(52, 50, 12, 0, 100);
-    expect(c - d).toBe(12);
-    const [e, f] = spreadLabels(99, 100, 12, 0, 100);
-    expect(f).toBeLessThanOrEqual(100);
-    expect(f - e).toBe(12);
+  // ONS rounds each figure to the nearest thousand from unrounded estimates (notes 1
+  // and 2), so two rounded parts can miss the rounded total by a thousand.
+  it("has men plus women within rounding of all people, in every age band", () => {
+    for (const g of GROUPS) {
+      for (const p of periodsOf(g)) {
+        for (const f of FLOWS) {
+          const [all, m, w] = SEXES.map((s) => row(g, p, f, s).ages);
+          for (const a of AGES) {
+            if (all[a] === null || m[a] === null || w[a] === null) continue;
+            expect(Math.abs(m[a] + w[a] - all[a]), `${g} ${p} ${f} ${a}`).toBeLessThanOrEqual(1000);
+          }
+        }
+      }
+    }
   });
+
+  it("has net migration within rounding of immigration minus emigration", () => {
+    for (const g of GROUPS) {
+      for (const p of periodsOf(g)) {
+        for (const s of SEXES) {
+          const [im, em, net] = FLOWS.map((f) => row(g, p, f, s).ages);
+          for (const a of AGES) {
+            if (im[a] === null || em[a] === null || net[a] === null) continue;
+            expect(Math.abs(im[a] - em[a] - net[a]), `${g} ${p} ${s} ${a}`).toBeLessThanOrEqual(1000);
+          }
+        }
+      }
+    }
+  });
+
+  it("matches Table 1 for British and non-EU+ nationals, period by period", () => {
+    for (const g of ["british", "non_eu_plus"]) {
+      for (const p of periodsOf(g)) {
+        for (const f of FLOWS) {
+          const hits = series[g].filter((r: any) => stem(r.period) === p && r.flow === f);
+          expect(hits, `Table 1 ${g} ${f} ${p}`).toHaveLength(1);
+          expect(row(g, p, f, "all").ages.all, `${g} ${f} ${p}`).toBe(hits[0].value);
+        }
+      }
+    }
+  });
+
+  // Table 1 marks a period once for all nationalities; Tables 7a to 7d mark each group.
+  // In this release YE Jun 25 is "P R" in Table 1: British still provisional (note 22),
+  // the other groups revised. So Table 1's markers are the union of the four groups'.
+  it("has P and R markers whose union over the groups is Table 1's marker", () => {
+    for (const p of periodsOf("british")) {
+      const t1 = series.british.filter((r: any) => stem(r.period) === p && r.flow === "immigration");
+      expect(t1, `Table 1 ${p}`).toHaveLength(1);
+      const union = new Set<string>();
+      for (const g of GROUPS) {
+        const r = row(g, p, "immigration", "all");
+        if (r.provisional) union.add("P");
+        if (r.revised) union.add("R");
+      }
+      expect([...union].sort(), p).toEqual([...new Set(markers(t1[0].period))].sort());
+    }
+  });
+
+  it("matches Table 8 for EU+ visa holders and EU settled status holders", () => {
+    const table8 = (ltim as any).eu_plus_breakdown;
+    const cols: Record<string, string> = { eu_plus_visa: "eu_plus_visa_holder", eu_settled: "eu_settled_status" };
+    for (const g of ["eu_plus_visa", "eu_settled"]) {
+      for (const p of periodsOf(g)) {
+        for (const f of FLOWS) {
+          const hits = table8.filter((r: any) => stem(r.period) === p && r.flow === f);
+          expect(hits, `Table 8 ${f} ${p}`).toHaveLength(1);
+          expect(row(g, p, f, "all").ages.all, `${g} ${f} ${p}`).toBe(hits[0][cols[g]]);
+        }
+      }
+    }
+  });
+
+  it("carries no dash in any string", () => {
+    const strings: string[] = [];
+    const walk = (v: any) => {
+      if (typeof v === "string") strings.push(v);
+      else if (v && typeof v === "object") Object.values(v).forEach(walk);
+    };
+    walk(data);
+    for (const s of strings) expect(s, s).not.toMatch(/[‒–—―]| - |&[mn]dash;/);
+  });
+});
+
+describe.skipIf(!haveWorkbook)("migration flows by age and sex: re-read from the workbook", () => {
+  const wb = haveWorkbook ? XLSX.read(fs.readFileSync(XLSX_PATH)) : (null as any);
+
+  it("is the workbook the file names", () => {
+    const sha = createHash("sha256").update(fs.readFileSync(XLSX_PATH)).digest("hex");
+    expect(sha).toBe(data.source_file.sha256);
+  });
+
+  for (const g of GROUPS) {
+    it(`has every value in Table ${SHEETS[g]} as published`, () => {
+      const rows: any[][] = XLSX.utils.sheet_to_json(wb.Sheets[SHEETS[g]], { header: 1, blankrows: false });
+      const headerAt = rows.findIndex((r) => r[0] === "Flow" && r[1] === "Period");
+      expect(headerAt, "header row").toBeGreaterThan(-1);
+      // Each header cell reads "<Sex>\n<Age>", for example "Female\n16 - 24".
+      const colOf = new Map<string, number>();
+      rows[headerAt].forEach((h: any, i: number) => {
+        const parts = String(h ?? "").split("\n").map((x) => x.trim());
+        if (parts.length !== 2) return;
+        const sex = parts[0].toLowerCase();
+        const age =
+          parts[1] === "All Ages" ? "all"
+          : parts[1] === "Under 16" ? "under_16"
+          : parts[1] === "65+" ? "65_plus"
+          : parts[1].replace(/\s*-\s*/, "_");
+        colOf.set(`${sex}|${age}`, i);
+      });
+      expect(colOf.size).toBe(SEXES.length * AGES.length);
+
+      let seen = 0;
+      for (const r of rows.slice(headerAt + 1)) {
+        if (!r[0] || !r[1]) continue;
+        const flow = String(r[0]).trim().toLowerCase().replace(/ /g, "_");
+        const period = String(r[1]).trim();
+        for (const s of SEXES) {
+          const ours = row(g, stem(period), flow, s);
+          expect(ours.provisional, period).toBe(markers(period).includes("P"));
+          expect(ours.revised, period).toBe(markers(period).includes("R"));
+          for (const a of AGES) {
+            const cell = r[colOf.get(`${s}|${a}`)!];
+            const want = typeof cell === "number" ? cell : null;
+            expect(ours.ages[a], `${SHEETS[g]} ${period} ${flow} ${s} ${a}`).toBe(want);
+          }
+          seen++;
+        }
+      }
+      expect(seen).toBe(data.by_age_sex[g].length);
+    });
+  }
 });

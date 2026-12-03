@@ -13,7 +13,7 @@ jobs:
         # their templates (src/pages/sitemap.xml.ts). A shallow clone has none.
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
