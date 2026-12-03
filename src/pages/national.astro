@@ -7,6 +7,7 @@ import { getAreasBelowWhiteBritishMajority } from "../lib/ethnic-projections";
 import rawProjections from "../data/live/ethnic-projections.json";
 import { getPublicPlaceAreas, slugifyAreaName } from "../lib/site";
 import ninoHistorical from "../data/live/nino-historical.json";
+import { DWP_NINO_BULLETIN, DWP_NINO_METHODOLOGY, ninoCaveatText } from "../lib/nino-caveat";
 import birthsHistory from "../data/live/births-history-national.json";
 import {
   UK_COMPONENTS_SUM,
@@ -236,6 +237,7 @@ function fmtCompact(n: number) {
       <text x={pad.left - 8} y={pad.top + innerH} text-anchor="end" class="chart-tick">0</text>
     </svg>
     <p class="section-note">Source: DWP Stat-Xplore, NINo registrations to adult overseas nationals entering the UK. The series covers 296 English, 22 Welsh, 32 Scottish and all 11 Northern Ireland local authority districts, plus registrations recorded as unknown or abroad. Counts are first-time registrations and so are a flow, not a stock. The 2020 trough reflects the pandemic-era visa freeze; the 2021 to 2022 surge is overwhelmingly post-Brexit non-EU work and student route arrivals.</p>
+    <p class="section-note nino-caveat">{ninoCaveatText("Each yearly total here")} Read the <a href={DWP_NINO_BULLETIN.url}>DWP bulletin</a> and the <a href={DWP_NINO_METHODOLOGY.url}>methodology note</a>.</p>
   </section>
 
   <section class="chart-section">
