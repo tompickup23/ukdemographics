@@ -271,6 +271,18 @@ count is a separate change, to test after this one.
     `06d4059a`, run 46043612420 green at 17:54 UTC on 27 November. It changes `/national/`,
     `/releases/` and `/feed.xml` only. No place page changes; `/places/burnley/` read live
     after the deploy does not carry the figure.
+  - PR 177 (this log, docs only): merged `b01bcb7c`, run 46068772355 green at 21:31 UTC on 27
+    November. No page changes.
+  - PR 183 (net migration, ONS year ending June 2026): merged `71d5266d`, run 46771726331
+    green at 23:52 UTC on 1 December. It changes `/migration/`, `/methodology/` and
+    `/sources/` only. No place page changes.
+  - 3 December, the last day of the window: PRs 182 and 181 (workflow action versions), then
+    184, 185, 188 and 189 (data files, scripts, tests and the fiscal ledger library; no page
+    imports any of them). Merged `d41f867e`, `6efc850c`, `600239e5`, `959bc4d2`, `4fc42339`
+    and `470f68d3`. Run 47007482355 (`6efc850c`) green at 01:12 UTC and run 47009815587
+    (`470f68d3`) green at 01:37 UTC; the runs between were cancelled by the next merge. No
+    rendered page changes; `/`, `/places/burnley/` and `/migration/` read live after the
+    last deploy.
 - None of these changes a place page title or meta description, and each change after 5
   November reached every arm alike. Read the arms as planned and report these dates beside
   the result.
