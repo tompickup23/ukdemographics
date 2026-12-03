@@ -1,0 +1,320 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  A8,
+  ASYLUM,
+  DF_FIRST,
+  DF_LAST,
+  DF_SERIES,
+  FIRST_YEAR,
+  IPPR_SERIES,
+  LAST_YEAR,
+  LEFT_OUT,
+  OBR,
+  REFERENCES,
+  REGISTER,
+  SINGLE_LEGEND,
+  SOURCES,
+  SPANS,
+  UK_BORN_SWING,
+  cite,
+  dfLines,
+  fiscalYear,
+  gbpBn,
+  gbpK,
+  gbpM,
+  hmrcRows,
+  legendMark,
+  ipprLines,
+  ratio,
+  ratioLines,
+  renderDotChart,
+  renderLines,
+  renderSpanBars
+} from "../../lib/fiscal-estimates-history";
+
+// Every figure, year and table reference on this page is read at build time from
+// src/data/live/fiscal-estimates-history.json through src/lib/fiscal-estimates-history.ts.
+const dfRecent = SPANS.find((s) => s.id === "df_span_recent");
+const mwRecent = SPANS.find((s) => s.id === "mw14_span_recent");
+const gj = REGISTER.find((r) => r.id === "gj_1999");
+const bp = REGISTER.find((r) => r.id === "bp19_1999");
+const mw16 = REGISTER.find((r) => r.id === "mw16_2014");
+const hmrc = hmrcRows();
+const firstRunEnd = hmrc.filter((r) => r.run === "first").at(-1)?.year;
+const secondRunStart = hmrc.find((r) => r.run === "second")?.year;
+const ipprFirst = IPPR_SERIES[0];
+const ipprLast = IPPR_SERIES[IPPR_SERIES.length - 1];
+const pricesOf = (s: any) => (s.study === "df_2013" || s.study === "migrationwatch_2014" ? "pounds of 2011" : "");
+const spanPrices = pricesOf(SPANS[0]);
+const a8Cite = cite("dfh_2010");
+const docTitle = (id: string) => SOURCES[id]?.title ?? id;
+const title = `What immigration costs or contributes: UK estimates, ${FIRST_YEAR} to ${LAST_YEAR}`;
+---
+
+<BaseLayout
+  title={title}
+  description={`Every UK estimate of the net fiscal effect of immigrants for a single year or span from ${FIRST_YEAR} to ${LAST_YEAR}, read from the documents, each beside the same study's figure for the UK-born. With OBR migration scenarios, HMRC tax by nationality and Home Office asylum spending, kept separate.`}
+>
+  <nav class="ad-crumb" aria-label="Breadcrumb"><a href="/migration/">Net migration</a></nav>
+  <h1>{title}</h1>
+  <p class="ad-lede">Studies have tried to say whether people who came to live in the UK paid more in tax than was spent on them in a given year. This page lists every such estimate that could be read in the document itself, with the same study's figure for people born in the UK beside it. It adds no estimate of its own. Newer studies follow arrivals over their whole lives instead of a single year; the <a href="/findings/fiscal-estimates-one-basis/">finding on fiscal estimates</a> puts those on one basis. The <a href="#sources">sources</a> are listed in full at the foot of the page.</p>
+
+  <section aria-labelledby="fh-why">
+    <h2 id="fh-why" class="ad-h2">Why these estimates cannot be drawn as one line</h2>
+    <div class="fp-british-notes">
+      <p><strong>Each one follows the national budget.</strong> Every study shares out the whole of government spending and revenue, so in a year of deficit almost every group comes out negative. In {cite("df_2013")} the UK-born go from {gbpBn(UK_BORN_SWING.high.natives)} in {UK_BORN_SWING.high.year} to {gbpBn(UK_BORN_SWING.low.natives)} in {UK_BORN_SWING.low.year}. A line through immigrant figures for the years after the financial crisis mostly shows the crisis.</p>
+      <p><strong>The same years give opposite answers under different rules.</strong> For people who arrived from {dfRecent.period.start} to {dfRecent.period.end}, {cite("df_2013")} find {gbpBn(dfRecent.value_m)}; {cite("migrationwatch_2014")}, using the same survey data with its own assumptions, find {gbpBn(mwRecent.value_m)}. For {gj.period.label}, {cite("gott_johnston_2002")} find {gbpM(gj.value_m)} and {cite("migrationwatch_bp1_9")} {gbpM(bp.value_m)}, after counting children differently.</p>
+      <p><strong>They count different people and use different prices.</strong> Some count people born abroad and their children, some only recent arrivals, one only nationals of the countries that joined the EU in {A8[0].period.start - 1}. Some figures are in pounds of the year, some in pounds of a later year, and one does not say.</p>
+    </div>
+    <p class="ad-text">So the charts below never join figures from different studies. A line appears only inside one study's own series, beside that study's line for the UK-born.</p>
+  </section>
+
+  <section aria-labelledby="fh-single">
+    <h2 id="fh-single" class="ad-h2">Estimates for a single year</h2>
+    <p class="ad-text">One mark for each study and year. A mark above zero means the study found immigrants paid more than was spent on them that year; below zero, less. Where a study gives EEA and non-EEA immigrants separately, the two are added here and the table says so.</p>
+    <ul class="fh-legend">
+      {SINGLE_LEGEND.map((s) => <li><span set:html={legendMark(s.mark, s.cls)} />{s.cite}</li>)}
+    </ul>
+    <div class="ad-chart fh-chart" set:html={renderDotChart("fh-dots")} />
+    <div class="ad-scroll" tabindex="0" role="region" aria-label="Register of estimates for a single year">
+      <table class="ad-table fh-register" data-fh="register">
+        <caption>Net fiscal effect for one year, immigrants and the UK-born in the same study. A ratio above one means immigrants paid more for each pound spent on them than the UK-born did.</caption>
+        <thead>
+          <tr><th scope="col">Study</th><th scope="col">Year</th><th scope="col">Immigrants</th><th scope="col">UK-born, same study</th><th scope="col">Ratio to UK-born</th><th scope="col">Where</th></tr>
+        </thead>
+        <tbody>
+          {REGISTER.map((r) => (
+            <tr data-fh-row={r.id}>
+              <th scope="row">{cite(r.study)}</th>
+              <td>{r.period.label}</td>
+              <td data-fh="imm">{gbpM(r.value_m)}{r.derived ? " *" : ""}</td>
+              <td data-fh="uk">{r.uk_born.value_m !== null ? gbpM(r.uk_born.value_m) : r.uk_born.printed}</td>
+              <td>{r.ratio_of_ratios ? `${ratio(r.ratio_of_ratios.value)}${r.ratio_of_ratios.derived ? " *" : ""}` : "Not given"}</td>
+              <td class="fh-where">{r.locator}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ad-note">* Worked out here from the study's printed figures: {REGISTER.filter((r) => r.derived).map((r) => r.derived.charAt(0).toLowerCase() + r.derived.slice(1)).filter((v, i, a) => a.indexOf(v) === i).join("; ")}. For {cite("df_2013")} the ratio to the UK-born is immigrants' revenue over expenditure divided by the UK-born's. All other figures are as printed.</p>
+    <details class="ad-details">
+      <summary>Who each study counts, and its notes</summary>
+      <ul class="ad-notes">
+        {Array.from(new Set(REGISTER.map((r) => r.study))).map((s) => {
+          const r = REGISTER.find((x) => x.study === s);
+          return <li><strong>{cite(s)}.</strong> {r.population}. Prices: {r.price_basis.toLowerCase()}.{r.note ? ` ${r.note}` : ""}</li>;
+        })}
+        <li><strong>{cite("migrationwatch_2016")}, by group.</strong> EEA {gbpM(mw16.parts.eea)} and non-EEA {gbpM(mw16.parts.non_eea)} from {mw16.locator.split(" and ")[0]}; the text gives {gbpM(mw16.parts_text.eea_m)} and {gbpM(mw16.parts_text.non_eea_m)}. The text's total of {gbpM(mw16.printed_value_m)} matches the sum of the table to within rounding.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section aria-labelledby="fh-span">
+    <h2 id="fh-span" class="ad-h2">Totals over a span of years</h2>
+    <p class="ad-text">{cite("migrationwatch_2014")} re-ran the survey data of {cite("df_2013")} with its own assumptions: lower earnings and savings for recent arrivals, and more tax credits and housing benefit. The two give these totals, in {spanPrices}. The gap between the bars is the effect of those assumptions alone.</p>
+    <div class="ad-chart fh-chart" set:html={renderSpanBars("fh-spans")} />
+    <div class="ad-scroll" tabindex="0" role="region" aria-label="Totals over a span, table">
+      <table class="ad-table" data-fh="spans">
+        <caption>Totals in {spanPrices}. Immigrants are EEA plus non-EEA (or recent EEA plus recent non-EEA), added here from the printed figures.</caption>
+        <thead><tr><th scope="col">Study</th><th scope="col">Years</th><th scope="col">Who</th><th scope="col">Immigrants</th><th scope="col">EEA</th><th scope="col">Non-EEA</th><th scope="col">UK-born</th><th scope="col">Where</th></tr></thead>
+        <tbody>
+          {SPANS.map((s) => (
+            <tr data-fh-span-row={s.id}>
+              <th scope="row">{cite(s.study)}</th><td>{s.period.label}</td><td>{s.group === "recent" ? "Recent arrivals" : "All immigrants"}</td>
+              <td>{gbpM(s.value_m)}</td><td>{gbpM(s.parts.eea)}</td><td>{gbpM(s.parts.non_eea)}</td><td>{gbpM(s.uk_born_m)}</td><td class="fh-where">{s.locator}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="fh-within">
+    <h2 id="fh-within" class="ad-h2">Inside one study's own series</h2>
+    <p class="ad-text">Two studies give a figure for each year on one method. Each is drawn with its own UK-born line, so the effect of the budget can be seen moving both together.</p>
+    <div class="fh-pair">
+      <figure class="fh-fig">
+        <figcaption><span class="fh-figtitle">{cite("df_2013")}, {DF_FIRST} to {DF_LAST}</span><span class="fh-figsub">Pounds of each year. Immigrants (EEA plus non-EEA) and the UK-born.</span></figcaption>
+        <div class="ad-chart" set:html={renderLines("fh-df", `${cite("df_2013")}: immigrants and the UK-born`, `Net fiscal effect each year from ${DF_FIRST} to ${DF_LAST}. Immigrants range from ${gbpBn(Math.min(...DF_SERIES.map((r) => r.all_immigrants)))} to ${gbpBn(Math.max(...DF_SERIES.map((r) => r.all_immigrants)))}; the UK-born from ${gbpBn(UK_BORN_SWING.low.natives)} to ${gbpBn(UK_BORN_SWING.high.natives)}. Every value is in the table below.`, dfLines())} />
+        <p class="fh-key-line"><span class="fh-swatch fh-s1-bg"></span>Immigrants <span class="fh-swatch fh-uk-bg"></span>UK-born</p>
+        <details class="pf-details">
+          <summary>Figures for each year</summary>
+          <div class="ad-scroll" tabindex="0" role="region" aria-label={`${cite("df_2013")}, figures for each year`}>
+            <table class="ad-table" data-fh="df">
+              <thead><tr><th scope="col">Year</th><th scope="col">EEA</th><th scope="col">Non-EEA</th><th scope="col">Immigrants</th><th scope="col">UK-born</th></tr></thead>
+              <tbody>{DF_SERIES.map((r) => <tr><th scope="row">{r.year}</th><td>{gbpM(r.eea)}</td><td>{gbpM(r.non_eea)}</td><td>{gbpM(r.all_immigrants)}</td><td>{gbpM(r.natives)}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </details>
+      </figure>
+      <figure class="fh-fig">
+        <figcaption><span class="fh-figtitle">{cite("ippr_2005")}, {fiscalYear(ipprFirst.start)} to {fiscalYear(ipprLast.start)}</span><span class="fh-figsub">Price basis not stated. Immigrants and the UK-born, as printed.</span></figcaption>
+        <div class="ad-chart" set:html={renderLines("fh-ippr", `${cite("ippr_2005")}: immigrants and the UK-born`, `Net fiscal effect each year. Immigrants ${gbpM(ipprFirst.migrant_net.value)} in ${ipprFirst.year.replace("-", "/")} and ${gbpM(ipprLast.migrant_net.value)} in ${ipprLast.year.replace("-", "/")}; the UK-born ${gbpM(ipprFirst.uk_born_net.value)} and ${gbpM(ipprLast.uk_born_net.value)}. Every value is in the table below.`, ipprLines(), { xLabel: fiscalYear })} />
+        <p class="fh-key-line"><span class="fh-swatch fh-s1-bg"></span>Immigrants <span class="fh-swatch fh-uk-bg"></span>UK-born</p>
+        <details class="pf-details">
+          <summary>Figures for each year</summary>
+          <div class="ad-scroll" tabindex="0" role="region" aria-label={`${cite("ippr_2005")}, figures for each year`}>
+            <table class="ad-table" data-fh="ippr">
+              <thead><tr><th scope="col">Year</th><th scope="col">Immigrants</th><th scope="col">UK-born</th></tr></thead>
+              <tbody>{IPPR_SERIES.map((r) => <tr><th scope="row">{r.year.replace("-", "/")}</th><td>{gbpM(r.migrant_net.value)}</td><td>{gbpM(r.uk_born_net.value)}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </details>
+      </figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="fh-ratio">
+    <h2 id="fh-ratio" class="ad-h2">Compared with the UK-born in the same study</h2>
+    <p class="ad-text">Dividing immigrants' revenue for each pound spent by the UK-born's, in the same study and year, takes most of the budget's effect out. Above one, immigrants paid more for each pound spent on them than the UK-born did. {cite("ippr_2005")} print this ratio; for {cite("df_2013")} it is worked out here from {REGISTER.find((r) => r.study === "df_2013").locator.split(",")[0]}. The two lines are separate studies and are not joined.</p>
+    <div class="ad-chart fh-chart" set:html={renderLines("fh-rr", "Ratio to the UK-born, by study", `Ratio of immigrants' revenue to expenditure over the UK-born's, each year. ${cite("df_2013")} from ${ratio(DF_SERIES[0].relative_ratio)} in ${DF_FIRST} to ${ratio(DF_SERIES[DF_SERIES.length - 1].relative_ratio)} in ${DF_LAST}; ${cite("ippr_2005")} from ${ratio(ipprFirst.ratio_of_ratios.value)} to ${ratio(ipprLast.ratio_of_ratios.value)}.`, ratioLines(), { ratioAxis: true })} />
+    <p class="fh-key-line"><span class="fh-swatch fh-s1-bg"></span>{cite("df_2013")} <span class="fh-swatch fh-s2-bg"></span>{cite("ippr_2005")}</p>
+    <p class="ad-text">{a8Cite} give the same kind of comparison for nationals of the eight countries that joined the EU in {A8[0].period.start - 1} and arrived from then on. They print ratios only, with no money figure.</p>
+    <div class="ad-scroll" tabindex="0" role="region" aria-label={`${a8Cite}, ratios`}>
+      <table class="ad-table fh-small" data-fh="a8">
+        <caption>{a8Cite}, {A8[0].locator}. Revenue over expenditure. The ratio to natives is worked out here.</caption>
+        <thead><tr><th scope="col">Year</th><th scope="col">Arrivals from the eight countries</th><th scope="col">Natives</th><th scope="col">Ratio to natives</th></tr></thead>
+        <tbody>{A8.map((r) => <tr><th scope="row">{r.period.label}</th><td>{r.a8_ratio.printed}</td><td>{r.natives_ratio.printed}</td><td>{ratio(r.ratio_of_ratios.value)}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="fh-obr">
+    <h2 id="fh-obr" class="ad-h2">What the OBR says a different level of migration does to the public finances</h2>
+    <p class="ad-text">The Office for Budget Responsibility does not estimate what immigrants cost. It changes its assumption about migration and reports the change in borrowing or debt, treating migrants as average residents of their age. These are forecasts of a difference, not measures of what anyone paid, so they are not on the charts above. The size of the effect has changed mainly because the numbers compared and the horizon changed.</p>
+    <div class="ad-scroll" tabindex="0" role="region" aria-label="OBR migration scenarios by edition">
+      <table class="ad-table fh-wrap" data-fh="obr">
+        <thead><tr><th scope="col">Edition</th><th scope="col">Horizon</th><th scope="col">What is compared</th><th scope="col">Reported effect</th><th scope="col">Where</th></tr></thead>
+        <tbody>{OBR.map((o) => <tr data-fh-obr={o.id}><th scope="row">{o.edition}</th><td>{o.horizon}</td><td>{o.comparison}</td><td>{o.effect}</td><td class="fh-where">{o.locator}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="fh-hmrc">
+    <h2 id="fh-hmrc" class="ad-h2">Income Tax and National Insurance less tax credits and Child Benefit, by nationality</h2>
+    <p class="ad-text">HMRC published, for each tax year, what non-UK nationals paid in Income Tax and National Insurance and received in tax credits and Child Benefit, by the nationality they gave when they got a National Insurance number, however long ago. It leaves out VAT, other taxes, other benefits and all public services, so it is not a net fiscal figure. HMRC stopped the series after {hmrc.at(-1)?.year}.</p>
+    <div class="ad-scroll" tabindex="0" role="region" aria-label="HMRC tax less credits by nationality">
+      <table class="ad-table fh-small" data-fh="hmrc">
+        <thead><tr><th scope="col">Tax year</th><th scope="col">EEA and Swiss nationals</th><th scope="col">Non-EEA nationals</th><th scope="col">Where</th></tr></thead>
+        <tbody>
+          {hmrc.map((r, i) => (
+            <tr class={i > 0 && r.run !== hmrc[i - 1].run ? "fh-break" : ""} data-fh-hmrc={r.year}>
+              <th scope="row">{r.year}</th><td>{gbpM(r.eea.value_m)}{r.eea.derived ? " *" : ""}</td><td>{gbpM(r.non.value_m)}{r.non.derived ? " *" : ""}</td><td class="fh-where">{cite(r.eea.source)}, {r.eea.locator}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="ad-note">* Added up here from the workbook's total rows for Income Tax, National Insurance, tax credits and Child Benefit; the later years are HMRC's own printed totals, rounded to the nearest hundred million pounds. The rise from {firstRunEnd} to {secondRunStart} is larger than any later year's. Both editions describe National Insurance the same way, and no note explaining the step was found, so the two runs are shown apart and should not be read as one series until HMRC confirms they join.</p>
+  </section>
+
+  <section aria-labelledby="fh-asylum">
+    <h2 id="fh-asylum" class="ad-h2">Home Office spending on asylum</h2>
+    <p class="ad-text">This is gross spending, not a net figure for any group, and the Home Office describes it differently from one report to the next. Each line is given with the report's own label. The figures cannot be joined into one series.</p>
+    <div class="ad-scroll" tabindex="0" role="region" aria-label="Home Office asylum spending">
+      <table class="ad-table fh-wrap" data-fh="asylum">
+        <thead><tr><th scope="col">Year</th><th scope="col">Line, as the report labels it</th><th scope="col">Amount</th><th scope="col">Where</th></tr></thead>
+        <tbody>{ASYLUM.map((a) => <tr><th scope="row">{a.year.replace("-", "/")}</th><td>{a.label}</td><td>{a.value_k !== undefined ? gbpK(a.value_k) : a.printed}</td><td class="fh-where">{cite(a.source)}, {a.locator}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p class="ad-note">The expenditure note figures are printed in thousands of pounds and shown here to the nearest million.</p>
+  </section>
+
+  <section aria-labelledby="fh-out">
+    <h2 id="fh-out" class="ad-h2">What is not here, and why</h2>
+    <ul class="ad-notes">{LEFT_OUT.map((l) => <li><strong>{l.what}.</strong> {l.why}</li>)}</ul>
+    <p class="ad-note">Every figure above was read in the document itself. Nothing seen only in a search result or a summary by someone else is used. No whole budget estimate for a single year has been published since {mw16.period.label}.</p>
+  </section>
+
+  <section aria-labelledby="sources" class="ad-sources">
+    <h2 id="sources" class="ad-h2">Sources</h2>
+    <ul class="fh-refs">
+      {REFERENCES.map((r) => <li data-fh-ref={r.id}>{r.reference}{r.held_copy ? " Read from the Internet Archive copy of the original address." : ""}</li>)}
+    </ul>
+  </section>
+</BaseLayout>
+<style is:global>
+  .ad-crumb { font-size: 0.9rem; margin: 0 0 0.5rem; }
+  .ad-crumb a, .ad-lede a, .ad-text a, .ad-note a, .ad-sources a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .ad-lede { font-size: 1.02rem; line-height: 1.55; max-width: 46rem; margin: 0 0 1.5rem; color: var(--text); }
+  .ad-h2 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; margin: 2.25rem 0 0.75rem; }
+  .ad-h3 { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; margin: 1.5rem 0 0.5rem; }
+  .ad-text, .ad-note { max-width: 46rem; line-height: 1.55; }
+  .ad-text { font-size: 0.95rem; margin: 0 0 0.75rem; }
+  .ad-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.6rem 0 0; }
+  .ad-scroll { overflow-x: auto; max-width: 100%; }
+  div.ad-scroll[tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ad-table { border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; min-width: 100%; }
+  .ad-table caption { caption-side: bottom; text-align: left; font-size: 0.8rem; color: var(--text-muted); padding-top: 0.45rem; }
+  .ad-table th, .ad-table td { padding: 0.3rem 0.55rem; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+  .ad-table tbody th, .ad-table thead tr:last-child th:first-child { text-align: left; font-weight: 400; white-space: normal; }
+  .ad-table thead th { color: var(--text-muted); font-weight: 600; }
+  .ad-table thead th[scope="colgroup"] { text-align: center; border-bottom: 1px solid var(--border-strong); }
+  .ad-table .fp-all th, .ad-table .fp-all td { font-weight: 600; }
+  .ad-headline { max-width: 40rem; min-width: 0; }
+  .ad-headline td { font-weight: 600; }
+  .fp-british-notes { max-width: 46rem; margin: 0.75rem 0 1rem; padding: 0.75rem 1rem; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: var(--radius-sm); font-size: 0.9rem; line-height: 1.5; }
+  .fp-british-notes ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+  .fp-british-notes li { margin: 0 0 0.3rem; }
+  .ad-chart { max-width: 36rem; }
+  .ad-details { margin: 1rem 0 0; max-width: 50rem; }
+  .ad-details summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 0.6rem 0; min-height: 44px; }
+  .ad-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ad-notes { margin: 0.25rem 0 0; padding-left: 1.1rem; font-size: 0.86rem; line-height: 1.5; }
+  .ad-notes li { margin: 0 0 0.45rem; }
+  .ad-sources { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .ad-source-list { margin: 0; display: grid; gap: 1rem; max-width: 50rem; }
+  .ad-source-list dt { font-weight: 600; font-size: 0.95rem; }
+  .ad-source-list dd { margin: 0.25rem 0 0; font-size: 0.88rem; line-height: 1.5; color: var(--text); }
+  .ad-source-list dd.ad-source-table { padding-left: 1rem; color: var(--text-muted); }
+  .ad-source-list dd.ad-source-note { padding-left: 1rem; color: var(--text-muted); font-size: 0.82rem; }
+  .pf-details { margin: 0.75rem 0 0; max-width: 36rem; }
+  .pf-details summary { cursor: pointer; font-weight: 600; min-height: 44px; padding: 0.6rem 0; }
+  .pf-details .ad-scroll { max-height: 24rem; overflow-y: auto; }
+  .fp-british-notes p { margin: 0 0 0.5rem; }
+  .fp-british-notes p:last-child { margin-bottom: 0; }
+  .fh-chart { max-width: 36rem; margin: 0.5rem 0 0.75rem; }
+  .fh-svg { display: block; width: 100%; height: auto; }
+  .fh-tick { fill: var(--text-muted); font-size: 13px; }
+  .fh-label { fill: var(--text); font-size: 13px; }
+  .fh-val { fill: var(--text); font-size: 13px; font-weight: 600; }
+  .fh-grid { stroke: var(--border); stroke-width: 1; }
+  .fh-zero { stroke: var(--text-muted); stroke-width: 1.25; }
+  .fh-s1 { fill: var(--series-1); stroke: var(--series-1); }
+  .fh-s2 { fill: var(--series-2); stroke: var(--series-2); }
+  .fh-s3 { fill: var(--series-3); stroke: var(--series-3); }
+  .fh-s4 { fill: var(--series-4); stroke: var(--series-4); }
+  .fh-s5 { fill: var(--series-neutral); stroke: var(--series-neutral); }
+  .fh-uk { fill: var(--series-neutral); stroke: var(--series-neutral); }
+  .fh-cross { fill: none; stroke-width: 2.5; }
+  .fh-line { fill: none !important; stroke-width: 2.5; }
+  .fh-uk.fh-line { stroke-dasharray: 6 4; }
+  .fh-legend { list-style: none; margin: 0 0 0.5rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.86rem; }
+  .fh-legend li { display: flex; align-items: center; gap: 0.35rem; }
+  .fh-key { width: 0.95rem; height: 0.95rem; }
+  .fh-key-line { font-size: 0.86rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin: 0.25rem 0 0; }
+  .fh-swatch { display: inline-block; width: 1.2rem; height: 0.25rem; border-radius: 2px; margin-left: 0.4rem; }
+  .fh-swatch:first-child { margin-left: 0; }
+  .fh-s1-bg { background: var(--series-1); }
+  .fh-s2-bg { background: var(--series-2); }
+  .fh-uk-bg { background: var(--series-neutral); }
+  .fh-register td, .fh-register th { white-space: normal; }
+  .fh-register td:nth-child(2) { white-space: nowrap; }
+  .fh-register thead th { white-space: nowrap; }
+  .fh-register td[data-fh="imm"], .fh-register td:nth-child(5) { white-space: nowrap; }
+  .fh-register td[data-fh="uk"] { min-width: 9rem; }
+  .fh-register tbody th { min-width: 9rem; }
+  .fh-where { text-align: left !important; color: var(--text-muted); font-size: 0.8rem; white-space: normal !important; min-width: 7rem; }
+  .fh-wrap td, .fh-wrap th { white-space: normal; text-align: left; vertical-align: top; min-width: 7rem; }
+  .fh-small { max-width: 40rem; min-width: 0; }
+  .fh-small thead th { white-space: normal; }
+  .fh-break th, .fh-break td { border-top: 2px solid var(--border-strong); }
+  .fh-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  @media (min-width: 64rem) { .fh-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .fh-fig { margin: 0; min-width: 0; }
+  .fh-fig figcaption { display: flex; flex-direction: column; gap: 0.1rem; margin: 0 0 0.4rem; }
+  .fh-figtitle { font-family: var(--font-display); font-weight: 600; font-size: 1.02rem; }
+  .fh-figsub { font-size: 0.82rem; color: var(--text-muted); }
+  .fh-refs { margin: 0; padding-left: 1.1rem; max-width: 50rem; font-size: 0.86rem; line-height: 1.5; display: grid; gap: 0.5rem; overflow-wrap: anywhere; }
+</style>
