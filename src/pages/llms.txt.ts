@@ -2,6 +2,8 @@ import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { SITE_URL } from "../lib/site";
 import { formatPconCount, formatPlaceCount } from "../lib/coverage";
+import { PYRAMID_BASE_YEAR, PYRAMID_LATEST_YEAR } from "../lib/age-pyramid";
+import { CHANGE_BASE_YEAR, CHANGE_LATEST_YEAR } from "../lib/population-change";
 
 export const prerender = true;
 
@@ -25,7 +27,12 @@ Observed figures (ONS, DfE, DWP, Home Office, DHSC) and projections are labelled
 - [Counties](${SITE_URL}/places/counties/): county pages built from published county Census rows
 - [Constituencies](${SITE_URL}/constituencies/): ${formatPconCount()}
 - [Maps](${SITE_URL}/maps/): population change and Census composition maps
+- [Population pyramids](${SITE_URL}/population-pyramids/): population by single year of age and sex for each place, every year from mid-${PYRAMID_BASE_YEAR} to mid-${PYRAMID_LATEST_YEAR}
+- [Population change](${SITE_URL}/population-change/): births, deaths, moves within the UK and international migration for each place, every year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}, adding up to the ONS estimate
 - [National](${SITE_URL}/national/): England and Wales series
+- [Arrivals and departures](${SITE_URL}/migration/arrivals-and-departures/): who came to live in the UK and who left, by age, sex and broad nationality group, with stay rates and PAYE by visa route and Universal Credit by immigration status
+- [Money sent abroad](${SITE_URL}/migration/money-sent-abroad/): transfers paid abroad and received by UK households (ONS), remittances received in Pakistan from the UK (State Bank of Pakistan) and in EU countries (Eurostat), and State Pension paid abroad (DWP), each in its own currency
+- [What immigration costs or contributes: UK estimates](${SITE_URL}/migration/fiscal-estimates/): every UK estimate of the net fiscal effect of immigrants for a single year or span, each beside the same study's UK-born figure, with OBR scenarios, HMRC tax by nationality and asylum spending kept separate
 - [Findings](${SITE_URL}/findings/): short articles with their figures and sources
 
 ## Data and method
@@ -34,6 +41,7 @@ Observed figures (ONS, DfE, DWP, Home Office, DHSC) and projections are labelled
 - [Methodology](${SITE_URL}/methodology/): projection model, inputs and limitations
 - [Sources](${SITE_URL}/sources/): primary datasets
 - [Releases](${SITE_URL}/releases/): change log of data releases
+- [Releases feed](${SITE_URL}/feed.xml): the same change log as RSS, one item per release
 - [Glossary](${SITE_URL}/glossary/)
 
 ## Findings

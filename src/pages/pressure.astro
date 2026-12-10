@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import StatCard from "../components/StatCard.astro";
+import DistributionChart from "../components/DistributionChart.astro";
 import { slugifyAreaName } from "../lib/site";
 import fiscalResilience from "../data/live/fiscal-resilience.json";
 
@@ -96,6 +97,25 @@ const CUTOFFS = [
     <StatCard value={(totalAreas - high.length - moderate.length).toString()} label="Low / Stable" accent="var(--accent-2)" />
   </div>
 
+  <DistributionChart
+    id="score-distribution"
+    title={`How the ${totalAreas} councils' scores are spread`}
+    values={areasByName.map((a) => a.serviceDemandPressureScore)}
+    step={5}
+    min={0}
+    max={100}
+    axisLabel="Exposure score, 0 to 100"
+    noun="councils"
+    bands={[
+      { from: 0, to: 25, label: "Stable" },
+      { from: 25, to: 45, label: "Low" },
+      { from: 45, to: 70, label: "Moderate" },
+      { from: 70, to: 100, label: "High" },
+    ]}
+    source="this site's exposure index, src/data/live/fiscal-resilience.json, built by scripts/model/generate_national_dashboards.mjs"
+    note="Shaded bands are the cutoffs in the table further down. Each bar counts councils; no council is named or ranked."
+  />
+
   <h2 class="section-title">Exposure scores by area, A to Z</h2>
   <div class="area-table">
     <div class="area-table-header"><span>Area</span><span>Score</span><span>Band</span><span>White British change</span></div>
@@ -112,7 +132,7 @@ const CUTOFFS = [
   <h2 class="section-title" style="margin-top: 2.5rem;">How the score is built</h2>
   <p class="desc">Each component is the input value multiplied by a fixed weight, then capped at 20 points. The five capped values are summed, the total is capped at 100, and the result is rounded to a whole number. There is no normalisation and no weighting derived from data. The multipliers and the caps were chosen when the score was written.</p>
 
-  <div class="table-scroll">
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Score components and weights">
     <table class="method-table">
       <thead>
         <tr>
@@ -142,7 +162,7 @@ const CUTOFFS = [
   </div>
 
   <h3 class="subhead">Band cutoffs</h3>
-  <div class="table-scroll">
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Band cutoffs">
     <table class="method-table">
       <thead>
         <tr><th>Band</th><th>Rule</th></tr>

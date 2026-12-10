@@ -1,0 +1,218 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { formatDay } from "../../lib/section-dates";
+import {
+  MAC_REMITTANCES,
+  NOT_CHARTED,
+  esCountriesLatest,
+  esEu27,
+  esLatestYear,
+  esEu27Latest,
+  esEuCount,
+  eurM,
+  eurOne,
+  eurostat,
+  fiscalLong,
+  gbpM,
+  ons,
+  onsLatest,
+  onsPayments,
+  onsReceipts,
+  pakistan,
+  pakistanAtBreak,
+  pakistanBeforeBreak,
+  pakistanLatest,
+  pakistanValues,
+  pension,
+  pensionFirst,
+  pensionLatest,
+  pensionValues,
+  renderEurostatSvg,
+  renderOnsSvg,
+  renderPakistanSvg,
+  renderPensionSvg,
+  sbpM,
+  usdM
+} from "../../lib/money-sent-abroad";
+
+// Every figure, year and date on this page is read at build time from
+// src/data/live/money-sent-abroad.json through src/lib/money-sent-abroad.ts.
+const onsRelease = formatDay(ons.release_date);
+const firstOns = onsPayments[0].year;
+const latestFy = pakistanLatest.fiscal_year;
+const firstFy = pakistanValues[0].fiscal_year;
+const esTop = esCountriesLatest.slice(0, 2);
+const onsRows = onsPayments.map((p) => ({ year: p.year, paid: p.value, received: onsReceipts.find((r) => r.year === p.year)?.value ?? null })).reverse();
+const es2 = esEu27.filter((v) => v.value !== null).reverse();
+---
+
+<BaseLayout
+  title="Money sent abroad from the UK"
+  description={`Money sent from the UK to other countries: the ONS total for UK households, ${firstOns} to ${onsLatest.year}, what Pakistan's central bank and EU countries record receiving from the UK, and State Pension paid abroad. Each series in its own currency, with no conversion or estimate added.`}
+>
+  <nav class="ad-crumb" aria-label="Breadcrumb"><a href="/migration/">Net migration</a></nav>
+  <h1>Money sent abroad</h1>
+  <p class="ad-lede">How much money people in the UK send to other countries, and how much comes back, from the records that exist. No UK body counts this money by destination. The UK's own figure is one ONS estimate for all households. The countries that receive the money count it themselves, by the country it came from, and two of them are shown here: Pakistan and the members of the EU. State Pension paid to people living abroad, which is public money, is shown separately at the end. Each series stays in its publisher's own currency and is never added to another. The <a href="#sources">sources</a> are listed at the foot of the page.</p>
+
+  <div class="fp-british-notes">
+    <p>Money sent abroad by people living here is paid out of income after tax. It is private spending, not public spending, and it is not a cost to the public finances. Its effect on the public finances is that money sent abroad is not spent in the UK, so it pays no VAT here. Fiscal estimates already allow for this. The {MAC_REMITTANCES.author}'s model says: “{MAC_REMITTANCES.quote}” (<a href={MAC_REMITTANCES.url}>{MAC_REMITTANCES.author}, {MAC_REMITTANCES.year}</a>, {MAC_REMITTANCES.locator}). Its survey source found “{MAC_REMITTANCES.share_quote}” ({MAC_REMITTANCES.share_locator}).</p>
+    <p>The receiving countries record where money was sent from, not who sent it. They do not record the sender's nationality, citizenship or ethnicity.</p>
+  </div>
+
+  <section aria-labelledby="ms-ons">
+    <h2 id="ms-ons" class="ad-h2">The UK total, both ways, {firstOns} to {onsLatest.year}</h2>
+    <p class="ad-text">In {onsLatest.year} UK households and non-profit institutions paid {gbpM(onsLatest.paid)} in transfers abroad and received {gbpM(onsLatest.received)} from abroad, in the money of that year ({ons.publisher}, {ons.document}, {ons.table}, released {onsRelease}). ONS's note on the line reads: “{ons.pink_book.note5.text}” So the figure is an estimate, it includes charities as well as people, and ONS publishes no current split by country.</p>
+    <figure class="fp-panel">
+      <figcaption class="fp-caption"><span class="fp-group">UK households and non-profit institutions</span><span class="fp-period">Transfers paid abroad and received from abroad, £ million, money of each year</span></figcaption>
+      <div class="ad-chart" set:html={renderOnsSvg("ms-ons-c")} />
+    </figure>
+    <details class="pf-details">
+      <summary>Every value in the chart</summary>
+      <div class="ad-scroll" tabindex="0" role="region" aria-label="UK transfers paid and received, by year">
+        <table class="ad-table">
+          <caption>{ons.publisher}, {ons.document}, series {ons.payments.cdid} and {ons.receipts.cdid}, £ million.</caption>
+          <thead><tr><th scope="col">Year</th><th scope="col">Paid abroad</th><th scope="col">Received from abroad</th></tr></thead>
+          <tbody>{onsRows.map((r) => <tr><th scope="row">{r.year}</th><td>{r.paid.toLocaleString("en-GB")}</td><td>{r.received === null ? "" : r.received.toLocaleString("en-GB")}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section aria-labelledby="ms-pk">
+    <h2 id="ms-pk" class="ad-h2">Received in Pakistan from the UK, {firstFy} to {latestFy}</h2>
+    <p class="ad-text">The {pakistan.publisher} counts workers' remittances arriving through banks and money transfer firms, by the country they came from. In its year {fiscalLong(latestFy)} it recorded {usdM(pakistanLatest.value)} from the UK. The figures are in US dollars, as the State Bank publishes them; this page does not convert them. Money sent outside banks and transfer firms is not counted.</p>
+    <div class="fp-british-notes">
+      {pakistan.breaks.map((b) => <p>{b.note}</p>)}
+      <p>The change shows in the chart: {usdM(pakistanBeforeBreak.value)} in {pakistanBeforeBreak.fiscal_year} on the old basis, {usdM(pakistanAtBreak.value)} in {pakistanAtBreak.fiscal_year} on the new. Years either side of the line should not be compared.</p>
+    </div>
+    <figure class="fp-panel">
+      <figcaption class="fp-caption"><span class="fp-group">Workers' remittances received in Pakistan from the UK</span><span class="fp-period">US$ million, Pakistan fiscal years July to June, money of each year</span></figcaption>
+      <div class="ad-chart" set:html={renderPakistanSvg("ms-pk-c")} />
+    </figure>
+    <details class="pf-details">
+      <summary>Every value in the chart</summary>
+      <div class="ad-scroll" tabindex="0" role="region" aria-label="Remittances received in Pakistan from the UK, by fiscal year">
+        <table class="ad-table">
+          <caption>{pakistan.publisher}, {pakistan.document}, row “U.K.”, US$ million, to two decimals.</caption>
+          <thead><tr><th scope="col">Fiscal year</th><th scope="col">US$ million</th><th scope="col">Basis</th></tr></thead>
+          <tbody>{[...pakistanValues].reverse().map((v) => <tr><th scope="row">{v.fiscal_year}</th><td>{sbpM(v.value)}</td><td>{v.fiscal_year >= pakistan.breaks[0].from ? "Sender's country" : "Old basis"}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section aria-labelledby="ms-eu">
+    <h2 id="ms-eu" class="ad-h2">Received in EU and nearby countries from the UK, {esLatestYear}</h2>
+    <p class="ad-text">Each EU country's balance of payments records personal transfers received from residents of the UK, and Eurostat collects them. Eurostat's total for the {esEuCount} EU countries in {esLatestYear} is {eurM(esEu27Latest.value as number)}. The largest amounts went to {esTop[0].label} ({eurM(esTop[0].value)}) and {esTop[1].label} ({eurM(esTop[1].value)}). Figures are in euro, as Eurostat publishes them.</p>
+    <p class="ad-note">In {esLatestYear} the figure is confidential for {eurostat.confidential_latest.join(", ")}, and there is no figure above zero for {eurostat.no_figure_latest.join(", ")}. Eurostat does not say how its EU total treats these countries, so the total may not include all money sent from the UK to the EU.</p>
+    <figure class="fp-panel">
+      <figcaption class="fp-caption"><span class="fp-group">Personal transfers received from the UK</span><span class="fp-period">euro million, {esLatestYear}, countries reporting a figure above zero</span></figcaption>
+      <div class="ad-chart" set:html={renderEurostatSvg("ms-eu-c")} />
+    </figure>
+    <details class="pf-details">
+      <summary>The EU total in each year</summary>
+      <div class="ad-scroll" tabindex="0" role="region" aria-label="EU total of personal transfers received from the UK, by year">
+        <table class="ad-table">
+          <caption>{eurostat.publisher}, {eurostat.dataset}, {eurostat.item}, {eurostat.eu27_label}, euro million. Updated {formatDay(eurostat.updated)}.</caption>
+          <thead><tr><th scope="col">Year</th><th scope="col">euro million</th></tr></thead>
+          <tbody>{es2.map((v) => <tr><th scope="row">{v.year}</th><td>{eurOne(v.value as number)}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section aria-labelledby="ms-sp">
+    <h2 id="ms-sp" class="ad-h2">State Pension paid to people living abroad</h2>
+    <p class="ad-text">This is public money. In {pensionLatest.period} the {pension.publisher} paid {gbpM(pensionLatest.value)} of State Pension to people whose address was outside Great Britain or not known, against {gbpM(pensionFirst.value)} in {pensionFirst.period}, in the money of each year.</p>
+    <figure class="fp-panel">
+      <figcaption class="fp-caption"><span class="fp-group">State Pension paid outside Great Britain</span><span class="fp-period">£ million, UK financial years, money of each year</span></figcaption>
+      <div class="ad-chart" set:html={renderPensionSvg("ms-sp-c")} />
+    </figure>
+    <details class="pf-details">
+      <summary>Every value in the chart</summary>
+      <div class="ad-scroll" tabindex="0" role="region" aria-label="State Pension paid abroad, by year">
+        <table class="ad-table">
+          <caption>{pension.publisher}, {pension.file_title}, {pension.table}, overseas and unknown, £ million.</caption>
+          <thead><tr><th scope="col">Financial year</th><th scope="col">£ million</th></tr></thead>
+          <tbody>{[...pensionValues].reverse().map((v) => <tr><th scope="row">{v.period}</th><td>{v.value.toLocaleString("en-GB")}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section aria-labelledby="ms-gaps">
+    <h2 id="ms-gaps" class="ad-h2">What is not on this page</h2>
+    <ul class="ad-text ms-list">
+      {NOT_CHARTED.map((n) => <li><strong>{n.name}.</strong> {n.reason}</li>)}
+      <li><strong>Money sent outside the banking system</strong>, by hand or through informal transfer networks, is not counted by any source here.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="sources" class="ad-sources">
+    <h2 id="sources" class="ad-h2">Sources</h2>
+    <dl class="ad-source-list">
+      <div>
+        <dt>{ons.publisher}: <a href={ons.pink_book.file.landing}>{ons.document}</a></dt>
+        <dd>Released {onsRelease}. {ons.table}, series {ons.payments.cdid} (“{ons.pink_book.table_5_1_headings.FKIQ}”) and {ons.receipts.cdid} (“{ons.pink_book.table_5_1_headings.FKIL}”), read from the <a href={ons.payments.file.landing}>{ons.payments.cdid}</a> and <a href={ons.receipts.file.landing}>{ons.receipts.cdid}</a> time series.</dd>
+      </div>
+      <div>
+        <dt>{pakistan.publisher}: <a href={pakistan.listing_page}>{pakistan.listing_title}</a></dt>
+        <dd>{pakistan.document}, updated {pakistan.listing_date}, read {formatDay(pakistan.read.read_at)}. Row “U.K.”, each column headed FY.</dd>
+      </div>
+      <div>
+        <dt>{eurostat.publisher}: <a href={eurostat.file.landing}>{eurostat.title} ({eurostat.dataset})</a></dt>
+        <dd>{eurostat.item}. Updated {formatDay(eurostat.updated)}.</dd>
+      </div>
+      <div>
+        <dt>{pension.publisher}: <a href={pension.landing}>{pension.document}</a></dt>
+        <dd>{pension.file_title}, {pension.table}. Updated {formatDay(pension.edition_updated_at)}.</dd>
+      </div>
+      <div>
+        <dt>{MAC_REMITTANCES.author} ({MAC_REMITTANCES.year}): <a href={MAC_REMITTANCES.url}>{MAC_REMITTANCES.title}</a></dt>
+        <dd>{MAC_REMITTANCES.date}. {MAC_REMITTANCES.locator}.</dd>
+      </div>
+    </dl>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  .ad-crumb { font-size: 0.9rem; margin: 0 0 0.5rem; }
+  .ad-crumb a, .ad-lede a, .ad-text a, .ad-note a, .ad-sources a, .fp-british-notes a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .ad-lede { font-size: 1.02rem; line-height: 1.55; max-width: 46rem; margin: 0 0 1.5rem; color: var(--text); }
+  .ad-h2 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; margin: 2.25rem 0 0.75rem; }
+  .ad-text, .ad-note { max-width: 46rem; line-height: 1.55; }
+  .ad-text { font-size: 0.95rem; margin: 0 0 0.75rem; }
+  .ad-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.6rem 0 0; }
+  .ms-list { padding-left: 1.1rem; }
+  .ms-list li { margin: 0 0 0.4rem; }
+  .ad-scroll { overflow-x: auto; max-width: 100%; }
+  div.ad-scroll[tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ad-table { border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; min-width: 100%; }
+  .ad-table caption { caption-side: bottom; text-align: left; font-size: 0.8rem; color: var(--text-muted); padding-top: 0.45rem; }
+  .ad-table th, .ad-table td { padding: 0.3rem 0.55rem; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+  .ad-table tbody th { text-align: left; font-weight: 400; }
+  .ad-table thead th { color: var(--text-muted); font-weight: 600; }
+  .fp-british-notes { max-width: 46rem; margin: 0.75rem 0 1rem; padding: 0.75rem 1rem; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: var(--radius-sm); font-size: 0.9rem; line-height: 1.5; }
+  .fp-british-notes p { margin: 0 0 0.5rem; }
+  .fp-british-notes p:last-child { margin: 0; }
+  .fp-panel { margin: 0.75rem 0 0.5rem; max-width: 46rem; }
+  .fp-caption { display: flex; flex-direction: column; gap: 0.15rem; margin: 0 0 0.4rem; }
+  .fp-group { font-weight: 600; }
+  .fp-period { font-size: 0.85rem; color: var(--text-muted); }
+  .ad-chart svg { width: 100%; height: auto; display: block; }
+  .ms-svg .ms-grid { stroke: var(--border); stroke-width: 1; }
+  .ms-svg .ms-axis { stroke: var(--text-muted); stroke-width: 1; }
+  .ms-svg .ms-tick { fill: var(--text-muted); font-size: 13px; }
+  .ms-svg .ms-label { fill: var(--text); font-size: 13px; font-weight: 600; }
+  .ms-svg .ms-bar { fill: var(--series-1); }
+  .ms-svg .ms-line { fill: none; stroke-width: 2.5; }
+  .ms-svg .ms-line-out { stroke: var(--series-1); }
+  .ms-svg .ms-line-in { stroke: var(--series-2, var(--text-muted)); stroke-dasharray: 6 4; }
+  .ms-svg .ms-break { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .pf-details { margin: 0.5rem 0 0; max-width: 46rem; }
+  .pf-details summary { cursor: pointer; color: var(--accent); font-size: 0.9rem; }
+  .ad-source-list { margin: 0; }
+  .ad-source-list > div { margin: 0 0 0.9rem; }
+  .ad-source-list dt { font-weight: 600; }
+  .ad-source-list dd { margin: 0.15rem 0 0; font-size: 0.9rem; color: var(--text-muted); }
+</style>

@@ -6,7 +6,7 @@ Every published figure names its source. The site lists them at [/sources/](http
 
 ## Coverage
 
-Coverage counts are never typed into copy. `src/lib/coverage.ts` derives them from the datasets the pages render, and `tests/coverage.test.ts` pins them: 318 local authorities with a place page, and 631 of the 650 Commons seats with a constituency page. A dataset change that moves either count fails that test and has to be an explicit decision.
+Coverage counts are never typed into copy. `src/lib/coverage.ts` derives them from the datasets the pages render, and `tests/coverage.test.ts` pins them: 318 local authorities with a place page, and 632 of the 650 Commons seats with a constituency page. A dataset change that moves either count fails that test and has to be an explicit decision.
 
 ## Stack
 

@@ -1,0 +1,3546 @@
+{
+  "dataset": "money_sent_abroad",
+  "built_by": "scripts/build/build-money-sent-abroad.mjs",
+  "note": "Four published series, each in its own unit. None is converted, deflated or added to another.",
+  "ons": {
+    "publisher": "Office for National Statistics",
+    "document": "UK Balance of Payments, The Pink Book 2026",
+    "table": "Table 5.1, Secondary income",
+    "release_date": "2026-10-30",
+    "unit": "£ million, current prices",
+    "counts": "Current transfers paid abroad (FKIQ) and received from abroad (FKIL) by UK households and non-profit institutions serving households. ONS's note says the line includes estimates for workers' remittances and for non-profit institutions such as charities, so it is not money sent by migrants alone. ONS publishes no current split by country.",
+    "pink_book": {
+      "file": {
+        "raw_path": "data/raw/money_sent_abroad/pinkbook2026_chapter5.xlsx",
+        "sha256": "bd4429cb952b56765e42e76697a25c8a1bb2e4c20f25edd5007824388f599ee5",
+        "url": "https://www.ons.gov.uk/file?uri=/economy/nationalaccounts/balanceofpayments/datasets/5secondaryincomethepinkbook2016/thepinkbook2026/chapter5.xlsx",
+        "landing": "https://www.ons.gov.uk/economy/nationalaccounts/balanceofpayments/datasets/5secondaryincomethepinkbook2016"
+      },
+      "note5": {
+        "text": "Includes estimates for workers' remittances and for non-profit institutions serving households.",
+        "ref": "Notes!B14"
+      },
+      "table_5_1_headings": {
+        "FKIQ": "Other sectors, Other payments by households [note 5]",
+        "FKIL": "Other sectors, Other receipts of households [note 5]"
+      },
+      "years_checked_against_table_5_1": {
+        "FKIQ": 29,
+        "FKIL": 29
+      }
+    },
+    "payments": {
+      "cdid": "FKIQ",
+      "title": "BoP: Current Transfers (Debits) HHs and NPISHs",
+      "file": {
+        "raw_path": "data/raw/money_sent_abroad/ons_fkiq_pb.json",
+        "manifest": "data/raw/manifests/money_sent_abroad.json",
+        "sha256": "6614ad330c3c274354796fbcdb06d94567ec3b0a6291197773a2a345c335790b",
+        "url": "https://www.ons.gov.uk/economy/nationalaccounts/balanceofpayments/timeseries/fkiq/pb/data",
+        "landing": "https://www.ons.gov.uk/economy/nationalaccounts/balanceofpayments/timeseries/fkiq/pb",
+        "retrieved_at": "2026-12-03T12:37:58.732Z"
+      },
+      "values": [
+        {
+          "year": 1987,
+          "value": 1203
+        },
+        {
+          "year": 1988,
+          "value": 1276
+        },
+        {
+          "year": 1989,
+          "value": 1306
+        },
+        {
+          "year": 1990,
+          "value": 1583
+        },
+        {
+          "year": 1991,
+          "value": 1799
+        },
+        {
+          "year": 1992,
+          "value": 1889
+        },
+        {
+          "year": 1993,
+          "value": 1952
+        },
+        {
+          "year": 1994,
+          "value": 2034
+        },
+        {
+          "year": 1995,
+          "value": 2125
+        },
+        {
+          "year": 1996,
+          "value": 2214
+        },
+        {
+          "year": 1997,
+          "value": 2809
+        },
+        {
+          "year": 1998,
+          "value": 2906
+        },
+        {
+          "year": 1999,
+          "value": 2975
+        },
+        {
+          "year": 2000,
+          "value": 3236
+        },
+        {
+          "year": 2001,
+          "value": 3364
+        },
+        {
+          "year": 2002,
+          "value": 3543
+        },
+        {
+          "year": 2003,
+          "value": 3838
+        },
+        {
+          "year": 2004,
+          "value": 4082
+        },
+        {
+          "year": 2005,
+          "value": 4622
+        },
+        {
+          "year": 2006,
+          "value": 4655
+        },
+        {
+          "year": 2007,
+          "value": 4868
+        },
+        {
+          "year": 2008,
+          "value": 5116
+        },
+        {
+          "year": 2009,
+          "value": 5336
+        },
+        {
+          "year": 2010,
+          "value": 5539
+        },
+        {
+          "year": 2011,
+          "value": 5744
+        },
+        {
+          "year": 2012,
+          "value": 5947
+        },
+        {
+          "year": 2013,
+          "value": 6150
+        },
+        {
+          "year": 2014,
+          "value": 6320
+        },
+        {
+          "year": 2015,
+          "value": 6462
+        },
+        {
+          "year": 2016,
+          "value": 6647
+        },
+        {
+          "year": 2017,
+          "value": 6814
+        },
+        {
+          "year": 2018,
+          "value": 6989
+        },
+        {
+          "year": 2019,
+          "value": 7161
+        },
+        {
+          "year": 2020,
+          "value": 7335
+        },
+        {
+          "year": 2021,
+          "value": 7510
+        },
+        {
+          "year": 2022,
+          "value": 7686
+        },
+        {
+          "year": 2023,
+          "value": 7865
+        },
+        {
+          "year": 2024,
+          "value": 8045
+        },
+        {
+          "year": 2025,
+          "value": 8224
+        }
+      ]
+    },
+    "receipts": {
+      "cdid": "FKIL",
+      "title": "BoP: Current Transfers (Credits) HHs and NPISHs",
+      "file": {
+        "raw_path": "data/raw/money_sent_abroad/ons_fkil_pb.json",
+        "manifest": "data/raw/manifests/money_sent_abroad.json",
+        "sha256": "5273a6bc32f57da7470ec787acee73b1e77284be7d3c813161b9fb86278d0e42",
+        "url": "https://www.ons.gov.uk/economy/nationalaccounts/balanceofpayments/timeseries/fkil/pb/data",
+        "landing": "https://www.ons.gov.uk/economy/nationalaccounts/balanceofpayments/timeseries/fkil/pb",
+        "retrieved_at": "2026-12-03T12:37:59.199Z"
+      },
+      "values": [
+        {
+          "year": 1987,
+          "value": 1426
+        },
+        {
+          "year": 1988,
+          "value": 1546
+        },
+        {
+          "year": 1989,
+          "value": 1836
+        },
+        {
+          "year": 1990,
+          "value": 2101
+        },
+        {
+          "year": 1991,
+          "value": 2355
+        },
+        {
+          "year": 1992,
+          "value": 2139
+        },
+        {
+          "year": 1993,
+          "value": 2579
+        },
+        {
+          "year": 1994,
+          "value": 2752
+        },
+        {
+          "year": 1995,
+          "value": 2605
+        },
+        {
+          "year": 1996,
+          "value": 2628
+        },
+        {
+          "year": 1997,
+          "value": 2715
+        },
+        {
+          "year": 1998,
+          "value": 2655
+        },
+        {
+          "year": 1999,
+          "value": 2738
+        },
+        {
+          "year": 2000,
+          "value": 2743
+        },
+        {
+          "year": 2001,
+          "value": 2844
+        },
+        {
+          "year": 2002,
+          "value": 2883
+        },
+        {
+          "year": 2003,
+          "value": 2949
+        },
+        {
+          "year": 2004,
+          "value": 2922
+        },
+        {
+          "year": 2005,
+          "value": 3020
+        },
+        {
+          "year": 2006,
+          "value": 3113
+        },
+        {
+          "year": 2007,
+          "value": 3113
+        },
+        {
+          "year": 2008,
+          "value": 2997
+        },
+        {
+          "year": 2009,
+          "value": 3088
+        },
+        {
+          "year": 2010,
+          "value": 3098
+        },
+        {
+          "year": 2011,
+          "value": 3167
+        },
+        {
+          "year": 2012,
+          "value": 3270
+        },
+        {
+          "year": 2013,
+          "value": 3314
+        },
+        {
+          "year": 2014,
+          "value": 3297
+        },
+        {
+          "year": 2015,
+          "value": 3547
+        },
+        {
+          "year": 2016,
+          "value": 3644
+        },
+        {
+          "year": 2017,
+          "value": 3912
+        },
+        {
+          "year": 2018,
+          "value": 3913
+        },
+        {
+          "year": 2019,
+          "value": 3834
+        },
+        {
+          "year": 2020,
+          "value": 3483
+        },
+        {
+          "year": 2021,
+          "value": 3550
+        },
+        {
+          "year": 2022,
+          "value": 3771
+        },
+        {
+          "year": 2023,
+          "value": 3936
+        },
+        {
+          "year": 2024,
+          "value": 3936
+        },
+        {
+          "year": 2025,
+          "value": 3971
+        }
+      ]
+    }
+  },
+  "pakistan": {
+    "publisher": "State Bank of Pakistan",
+    "document": "Country-wise Workers' Remittances (Table No. 9), archive workbook",
+    "listing_title": "Country-wise Workers Remittances, Monthly, Updated on EasyData",
+    "listing_page": "https://www.sbp.org.pk/economic-data",
+    "listing_date": "10 November 2026",
+    "file": {
+      "url": "https://www.sbp.org.pk/assets/document/Homeremit_Arch.xlsx",
+      "sha256": "a8a3f8c523953927479ec09921149d6cbbd6477be13ba7e0e6bbcc81f4e27866",
+      "bytes": 213473,
+      "last_modified": "Tue, 10 Nov 2026 06:01:56 GMT"
+    },
+    "read": {
+      "read_at": "2026-12-03",
+      "method": "The State Bank's site refuses scripted requests (HTTP 403 from its bot protection; robots.txt itself returns 403). The workbook was opened in a browser on 3 December 2026 and its sheets read in the page: the row labelled U.K. (row 8 of each sheet) at every column headed FY in row 5. The file was not saved. Values are the stored cell values; value is that number rounded to two decimals, as the State Bank prints the older years.",
+      "held": false
+    },
+    "unit": "US$ million, current prices",
+    "period": "Pakistan fiscal years, July to June; 1972-73 is printed FY 73",
+    "counts": "Workers' remittances received in Pakistan through banks and money transfer firms, recorded by the country they were sent from. Row label U.K.",
+    "breaks": [
+      {
+        "from": "2019/20",
+        "note": "From July 2019 the State Bank records each remittance by the country of the person who sent it (note 3). Before that some transfers were recorded under the country of the money transfer firm that handled them. 2018/19 and earlier are on the old basis and are not comparable with 2019/20 and later."
+      },
+      {
+        "from": "2020/21",
+        "note": "From September 2020 the figures include conversions from Roshan Digital Accounts, accounts held in Pakistan by people living abroad (note 2)."
+      }
+    ],
+    "notes_verbatim": {
+      "July 2018 onwards !B41": "R: Revised",
+      "July 2018 onwards !B43": "1. Workers' remitances updates are no longer available on Economic Data Page of SBP website in this format. These data are now available on SBP EasyData at: (https://easydata.sbp.org.pk/apex/f?p=10:1:0:)",
+      "July 2018 onwards !B44": "2.  The data of Workers’ Remittances includes the conversions related to current transfers from Roshan Digital Accounts since September 2020.",
+      "July 2018 onwards !B45": "3. Data is based on original country of remitter from July,2019. The details of country wise revisions are available at: http://www.sbp.org.pk/departments/stats/AdvanceNotice.pdf",
+      "July 2018 onwards !B47": "# Encashments from FCBCs and FEBCs are added in Other Countries. It also includes EU countries not specified under group 6 above.",
+      "July 2010- Jun 2018!A40": "… Negligible amount"
+    },
+    "record": "data/manual/sbp-workers-remittances-uk.json",
+    "values": [
+      {
+        "fiscal_year": "1972/73",
+        "value": 72.13,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "P8"
+        }
+      },
+      {
+        "fiscal_year": "1973/74",
+        "value": 55.38,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "AC8"
+        }
+      },
+      {
+        "fiscal_year": "1974/75",
+        "value": 74.11,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "AP8"
+        }
+      },
+      {
+        "fiscal_year": "1975/76",
+        "value": 54.38,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "BC8"
+        }
+      },
+      {
+        "fiscal_year": "1976/77",
+        "value": 49.29,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "BP8"
+        }
+      },
+      {
+        "fiscal_year": "1977/78",
+        "value": 76.69,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "CC8"
+        }
+      },
+      {
+        "fiscal_year": "1978/79",
+        "value": 119.12,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "CP8"
+        }
+      },
+      {
+        "fiscal_year": "1979/80",
+        "value": 149.72,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "DC8"
+        }
+      },
+      {
+        "fiscal_year": "1980/81",
+        "value": 184.92,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "DP8"
+        }
+      },
+      {
+        "fiscal_year": "1981/82",
+        "value": 121.31,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "EC8"
+        }
+      },
+      {
+        "fiscal_year": "1982/83",
+        "value": 161.72,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "EP8"
+        }
+      },
+      {
+        "fiscal_year": "1983/84",
+        "value": 141.79,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "FC8"
+        }
+      },
+      {
+        "fiscal_year": "1984/85",
+        "value": 135.98,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "FP8"
+        }
+      },
+      {
+        "fiscal_year": "1985/86",
+        "value": 223.27,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "GC8"
+        }
+      },
+      {
+        "fiscal_year": "1986/87",
+        "value": 204.93,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "GP8"
+        }
+      },
+      {
+        "fiscal_year": "1987/88",
+        "value": 215.88,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "HC8"
+        }
+      },
+      {
+        "fiscal_year": "1988/89",
+        "value": 171.06,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "HP8"
+        }
+      },
+      {
+        "fiscal_year": "1989/90",
+        "value": 178.16,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "IC8"
+        }
+      },
+      {
+        "fiscal_year": "1990/91",
+        "value": 180.05,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "IP8"
+        }
+      },
+      {
+        "fiscal_year": "1991/92",
+        "value": 137.02,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "JC8"
+        }
+      },
+      {
+        "fiscal_year": "1992/93",
+        "value": 114.02,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "JP8"
+        }
+      },
+      {
+        "fiscal_year": "1993/94",
+        "value": 101.19,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "KC8"
+        }
+      },
+      {
+        "fiscal_year": "1994/95",
+        "value": 109.96,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "KP8"
+        }
+      },
+      {
+        "fiscal_year": "1995/96",
+        "value": 109.74,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "LC8"
+        }
+      },
+      {
+        "fiscal_year": "1996/97",
+        "value": 97.94,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "LP8"
+        }
+      },
+      {
+        "fiscal_year": "1997/98",
+        "value": 98.83,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "MC8"
+        }
+      },
+      {
+        "fiscal_year": "1998/99",
+        "value": 73.59,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "MP8"
+        }
+      },
+      {
+        "fiscal_year": "1999/00",
+        "value": 73.27,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "NC8"
+        }
+      },
+      {
+        "fiscal_year": "2000/01",
+        "value": 81.39,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "NP8"
+        }
+      },
+      {
+        "fiscal_year": "2001/02",
+        "value": 151.93,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "OC8"
+        }
+      },
+      {
+        "fiscal_year": "2002/03",
+        "value": 273.83,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "OP8"
+        }
+      },
+      {
+        "fiscal_year": "2003/04",
+        "value": 333.94,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "PC8"
+        }
+      },
+      {
+        "fiscal_year": "2004/05",
+        "value": 371.86,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "PP8"
+        }
+      },
+      {
+        "fiscal_year": "2005/06",
+        "value": 438.65,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "QC8"
+        }
+      },
+      {
+        "fiscal_year": "2006/07",
+        "value": 430.04,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "QP8"
+        }
+      },
+      {
+        "fiscal_year": "2007/08",
+        "value": 458.87,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "RC8"
+        }
+      },
+      {
+        "fiscal_year": "2008/09",
+        "value": 605.59,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "RP8"
+        }
+      },
+      {
+        "fiscal_year": "2009/10",
+        "value": 876.38,
+        "ref": {
+          "sheet": "Jul 72 to  Jun 10",
+          "cell": "SC8"
+        }
+      },
+      {
+        "fiscal_year": "2010/11",
+        "value": 1199.67,
+        "ref": {
+          "sheet": "July 2010- Jun 2018",
+          "cell": "P8"
+        }
+      },
+      {
+        "fiscal_year": "2011/12",
+        "value": 1521.1,
+        "ref": {
+          "sheet": "July 2010- Jun 2018",
+          "cell": "AC8"
+        }
+      },
+      {
+        "fiscal_year": "2012/13",
+        "value": 1946.01,
+        "ref": {
+          "sheet": "July 2010- Jun 2018",
+          "cell": "AP8"
+        }
+      },
+      {
+        "fiscal_year": "2013/14",
+        "value": 2180.23,
+        "ref": {
+          "sheet": "July 2010- Jun 2018",
+          "cell": "BC8"
+        }
+      },
+      {
+        "fiscal_year": "2014/15",
+        "value": 2376.15,
+        "ref": {
+          "sheet": "July 2010- Jun 2018",
+          "cell": "BP8"
+        }
+      },
+      {
+        "fiscal_year": "2015/16",
+        "value": 2579.69,
+        "ref": {
+          "sheet": "July 2010- Jun 2018",
+          "cell": "CC8"
+        }
+      },
+      {
+        "fiscal_year": "2016/17",
+        "value": 2341.66,
+        "ref": {
+          "sheet": "July 2010- Jun 2018",
+          "cell": "CP8"
+        }
+      },
+      {
+        "fiscal_year": "2017/18",
+        "value": 2892.37,
+        "ref": {
+          "sheet": "July 2010- Jun 2018",
+          "cell": "DC8"
+        }
+      },
+      {
+        "fiscal_year": "2018/19",
+        "value": 3412.31,
+        "ref": {
+          "sheet": "July 2018 onwards",
+          "cell": "P8"
+        }
+      },
+      {
+        "fiscal_year": "2019/20",
+        "value": 2569.02,
+        "ref": {
+          "sheet": "July 2018 onwards",
+          "cell": "AC8"
+        }
+      },
+      {
+        "fiscal_year": "2020/21",
+        "value": 4090.95,
+        "ref": {
+          "sheet": "July 2018 onwards",
+          "cell": "AP8"
+        }
+      },
+      {
+        "fiscal_year": "2021/22",
+        "value": 4492.89,
+        "ref": {
+          "sheet": "July 2018 onwards",
+          "cell": "BC8"
+        }
+      },
+      {
+        "fiscal_year": "2022/23",
+        "value": 4073.24,
+        "ref": {
+          "sheet": "July 2018 onwards",
+          "cell": "BP8"
+        }
+      },
+      {
+        "fiscal_year": "2023/24",
+        "value": 4521.53,
+        "ref": {
+          "sheet": "July 2018 onwards",
+          "cell": "CC8"
+        }
+      },
+      {
+        "fiscal_year": "2024/25",
+        "value": 5904.93,
+        "ref": {
+          "sheet": "July 2018 onwards",
+          "cell": "CP8"
+        }
+      },
+      {
+        "fiscal_year": "2025/26",
+        "value": 6325.76,
+        "ref": {
+          "sheet": "July 2018 onwards",
+          "cell": "DC8"
+        }
+      }
+    ]
+  },
+  "eurostat": {
+    "publisher": "Eurostat",
+    "dataset": "bop_rem6",
+    "title": "Personal transfers and compensation of employees",
+    "item": "Personal transfers (D752), credits, partner United Kingdom",
+    "updated": "2025-12-15",
+    "unit": "euro million, current prices",
+    "counts": "Personal transfers recorded by each reporting country's balance of payments as received from residents of the United Kingdom. A country that does not report, or reports nothing, has no figure; the EU total covers only the countries that report.",
+    "file": {
+      "raw_path": "data/raw/money_sent_abroad/eurostat_bop_rem6_d752_uk.json",
+      "manifest": "data/raw/manifests/money_sent_abroad.json",
+      "sha256": "114811f672b02c17f05e3c4512987c6fb14db1320542cb353112bd5e6a433022",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/bop_rem6?format=JSON&lang=EN&freq=A&currency=MIO_EUR&bop_item=D752&stk_flow=CRE&partner=UK",
+      "landing": "https://ec.europa.eu/eurostat/databrowser/view/bop_rem6/default/table",
+      "retrieved_at": "2026-12-03T12:37:59.437Z"
+    },
+    "latest_year": 2024,
+    "eu27_label": "European Union, 27 countries (from 2020)",
+    "eu27": [
+      {
+        "year": 2013,
+        "value": 2504.2
+      },
+      {
+        "year": 2014,
+        "value": 2748.1
+      },
+      {
+        "year": 2015,
+        "value": 3312.3
+      },
+      {
+        "year": 2016,
+        "value": 3253.2
+      },
+      {
+        "year": 2017,
+        "value": 3357.9
+      },
+      {
+        "year": 2018,
+        "value": 3391.7
+      },
+      {
+        "year": 2019,
+        "value": 3430.6
+      },
+      {
+        "year": 2020,
+        "value": 3144.6
+      },
+      {
+        "year": 2021,
+        "value": 3181.9
+      },
+      {
+        "year": 2022,
+        "value": 3497
+      },
+      {
+        "year": 2023,
+        "value": 3744
+      },
+      {
+        "year": 2024,
+        "value": 4165.3
+      }
+    ],
+    "countries": [
+      {
+        "geo": "BE",
+        "label": "Belgium",
+        "values": [
+          {
+            "year": 2010,
+            "value": 2
+          },
+          {
+            "year": 2011,
+            "value": 2
+          },
+          {
+            "year": 2012,
+            "value": 2
+          },
+          {
+            "year": 2013,
+            "value": 2
+          },
+          {
+            "year": 2014,
+            "value": 3
+          },
+          {
+            "year": 2015,
+            "value": 7
+          },
+          {
+            "year": 2016,
+            "value": 6
+          },
+          {
+            "year": 2017,
+            "value": 6
+          },
+          {
+            "year": 2018,
+            "value": 9
+          },
+          {
+            "year": 2019,
+            "value": 10
+          },
+          {
+            "year": 2020,
+            "value": 10
+          },
+          {
+            "year": 2021,
+            "value": 42
+          },
+          {
+            "year": 2022,
+            "value": 82
+          },
+          {
+            "year": 2023,
+            "value": 44
+          },
+          {
+            "year": 2024,
+            "value": 54
+          }
+        ]
+      },
+      {
+        "geo": "BG",
+        "label": "Bulgaria",
+        "values": [
+          {
+            "year": 2010,
+            "value": 51.6
+          },
+          {
+            "year": 2011,
+            "value": 55.4
+          },
+          {
+            "year": 2012,
+            "value": 57.2
+          },
+          {
+            "year": 2013,
+            "value": 59
+          },
+          {
+            "year": 2014,
+            "value": 60.8
+          },
+          {
+            "year": 2015,
+            "value": 63
+          },
+          {
+            "year": 2016,
+            "value": 65.5
+          },
+          {
+            "year": 2017,
+            "value": 100.2
+          },
+          {
+            "year": 2018,
+            "value": 100.9
+          },
+          {
+            "year": 2019,
+            "value": 123.9
+          },
+          {
+            "year": 2020,
+            "value": 127.8
+          },
+          {
+            "year": 2021,
+            "value": 112.3
+          },
+          {
+            "year": 2022,
+            "value": 214.5
+          },
+          {
+            "year": 2023,
+            "value": 254.3
+          },
+          {
+            "year": 2024,
+            "value": 245.2
+          }
+        ]
+      },
+      {
+        "geo": "CZ",
+        "label": "Czechia",
+        "values": [
+          {
+            "year": 2010,
+            "value": 104.6
+          },
+          {
+            "year": 2011,
+            "value": 106.4
+          },
+          {
+            "year": 2012,
+            "value": 113.9
+          },
+          {
+            "year": 2013,
+            "value": 119.7
+          },
+          {
+            "year": 2014,
+            "value": 114.8
+          },
+          {
+            "year": 2015,
+            "value": 135
+          },
+          {
+            "year": 2016,
+            "value": 140.3
+          },
+          {
+            "year": 2017,
+            "value": 151.7
+          },
+          {
+            "year": 2018,
+            "value": 151.9
+          },
+          {
+            "year": 2019,
+            "value": 168.1
+          },
+          {
+            "year": 2020,
+            "value": 164.2
+          },
+          {
+            "year": 2021,
+            "value": 179.5
+          },
+          {
+            "year": 2022,
+            "value": 186.4
+          },
+          {
+            "year": 2023,
+            "value": 112.7
+          },
+          {
+            "year": 2024,
+            "value": 155.9
+          }
+        ]
+      },
+      {
+        "geo": "DK",
+        "label": "Denmark",
+        "values": [
+          {
+            "year": 2005,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2006,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2007,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2008,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2009,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2010,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2011,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2012,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2013,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2014,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2015,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2016,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2017,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2018,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2019,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2020,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2021,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2022,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2023,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2024,
+            "value": null,
+            "status": "confidential"
+          }
+        ]
+      },
+      {
+        "geo": "DE",
+        "label": "Germany",
+        "values": [
+          {
+            "year": 2010,
+            "value": 0
+          },
+          {
+            "year": 2011,
+            "value": 0
+          },
+          {
+            "year": 2012,
+            "value": 0
+          },
+          {
+            "year": 2013,
+            "value": 0
+          },
+          {
+            "year": 2014,
+            "value": 0
+          },
+          {
+            "year": 2015,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2016,
+            "value": 0
+          },
+          {
+            "year": 2017,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2018,
+            "value": 0
+          },
+          {
+            "year": 2019,
+            "value": 0
+          },
+          {
+            "year": 2020,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2021,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2022,
+            "value": 0
+          },
+          {
+            "year": 2023,
+            "value": 0
+          },
+          {
+            "year": 2024,
+            "value": null,
+            "status": "confidential"
+          }
+        ]
+      },
+      {
+        "geo": "EE",
+        "label": "Estonia",
+        "values": [
+          {
+            "year": 2012,
+            "value": 12.8
+          },
+          {
+            "year": 2013,
+            "value": 11.8
+          },
+          {
+            "year": 2014,
+            "value": 12.4
+          },
+          {
+            "year": 2015,
+            "value": 15.3
+          },
+          {
+            "year": 2016,
+            "value": 14
+          },
+          {
+            "year": 2017,
+            "value": 13
+          },
+          {
+            "year": 2018,
+            "value": 11.4
+          },
+          {
+            "year": 2019,
+            "value": 11.4
+          },
+          {
+            "year": 2020,
+            "value": 10.6
+          },
+          {
+            "year": 2021,
+            "value": 20.8
+          },
+          {
+            "year": 2022,
+            "value": 5.8
+          },
+          {
+            "year": 2023,
+            "value": 5.4
+          },
+          {
+            "year": 2024,
+            "value": 5.7
+          }
+        ]
+      },
+      {
+        "geo": "IE",
+        "label": "Ireland",
+        "values": [
+          {
+            "year": 2012,
+            "value": 0
+          },
+          {
+            "year": 2013,
+            "value": 0
+          },
+          {
+            "year": 2014,
+            "value": 0
+          },
+          {
+            "year": 2015,
+            "value": 0
+          },
+          {
+            "year": 2016,
+            "value": 0
+          },
+          {
+            "year": 2017,
+            "value": 0
+          },
+          {
+            "year": 2018,
+            "value": 0
+          },
+          {
+            "year": 2019,
+            "value": 0
+          },
+          {
+            "year": 2020,
+            "value": 0
+          },
+          {
+            "year": 2021,
+            "value": 0
+          },
+          {
+            "year": 2022,
+            "value": 0
+          },
+          {
+            "year": 2023,
+            "value": 0
+          },
+          {
+            "year": 2024,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "geo": "EL",
+        "label": "Greece",
+        "values": [
+          {
+            "year": 2012,
+            "value": 7.4
+          },
+          {
+            "year": 2013,
+            "value": 18.8
+          },
+          {
+            "year": 2014,
+            "value": 23.6
+          },
+          {
+            "year": 2015,
+            "value": 18.4
+          },
+          {
+            "year": 2016,
+            "value": 22.9
+          },
+          {
+            "year": 2017,
+            "value": 28
+          },
+          {
+            "year": 2018,
+            "value": 36.6
+          },
+          {
+            "year": 2019,
+            "value": 26.3
+          },
+          {
+            "year": 2020,
+            "value": 24.4
+          },
+          {
+            "year": 2021,
+            "value": 29.4
+          },
+          {
+            "year": 2022,
+            "value": 22.7
+          },
+          {
+            "year": 2023,
+            "value": 19.3
+          },
+          {
+            "year": 2024,
+            "value": 15.2
+          }
+        ]
+      },
+      {
+        "geo": "ES",
+        "label": "Spain",
+        "values": [
+          {
+            "year": 2010,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2011,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2012,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2013,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2014,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2015,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2016,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2017,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2018,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2019,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2020,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2021,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2022,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2023,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2024,
+            "value": null,
+            "status": "confidential"
+          }
+        ]
+      },
+      {
+        "geo": "FR",
+        "label": "France",
+        "values": [
+          {
+            "year": 2011,
+            "value": 28
+          },
+          {
+            "year": 2012,
+            "value": 18
+          },
+          {
+            "year": 2013,
+            "value": 20
+          },
+          {
+            "year": 2014,
+            "value": 17
+          },
+          {
+            "year": 2015,
+            "value": 20
+          },
+          {
+            "year": 2016,
+            "value": 17
+          },
+          {
+            "year": 2017,
+            "value": 20
+          },
+          {
+            "year": 2018,
+            "value": 13
+          },
+          {
+            "year": 2019,
+            "value": 11
+          },
+          {
+            "year": 2020,
+            "value": 9
+          },
+          {
+            "year": 2021,
+            "value": 8
+          },
+          {
+            "year": 2022,
+            "value": 9
+          },
+          {
+            "year": 2023,
+            "value": 12
+          },
+          {
+            "year": 2024,
+            "value": 12
+          }
+        ]
+      },
+      {
+        "geo": "HR",
+        "label": "Croatia",
+        "values": [
+          {
+            "year": 2012,
+            "value": 30.1
+          },
+          {
+            "year": 2013,
+            "value": 78
+          },
+          {
+            "year": 2014,
+            "value": 79
+          },
+          {
+            "year": 2015,
+            "value": 87
+          },
+          {
+            "year": 2016,
+            "value": 157
+          },
+          {
+            "year": 2017,
+            "value": 212
+          },
+          {
+            "year": 2018,
+            "value": 225
+          },
+          {
+            "year": 2019,
+            "value": 261
+          },
+          {
+            "year": 2020,
+            "value": 113
+          },
+          {
+            "year": 2021,
+            "value": 45.4
+          },
+          {
+            "year": 2022,
+            "value": 41.8
+          },
+          {
+            "year": 2023,
+            "value": 45.6
+          },
+          {
+            "year": 2024,
+            "value": 49.9
+          }
+        ]
+      },
+      {
+        "geo": "IT",
+        "label": "Italy",
+        "values": [
+          {
+            "year": 2008,
+            "value": 151.7
+          },
+          {
+            "year": 2009,
+            "value": 179.9
+          },
+          {
+            "year": 2010,
+            "value": 125.8
+          },
+          {
+            "year": 2011,
+            "value": 122.2
+          },
+          {
+            "year": 2012,
+            "value": 146.7
+          },
+          {
+            "year": 2013,
+            "value": 157.9
+          },
+          {
+            "year": 2014,
+            "value": 159.6
+          },
+          {
+            "year": 2015,
+            "value": 170.6
+          },
+          {
+            "year": 2016,
+            "value": 164.9
+          },
+          {
+            "year": 2017,
+            "value": 159.5
+          },
+          {
+            "year": 2018,
+            "value": 160.3
+          },
+          {
+            "year": 2019,
+            "value": 160.2
+          },
+          {
+            "year": 2020,
+            "value": 155.5
+          },
+          {
+            "year": 2021,
+            "value": 155.6
+          },
+          {
+            "year": 2022,
+            "value": 161.9
+          },
+          {
+            "year": 2023,
+            "value": 171
+          },
+          {
+            "year": 2024,
+            "value": 179.2
+          }
+        ]
+      },
+      {
+        "geo": "CY",
+        "label": "Cyprus",
+        "values": [
+          {
+            "year": 2008,
+            "value": 71
+          },
+          {
+            "year": 2009,
+            "value": 42
+          },
+          {
+            "year": 2010,
+            "value": 45
+          },
+          {
+            "year": 2011,
+            "value": 30
+          },
+          {
+            "year": 2012,
+            "value": 78
+          },
+          {
+            "year": 2013,
+            "value": 62.7
+          },
+          {
+            "year": 2014,
+            "value": 66.7
+          },
+          {
+            "year": 2015,
+            "value": 70.2
+          },
+          {
+            "year": 2016,
+            "value": 72.7
+          },
+          {
+            "year": 2017,
+            "value": 74.2
+          },
+          {
+            "year": 2018,
+            "value": 73.3
+          },
+          {
+            "year": 2019,
+            "value": 57.7
+          },
+          {
+            "year": 2020,
+            "value": 37.8
+          },
+          {
+            "year": 2021,
+            "value": 37.2
+          },
+          {
+            "year": 2022,
+            "value": 38.9
+          },
+          {
+            "year": 2023,
+            "value": 39.8
+          },
+          {
+            "year": 2024,
+            "value": 41.2
+          }
+        ]
+      },
+      {
+        "geo": "LV",
+        "label": "Latvia",
+        "values": [
+          {
+            "year": 2004,
+            "value": 48
+          },
+          {
+            "year": 2005,
+            "value": 54
+          },
+          {
+            "year": 2006,
+            "value": 78
+          },
+          {
+            "year": 2007,
+            "value": 84
+          },
+          {
+            "year": 2008,
+            "value": 93
+          },
+          {
+            "year": 2009,
+            "value": 73
+          },
+          {
+            "year": 2010,
+            "value": 47
+          },
+          {
+            "year": 2011,
+            "value": 63
+          },
+          {
+            "year": 2012,
+            "value": 61
+          },
+          {
+            "year": 2013,
+            "value": 60
+          },
+          {
+            "year": 2014,
+            "value": 44
+          },
+          {
+            "year": 2015,
+            "value": 62
+          },
+          {
+            "year": 2016,
+            "value": 64
+          },
+          {
+            "year": 2017,
+            "value": 52
+          },
+          {
+            "year": 2018,
+            "value": 52
+          },
+          {
+            "year": 2019,
+            "value": 51
+          },
+          {
+            "year": 2020,
+            "value": 46
+          },
+          {
+            "year": 2021,
+            "value": 53
+          },
+          {
+            "year": 2022,
+            "value": 59
+          },
+          {
+            "year": 2023,
+            "value": 50
+          },
+          {
+            "year": 2024,
+            "value": 44
+          }
+        ]
+      },
+      {
+        "geo": "LT",
+        "label": "Lithuania",
+        "values": [
+          {
+            "year": 2004,
+            "value": 43.7
+          },
+          {
+            "year": 2005,
+            "value": 50.5
+          },
+          {
+            "year": 2006,
+            "value": 77.8
+          },
+          {
+            "year": 2007,
+            "value": 106
+          },
+          {
+            "year": 2008,
+            "value": 125.9
+          },
+          {
+            "year": 2009,
+            "value": 123.7
+          },
+          {
+            "year": 2010,
+            "value": 297.8
+          },
+          {
+            "year": 2011,
+            "value": 209.6
+          },
+          {
+            "year": 2012,
+            "value": 66.6
+          },
+          {
+            "year": 2013,
+            "value": 116.4
+          },
+          {
+            "year": 2014,
+            "value": 213.5
+          },
+          {
+            "year": 2015,
+            "value": 240.3
+          },
+          {
+            "year": 2016,
+            "value": 212.6
+          },
+          {
+            "year": 2017,
+            "value": 173.8
+          },
+          {
+            "year": 2018,
+            "value": 206.9
+          },
+          {
+            "year": 2019,
+            "value": 151.8
+          },
+          {
+            "year": 2020,
+            "value": 87.6
+          },
+          {
+            "year": 2021,
+            "value": 87.4
+          },
+          {
+            "year": 2022,
+            "value": 95.6
+          },
+          {
+            "year": 2023,
+            "value": 109.2
+          },
+          {
+            "year": 2024,
+            "value": 87.7
+          }
+        ]
+      },
+      {
+        "geo": "LU",
+        "label": "Luxembourg",
+        "values": [
+          {
+            "year": 2010,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2011,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2012,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2013,
+            "value": 68
+          },
+          {
+            "year": 2014,
+            "value": 3
+          },
+          {
+            "year": 2015,
+            "value": 34
+          },
+          {
+            "year": 2016,
+            "value": 6
+          },
+          {
+            "year": 2017,
+            "value": 4
+          },
+          {
+            "year": 2018,
+            "value": 5
+          },
+          {
+            "year": 2019,
+            "value": 7
+          },
+          {
+            "year": 2020,
+            "value": 36
+          },
+          {
+            "year": 2021,
+            "value": 6
+          },
+          {
+            "year": 2022,
+            "value": 3
+          },
+          {
+            "year": 2023,
+            "value": 87
+          },
+          {
+            "year": 2024,
+            "value": 7
+          }
+        ]
+      },
+      {
+        "geo": "HU",
+        "label": "Hungary",
+        "values": [
+          {
+            "year": 2010,
+            "value": 25.2
+          },
+          {
+            "year": 2011,
+            "value": 17.8
+          },
+          {
+            "year": 2012,
+            "value": 42.2
+          },
+          {
+            "year": 2013,
+            "value": 56.7
+          },
+          {
+            "year": 2014,
+            "value": 53.3
+          },
+          {
+            "year": 2015,
+            "value": 52.3
+          },
+          {
+            "year": 2016,
+            "value": 54.1
+          },
+          {
+            "year": 2017,
+            "value": 60.2
+          },
+          {
+            "year": 2018,
+            "value": 72.2
+          },
+          {
+            "year": 2019,
+            "value": 68.3
+          },
+          {
+            "year": 2020,
+            "value": 51.4
+          },
+          {
+            "year": 2021,
+            "value": 60.9
+          },
+          {
+            "year": 2022,
+            "value": 52.1
+          },
+          {
+            "year": 2023,
+            "value": 65.6
+          },
+          {
+            "year": 2024,
+            "value": 58.4
+          }
+        ]
+      },
+      {
+        "geo": "MT",
+        "label": "Malta",
+        "values": [
+          {
+            "year": 2004,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2005,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2006,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2007,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2008,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2009,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2010,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2011,
+            "value": 0
+          },
+          {
+            "year": 2012,
+            "value": 0
+          },
+          {
+            "year": 2013,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2014,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2015,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2016,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2017,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2018,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2019,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2020,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2021,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2022,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2023,
+            "value": 0
+          },
+          {
+            "year": 2024,
+            "value": 0.4
+          }
+        ]
+      },
+      {
+        "geo": "NL",
+        "label": "Netherlands",
+        "values": [
+          {
+            "year": 2004,
+            "value": 0
+          },
+          {
+            "year": 2005,
+            "value": 0
+          },
+          {
+            "year": 2006,
+            "value": 28
+          },
+          {
+            "year": 2007,
+            "value": 24
+          },
+          {
+            "year": 2008,
+            "value": 16
+          },
+          {
+            "year": 2009,
+            "value": 16
+          },
+          {
+            "year": 2010,
+            "value": 20
+          },
+          {
+            "year": 2011,
+            "value": 20
+          },
+          {
+            "year": 2012,
+            "value": 20
+          },
+          {
+            "year": 2013,
+            "value": 20
+          },
+          {
+            "year": 2014,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2015,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2016,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2017,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2018,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2019,
+            "value": 12.2
+          },
+          {
+            "year": 2020,
+            "value": 12.3
+          },
+          {
+            "year": 2021,
+            "value": 0.4
+          },
+          {
+            "year": 2022,
+            "value": 6
+          },
+          {
+            "year": 2023,
+            "value": 6.7
+          },
+          {
+            "year": 2024,
+            "value": 7.2
+          }
+        ]
+      },
+      {
+        "geo": "AT",
+        "label": "Austria",
+        "values": [
+          {
+            "year": 2012,
+            "value": 12
+          },
+          {
+            "year": 2013,
+            "value": 12
+          },
+          {
+            "year": 2014,
+            "value": 12
+          },
+          {
+            "year": 2015,
+            "value": 12
+          },
+          {
+            "year": 2016,
+            "value": 12
+          },
+          {
+            "year": 2017,
+            "value": 12
+          },
+          {
+            "year": 2018,
+            "value": 12
+          },
+          {
+            "year": 2019,
+            "value": 11
+          },
+          {
+            "year": 2020,
+            "value": 10
+          },
+          {
+            "year": 2021,
+            "value": 10
+          },
+          {
+            "year": 2022,
+            "value": 14
+          },
+          {
+            "year": 2023,
+            "value": 16
+          },
+          {
+            "year": 2024,
+            "value": 19
+          }
+        ]
+      },
+      {
+        "geo": "PL",
+        "label": "Poland",
+        "values": [
+          {
+            "year": 2010,
+            "value": 763.3
+          },
+          {
+            "year": 2011,
+            "value": 701.4
+          },
+          {
+            "year": 2012,
+            "value": 812
+          },
+          {
+            "year": 2013,
+            "value": 832.6
+          },
+          {
+            "year": 2014,
+            "value": 893.1
+          },
+          {
+            "year": 2015,
+            "value": 1106.6
+          },
+          {
+            "year": 2016,
+            "value": 1030.9
+          },
+          {
+            "year": 2017,
+            "value": 931.4
+          },
+          {
+            "year": 2018,
+            "value": 765.7
+          },
+          {
+            "year": 2019,
+            "value": 651.1
+          },
+          {
+            "year": 2020,
+            "value": 449
+          },
+          {
+            "year": 2021,
+            "value": 359.2
+          },
+          {
+            "year": 2022,
+            "value": 340.2
+          },
+          {
+            "year": 2023,
+            "value": 290.8
+          },
+          {
+            "year": 2024,
+            "value": 355.6
+          }
+        ]
+      },
+      {
+        "geo": "PT",
+        "label": "Portugal",
+        "values": [
+          {
+            "year": 2010,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2011,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2012,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2013,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2014,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2015,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2016,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2017,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2018,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2019,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2020,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2021,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2022,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2023,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2024,
+            "value": null,
+            "status": "confidential"
+          }
+        ]
+      },
+      {
+        "geo": "RO",
+        "label": "Romania",
+        "values": [
+          {
+            "year": 2012,
+            "value": 127.9
+          },
+          {
+            "year": 2013,
+            "value": 127.9
+          },
+          {
+            "year": 2014,
+            "value": 143.1
+          },
+          {
+            "year": 2015,
+            "value": 239.3
+          },
+          {
+            "year": 2016,
+            "value": 311.1
+          },
+          {
+            "year": 2017,
+            "value": 423.5
+          },
+          {
+            "year": 2018,
+            "value": 674.3
+          },
+          {
+            "year": 2019,
+            "value": 848
+          },
+          {
+            "year": 2020,
+            "value": 847.8
+          },
+          {
+            "year": 2021,
+            "value": 1014.9
+          },
+          {
+            "year": 2022,
+            "value": 1173.7
+          },
+          {
+            "year": 2023,
+            "value": 1244.3
+          },
+          {
+            "year": 2024,
+            "value": 1457.6
+          }
+        ]
+      },
+      {
+        "geo": "SI",
+        "label": "Slovenia",
+        "values": [
+          {
+            "year": 2010,
+            "value": 0
+          },
+          {
+            "year": 2011,
+            "value": 0
+          },
+          {
+            "year": 2012,
+            "value": 0
+          },
+          {
+            "year": 2013,
+            "value": 0
+          },
+          {
+            "year": 2014,
+            "value": 0
+          },
+          {
+            "year": 2015,
+            "value": 0
+          },
+          {
+            "year": 2016,
+            "value": 0
+          },
+          {
+            "year": 2017,
+            "value": 0
+          },
+          {
+            "year": 2018,
+            "value": 0
+          },
+          {
+            "year": 2019,
+            "value": 0
+          },
+          {
+            "year": 2020,
+            "value": 0
+          },
+          {
+            "year": 2021,
+            "value": 0
+          },
+          {
+            "year": 2022,
+            "value": 0
+          },
+          {
+            "year": 2023,
+            "value": 0
+          },
+          {
+            "year": 2024,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "geo": "SK",
+        "label": "Slovakia",
+        "values": [
+          {
+            "year": 2012,
+            "value": 3.9
+          },
+          {
+            "year": 2013,
+            "value": 3.9
+          },
+          {
+            "year": 2014,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2015,
+            "value": 0.9
+          },
+          {
+            "year": 2016,
+            "value": 0.8
+          },
+          {
+            "year": 2017,
+            "value": 1.1
+          },
+          {
+            "year": 2018,
+            "value": 9
+          },
+          {
+            "year": 2019,
+            "value": 10.1
+          },
+          {
+            "year": 2020,
+            "value": 8.3
+          },
+          {
+            "year": 2021,
+            "value": 6.3
+          },
+          {
+            "year": 2022,
+            "value": 8.5
+          },
+          {
+            "year": 2023,
+            "value": 8.5
+          },
+          {
+            "year": 2024,
+            "value": 10.5
+          }
+        ]
+      },
+      {
+        "geo": "FI",
+        "label": "Finland",
+        "values": [
+          {
+            "year": 2012,
+            "value": 0
+          },
+          {
+            "year": 2013,
+            "value": 0
+          },
+          {
+            "year": 2014,
+            "value": 0
+          },
+          {
+            "year": 2015,
+            "value": 0
+          },
+          {
+            "year": 2016,
+            "value": 7
+          },
+          {
+            "year": 2017,
+            "value": 7
+          },
+          {
+            "year": 2018,
+            "value": 7
+          },
+          {
+            "year": 2019,
+            "value": 7
+          },
+          {
+            "year": 2020,
+            "value": 7
+          },
+          {
+            "year": 2021,
+            "value": 7
+          },
+          {
+            "year": 2022,
+            "value": 7
+          },
+          {
+            "year": 2023,
+            "value": 7
+          },
+          {
+            "year": 2024,
+            "value": 7
+          }
+        ]
+      },
+      {
+        "geo": "SE",
+        "label": "Sweden",
+        "values": [
+          {
+            "year": 2003,
+            "value": 0
+          },
+          {
+            "year": 2004,
+            "value": 0
+          },
+          {
+            "year": 2005,
+            "value": 0
+          },
+          {
+            "year": 2006,
+            "value": 0
+          },
+          {
+            "year": 2007,
+            "value": 0
+          },
+          {
+            "year": 2008,
+            "value": 0
+          },
+          {
+            "year": 2009,
+            "value": 0
+          },
+          {
+            "year": 2010,
+            "value": 0
+          },
+          {
+            "year": 2011,
+            "value": 0
+          },
+          {
+            "year": 2012,
+            "value": 0
+          },
+          {
+            "year": 2013,
+            "value": 42.8
+          },
+          {
+            "year": 2014,
+            "value": 42.4
+          },
+          {
+            "year": 2015,
+            "value": 43.4
+          },
+          {
+            "year": 2016,
+            "value": 45
+          },
+          {
+            "year": 2017,
+            "value": 46.4
+          },
+          {
+            "year": 2018,
+            "value": 45.8
+          },
+          {
+            "year": 2019,
+            "value": 46
+          },
+          {
+            "year": 2020,
+            "value": 40.4
+          },
+          {
+            "year": 2021,
+            "value": 40.9
+          },
+          {
+            "year": 2022,
+            "value": 46.9
+          },
+          {
+            "year": 2023,
+            "value": 43.3
+          },
+          {
+            "year": 2024,
+            "value": 43.3
+          }
+        ]
+      },
+      {
+        "geo": "IS",
+        "label": "Iceland",
+        "values": []
+      },
+      {
+        "geo": "NO",
+        "label": "Norway",
+        "values": [
+          {
+            "year": 2014,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2015,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2016,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2017,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2018,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2019,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2020,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2021,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2022,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2023,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2024,
+            "value": null,
+            "status": "confidential"
+          }
+        ]
+      },
+      {
+        "geo": "CH",
+        "label": "Switzerland",
+        "values": [
+          {
+            "year": 2012,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2013,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2014,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2015,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2016,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2017,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2018,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2019,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2020,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2021,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2022,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2023,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2024,
+            "value": null,
+            "status": "confidential"
+          }
+        ]
+      },
+      {
+        "geo": "BA",
+        "label": "Bosnia and Herzegovina",
+        "values": [
+          {
+            "year": 2014,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2015,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2016,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2017,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2018,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2019,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2020,
+            "value": 22.8
+          },
+          {
+            "year": 2021,
+            "value": 34.5
+          },
+          {
+            "year": 2022,
+            "value": 38.1
+          },
+          {
+            "year": 2023,
+            "value": 61.7
+          },
+          {
+            "year": 2024,
+            "value": 52.2
+          }
+        ]
+      },
+      {
+        "geo": "ME",
+        "label": "Montenegro",
+        "values": [
+          {
+            "year": 2013,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2014,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2015,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2016,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2017,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2018,
+            "value": null,
+            "status": "confidential"
+          },
+          {
+            "year": 2019,
+            "value": 11
+          },
+          {
+            "year": 2020,
+            "value": 8
+          },
+          {
+            "year": 2021,
+            "value": 12
+          },
+          {
+            "year": 2022,
+            "value": 29
+          },
+          {
+            "year": 2023,
+            "value": 34
+          },
+          {
+            "year": 2024,
+            "value": 43
+          }
+        ]
+      },
+      {
+        "geo": "MK",
+        "label": "North Macedonia",
+        "values": []
+      },
+      {
+        "geo": "AL",
+        "label": "Albania",
+        "values": [
+          {
+            "year": 2017,
+            "value": 195.6
+          },
+          {
+            "year": 2018,
+            "value": 202
+          },
+          {
+            "year": 2019,
+            "value": 203.6
+          },
+          {
+            "year": 2020,
+            "value": 204.5
+          },
+          {
+            "year": 2021,
+            "value": 206.5
+          },
+          {
+            "year": 2022,
+            "value": 182.9
+          },
+          {
+            "year": 2023,
+            "value": 199.6
+          },
+          {
+            "year": 2024,
+            "value": 243.2
+          }
+        ]
+      },
+      {
+        "geo": "RS",
+        "label": "Serbia",
+        "values": [
+          {
+            "year": 2013,
+            "value": 45
+          },
+          {
+            "year": 2015,
+            "value": 106
+          },
+          {
+            "year": 2016,
+            "value": 99
+          },
+          {
+            "year": 2017,
+            "value": 113
+          },
+          {
+            "year": 2018,
+            "value": 113
+          },
+          {
+            "year": 2019,
+            "value": 136
+          },
+          {
+            "year": 2020,
+            "value": 109
+          },
+          {
+            "year": 2022,
+            "value": 107
+          },
+          {
+            "year": 2023,
+            "value": 124
+          },
+          {
+            "year": 2024,
+            "value": 104
+          }
+        ]
+      },
+      {
+        "geo": "TR",
+        "label": "Türkiye",
+        "values": []
+      },
+      {
+        "geo": "XK",
+        "label": "Kosovo",
+        "values": [
+          {
+            "year": 2014,
+            "value": 19.3
+          },
+          {
+            "year": 2015,
+            "value": 22.5
+          },
+          {
+            "year": 2016,
+            "value": 20.5
+          },
+          {
+            "year": 2017,
+            "value": 22.5
+          },
+          {
+            "year": 2018,
+            "value": 18.5
+          },
+          {
+            "year": 2019,
+            "value": 18
+          },
+          {
+            "year": 2020,
+            "value": 18.3
+          },
+          {
+            "year": 2021,
+            "value": 19.5
+          },
+          {
+            "year": 2022,
+            "value": 32
+          },
+          {
+            "year": 2023,
+            "value": 21.3
+          },
+          {
+            "year": 2024,
+            "value": 32
+          }
+        ]
+      }
+    ],
+    "confidential_latest": [
+      "Denmark",
+      "Germany",
+      "Norway",
+      "Portugal",
+      "Spain",
+      "Switzerland"
+    ],
+    "no_figure_latest": [
+      "Iceland",
+      "Ireland",
+      "North Macedonia",
+      "Slovenia",
+      "Türkiye"
+    ]
+  },
+  "pension": {
+    "publisher": "Department for Work and Pensions",
+    "document": "Benefit expenditure and caseload tables 2026",
+    "file_title": "State Pension expenditure by country 2025 to 2026",
+    "table": "Table 1a. State Pension expenditure, by country status, 1995/96 to 2025/26 (nominal terms), sheet SP1_Rounded",
+    "landing": "https://www.gov.uk/government/publications/benefit-expenditure-and-caseload-tables-2026",
+    "edition_updated_at": "2026-11-24",
+    "unit": "£ million, nominal",
+    "counts": "State Pension paid by DWP to people whose address is outside Great Britain or not known, by financial year. Public money, unlike the other series on this page.",
+    "from": "src/data/live/fiscal-observed-lines.json",
+    "values": [
+      {
+        "period": "1995/96",
+        "value": 990,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "B6"
+        }
+      },
+      {
+        "period": "1996/97",
+        "value": 1043,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "C6"
+        }
+      },
+      {
+        "period": "1997/98",
+        "value": 1119,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "D6"
+        }
+      },
+      {
+        "period": "1998/99",
+        "value": 1184,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "E6"
+        }
+      },
+      {
+        "period": "1999/00",
+        "value": 1332,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "F6"
+        }
+      },
+      {
+        "period": "2000/01",
+        "value": 1397,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "G6"
+        }
+      },
+      {
+        "period": "2001/02",
+        "value": 1514,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "H6"
+        }
+      },
+      {
+        "period": "2002/03",
+        "value": 1623,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "I6"
+        }
+      },
+      {
+        "period": "2003/04",
+        "value": 1754,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "J6"
+        }
+      },
+      {
+        "period": "2004/05",
+        "value": 1891,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "K6"
+        }
+      },
+      {
+        "period": "2005/06",
+        "value": 2036,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "L6"
+        }
+      },
+      {
+        "period": "2006/07",
+        "value": 2174,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "M6"
+        }
+      },
+      {
+        "period": "2007/08",
+        "value": 2333,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "N6"
+        }
+      },
+      {
+        "period": "2008/09",
+        "value": 2511,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "O6"
+        }
+      },
+      {
+        "period": "2009/10",
+        "value": 2754,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "P6"
+        }
+      },
+      {
+        "period": "2010/11",
+        "value": 3016,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "Q6"
+        }
+      },
+      {
+        "period": "2011/12",
+        "value": 3174,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "R6"
+        }
+      },
+      {
+        "period": "2012/13",
+        "value": 3408,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "S6"
+        }
+      },
+      {
+        "period": "2013/14",
+        "value": 3481,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "T6"
+        }
+      },
+      {
+        "period": "2014/15",
+        "value": 3634,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "U6"
+        }
+      },
+      {
+        "period": "2015/16",
+        "value": 3755,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "V6"
+        }
+      },
+      {
+        "period": "2016/17",
+        "value": 3878,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "W6"
+        }
+      },
+      {
+        "period": "2017/18",
+        "value": 3949,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "X6"
+        }
+      },
+      {
+        "period": "2018/19",
+        "value": 4109,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "Y6"
+        }
+      },
+      {
+        "period": "2019/20",
+        "value": 4201,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "Z6"
+        }
+      },
+      {
+        "period": "2020/21",
+        "value": 4326,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "AA6"
+        }
+      },
+      {
+        "period": "2021/22",
+        "value": 4427,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "AB6"
+        }
+      },
+      {
+        "period": "2022/23",
+        "value": 4557,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "AC6"
+        }
+      },
+      {
+        "period": "2023/24",
+        "value": 4996,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "AD6"
+        }
+      },
+      {
+        "period": "2024/25",
+        "value": 5352,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "AE6"
+        }
+      },
+      {
+        "period": "2025/26",
+        "value": 5670,
+        "ref": {
+          "sheet": "SP1_Rounded",
+          "cell": "AF6"
+        }
+      }
+    ]
+  }
+}
