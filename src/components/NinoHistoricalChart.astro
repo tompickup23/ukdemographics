@@ -1,5 +1,6 @@
 ---
 import { roundAxis, roundStep } from "../lib/chart-axis";
+import { LABEL_MARGIN, baselineBelow, textWidth } from "../lib/chart-text";
 
 /**
  * 24-year NINo flow line chart for a single LA, with national reference
@@ -35,7 +36,7 @@ interface Layout {
   height: number;
   pad: { top: number; right: number; bottom: number; left: number };
   text: number;
-  /** The UK axis label goes on a second line when both will not fit on one. */
+  /** The UK axis label always goes on a second line (it also does when both will not fit on one). */
   stackLabels: boolean;
 }
 const LAYOUTS: Layout[] = [
@@ -99,14 +100,30 @@ function geometry(L: Layout) {
     peakY: peakValue != null ? yLA(peakValue) : null,
     troughX: troughYear != null ? x(troughYear) : null,
     troughYpt: troughValue != null ? yLA(troughValue) : null,
-    // A marker label is about 0.6 of its font size per character; it turns inward when
-    // that would take it past the plot.
-    edge: (label: string) => Math.ceil(label.length * L.text * 0.6) / 2 + 6,
+    // A marker label turns inward when it would run past the plot (widths from
+    // src/lib/chart-text.ts, on the wide side).
+    edge: (label: string) => Math.ceil(textWidth(label, L.text)) / 2 + 6,
+    ...axisLabels(L),
   };
 }
 const pictures = LAYOUTS.map(geometry);
 
 const fmt = (n: number) => n.toLocaleString();
+
+// The two axis names above the plot, in capitals with 0.04 em spacing (see the styles).
+// The area name starts over the plot when it fits and at the left edge when it does not;
+// the UK name goes on a line of its own below it when the two would meet. Each is placed
+// from its estimated width and the font's text box, so they stay apart on any platform.
+function axisLabels(L: Layout) {
+  const caps = { uppercase: true, letterSpacingEm: 0.04 };
+  const areaW = textWidth(`${areaName} (annual)`, L.text, caps);
+  const ukW = textWidth("UK (annual)", L.text, caps);
+  const areaX = L.pad.left + areaW <= L.width - LABEL_MARGIN ? L.pad.left : LABEL_MARGIN;
+  const areaY = 12;
+  const stacked = L.stackLabels || areaX + areaW + 3 * LABEL_MARGIN > L.width - L.pad.right - ukW;
+  const ukY = stacked ? Math.ceil(baselineBelow(areaY, { size: L.text }, { size: L.text })) : areaY;
+  return { areaX, areaY, ukY };
+}
 ---
 
 <figure class="nino-history-chart">
@@ -214,8 +231,8 @@ const fmt = (n: number) => n.toLocaleString();
     })()}
 
     <!-- Axis labels -->
-    <text x={g.pad.left} y={12} text-anchor="start" class="nh-axis-label">{areaName} (annual)</text>
-    <text x={g.width - g.pad.right} y={g.stackLabels ? 27 : 12} text-anchor="end" class="nh-axis-label nh-axis-label-national">UK (annual)</text>
+    <text x={g.areaX} y={g.areaY} text-anchor="start" class="nh-axis-label">{areaName} (annual)</text>
+    <text x={g.width - g.pad.right} y={g.ukY} text-anchor="end" class="nh-axis-label nh-axis-label-national">UK (annual)</text>
   </svg>
     );
   })}

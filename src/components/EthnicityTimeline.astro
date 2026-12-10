@@ -253,7 +253,10 @@ const ariaLabel =
   @media (max-width: 640px) {
     .eth-bar-row { grid-template-columns: 55px 1fr; }
     .eth-bar-track { height: 26px; }
-    .eth-year { font-size: 0.78rem; }
+    /* The badge goes under the year: beside it, it ran past the 55 px column and the
+       bar was drawn over it. */
+    .eth-year { font-size: 0.78rem; flex-direction: column; align-items: flex-start; gap: 0.1rem; }
+    .eth-proj-badge { padding: 0 0.25rem; }
     .eth-seg-label { font-size: 0.62rem; }
   }
 </style>

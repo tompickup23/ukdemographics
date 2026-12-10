@@ -1,5 +1,6 @@
 ---
 import { roundAxis } from "../lib/chart-axis";
+import { FONT_BOX, LABEL_MARGIN, baselineBelow, spreadLabels, textHeight, textWidth } from "../lib/chart-text";
 
 /**
  * Multi-line SVG projection chart with optional confidence band.
@@ -84,12 +85,22 @@ function projectedPoints(points: LineData["points"]) {
 const hasProjection = lines.some((l) => l.points.some((p) => p.year > nowYear));
 
 function lastPoint(l: LineData) { return l.points[l.points.length - 1]; }
+function endText(l: LineData) { return `${l.label} ${lastPoint(l).value.toFixed(0)}%`; }
+const labelled = lines.filter((l) => l.points.length > 0);
+const illustrative = maxYear > 2051;
 
 // Year labels
 const labelYears = [minYear, nowYear, ...([2031, 2041, 2051, 2061].filter(yr => yr <= maxYear && yr > nowYear))].filter((v, i, a) => a.indexOf(v) === i);
 
+// Every label is placed from the text boxes in src/lib/chart-text.ts, with a clear
+// margin between neighbours, so nothing prints over anything else even where a
+// platform draws the font a little wider (CI run 48579371347 on Linux, for one).
 function geometry(L: Layout) {
-  const { width, height, pad } = L;
+  const { width, height } = L;
+  const asc = FONT_BOX.serif.ascent, desc = FONT_BOX.serif.descent;
+  // The right margin holds the end labels; it widens when the longest would not fit.
+  const endW = Math.max(0, ...labelled.map((l) => textWidth(endText(l), L.label)));
+  const pad = { ...L.pad, right: Math.max(L.pad.right, Math.ceil(11 + endW + LABEL_MARGIN)) };
   const uw = width - pad.left - pad.right;
   const uh = height - pad.top - pad.bottom;
   const x = (year: number) => pad.left + ((year - minYear) / yearRange) * uw;
@@ -102,27 +113,28 @@ function geometry(L: Layout) {
     return `M ${upper.join(" L ")} L ${lower.join(" L ")} Z`;
   };
 
+  // The unit, "Census 2021" and "Illustrative" sit in the band above the plot, clear of
+  // the top tick label (baseline at pad.top + 4). Year labels sit clear of the bottom one.
+  const bandY = Math.floor(Math.min(pad.top - 12, pad.top + 4 - asc * L.tick - LABEL_MARGIN - desc * L.label));
+  const yearY = Math.max(height - 8, baselineBelow(pad.top + uh + 4, { size: L.tick }, { size: L.tick }));
+  const nowX = x(nowYear);
+  const nowAnchor = nowX - textWidth("Census 2021", L.label) / 2 < pad.left + LABEL_MARGIN ? "start" : "middle";
+
   // End labels are spread vertically so two lines ending close together (White British
   // and Asian both at 39%, say) never print over each other; a label moved off its dot
-  // gets a short leader in the line's colour. The gap is the label's full line height.
-  const gap = Math.ceil(L.label * 1.5);
+  // gets a short leader in the line's colour. The column runs from below "Illustrative"
+  // (it shares the right of the band) to above the year labels. If the labels cannot fit
+  // even touching, none is drawn: the key below names every line and the table gives
+  // every value.
+  const minY = illustrative ? baselineBelow(bandY, { size: L.label }, { size: L.label }) : Math.ceil(asc * L.label) + 1;
+  const maxY = Math.min(height - pad.bottom, yearY - asc * L.tick - LABEL_MARGIN - desc * L.label);
+  const targets = labelled.map((l) => y(lastPoint(l).value) + 4);
+  const spread =
+    spreadLabels(targets, { gap: Math.ceil(textHeight(L.label) + LABEL_MARGIN), min: minY, max: maxY }) ??
+    spreadLabels(targets, { gap: textHeight(L.label) + 0.5, min: minY, max: maxY });
   const endLabelY = new Map<LineData, number>();
-  const ends = lines
-    .filter((l) => l.points.length > 0)
-    .map((l) => ({ l, y: y(lastPoint(l).value) + 4 }))
-    .sort((a, b) => a.y - b.y);
-  for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + gap);
-  const over = ends.length ? ends[ends.length - 1].y - (height - pad.bottom) : 0;
-  if (over > 0) for (const e of ends) e.y -= over;
-  for (let i = ends.length - 2; i >= 0; i--) ends[i].y = Math.min(ends[i].y, ends[i + 1].y - gap);
-  for (const e of ends) endLabelY.set(e.l, e.y);
-
-  // "Census 2021" and "Illustrative" sit in the band above the plot, clear of the tick
-  // labels and the year labels. Next to the left edge a label starts at its line.
-  const bandY = pad.top - 12;
-  const nowX = x(nowYear);
-  const nowAnchor = nowX - pad.left < 34 ? "start" : "middle";
-  return { ...L, uw, uh, x, y, linePath, bandPath, endLabelY, bandY, nowX, nowAnchor };
+  if (spread) labelled.forEach((l, i) => endLabelY.set(l, spread[i]));
+  return { ...L, pad, uw, uh, x, y, linePath, bandPath, endLabelY, bandY, yearY, nowX, nowAnchor };
 }
 const pictures = LAYOUTS.map(geometry);
 
@@ -172,7 +184,7 @@ const ariaLabel =
     <text x={g.nowAnchor === "start" ? g.nowX + 3 : g.nowX} y={g.bandY} text-anchor={g.nowAnchor} class="proj-now-label">Census 2021</text>
 
     <!-- 2051 boundary (if 2061 data exists) -->
-    {maxYear > 2051 && (
+    {illustrative && (
       <>
         <line x1={g.x(2051)} y1={g.pad.top} x2={g.x(2051)} y2={g.pad.top + g.uh}
               stroke="color-mix(in srgb, var(--warning) 22%, transparent)" stroke-width="1" stroke-dasharray="2 4" />
@@ -193,7 +205,7 @@ const ariaLabel =
                 stroke-dasharray="5 4" opacity="0.9" />
         )}
         {/* End label */}
-        {line.points.length > 0 && (
+        {g.endLabelY.has(line) && (
           <>
           {Math.abs(g.endLabelY.get(line)! - 4 - g.y(lastPoint(line).value)) > 2 && (
             <line x1={g.x(lastPoint(line).year) + 3} y1={g.y(lastPoint(line).value)}
@@ -203,7 +215,7 @@ const ariaLabel =
           <text x={g.x(lastPoint(line).year) + 11}
                 y={g.endLabelY.get(line)}
                 class="proj-line-label">
-            {line.label} {lastPoint(line).value.toFixed(0)}%
+            {endText(line)}
           </text>
           </>
         )}
@@ -218,7 +230,7 @@ const ariaLabel =
 
     <!-- X axis labels -->
     {labelYears.map(yr => (
-      <text x={g.x(yr)} y={g.height - 8} text-anchor="middle" class="proj-year-label">{yr}</text>
+      <text x={g.x(yr)} y={g.yearY} text-anchor="middle" class="proj-year-label">{yr}</text>
     ))}
   </svg>
   ))}
