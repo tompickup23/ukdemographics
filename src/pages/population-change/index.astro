@@ -8,6 +8,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import PopulationChange from "../../components/PopulationChange.astro";
+import MigrationFlows from "../../components/MigrationFlows.astro";
 import ChangeNotes from "../../components/PopulationChangeNotes.astro";
 import {
   CHANGE_BASE_YEAR,
@@ -23,6 +24,8 @@ import {
   spanSentences,
   yearSentences
 } from "../../lib/population-change";
+import { changeCounties, changeRegions } from "../../lib/change-areas";
+import { FLOWS_HUB_PATH } from "../../lib/migration-flows";
 import { PYRAMID_HUB_PATH } from "../../lib/age-pyramid";
 import { formatPlaceCount } from "../../lib/coverage";
 import { buildAbsoluteUrl, type StructuredDataNode } from "../../lib/site";
@@ -84,6 +87,28 @@ const structuredData: StructuredDataNode[] = [
     <h2 id="england-and-wales">England and Wales</h2>
     <PopulationChange change={national} imageName="england-and-wales-population-change" headingLevel={3} />
     <p class="change-span">{spanSentences(national).join(" ")}</p>
+
+    <MigrationFlows change={national} compare={null} imageName="england-and-wales" headingLevel={3} />
+
+    <section class="change-list change-groups" aria-labelledby="change-regions-heading">
+      <h2 id="change-regions-heading">Regions, Wales and county council areas</h2>
+      <p class="change-how">
+        Each of these is its councils added together, so the figures are ONS's own.
+        Moves in and out of the UK are set side by side for every region on <a href={FLOWS_HUB_PATH}>moves in and out of the UK by region</a>.
+      </p>
+      <div class="change-letter">
+        <h3>Regions of England, and Wales</h3>
+        <ul>
+          {changeRegions().map((g) => <li><a href={g.path}>{g.name}</a></li>)}
+        </ul>
+      </div>
+      <div class="change-letter">
+        <h3>County council areas, A to Z</h3>
+        <ul>
+          {changeCounties().map((g) => <li><a href={g.path}>{g.name}</a></li>)}
+        </ul>
+      </div>
+    </section>
 
     <section class="change-list" aria-labelledby="change-list-heading">
       <h2 id="change-list-heading">Every council, A to Z</h2>

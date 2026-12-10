@@ -76,6 +76,7 @@ const INDEXABLE_STATIC_PATHS = [
   "/methodology/",
   "/migration/",
   "/migration/arrivals-and-departures/",
+  "/migration/by-region/",
   "/migration/fiscal-estimates/",
   "/migration/money-sent-abroad/",
   "/national/",
@@ -193,10 +194,16 @@ export function getPublicPlaceRegions(): Array<{ regionName: string; countryName
 
 export function getIndexableSitePaths(): string[] {
   const paths = new Set<string>(INDEXABLE_STATIC_PATHS);
-  for (const county of publicCounties) paths.add(countyPath(county.name));
+  // Each county council area and region also has a population change page: its
+  // councils added together (src/lib/change-areas.ts builds the same addresses).
+  for (const county of publicCounties) {
+    paths.add(countyPath(county.name));
+    paths.add(`${countyPath(county.name)}population-change/`);
+  }
 
   for (const region of getPublicPlaceRegions()) {
     paths.add(buildPublicPlaceRegionPath(region.regionName));
+    paths.add(`${buildPublicPlaceRegionPath(region.regionName)}population-change/`);
   }
 
   for (const area of getPublicPlaceAreas()) {

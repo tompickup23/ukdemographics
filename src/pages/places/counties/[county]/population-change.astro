@@ -1,0 +1,14 @@
+---
+/**
+ * Population change for each county council area, as the exact sum of its districts
+ * (docs/product/arrivals-departures-by-area-spec-2026-12-02.md).
+ */
+import type { GetStaticPaths } from "astro";
+import PopulationChangeGroup from "../../../../components/PopulationChangeGroup.astro";
+import { changeCounties, type ChangeGroup } from "../../../../lib/change-areas";
+
+export const getStaticPaths: GetStaticPaths = () => changeCounties().map((group) => ({ params: { county: group.slug }, props: { group } }));
+const { group } = Astro.props as { group: ChangeGroup };
+---
+
+<PopulationChangeGroup group={group} />
