@@ -2,28 +2,58 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import StatCard from "../components/StatCard.astro";
 import ltim from "../data/live/ons-ltim.json";
+import { formatDay } from "../lib/section-dates";
 
+// Every figure, period and date on this page is read from ons-ltim.json, which
+// scripts/transform/transform_ons_ltim.py builds from the ONS workbook. A new release
+// changes the JSON and nothing here.
 const data = ltim as any;
-const headline = data.headline.ye_dec_25;
-const peak = data.headline.ye_mar_23_peak;
-const prev = data.headline.ye_dec_24_revised;
+const latest = data.headline.latest;
+const yearEarlier = data.headline.year_earlier;
+const peak = data.headline.peak;
+const level: number = data.uncertainty.level_percent;
+const netInterval = latest.uncertainty.net_migration;
+const releaseNotes: string[] = data.release_notes || [];
+
+const releasedDay = formatDay(data.release_date);
+const nextReleaseDay = formatDay(data.next_release);
+// Built after ONS's next release date with the old workbook still in place: say so.
+const overdue = new Date().toISOString().slice(0, 10) >= data.next_release;
+
+const stem = (period: string) => period.replace(/(\s+[PR])+$/, "");
+const shortLabel = (label: string) => label.replace(/(\d{2})$/, "20$1");
+const fallFromPeak = Math.round((1 - latest.net_migration_all / peak.net_migration_all) * 100);
 
 const tsAll = data.time_series_by_nationality.all;
-const tsBrit = data.time_series_by_nationality.british;
-const tsEU = data.time_series_by_nationality.eu_plus;
-const tsNonEU = data.time_series_by_nationality.non_eu_plus;
 
-const allPeriods: string[] = Array.from(new Set(tsAll.map((r: any) => r.period))) as string[];
+// Net migration by nationality: latest period against the same period a year earlier.
+const groups = [
+  { key: "non_eu_plus", name: "Non-EU+ nationals" },
+  { key: "eu_plus", name: "EU+ nationals" },
+  { key: "british", name: "British nationals" },
+].map((g) => ({
+  name: g.name,
+  earlier: yearEarlier[g.key].net_migration as number,
+  now: latest[g.key].net_migration as number,
+}));
+const allRow = { name: "All nationalities", earlier: yearEarlier.net_migration_all as number, now: latest.net_migration_all as number };
 
 const nonEuReason = data.non_eu_plus_by_reason || [];
-const nonEuLatest = nonEuReason.filter((r: any) => r.flow === "immigration").slice(-1)[0];
+const reasonRow = (period: string) =>
+  nonEuReason.find((r: any) => r.flow === "immigration" && stem(r.period) === stem(period));
+const nonEuLatest = reasonRow(latest.label);
+const nonEuEarlier = reasonRow(yearEarlier.label);
+const changeWords = (now: number, before: number) => {
+  const pct = Math.round((now / before - 1) * 100);
+  return pct === 0 ? "level with a year earlier" : `${pct < 0 ? "down" : "up"} ${Math.abs(pct)} percent on a year earlier`;
+};
 
-const revisions = data.revisions || [];
-const dec24Revisions = revisions.filter((r: any) => r.period === "YE Dec 24");
-const sep24Revisions = revisions.filter((r: any) => r.period === "YE Sep 24");
+// Revisions: one table per period, in the order ONS lists them. Rows ONS marks
+// "Not published" carry no figures and are left out.
+const revisions = (data.revisions || []).filter((r: any) => r.estimate_stage !== "Not published");
+const revisionPeriods: string[] = Array.from(new Set(revisions.map((r: any) => r.period))) as string[];
 
 const triangNonEU = data.triangulation_non_eu_plus || [];
-const triangEU = data.triangulation_eu_plus || [];
 const triangLatest = triangNonEU.slice(-4);
 
 // Time-series bars: take the last 16 periods of net migration
@@ -38,36 +68,73 @@ function fmt(v: number | null | undefined): string {
 }
 
 function fmtFull(v: number | null | undefined): string {
-  if (v === null || v === undefined) return "n/a";
-  return v.toLocaleString();
+  if (v === null || v === undefined) return "Not available";
+  return v.toLocaleString("en-GB");
+}
+
+function fmtChange(v: number): string {
+  return (v > 0 ? "+" : "") + v.toLocaleString("en-GB");
 }
 ---
 
 <BaseLayout
   title="Net migration: ONS LTIM"
-  description="Long-term international migration estimates, year ending December 2025. Methodology shift, revisions tracker, and the gap between ONS, Home Office and DWP figures."
+  description={`Long-term international migration estimates, ${latest.period_long}. Net migration by nationality, the revision interval, the revisions tracker, and the gap between ONS, Home Office and DWP figures.`}
 >
   <h1>Net migration</h1>
-  <p class="desc">ONS Long-Term International Migration provisional estimates, year ending December 2025. Released 21 May 2026. The headline figure has fallen 82 percent from its YE March 2023 peak, but methodology change accounts for a substantial part of that move and the figure will be revised.</p>
+  <p class="desc">ONS long-term international migration, provisional estimates for the {latest.period_long}. Released {releasedDay}. Net migration was {fmtFull(latest.net_migration_all)}: {fmtFull(latest.immigration_all)} people arrived to stay and {fmtFull(latest.emigration_all)} left. That is {fallFromPeak} percent below the peak in the {peak.period_long}. The figure is provisional and ONS will revise it.</p>
+
+  {overdue && (
+    <div class="ci-band">
+      <strong>A newer release is out.</strong>{" "}
+      ONS was due to publish new estimates on {nextReleaseDay}. This page still shows the release of {releasedDay}.
+    </div>
+  )}
 
   <div class="stat-card-row">
-    <StatCard value={fmt(headline.net_migration_all)} label="Net migration YE Dec 2025" accent="var(--accent)" />
-    <StatCard value={fmt(peak.net_migration_all)} label="Peak (YE Mar 2023)" accent="var(--accent-2)" />
-    <StatCard value={fmt(prev.net_migration_all)} label="YE Dec 2024 (revised)" accent="var(--accent-3)" />
+    <StatCard value={fmt(latest.net_migration_all)} label={`Net migration ${shortLabel(latest.label)}`} accent="var(--accent)" />
+    <StatCard value={fmt(yearEarlier.net_migration_all)} label={`A year earlier (${shortLabel(yearEarlier.label)})`} accent="var(--accent-3)" />
+    <StatCard value={fmt(peak.net_migration_all)} label={`Peak (${shortLabel(peak.label)})`} accent="var(--accent-2)" />
   </div>
 
   <div class="ci-band">
-    <strong>95 percent uncertainty interval:</strong>
-    {fmtFull(headline.net_migration_uncertainty_95?.lower_95)} to {fmtFull(headline.net_migration_uncertainty_95?.upper_95)}.
-    ONS notes the interval does not include uncertainty from the emigration re-arrival adjustment, so the real spread is wider.
+    <strong>{level} percent revision interval:</strong>{" "}
+    {fmtFull(netInterval.lower)} to {fmtFull(netInterval.upper)}.
+    This is the range within which ONS expects its own later revisions of the {fmtFull(latest.net_migration_all)} figure to fall, with values near the middle the most likely. It is not a margin of error from a survey: the estimate is built from visa, travel, tax and benefit records.
   </div>
+
+  <p class="ts-note">Who arrived and who left by age, sex and nationality group, and what official records show by visa route: <a class="ad-link" href="/migration/arrivals-and-departures/">arrivals and departures</a>. What households send to other countries, and what comes back: <a class="ad-link" href="/migration/money-sent-abroad/">money sent abroad</a>. Every UK estimate of what immigrants paid and received in a year, each beside the UK-born figure from the same study: <a class="ad-link" href="/migration/fiscal-estimates/">estimates of what immigration costs or contributes</a>.</p>
+
+  {releaseNotes.length > 0 && (
+    <>
+      <h2 class="section-title">What to know about this release</h2>
+      <ul class="release-notes">
+        {releaseNotes.map((n) => <li>{n}</li>)}
+      </ul>
+      {!overdue && <p class="ts-note">ONS publishes its next estimates on {nextReleaseDay}.</p>}
+    </>
+  )}
+
+  <h2 class="section-title">Net migration by nationality</h2>
+  <div class="nat-table">
+    <div class="nat-header"><span>Group</span><span>{shortLabel(yearEarlier.label)}</span><span>{shortLabel(latest.label)}</span><span>Change</span></div>
+    {[...groups, allRow].map((g) => (
+      <div class={`nat-row${g === allRow ? " nat-total" : ""}`}>
+        <span>{g.name}</span>
+        <span class="nat-num">{fmtFull(g.earlier)}</span>
+        <span class="nat-num">{fmtFull(g.now)}</span>
+        <span class="nat-num">{fmtChange(g.now - g.earlier)}</span>
+      </div>
+    ))}
+  </div>
+  <p class="ts-note">A negative figure means more people left than arrived. ONS rounds each figure to the nearest thousand after calculating, so the groups do not always add exactly to the total. {fmtFull(latest.british.emigration)} British nationals left in the {latest.period_long} and {fmtFull(latest.british.immigration)} arrived; a year earlier {fmtFull(yearEarlier.british.emigration)} left and {fmtFull(yearEarlier.british.immigration)} arrived.</p>
 
   <h2 class="section-title">Net migration trend (last 16 periods)</h2>
   <div class="ts-chart">
-    {netSeries.map((r: any) => {
+    {netSeries.map((r: any, i: number) => {
       const v = r.value || 0;
       const pct = maxNet > 0 ? (v / maxNet * 100) : 0;
-      const isLatest = r.period.includes("Dec 25") || r.period === netSeries[netSeries.length - 1].period;
+      const isLatest = i === netSeries.length - 1;
       return (
         <div class="ts-row">
           <span class="ts-period">{r.period}</span>
@@ -81,7 +148,7 @@ function fmtFull(v: number | null | undefined): string {
   </div>
   <p class="ts-note">Period codes: P = provisional, R = revised, no suffix = completed. The peak of 944,000 (YE Mar 2023) is itself a revised figure; previously published as 906,000.</p>
 
-  <h2 class="section-title">Non-EU+ immigration by reason, YE Dec 2025</h2>
+  <h2 class="section-title">Non-EU+ immigration by reason, {shortLabel(latest.label)}</h2>
   {nonEuLatest && (
     <div class="reason-grid">
       <div class="reason-card">
@@ -97,11 +164,15 @@ function fmtFull(v: number | null | undefined): string {
       <div class="reason-card">
         <span class="reason-label">Asylum</span>
         <span class="reason-value">{fmt(nonEuLatest.asylum)}</span>
-        <span class="reason-detail">broadly stable</span>
       </div>
       <div class="reason-card">
         <span class="reason-label">Family</span>
         <span class="reason-value">{fmt(nonEuLatest.family)}</span>
+      </div>
+      <div class="reason-card">
+        <span class="reason-label">Humanitarian</span>
+        <span class="reason-value">{fmt(nonEuLatest.humanitarian_all)}</span>
+        <span class="reason-detail">Ukraine: {fmt(nonEuLatest.humanitarian_ukraine)} · BNO: {fmt(nonEuLatest.humanitarian_bno)} · Resettlement: {fmt(nonEuLatest.humanitarian_resettlement)}</span>
       </div>
       <div class="reason-card">
         <span class="reason-label">Other</span>
@@ -109,40 +180,28 @@ function fmtFull(v: number | null | undefined): string {
       </div>
     </div>
   )}
-  <p class="ts-note">Work-related immigration fell 47 percent year on year. The Home Office summary attributes most of this to the Health and Care Worker visa restrictions, with Caring Personal Service grants falling from 108,000 to 1,400.</p>
+  {nonEuLatest && nonEuEarlier && (
+    <p class="ts-note">Of {fmtFull(nonEuLatest.all_reasons)} non-EU+ nationals who arrived to stay, {fmtFull(nonEuLatest.study_all)} came to study ({changeWords(nonEuLatest.study_all, nonEuEarlier.study_all)}), {fmtFull(nonEuLatest.work_all)} to work ({changeWords(nonEuLatest.work_all, nonEuEarlier.work_all)}) and {fmtFull(nonEuLatest.asylum)} claimed asylum ({changeWords(nonEuLatest.asylum, nonEuEarlier.asylum)}). The reason is the one given on first arrival. ONS Table 4b.</p>
+  )}
+  <p class="ts-note"><strong>Correction.</strong> Until December 2026 this section showed ONS Table 4a, which covers EU+ visa holders, under the non-EU+ heading. The figures above are from Table 4b, the non-EU+ table.</p>
 
   <h2 class="section-title">Revisions tracker</h2>
-  <p class="desc">Each provisional estimate is revised twice before settling. The May 2026 vintage of YE December 2024 is the third (completed) estimate. Migration Observatory: this revision results from a change of methodology, not a change in the underlying trend.</p>
-  {dec24Revisions.length > 0 && (
-    <div class="rev-table">
+  <p class="desc">ONS publishes each period three times: a first estimate with no travel data, a revision once it holds 6 months of travel data, and a completed estimate at 12 months. A row marked Revision gives the change made in the latest publication.</p>
+  {revisionPeriods.map((period, i) => (
+    <div class="rev-table" style={i > 0 ? "margin-top: 0.75rem;" : undefined}>
       <div class="rev-header"><span>Period</span><span>Publication</span><span>Stage</span><span>Immigration</span><span>Emigration</span><span>Net migration</span></div>
-      {dec24Revisions.map((r: any) => (
+      {revisions.filter((r: any) => r.period === period).map((r: any) => (
         <div class="rev-row">
           <span>{r.period}</span>
           <span>{r.publication}</span>
           <span class="rev-stage">{r.estimate_stage}</span>
-          <span class="rev-num">{fmtFull(r.immigration_all)}</span>
-          <span class="rev-num">{fmtFull(r.emigration_all)}</span>
-          <span class="rev-num rev-net">{fmtFull(r.net_migration_all)}</span>
+          <span class="rev-num">{/^Revision/.test(r.estimate_stage) ? fmtChange(r.immigration_all) : fmtFull(r.immigration_all)}</span>
+          <span class="rev-num">{/^Revision/.test(r.estimate_stage) ? fmtChange(r.emigration_all) : fmtFull(r.emigration_all)}</span>
+          <span class="rev-num rev-net">{/^Revision/.test(r.estimate_stage) ? fmtChange(r.net_migration_all) : fmtFull(r.net_migration_all)}</span>
         </div>
       ))}
     </div>
-  )}
-  {sep24Revisions.length > 0 && (
-    <div class="rev-table" style="margin-top: 0.75rem;">
-      <div class="rev-header"><span>Period</span><span>Publication</span><span>Stage</span><span>Immigration</span><span>Emigration</span><span>Net migration</span></div>
-      {sep24Revisions.map((r: any) => (
-        <div class="rev-row">
-          <span>{r.period}</span>
-          <span>{r.publication}</span>
-          <span class="rev-stage">{r.estimate_stage}</span>
-          <span class="rev-num">{fmtFull(r.immigration_all)}</span>
-          <span class="rev-num">{fmtFull(r.emigration_all)}</span>
-          <span class="rev-num rev-net">{fmtFull(r.net_migration_all)}</span>
-        </div>
-      ))}
-    </div>
-  )}
+  ))}
 
   <h2 class="section-title">ONS vs Home Office vs DWP triangulation</h2>
   <p class="desc">The three official sources do not reconcile by design. The Home Office counts visa grants. DWP counts NINo allocations after arrival. ONS LTIM counts long-term arrivals. The same person can be in all three or none.</p>
@@ -164,7 +223,7 @@ function fmtFull(v: number | null | undefined): string {
       ))}
     </div>
   )}
-  <p class="ts-note">Home Office figures exceed LTIM because not every visa grant leads to a long-term stay. DWP NINo allocations capture people registering to work, which excludes dependants and short stays.</p>
+  <p class="ts-note">Home Office figures exceed LTIM because not every visa grant leads to a long-term stay. DWP NINo allocations capture people registering to work, which excludes dependants and short stays. All three columns leave out asylum and resettlement cases, so the LTIM column is lower than non-EU+ immigration as a whole.</p>
 
   <h2 class="section-title">What is not counted</h2>
   <div class="notcounted-grid">
@@ -191,7 +250,7 @@ function fmtFull(v: number | null | undefined): string {
     ONS replaced the International Passenger Survey with the Home Office Borders and Immigration Data (HOBID) for EU and non-EU visa holders, and the Department for Work and Pensions Registration and Population Interaction Database (RAPID) for British nationals. The shift was applied retroactively from year ending June 2021 onwards. Estimates before that period use the older IPS method and are not directly comparable.
   </p>
   <p class="meth-text">
-    Source: <a href="https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/bulletins/longterminternationalmigrationprovisional/yearendingdecember2025" target="_blank" rel="noopener">Long-term international migration, provisional: year ending December 2025</a>. Companion ONS article: <a href="https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/articles/ukemigrationexplainedwhatweknowaboutbritsmovingabroad/2026-05-21" target="_blank" rel="noopener">UK emigration explained</a>. Independent commentary: <a href="https://migrationobservatory.ox.ac.uk/resources/briefings/long-term-international-migration-flows-to-and-from-the-uk/" target="_blank" rel="noopener">Migration Observatory</a>.
+    Source: <a href={data.source_url} target="_blank" rel="noopener">{data.source_title}</a>, released {releasedDay}, with its <a href={data.dataset_url} target="_blank" rel="noopener">data tables</a> (Tables 1, 2, 4b, 5 and 6b). Companion ONS article: <a href="https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/articles/ukemigrationexplainedwhatweknowaboutbritsmovingabroad/2026-05-21" target="_blank" rel="noopener">UK emigration explained</a>. Independent commentary: <a href="https://migrationobservatory.ox.ac.uk/resources/briefings/long-term-international-migration-flows-to-and-from-the-uk/" target="_blank" rel="noopener">Migration Observatory</a>.
   </p>
 </BaseLayout>
 
@@ -201,6 +260,22 @@ function fmtFull(v: number | null | undefined): string {
   .section-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; margin: 2rem 0 0.75rem; }
 
   .ci-band { background: color-mix(in srgb, var(--accent) 8%, transparent); border-left: 3px solid var(--accent); padding: 0.85rem 1rem; border-radius: var(--radius-sm); font-size: 0.9rem; max-width: 760px; margin: 0.5rem 0 1rem; line-height: 1.5; }
+
+  .release-notes { max-width: 760px; margin: 0 0 0.5rem; padding-left: 1.2rem; font-size: 0.9rem; line-height: 1.55; color: var(--ink); }
+  .release-notes li { margin: 0 0 0.5rem; }
+
+  .nat-table { max-width: 800px; }
+  .nat-header, .nat-row { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); column-gap: 0.5rem; padding: 0.5rem 0.75rem; }
+  .nat-header { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border-bottom: 1px solid var(--border-strong); }
+  .nat-header span:nth-child(n+2) { text-align: right; }
+  .nat-row { border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+  .nat-num { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
+  .nat-total { font-weight: 600; border-top: 1px solid var(--border-strong); }
+  @media (max-width: 640px) {
+    .nat-header, .nat-row { padding: 0.5rem 0.25rem; }
+    .nat-header { font-size: 0.68rem; letter-spacing: 0.03em; }
+    .nat-header span, .nat-row span { overflow-wrap: anywhere; }
+  }
 
   .ts-chart { max-width: 800px; display: flex; flex-direction: column; gap: 0.2rem; }
   .ts-row { display: grid; grid-template-columns: 100px 1fr 100px; align-items: center; gap: 0.75rem; padding: 0.3rem 0; border-bottom: 1px solid var(--border); }
@@ -243,6 +318,7 @@ function fmtFull(v: number | null | undefined): string {
   .notcounted-card p { font-size: 0.85rem; color: var(--muted); margin: 0; line-height: 1.5; }
 
   .meth-text { font-size: 0.88rem; color: var(--muted); max-width: 760px; margin: 0 0 0.75rem; line-height: 1.55; }
-  .meth-text a { color: var(--accent); text-decoration: none; }
-  .meth-text a:hover { text-decoration: underline; }
+  /* Underlined so a link in the sentence is not told apart by colour alone. */
+  .ad-link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .meth-text a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 </style>

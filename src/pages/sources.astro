@@ -2,8 +2,14 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import sourceScope from "../data/live/source-scope.json";
 import birthsHistory from "../data/live/births-history-national.json";
+import ltim from "../data/live/ons-ltim.json";
+import { formatDay } from "../lib/section-dates";
 
 const birthsYears: number[] = (birthsHistory as any).years ?? [];
+
+// The LTIM card names whichever release /migration/ is built from.
+const ltimSource = ltim as any;
+const ltimPeriod: string = ltimSource.headline.latest.period_long;
 ---
 
 <BaseLayout title="Sources" description="Data sources used by UK Demographics. Census, ONS, DfE, NHS Digital, and Home Office publications.">
@@ -40,8 +46,8 @@ const birthsYears: number[] = (birthsHistory as any).years ?? [];
       </div>
       <div class="source-card">
         <h3>ONS Long-Term International Migration</h3>
-        <p>Provisional net migration estimates from YE Jun 2012 to YE Dec 2025, with the IPS-to-RAPID methodology shift documented. Year ending December 2025 release, published 21 May 2026.</p>
-        <a href="https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/bulletins/longterminternationalmigrationprovisional/yearendingdecember2025" target="_blank" rel="noopener">ons.gov.uk</a>
+        <p>Provisional net migration estimates from {ltimSource.period_covered.replace(" through ", " to ")}, with the IPS-to-RAPID methodology shift documented. {ltimPeriod.charAt(0).toUpperCase() + ltimPeriod.slice(1)} release, published {formatDay(ltimSource.release_date)}.</p>
+        <a href={ltimSource.source_url} target="_blank" rel="noopener">ons.gov.uk</a>
       </div>
       <div class="source-card">
         <h3>Home Office Immigration Statistics</h3>
