@@ -293,3 +293,49 @@ count is a separate change, to test after this one.
 - None of these changes a place page title or meta description, and each change after 5
   November reached every arm alike. Read the arms as planned and report these dates beside
   the result.
+
+## T08 result
+
+Measured 10 December 2026. The former arms have converged: the former control and A pages
+moved up to and past B's rate, as the 2 November result said they should once every place
+page carried arm B's listing.
+
+**Data.** Google Search Console, URL-prefix property `https://ukdemographics.co.uk/`,
+Performance, web search, Pages, custom range 6 November to 3 December 2026, filtered with the
+regex `^https://ukdemographics\.co\.uk/places/[^/]+/$` (place pages only, so the 1,000 row cap
+on the unfiltered table cannot cut any off). Read by hand in the Search Console web interface
+on 10 December 2026. The filter returned 320 rows (318 place pages, `/places/counties/` and a
+stray `/places/isles-scilly/` with one impression) summing to 4,725 clicks and 732,501
+impressions, matching the filtered totals on the report's cards (4.73k and 733k). The rows,
+with average position, are in `after-2026-12/place-pages-2026-11-06_to_2026-12-03.csv`.
+There is no Domain property (`sc-domain:ukdemographics.co.uk` returned no access), which is
+one of R381's open items.
+
+**Method.** `node scripts/seo/ctr-by-arm.mjs docs/seo/after-2026-12/place-pages-2026-11-06_to_2026-12-03.csv`,
+which drops the 15 pages in `listing-test-exclusions-2026-10.csv`, as on 2 November. Average
+position by arm is the impression-weighted mean of the page positions in the same file.
+
+| Former arm | Pages | Clicks | Impressions | Clicks per impression | 4 to 31 October | Average position |
+|---|---:|---:|---:|---:|---:|---:|
+| Control | 106 | 1,252 | 197,559 | 0.634% | 0.354% | 7.43 |
+| A (breadth, no number) | 97 | 1,444 | 214,870 | 0.672% | 0.490% | 7.20 |
+| B (breadth plus data year) | 100 | 1,881 | 296,469 | 0.634% | 0.618% | 7.05 |
+| All three | 303 | 4,577 | 708,898 | 0.646% | 0.510% | |
+
+**Robustness.** Without each arm's three highest-click pages: control 0.649%, A 0.653%, B
+0.600%. Median page rate among pages with 500 or more impressions: control 0.604% (82 pages),
+A 0.676% (76), B 0.630% (78). With the 15 excluded pages kept: control 0.630%, A 0.672%, B
+0.636%.
+
+**What this does and does not show.** Every place page has carried the same listing since PR
+130 (arm B's title, description and opening sentence, merged 3 November 2026) and PR 146 (the
+mid-2025 estimate first in the answer box, deployed 5 November), so the arms are no longer a
+test: the former arms' convergence is the expected sign that the rollout reached every page.
+The rise across all place pages, from 0.510% in October to 0.646%, covers both changes and a
+different four weeks of the year, so it cannot be credited to either change alone. The body
+changes listed under the T08 clock reached every arm alike, and none changed a place page
+title or meta description.
+
+**Next.** The population first listing is now the baseline. The place page changes held for
+this read (R357, R618, R624 and the place page links) can go ahead; measure the next listing
+change against this table.
