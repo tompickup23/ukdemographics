@@ -1,5 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import NotFound from "../vendor/estate-kit/base/NotFound.astro";
+import "../vendor/estate-kit/base/states.css";
+import { getCollection } from "astro:content";
+import { notFoundPages } from "../lib/not-found";
 
 // GitHub Pages serves this for any path that does not exist, with a 404
 // status, so search engines still drop the old URL. Search Console was holding
@@ -8,23 +12,48 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 // for "Unknown" from before the Barnsley and Sheffield code fix. Those areas
 // have no page to redirect to, so the honest answer is a 404 that points
 // readers at the pages that do exist.
+//
+// The page is one file for every wrong address, so it cannot know at build
+// time what was asked for. The estate kit's NotFound part (vendored under
+// src/vendor/estate-kit, checked by its guard in CI) reads the address in the
+// browser, shows it back and names the closest pages from the site's own
+// indexable paths (src/lib/not-found.ts). With no script the reader still has
+// the sentence and the main links.
+const findings = (await getCollection("findings")).map((f) => ({ url: `/findings/${f.id.replace(/\.md$/, "")}/`, title: f.data.headline }));
+const pages = notFoundPages(findings);
 ---
 
 <BaseLayout title="Page not found" description="This page does not exist on UK Demographics." noIndex>
-  <h1>Page not found</h1>
-  <p class="nf-lead">
-    There is no page at this address. It may have moved, or it may cover an area this site does not profile.
-  </p>
-  <ul class="nf-links">
-    <li><a href="/your-area/">Look up your postcode</a> to find the local authority and constituency it sits in.</li>
-    <li><a href="/places/">Browse the local authority profiles</a>, with population, ethnicity, arrivals, housing and projections.</li>
-    <li><a href="/constituencies/">Find a Westminster constituency</a>.</li>
-    <li><a href="/findings/">Read the findings</a>.</li>
-  </ul>
+  <div class="nf">
+    <NotFound
+      title="Page not found"
+      pages={pages}
+      links={[
+        { href: "/your-area/", label: "Look up your postcode" },
+        { href: "/places/", label: "Local authority profiles" },
+        { href: "/constituencies/", label: "Westminster constituencies" },
+        { href: "/findings/", label: "Findings" },
+        { href: "/", label: "Home" },
+      ]}
+    >
+      There is no page at this address. It may have moved, or it may cover an area this site does not profile.
+    </NotFound>
+  </div>
 </BaseLayout>
 
-<style>
-  h1 { font-family: var(--font-display); font-size: 1.8rem; font-weight: 600; margin: 0 0 0.5rem; }
-  .nf-lead { color: var(--muted); max-width: 60ch; margin: 0 0 1.25rem; }
-  .nf-links { display: grid; gap: 0.5rem; padding-left: 1.1rem; margin: 0; }
+<style is:global>
+  /* The kit reads only --ek-* properties; these map them to UKD's tokens, so
+     both colour schemes follow the site. */
+  .nf {
+    --ek-text: var(--ink);
+    --ek-muted: var(--muted);
+    --ek-line-strong: var(--border-strong);
+    --ek-radius: var(--radius-sm);
+    --ek-font-display: var(--font-display);
+    --ek-font-sans: var(--font-sans);
+    --ek-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .nf .ek-state { padding-block: 0 2rem; }
+  .nf .ek-state-title { font-size: 1.8rem; font-weight: 600; }
+  .nf .ek-state-body { max-width: 60ch; }
 </style>

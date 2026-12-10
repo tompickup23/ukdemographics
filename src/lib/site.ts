@@ -374,6 +374,8 @@ interface ConstituencyStructuredDataOptions {
   description: string;
   snapshotDate: string | null;
   generalElectionYear: number | null;
+  /** The page's CSV (search plan action 8): only figures the page shows, with source and date columns. */
+  csv?: { path: string; dateModified: string | null };
 }
 
 /**
@@ -437,7 +439,17 @@ export function buildConstituencyStructuredData(
         "PIP claimants",
         "Ethnic composition (estimated from council figures)",
         "Country of birth (estimated from council figures)"
-      ]
+      ],
+      ...(options.csv ? {
+        distribution: [{
+          "@type": "DataDownload",
+          name: `${pcon.name}: general election result, PIP claimants and local authority postcode shares`,
+          encodingFormat: "text/csv",
+          contentUrl: buildAbsoluteUrl(options.csv.path),
+          license: DATA_LICENCE_URL,
+          ...(options.csv.dateModified ? { dateModified: options.csv.dateModified } : {})
+        }]
+      } : {})
     }
   ];
 }
