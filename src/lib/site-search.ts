@@ -63,6 +63,24 @@ const STATIC_PAGE_ENTRIES: SiteSearchEntry[] = [
     searchText: "arrivals departures immigration emigration migration flows age sex british eu non-eu visa route paye income tax universal credit migrant journey settlement"
   },
   {
+    href: "/migration/money-sent-abroad/",
+    title: "Money sent abroad",
+    kind: "page",
+    kicker: "Migration",
+    description: "Money sent from the UK to other countries and received back: the ONS household total, what Pakistan and EU countries record receiving from the UK, and State Pension paid abroad.",
+    priority: 110,
+    searchText: "remittances money sent abroad personal transfers pakistan state bank eu eurostat romania poland state pension abroad balance of payments pink book"
+  },
+  {
+    href: "/migration/fiscal-estimates/",
+    title: "What immigration costs or contributes: UK estimates",
+    kind: "page",
+    kicker: "Migration",
+    description: "Every UK estimate of the net fiscal effect of immigrants for a single year or span, read from the documents, each beside the same study's figure for the UK-born, with OBR scenarios, HMRC tax by nationality and asylum spending kept separate.",
+    priority: 110,
+    searchText: "fiscal cost contribution immigration immigrants tax spending net fiscal effect dustmann frattini ippr migration watch home office obr hmrc asylum history estimates"
+  },
+  {
     href: "/compare/",
     title: "Compare",
     kind: "page",
