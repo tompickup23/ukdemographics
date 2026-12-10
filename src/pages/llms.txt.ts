@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { SITE_URL } from "../lib/site";
 import { formatPconCount, formatPlaceCount } from "../lib/coverage";
+import { CITATIONS } from "../lib/citations";
 import { PYRAMID_BASE_YEAR, PYRAMID_LATEST_YEAR } from "../lib/age-pyramid";
 import { CHANGE_BASE_YEAR, CHANGE_LATEST_YEAR } from "../lib/population-change";
 
@@ -15,6 +16,9 @@ export const GET: APIRoute = async () => {
   const findings = (await getCollection("findings"))
     .sort((a, b) => a.id.localeCompare(b.id))
     .map((f) => `- [${f.data.headline}](${SITE_URL}/findings/${f.id.replace(/\.md$/, "")}/)`);
+  const citations = CITATIONS.map(
+    (c) => `- [${c.title}](${c.url}), ${c.author} for ${c.preparedFor}, ${c.dateLabel}: page ${c.page}, ${c.location}, cites ${SITE_URL}${c.ukdPath}`
+  );
   const body = `# UK Demographics
 
 > Population data for local authorities in England and Wales and for UK parliamentary constituencies: ONS mid-year estimates, Census 2011 and 2021 counts, and the site's own ethnic composition projections, each figure with its published source.
@@ -32,6 +36,8 @@ Observed figures (ONS, DfE, DWP, Home Office, DHSC) and projections are labelled
 - [International migration by region](${SITE_URL}/migration/by-region/): moves in from outside the UK and moves out of the UK for each region of England, Wales, county council area and council, every year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}, as counts and for every 1,000 residents
 - [National](${SITE_URL}/national/): England and Wales series
 - [Arrivals and departures](${SITE_URL}/migration/arrivals-and-departures/): who came to live in the UK and who left, by age, sex and broad nationality group, with stay rates and PAYE by visa route and Universal Credit by immigration status
+- [Money sent abroad](${SITE_URL}/migration/money-sent-abroad/): transfers paid abroad and received by UK households (ONS), remittances received in Pakistan from the UK (State Bank of Pakistan) and in EU countries (Eurostat), and State Pension paid abroad (DWP), each in its own currency
+- [What immigration costs or contributes: UK estimates](${SITE_URL}/migration/fiscal-estimates/): every UK estimate of the net fiscal effect of immigrants for a single year or span, each beside the same study's UK-born figure, with OBR scenarios, HMRC tax by nationality and asylum spending kept separate
 - [Findings](${SITE_URL}/findings/): short articles with their figures and sources
 
 ## Data and method
@@ -42,6 +48,12 @@ Observed figures (ONS, DfE, DWP, Home Office, DHSC) and projections are labelled
 - [Releases](${SITE_URL}/releases/): change log of data releases
 - [Releases feed](${SITE_URL}/feed.xml): the same change log as RSS, one item per release
 - [Glossary](${SITE_URL}/glossary/)
+
+## Cited in
+
+Documents by other bodies that cite the site as a source, listed on the [about page](${SITE_URL}/about/#cited-in).
+
+${citations.join("\n")}
 
 ## Findings
 
