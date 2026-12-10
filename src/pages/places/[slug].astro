@@ -11,7 +11,9 @@ import { placeCitation } from "../../lib/cite";
 import SectionDates from "../../components/SectionDates.astro";
 import ShareButton from "../../components/ShareButton.astro";
 import StatCard from "../../components/StatCard.astro";
-import { placeEstimate, MYE_SOURCE_LINE } from "../../lib/population-headline";
+import { placeEstimate, MYE_SOURCE_LINE, latestEstimateNote } from "../../lib/population-headline";
+import { pyramidFor, pyramidPath, PYRAMID_BASE_YEAR, PYRAMID_LATEST_YEAR } from "../../lib/age-pyramid";
+import { changeFor, changePath } from "../../lib/population-change";
 import MiniMap from "../../components/MiniMap.astro";
 import PlaceMap from "../../components/PlaceMap.astro";
 import { cardPath, placeCardSpecs, placeOgCard, renderCard } from "../../lib/map/cards";
@@ -467,6 +469,9 @@ const canonicalUrl = buildAbsoluteUrl(`/places/${slugifyAreaName(area.areaName)}
 // listing test (arm B: the coverage, with the profile's data year in the title
 // and the population named as the Census count). The test and its result are
 // in docs/seo/README.md; src/lib/listing-arm.ts keeps the retired assignment.
+// The ONS mid-year estimate leads the title and description (R357, December 2026),
+// as it leads the answer box (R359).
+const placeMye = placeEstimate(area.areaCode);
 const firstArrivalIdx = ninoHistorical?.totalByYear.findIndex((v) => v != null) ?? -1;
 const placeListing = buildPlaceListing({
   areaName: displayName,
@@ -482,6 +487,9 @@ const placeListing = buildPlaceListing({
   // PIP; the Welsh pages that gained crime from the Police Force Area tables did not,
   // and their titles and descriptions were left as the listing test set them.
   hasServices: !!(asc || send || pipMatch),
+  estimate: placeMye
+    ? { year: placeMye.year, population: placeMye.population, baseYear: placeMye.baseYear, changePct: placeMye.changePct, medianAge: placeMye.medianAge }
+    : null,
 }, profileUpdatedDate());
 const pageTitle = placeListing.title;
 const metaDescription = placeListing.description;
@@ -498,11 +506,27 @@ const directAnswer = directAnswerSentences?.join(" ") ?? null;
 // Answer box order (decision R359, 4 November 2026): the ONS mid-year estimate and its
 // change since mid-2011 come first, then the 2021 Census count, then density (MYE5) and
 // median age (MYE6), then the rest of the Census lines.
-const placeMye = placeEstimate(area.areaCode);
 const signedInt = (n: number) => `${n < 0 ? "\u2212" : "+"}${Math.abs(n).toLocaleString("en-GB")}`;
 const signedPct1 = (n: number) => `${n < 0 ? "\u2212" : "+"}${Math.abs(n).toFixed(1)}%`;
 // A council with no MYE5 row gets no lines rather than a neighbour's figure.
 const densityLines = densityAnswerLines(area.areaCode);
+// Links to this council's own population pyramid and population change pages (R618).
+// Each is listed only where the page is built: both are built from the same data the
+// guards read (pyramidCodes() and changeCodes()), under the ONS name's slug.
+const placePyramid = pyramidFor(area.areaCode);
+const placeChange = changeFor(area.areaCode);
+const populationLinks = [
+  ...(placePyramid ? [{
+    href: pyramidPath(area.areaName),
+    label: "Population pyramid",
+    text: `residents by single year of age and sex, every year from mid-${PYRAMID_BASE_YEAR} to mid-${PYRAMID_LATEST_YEAR}`,
+  }] : []),
+  ...(placeChange ? [{
+    href: changePath(area.areaName),
+    label: "Population change",
+    text: `births, deaths, moves within the UK and moves in and out of the UK, each year from mid-${placeChange.years[0]} to mid-${placeChange.years[placeChange.years.length - 1]}`,
+  }] : []),
+];
 
 // Findings that name this place, then its county or region, then a category this page
 // has a section for, then the newest; never a piece about another named place. The
@@ -708,6 +732,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
           <p class="place-answer-source">
             Source: {MYE_SOURCE_LINE}. Change since mid-{placeMye.baseYear} from the same series{placeMye.density != null ? "; density from table MYE5" : ""}.
           </p>
+          <p class="place-answer-source place-answer-next">{latestEstimateNote()}</p>
         </div>
       )}
       {directAnswerSentences && densityLines.length > 0 ? (
@@ -724,6 +749,16 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
         </>
       ) : (
         directAnswer && <p class="place-answer-text">{directAnswer}</p>
+      )}
+      {populationLinks.length > 0 && (
+        <nav class="place-population-links" aria-labelledby="place-population-links-title">
+          <h2 id="place-population-links-title" class="place-population-links-title">More on {displayName}&rsquo;s population</h2>
+          <ul>
+            {populationLinks.map((l) => (
+              <li><a href={l.href}>{l.label}</a>: {l.text}</li>
+            ))}
+          </ul>
+        </nav>
       )}
       <p class="place-answer-links">
         Looking at a street rather than the whole area? <a href="/your-area/">Look up your postcode</a> for the local authority and constituency it sits in.
@@ -1884,6 +1919,10 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
   .place-answer-facts + .place-answer-text { margin-top: 0.5rem; }
   .place-answer-fact-source { font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; }
   .place-answer-links { margin: 0.6rem 0 0; font-size: 0.9rem; color: var(--muted); }
+  .place-answer-source:has(+ .place-answer-next) { margin-bottom: 0.25rem; }
+  .place-population-links { margin: 0.9rem 0 0; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+  .place-population-links-title { margin: 0 0 0.35rem; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .place-population-links ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.3rem; font-size: 0.95rem; line-height: 1.55; color: var(--ink); }
   .place-trajectory { margin: 0 0 1rem; font-size: 0.98rem; color: var(--text-muted); max-width: 72ch; }
   .place-related { margin: 1.25rem 0 0; padding: 0.85rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-sm, 8px); max-width: 72ch; }
   .place-related-head { display: block; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.4rem; }

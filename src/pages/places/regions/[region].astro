@@ -8,6 +8,10 @@ import { getPublicPlaceAreas, getPublicPlaceRegions, buildPublicPlaceRegionSlug,
 import { plainPlaceName } from "../../../lib/place-names";
 import * as counties from "../../../lib/counties";
 import { buildRegionListing, censusYear, listingHorizon } from "../../../lib/search-listing";
+import { coveredSeries, MYE_SERIES_SOURCE_LINE } from "../../../lib/population-headline";
+import { changeRegions } from "../../../lib/change-areas";
+import { withArticle } from "../../../lib/place-comparisons";
+import { CHANGE_BASE_YEAR } from "../../../lib/population-change";
 
 const allAreas = getPublicPlaceAreas();
 const regions = getPublicPlaceRegions();
@@ -31,6 +35,15 @@ const totalPop = regionAreas.reduce((s, a) => s + (a.population ?? 0), 0);
 const horizons = regionAreas.map((a) => listingHorizon(a.areaCode)).filter((y): y is number => y != null);
 const regionListing = buildRegionListing(regionName, horizons.length ? Math.max(...horizons) : null);
 const baseCensusYear = censusYear();
+
+// Lead (search action 13): the latest ONS mid-year total, the exact sum of the councils
+// listed below, as /regional/ and the region's population change page add them up.
+// coveredSeries throws if any council lacks the year.
+const regionSeries = coveredSeries(regionAreas.map((a) => a.areaCode));
+const regionChangePage = changeRegions().find((g) => g.name === regionName)?.path ?? null;
+const regionProse = withArticle(regionName);
+const regionLeadName = regionProse.charAt(0).toUpperCase() + regionProse.slice(1);
+const isEnglishRegion = regionAreas.every((a) => a.areaCode.startsWith("E"));
 
 // ItemList: the county pages, then the place profiles, in the order listed below.
 // The county set is the one the page lists: counties holding any of this region's districts, A to Z.
@@ -58,6 +71,13 @@ const structuredData = buildHubStructuredData({
   ]} />
 
   <h1>{regionName}</h1>
+  <p class="region-lead">
+    {regionLeadName} had <strong>{regionSeries.latest.population.toLocaleString("en-GB")}</strong> residents at mid-{regionSeries.latest.year}, the sum of the ONS estimates for the {regionSeries.areas} local authorities listed below.
+    {" "}{isEnglishRegion
+      ? "The boundary is the ONS statistical region, made up of whole local authorities."
+      : `The area is the whole of Wales, made up of its ${regionSeries.areas} principal councils.`}
+  </p>
+  <p class="region-source">Source: {MYE_SERIES_SOURCE_LINE}.{regionChangePage && <> <a href={regionChangePage}>Population change in {regionProse}</a>: births, deaths and moves within and in and out of the UK, each year since mid-{CHANGE_BASE_YEAR}.</>}</p>
   <p class="desc">
     {regionListing.summary}
     {" "}Combined population {(totalPop / 1_000_000).toFixed(1)}M{baseCensusYear != null ? ` at the ${baseCensusYear} Census` : ""}.
@@ -83,6 +103,8 @@ const structuredData = buildHubStructuredData({
 
 <style>
   h1 { font-family: var(--font-display); font-size: 1.8rem; font-weight: 600; margin: 0 0 0.25rem; }
+  .region-lead { font-size: 1.02rem; margin: 0 0 0.35rem; max-width: 70ch; }
+  .region-source { color: var(--muted); font-size: 0.82rem; margin: 0 0 0.9rem; max-width: 70ch; }
   .desc { color: var(--muted); font-size: 0.92rem; margin: 0 0 1.5rem; max-width: 70ch; }
   .area-table { max-width: 700px; }
   .area-table-header { display: grid; grid-template-columns: 1fr 80px 80px 100px; padding: 0.5rem 0.75rem; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); border-bottom: 1px solid var(--border-strong); }
