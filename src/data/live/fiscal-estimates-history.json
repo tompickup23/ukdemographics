@@ -1,0 +1,3266 @@
+{
+  "dataset": "fiscal_estimates_history",
+  "built_by": "scripts/build/build-fiscal-estimates-history.mjs",
+  "note": "UK estimates of the net fiscal effect of immigrants for a stated year or span, read from the documents, each with the same study's UK-born figure. OBR scenarios, HMRC tax by nationality and Home Office asylum spending are kept as separate tables. Money in £ million unless a field says otherwise.",
+  "built_at": "2026-12-03",
+  "sources": {
+    "gott_johnston_2002": {
+      "publisher": "Home Office",
+      "cite": "Gott and Johnston, 2002",
+      "title": "The Migrant Population in the UK: Fiscal Effects",
+      "reference": "Gott, C. and Johnston, K. (2002) The Migrant Population in the UK: Fiscal Effects. Home Office Research, Development and Statistics Directorate Occasional Paper 77. London: Home Office. Available at: http://web.archive.org/web/20091207171801/http://www.homeoffice.gov.uk/rds/pdfs/occ77migrant.pdf (Accessed 3 December 2026).",
+      "url": "http://web.archive.org/web/20091207171801id_/http://www.homeoffice.gov.uk/rds/pdfs/occ77migrant.pdf",
+      "original_url": "http://www.homeoffice.gov.uk/rds/pdfs/occ77migrant.pdf",
+      "sha256": "b22b6f37a1741a10321f6a0ed3160595d7013ca9f9035b67bfd241a9503dd37c",
+      "retrieved_at": "2026-12-03T14:42:07.756Z",
+      "held_copy": false
+    },
+    "migrationwatch_bp1_9": {
+      "publisher": "Migration Watch UK",
+      "cite": "Migration Watch UK, n.d.",
+      "title": "The fiscal contribution of migrants (Briefing Paper 1.9)",
+      "reference": "Migration Watch UK (n.d.) The fiscal contribution of migrants. Briefing Paper 1.9. Available at: https://www.migrationwatchuk.org/pdfs/BP1_9.pdf (Accessed 3 December 2026).",
+      "url": "https://www.migrationwatchuk.org/pdfs/BP1_9.pdf",
+      "original_url": null,
+      "sha256": "54467a7688bd2cf157fa599e0f005f93606c50e1e3d2914cbbee8c5c04ac775d",
+      "retrieved_at": "2026-12-03T14:42:14.348Z",
+      "held_copy": false
+    },
+    "ippr_2005": {
+      "publisher": "Institute for Public Policy Research",
+      "cite": "Sriskandarajah, Cooley and Reed, 2005",
+      "title": "Paying their way: the fiscal contribution of immigrants in the UK",
+      "reference": "Sriskandarajah, D., Cooley, L. and Reed, H. (2005) Paying their way: the fiscal contribution of immigrants in the UK. London: Institute for Public Policy Research. Available at: https://ippr-org.files.svdcdn.com/production/Downloads/Paying-Their-Way_1352.pdf (Accessed 3 December 2026).",
+      "url": "https://ippr-org.files.svdcdn.com/production/Downloads/Paying-Their-Way_1352.pdf",
+      "original_url": null,
+      "sha256": "43fbc58ebd1240a3007d33522b49200668ddca82db3a10e3f4734b40f3ffbe64",
+      "retrieved_at": "2026-12-03T14:42:14.615Z",
+      "held_copy": false
+    },
+    "dfh_2010": {
+      "publisher": "Fiscal Studies",
+      "cite": "Dustmann, Frattini and Halls, 2010",
+      "title": "Assessing the Fiscal Costs and Benefits of A8 Migration to the UK",
+      "reference": "Dustmann, C., Frattini, T. and Halls, C. (2010) 'Assessing the Fiscal Costs and Benefits of A8 Migration to the UK', Fiscal Studies, 31(1), pp. 1 to 41. doi: 10.1111/j.1475-5890.2010.00106.x. Authors' copy available at: https://www.homepages.ucl.ac.uk/~uctpb21/Cpapers/DustmannFrattiniHalls2010.pdf (Accessed 3 December 2026).",
+      "url": "https://www.homepages.ucl.ac.uk/~uctpb21/Cpapers/DustmannFrattiniHalls2010.pdf",
+      "original_url": null,
+      "sha256": "5f6b5cb9a8a69bd9b52235a5d2d785362a68ea7afca68f40956cf96b53731621",
+      "retrieved_at": "2026-12-03T14:42:14.941Z",
+      "held_copy": false
+    },
+    "df_2013": {
+      "publisher": "Centre for Research and Analysis of Migration, UCL",
+      "cite": "Dustmann and Frattini, 2013",
+      "title": "The Fiscal Effects of Immigration to the UK (Discussion Paper 22/13)",
+      "reference": "Dustmann, C. and Frattini, T. (2013) The Fiscal Effects of Immigration to the UK. CReAM Discussion Paper 22/13. London: Centre for Research and Analysis of Migration, University College London. Available at: https://www.cream-migration.org/publ_uploads/CDP_22_13.pdf (Accessed 3 December 2026).",
+      "url": "https://www.cream-migration.org/publ_uploads/CDP_22_13.pdf",
+      "original_url": null,
+      "sha256": "12e763b456d5944d121c4eb39e94a811a63b4ab1a57bd42327ca15abc48f4b19",
+      "retrieved_at": "2026-12-03T14:42:15.205Z",
+      "held_copy": false
+    },
+    "migrationwatch_2014": {
+      "publisher": "Migration Watch UK",
+      "cite": "Migration Watch UK, 2014",
+      "title": "An Assessment of the Fiscal Effects of Immigration to the UK",
+      "reference": "Migration Watch UK (2014) An Assessment of the Fiscal Effects of Immigration to the UK. Briefing Paper 1.37, 13 March. Available at: https://www.migrationwatchuk.org/pdfs/BP1_37.pdf (Accessed 3 December 2026).",
+      "url": "https://www.migrationwatchuk.org/pdfs/BP1_37.pdf",
+      "original_url": null,
+      "sha256": "8f014ec9c6854e31198e7e0021c424ffb594ad2646f6c1ac64f32c86576020d9",
+      "retrieved_at": "2026-12-03T14:42:15.499Z",
+      "held_copy": false
+    },
+    "migrationwatch_2016": {
+      "publisher": "Migration Watch UK",
+      "cite": "Migration Watch UK, 2016",
+      "title": "The Fiscal Effects of Immigration to the UK 2014/15",
+      "reference": "Migration Watch UK (2016) The Fiscal Effects of Immigration to the UK 2014/15. May. Available at: https://www.migrationwatchuk.org/?p=4361 (Accessed 3 December 2026).",
+      "url": "https://www.migrationwatchuk.org/?p=4361",
+      "original_url": null,
+      "sha256": "865b1d47a186c7f8a07f0fdbee8f4024f91bd0a7788ffe049e944c24596d923f",
+      "retrieved_at": "2026-12-03T14:42:15.734Z",
+      "held_copy": false
+    },
+    "oxford_economics_2018": {
+      "publisher": "Oxford Economics, for the Migration Advisory Committee",
+      "cite": "Oxford Economics, 2018",
+      "title": "The Fiscal Impact of Immigration on the UK",
+      "reference": "Oxford Economics (2018) The Fiscal Impact of Immigration on the UK. A report for the Migration Advisory Committee, June. Available at: https://assets.publishing.service.gov.uk/media/5bfd2209e5274a0fce0e285f/The_Fiscal_Impact_of_Immigration_on_the_UK.pdf (Accessed 3 December 2026).",
+      "url": "https://assets.publishing.service.gov.uk/media/5bfd2209e5274a0fce0e285f/The_Fiscal_Impact_of_Immigration_on_the_UK.pdf",
+      "original_url": null,
+      "sha256": "c311a08ace53423bf5a13674b4280ad5332bff9bbb3b9dad853cc1fce9535763",
+      "retrieved_at": "2026-12-03T14:42:15.807Z",
+      "held_copy": false
+    },
+    "obr_fsr_2013": {
+      "publisher": "Office for Budget Responsibility",
+      "cite": "OBR, 2013",
+      "title": "Fiscal sustainability report, July 2013",
+      "reference": "Office for Budget Responsibility (2013) Fiscal sustainability report. July. Cm 8665. Available at: https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/243446/9780108512452.pdf (Accessed 3 December 2026).",
+      "url": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/243446/9780108512452.pdf",
+      "original_url": null,
+      "sha256": "56069f624c0245e2a0d2b9355bb9d6176d3281aca96f767d7b7196bef51aff01",
+      "retrieved_at": "2026-12-03T14:42:16.179Z",
+      "held_copy": false
+    },
+    "obr_efo_2016_11": {
+      "publisher": "Office for Budget Responsibility",
+      "cite": "OBR, 2016",
+      "title": "Economic and fiscal outlook, November 2016",
+      "reference": "Office for Budget Responsibility (2016) Economic and fiscal outlook. November. Cm 9346. Available at: https://obr.uk/efo/economic-and-fiscal-outlook-november-2016/ (Accessed 3 December 2026).",
+      "url": "https://obr.uk/download/economic-and-fiscal-outlook-november-2016/",
+      "original_url": null,
+      "sha256": "c81ebdcb6edbed1bc073b27ca083b95da256c984fd6598f5fa500136bbb416b5",
+      "retrieved_at": "2026-12-03T14:42:16.455Z",
+      "held_copy": false
+    },
+    "obr_fsr_2018": {
+      "publisher": "Office for Budget Responsibility",
+      "cite": "OBR, 2018",
+      "title": "Fiscal sustainability report, July 2018",
+      "reference": "Office for Budget Responsibility (2018) Fiscal sustainability report. July. Available at: https://obr.uk/docs/dlm_uploads/FSR-July-2018.pdf (Accessed 3 December 2026).",
+      "url": "https://obr.uk/docs/dlm_uploads/FSR-July-2018.pdf",
+      "original_url": null,
+      "sha256": "9abf9eb3fd192e4f7fa31e19f133bdbf63a6d2ace08b632fabfa654dd8b380d7",
+      "retrieved_at": "2026-12-03T14:42:16.709Z",
+      "held_copy": false
+    },
+    "obr_frs_2022": {
+      "publisher": "Office for Budget Responsibility",
+      "cite": "OBR, 2022",
+      "title": "Fiscal risks and sustainability, July 2022",
+      "reference": "Office for Budget Responsibility (2022) Fiscal risks and sustainability. July. Available at: https://obr.uk/docs/dlm_uploads/Fiscal_risks_and_sustainability_2022-1.pdf (Accessed 3 December 2026).",
+      "url": "https://obr.uk/docs/dlm_uploads/Fiscal_risks_and_sustainability_2022-1.pdf",
+      "original_url": null,
+      "sha256": "6d0cd4d0de9c0540b11da4745b67a2de953cb59c3a0449d3ae14034c3c613c62",
+      "retrieved_at": "2026-12-03T14:42:16.992Z",
+      "held_copy": false
+    },
+    "obr_frs_2023": {
+      "publisher": "Office for Budget Responsibility",
+      "cite": "OBR, 2023",
+      "title": "Fiscal risks and sustainability, July 2023",
+      "reference": "Office for Budget Responsibility (2023) Fiscal risks and sustainability. July. CP 870. Available at: https://obr.uk/frs/fiscal-risks-and-sustainability-july-2023/ (Accessed 3 December 2026).",
+      "url": "https://obr.uk/download/fiscal-risks-and-sustainability-report-july-2023/",
+      "original_url": null,
+      "sha256": "718717fda3bbfea976e9063c0488ebca2286b570549d0629b58f9c87ec1671bb",
+      "retrieved_at": "2026-12-03T14:42:17.109Z",
+      "held_copy": false
+    },
+    "obr_box_2024_03": {
+      "publisher": "Office for Budget Responsibility",
+      "cite": "OBR, 2024",
+      "title": "The impact of migration on the fiscal forecast (Economic and fiscal outlook, March 2024, Box 4.5)",
+      "reference": "Office for Budget Responsibility (2024) 'The impact of migration on the fiscal forecast', Economic and fiscal outlook, March, Box 4.5. Available at: https://obr.uk/box/the-impact-of-migration-on-the-fiscal-forecast/ (Accessed 3 December 2026).",
+      "url": "https://obr.uk/box/the-impact-of-migration-on-the-fiscal-forecast/",
+      "original_url": null,
+      "sha256": "306ac007a7e65c4b0b685387ef8c557900fbb9d704a3114f09f3affec5dc5145",
+      "retrieved_at": "2026-12-03T14:42:17.281Z",
+      "held_copy": false
+    },
+    "hmrc_2013_2016": {
+      "publisher": "HM Revenue and Customs",
+      "cite": "HMRC, 2019a",
+      "title": "Income Tax, NICs, tax credits and Child Benefit statistics for non-UK nationals: 2013-14 to 2015-16 (workbook)",
+      "reference": "HM Revenue and Customs (2019a) Income Tax, NICs, tax credits and Child Benefit statistics for non-UK nationals: 2013-14, 2014-15 and 2015-16. Workbook, 22 August. Available at: https://www.gov.uk/government/statistics/income-tax-nics-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2016-to-2017 (Accessed 3 December 2026).",
+      "url": "https://assets.publishing.service.gov.uk/media/5d5bf61eed915d08cf1026c6/Income_Tax__NICs__tax_credits_and_Child_Benefit_statistics_for_non-UK_nationals_2013-2014_to_2015-2016.xlsx",
+      "original_url": null,
+      "sha256": "1f419d7753ab9df45e267226ba2936a512b5b2b57e3e97e77d5930f321258675",
+      "retrieved_at": "2026-12-03T14:42:17.315Z",
+      "held_copy": false
+    },
+    "hmrc_2016_17": {
+      "publisher": "HM Revenue and Customs",
+      "cite": "HMRC, 2019b",
+      "title": "Income Tax, NICs, tax credits and Child Benefit statistics for non-UK nationals: 2016 to 2017",
+      "reference": "HM Revenue and Customs (2019b) Income Tax, NICs, tax credits and Child Benefit statistics for non-UK nationals: 2016 to 2017. 22 August. Available at: https://www.gov.uk/government/statistics/income-tax-nics-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2016-to-2017 (Accessed 3 December 2026).",
+      "url": "https://assets.publishing.service.gov.uk/media/5e174fe640f0b65dc85c673b/Income_Tax_NICs_tax_credits_and_Child_Benefit_statistics_for_non-UK_nationals_2016-2017.pdf",
+      "original_url": null,
+      "sha256": "4101aeb289afe4d75f71e6b8145fa605c579f0b8bceacfb4ec13b0ec7cb850cd",
+      "retrieved_at": "2026-12-03T14:42:17.353Z",
+      "held_copy": false
+    },
+    "hmrc_2017_18": {
+      "publisher": "HM Revenue and Customs",
+      "cite": "HMRC, 2020",
+      "title": "Income Tax, National Insurance Contributions, Tax Credits and Child Benefit Statistics for Non-UK Nationals: 2017 to 2018",
+      "reference": "HM Revenue and Customs (2020) Income Tax, National Insurance Contributions, Tax Credits and Child Benefit Statistics for Non-UK Nationals: 2017 to 2018. 27 August. Available at: https://www.gov.uk/government/statistics/income-tax-nics-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2017-to-2018 (Accessed 3 December 2026).",
+      "url": "https://www.gov.uk/government/statistics/income-tax-nics-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2017-to-2018/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2017-to-2018",
+      "original_url": null,
+      "sha256": "a31873b4f67c72e32dc6c8e40f2d253cee2b70efb5a11a522b9dbc4942b5b568",
+      "retrieved_at": "2026-12-03T14:42:17.543Z",
+      "held_copy": false
+    },
+    "hmrc_2018_19": {
+      "publisher": "HM Revenue and Customs",
+      "cite": "HMRC, 2022a",
+      "title": "Income Tax, National Insurance contributions, tax credits and Child Benefit statistics for non-UK nationals: 2018 to 2019",
+      "reference": "HM Revenue and Customs (2022a) Income Tax, National Insurance contributions, tax credits and Child Benefit statistics for non-UK nationals: 2018 to 2019. 26 January. Available at: https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2018-to-2019 (Accessed 3 December 2026).",
+      "url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2018-to-2019/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2018-to-2019",
+      "original_url": null,
+      "sha256": "e85cd856644a9b9ddccc5e96f2223d81b44422db1ed75b1712799aff53781fc5",
+      "retrieved_at": "2026-12-03T14:42:17.709Z",
+      "held_copy": false
+    },
+    "hmrc_2019_20": {
+      "publisher": "HM Revenue and Customs",
+      "cite": "HMRC, 2022b",
+      "title": "Income Tax, National Insurance contributions, tax credits and Child Benefit statistics for non-UK nationals: 2019 to 2020",
+      "reference": "HM Revenue and Customs (2022b) Income Tax, National Insurance contributions, tax credits and Child Benefit statistics for non-UK nationals: 2019 to 2020. 25 August. Available at: https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2019-to-2020 (Accessed 3 December 2026).",
+      "url": "https://www.gov.uk/government/statistics/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2019-to-2020/income-tax-national-insurance-contributions-tax-credits-and-child-benefit-statistics-for-non-uk-nationals-2019-to-2020",
+      "original_url": null,
+      "sha256": "eee5cbe9a3bb4b486c97500671e2060af5880a173a200d88d4a7a6771a703c31",
+      "retrieved_at": "2026-12-03T14:42:17.904Z",
+      "held_copy": false
+    },
+    "ho_ara_2023_24": {
+      "publisher": "Home Office",
+      "cite": "Home Office, 2024",
+      "title": "Home Office annual report and accounts: 2023 to 2024",
+      "reference": "Home Office (2024) Home Office annual report and accounts: 2023 to 2024. HC 77. Available at: https://www.gov.uk/government/publications/home-office-annual-report-and-accounts-2023-to-2024 (Accessed 3 December 2026).",
+      "url": "https://assets.publishing.service.gov.uk/media/66b249b40808eaf43b50de07/2023-24_Home_Office_Annual_Report_and_Accounts.pdf",
+      "original_url": null,
+      "sha256": "ab16cb60fea3ea9a364f10c96166c1ae7abd9464890a82122d298fe8855ba447",
+      "retrieved_at": "2026-12-03T14:42:18.107Z",
+      "held_copy": false
+    },
+    "ho_ara_2025_26": {
+      "publisher": "Home Office",
+      "cite": "Home Office, 2026",
+      "title": "Home Office annual report and accounts: 2025 to 2026",
+      "reference": "Home Office (2026) Home Office annual report and accounts: 2025 to 2026. Available at: https://www.gov.uk/government/publications/home-office-annual-report-and-accounts-2025-to-2026 (Accessed 3 December 2026).",
+      "url": "https://assets.publishing.service.gov.uk/media/6a58e9953ae256c99b702f50/36.54_HO_ARA_25-26_WEB.pdf",
+      "original_url": null,
+      "sha256": "c8cda7ee5f28700b4a2174b3889cb203c410503c60222e6a03102d92642c1350",
+      "retrieved_at": "2026-12-03T14:42:18.548Z",
+      "held_copy": false
+    }
+  },
+  "quotes": [
+    {
+      "id": "gj_headline",
+      "source": "gott_johnston_2002",
+      "pdf_page": 17,
+      "page": "p. 11",
+      "quote": "migrants in the UK contributed £31.2 billion in taxes, and increased public expenditure by £28.8 billion through their receipt of public goods and services, resulting in an estimated net fiscal contribution of around £2.5 billion.",
+      "figures": {
+        "revenue_bn": "31.2",
+        "expenditure_bn": "28.8",
+        "net_bn": "2.5"
+      }
+    },
+    {
+      "id": "gj_uk_born",
+      "source": "gott_johnston_2002",
+      "pdf_page": 17,
+      "page": "p. 11",
+      "quote": "The UK-born population was also estimated to have paid more in taxes than it received in terms of public services and welfare in 1999/2000 (by just under 5%), reflecting a surplus in the public sector accounts.",
+      "figures": {
+        "uk_born_pct": "5"
+      }
+    },
+    {
+      "id": "bp19_headline",
+      "source": "migrationwatch_bp1_9",
+      "pdf_page": 2,
+      "page": "para. 8a",
+      "quote": "migrants actually contributed £200 million less in taxes than they received in benefits and State services in that year.",
+      "figures": {
+        "net_m": "200"
+      }
+    },
+    {
+      "id": "df_table5_a",
+      "source": "df_2013",
+      "pdf_page": 41,
+      "page": "Table 5, Panel A",
+      "quote": "-604,529 8,775 -104,176",
+      "figures": {
+        "natives": "-604,529",
+        "eea": "8,775",
+        "non_eea": "-104,176"
+      }
+    },
+    {
+      "id": "df_table5_b",
+      "source": "df_2013",
+      "pdf_page": 41,
+      "page": "Table 5, Panel B",
+      "quote": "-624,120 8,978 -86,820 22,106 2,942",
+      "figures": {
+        "natives": "-624,120",
+        "eea": "8,978",
+        "non_eea": "-86,820",
+        "recent_eea": "22,106",
+        "recent_non_eea": "2,942"
+      }
+    },
+    {
+      "id": "mw14_a",
+      "source": "migrationwatch_2014",
+      "pdf_page": 48,
+      "page": "Table 8, Panel A",
+      "quote": "MW adjusted -565,254 -13,578 -134,914",
+      "figures": {
+        "natives": "-565,254",
+        "eea": "-13,578",
+        "non_eea": "-134,914"
+      }
+    },
+    {
+      "id": "mw14_b",
+      "source": "migrationwatch_2014",
+      "pdf_page": 48,
+      "page": "Table 8, Panel B",
+      "quote": "MW adjusted -586,191 -13,353 -116,769 -253 -27,170",
+      "figures": {
+        "natives": "-586,191",
+        "eea": "-13,353",
+        "non_eea": "-116,769",
+        "recent_eea": "-253",
+        "recent_non_eea": "-27,170"
+      }
+    },
+    {
+      "id": "mw14_para96",
+      "source": "migrationwatch_2014",
+      "pdf_page": 48,
+      "page": "para. 96",
+      "quote": "These adjustments change the fiscal impact of the recent wave of migrants who arrived in the UK since 2000 from Dustmann and Frattini's estimation of a positive contribution of near £25 billion to a negative contribution of £27 billion instead. And the overall fiscal impact of immigration from a cost of £96 billion to a cost of £148 billion.",
+      "figures": {
+        "df_recent_bn": "25",
+        "mw_recent_bn": "27",
+        "df_all_bn": "96",
+        "mw_all_bn": "148"
+      }
+    },
+    {
+      "id": "mw16_text",
+      "source": "migrationwatch_2016",
+      "page": "section 5.2",
+      "quote": "immigrants from EEA countries made a negative contribution of £1.2 billion in the year while those from non-EEA countries made a negative contribution of £15.6 billion, compared to an overall negative fiscal contribution by the UK-born population of £88 billion.",
+      "figures": {
+        "eea_bn": "1.2",
+        "non_eea_bn": "15.6",
+        "uk_born_bn": "88"
+      }
+    },
+    {
+      "id": "mw16_total",
+      "source": "migrationwatch_2016",
+      "page": "section 5.2",
+      "quote": "the total expenditures on immigrants exceeds revenues by £16.8 bn.",
+      "figures": {
+        "total_bn": "16.8"
+      }
+    },
+    {
+      "id": "oe_box3",
+      "source": "oxford_economics_2018",
+      "pdf_page": 23,
+      "page": "Box 3 and Fig. 11, p. 22",
+      "quote": "we estimate that natives contributed £41.4 billion to public sector net borrowing in 2016/17, and that non-EEA migrants contributed £9 billion. Meanwhile, EEA migrants from both older member states and new member states actually reduced the government's borrowing requirements by around £4.4 billion and £0.3 billion respectively",
+      "figures": {
+        "natives_bn": "41.4",
+        "non_eea_bn": "9",
+        "eea_oms_bn": "4.4",
+        "eea_nms_bn": "0.3"
+      }
+    },
+    {
+      "id": "oe_box3_deficit",
+      "source": "oxford_economics_2018",
+      "pdf_page": 23,
+      "page": "Box 3, p. 22",
+      "quote": "In that year, the government ran a budget deficit, spending around £46 billion more than it generated in revenue.",
+      "figures": {
+        "deficit_bn": "46"
+      }
+    },
+    {
+      "id": "obr_2013",
+      "source": "obr_fsr_2013",
+      "pdf_page": 153,
+      "page": "para. A.44, p. 148",
+      "quote": "Under our central assumption of 140,000 annual net inward migration from 2016 the public sector net debt to GDP ratio reaches 99 per cent by 2062-63, while assuming zero gross migration increases the net debt to GDP ratio to over 174 per cent.",
+      "figures": {
+        "central": "140,000",
+        "debt_central": "99",
+        "debt_zero": "174"
+      }
+    },
+    {
+      "id": "obr_2016",
+      "source": "obr_efo_2016_11",
+      "pdf_page": 247,
+      "page": "para. B.12, p. 241",
+      "quote": "This would have increased borrowing over the forecast period, reaching an additional £5.9 billion in 2020-21.",
+      "figures": {
+        "borrowing_bn": "5.9"
+      }
+    },
+    {
+      "id": "obr_2018",
+      "source": "obr_fsr_2018",
+      "pdf_page": 108,
+      "page": "para. 3.129, p. 101",
+      "quote": "this would reduce the primary deficit by 0.8 per cent of GDP and net debt by 30 per cent by 2067-68, relative to our baseline projection. If instead net inward migration was in line with the low migration scenario at 85,000 a year, the primary deficit would increase by 1.1 per cent of GDP and net debt by 39 per cent by 2067-68",
+      "figures": {
+        "high_deficit": "0.8",
+        "high_debt": "30",
+        "low": "85,000",
+        "low_deficit": "1.1",
+        "low_debt": "39"
+      }
+    },
+    {
+      "id": "obr_2018_baseline",
+      "source": "obr_fsr_2018",
+      "pdf_page": 108,
+      "page": "para. 3.129, p. 101",
+      "quote": "If net inward migration was in line with the ONS high migration scenario at 245,000 a year",
+      "figures": {
+        "high": "245,000"
+      }
+    },
+    {
+      "id": "obr_2022",
+      "source": "obr_frs_2022",
+      "pdf_page": 161,
+      "page": "para. 4.60, p. 155",
+      "quote": "it would be around 217 per cent of GDP in 2071-72 using those projections rather than the 267 per cent in our baseline projection.",
+      "figures": {
+        "debt_interim": "217",
+        "debt_baseline": "267"
+      }
+    },
+    {
+      "id": "obr_2023",
+      "source": "obr_frs_2023",
+      "pdf_page": 131,
+      "page": "para. 4.48, p. 127",
+      "quote": "the increase in our net migration assumption from 129,000 to 245,000 per year has led to a 1.1 and 30 per cent of GDP reduction in the primary deficit and net debt by 2072-73.",
+      "figures": {
+        "from": "129,000",
+        "to": "245,000",
+        "deficit": "1.1",
+        "debt": "30"
+      }
+    },
+    {
+      "id": "obr_2024",
+      "source": "obr_box_2024_03",
+      "page": "Box 4.5",
+      "quote": "Overall, borrowing is estimated to be £19.9 billion lower and debt 3.1 per cent of GDP lower in 2028-29.",
+      "figures": {
+        "borrowing_bn": "19.9",
+        "debt": "3.1"
+      }
+    },
+    {
+      "id": "obr_2024_del",
+      "source": "obr_box_2024_03",
+      "page": "Box 4.5",
+      "quote": "with borrowing £13.1 billion lower and debt 2.5 per cent of GDP lower by 2028-29.",
+      "figures": {
+        "borrowing_bn": "13.1",
+        "debt": "2.5"
+      }
+    },
+    {
+      "id": "hmrc_1617_eea",
+      "source": "hmrc_2016_17",
+      "pdf_page": 2,
+      "page": "Main points, p. 2",
+      "quote": "Non-UK EEA and Swiss nationals paid £18.1 billion more in Income Tax and National Insurance Contributions than they were paid in tax credits and Child Benefit.",
+      "figures": {
+        "bn": "18.1"
+      }
+    },
+    {
+      "id": "hmrc_1617_non",
+      "source": "hmrc_2016_17",
+      "pdf_page": 2,
+      "page": "Main points, p. 2",
+      "quote": "Non-EEA nationals paid £15.8 billion more in Income Tax and National Insurance than they were paid in tax credits and Child Benefit.",
+      "figures": {
+        "bn": "15.8"
+      }
+    },
+    {
+      "id": "hmrc_1718_eea",
+      "source": "hmrc_2017_18",
+      "page": "Key points",
+      "quote": "Swiss nationals paid £20.7 billion more in Income Tax and NICs than they were entitled to in tax credits and Child Benefit.",
+      "figures": {
+        "bn": "20.7"
+      }
+    },
+    {
+      "id": "hmrc_1718_non",
+      "source": "hmrc_2017_18",
+      "page": "Key points",
+      "quote": "nationals paid £17.8 billion more in Income Tax and NICs than they were entitled to in tax credits and Child Benefit.",
+      "figures": {
+        "bn": "17.8"
+      }
+    },
+    {
+      "id": "hmrc_1819_eea",
+      "source": "hmrc_2018_19",
+      "page": "Key points",
+      "quote": "EEA and Swiss nationals paid £22.4 billion more in Income Tax and NICs than they received in tax credits and Child Benefit payments.",
+      "figures": {
+        "bn": "22.4"
+      }
+    },
+    {
+      "id": "hmrc_1819_non",
+      "source": "hmrc_2018_19",
+      "page": "Key points",
+      "quote": "nationals paid £20.0 billion more in Income Tax and NICs than they received in tax credits and Child Benefit payments.",
+      "figures": {
+        "bn": "20.0"
+      }
+    },
+    {
+      "id": "hmrc_1920_eea",
+      "source": "hmrc_2019_20",
+      "page": "Key points",
+      "quote": "EEA and Swiss nationals paid £24.4 billion more in Income Tax and NICs than they received in tax credits and Child Benefit payments.",
+      "figures": {
+        "bn": "24.4"
+      }
+    },
+    {
+      "id": "hmrc_1920_non",
+      "source": "hmrc_2019_20",
+      "page": "Key points",
+      "quote": "nationals paid £22.8 billion more in Income Tax and NICs than they received in tax credits and Child Benefit payments.",
+      "figures": {
+        "bn": "22.8"
+      }
+    },
+    {
+      "id": "hmrc_1617_nics",
+      "source": "hmrc_2016_17",
+      "pdf_page": 5,
+      "page": "Section B title",
+      "quote": "Section B: Income Tax, Class 1 and 4 NICs",
+      "figures": {}
+    },
+    {
+      "id": "ho_2324_support",
+      "source": "ho_ara_2023_24",
+      "pdf_page": 86,
+      "page": "p. 82",
+      "quote": "Asylum support spend was £4.7 billion compared to £3.6 billion in 2022-23.",
+      "figures": {
+        "y2324_bn": "4.7",
+        "y2223_bn": "3.6"
+      }
+    },
+    {
+      "id": "ho_2324_note",
+      "source": "ho_ara_2023_24",
+      "pdf_page": 247,
+      "page": "note 3, p. 243",
+      "quote": "Asylum costs 3,999,778 3,999,778 3,046,789 3,046,789",
+      "figures": {
+        "y2324_k": "3,999,778",
+        "y2223_k": "3,046,789"
+      }
+    },
+    {
+      "id": "ho_2526_note",
+      "source": "ho_ara_2025_26",
+      "pdf_page": 281,
+      "page": "note 2, p. 276",
+      "quote": "Asylum costs (excluding grants) 2,962,335 2,962,335 3,195,769 3,195,769",
+      "figures": {
+        "y2526_k": "2,962,335",
+        "y2425_k": "3,195,769"
+      }
+    }
+  ],
+  "register": [
+    {
+      "id": "gj_1999",
+      "study": "gott_johnston_2002",
+      "period": {
+        "label": "1999/2000",
+        "start": 1999,
+        "end": 1999
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK, with the dependent children of two foreign-born parents wherever born",
+      "group": "all_immigrants",
+      "value_m": 2500,
+      "printed": "around £2.5 billion",
+      "uk_born": {
+        "value_m": null,
+        "printed": "positive, by just under 5% of what the UK-born received",
+        "quote": "gj_uk_born"
+      },
+      "price_basis": "Prices of the year",
+      "source": "gott_johnston_2002",
+      "locator": "p. 11",
+      "note": "The public accounts were in surplus that year, so the UK-born were net contributors too (p. 11). The paper calls its estimate subject to a wide margin of error (footnote 7)."
+    },
+    {
+      "id": "bp19_1999",
+      "study": "migrationwatch_bp1_9",
+      "period": {
+        "label": "1999/2000",
+        "start": 1999,
+        "end": 1999
+      },
+      "kind": "single_year",
+      "population": "As Gott and Johnston, but children of one UK-born and one foreign-born parent split between the two groups",
+      "group": "all_immigrants",
+      "value_m": -200,
+      "printed": "£200 million less in taxes than they received",
+      "uk_born": {
+        "value_m": null,
+        "printed": "Not given"
+      },
+      "price_basis": "Prices of the year",
+      "source": "migrationwatch_bp1_9",
+      "locator": "para. 8a",
+      "note": "A re-run of the Home Office figures with one change to how children are counted."
+    },
+    {
+      "id": "ippr_1999",
+      "study": "ippr_2005",
+      "period": {
+        "label": "1999/00",
+        "start": 1999,
+        "end": 1999
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK, with children whose parents are both foreign-born or who have one foreign-born lone parent",
+      "group": "all_immigrants",
+      "value_m": 1880,
+      "printed": "1,880",
+      "uk_born": {
+        "value_m": 3778,
+        "printed": "3,778"
+      },
+      "ratio_of_ratios": {
+        "value": 1.05,
+        "printed": "1.05",
+        "derived": false
+      },
+      "price_basis": "Not stated in the appendix",
+      "source": "ippr_2005",
+      "locator": "Appendix 1, PDF p. 14"
+    },
+    {
+      "id": "ippr_2000",
+      "study": "ippr_2005",
+      "period": {
+        "label": "2000/01",
+        "start": 2000,
+        "end": 2000
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK, with children whose parents are both foreign-born or who have one foreign-born lone parent",
+      "group": "all_immigrants",
+      "value_m": 1692,
+      "printed": "1,692",
+      "uk_born": {
+        "value_m": 4627,
+        "printed": "4,627"
+      },
+      "ratio_of_ratios": {
+        "value": 1.04,
+        "printed": "1.04",
+        "derived": false
+      },
+      "price_basis": "Not stated in the appendix",
+      "source": "ippr_2005",
+      "locator": "Appendix 1, PDF p. 14"
+    },
+    {
+      "id": "ippr_2001",
+      "study": "ippr_2005",
+      "period": {
+        "label": "2001/02",
+        "start": 2001,
+        "end": 2001
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK, with children whose parents are both foreign-born or who have one foreign-born lone parent",
+      "group": "all_immigrants",
+      "value_m": 1782,
+      "printed": "1,782",
+      "uk_born": {
+        "value_m": -11921,
+        "printed": "-11,921"
+      },
+      "ratio_of_ratios": {
+        "value": 1.09,
+        "printed": "1.09",
+        "derived": false
+      },
+      "price_basis": "Not stated in the appendix",
+      "source": "ippr_2005",
+      "locator": "Appendix 1, PDF p. 14"
+    },
+    {
+      "id": "ippr_2002",
+      "study": "ippr_2005",
+      "period": {
+        "label": "2002/03",
+        "start": 2002,
+        "end": 2002
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK, with children whose parents are both foreign-born or who have one foreign-born lone parent",
+      "group": "all_immigrants",
+      "value_m": -143,
+      "printed": "-143",
+      "uk_born": {
+        "value_m": -31058,
+        "printed": "-31,058"
+      },
+      "ratio_of_ratios": {
+        "value": 1.08,
+        "printed": "1.08",
+        "derived": false
+      },
+      "price_basis": "Not stated in the appendix",
+      "source": "ippr_2005",
+      "locator": "Appendix 1, PDF p. 14"
+    },
+    {
+      "id": "ippr_2003",
+      "study": "ippr_2005",
+      "period": {
+        "label": "2003/04",
+        "start": 2003,
+        "end": 2003
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK, with children whose parents are both foreign-born or who have one foreign-born lone parent",
+      "group": "all_immigrants",
+      "value_m": -424,
+      "printed": "-424",
+      "uk_born": {
+        "value_m": -48036,
+        "printed": "-48,036"
+      },
+      "ratio_of_ratios": {
+        "value": 1.12,
+        "printed": "1.12",
+        "derived": false
+      },
+      "price_basis": "Not stated in the appendix",
+      "source": "ippr_2005",
+      "locator": "Appendix 1, PDF p. 14"
+    },
+    {
+      "id": "df_1995",
+      "study": "df_2013",
+      "period": {
+        "label": "1995",
+        "start": 1995,
+        "end": 1995
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK and all their children under 16 wherever born; EEA and non-EEA added together here",
+      "group": "all_immigrants",
+      "value_m": -4588,
+      "printed": null,
+      "derived": "Revenue less expenditure for EEA plus non-EEA immigrants, from the printed cells of Table 4a, added here",
+      "parts": {
+        "eea": -602,
+        "non_eea": -3986
+      },
+      "uk_born": {
+        "value_m": -16615,
+        "printed": null,
+        "derived": "Revenue less expenditure for natives, Table 4a"
+      },
+      "ratio_of_ratios": {
+        "value": 0.87,
+        "derived": true
+      },
+      "price_basis": "Prices of the year",
+      "source": "df_2013",
+      "locator": "Table 4a, PDF p. 39"
+    },
+    {
+      "id": "df_1996",
+      "study": "df_2013",
+      "period": {
+        "label": "1996",
+        "start": 1996,
+        "end": 1996
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK and all their children under 16 wherever born; EEA and non-EEA added together here",
+      "group": "all_immigrants",
+      "value_m": -4037,
+      "printed": null,
+      "derived": "Revenue less expenditure for EEA plus non-EEA immigrants, from the printed cells of Table 4a, added here",
+      "parts": {
+        "eea": -364,
+        "non_eea": -3673
+      },
+      "uk_born": {
+        "value_m": -16296,
+        "printed": null,
+        "derived": "Revenue less expenditure for natives, Table 4a"
+      },
+      "ratio_of_ratios": {
+        "value": 0.89,
+        "derived": true
+      },
+      "price_basis": "Prices of the year",
+      "source": "df_2013",
+      "locator": "Table 4a, PDF p. 39"
+    },
+    {
+      "id": "df_1997",
+      "study": "df_2013",
+      "period": {
+        "label": "1997",
+        "start": 1997,
+        "end": 1997
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK and all their children under 16 wherever born; EEA and non-EEA added together here",
+      "group": "all_immigrants",
+      "value_m": -1704,
+      "printed": null,
+      "derived": "Revenue less expenditure for EEA plus non-EEA immigrants, from the printed cells of Table 4a, added here",
+      "parts": {
+        "eea": -8,
+        "non_eea": -1696
+      },
+      "uk_born": {
+        "value_m": 2608,
+        "printed": null,
+        "derived": "Revenue less expenditure for natives, Table 4a"
+      },
+      "ratio_of_ratios": {
+        "value": 0.93,
+        "derived": true
+      },
+      "price_basis": "Prices of the year",
+      "source": "df_2013",
+      "locator": "Table 4a, PDF p. 39"
+    },
+    {
+      "id": "df_1998",
+      "study": "df_2013",
+      "period": {
+        "label": "1998",
+        "start": 1998,
+        "end": 1998
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK and all their children under 16 wherever born; EEA and non-EEA added together here",
+      "group": "all_immigrants",
+      "value_m": -1142,
+      "printed": null,
+      "derived": "Revenue less expenditure for EEA plus non-EEA immigrants, from the printed cells of Table 4a, added here",
+      "parts": {
+        "eea": 161,
+        "non_eea": -1303
+      },
+      "uk_born": {
+        "value_m": 9668,
+        "printed": null,
+        "derived": "Revenue less expenditure for natives, Table 4a"
+      },
+      "ratio_of_ratios": {
+        "value": 0.93,
+        "derived": true
+      },
+      "price_basis": "Prices of the year",
+      "source": "df_2013",
+      "locator": "Table 4a, PDF p. 39"
+    },
+    {
+      "id": "df_1999",
+      "study": "df_2013",
+      "period": {
+        "label": "1999",
+        "start": 1999,
+        "end": 1999
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK and all their children under 16 wherever born; EEA and non-EEA added together here",
+      "group": "all_immigrants",
+      "value_m": -861,
+      "printed": null,
+      "derived": "Revenue less expenditure for EEA plus non-EEA immigrants, from the printed cells of Table 4a, added here",
+      "parts": {
+        "eea": 251,
+        "non_eea": -1112
+      },
+      "uk_born": {
+        "value_m": 18004,
+        "printed": null,
+        "derived": "Revenue less expenditure for natives, Table 4a"
+      },
+      "ratio_of_ratios": {
+        "value": 0.92,
+        "derived": true
+      },
+      "price_basis": "Prices of the year",
+      "source": "df_2013",
+      "locator": "Table 4a, PDF p. 39"
+    },
+    {
+      "id": "df_2000",
+      "study": "df_2013",
+      "period": {
+        "label": "2000",
+        "start": 2000,
+        "end": 2000
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK and all their children under 16 wherever born; EEA and non-EEA added together here",
+      "group": "all_immigrants",
+      "value_m": -632,
+      "printed": null,
+      "derived": "Revenue less expenditure for EEA plus non-EEA immigrants, from the printed cells of Table 4a, added here",
+      "parts": {
+        "eea": 468,
+        "non_eea": -1100
+      },
+      "uk_born": {
+        "value_m": 19710,
+        "printed": null,
+        "derived": "Revenue less expenditure for natives, Table 4a"
+      },
+      "ratio_of_ratios": {
+        "value": 0.92,
+        "derived": true
+      },
+      "price_basis": "Prices of the year",
+      "source": "df_2013",
+      "locator": "Table 4a, PDF p. 39"
+    },
+    {
+      "id": "df_2001",
+      "study": "df_2013",
+      "period": {
+        "label": "2001",
+        "start": 2001,
+        "end": 2001
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK and all their children under 16 wherever born; EEA and non-EEA added together here",
+      "group": "all_immigrants",
+      "value_m": -1340,
+      "printed": null,
+      "derived": "Revenue less expenditure for EEA plus non-EEA immigrants, from the printed cells of Table 4a, added here",
+      "parts": {
+        "eea": 1023,
+        "non_eea": -2363
+      },
+      "uk_born": {
+        "value_m": 5004,
+        "printed": null,
+        "derived": "Revenue less expenditure for natives, Table 4a"
+      },
+      "ratio_of_ratios": {
+        "value": 0.95,
+        "derived": true
+      },
+      "price_basis": "Prices of the year",
+      "source": "df_2013",
+      "locator": "Table 4a, PDF p. 39"
+    },
+    {
+      "id": "df_2002",
+      "study": "df_2013",
+      "period": {
+        "label": "2002",
+        "start": 2002,
+        "end": 2002
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK and all their children under 16 wherever born; EEA and non-EEA added together here",
+      "group": "all_immigrants",
+      "value_m": -3791,
+      "printed": null,
+      "derived": "Revenue less expenditure for EEA plus non-EEA immigrants, from the printed cells of Table 4a, added here",
+      "parts": {
+        "eea": 305,
+        "non_eea": -4096
+      },
+      "uk_born": {
+        "value_m": -11115,
+        "printed": null,
+        "derived": "Revenue less expenditure for natives, Table 4a"
+      },
+      "ratio_of_ratios": {
+        "value": 0.94,
+        "derived": true
+      },
+      "price_basis": "Prices of the year",
+      "source": "df_2013",
+      "locator": "Table 4a, PDF p. 39"
+    },
+    {
+      "id": "df_2003",
+      "study": "df_2013",
+      "period": {
+        "label": "2003",
+        "start": 2003,
+        "end": 2003
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK and all their children under 16 wherever born; EEA and non-EEA added together here",
+      "group": "all_immigrants",
+      "value_m": -4275,
+      "printed": null,
+      "derived": "Revenue less expenditure for EEA plus non-EEA immigrants, from the printed cells of Table 4a, added here",
+      "parts": {
+        "eea": 96,
+        "non_eea": -4371
+      },
+      "uk_born": {
+        "value_m": -23787,
+        "printed": null,
+        "derived": "Revenue less expenditure for natives, Table 4a"
+      },
+      "ratio_of_ratios": {
+        "value": 0.96,
+        "derived": true
+      },
+      "price_basis": "Prices of the year",
+      "source": "df_2013",
+      "locator": "Table 4a, PDF p. 39"
+    },
+    {
+      "id": "df_2004",
+      "study": "df_2013",
+      "period": {
+        "label": "2004",
+        "start": 2004,
+        "end": 2004
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK and all their children under 16 wherever born; EEA and non-EEA added together here",
+      "group": "all_immigrants",
+      "value_m": -4239,
+      "printed": null,
+      "derived": "Revenue less expenditure for EEA plus non-EEA immigrants, from the printed cells of Table 4a, added here",
+      "parts": {
+        "eea": 197,
+        "non_eea": -4436
+      },
+      "uk_born": {
+        "value_m": -26531,
+        "printed": null,
+        "derived": "Revenue less expenditure for natives, Table 4a"
+      },
+      "ratio_of_ratios": {
+        "value": 0.98,
+        "derived": true
+      },
+      "price_basis": "Prices of the year",
+      "source": "df_2013",
+      "locator": "Table 4a, PDF p. 39"
+    },
+    {
+      "id": "df_2005",
+      "study": "df_2013",
+      "period": {
+        "label": "2005",
+        "start": 2005,
+        "end": 2005
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK and all their children under 16 wherever born; EEA and non-EEA added together here",
+      "group": "all_immigrants",
+      "value_m": -3486,
+      "printed": null,
+      "derived": "Revenue less expenditure for EEA plus non-EEA immigrants, from the printed cells of Table 4a, added here",
+      "parts": {
+        "eea": 1630,
+        "non_eea": -5116
+      },
+      "uk_born": {
+        "value_m": -27691,
+        "printed": null,
+        "derived": "Revenue less expenditure for natives, Table 4a"
+      },
+      "ratio_of_ratios": {
+        "value": 1,
+        "derived": true
+      },
+      "price_basis": "Prices of the year",
+      "source": "df_2013",
+      "locator": "Table 4a, PDF p. 39"
+    },
+    {
+      "id": "df_2006",
+      "study": "df_2013",
+      "period": {
+        "label": "2006",
+        "start": 2006,
+        "end": 2006
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK and all their children under 16 wherever born; EEA and non-EEA added together here",
+      "group": "all_immigrants",
+      "value_m": -1654,
+      "printed": null,
+      "derived": "Revenue less expenditure for EEA plus non-EEA immigrants, from the printed cells of Table 4a, added here",
+      "parts": {
+        "eea": 2884,
+        "non_eea": -4538
+      },
+      "uk_born": {
+        "value_m": -21387,
+        "printed": null,
+        "derived": "Revenue less expenditure for natives, Table 4a"
+      },
+      "ratio_of_ratios": {
+        "value": 1.02,
+        "derived": true
+      },
+      "price_basis": "Prices of the year",
+      "source": "df_2013",
+      "locator": "Table 4a, PDF p. 39"
+    },
+    {
+      "id": "df_2007",
+      "study": "df_2013",
+      "period": {
+        "label": "2007",
+        "start": 2007,
+        "end": 2007
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK and all their children under 16 wherever born; EEA and non-EEA added together here",
+      "group": "all_immigrants",
+      "value_m": -934,
+      "printed": null,
+      "derived": "Revenue less expenditure for EEA plus non-EEA immigrants, from the printed cells of Table 4a, added here",
+      "parts": {
+        "eea": 2704,
+        "non_eea": -3638
+      },
+      "uk_born": {
+        "value_m": -26881,
+        "printed": null,
+        "derived": "Revenue less expenditure for natives, Table 4a"
+      },
+      "ratio_of_ratios": {
+        "value": 1.04,
+        "derived": true
+      },
+      "price_basis": "Prices of the year",
+      "source": "df_2013",
+      "locator": "Table 4a, PDF p. 39"
+    },
+    {
+      "id": "df_2008",
+      "study": "df_2013",
+      "period": {
+        "label": "2008",
+        "start": 2008,
+        "end": 2008
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK and all their children under 16 wherever born; EEA and non-EEA added together here",
+      "group": "all_immigrants",
+      "value_m": -8635,
+      "printed": null,
+      "derived": "Revenue less expenditure for EEA plus non-EEA immigrants, from the printed cells of Table 4a, added here",
+      "parts": {
+        "eea": 1033,
+        "non_eea": -9668
+      },
+      "uk_born": {
+        "value_m": -80657,
+        "printed": null,
+        "derived": "Revenue less expenditure for natives, Table 4a"
+      },
+      "ratio_of_ratios": {
+        "value": 1.05,
+        "derived": true
+      },
+      "price_basis": "Prices of the year",
+      "source": "df_2013",
+      "locator": "Table 4a, PDF p. 39"
+    },
+    {
+      "id": "df_2009",
+      "study": "df_2013",
+      "period": {
+        "label": "2009",
+        "start": 2009,
+        "end": 2009
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK and all their children under 16 wherever born; EEA and non-EEA added together here",
+      "group": "all_immigrants",
+      "value_m": -14772,
+      "printed": null,
+      "derived": "Revenue less expenditure for EEA plus non-EEA immigrants, from the printed cells of Table 4a, added here",
+      "parts": {
+        "eea": -1206,
+        "non_eea": -13566
+      },
+      "uk_born": {
+        "value_m": -120173,
+        "printed": null,
+        "derived": "Revenue less expenditure for natives, Table 4a"
+      },
+      "ratio_of_ratios": {
+        "value": 1.04,
+        "derived": true
+      },
+      "price_basis": "Prices of the year",
+      "source": "df_2013",
+      "locator": "Table 4a, PDF p. 39"
+    },
+    {
+      "id": "df_2010",
+      "study": "df_2013",
+      "period": {
+        "label": "2010",
+        "start": 2010,
+        "end": 2010
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK and all their children under 16 wherever born; EEA and non-EEA added together here",
+      "group": "all_immigrants",
+      "value_m": -14402,
+      "printed": null,
+      "derived": "Revenue less expenditure for EEA plus non-EEA immigrants, from the printed cells of Table 4a, added here",
+      "parts": {
+        "eea": 404,
+        "non_eea": -14806
+      },
+      "uk_born": {
+        "value_m": -126323,
+        "printed": null,
+        "derived": "Revenue less expenditure for natives, Table 4a"
+      },
+      "ratio_of_ratios": {
+        "value": 1.07,
+        "derived": true
+      },
+      "price_basis": "Prices of the year",
+      "source": "df_2013",
+      "locator": "Table 4a, PDF p. 39"
+    },
+    {
+      "id": "df_2011",
+      "study": "df_2013",
+      "period": {
+        "label": "2011",
+        "start": 2011,
+        "end": 2011
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK and all their children under 16 wherever born; EEA and non-EEA added together here",
+      "group": "all_immigrants",
+      "value_m": -13252,
+      "printed": null,
+      "derived": "Revenue less expenditure for EEA plus non-EEA immigrants, from the printed cells of Table 4a, added here",
+      "parts": {
+        "eea": -1733,
+        "non_eea": -11519
+      },
+      "uk_born": {
+        "value_m": -115337,
+        "printed": null,
+        "derived": "Revenue less expenditure for natives, Table 4a"
+      },
+      "ratio_of_ratios": {
+        "value": 1.07,
+        "derived": true
+      },
+      "price_basis": "Prices of the year",
+      "source": "df_2013",
+      "locator": "Table 4a, PDF p. 39"
+    },
+    {
+      "id": "mw16_2014",
+      "study": "migrationwatch_2016",
+      "period": {
+        "label": "2014/15",
+        "start": 2014,
+        "end": 2014
+      },
+      "kind": "single_year",
+      "population": "People born abroad living in the UK, split by when they arrived",
+      "group": "all_immigrants",
+      "value_m": -16756,
+      "printed": "£16.8 bn",
+      "printed_value_m": -16800,
+      "parts": {
+        "eea": -1126,
+        "non_eea": -15630
+      },
+      "parts_text": {
+        "eea_m": -1200,
+        "non_eea_m": -15600
+      },
+      "derived": "Sum of the net figures in Table 1 for the four EEA rows and the two non-EEA rows",
+      "uk_born": {
+        "value_m": -87827,
+        "printed": "-87,827"
+      },
+      "ratio_of_ratios": null,
+      "price_basis": "Prices of the year",
+      "source": "migrationwatch_2016",
+      "locator": "Table 1 and section 5.2",
+      "note": "Table 1's four EEA rows add to minus £1,126 million, but the text says minus £1.2 billion. Both are shown; neither is chosen."
+    },
+    {
+      "id": "oe_2016",
+      "study": "oxford_economics_2018",
+      "period": {
+        "label": "2016/17",
+        "start": 2016,
+        "end": 2016
+      },
+      "kind": "single_year",
+      "population": "Adults born abroad living in UK private households, each carrying a share of the costs of the children they care for, wherever the children were born (the study's accountable adult)",
+      "group": "all_immigrants",
+      "value_m": -4300,
+      "printed": null,
+      "derived": "EEA migrants from older and newer member states plus non-EEA migrants, from the printed figures in Box 3, added here",
+      "parts": {
+        "eea": 4700,
+        "non_eea": -9000
+      },
+      "uk_born": {
+        "value_m": -41400,
+        "printed": "£41.4 billion added to borrowing"
+      },
+      "ratio_of_ratios": null,
+      "price_basis": "Not stated for these totals; they are for the 2016/17 year",
+      "source": "oxford_economics_2018",
+      "locator": "Box 3 and Fig. 11, p. 22",
+      "note": "The study's own focus is each group's figure per adult against the UK average, because in a year when the government spent around £46 billion more than it raised almost every group comes out negative (Box 3). It also gives lifetime figures, which are compared in the finding on fiscal estimates."
+    }
+  ],
+  "spans": [
+    {
+      "id": "df_span_all",
+      "study": "df_2013",
+      "period": {
+        "label": "1995 to 2011",
+        "start": 1995,
+        "end": 2011
+      },
+      "group": "all_immigrants",
+      "value_m": -95401,
+      "parts": {
+        "eea": 8775,
+        "non_eea": -104176
+      },
+      "uk_born_m": -604529,
+      "derived": "EEA plus non-EEA, Table 5 Panel A",
+      "source": "df_2013",
+      "locator": "Table 5, Panel A, PDF p. 41"
+    },
+    {
+      "id": "mw14_span_all",
+      "study": "migrationwatch_2014",
+      "period": {
+        "label": "1995 to 2011",
+        "start": 1995,
+        "end": 2011
+      },
+      "group": "all_immigrants",
+      "value_m": -148492,
+      "parts": {
+        "eea": -13578,
+        "non_eea": -134914
+      },
+      "uk_born_m": -565254,
+      "derived": "EEA plus non-EEA, Table 8 Panel A",
+      "source": "migrationwatch_2014",
+      "locator": "Table 8, Panel A, p. 48"
+    },
+    {
+      "id": "df_span_recent",
+      "study": "df_2013",
+      "period": {
+        "label": "2001 to 2011",
+        "start": 2001,
+        "end": 2011
+      },
+      "group": "recent",
+      "value_m": 25048,
+      "parts": {
+        "eea": 22106,
+        "non_eea": 2942
+      },
+      "uk_born_m": -624120,
+      "derived": "Recent EEA plus recent non-EEA, Table 5 Panel B",
+      "source": "df_2013",
+      "locator": "Table 5, Panel B, PDF p. 41"
+    },
+    {
+      "id": "mw14_span_recent",
+      "study": "migrationwatch_2014",
+      "period": {
+        "label": "2001 to 2011",
+        "start": 2001,
+        "end": 2011
+      },
+      "group": "recent",
+      "value_m": -27423,
+      "parts": {
+        "eea": -253,
+        "non_eea": -27170
+      },
+      "uk_born_m": -586191,
+      "derived": "Recent EEA plus recent non-EEA, Table 8 Panel B",
+      "source": "migrationwatch_2014",
+      "locator": "Table 8, Panel B, p. 48"
+    }
+  ],
+  "a8": [
+    {
+      "id": "dfh_2005",
+      "study": "dfh_2010",
+      "period": {
+        "label": "2005/06",
+        "start": 2005
+      },
+      "population": "Nationals of the eight countries that joined the EU in 2004 who arrived in 2004 or later",
+      "a8_ratio": {
+        "printed": "1.39",
+        "value": 1.39
+      },
+      "natives_ratio": {
+        "printed": "0.88",
+        "value": 0.88
+      },
+      "ratio_of_ratios": {
+        "value": 1.58,
+        "derived": true
+      },
+      "source": "dfh_2010",
+      "locator": "Table 6, p. 27"
+    },
+    {
+      "id": "dfh_2006",
+      "study": "dfh_2010",
+      "period": {
+        "label": "2006/07",
+        "start": 2006
+      },
+      "population": "Nationals of the eight countries that joined the EU in 2004 who arrived in 2004 or later",
+      "a8_ratio": {
+        "printed": "1.60",
+        "value": 1.6
+      },
+      "natives_ratio": {
+        "printed": "0.89",
+        "value": 0.89
+      },
+      "ratio_of_ratios": {
+        "value": 1.8,
+        "derived": true
+      },
+      "source": "dfh_2010",
+      "locator": "Table 6, p. 27"
+    },
+    {
+      "id": "dfh_2007",
+      "study": "dfh_2010",
+      "period": {
+        "label": "2007/08",
+        "start": 2007
+      },
+      "population": "Nationals of the eight countries that joined the EU in 2004 who arrived in 2004 or later",
+      "a8_ratio": {
+        "printed": "1.35",
+        "value": 1.35
+      },
+      "natives_ratio": {
+        "printed": "0.88",
+        "value": 0.88
+      },
+      "ratio_of_ratios": {
+        "value": 1.53,
+        "derived": true
+      },
+      "source": "dfh_2010",
+      "locator": "Table 6, p. 27"
+    },
+    {
+      "id": "dfh_2008",
+      "study": "dfh_2010",
+      "period": {
+        "label": "2008/09",
+        "start": 2008
+      },
+      "population": "Nationals of the eight countries that joined the EU in 2004 who arrived in 2004 or later",
+      "a8_ratio": {
+        "printed": "1.37",
+        "value": 1.37
+      },
+      "natives_ratio": {
+        "printed": "0.80",
+        "value": 0.8
+      },
+      "ratio_of_ratios": {
+        "value": 1.71,
+        "derived": true
+      },
+      "source": "dfh_2010",
+      "locator": "Table 6, p. 27"
+    }
+  ],
+  "series": {
+    "df_2013": [
+      {
+        "year": 1995,
+        "all_immigrants": -4588,
+        "natives": -16615,
+        "eea": -602,
+        "non_eea": -3986,
+        "relative_ratio": 0.87
+      },
+      {
+        "year": 1996,
+        "all_immigrants": -4037,
+        "natives": -16296,
+        "eea": -364,
+        "non_eea": -3673,
+        "relative_ratio": 0.89
+      },
+      {
+        "year": 1997,
+        "all_immigrants": -1704,
+        "natives": 2608,
+        "eea": -8,
+        "non_eea": -1696,
+        "relative_ratio": 0.93
+      },
+      {
+        "year": 1998,
+        "all_immigrants": -1142,
+        "natives": 9668,
+        "eea": 161,
+        "non_eea": -1303,
+        "relative_ratio": 0.93
+      },
+      {
+        "year": 1999,
+        "all_immigrants": -861,
+        "natives": 18004,
+        "eea": 251,
+        "non_eea": -1112,
+        "relative_ratio": 0.92
+      },
+      {
+        "year": 2000,
+        "all_immigrants": -632,
+        "natives": 19710,
+        "eea": 468,
+        "non_eea": -1100,
+        "relative_ratio": 0.92
+      },
+      {
+        "year": 2001,
+        "all_immigrants": -1340,
+        "natives": 5004,
+        "eea": 1023,
+        "non_eea": -2363,
+        "relative_ratio": 0.95
+      },
+      {
+        "year": 2002,
+        "all_immigrants": -3791,
+        "natives": -11115,
+        "eea": 305,
+        "non_eea": -4096,
+        "relative_ratio": 0.94
+      },
+      {
+        "year": 2003,
+        "all_immigrants": -4275,
+        "natives": -23787,
+        "eea": 96,
+        "non_eea": -4371,
+        "relative_ratio": 0.96
+      },
+      {
+        "year": 2004,
+        "all_immigrants": -4239,
+        "natives": -26531,
+        "eea": 197,
+        "non_eea": -4436,
+        "relative_ratio": 0.98
+      },
+      {
+        "year": 2005,
+        "all_immigrants": -3486,
+        "natives": -27691,
+        "eea": 1630,
+        "non_eea": -5116,
+        "relative_ratio": 1
+      },
+      {
+        "year": 2006,
+        "all_immigrants": -1654,
+        "natives": -21387,
+        "eea": 2884,
+        "non_eea": -4538,
+        "relative_ratio": 1.02
+      },
+      {
+        "year": 2007,
+        "all_immigrants": -934,
+        "natives": -26881,
+        "eea": 2704,
+        "non_eea": -3638,
+        "relative_ratio": 1.04
+      },
+      {
+        "year": 2008,
+        "all_immigrants": -8635,
+        "natives": -80657,
+        "eea": 1033,
+        "non_eea": -9668,
+        "relative_ratio": 1.05
+      },
+      {
+        "year": 2009,
+        "all_immigrants": -14772,
+        "natives": -120173,
+        "eea": -1206,
+        "non_eea": -13566,
+        "relative_ratio": 1.04
+      },
+      {
+        "year": 2010,
+        "all_immigrants": -14402,
+        "natives": -126323,
+        "eea": 404,
+        "non_eea": -14806,
+        "relative_ratio": 1.07
+      },
+      {
+        "year": 2011,
+        "all_immigrants": -13252,
+        "natives": -115337,
+        "eea": -1733,
+        "non_eea": -11519,
+        "relative_ratio": 1.07
+      }
+    ],
+    "df_2013_cells": [
+      {
+        "year": 1995,
+        "natives": {
+          "expenditure": {
+            "printed": "268,771",
+            "value": 268771
+          },
+          "revenue": {
+            "printed": "252,156",
+            "value": 252156
+          }
+        },
+        "eea": {
+          "expenditure": {
+            "printed": "4,944",
+            "value": 4944
+          },
+          "revenue": {
+            "printed": "4,342",
+            "value": 4342
+          }
+        },
+        "non_eea": {
+          "expenditure": {
+            "printed": "20,147",
+            "value": 20147
+          },
+          "revenue": {
+            "printed": "16,161",
+            "value": 16161
+          }
+        }
+      },
+      {
+        "year": 1996,
+        "natives": {
+          "expenditure": {
+            "printed": "275,328",
+            "value": 275328
+          },
+          "revenue": {
+            "printed": "259,032",
+            "value": 259032
+          }
+        },
+        "eea": {
+          "expenditure": {
+            "printed": "4,509",
+            "value": 4509
+          },
+          "revenue": {
+            "printed": "4,145",
+            "value": 4145
+          }
+        },
+        "non_eea": {
+          "expenditure": {
+            "printed": "20,529",
+            "value": 20529
+          },
+          "revenue": {
+            "printed": "16,856",
+            "value": 16856
+          }
+        }
+      },
+      {
+        "year": 1997,
+        "natives": {
+          "expenditure": {
+            "printed": "278,905",
+            "value": 278905
+          },
+          "revenue": {
+            "printed": "281,513",
+            "value": 281513
+          }
+        },
+        "eea": {
+          "expenditure": {
+            "printed": "5,088",
+            "value": 5088
+          },
+          "revenue": {
+            "printed": "5,080",
+            "value": 5080
+          }
+        },
+        "non_eea": {
+          "expenditure": {
+            "printed": "21,819",
+            "value": 21819
+          },
+          "revenue": {
+            "printed": "20,123",
+            "value": 20123
+          }
+        }
+      },
+      {
+        "year": 1998,
+        "natives": {
+          "expenditure": {
+            "printed": "288,267",
+            "value": 288267
+          },
+          "revenue": {
+            "printed": "297,935",
+            "value": 297935
+          }
+        },
+        "eea": {
+          "expenditure": {
+            "printed": "5,687",
+            "value": 5687
+          },
+          "revenue": {
+            "printed": "5,848",
+            "value": 5848
+          }
+        },
+        "non_eea": {
+          "expenditure": {
+            "printed": "22,770",
+            "value": 22770
+          },
+          "revenue": {
+            "printed": "21,467",
+            "value": 21467
+          }
+        }
+      },
+      {
+        "year": 1999,
+        "natives": {
+          "expenditure": {
+            "printed": "299,373",
+            "value": 299373
+          },
+          "revenue": {
+            "printed": "317,377",
+            "value": 317377
+          }
+        },
+        "eea": {
+          "expenditure": {
+            "printed": "6,094",
+            "value": 6094
+          },
+          "revenue": {
+            "printed": "6,345",
+            "value": 6345
+          }
+        },
+        "non_eea": {
+          "expenditure": {
+            "printed": "24,237",
+            "value": 24237
+          },
+          "revenue": {
+            "printed": "23,125",
+            "value": 23125
+          }
+        }
+      },
+      {
+        "year": 2000,
+        "natives": {
+          "expenditure": {
+            "printed": "316,060",
+            "value": 316060
+          },
+          "revenue": {
+            "printed": "335,770",
+            "value": 335770
+          }
+        },
+        "eea": {
+          "expenditure": {
+            "printed": "6,359",
+            "value": 6359
+          },
+          "revenue": {
+            "printed": "6,827",
+            "value": 6827
+          }
+        },
+        "non_eea": {
+          "expenditure": {
+            "printed": "27,355",
+            "value": 27355
+          },
+          "revenue": {
+            "printed": "26,255",
+            "value": 26255
+          }
+        }
+      },
+      {
+        "year": 2001,
+        "natives": {
+          "expenditure": {
+            "printed": "335,759",
+            "value": 335759
+          },
+          "revenue": {
+            "printed": "340,763",
+            "value": 340763
+          }
+        },
+        "eea": {
+          "expenditure": {
+            "printed": "7,038",
+            "value": 7038
+          },
+          "revenue": {
+            "printed": "8,061",
+            "value": 8061
+          }
+        },
+        "non_eea": {
+          "expenditure": {
+            "printed": "29,695",
+            "value": 29695
+          },
+          "revenue": {
+            "printed": "27,332",
+            "value": 27332
+          }
+        },
+        "recent_eea": {
+          "expenditure": {
+            "printed": "521",
+            "value": 521
+          },
+          "revenue": {
+            "printed": "930",
+            "value": 930
+          }
+        },
+        "recent_non_eea": {
+          "expenditure": {
+            "printed": "1,627",
+            "value": 1627
+          },
+          "revenue": {
+            "printed": "2,374",
+            "value": 2374
+          }
+        }
+      },
+      {
+        "year": 2002,
+        "natives": {
+          "expenditure": {
+            "printed": "358,923",
+            "value": 358923
+          },
+          "revenue": {
+            "printed": "347,808",
+            "value": 347808
+          }
+        },
+        "eea": {
+          "expenditure": {
+            "printed": "7,825",
+            "value": 7825
+          },
+          "revenue": {
+            "printed": "8,130",
+            "value": 8130
+          }
+        },
+        "non_eea": {
+          "expenditure": {
+            "printed": "32,771",
+            "value": 32771
+          },
+          "revenue": {
+            "printed": "28,675",
+            "value": 28675
+          }
+        },
+        "recent_eea": {
+          "expenditure": {
+            "printed": "838",
+            "value": 838
+          },
+          "revenue": {
+            "printed": "1,200",
+            "value": 1200
+          }
+        },
+        "recent_non_eea": {
+          "expenditure": {
+            "printed": "3,237",
+            "value": 3237
+          },
+          "revenue": {
+            "printed": "3,954",
+            "value": 3954
+          }
+        }
+      },
+      {
+        "year": 2003,
+        "natives": {
+          "expenditure": {
+            "printed": "394,678",
+            "value": 394678
+          },
+          "revenue": {
+            "printed": "370,891",
+            "value": 370891
+          }
+        },
+        "eea": {
+          "expenditure": {
+            "printed": "8,944",
+            "value": 8944
+          },
+          "revenue": {
+            "printed": "9,040",
+            "value": 9040
+          }
+        },
+        "non_eea": {
+          "expenditure": {
+            "printed": "35,859",
+            "value": 35859
+          },
+          "revenue": {
+            "printed": "31,488",
+            "value": 31488
+          }
+        },
+        "recent_eea": {
+          "expenditure": {
+            "printed": "1,176",
+            "value": 1176
+          },
+          "revenue": {
+            "printed": "1,813",
+            "value": 1813
+          }
+        },
+        "recent_non_eea": {
+          "expenditure": {
+            "printed": "4,938",
+            "value": 4938
+          },
+          "revenue": {
+            "printed": "5,974",
+            "value": 5974
+          }
+        }
+      },
+      {
+        "year": 2004,
+        "natives": {
+          "expenditure": {
+            "printed": "421,556",
+            "value": 421556
+          },
+          "revenue": {
+            "printed": "395,025",
+            "value": 395025
+          }
+        },
+        "eea": {
+          "expenditure": {
+            "printed": "9,796",
+            "value": 9796
+          },
+          "revenue": {
+            "printed": "9,993",
+            "value": 9993
+          }
+        },
+        "non_eea": {
+          "expenditure": {
+            "printed": "39,408",
+            "value": 39408
+          },
+          "revenue": {
+            "printed": "34,972",
+            "value": 34972
+          }
+        },
+        "recent_eea": {
+          "expenditure": {
+            "printed": "1,801",
+            "value": 1801
+          },
+          "revenue": {
+            "printed": "2,365",
+            "value": 2365
+          }
+        },
+        "recent_non_eea": {
+          "expenditure": {
+            "printed": "7,147",
+            "value": 7147
+          },
+          "revenue": {
+            "printed": "7,743",
+            "value": 7743
+          }
+        }
+      },
+      {
+        "year": 2005,
+        "natives": {
+          "expenditure": {
+            "printed": "446,021",
+            "value": 446021
+          },
+          "revenue": {
+            "printed": "418,330",
+            "value": 418330
+          }
+        },
+        "eea": {
+          "expenditure": {
+            "printed": "10,905",
+            "value": 10905
+          },
+          "revenue": {
+            "printed": "12,535",
+            "value": 12535
+          }
+        },
+        "non_eea": {
+          "expenditure": {
+            "printed": "44,154",
+            "value": 44154
+          },
+          "revenue": {
+            "printed": "39,038",
+            "value": 39038
+          }
+        },
+        "recent_eea": {
+          "expenditure": {
+            "printed": "2,880",
+            "value": 2880
+          },
+          "revenue": {
+            "printed": "4,214",
+            "value": 4214
+          }
+        },
+        "recent_non_eea": {
+          "expenditure": {
+            "printed": "9,251",
+            "value": 9251
+          },
+          "revenue": {
+            "printed": "11,063",
+            "value": 11063
+          }
+        }
+      },
+      {
+        "year": 2006,
+        "natives": {
+          "expenditure": {
+            "printed": "462,716",
+            "value": 462716
+          },
+          "revenue": {
+            "printed": "441,329",
+            "value": 441329
+          }
+        },
+        "eea": {
+          "expenditure": {
+            "printed": "13,260",
+            "value": 13260
+          },
+          "revenue": {
+            "printed": "16,144",
+            "value": 16144
+          }
+        },
+        "non_eea": {
+          "expenditure": {
+            "printed": "47,070",
+            "value": 47070
+          },
+          "revenue": {
+            "printed": "42,532",
+            "value": 42532
+          }
+        },
+        "recent_eea": {
+          "expenditure": {
+            "printed": "4,150",
+            "value": 4150
+          },
+          "revenue": {
+            "printed": "6,599",
+            "value": 6599
+          }
+        },
+        "recent_non_eea": {
+          "expenditure": {
+            "printed": "12,026",
+            "value": 12026
+          },
+          "revenue": {
+            "printed": "14,102",
+            "value": 14102
+          }
+        }
+      },
+      {
+        "year": 2007,
+        "natives": {
+          "expenditure": {
+            "printed": "488,136",
+            "value": 488136
+          },
+          "revenue": {
+            "printed": "461,255",
+            "value": 461255
+          }
+        },
+        "eea": {
+          "expenditure": {
+            "printed": "19,314",
+            "value": 19314
+          },
+          "revenue": {
+            "printed": "22,018",
+            "value": 22018
+          }
+        },
+        "non_eea": {
+          "expenditure": {
+            "printed": "48,332",
+            "value": 48332
+          },
+          "revenue": {
+            "printed": "44,694",
+            "value": 44694
+          }
+        },
+        "recent_eea": {
+          "expenditure": {
+            "printed": "6,540",
+            "value": 6540
+          },
+          "revenue": {
+            "printed": "9,897",
+            "value": 9897
+          }
+        },
+        "recent_non_eea": {
+          "expenditure": {
+            "printed": "14,443",
+            "value": 14443
+          },
+          "revenue": {
+            "printed": "16,990",
+            "value": 16990
+          }
+        }
+      },
+      {
+        "year": 2008,
+        "natives": {
+          "expenditure": {
+            "printed": "527,084",
+            "value": 527084
+          },
+          "revenue": {
+            "printed": "446,427",
+            "value": 446427
+          }
+        },
+        "eea": {
+          "expenditure": {
+            "printed": "21,993",
+            "value": 21993
+          },
+          "revenue": {
+            "printed": "23,026",
+            "value": 23026
+          }
+        },
+        "non_eea": {
+          "expenditure": {
+            "printed": "54,002",
+            "value": 54002
+          },
+          "revenue": {
+            "printed": "44,334",
+            "value": 44334
+          }
+        },
+        "recent_eea": {
+          "expenditure": {
+            "printed": "7,875",
+            "value": 7875
+          },
+          "revenue": {
+            "printed": "11,454",
+            "value": 11454
+          }
+        },
+        "recent_non_eea": {
+          "expenditure": {
+            "printed": "18,195",
+            "value": 18195
+          },
+          "revenue": {
+            "printed": "18,130",
+            "value": 18130
+          }
+        }
+      },
+      {
+        "year": 2009,
+        "natives": {
+          "expenditure": {
+            "printed": "560,249",
+            "value": 560249
+          },
+          "revenue": {
+            "printed": "440,076",
+            "value": 440076
+          }
+        },
+        "eea": {
+          "expenditure": {
+            "printed": "23,852",
+            "value": 23852
+          },
+          "revenue": {
+            "printed": "22,646",
+            "value": 22646
+          }
+        },
+        "non_eea": {
+          "expenditure": {
+            "printed": "58,383",
+            "value": 58383
+          },
+          "revenue": {
+            "printed": "44,817",
+            "value": 44817
+          }
+        },
+        "recent_eea": {
+          "expenditure": {
+            "printed": "9,242",
+            "value": 9242
+          },
+          "revenue": {
+            "printed": "11,227",
+            "value": 11227
+          }
+        },
+        "recent_non_eea": {
+          "expenditure": {
+            "printed": "21,073",
+            "value": 21073
+          },
+          "revenue": {
+            "printed": "19,114",
+            "value": 19114
+          }
+        }
+      },
+      {
+        "year": 2010,
+        "natives": {
+          "expenditure": {
+            "printed": "574,226",
+            "value": 574226
+          },
+          "revenue": {
+            "printed": "447,903",
+            "value": 447903
+          }
+        },
+        "eea": {
+          "expenditure": {
+            "printed": "26,971",
+            "value": 26971
+          },
+          "revenue": {
+            "printed": "27,375",
+            "value": 27375
+          }
+        },
+        "non_eea": {
+          "expenditure": {
+            "printed": "60,671",
+            "value": 60671
+          },
+          "revenue": {
+            "printed": "45,865",
+            "value": 45865
+          }
+        },
+        "recent_eea": {
+          "expenditure": {
+            "printed": "11,942",
+            "value": 11942
+          },
+          "revenue": {
+            "printed": "15,320",
+            "value": 15320
+          }
+        },
+        "recent_non_eea": {
+          "expenditure": {
+            "printed": "23,944",
+            "value": 23944
+          },
+          "revenue": {
+            "printed": "19,938",
+            "value": 19938
+          }
+        }
+      },
+      {
+        "year": 2011,
+        "natives": {
+          "expenditure": {
+            "printed": "576,847",
+            "value": 576847
+          },
+          "revenue": {
+            "printed": "461,510",
+            "value": 461510
+          }
+        },
+        "eea": {
+          "expenditure": {
+            "printed": "27,895",
+            "value": 27895
+          },
+          "revenue": {
+            "printed": "26,162",
+            "value": 26162
+          }
+        },
+        "non_eea": {
+          "expenditure": {
+            "printed": "62,071",
+            "value": 62071
+          },
+          "revenue": {
+            "printed": "50,552",
+            "value": 50552
+          }
+        },
+        "recent_eea": {
+          "expenditure": {
+            "printed": "12,879",
+            "value": 12879
+          },
+          "revenue": {
+            "printed": "14,622",
+            "value": 14622
+          }
+        },
+        "recent_non_eea": {
+          "expenditure": {
+            "printed": "25,917",
+            "value": 25917
+          },
+          "revenue": {
+            "printed": "23,870",
+            "value": 23870
+          }
+        }
+      }
+    ],
+    "ippr_2005": [
+      {
+        "year": "1999-00",
+        "start": 1999,
+        "migrant_expenditure": {
+          "printed": "28,956",
+          "value": 28956
+        },
+        "migrant_revenue": {
+          "printed": "30,835",
+          "value": 30835
+        },
+        "uk_born_expenditure": {
+          "printed": "314,674",
+          "value": 314674
+        },
+        "uk_born_revenue": {
+          "printed": "318,453",
+          "value": 318453
+        },
+        "migrant_ratio": {
+          "printed": "1.06",
+          "value": 1.06
+        },
+        "uk_born_ratio": {
+          "printed": "1.01",
+          "value": 1.01
+        },
+        "ratio_of_ratios": {
+          "printed": "1.05",
+          "value": 1.05
+        },
+        "migrant_net": {
+          "printed": "1,880",
+          "value": 1880
+        },
+        "uk_born_net": {
+          "printed": "3,778",
+          "value": 3778
+        }
+      },
+      {
+        "year": "2000-01",
+        "start": 2000,
+        "migrant_expenditure": {
+          "printed": "31,802",
+          "value": 31802
+        },
+        "migrant_revenue": {
+          "printed": "33,494",
+          "value": 33494
+        },
+        "uk_born_expenditure": {
+          "printed": "335,253",
+          "value": 335253
+        },
+        "uk_born_revenue": {
+          "printed": "339,880",
+          "value": 339880
+        },
+        "migrant_ratio": {
+          "printed": "1.05",
+          "value": 1.05
+        },
+        "uk_born_ratio": {
+          "printed": "1.01",
+          "value": 1.01
+        },
+        "ratio_of_ratios": {
+          "printed": "1.04",
+          "value": 1.04
+        },
+        "migrant_net": {
+          "printed": "1,692",
+          "value": 1692
+        },
+        "uk_born_net": {
+          "printed": "4,627",
+          "value": 4627
+        }
+      },
+      {
+        "year": "2001-02",
+        "start": 2001,
+        "migrant_expenditure": {
+          "printed": "34,810",
+          "value": 34810
+        },
+        "migrant_revenue": {
+          "printed": "36,592",
+          "value": 36592
+        },
+        "uk_born_expenditure": {
+          "printed": "355,736",
+          "value": 355736
+        },
+        "uk_born_revenue": {
+          "printed": "343,815",
+          "value": 343815
+        },
+        "migrant_ratio": {
+          "printed": "1.05",
+          "value": 1.05
+        },
+        "uk_born_ratio": {
+          "printed": "0.97",
+          "value": 0.97
+        },
+        "ratio_of_ratios": {
+          "printed": "1.09",
+          "value": 1.09
+        },
+        "migrant_net": {
+          "printed": "1,782",
+          "value": 1782
+        },
+        "uk_born_net": {
+          "printed": "-11,921",
+          "value": -11921
+        }
+      },
+      {
+        "year": "2002-03",
+        "start": 2002,
+        "migrant_expenditure": {
+          "printed": "38,074",
+          "value": 38074
+        },
+        "migrant_revenue": {
+          "printed": "37,931",
+          "value": 37931
+        },
+        "uk_born_expenditure": {
+          "printed": "380,843",
+          "value": 380843
+        },
+        "uk_born_revenue": {
+          "printed": "349,785",
+          "value": 349785
+        },
+        "migrant_ratio": {
+          "printed": "1.00",
+          "value": 1
+        },
+        "uk_born_ratio": {
+          "printed": "0.92",
+          "value": 0.92
+        },
+        "ratio_of_ratios": {
+          "printed": "1.08",
+          "value": 1.08
+        },
+        "migrant_net": {
+          "printed": "-143",
+          "value": -143
+        },
+        "uk_born_net": {
+          "printed": "-31,058",
+          "value": -31058
+        }
+      },
+      {
+        "year": "2003-04",
+        "start": 2003,
+        "migrant_expenditure": {
+          "printed": "41,606",
+          "value": 41606
+        },
+        "migrant_revenue": {
+          "printed": "41,181",
+          "value": 41181
+        },
+        "uk_born_expenditure": {
+          "printed": "417,392",
+          "value": 417392
+        },
+        "uk_born_revenue": {
+          "printed": "369,356",
+          "value": 369356
+        },
+        "migrant_ratio": {
+          "printed": "0.99",
+          "value": 0.99
+        },
+        "uk_born_ratio": {
+          "printed": "0.88",
+          "value": 0.88
+        },
+        "ratio_of_ratios": {
+          "printed": "1.12",
+          "value": 1.12
+        },
+        "migrant_net": {
+          "printed": "-424",
+          "value": -424
+        },
+        "uk_born_net": {
+          "printed": "-48,036",
+          "value": -48036
+        }
+      }
+    ]
+  },
+  "mw_2016_table1": {
+    "Native": {
+      "expenditure": {
+        "printed": "629,064",
+        "value": 629064
+      },
+      "revenue": {
+        "printed": "541,327",
+        "value": 541327
+      },
+      "ratio": {
+        "printed": "0.86",
+        "value": 0.86
+      },
+      "relative_ratio": {
+        "printed": "1.00",
+        "value": 1
+      },
+      "net": {
+        "printed": "-87,827",
+        "value": -87827
+      }
+    },
+    "A10 pre-2001": {
+      "expenditure": {
+        "printed": "1,513",
+        "value": 1513
+      },
+      "revenue": {
+        "printed": "1,160",
+        "value": 1160
+      },
+      "ratio": {
+        "printed": "0.77",
+        "value": 0.77
+      },
+      "relative_ratio": {
+        "printed": "0.89",
+        "value": 0.89
+      },
+      "net": {
+        "printed": "-353",
+        "value": -353
+      }
+    },
+    "Other EEA pre-2001": {
+      "expenditure": {
+        "printed": "11,692",
+        "value": 11692
+      },
+      "revenue": {
+        "printed": "10,955",
+        "value": 10955
+      },
+      "ratio": {
+        "printed": "0.94",
+        "value": 0.94
+      },
+      "relative_ratio": {
+        "printed": "1.09",
+        "value": 1.09
+      },
+      "net": {
+        "printed": "-737",
+        "value": -737
+      }
+    },
+    "non-EEA pre-2001": {
+      "expenditure": {
+        "printed": "43,456",
+        "value": 43456
+      },
+      "revenue": {
+        "printed": "34,061",
+        "value": 34061
+      },
+      "ratio": {
+        "printed": "0.78",
+        "value": 0.78
+      },
+      "relative_ratio": {
+        "printed": "0.91",
+        "value": 0.91
+      },
+      "net": {
+        "printed": "-9,395",
+        "value": -9395
+      }
+    },
+    "recent A10": {
+      "expenditure": {
+        "printed": "14,345",
+        "value": 14345
+      },
+      "revenue": {
+        "printed": "11,489",
+        "value": 11489
+      },
+      "ratio": {
+        "printed": "0.80",
+        "value": 0.8
+      },
+      "relative_ratio": {
+        "printed": "0.93",
+        "value": 0.93
+      },
+      "net": {
+        "printed": "-2,855",
+        "value": -2855
+      }
+    },
+    "recent EEA other": {
+      "expenditure": {
+        "printed": "4,876",
+        "value": 4876
+      },
+      "revenue": {
+        "printed": "7,695",
+        "value": 7695
+      },
+      "ratio": {
+        "printed": "1.58",
+        "value": 1.58
+      },
+      "relative_ratio": {
+        "printed": "1.84",
+        "value": 1.84
+      },
+      "net": {
+        "printed": "2,819",
+        "value": 2819
+      }
+    },
+    "recent non-EEA": {
+      "expenditure": {
+        "printed": "30,701",
+        "value": 30701
+      },
+      "revenue": {
+        "printed": "24,466",
+        "value": 24466
+      },
+      "ratio": {
+        "printed": "0.80",
+        "value": 0.8
+      },
+      "relative_ratio": {
+        "printed": "0.93",
+        "value": 0.93
+      },
+      "net": {
+        "printed": "-6,235",
+        "value": -6235
+      }
+    }
+  },
+  "obr": [
+    {
+      "id": "obr_2013",
+      "edition": "Fiscal sustainability report, July 2013",
+      "horizon": "50 years, to 2062-63",
+      "comparison": "Net inward migration of 140,000 a year against no migration in or out",
+      "effect": "Net debt 99 per cent of GDP by 2062-63, against over 174 per cent with no migration",
+      "source": "obr_fsr_2013",
+      "locator": "para. A.44, p. 148"
+    },
+    {
+      "id": "obr_2016",
+      "edition": "Economic and fiscal outlook, November 2016",
+      "horizon": "5 years, to 2020-21",
+      "comparison": "The ONS principal migration assumption used after the referendum, against the ONS high migration variant that would otherwise have been used",
+      "effect": "Borrowing £5.9 billion higher in 2020-21",
+      "source": "obr_efo_2016_11",
+      "locator": "para. B.12, p. 241"
+    },
+    {
+      "id": "obr_2018",
+      "edition": "Fiscal sustainability report, July 2018",
+      "horizon": "50 years, to 2067-68",
+      "comparison": "245,000 or 85,000 a year against the baseline",
+      "effect": "At the higher figure the primary deficit 0.8 per cent of GDP and net debt 30 per cent of GDP lower by 2067-68; at the lower figure 1.1 and 39 higher",
+      "source": "obr_fsr_2018",
+      "locator": "para. 3.129, p. 101"
+    },
+    {
+      "id": "obr_2022",
+      "edition": "Fiscal risks and sustainability, July 2022",
+      "horizon": "50 years, to 2071-72",
+      "comparison": "Net migration of 205,000 a year in the ONS interim projections, against 129,000 in the OBR baseline",
+      "effect": "Net debt around 217 per cent of GDP in 2071-72, against 267 per cent in the baseline",
+      "source": "obr_frs_2022",
+      "locator": "para. 4.60, p. 155"
+    },
+    {
+      "id": "obr_2023",
+      "edition": "Fiscal risks and sustainability, July 2023",
+      "horizon": "50 years, to 2072-73",
+      "comparison": "Assumption raised from 129,000 to 245,000 a year",
+      "effect": "Primary deficit 1.1 and net debt 30 per cent of GDP lower by 2072-73",
+      "source": "obr_frs_2023",
+      "locator": "para. 4.48, p. 127"
+    },
+    {
+      "id": "obr_2024",
+      "edition": "Economic and fiscal outlook, March 2024 (Box 4.5)",
+      "horizon": "5 years, to 2028-29",
+      "comparison": "Higher migration scenario against the central forecast",
+      "effect": "Borrowing £19.9 billion lower and debt 3.1 per cent of GDP lower in 2028-29; £13.1 billion and 2.5 per cent if spending on public services rises with the population. The lower scenario is the same in reverse",
+      "source": "obr_box_2024_03",
+      "locator": "Box 4.5"
+    }
+  ],
+  "hmrc": [
+    {
+      "year": "2013-14",
+      "group": "eea",
+      "run": "first",
+      "value_m": 12111,
+      "derived": "Income Tax plus NICs less tax credits less Child Benefit, from the workbook's total rows",
+      "parts": {
+        "income_tax": {
+          "printed": "8,558",
+          "value": 8558,
+          "ref": {
+            "sheet": "B1 (2013-14)",
+            "cell": "E38"
+          }
+        },
+        "nics": {
+          "printed": "6,181",
+          "value": 6181,
+          "ref": {
+            "sheet": "B1 (2013-14)",
+            "cell": "H38"
+          }
+        },
+        "tax_credits": {
+          "printed": "1,892",
+          "value": 1892,
+          "ref": {
+            "sheet": "B1 (2013-14)",
+            "cell": "K38"
+          }
+        },
+        "child_benefit": {
+          "printed": "736",
+          "value": 736,
+          "ref": {
+            "sheet": "B1 (2013-14)",
+            "cell": "N38"
+          }
+        }
+      },
+      "source": "hmrc_2013_2016",
+      "locator": "sheets B1 and B5, 2013-14"
+    },
+    {
+      "year": "2013-14",
+      "group": "non_eea",
+      "run": "first",
+      "value_m": 12895,
+      "derived": "Income Tax plus NICs less tax credits less Child Benefit, from the workbook's total rows",
+      "parts": {
+        "income_tax": {
+          "printed": "10,143",
+          "value": 10143,
+          "ref": {
+            "sheet": "B5 (2013-14)",
+            "cell": "E74"
+          }
+        },
+        "nics": {
+          "printed": "6,709",
+          "value": 6709,
+          "ref": {
+            "sheet": "B5 (2013-14)",
+            "cell": "H74"
+          }
+        },
+        "tax_credits": {
+          "printed": "3,011",
+          "value": 3011,
+          "ref": {
+            "sheet": "B5 (2013-14)",
+            "cell": "K74"
+          }
+        },
+        "child_benefit": {
+          "printed": "946",
+          "value": 946,
+          "ref": {
+            "sheet": "B5 (2013-14)",
+            "cell": "N74"
+          }
+        }
+      },
+      "source": "hmrc_2013_2016",
+      "locator": "sheets B1 and B5, 2013-14"
+    },
+    {
+      "year": "2014-15",
+      "group": "eea",
+      "run": "first",
+      "value_m": 13551,
+      "derived": "Income Tax plus NICs less tax credits less Child Benefit, from the workbook's total rows",
+      "parts": {
+        "income_tax": {
+          "printed": "9,378",
+          "value": 9378,
+          "ref": {
+            "sheet": "B1 (2014-15)",
+            "cell": "E38"
+          }
+        },
+        "nics": {
+          "printed": "7,028",
+          "value": 7028,
+          "ref": {
+            "sheet": "B1 (2014-15)",
+            "cell": "H38"
+          }
+        },
+        "tax_credits": {
+          "printed": "2,045",
+          "value": 2045,
+          "ref": {
+            "sheet": "B1 (2014-15)",
+            "cell": "K38"
+          }
+        },
+        "child_benefit": {
+          "printed": "810",
+          "value": 810,
+          "ref": {
+            "sheet": "B1 (2014-15)",
+            "cell": "N38"
+          }
+        }
+      },
+      "source": "hmrc_2013_2016",
+      "locator": "sheets B1 and B5, 2014-15"
+    },
+    {
+      "year": "2014-15",
+      "group": "non_eea",
+      "run": "first",
+      "value_m": 13021,
+      "derived": "Income Tax plus NICs less tax credits less Child Benefit, from the workbook's total rows",
+      "parts": {
+        "income_tax": {
+          "printed": "10,290",
+          "value": 10290,
+          "ref": {
+            "sheet": "B5 (2014-15)",
+            "cell": "E74"
+          }
+        },
+        "nics": {
+          "printed": "6,851",
+          "value": 6851,
+          "ref": {
+            "sheet": "B5 (2014-15)",
+            "cell": "H74"
+          }
+        },
+        "tax_credits": {
+          "printed": "3,140",
+          "value": 3140,
+          "ref": {
+            "sheet": "B5 (2014-15)",
+            "cell": "K74"
+          }
+        },
+        "child_benefit": {
+          "printed": "980",
+          "value": 980,
+          "ref": {
+            "sheet": "B5 (2014-15)",
+            "cell": "N74"
+          }
+        }
+      },
+      "source": "hmrc_2013_2016",
+      "locator": "sheets B1 and B5, 2014-15"
+    },
+    {
+      "year": "2015-16",
+      "group": "eea",
+      "run": "first",
+      "value_m": 15542,
+      "derived": "Income Tax plus NICs less tax credits less Child Benefit, from the workbook's total rows",
+      "parts": {
+        "income_tax": {
+          "printed": "10,619",
+          "value": 10619,
+          "ref": {
+            "sheet": "B1 (2015-16)",
+            "cell": "E41"
+          }
+        },
+        "nics": {
+          "printed": "8,003",
+          "value": 8003,
+          "ref": {
+            "sheet": "B1 (2015-16)",
+            "cell": "H41"
+          }
+        },
+        "tax_credits": {
+          "printed": "2,195",
+          "value": 2195,
+          "ref": {
+            "sheet": "B1 (2015-16)",
+            "cell": "K41"
+          }
+        },
+        "child_benefit": {
+          "printed": "885",
+          "value": 885,
+          "ref": {
+            "sheet": "B1 (2015-16)",
+            "cell": "N41"
+          }
+        }
+      },
+      "source": "hmrc_2013_2016",
+      "locator": "sheets B1 and B5, 2015-16"
+    },
+    {
+      "year": "2015-16",
+      "group": "non_eea",
+      "run": "first",
+      "value_m": 14066,
+      "derived": "Income Tax plus NICs less tax credits less Child Benefit, from the workbook's total rows",
+      "parts": {
+        "income_tax": {
+          "printed": "11,064",
+          "value": 11064,
+          "ref": {
+            "sheet": "B5 (2015-16)",
+            "cell": "E74"
+          }
+        },
+        "nics": {
+          "printed": "7,244",
+          "value": 7244,
+          "ref": {
+            "sheet": "B5 (2015-16)",
+            "cell": "H74"
+          }
+        },
+        "tax_credits": {
+          "printed": "3,237",
+          "value": 3237,
+          "ref": {
+            "sheet": "B5 (2015-16)",
+            "cell": "K74"
+          }
+        },
+        "child_benefit": {
+          "printed": "1,005",
+          "value": 1005,
+          "ref": {
+            "sheet": "B5 (2015-16)",
+            "cell": "N74"
+          }
+        }
+      },
+      "source": "hmrc_2013_2016",
+      "locator": "sheets B1 and B5, 2015-16"
+    },
+    {
+      "year": "2016-17",
+      "group": "eea",
+      "run": "second",
+      "value_m": 18100,
+      "printed": "£18.1 billion",
+      "source": "hmrc_2016_17",
+      "locator": "Main points, p. 2"
+    },
+    {
+      "year": "2016-17",
+      "group": "non_eea",
+      "run": "second",
+      "value_m": 15800,
+      "printed": "£15.8 billion",
+      "source": "hmrc_2016_17",
+      "locator": "Main points, p. 2"
+    },
+    {
+      "year": "2017-18",
+      "group": "eea",
+      "run": "second",
+      "value_m": 20700,
+      "printed": "£20.7 billion",
+      "source": "hmrc_2017_18",
+      "locator": "Key points"
+    },
+    {
+      "year": "2017-18",
+      "group": "non_eea",
+      "run": "second",
+      "value_m": 17800,
+      "printed": "£17.8 billion",
+      "source": "hmrc_2017_18",
+      "locator": "Key points"
+    },
+    {
+      "year": "2018-19",
+      "group": "eea",
+      "run": "second",
+      "value_m": 22400,
+      "printed": "£22.4 billion",
+      "source": "hmrc_2018_19",
+      "locator": "Key points"
+    },
+    {
+      "year": "2018-19",
+      "group": "non_eea",
+      "run": "second",
+      "value_m": 20000,
+      "printed": "£20.0 billion",
+      "source": "hmrc_2018_19",
+      "locator": "Key points"
+    },
+    {
+      "year": "2019-20",
+      "group": "eea",
+      "run": "second",
+      "value_m": 24400,
+      "printed": "£24.4 billion",
+      "source": "hmrc_2019_20",
+      "locator": "Key points"
+    },
+    {
+      "year": "2019-20",
+      "group": "non_eea",
+      "run": "second",
+      "value_m": 22800,
+      "printed": "£22.8 billion",
+      "source": "hmrc_2019_20",
+      "locator": "Key points"
+    }
+  ],
+  "asylum": [
+    {
+      "id": "ho_support_2223",
+      "year": "2022-23",
+      "label": "Asylum support spend",
+      "value_m": 3600,
+      "printed": "£3.6 billion",
+      "source": "ho_ara_2023_24",
+      "locator": "p. 82"
+    },
+    {
+      "id": "ho_support_2324",
+      "year": "2023-24",
+      "label": "Asylum support spend",
+      "value_m": 4700,
+      "printed": "£4.7 billion",
+      "source": "ho_ara_2023_24",
+      "locator": "p. 82"
+    },
+    {
+      "id": "ho_note_2223",
+      "year": "2022-23",
+      "label": "Asylum costs (expenditure note)",
+      "value_k": 3046789,
+      "source": "ho_ara_2023_24",
+      "locator": "note 3, p. 243"
+    },
+    {
+      "id": "ho_note_2324",
+      "year": "2023-24",
+      "label": "Asylum costs (expenditure note)",
+      "value_k": 3999778,
+      "source": "ho_ara_2023_24",
+      "locator": "note 3, p. 243"
+    },
+    {
+      "id": "ho_note_2425",
+      "year": "2024-25",
+      "label": "Asylum costs (excluding grants) (expenditure note, restated)",
+      "value_k": 3195769,
+      "source": "ho_ara_2025_26",
+      "locator": "note 2, p. 276"
+    },
+    {
+      "id": "ho_note_2526",
+      "year": "2025-26",
+      "label": "Asylum costs (excluding grants) (expenditure note)",
+      "value_k": 2962335,
+      "source": "ho_ara_2025_26",
+      "locator": "note 2, p. 276"
+    }
+  ],
+  "left_out": [
+    {
+      "what": "Rowthorn (2008), Oxford Review of Economic Policy",
+      "why": "Paywalled; its figures were seen only as quoted by others."
+    },
+    {
+      "what": "House of Lords Economic Affairs Committee (2008), The Economic Impact of Immigration",
+      "why": "The report page could not be read (HTTP 403)."
+    },
+    {
+      "what": "Rowthorn (2014), Civitas",
+      "why": "The report could not be reached; its figures were seen only in a later summary."
+    },
+    {
+      "what": "Dustmann and Frattini (2014), Economic Journal",
+      "why": "The published version is paywalled. Its totals differ from the 2013 discussion paper used here."
+    },
+    {
+      "what": "Estimates of what arrivals pay and receive over their lifetimes, including those in Oxford Economics (2018) and later studies",
+      "why": "These count different things, over a lifetime rather than a year, and are compared on one basis in the finding on fiscal estimates."
+    }
+  ]
+}

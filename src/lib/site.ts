@@ -6,6 +6,7 @@ import { getAllPcons } from "./pcon-data";
 import { canonicalAreaCode } from "./area-codes";
 import { formatPlaceCount } from "./coverage";
 import { alternateNames, placeSameAs, plainPlaceName } from "./place-names";
+import { citationSubjectOf } from "./citations";
 import { DATASET_HUB_PATHS } from "./dataset-hub-paths";
 
 export const SITE_NAME = "UK Demographics";
@@ -15,6 +16,29 @@ export const DEFAULT_DESCRIPTION =
 export const DEFAULT_SOCIAL_IMAGE_PATH = "/og-card.png";
 
 export type StructuredDataNode = Record<string, unknown>;
+
+/**
+ * The site's Organization node, shared by BaseLayout and MapLayout. alternateName holds
+ * the spellings other documents use for the site; subjectOf lists reports by other
+ * bodies that cite it (src/data/lookups/citations.json). No sameAs: the site is
+ * anonymous, and a machine-readable link to a personal account would undo that.
+ */
+export function organizationNode(siteOrigin: URL | string = SITE_URL): StructuredDataNode {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
+    name: SITE_NAME,
+    alternateName: ["ukdemographics.co.uk", "UKDemographics"],
+    description: "An independent demographic research project publishing population, Census and projection figures for local authorities and constituencies, each with its published source.",
+    url: SITE_URL,
+    logo: {
+      "@type": "ImageObject",
+      url: new URL("/favicon.svg", siteOrigin).toString()
+    },
+    subjectOf: citationSubjectOf(SITE_URL)
+  };
+}
 
 /** The release diary and its feed. The entries are in src/lib/releases.ts. */
 export const RELEASES_PATH = "/releases/";
@@ -52,6 +76,10 @@ const INDEXABLE_STATIC_PATHS = [
   "/housing/",
   "/methodology/",
   "/migration/",
+  "/migration/arrivals-and-departures/",
+  "/migration/by-region/",
+  "/migration/fiscal-estimates/",
+  "/migration/money-sent-abroad/",
   "/national/",
   "/maps/",
   "/places/",
@@ -167,10 +195,16 @@ export function getPublicPlaceRegions(): Array<{ regionName: string; countryName
 
 export function getIndexableSitePaths(): string[] {
   const paths = new Set<string>(INDEXABLE_STATIC_PATHS);
-  for (const county of publicCounties) paths.add(countyPath(county.name));
+  // Each county council area and region also has a population change page: its
+  // councils added together (src/lib/change-areas.ts builds the same addresses).
+  for (const county of publicCounties) {
+    paths.add(countyPath(county.name));
+    paths.add(`${countyPath(county.name)}population-change/`);
+  }
 
   for (const region of getPublicPlaceRegions()) {
     paths.add(buildPublicPlaceRegionPath(region.regionName));
+    paths.add(`${buildPublicPlaceRegionPath(region.regionName)}population-change/`);
   }
 
   for (const area of getPublicPlaceAreas()) {
