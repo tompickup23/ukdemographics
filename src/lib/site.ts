@@ -39,6 +39,11 @@ export function organizationNode(siteOrigin: URL | string = SITE_URL): Structure
   };
 }
 
+/** The release diary and its feed. The entries are in src/lib/releases.ts. */
+export const RELEASES_PATH = "/releases/";
+export const FEED_PATH = "/feed.xml";
+export const FEED_TITLE = `${SITE_NAME} releases`;
+
 export interface ReleaseEntry {
   date: string;
   title: string;
@@ -70,6 +75,9 @@ const INDEXABLE_STATIC_PATHS = [
   "/housing/",
   "/methodology/",
   "/migration/",
+  "/migration/arrivals-and-departures/",
+  "/migration/fiscal-estimates/",
+  "/migration/money-sent-abroad/",
   "/national/",
   "/maps/",
   "/places/",
@@ -205,8 +213,11 @@ export function getIndexableSitePaths(): string[] {
   // Age pyramids: the hub and one page per council, on the place page's slug
   // (src/lib/age-pyramid.ts builds the same addresses from the same names).
   paths.add("/population-pyramids/");
+  // Components of population change (R628): the hub and one page per council, same slugs.
+  paths.add("/population-change/");
   for (const area of getPublicPlaceAreas()) {
     paths.add(`${buildPlacePath(area)}population-pyramid/`);
+    paths.add(`${buildPlacePath(area)}population-change/`);
   }
 
   return [...paths].sort((a, b) => a.localeCompare(b));

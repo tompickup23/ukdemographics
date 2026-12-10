@@ -2,10 +2,20 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import rawProjections from "../data/live/ethnic-projections.json";
 import { summariseModelSpread } from "../lib/model-spread";
+import ltim from "../data/live/ons-ltim.json";
+import { formatDay } from "../lib/section-dates";
 
 // Every figure about the two-model spread is read from the projection file.
 const spread = summariseModelSpread((rawProjections as any).areas);
 const pp = (n: number) => n.toFixed(1);
+
+// The ONS net migration line is read from the same file as /migration/.
+const ltimLatest = (ltim as any).headline.latest;
+const ltimPeak = (ltim as any).headline.peak;
+const ltimNet = ltimLatest.uncertainty.net_migration;
+const ltimLevel: number = (ltim as any).uncertainty.level_percent;
+const ltimLabel = (label: string) => label.replace(/(\d{2})$/, "20$1");
+const num = (n: number) => n.toLocaleString("en-GB");
 ---
 
 <BaseLayout title="Methodology" description="How the UK Demographics projection model works. Hamilton-Perry CCR methodology, Census-direct data, validation against NEWETHPOP.">
@@ -31,9 +41,9 @@ const pp = (n: number) => n.toFixed(1);
 
   <section id="migration-data">
     <h2>Migration data sources (YE March 2026)</h2>
-    <p>For migration-specific surfaces, UK Demographics tracks the Home Office Immigration Statistics quarterly release and the ONS Long-Term International Migration provisional estimates. Both were published 21 May 2026.</p>
+    <p>For migration-specific surfaces, UK Demographics tracks the Home Office Immigration Statistics quarterly release and the ONS Long-Term International Migration provisional estimates. The Home Office figures below are from its release of 21 May 2026; the ONS figures are from its release of {formatDay((ltim as any).release_date)}.</p>
     <ul>
-      <li><strong>ONS LTIM YE Dec 2025:</strong> Net migration 171,000 (95 percent CI 145,000 to 197,000). Peak 944,000 YE Mar 2023. Methodology shifted from International Passenger Survey (IPS) to RAPID + HOBID admin data from YE June 2021 onwards, so pre-2021 estimates are NOT directly comparable. See the <a href="/migration/">net migration page</a> for the full revisions tracker and the LTIM vs Home Office vs DWP NINo triangulation.</li>
+      <li><strong>ONS LTIM {ltimLabel(ltimLatest.label)}:</strong> Net migration {num(ltimLatest.net_migration_all)} ({ltimLevel} percent revision interval {num(ltimNet.lower)} to {num(ltimNet.upper)}). Peak {num(ltimPeak.net_migration_all)} {ltimLabel(ltimPeak.label)}. Methodology shifted from International Passenger Survey (IPS) to RAPID + HOBID admin data from YE June 2021 onwards, so pre-2021 estimates are NOT directly comparable. See the <a href="/migration/">net migration page</a> for the full revisions tracker and the LTIM vs Home Office vs DWP NINo triangulation.</li>
       <li><strong>Home Office YE Mar 2026:</strong> 778,625 non-visit visas granted (study 412,825, work 252,775, family 62,470, other 50,555). Skilled Worker visas 111,000 (-76 percent from YE Dec 2023 peak), driven by the Health and Care Worker route collapse (Caring Personal Service grants fell from 108,000 to 1,400). 94,000 asylum claims (-12 percent YoY), 128,000 decisions (+32 percent), grant rate 39 percent (down from 49 percent). Backlog 49,000 (-55 percent). 39,000 returns (+7 percent). 23,000 entered detention.</li>
       <li><strong>EU Settlement Scheme:</strong> 371,000 settled-status grants in YE Mar 2026, up 12 percent. Not counted as immigration in LTIM because it confirms status for people already in the UK.</li>
     </ul>

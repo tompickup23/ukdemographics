@@ -233,3 +233,109 @@ count is a separate change, to test after this one.
   one's deploy date here when it lands.
 - Deployed inside the window: PR 148 (neighbour links, related findings, /about/), merged
   `c0b7479a`, deploy run 42011618134 green at 10:44 UTC on 5 November 2026.
+- The rest, from `gh pr view` and `gh run list` on 18 November 2026, in order of merge except PR 163, the last. Deploy runs end at the
+  UTC time given; a cancelled run is covered by the next green one, which carries its commit.
+  - PR 143 (density and median age, place page body): merged `7dac38a4`, run 42015262193 green
+    at 11:12 UTC on 5 November.
+  - PRs 144 and 147 (schema, the plain name under the H1, the cite block; hub titles and
+    descriptions): merged `1b02f328` and `66e397d3`; 144's own run was cancelled, and run
+    42042027389 for `66e397d3` carried both, green at 14:18 UTC on 5 November.
+  - PR 158 (age pyramids): merged `7aa37109`, run 42792135346 green at 09:50 UTC on 10
+    November. It adds 318 addresses under `/places/<slug>/population-pyramid/` and changes no
+    place page; `ctr-by-arm.mjs` counts exact place addresses, so they fall outside the arms.
+  - PR 160 (postcode line under each search box): merged `1482abd0`, run 42994861405 green at
+    09:35 UTC on 11 November. It touches no place page file.
+  - PR 161 (phone overflow, spacing before links in the shell): merged `d630175b`, run
+    43019654913 green at 12:35 UTC on 11 November. Shell change on every page.
+  - PR 162 (contrast tokens and label ink, `global.css`): merged `9f7192f3`, run 43021863468
+    green at 12:51 UTC on 11 November. Colours on every page; no text change.
+  - PR 167 (footer line on Cloudflare Web Analytics, dashboards, constituency pages): merged
+    `7cc09c10`, run 43701022152 green at 10:06 UTC on 15 November. Footer text on every page.
+  - PR 169 (footer names the publisher): merged `8506aebc`, run 43764035285 green at 21:43 UTC
+    on 15 November. Footer text on every page.
+  - PR 163 (population change): merged `16259904`, run 44324569980 green at 14:49 UTC on 18
+    November. It adds 318 addresses under `/places/<slug>/population-change/` and the hub
+    `/population-change/`, and changes no place page; like the pyramids, they fall outside the arms.
+  - The weekly data refresh of 16 November (`c1ee115`, run 43927316550, 18:29 UTC) changed
+    stop and search and SEN data only.
+- After that list, from `gh run list` on 27 November 2026 (no other deploy run between 18 and 27 November):
+  - PR 170 (this log, docs only): merged `e83645ed`, run 44337961955 green at 15:57 UTC on 18
+    November. No page changes.
+  - PR 173 (releases feed and the releases page, R950): merged `a086296b`, run 45996725907
+    green at 12:26 UTC on 27 November. It adds `/feed.xml`, brings `/releases/` up to date and
+    puts one feed link tag in the head of every page, place pages included. No place page
+    title, meta description or body text changes.
+  - PR 174 (this log, docs only): merged `246ec9a4`, run 46021354058 green at 15:16 UTC on 27
+    November. No page changes.
+  - PR 176 (the ONS provisional UK population for mid-2026 on `/national/`, R951): merged
+    `06d4059a`, run 46043612420 green at 17:54 UTC on 27 November. It changes `/national/`,
+    `/releases/` and `/feed.xml` only. No place page changes; `/places/burnley/` read live
+    after the deploy does not carry the figure.
+  - PR 177 (this log, docs only): merged `b01bcb7c`, run 46068772355 green at 21:31 UTC on 27
+    November. No page changes.
+  - PR 183 (net migration, ONS year ending June 2026): merged `71d5266d`, run 46771726331
+    green at 23:52 UTC on 1 December. It changes `/migration/`, `/methodology/` and
+    `/sources/` only. No place page changes.
+  - 3 December, the last day of the window: PRs 182 and 181 (workflow action versions), then
+    184, 185, 188 and 189 (data files, scripts, tests and the fiscal ledger library; no page
+    imports any of them). Merged `d41f867e`, `6efc850c`, `600239e5`, `959bc4d2`, `4fc42339`
+    and `470f68d3`. Run 47007482355 (`6efc850c`) green at 01:12 UTC and run 47009815587
+    (`470f68d3`) green at 01:37 UTC; the runs between were cancelled by the next merge. No
+    rendered page changes; `/`, `/places/burnley/` and `/migration/` read live after the
+    last deploy.
+  - PR 195 (this log, docs only): merged `202083e9`, run 47016568929 green at 02:17 UTC on 3
+    December. No page changes.
+  - PR 186 (the finding `/findings/fiscal-estimates-one-basis/`) and PR 187 (the new page
+    `/migration/arrivals-and-departures/`, with entries in `/migration/`, site search, the
+    sitemap and `llms.txt`): merged `88e6d889` and `6b90e8f2`. Run 47081139633 (`6b90e8f2`)
+    green at 10:11 UTC on 3 December; the run for `88e6d889` was cancelled by it. No place page
+    changes; `/places/burnley/` read live after the deploy carries no link to the new page.
+- None of these changes a place page title or meta description, and each change after 5
+  November reached every arm alike. Read the arms as planned and report these dates beside
+  the result.
+
+## T08 result
+
+Measured 10 December 2026. The former arms have converged: the former control and A pages
+moved up to and past B's rate, as the 2 November result said they should once every place
+page carried arm B's listing.
+
+**Data.** Google Search Console, URL-prefix property `https://ukdemographics.co.uk/`,
+Performance, web search, Pages, custom range 6 November to 3 December 2026, filtered with the
+regex `^https://ukdemographics\.co\.uk/places/[^/]+/$` (place pages only, so the 1,000 row cap
+on the unfiltered table cannot cut any off). Read by hand in the Search Console web interface
+on 10 December 2026. The filter returned 320 rows (318 place pages, `/places/counties/` and a
+stray `/places/isles-scilly/` with one impression) summing to 4,725 clicks and 732,501
+impressions, matching the filtered totals on the report's cards (4.73k and 733k). The rows,
+with average position, are in `after-2026-12/place-pages-2026-11-06_to_2026-12-03.csv`.
+There is no Domain property (`sc-domain:ukdemographics.co.uk` returned no access), which is
+one of R381's open items.
+
+**Method.** `node scripts/seo/ctr-by-arm.mjs docs/seo/after-2026-12/place-pages-2026-11-06_to_2026-12-03.csv`,
+which drops the 15 pages in `listing-test-exclusions-2026-10.csv`, as on 2 November. Average
+position by arm is the impression-weighted mean of the page positions in the same file.
+
+| Former arm | Pages | Clicks | Impressions | Clicks per impression | 4 to 31 October | Average position |
+|---|---:|---:|---:|---:|---:|---:|
+| Control | 106 | 1,252 | 197,559 | 0.634% | 0.354% | 7.43 |
+| A (breadth, no number) | 97 | 1,444 | 214,870 | 0.672% | 0.490% | 7.20 |
+| B (breadth plus data year) | 100 | 1,881 | 296,469 | 0.634% | 0.618% | 7.05 |
+| All three | 303 | 4,577 | 708,898 | 0.646% | 0.510% | |
+
+**Robustness.** Without each arm's three highest-click pages: control 0.649%, A 0.653%, B
+0.600%. Median page rate among pages with 500 or more impressions: control 0.604% (82 pages),
+A 0.676% (76), B 0.630% (78). With the 15 excluded pages kept: control 0.630%, A 0.672%, B
+0.636%.
+
+**What this does and does not show.** Every place page has carried the same listing since PR
+130 (arm B's title, description and opening sentence, merged 3 November 2026) and PR 146 (the
+mid-2025 estimate first in the answer box, deployed 5 November), so the arms are no longer a
+test: the former arms' convergence is the expected sign that the rollout reached every page.
+The rise across all place pages, from 0.510% in October to 0.646%, covers both changes and a
+different four weeks of the year, so it cannot be credited to either change alone. The body
+changes listed under the T08 clock reached every arm alike, and none changed a place page
+title or meta description.
+
+**Next.** The population first listing is now the baseline. The place page changes held for
+this read (R357, R618, R624 and the place page links) can go ahead; measure the next listing
+change against this table.
