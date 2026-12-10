@@ -1,0 +1,35 @@
+{
+  "dataset": "slc_student_loans",
+  "publisher": "Student Loans Company",
+  "cadence": "annual",
+  "landing": "https://www.gov.uk/government/statistics/student-loans-in-england-2025-to-2026",
+  "note": "Figures are read from Table 3A by scripts/build/build-fiscal-observed-lines.mjs into src/data/live/fiscal-observed-lines.json.",
+  "current": {
+    "fileName": "slcsp012026.xlsx",
+    "fileSha256": "9e1e524997974aa3251bc138f07d97437cb551d7b3a1c944cad0be2bdd863dd1",
+    "sizeBytes": 345455,
+    "sourceUrl": "https://assets.publishing.service.gov.uk/media/6a44d1241a04d4dae8b8155e/slcsp012026.xlsx",
+    "edition": "Student loans in England: 2025 to 2026",
+    "landingPage": "https://www.gov.uk/government/statistics/student-loans-in-england-2025-to-2026"
+  },
+  "attempts": [
+    {
+      "url": "https://assets.publishing.service.gov.uk/media/6a44d1241a04d4dae8b8155e/slcsp012026.xlsx",
+      "attempted_at": "2026-12-02T21:34:17.438Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "9e1e524997974aa3251bc138f07d97437cb551d7b3a1c944cad0be2bdd863dd1",
+      "bytes": 345455,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "slcsp012026.xlsx",
+      "attachment_title": "Student Loans in England: Financial Year 2025-26 - Tables",
+      "landing_page": "https://www.gov.uk/government/statistics/student-loans-in-england-2025-to-2026",
+      "edition": "Student loans in England: 2025 to 2026",
+      "edition_first_published_at": "2026-06-18T09:30:00+01:00",
+      "edition_updated_at": "2026-07-02T09:33:07+01:00",
+      "etag": "\"6a44d124-5456f\"",
+      "last_modified": "Wed, 01 Jul 2026 08:34:44 GMT"
+    }
+  ]
+}
