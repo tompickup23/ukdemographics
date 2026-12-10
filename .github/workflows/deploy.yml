@@ -25,7 +25,7 @@ jobs:
         # their templates (src/pages/sitemap.xml.ts). A shallow clone has none.
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -61,7 +61,7 @@ jobs:
           path: |
             playwright-report
             test-results
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -75,7 +75,7 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       # Submit only URLs whose sitemap lastmod identifies a real same-day

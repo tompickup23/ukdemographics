@@ -1,0 +1,4943 @@
+{
+  "source": "ONS Long-term international migration, provisional: year ending June 2026 (released 26 November 2026). Tables 7a, 7b, 7c, 7d.",
+  "source_title": "Long-term international migration, provisional: year ending June 2026",
+  "source_url": "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/bulletins/longterminternationalmigrationprovisional/yearendingjune2026",
+  "dataset_url": "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/datasets/longterminternationalimmigrationemigrationandnetmigrationflowsprovisional",
+  "source_file": {
+    "name": "ltim-ye-jun-2026-nov2026publication.xlsx",
+    "sha256": "589660bb050a4706aecb79c5615e2cdac1cb259b3d76ee67d774c1b47127cafc"
+  },
+  "release_date": "2026-11-26",
+  "next_release": "2027-05-27",
+  "notes": [
+    "Net migration is calculated by subtracting emigration estimates from immigration estimates. We do this with unrounded estimates so the rounded numbers may not always match this calculation exactly.",
+    "Some time periods are marked as R. This means the estimates for this period have been revised. In this publication we have revised our estimates from YE March 2025 to YE December 2025, using travel data that was not previously available. When comparing estimates in this publication with those in earlier publications, please be aware that some revisions are not visible after rounding. Some time periods are marked as P. This means estimates for the period are provisional. Estimates remain provisional until we have sufficient travel data to determine whether or not the individuals concerned have stayed in or out of the UK long term (12 months). You can read more about our provisional estimates in our methodology documents, please see the cover sheet for more information on these.",
+    "Estimates are generated for EU settled status, EU+ visa holding and Irish nationals' immigration and emigration. These are then added together to estimate the \"All EU+\" totals. Calculations are done on unrounded estimates so the rounded numbers provided here may not always match this calculation exactly.",
+    "Our estimates are based solely on administrative data (Home Office Border and Immigration data, DWP National Insurance Number data, Registration and Population Interaction Database (RAPID) data). Our first two releases for each time period do not have complete data to say whether the individuals will stay in or out of the UK long term (12 months) so we have to make assumptions. Our initial estimates are therefore provisional. In the FIRST subsequent publication, when we have 6 months of travel data, we make provisional adjustments to the initial estimates. In the SECOND subsequent publication, when we have 12 months of travel data, we complete the adjustments to the estimates.",
+    "YE March and June 2025 for British nationals and total estimates of migration have remained provisional in this release due the delay in Registration and Population Interaction Database (RAPID) data, these will have their final standard set of revisions applied in the next release."
+  ],
+  "tables": {
+    "british": {
+      "table": "7a",
+      "title": "Table 7a: Long-term international immigration, emigration and net migration of British nationals by age group and sex, using new approach to producing migration estimates [definition 2]"
+    },
+    "eu_plus_visa": {
+      "table": "7b",
+      "title": "Table 7b: Long-term international immigration, emigration and net migration of EU+ visa holding nationals by age group and sex, using new approach to producing migration estimates [definition 3]"
+    },
+    "eu_settled": {
+      "table": "7c",
+      "title": "Table 7c: Long-term international immigration, emigration and net migration of EU settled status nationals by age group and sex, using new approach to producing migration estimates [definition 3]"
+    },
+    "non_eu_plus": {
+      "table": "7d",
+      "title": "Table 7d: Long-term international immigration, emigration and net migration of non-EU+ nationals by age group and sex, using new approach to producing migration estimates [definition 4]"
+    }
+  },
+  "by_age_sex": {
+    "british": [
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 166000,
+          "under_16": 16000,
+          "16_24": 25000,
+          "25_34": 55000,
+          "35_44": 35000,
+          "45_54": 19000,
+          "55_64": 11000,
+          "65_plus": 5000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 88000,
+          "under_16": 8000,
+          "16_24": 12000,
+          "25_34": 29000,
+          "35_44": 21000,
+          "45_54": 11000,
+          "55_64": 5000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 78000,
+          "under_16": 7000,
+          "16_24": 13000,
+          "25_34": 26000,
+          "35_44": 14000,
+          "45_54": 8000,
+          "55_64": 6000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 161000,
+          "under_16": 15000,
+          "16_24": 24000,
+          "25_34": 53000,
+          "35_44": 34000,
+          "45_54": 19000,
+          "55_64": 11000,
+          "65_plus": 5000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 85000,
+          "under_16": 8000,
+          "16_24": 11000,
+          "25_34": 28000,
+          "35_44": 20000,
+          "45_54": 11000,
+          "55_64": 5000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 75000,
+          "under_16": 7000,
+          "16_24": 12000,
+          "25_34": 25000,
+          "35_44": 14000,
+          "45_54": 8000,
+          "55_64": 5000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 150000,
+          "under_16": 15000,
+          "16_24": 22000,
+          "25_34": 49000,
+          "35_44": 32000,
+          "45_54": 18000,
+          "55_64": 10000,
+          "65_plus": 5000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 80000,
+          "under_16": 8000,
+          "16_24": 11000,
+          "25_34": 26000,
+          "35_44": 19000,
+          "45_54": 10000,
+          "55_64": 5000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 70000,
+          "under_16": 7000,
+          "16_24": 11000,
+          "25_34": 23000,
+          "35_44": 13000,
+          "45_54": 8000,
+          "55_64": 5000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 142000,
+          "under_16": 14000,
+          "16_24": 21000,
+          "25_34": 46000,
+          "35_44": 30000,
+          "45_54": 17000,
+          "55_64": 10000,
+          "65_plus": 5000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 76000,
+          "under_16": 8000,
+          "16_24": 10000,
+          "25_34": 24000,
+          "35_44": 18000,
+          "45_54": 10000,
+          "55_64": 5000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 66000,
+          "under_16": 6000,
+          "16_24": 11000,
+          "25_34": 22000,
+          "35_44": 12000,
+          "45_54": 7000,
+          "55_64": 5000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 140000,
+          "under_16": 14000,
+          "16_24": 20000,
+          "25_34": 45000,
+          "35_44": 30000,
+          "45_54": 17000,
+          "55_64": 10000,
+          "65_plus": 5000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 75000,
+          "under_16": 8000,
+          "16_24": 10000,
+          "25_34": 23000,
+          "35_44": 17000,
+          "45_54": 10000,
+          "55_64": 5000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 65000,
+          "under_16": 7000,
+          "16_24": 10000,
+          "25_34": 22000,
+          "35_44": 12000,
+          "45_54": 7000,
+          "55_64": 5000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": true,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 127000,
+          "under_16": 13000,
+          "16_24": 18000,
+          "25_34": 40000,
+          "35_44": 27000,
+          "45_54": 15000,
+          "55_64": 9000,
+          "65_plus": 4000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": true,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 68000,
+          "under_16": 7000,
+          "16_24": 9000,
+          "25_34": 21000,
+          "35_44": 16000,
+          "45_54": 9000,
+          "55_64": 4000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": true,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 59000,
+          "under_16": 6000,
+          "16_24": 9000,
+          "25_34": 19000,
+          "35_44": 11000,
+          "45_54": 7000,
+          "55_64": 4000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 110000,
+          "under_16": 11000,
+          "16_24": 15000,
+          "25_34": 35000,
+          "35_44": 24000,
+          "45_54": 13000,
+          "55_64": 8000,
+          "65_plus": 4000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 59000,
+          "under_16": 6000,
+          "16_24": 8000,
+          "25_34": 18000,
+          "35_44": 14000,
+          "45_54": 8000,
+          "55_64": 4000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 52000,
+          "under_16": 5000,
+          "16_24": 8000,
+          "25_34": 17000,
+          "35_44": 10000,
+          "45_54": 6000,
+          "55_64": 4000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 109000,
+          "under_16": 11000,
+          "16_24": 15000,
+          "25_34": 34000,
+          "35_44": 24000,
+          "45_54": 13000,
+          "55_64": 8000,
+          "65_plus": 4000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 58000,
+          "under_16": 6000,
+          "16_24": 7000,
+          "25_34": 18000,
+          "35_44": 14000,
+          "45_54": 8000,
+          "55_64": 4000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 51000,
+          "under_16": 5000,
+          "16_24": 8000,
+          "25_34": 16000,
+          "35_44": 10000,
+          "45_54": 6000,
+          "55_64": 4000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 247000,
+          "under_16": 45000,
+          "16_24": 60000,
+          "25_34": 62000,
+          "35_44": 38000,
+          "45_54": 25000,
+          "55_64": 12000,
+          "65_plus": 5000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 131000,
+          "under_16": 24000,
+          "16_24": 29000,
+          "25_34": 33000,
+          "35_44": 22000,
+          "45_54": 14000,
+          "55_64": 6000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 116000,
+          "under_16": 21000,
+          "16_24": 31000,
+          "25_34": 28000,
+          "35_44": 16000,
+          "45_54": 11000,
+          "55_64": 6000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 252000,
+          "under_16": 45000,
+          "16_24": 61000,
+          "25_34": 64000,
+          "35_44": 39000,
+          "45_54": 26000,
+          "55_64": 12000,
+          "65_plus": 6000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 133000,
+          "under_16": 24000,
+          "16_24": 29000,
+          "25_34": 34000,
+          "35_44": 22000,
+          "45_54": 14000,
+          "55_64": 6000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 119000,
+          "under_16": 21000,
+          "16_24": 32000,
+          "25_34": 29000,
+          "35_44": 17000,
+          "45_54": 11000,
+          "55_64": 6000,
+          "65_plus": 4000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 255000,
+          "under_16": 45000,
+          "16_24": 62000,
+          "25_34": 65000,
+          "35_44": 40000,
+          "45_54": 26000,
+          "55_64": 12000,
+          "65_plus": 6000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 134000,
+          "under_16": 24000,
+          "16_24": 29000,
+          "25_34": 35000,
+          "35_44": 23000,
+          "45_54": 14000,
+          "55_64": 6000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 121000,
+          "under_16": 21000,
+          "16_24": 32000,
+          "25_34": 30000,
+          "35_44": 17000,
+          "45_54": 11000,
+          "55_64": 6000,
+          "65_plus": 4000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 257000,
+          "under_16": 44000,
+          "16_24": 62000,
+          "25_34": 67000,
+          "35_44": 40000,
+          "45_54": 26000,
+          "55_64": 12000,
+          "65_plus": 6000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 134000,
+          "under_16": 24000,
+          "16_24": 30000,
+          "25_34": 35000,
+          "35_44": 23000,
+          "45_54": 14000,
+          "55_64": 6000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 123000,
+          "under_16": 20000,
+          "16_24": 33000,
+          "25_34": 31000,
+          "35_44": 17000,
+          "45_54": 11000,
+          "55_64": 6000,
+          "65_plus": 4000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 257000,
+          "under_16": 43000,
+          "16_24": 63000,
+          "25_34": 67000,
+          "35_44": 40000,
+          "45_54": 25000,
+          "55_64": 12000,
+          "65_plus": 6000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 134000,
+          "under_16": 23000,
+          "16_24": 30000,
+          "25_34": 35000,
+          "35_44": 23000,
+          "45_54": 14000,
+          "55_64": 6000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 123000,
+          "under_16": 20000,
+          "16_24": 33000,
+          "25_34": 32000,
+          "35_44": 17000,
+          "45_54": 11000,
+          "55_64": 6000,
+          "65_plus": 4000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": true,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 251000,
+          "under_16": 41000,
+          "16_24": 62000,
+          "25_34": 66000,
+          "35_44": 39000,
+          "45_54": 25000,
+          "55_64": 12000,
+          "65_plus": 6000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": true,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 131000,
+          "under_16": 22000,
+          "16_24": 29000,
+          "25_34": 35000,
+          "35_44": 22000,
+          "45_54": 14000,
+          "55_64": 6000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": true,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 120000,
+          "under_16": 19000,
+          "16_24": 33000,
+          "25_34": 32000,
+          "35_44": 17000,
+          "45_54": 11000,
+          "55_64": 6000,
+          "65_plus": 4000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 246000,
+          "under_16": 40000,
+          "16_24": 61000,
+          "25_34": 65000,
+          "35_44": 38000,
+          "45_54": 24000,
+          "55_64": 12000,
+          "65_plus": 6000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 128000,
+          "under_16": 21000,
+          "16_24": 29000,
+          "25_34": 34000,
+          "35_44": 22000,
+          "45_54": 14000,
+          "55_64": 6000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 118000,
+          "under_16": 18000,
+          "16_24": 32000,
+          "25_34": 31000,
+          "35_44": 16000,
+          "45_54": 10000,
+          "55_64": 6000,
+          "65_plus": 4000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 245000,
+          "under_16": 39000,
+          "16_24": 61000,
+          "25_34": 65000,
+          "35_44": 38000,
+          "45_54": 24000,
+          "55_64": 12000,
+          "65_plus": 6000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 128000,
+          "under_16": 21000,
+          "16_24": 29000,
+          "25_34": 34000,
+          "35_44": 22000,
+          "45_54": 14000,
+          "55_64": 6000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 118000,
+          "under_16": 18000,
+          "16_24": 32000,
+          "25_34": 31000,
+          "35_44": 16000,
+          "45_54": 10000,
+          "55_64": 6000,
+          "65_plus": 4000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": -81000,
+          "under_16": -30000,
+          "16_24": -35000,
+          "25_34": -6000,
+          "35_44": -3000,
+          "45_54": -6000,
+          "55_64": -1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": -43000,
+          "under_16": -16000,
+          "16_24": -17000,
+          "25_34": -5000,
+          "35_44": -1000,
+          "45_54": -3000,
+          "55_64": -1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": -38000,
+          "under_16": -14000,
+          "16_24": -18000,
+          "25_34": -2000,
+          "35_44": -2000,
+          "45_54": -3000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": -91000,
+          "under_16": -30000,
+          "16_24": -37000,
+          "25_34": -11000,
+          "35_44": -5000,
+          "45_54": -7000,
+          "55_64": -1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": -47000,
+          "under_16": -16000,
+          "16_24": -18000,
+          "25_34": -7000,
+          "35_44": -2000,
+          "45_54": -4000,
+          "55_64": -1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": -44000,
+          "under_16": -14000,
+          "16_24": -20000,
+          "25_34": -4000,
+          "35_44": -3000,
+          "45_54": -3000,
+          "55_64": 0,
+          "65_plus": -1000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": -104000,
+          "under_16": -30000,
+          "16_24": -40000,
+          "25_34": -16000,
+          "35_44": -8000,
+          "45_54": -8000,
+          "55_64": -2000,
+          "65_plus": -1000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": -53000,
+          "under_16": -16000,
+          "16_24": -19000,
+          "25_34": -9000,
+          "35_44": -4000,
+          "45_54": -4000,
+          "55_64": -1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": -51000,
+          "under_16": -14000,
+          "16_24": -21000,
+          "25_34": -7000,
+          "35_44": -4000,
+          "45_54": -4000,
+          "55_64": -1000,
+          "65_plus": -1000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": -115000,
+          "under_16": -30000,
+          "16_24": -42000,
+          "25_34": -21000,
+          "35_44": -10000,
+          "45_54": -9000,
+          "55_64": -3000,
+          "65_plus": -1000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": -59000,
+          "under_16": -16000,
+          "16_24": -20000,
+          "25_34": -11000,
+          "35_44": -5000,
+          "45_54": -5000,
+          "55_64": -2000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": -57000,
+          "under_16": -14000,
+          "16_24": -22000,
+          "25_34": -9000,
+          "35_44": -5000,
+          "45_54": -4000,
+          "55_64": -1000,
+          "65_plus": -1000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": -117000,
+          "under_16": -29000,
+          "16_24": -43000,
+          "25_34": -22000,
+          "35_44": -10000,
+          "45_54": -9000,
+          "55_64": -3000,
+          "65_plus": -1000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": -59000,
+          "under_16": -15000,
+          "16_24": -20000,
+          "25_34": -12000,
+          "35_44": -5000,
+          "45_54": -5000,
+          "55_64": -2000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": -58000,
+          "under_16": -13000,
+          "16_24": -23000,
+          "25_34": -10000,
+          "35_44": -5000,
+          "45_54": -4000,
+          "55_64": -1000,
+          "65_plus": -1000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": true,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": -125000,
+          "under_16": -28000,
+          "16_24": -44000,
+          "25_34": -26000,
+          "35_44": -12000,
+          "45_54": -10000,
+          "55_64": -4000,
+          "65_plus": -2000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": true,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": -63000,
+          "under_16": -15000,
+          "16_24": -20000,
+          "25_34": -14000,
+          "35_44": -7000,
+          "45_54": -5000,
+          "55_64": -2000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": true,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": -61000,
+          "under_16": -13000,
+          "16_24": -24000,
+          "25_34": -12000,
+          "35_44": -5000,
+          "45_54": -4000,
+          "55_64": -2000,
+          "65_plus": -1000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": -136000,
+          "under_16": -28000,
+          "16_24": -45000,
+          "25_34": -30000,
+          "35_44": -15000,
+          "45_54": -11000,
+          "55_64": -4000,
+          "65_plus": -2000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": -70000,
+          "under_16": -15000,
+          "16_24": -21000,
+          "25_34": -16000,
+          "35_44": -8000,
+          "45_54": -6000,
+          "55_64": -2000,
+          "65_plus": -1000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": -66000,
+          "under_16": -13000,
+          "16_24": -24000,
+          "25_34": -14000,
+          "35_44": -6000,
+          "45_54": -5000,
+          "55_64": -2000,
+          "65_plus": -2000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": -137000,
+          "under_16": -28000,
+          "16_24": -46000,
+          "25_34": -31000,
+          "35_44": -15000,
+          "45_54": -11000,
+          "55_64": -5000,
+          "65_plus": -2000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": -70000,
+          "under_16": -15000,
+          "16_24": -21000,
+          "25_34": -16000,
+          "35_44": -8000,
+          "45_54": -6000,
+          "55_64": -3000,
+          "65_plus": -1000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": -67000,
+          "under_16": -13000,
+          "16_24": -25000,
+          "25_34": -14000,
+          "35_44": -6000,
+          "45_54": -5000,
+          "55_64": -2000,
+          "65_plus": -2000
+        }
+      }
+    ],
+    "eu_plus_visa": [
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 32000,
+          "under_16": 3000,
+          "16_24": 11000,
+          "25_34": 11000,
+          "35_44": 4000,
+          "45_54": 2000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 17000,
+          "under_16": 1000,
+          "16_24": 5000,
+          "25_34": 6000,
+          "35_44": 3000,
+          "45_54": 1000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 15000,
+          "under_16": 1000,
+          "16_24": 6000,
+          "25_34": 5000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 32000,
+          "under_16": 3000,
+          "16_24": 10000,
+          "25_34": 11000,
+          "35_44": 4000,
+          "45_54": 2000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 16000,
+          "under_16": 1000,
+          "16_24": 5000,
+          "25_34": 6000,
+          "35_44": 3000,
+          "45_54": 1000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 16000,
+          "under_16": 1000,
+          "16_24": 6000,
+          "25_34": 5000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 31000,
+          "under_16": 3000,
+          "16_24": 11000,
+          "25_34": 11000,
+          "35_44": 4000,
+          "45_54": 2000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 15000,
+          "under_16": 1000,
+          "16_24": 5000,
+          "25_34": 5000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 16000,
+          "under_16": 1000,
+          "16_24": 6000,
+          "25_34": 5000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 31000,
+          "under_16": 3000,
+          "16_24": 11000,
+          "25_34": 11000,
+          "35_44": 4000,
+          "45_54": 2000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 15000,
+          "under_16": 1000,
+          "16_24": 5000,
+          "25_34": 5000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 16000,
+          "under_16": 1000,
+          "16_24": 6000,
+          "25_34": 6000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 34000,
+          "under_16": 3000,
+          "16_24": 13000,
+          "25_34": 11000,
+          "35_44": 4000,
+          "45_54": 2000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 16000,
+          "under_16": 2000,
+          "16_24": 5000,
+          "25_34": 5000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 17000,
+          "under_16": 1000,
+          "16_24": 7000,
+          "25_34": 6000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 33000,
+          "under_16": 3000,
+          "16_24": 12000,
+          "25_34": 11000,
+          "35_44": 4000,
+          "45_54": 2000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 16000,
+          "under_16": 1000,
+          "16_24": 5000,
+          "25_34": 6000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 17000,
+          "under_16": 1000,
+          "16_24": 7000,
+          "25_34": 6000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 36000,
+          "under_16": 3000,
+          "16_24": 14000,
+          "25_34": 12000,
+          "35_44": 4000,
+          "45_54": 2000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 18000,
+          "under_16": 2000,
+          "16_24": 6000,
+          "25_34": 6000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 19000,
+          "under_16": 2000,
+          "16_24": 8000,
+          "25_34": 6000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 37000,
+          "under_16": 3000,
+          "16_24": 13000,
+          "25_34": 12000,
+          "35_44": 4000,
+          "45_54": 2000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 18000,
+          "under_16": 2000,
+          "16_24": 6000,
+          "25_34": 6000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 19000,
+          "under_16": 2000,
+          "16_24": 8000,
+          "25_34": 6000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 2000,
+          "under_16": 0,
+          "16_24": 1000,
+          "25_34": 1000,
+          "35_44": 0,
+          "45_54": 0,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 1000,
+          "under_16": 0,
+          "16_24": 0,
+          "25_34": 0,
+          "35_44": 0,
+          "45_54": 0,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 1000,
+          "under_16": 0,
+          "16_24": 0,
+          "25_34": 0,
+          "35_44": 0,
+          "45_54": 0,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 5000,
+          "under_16": 0,
+          "16_24": 2000,
+          "25_34": 2000,
+          "35_44": 1000,
+          "45_54": 0,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 2000,
+          "under_16": 0,
+          "16_24": 1000,
+          "25_34": 1000,
+          "35_44": 0,
+          "45_54": 0,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 2000,
+          "under_16": 0,
+          "16_24": 1000,
+          "25_34": 1000,
+          "35_44": 0,
+          "45_54": 0,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 7000,
+          "under_16": 0,
+          "16_24": 3000,
+          "25_34": 3000,
+          "35_44": 1000,
+          "45_54": 0,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 4000,
+          "under_16": 0,
+          "16_24": 1000,
+          "25_34": 1000,
+          "35_44": 1000,
+          "45_54": 0,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 3000,
+          "under_16": 0,
+          "16_24": 2000,
+          "25_34": 1000,
+          "35_44": 0,
+          "45_54": 0,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 10000,
+          "under_16": 1000,
+          "16_24": 3000,
+          "25_34": 4000,
+          "35_44": 1000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 5000,
+          "under_16": 0,
+          "16_24": 1000,
+          "25_34": 2000,
+          "35_44": 1000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 5000,
+          "under_16": 0,
+          "16_24": 2000,
+          "25_34": 2000,
+          "35_44": 0,
+          "45_54": 0,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 13000,
+          "under_16": 1000,
+          "16_24": 4000,
+          "25_34": 5000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 7000,
+          "under_16": 0,
+          "16_24": 2000,
+          "25_34": 3000,
+          "35_44": 1000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 6000,
+          "under_16": 0,
+          "16_24": 3000,
+          "25_34": 2000,
+          "35_44": 1000,
+          "45_54": 0,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 14000,
+          "under_16": 1000,
+          "16_24": 4000,
+          "25_34": 5000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 7000,
+          "under_16": 0,
+          "16_24": 2000,
+          "25_34": 3000,
+          "35_44": 1000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 7000,
+          "under_16": 0,
+          "16_24": 3000,
+          "25_34": 3000,
+          "35_44": 1000,
+          "45_54": 0,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 15000,
+          "under_16": 1000,
+          "16_24": 5000,
+          "25_34": 5000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 8000,
+          "under_16": 0,
+          "16_24": 2000,
+          "25_34": 3000,
+          "35_44": 1000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 8000,
+          "under_16": 0,
+          "16_24": 3000,
+          "25_34": 3000,
+          "35_44": 1000,
+          "45_54": 0,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 16000,
+          "under_16": 1000,
+          "16_24": 4000,
+          "25_34": 6000,
+          "35_44": 2000,
+          "45_54": 2000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 9000,
+          "under_16": 0,
+          "16_24": 2000,
+          "25_34": 3000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 7000,
+          "under_16": 0,
+          "16_24": 2000,
+          "25_34": 3000,
+          "35_44": 1000,
+          "45_54": 0,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": 30000,
+          "under_16": 3000,
+          "16_24": 10000,
+          "25_34": 10000,
+          "35_44": 4000,
+          "45_54": 2000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": 15000,
+          "under_16": 1000,
+          "16_24": 4000,
+          "25_34": 5000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": 14000,
+          "under_16": 1000,
+          "16_24": 6000,
+          "25_34": 5000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": 27000,
+          "under_16": 3000,
+          "16_24": 9000,
+          "25_34": 10000,
+          "35_44": 4000,
+          "45_54": 2000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": 14000,
+          "under_16": 1000,
+          "16_24": 4000,
+          "25_34": 5000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": 13000,
+          "under_16": 1000,
+          "16_24": 5000,
+          "25_34": 5000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": 24000,
+          "under_16": 2000,
+          "16_24": 8000,
+          "25_34": 8000,
+          "35_44": 3000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": 11000,
+          "under_16": 1000,
+          "16_24": 3000,
+          "25_34": 4000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": 12000,
+          "under_16": 1000,
+          "16_24": 5000,
+          "25_34": 4000,
+          "35_44": 1000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": 21000,
+          "under_16": 2000,
+          "16_24": 8000,
+          "25_34": 7000,
+          "35_44": 3000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": 10000,
+          "under_16": 1000,
+          "16_24": 3000,
+          "25_34": 4000,
+          "35_44": 1000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": 11000,
+          "under_16": 1000,
+          "16_24": 4000,
+          "25_34": 4000,
+          "35_44": 1000,
+          "45_54": 0,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": 20000,
+          "under_16": 2000,
+          "16_24": 8000,
+          "25_34": 6000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": 9000,
+          "under_16": 1000,
+          "16_24": 3000,
+          "25_34": 3000,
+          "35_44": 1000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": 11000,
+          "under_16": 1000,
+          "16_24": 5000,
+          "25_34": 3000,
+          "35_44": 1000,
+          "45_54": 0,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": 19000,
+          "under_16": 2000,
+          "16_24": 7000,
+          "25_34": 6000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": 9000,
+          "under_16": 1000,
+          "16_24": 3000,
+          "25_34": 3000,
+          "35_44": 1000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": 10000,
+          "under_16": 1000,
+          "16_24": 4000,
+          "25_34": 3000,
+          "35_44": 1000,
+          "45_54": 0,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": 21000,
+          "under_16": 2000,
+          "16_24": 9000,
+          "25_34": 6000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": 10000,
+          "under_16": 1000,
+          "16_24": 4000,
+          "25_34": 3000,
+          "35_44": 1000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": 11000,
+          "under_16": 1000,
+          "16_24": 5000,
+          "25_34": 3000,
+          "35_44": 1000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": 21000,
+          "under_16": 2000,
+          "16_24": 9000,
+          "25_34": 6000,
+          "35_44": 2000,
+          "45_54": 1000,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": 10000,
+          "under_16": 1000,
+          "16_24": 4000,
+          "25_34": 3000,
+          "35_44": 1000,
+          "45_54": 0,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": 11000,
+          "under_16": 1000,
+          "16_24": 5000,
+          "25_34": 3000,
+          "35_44": 1000,
+          "45_54": 0,
+          "55_64": 0,
+          "65_plus": 0
+        }
+      }
+    ],
+    "eu_settled": [
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 103000,
+          "under_16": 30000,
+          "16_24": 19000,
+          "25_34": 21000,
+          "35_44": 15000,
+          "45_54": 10000,
+          "55_64": 5000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 54000,
+          "under_16": 16000,
+          "16_24": 10000,
+          "25_34": 11000,
+          "35_44": 8000,
+          "45_54": 6000,
+          "55_64": 2000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 49000,
+          "under_16": 14000,
+          "16_24": 9000,
+          "25_34": 10000,
+          "35_44": 7000,
+          "45_54": 5000,
+          "55_64": 3000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 84000,
+          "under_16": 24000,
+          "16_24": 15000,
+          "25_34": 17000,
+          "35_44": 12000,
+          "45_54": 8000,
+          "55_64": 4000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 44000,
+          "under_16": 13000,
+          "16_24": 8000,
+          "25_34": 9000,
+          "35_44": 7000,
+          "45_54": 4000,
+          "55_64": 2000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 40000,
+          "under_16": 11000,
+          "16_24": 8000,
+          "25_34": 8000,
+          "35_44": 5000,
+          "45_54": 4000,
+          "55_64": 2000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 65000,
+          "under_16": 18000,
+          "16_24": 11000,
+          "25_34": 13000,
+          "35_44": 10000,
+          "45_54": 7000,
+          "55_64": 4000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 34000,
+          "under_16": 10000,
+          "16_24": 6000,
+          "25_34": 7000,
+          "35_44": 6000,
+          "45_54": 4000,
+          "55_64": 2000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 31000,
+          "under_16": 8000,
+          "16_24": 5000,
+          "25_34": 6000,
+          "35_44": 4000,
+          "45_54": 3000,
+          "55_64": 2000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 55000,
+          "under_16": 14000,
+          "16_24": 9000,
+          "25_34": 12000,
+          "35_44": 9000,
+          "45_54": 6000,
+          "55_64": 3000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 29000,
+          "under_16": 8000,
+          "16_24": 5000,
+          "25_34": 6000,
+          "35_44": 5000,
+          "45_54": 3000,
+          "55_64": 2000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 26000,
+          "under_16": 7000,
+          "16_24": 4000,
+          "25_34": 6000,
+          "35_44": 4000,
+          "45_54": 3000,
+          "55_64": 2000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 51000,
+          "under_16": 12000,
+          "16_24": 8000,
+          "25_34": 11000,
+          "35_44": 8000,
+          "45_54": 6000,
+          "55_64": 3000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 27000,
+          "under_16": 7000,
+          "16_24": 4000,
+          "25_34": 6000,
+          "35_44": 5000,
+          "45_54": 3000,
+          "55_64": 2000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 23000,
+          "under_16": 6000,
+          "16_24": 4000,
+          "25_34": 5000,
+          "35_44": 4000,
+          "45_54": 2000,
+          "55_64": 2000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 54000,
+          "under_16": 12000,
+          "16_24": 8000,
+          "25_34": 11000,
+          "35_44": 10000,
+          "45_54": 7000,
+          "55_64": 4000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 29000,
+          "under_16": 6000,
+          "16_24": 4000,
+          "25_34": 6000,
+          "35_44": 6000,
+          "45_54": 4000,
+          "55_64": 2000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 24000,
+          "under_16": 5000,
+          "16_24": 4000,
+          "25_34": 5000,
+          "35_44": 4000,
+          "45_54": 3000,
+          "55_64": 2000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 48000,
+          "under_16": 9000,
+          "16_24": 6000,
+          "25_34": 10000,
+          "35_44": 9000,
+          "45_54": 7000,
+          "55_64": 4000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 27000,
+          "under_16": 5000,
+          "16_24": 3000,
+          "25_34": 6000,
+          "35_44": 6000,
+          "45_54": 4000,
+          "55_64": 2000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 21000,
+          "under_16": 4000,
+          "16_24": 3000,
+          "25_34": 5000,
+          "35_44": 4000,
+          "45_54": 3000,
+          "55_64": 2000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 35000,
+          "under_16": 6000,
+          "16_24": 5000,
+          "25_34": 7000,
+          "35_44": 7000,
+          "45_54": 5000,
+          "55_64": 3000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 19000,
+          "under_16": 3000,
+          "16_24": 3000,
+          "25_34": 4000,
+          "35_44": 4000,
+          "45_54": 3000,
+          "55_64": 1000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 16000,
+          "under_16": 3000,
+          "16_24": 2000,
+          "25_34": 3000,
+          "35_44": 3000,
+          "45_54": 2000,
+          "55_64": 1000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 143000,
+          "under_16": 14000,
+          "16_24": 20000,
+          "25_34": 46000,
+          "35_44": 30000,
+          "45_54": 17000,
+          "55_64": 10000,
+          "65_plus": 5000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 76000,
+          "under_16": 8000,
+          "16_24": 10000,
+          "25_34": 24000,
+          "35_44": 18000,
+          "45_54": 10000,
+          "55_64": 5000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 67000,
+          "under_16": 7000,
+          "16_24": 10000,
+          "25_34": 22000,
+          "35_44": 13000,
+          "45_54": 7000,
+          "55_64": 5000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 143000,
+          "under_16": 15000,
+          "16_24": 19000,
+          "25_34": 45000,
+          "35_44": 31000,
+          "45_54": 18000,
+          "55_64": 10000,
+          "65_plus": 5000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 77000,
+          "under_16": 8000,
+          "16_24": 10000,
+          "25_34": 23000,
+          "35_44": 18000,
+          "45_54": 10000,
+          "55_64": 5000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 66000,
+          "under_16": 7000,
+          "16_24": 10000,
+          "25_34": 21000,
+          "35_44": 13000,
+          "45_54": 8000,
+          "55_64": 5000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 143000,
+          "under_16": 15000,
+          "16_24": 19000,
+          "25_34": 44000,
+          "35_44": 31000,
+          "45_54": 18000,
+          "55_64": 10000,
+          "65_plus": 6000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 77000,
+          "under_16": 8000,
+          "16_24": 9000,
+          "25_34": 23000,
+          "35_44": 18000,
+          "45_54": 10000,
+          "55_64": 5000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 66000,
+          "under_16": 7000,
+          "16_24": 9000,
+          "25_34": 21000,
+          "35_44": 13000,
+          "45_54": 8000,
+          "55_64": 5000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 139000,
+          "under_16": 15000,
+          "16_24": 17000,
+          "25_34": 42000,
+          "35_44": 31000,
+          "45_54": 18000,
+          "55_64": 10000,
+          "65_plus": 5000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 75000,
+          "under_16": 8000,
+          "16_24": 9000,
+          "25_34": 22000,
+          "35_44": 18000,
+          "45_54": 10000,
+          "55_64": 5000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 64000,
+          "under_16": 7000,
+          "16_24": 8000,
+          "25_34": 20000,
+          "35_44": 13000,
+          "45_54": 8000,
+          "55_64": 5000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 135000,
+          "under_16": 16000,
+          "16_24": 15000,
+          "25_34": 39000,
+          "35_44": 30000,
+          "45_54": 18000,
+          "55_64": 10000,
+          "65_plus": 6000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 72000,
+          "under_16": 9000,
+          "16_24": 8000,
+          "25_34": 20000,
+          "35_44": 18000,
+          "45_54": 10000,
+          "55_64": 5000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 63000,
+          "under_16": 7000,
+          "16_24": 8000,
+          "25_34": 19000,
+          "35_44": 13000,
+          "45_54": 8000,
+          "55_64": 5000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 125000,
+          "under_16": 14000,
+          "16_24": 13000,
+          "25_34": 36000,
+          "35_44": 29000,
+          "45_54": 17000,
+          "55_64": 10000,
+          "65_plus": 6000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 66000,
+          "under_16": 8000,
+          "16_24": 7000,
+          "25_34": 18000,
+          "35_44": 17000,
+          "45_54": 10000,
+          "55_64": 5000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 59000,
+          "under_16": 7000,
+          "16_24": 6000,
+          "25_34": 18000,
+          "35_44": 13000,
+          "45_54": 7000,
+          "55_64": 5000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 109000,
+          "under_16": 12000,
+          "16_24": 11000,
+          "25_34": 30000,
+          "35_44": 27000,
+          "45_54": 15000,
+          "55_64": 9000,
+          "65_plus": 5000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 58000,
+          "under_16": 7000,
+          "16_24": 6000,
+          "25_34": 15000,
+          "35_44": 15000,
+          "45_54": 8000,
+          "55_64": 5000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 51000,
+          "under_16": 6000,
+          "16_24": 5000,
+          "25_34": 15000,
+          "35_44": 12000,
+          "45_54": 6000,
+          "55_64": 5000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 103000,
+          "under_16": 11000,
+          "16_24": 10000,
+          "25_34": 26000,
+          "35_44": 27000,
+          "45_54": 15000,
+          "55_64": 9000,
+          "65_plus": 5000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 55000,
+          "under_16": 6000,
+          "16_24": 5000,
+          "25_34": 13000,
+          "35_44": 15000,
+          "45_54": 9000,
+          "55_64": 4000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 48000,
+          "under_16": 5000,
+          "16_24": 5000,
+          "25_34": 13000,
+          "35_44": 12000,
+          "45_54": 7000,
+          "55_64": 4000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": -40000,
+          "under_16": 16000,
+          "16_24": -2000,
+          "25_34": -25000,
+          "35_44": -15000,
+          "45_54": -7000,
+          "55_64": -5000,
+          "65_plus": -3000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": -22000,
+          "under_16": 9000,
+          "16_24": 0,
+          "25_34": -13000,
+          "35_44": -10000,
+          "45_54": -4000,
+          "55_64": -2000,
+          "65_plus": -1000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": -18000,
+          "under_16": 7000,
+          "16_24": -1000,
+          "25_34": -12000,
+          "35_44": -6000,
+          "45_54": -3000,
+          "55_64": -2000,
+          "65_plus": -1000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": -59000,
+          "under_16": 9000,
+          "16_24": -4000,
+          "25_34": -28000,
+          "35_44": -19000,
+          "45_54": -10000,
+          "55_64": -6000,
+          "65_plus": -3000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": -33000,
+          "under_16": 5000,
+          "16_24": -2000,
+          "25_34": -15000,
+          "35_44": -11000,
+          "45_54": -6000,
+          "55_64": -3000,
+          "65_plus": -1000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": -26000,
+          "under_16": 4000,
+          "16_24": -2000,
+          "25_34": -13000,
+          "35_44": -7000,
+          "45_54": -4000,
+          "55_64": -3000,
+          "65_plus": -1000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": -78000,
+          "under_16": 3000,
+          "16_24": -8000,
+          "25_34": -30000,
+          "35_44": -21000,
+          "45_54": -11000,
+          "55_64": -7000,
+          "65_plus": -3000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": -42000,
+          "under_16": 1000,
+          "16_24": -4000,
+          "25_34": -16000,
+          "35_44": -12000,
+          "45_54": -7000,
+          "55_64": -3000,
+          "65_plus": -2000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": -35000,
+          "under_16": 1000,
+          "16_24": -4000,
+          "25_34": -15000,
+          "35_44": -9000,
+          "45_54": -5000,
+          "55_64": -3000,
+          "65_plus": -2000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": -84000,
+          "under_16": -1000,
+          "16_24": -8000,
+          "25_34": -30000,
+          "35_44": -22000,
+          "45_54": -12000,
+          "55_64": -7000,
+          "65_plus": -3000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": -46000,
+          "under_16": -1000,
+          "16_24": -4000,
+          "25_34": -16000,
+          "35_44": -13000,
+          "45_54": -7000,
+          "55_64": -4000,
+          "65_plus": -2000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": -38000,
+          "under_16": 0,
+          "16_24": -4000,
+          "25_34": -15000,
+          "35_44": -9000,
+          "45_54": -5000,
+          "55_64": -3000,
+          "65_plus": -2000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": -84000,
+          "under_16": -4000,
+          "16_24": -8000,
+          "25_34": -29000,
+          "35_44": -22000,
+          "45_54": -12000,
+          "55_64": -7000,
+          "65_plus": -3000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": -45000,
+          "under_16": -2000,
+          "16_24": -4000,
+          "25_34": -14000,
+          "35_44": -13000,
+          "45_54": -7000,
+          "55_64": -3000,
+          "65_plus": -2000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": -40000,
+          "under_16": -2000,
+          "16_24": -4000,
+          "25_34": -14000,
+          "35_44": -9000,
+          "45_54": -5000,
+          "55_64": -3000,
+          "65_plus": -2000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": -72000,
+          "under_16": -3000,
+          "16_24": -5000,
+          "25_34": -25000,
+          "35_44": -20000,
+          "45_54": -10000,
+          "55_64": -6000,
+          "65_plus": -3000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": -37000,
+          "under_16": -2000,
+          "16_24": -3000,
+          "25_34": -12000,
+          "35_44": -11000,
+          "45_54": -6000,
+          "55_64": -3000,
+          "65_plus": -2000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": -35000,
+          "under_16": -1000,
+          "16_24": -3000,
+          "25_34": -13000,
+          "35_44": -9000,
+          "45_54": -4000,
+          "55_64": -3000,
+          "65_plus": -2000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": -62000,
+          "under_16": -3000,
+          "16_24": -4000,
+          "25_34": -20000,
+          "35_44": -17000,
+          "45_54": -8000,
+          "55_64": -5000,
+          "65_plus": -3000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": -31000,
+          "under_16": -2000,
+          "16_24": -2000,
+          "25_34": -10000,
+          "35_44": -9000,
+          "45_54": -4000,
+          "55_64": -2000,
+          "65_plus": -2000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": -30000,
+          "under_16": -1000,
+          "16_24": -2000,
+          "25_34": -11000,
+          "35_44": -8000,
+          "45_54": -4000,
+          "55_64": -3000,
+          "65_plus": -1000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": -68000,
+          "under_16": -5000,
+          "16_24": -5000,
+          "25_34": -19000,
+          "35_44": -20000,
+          "45_54": -10000,
+          "55_64": -6000,
+          "65_plus": -3000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": -35000,
+          "under_16": -3000,
+          "16_24": -3000,
+          "25_34": -9000,
+          "35_44": -11000,
+          "45_54": -6000,
+          "55_64": -3000,
+          "65_plus": -1000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": -33000,
+          "under_16": -2000,
+          "16_24": -2000,
+          "25_34": -10000,
+          "35_44": -9000,
+          "45_54": -5000,
+          "55_64": -3000,
+          "65_plus": -1000
+        }
+      }
+    ],
+    "non_eu_plus": [
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 1091000,
+          "under_16": 183000,
+          "16_24": 260000,
+          "25_34": 366000,
+          "35_44": 182000,
+          "45_54": 60000,
+          "55_64": 25000,
+          "65_plus": 16000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 548000,
+          "under_16": 93000,
+          "16_24": 137000,
+          "25_34": 183000,
+          "35_44": 91000,
+          "45_54": 28000,
+          "55_64": 10000,
+          "65_plus": 6000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 543000,
+          "under_16": 89000,
+          "16_24": 123000,
+          "25_34": 183000,
+          "35_44": 91000,
+          "45_54": 32000,
+          "55_64": 15000,
+          "65_plus": 10000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 1182000,
+          "under_16": 197000,
+          "16_24": 264000,
+          "25_34": 420000,
+          "35_44": 204000,
+          "45_54": 64000,
+          "55_64": 21000,
+          "65_plus": 12000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 601000,
+          "under_16": 101000,
+          "16_24": 138000,
+          "25_34": 209000,
+          "35_44": 106000,
+          "45_54": 33000,
+          "55_64": 9000,
+          "65_plus": 5000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 581000,
+          "under_16": 96000,
+          "16_24": 126000,
+          "25_34": 211000,
+          "35_44": 98000,
+          "45_54": 30000,
+          "55_64": 12000,
+          "65_plus": 7000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 1188000,
+          "under_16": 204000,
+          "16_24": 270000,
+          "25_34": 426000,
+          "35_44": 201000,
+          "45_54": 60000,
+          "55_64": 17000,
+          "65_plus": 10000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 605000,
+          "under_16": 104000,
+          "16_24": 138000,
+          "25_34": 211000,
+          "35_44": 107000,
+          "45_54": 34000,
+          "55_64": 8000,
+          "65_plus": 4000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 582000,
+          "under_16": 100000,
+          "16_24": 133000,
+          "25_34": 215000,
+          "35_44": 94000,
+          "45_54": 26000,
+          "55_64": 9000,
+          "65_plus": 6000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 1063000,
+          "under_16": 192000,
+          "16_24": 262000,
+          "25_34": 369000,
+          "35_44": 166000,
+          "45_54": 51000,
+          "55_64": 15000,
+          "65_plus": 9000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 552000,
+          "under_16": 98000,
+          "16_24": 136000,
+          "25_34": 186000,
+          "35_44": 90000,
+          "45_54": 30000,
+          "55_64": 7000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 511000,
+          "under_16": 94000,
+          "16_24": 125000,
+          "25_34": 182000,
+          "35_44": 75000,
+          "45_54": 21000,
+          "55_64": 8000,
+          "65_plus": 5000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 780000,
+          "under_16": 134000,
+          "16_24": 237000,
+          "25_34": 251000,
+          "35_44": 104000,
+          "45_54": 35000,
+          "55_64": 12000,
+          "65_plus": 8000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 413000,
+          "under_16": 68000,
+          "16_24": 128000,
+          "25_34": 132000,
+          "35_44": 56000,
+          "45_54": 20000,
+          "55_64": 6000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 367000,
+          "under_16": 65000,
+          "16_24": 109000,
+          "25_34": 119000,
+          "35_44": 48000,
+          "45_54": 15000,
+          "55_64": 6000,
+          "65_plus": 5000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 671000,
+          "under_16": 89000,
+          "16_24": 225000,
+          "25_34": 234000,
+          "35_44": 82000,
+          "45_54": 26000,
+          "55_64": 9000,
+          "65_plus": 6000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 366000,
+          "under_16": 46000,
+          "16_24": 127000,
+          "25_34": 128000,
+          "35_44": 44000,
+          "45_54": 14000,
+          "55_64": 4000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 305000,
+          "under_16": 43000,
+          "16_24": 98000,
+          "25_34": 106000,
+          "35_44": 37000,
+          "45_54": 12000,
+          "55_64": 5000,
+          "65_plus": 4000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 636000,
+          "under_16": 77000,
+          "16_24": 230000,
+          "25_34": 222000,
+          "35_44": 72000,
+          "45_54": 22000,
+          "55_64": 8000,
+          "65_plus": 6000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 342000,
+          "under_16": 39000,
+          "16_24": 125000,
+          "25_34": 120000,
+          "35_44": 39000,
+          "45_54": 12000,
+          "55_64": 4000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 294000,
+          "under_16": 37000,
+          "16_24": 105000,
+          "25_34": 101000,
+          "35_44": 32000,
+          "45_54": 10000,
+          "55_64": 4000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "all",
+        "ages": {
+          "all": 550000,
+          "under_16": 67000,
+          "16_24": 198000,
+          "25_34": 191000,
+          "35_44": 61000,
+          "45_54": 20000,
+          "55_64": 8000,
+          "65_plus": 5000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "male",
+        "ages": {
+          "all": 286000,
+          "under_16": 35000,
+          "16_24": 104000,
+          "25_34": 98000,
+          "35_44": 33000,
+          "45_54": 11000,
+          "55_64": 4000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "immigration",
+        "sex": "female",
+        "ages": {
+          "all": 264000,
+          "under_16": 33000,
+          "16_24": 94000,
+          "25_34": 93000,
+          "35_44": 28000,
+          "45_54": 9000,
+          "55_64": 4000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 110000,
+          "under_16": 9000,
+          "16_24": 39000,
+          "25_34": 40000,
+          "35_44": 15000,
+          "45_54": 5000,
+          "55_64": 2000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 56000,
+          "under_16": 4000,
+          "16_24": 20000,
+          "25_34": 20000,
+          "35_44": 8000,
+          "45_54": 3000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 54000,
+          "under_16": 4000,
+          "16_24": 19000,
+          "25_34": 20000,
+          "35_44": 7000,
+          "45_54": 2000,
+          "55_64": 1000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 137000,
+          "under_16": 11000,
+          "16_24": 46000,
+          "25_34": 53000,
+          "35_44": 18000,
+          "45_54": 5000,
+          "55_64": 2000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 69000,
+          "under_16": 6000,
+          "16_24": 23000,
+          "25_34": 26000,
+          "35_44": 10000,
+          "45_54": 3000,
+          "55_64": 1000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 68000,
+          "under_16": 5000,
+          "16_24": 23000,
+          "25_34": 27000,
+          "35_44": 8000,
+          "45_54": 2000,
+          "55_64": 1000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 182000,
+          "under_16": 16000,
+          "16_24": 57000,
+          "25_34": 72000,
+          "35_44": 25000,
+          "45_54": 8000,
+          "55_64": 3000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 91000,
+          "under_16": 8000,
+          "16_24": 28000,
+          "25_34": 35000,
+          "35_44": 13000,
+          "45_54": 4000,
+          "55_64": 2000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 91000,
+          "under_16": 8000,
+          "16_24": 29000,
+          "25_34": 36000,
+          "35_44": 12000,
+          "45_54": 4000,
+          "55_64": 2000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 238000,
+          "under_16": 23000,
+          "16_24": 63000,
+          "25_34": 98000,
+          "35_44": 35000,
+          "45_54": 12000,
+          "55_64": 4000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 121000,
+          "under_16": 12000,
+          "16_24": 31000,
+          "25_34": 50000,
+          "35_44": 19000,
+          "45_54": 6000,
+          "55_64": 2000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 117000,
+          "under_16": 11000,
+          "16_24": 32000,
+          "25_34": 49000,
+          "35_44": 17000,
+          "45_54": 5000,
+          "55_64": 2000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 269000,
+          "under_16": 26000,
+          "16_24": 70000,
+          "25_34": 113000,
+          "35_44": 39000,
+          "45_54": 12000,
+          "55_64": 5000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 136000,
+          "under_16": 13000,
+          "16_24": 34000,
+          "25_34": 58000,
+          "35_44": 21000,
+          "45_54": 7000,
+          "55_64": 2000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 133000,
+          "under_16": 13000,
+          "16_24": 36000,
+          "25_34": 56000,
+          "35_44": 18000,
+          "45_54": 6000,
+          "55_64": 3000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 292000,
+          "under_16": 29000,
+          "16_24": 69000,
+          "25_34": 126000,
+          "35_44": 42000,
+          "45_54": 14000,
+          "55_64": 6000,
+          "65_plus": 5000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 147000,
+          "under_16": 15000,
+          "16_24": 34000,
+          "25_34": 64000,
+          "35_44": 22000,
+          "45_54": 7000,
+          "55_64": 3000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 145000,
+          "under_16": 14000,
+          "16_24": 36000,
+          "25_34": 62000,
+          "35_44": 20000,
+          "45_54": 7000,
+          "55_64": 4000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 295000,
+          "under_16": 28000,
+          "16_24": 69000,
+          "25_34": 130000,
+          "35_44": 42000,
+          "45_54": 14000,
+          "55_64": 6000,
+          "65_plus": 5000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 151000,
+          "under_16": 14000,
+          "16_24": 34000,
+          "25_34": 68000,
+          "35_44": 22000,
+          "45_54": 8000,
+          "55_64": 3000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 144000,
+          "under_16": 14000,
+          "16_24": 35000,
+          "25_34": 62000,
+          "35_44": 20000,
+          "45_54": 7000,
+          "55_64": 4000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "all",
+        "ages": {
+          "all": 292000,
+          "under_16": 28000,
+          "16_24": 56000,
+          "25_34": 139000,
+          "35_44": 43000,
+          "45_54": 15000,
+          "55_64": 6000,
+          "65_plus": 4000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "male",
+        "ages": {
+          "all": 150000,
+          "under_16": 14000,
+          "16_24": 27000,
+          "25_34": 72000,
+          "35_44": 23000,
+          "45_54": 8000,
+          "55_64": 3000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "emigration",
+        "sex": "female",
+        "ages": {
+          "all": 141000,
+          "under_16": 14000,
+          "16_24": 29000,
+          "25_34": 66000,
+          "35_44": 20000,
+          "45_54": 7000,
+          "55_64": 3000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": 981000,
+          "under_16": 174000,
+          "16_24": 222000,
+          "25_34": 326000,
+          "35_44": 167000,
+          "45_54": 55000,
+          "55_64": 23000,
+          "65_plus": 15000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": 492000,
+          "under_16": 89000,
+          "16_24": 118000,
+          "25_34": 163000,
+          "35_44": 83000,
+          "45_54": 25000,
+          "55_64": 9000,
+          "65_plus": 6000
+        }
+      },
+      {
+        "period": "YE Dec 22",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": 489000,
+          "under_16": 85000,
+          "16_24": 104000,
+          "25_34": 163000,
+          "35_44": 84000,
+          "45_54": 30000,
+          "55_64": 14000,
+          "65_plus": 9000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": 1045000,
+          "under_16": 186000,
+          "16_24": 218000,
+          "25_34": 367000,
+          "35_44": 186000,
+          "45_54": 58000,
+          "55_64": 19000,
+          "65_plus": 11000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": 532000,
+          "under_16": 95000,
+          "16_24": 115000,
+          "25_34": 183000,
+          "35_44": 97000,
+          "45_54": 30000,
+          "55_64": 8000,
+          "65_plus": 4000
+        }
+      },
+      {
+        "period": "YE Jun 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": 513000,
+          "under_16": 91000,
+          "16_24": 104000,
+          "25_34": 184000,
+          "35_44": 89000,
+          "45_54": 28000,
+          "55_64": 11000,
+          "65_plus": 7000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": 1005000,
+          "under_16": 188000,
+          "16_24": 213000,
+          "25_34": 354000,
+          "35_44": 176000,
+          "45_54": 52000,
+          "55_64": 14000,
+          "65_plus": 8000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": 515000,
+          "under_16": 96000,
+          "16_24": 110000,
+          "25_34": 175000,
+          "35_44": 94000,
+          "45_54": 29000,
+          "55_64": 6000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Dec 23",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": 491000,
+          "under_16": 92000,
+          "16_24": 103000,
+          "25_34": 179000,
+          "35_44": 82000,
+          "45_54": 22000,
+          "55_64": 7000,
+          "65_plus": 5000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": 825000,
+          "under_16": 170000,
+          "16_24": 199000,
+          "25_34": 270000,
+          "35_44": 130000,
+          "45_54": 39000,
+          "55_64": 11000,
+          "65_plus": 6000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": 432000,
+          "under_16": 87000,
+          "16_24": 105000,
+          "25_34": 137000,
+          "35_44": 72000,
+          "45_54": 24000,
+          "55_64": 5000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Jun 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": 394000,
+          "under_16": 83000,
+          "16_24": 94000,
+          "25_34": 134000,
+          "35_44": 58000,
+          "45_54": 16000,
+          "55_64": 6000,
+          "65_plus": 4000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": 511000,
+          "under_16": 107000,
+          "16_24": 167000,
+          "25_34": 138000,
+          "35_44": 65000,
+          "45_54": 23000,
+          "55_64": 7000,
+          "65_plus": 4000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": 277000,
+          "under_16": 55000,
+          "16_24": 94000,
+          "25_34": 74000,
+          "35_44": 35000,
+          "45_54": 13000,
+          "55_64": 4000,
+          "65_plus": 2000
+        }
+      },
+      {
+        "period": "YE Dec 24",
+        "provisional": false,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": 234000,
+          "under_16": 52000,
+          "16_24": 73000,
+          "25_34": 64000,
+          "35_44": 30000,
+          "45_54": 10000,
+          "55_64": 4000,
+          "65_plus": 3000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": 379000,
+          "under_16": 60000,
+          "16_24": 156000,
+          "25_34": 108000,
+          "35_44": 39000,
+          "45_54": 12000,
+          "55_64": 3000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": 219000,
+          "under_16": 31000,
+          "16_24": 93000,
+          "25_34": 63000,
+          "35_44": 22000,
+          "45_54": 7000,
+          "55_64": 2000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 25",
+        "provisional": false,
+        "revised": true,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": 161000,
+          "under_16": 29000,
+          "16_24": 63000,
+          "25_34": 44000,
+          "35_44": 18000,
+          "45_54": 5000,
+          "55_64": 1000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": 341000,
+          "under_16": 48000,
+          "16_24": 161000,
+          "25_34": 92000,
+          "35_44": 30000,
+          "45_54": 8000,
+          "55_64": 2000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": 191000,
+          "under_16": 25000,
+          "16_24": 91000,
+          "25_34": 52000,
+          "35_44": 17000,
+          "45_54": 5000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Dec 25",
+        "provisional": true,
+        "revised": true,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": 149000,
+          "under_16": 23000,
+          "16_24": 70000,
+          "25_34": 39000,
+          "35_44": 13000,
+          "45_54": 3000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "all",
+        "ages": {
+          "all": 258000,
+          "under_16": 39000,
+          "16_24": 142000,
+          "25_34": 52000,
+          "35_44": 18000,
+          "45_54": 5000,
+          "55_64": 2000,
+          "65_plus": 1000
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "male",
+        "ages": {
+          "all": 136000,
+          "under_16": 20000,
+          "16_24": 77000,
+          "25_34": 25000,
+          "35_44": 9000,
+          "45_54": 2000,
+          "55_64": 1000,
+          "65_plus": 0
+        }
+      },
+      {
+        "period": "YE Jun 26",
+        "provisional": true,
+        "revised": false,
+        "flow": "net_migration",
+        "sex": "female",
+        "ages": {
+          "all": 123000,
+          "under_16": 18000,
+          "16_24": 65000,
+          "25_34": 27000,
+          "35_44": 8000,
+          "45_54": 2000,
+          "55_64": 1000,
+          "65_plus": 1000
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,256 @@
+---
+/**
+ * Moves in from outside the UK and moves out of the UK, region by region, with links
+ * down to every region, county council area and council
+ * (docs/product/arrivals-departures-by-area-spec-2026-12-02.md).
+ *
+ * Every count is ONS table MYEB3 added up over whole councils; the rate for every
+ * 1,000 residents is worked out from two published figures. Regions are in the order
+ * of their ONS codes and nothing is ordered by a value. The payroll table is HM
+ * Revenue and Customs's own regional table, in the order its file gives.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import ChartActions from "../../components/ChartActions.astro";
+import DistributionChart from "../../components/DistributionChart.astro";
+import MigrationFlows from "../../components/MigrationFlows.astro";
+import payroll from "../../data/live/payroll-by-region-industry.json";
+import { changeCounties, changeRegions } from "../../lib/change-areas";
+import { formatPlaceCount } from "../../lib/coverage";
+import { FLOWS_HUB_PATH, FLOW_RATE_NOTE, latestFlow, rateText, renderAreaGridSvg } from "../../lib/migration-flows";
+import {
+  CHANGE_ACCURACY_NOTE,
+  CHANGE_BASE_YEAR,
+  CHANGE_HUB_PATH,
+  CHANGE_LATEST_YEAR,
+  CHANGE_NEXT_STATED,
+  CHANGE_PUBLISHED_DAY,
+  CHANGE_SOURCE,
+  CHANGE_SOURCE_LINE,
+  ENGLAND_AND_WALES,
+  changeCodes,
+  changeFor,
+  signed
+} from "../../lib/population-change";
+import { buildAbsoluteUrl, type StructuredDataNode } from "../../lib/site";
+
+const national = changeFor(ENGLAND_AND_WALES)!;
+const regions = changeRegions();
+const counties = changeCounties();
+const grid = renderAreaGridSvg(regions.map((r) => r.change), "Regions of England, and Wales", "by-region-grid");
+const n = (v: number) => v.toLocaleString("en-GB");
+const l = latestFlow(national);
+const councilFlows = changeCodes().map((code) => latestFlow(changeFor(code)!));
+const span = `${CHANGE_BASE_YEAR} to ${CHANGE_LATEST_YEAR}`;
+const pageTitle = `International migration by region: moves in and out of the UK, ${span} | UK Demographics`;
+const description = `Moves in from outside the UK and moves out of the UK for every English region and Wales, every year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}, as counts and for every 1,000 residents, with a page for each region, county council area and council. From ONS table ${CHANGE_SOURCE.table}.`;
+
+interface PayrollRegion {
+  latestSnapshotDate: string;
+  totalEmployment: number;
+  byNationalityGroup: { UK: number; EU: number; NonEU: number };
+  nonUkSharePct: number;
+}
+const payrollRegions = Object.entries(payroll.regions as unknown as Record<string, PayrollRegion>);
+const payrollMonth = payrollRegions[0][1].latestSnapshotDate;
+
+const structuredData: StructuredDataNode[] = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: buildAbsoluteUrl("/") },
+      { "@type": "ListItem", position: 2, name: "Net migration", item: buildAbsoluteUrl("/migration/") },
+      { "@type": "ListItem", position: 3, name: "By region", item: buildAbsoluteUrl(FLOWS_HUB_PATH) }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Population change and moves in and out of the UK, by region and county council area",
+    numberOfItems: regions.length + counties.length,
+    itemListElement: [...regions, ...counties].map((g, i) => ({ "@type": "ListItem", position: i + 1, name: g.name, url: buildAbsoluteUrl(g.path) }))
+  }
+];
+---
+
+<BaseLayout title={pageTitle} description={description} structuredData={structuredData}>
+  <article class="flows-page shell">
+    <Breadcrumbs items={[{ label: "Net migration", href: "/migration/" }, { label: "By region" }]} />
+
+    <header>
+      <p class="eyebrow">Moves in and out of the UK, mid-{CHANGE_BASE_YEAR} to mid-{CHANGE_LATEST_YEAR}</p>
+      <h1>International migration by region</h1>
+      <p class="lede" data-flows-answer>
+        Between mid-{l.from} and mid-{l.to} ONS counts {n(l.arrivals)} moves into England and Wales from outside the UK and {n(l.departures)} moves out of the UK.
+        For every 1,000 residents that is {rateText(l.arrivalRate)} moves in and {rateText(l.departureRate)} moves out.
+      </p>
+      <p class="flows-how">
+        The same two figures exist for every council, every year from mid-{CHANGE_BASE_YEAR}. Here they are added up to each region of England and to Wales,
+        and set on one scale so that a region can be read beside any other. There is a page for each region, each county council area and
+        each of {formatPlaceCount()}. These are the international migration parts of the ONS mid-year population estimates, which run to 30 June {CHANGE_LATEST_YEAR} and cover
+        England and Wales. The UK net migration figure, which ONS publishes separately, covers a different area and period and is on the <a href="/migration/">net migration page</a>.
+      </p>
+    </header>
+
+    <section aria-labelledby="flows-regions-heading">
+      <h2 id="flows-regions-heading">Every region on one scale</h2>
+      <figure class="if-figure flows-grid">
+        <div class="if-plot" style={`aspect-ratio: ${grid.width} / ${grid.height}`} set:html={grid.svg} />
+        <ChartActions source={CHANGE_SOURCE_LINE} sourceUrl={CHANGE_SOURCE.landing} downloadFilename={`moves-in-and-out-of-the-uk-by-region-${CHANGE_LATEST_YEAR}`} />
+      </figure>
+      <div class="if-scroll" tabindex="0" role="region" aria-label={`Moves in and out of the UK by region, year to mid-${l.to}, table`}>
+        <table class="if-table" data-flows-regions>
+          <caption>
+            Twelve months to 30 June {l.to}. Regions in the order of their ONS codes; each is the sum of its councils. {FLOW_RATE_NOTE} Source: {CHANGE_SOURCE_LINE}.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Area</th>
+              <th scope="col">Moves in</th>
+              <th scope="col">Moves out</th>
+              <th scope="col">In minus out</th>
+              <th scope="col">In, per 1,000</th>
+              <th scope="col">Out, per 1,000</th>
+            </tr>
+          </thead>
+          <tbody>
+            {regions.map((g) => {
+              const r = latestFlow(g.change);
+              return (
+                <tr>
+                  <th scope="row"><a href={g.path}>{g.name}</a></th>
+                  <td>{n(r.arrivals)}</td><td>{n(r.departures)}</td><td>{signed(r.net)}</td>
+                  <td>{rateText(r.arrivalRate)}</td><td>{rateText(r.departureRate)}</td>
+                </tr>
+              );
+            })}
+            <tr class="if-sum">
+              <th scope="row"><a href={CHANGE_HUB_PATH}>England and Wales</a></th>
+              <td>{n(l.arrivals)}</td><td>{n(l.departures)}</td><td>{signed(l.net)}</td>
+              <td>{rateText(l.arrivalRate)}</td><td>{rateText(l.departureRate)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <MigrationFlows change={national} compare={null} imageName="england-and-wales-by-region" />
+
+    <section class="flows-councils" aria-labelledby="flows-councils-heading">
+      <h2 id="flows-councils-heading">How councils differ</h2>
+      <p class="flows-how">
+        Each chart counts how many councils fall in each range, for the twelve months to mid-{l.to}. It names no council:
+        each council's own figures, with its region and England and Wales beside them, are on its <a href={CHANGE_HUB_PATH}>population change page</a>.
+      </p>
+      <DistributionChart
+        id="flows-in-dist"
+        title={`Councils by moves in from outside the UK for every 1,000 residents, year to mid-${l.to}`}
+        values={councilFlows.map((f) => f.arrivalRate)}
+        step={5}
+        min={0}
+        axisLabel="Moves in for every 1,000 residents"
+        source={CHANGE_SOURCE_LINE}
+        note="Rates worked out here from its counts."
+      />
+      <DistributionChart
+        id="flows-out-dist"
+        title={`Councils by moves out of the UK for every 1,000 residents, year to mid-${l.to}`}
+        values={councilFlows.map((f) => f.departureRate)}
+        step={5}
+        min={0}
+        axisLabel="Moves out for every 1,000 residents"
+        source={CHANGE_SOURCE_LINE}
+        note="Rates worked out here from its counts."
+      />
+    </section>
+
+    <section class="flows-payroll" aria-labelledby="flows-payroll-heading">
+      <h2 id="flows-payroll-heading">Payrolled employments by nationality group and region</h2>
+      <p class="flows-how">
+        A different record of the same subject: employments on a payroll in {payrollMonth}, by the nationality group HM Revenue and Customs
+        holds for the employee. It counts jobs, not people and not moves, and covers the whole UK.
+      </p>
+      <div class="if-scroll" tabindex="0" role="region" aria-label={`Payrolled employments by nationality group and region, ${payrollMonth}, table`}>
+        <table class="if-table" data-flows-payroll>
+          <caption>{payroll.caveat} Source: {payroll.source.split(" (regional tables")[0]}.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Region or nation</th>
+              <th scope="col">All employments</th>
+              <th scope="col">UK nationals</th>
+              <th scope="col">EU nationals</th>
+              <th scope="col">Non-EU nationals</th>
+              <th scope="col">Not UK, percent</th>
+            </tr>
+          </thead>
+          <tbody>
+            {payrollRegions.map(([name, r]) => (
+              <tr>
+                <th scope="row">{name}</th>
+                <td>{n(r.totalEmployment)}</td>
+                <td>{n(r.byNationalityGroup.UK)}</td>
+                <td>{n(r.byNationalityGroup.EU)}</td>
+                <td>{n(r.byNationalityGroup.NonEU)}</td>
+                <td>{r.nonUkSharePct.toFixed(1)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="flows-source"><a href={payroll.sourceUrl} target="_blank" rel="noopener">HM Revenue and Customs collection page</a>.</p>
+    </section>
+
+    <section class="flows-list" aria-labelledby="flows-list-heading">
+      <h2 id="flows-list-heading">A page for every area</h2>
+      <div class="flows-group">
+        <h3>Regions of England, and Wales</h3>
+        <ul>{regions.map((g) => <li><a href={g.path}>{g.name}</a></li>)}</ul>
+      </div>
+      <div class="flows-group">
+        <h3>County council areas, A to Z</h3>
+        <ul>{counties.map((g) => <li><a href={g.path}>{g.name}</a></li>)}</ul>
+      </div>
+      <p>Every council, A to Z, is listed on the <a href={`${CHANGE_HUB_PATH}#change-list-heading`}>population change page</a>.</p>
+    </section>
+
+    <section class="flows-notes" aria-labelledby="flows-notes-heading">
+      <h2 id="flows-notes-heading">About these figures</h2>
+      <ul>
+        <li>Source: {CHANGE_SOURCE_LINE}. <a href={CHANGE_SOURCE.landing} target="_blank" rel="noopener">Source data</a>.</li>
+        <li>
+          Last updated {CHANGE_PUBLISHED_DAY}. {CHANGE_NEXT_STATED
+            ? `ONS says the next publication is scheduled for ${CHANGE_NEXT_STATED}.`
+            : "ONS has not stated the next publication."}
+        </li>
+        <li>In ONS's words, international migration is moves "originating from outside the UK" and moves "terminating outside the UK". Moves are counted as moves, not people, so someone who moves twice in a year counts twice.</li>
+        <li>Each year runs from 1 July to 30 June. {FLOW_RATE_NOTE}</li>
+        <li>A region is the sum of its whole councils, and the ten areas add up to England and Wales. ONS publishes no confidence interval for these parts.</li>
+        <li>{CHANGE_ACCURACY_NOTE}</li>
+        <li>Councils are those in place since April 2023. Nothing here is a projection.</li>
+      </ul>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .flows-page { padding-block: var(--space-6, 1.5rem) var(--space-8, 3rem); }
+  .flows-page h1 { margin: 0 0 0.75rem; }
+  .flows-page .eyebrow { margin: 1rem 0 0.35rem; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); }
+  .flows-page .lede, .flows-how { max-width: 46rem; }
+  .flows-how { color: var(--text-muted); }
+  .flows-how a, .flows-source a, .flows-list p a, .flows-notes a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .flows-page h2 { font-size: 1.25rem; margin: 2.25rem 0 0.75rem; }
+  .flows-grid { margin: 0 0 1rem; max-width: 34rem; }
+  .flows-grid :global(.chart-source) { opacity: 1; }
+  .flows-councils :global(.dist-chart) { max-width: 40rem; margin: 1.25rem 0 0; }
+  .flows-source { font-size: 0.85rem; }
+  .flows-group { margin: 0 0 1rem; }
+  .flows-group h3 { font-size: 1rem; margin: 0 0 0.3rem; color: var(--text-muted); }
+  .flows-group ul { list-style: none; margin: 0; padding: 0; columns: 14rem auto; column-gap: 1.5rem; }
+  .flows-group li { margin: 0; break-inside: avoid; }
+  .flows-group a { display: inline-block; padding: 0.55rem 0; min-height: 44px; box-sizing: border-box; }
+  .flows-notes { max-width: 46rem; }
+  .flows-notes ul { padding-left: 1.2rem; }
+  .flows-notes li { margin: 0 0 0.5rem; }
+</style>
