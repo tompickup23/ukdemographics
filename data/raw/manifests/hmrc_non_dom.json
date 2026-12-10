@@ -1,0 +1,35 @@
+{
+  "dataset": "hmrc_non_dom",
+  "publisher": "HM Revenue and Customs",
+  "cadence": "annual",
+  "landing": "https://www.gov.uk/government/statistics/statistics-on-non-domiciled-taxpayers-in-the-uk",
+  "note": "Figures are read from the tables by scripts/build/build-fiscal-observed-lines.mjs into src/data/live/fiscal-observed-lines.json.",
+  "current": {
+    "fileName": "NONDOMTABLES.ods",
+    "fileSha256": "6b86fb2ffc601bcace1162efecf1ddfbbb418949291866a8d86e97bb6cd87dd7",
+    "sizeBytes": 12429,
+    "sourceUrl": "https://assets.publishing.service.gov.uk/media/6a5a3d5b5ca06bf11ccb43fe/NONDOMTABLES.ods",
+    "edition": "Non-domiciled taxpayers in the UK",
+    "landingPage": "https://www.gov.uk/government/statistics/statistics-on-non-domiciled-taxpayers-in-the-uk"
+  },
+  "attempts": [
+    {
+      "url": "https://assets.publishing.service.gov.uk/media/6a5a3d5b5ca06bf11ccb43fe/NONDOMTABLES.ods",
+      "attempted_at": "2026-12-02T21:34:18.820Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "6b86fb2ffc601bcace1162efecf1ddfbbb418949291866a8d86e97bb6cd87dd7",
+      "bytes": 12429,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "NONDOMTABLES.ods",
+      "attachment_title": "Statistical tables on non-domiciled taxpayers in the UK",
+      "landing_page": "https://www.gov.uk/government/statistics/statistics-on-non-domiciled-taxpayers-in-the-uk",
+      "edition": "Non-domiciled taxpayers in the UK",
+      "edition_first_published_at": "2017-08-31T00:00:00+01:00",
+      "edition_updated_at": "2026-07-30T09:30:11+01:00",
+      "etag": "\"6a5a3d5b-308d\"",
+      "last_modified": "Fri, 17 Jul 2026 14:34:03 GMT"
+    }
+  ]
+}
