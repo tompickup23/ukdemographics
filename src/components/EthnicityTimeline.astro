@@ -45,9 +45,19 @@ const barData = timeline.map(snap => {
       color: groupColors[k],
       pct: total > 0 ? snap.groups[k] : 0,
       value: snap.groups[k]
-    })).filter(s => s.pct > 1) // hide < 1%
+    })).filter(s => s.pct > 1) // too thin to draw at 1% or less; the table keeps it
   };
 });
+
+// Whether any value is left out of the bars, so the sentence under them says so only when true.
+const leftOut = timeline.some((snap) => groupKeys.some((k) => !(snap.groups[k] > 1)));
+const pct = (v: number | undefined) => (typeof v === "number" ? `${v.toFixed(1)}%` : "");
+const yearsSpoken = timeline.map((t) => t.year).join(", ");
+// The accessible name says what the bars show; the table under them gives every value.
+const ariaLabel =
+  `Stacked bar chart of the ethnic composition of ${areaName}, in percentages, one bar for each of ${yearsSpoken}` +
+  (lastProjected ? `, Census 2011 and 2021 observed and later years projected` : "") +
+  `. Every value is in the table below the chart.`;
 ---
 
 <figure class="eth-timeline">
@@ -56,7 +66,7 @@ const barData = timeline.map(snap => {
     <p class="tiny">{lastProjected ? `Census 2011, Census 2021, then Hamilton-Perry projections to ${lastProjected}. Percentages.` : "Census 2011 and Census 2021. Percentages."}</p>
   </div>
 
-  <div class="eth-bars">
+  <div class="eth-bars" role="img" aria-label={ariaLabel}>
     {barData.map(bar => (
       <div class={`eth-bar-row ${bar.isProjection ? "eth-projected" : ""}`}>
         <span class="eth-year">
@@ -80,6 +90,10 @@ const barData = timeline.map(snap => {
     ))}
   </div>
 
+  {leftOut && (
+    <p class="eth-left-out">Groups at 1 per cent or less are too thin to draw and are left out of the bars; the table gives every value.</p>
+  )}
+
   <div class="eth-legend">
     {groupKeys.map(k => (
       <span class="eth-legend-item">
@@ -88,10 +102,38 @@ const barData = timeline.map(snap => {
       </span>
     ))}
   </div>
+
+  <details class="eth-table">
+    <summary>Show the figures</summary>
+    <div class="eth-scroll" tabindex="0" role="region" aria-label={`Ethnic composition of ${areaName}, table`}>
+      <table>
+        <caption class="visually-hidden">Ethnic composition of {areaName}, percentages</caption>
+        <thead>
+          <tr>
+            <th scope="col">Group</th>
+            {timeline.map((t) => (
+              <th scope="col">{t.year}{t.isProjection ? <span class="eth-modelled"> projected</span> : null}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {groupKeys.map((k) => (
+            <tr>
+              <th scope="row">{groupLabels[k]}</th>
+              {timeline.map((t) => <td>{pct(t.groups[k])}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
 </figure>
 
 <style>
   .eth-timeline {
+    /* A figure keeps the browser's 40 px side margins unless told otherwise. */
+    margin: 0;
+    min-width: 0;
     padding: 1.25rem;
     border-radius: var(--radius-sm);
     border: 1px solid var(--border);
@@ -190,6 +232,23 @@ const barData = timeline.map(snap => {
     height: 10px;
     border-radius: 3px;
     flex-shrink: 0;
+  }
+  .eth-left-out { font-size: 0.78rem; color: var(--muted); margin: 0.6rem 0 0; }
+  .eth-table { margin-top: 0.75rem; font-size: 0.82rem; }
+  .eth-table summary { cursor: pointer; color: var(--muted); padding: 0.2rem 0; }
+  /* The table's width must not widen the figure: its box takes no width from its
+     contents and scrolls sideways inside itself when the table is wider. */
+  .eth-scroll { overflow-x: auto; margin-top: 0.5rem; contain: inline-size; }
+  .eth-table table { width: 100%; border-collapse: collapse; }
+  .eth-table th, .eth-table td { padding: 0.28rem 0.45rem; text-align: right; border-bottom: 1px solid var(--border); }
+  .eth-table th { font-weight: 600; }
+  .eth-table tbody th, .eth-table thead th:first-child { text-align: left; }
+  .eth-table td { font-variant-numeric: tabular-nums; }
+  .eth-modelled { display: block; font-weight: 400; color: var(--muted); font-size: 0.85em; }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0;
   }
   @media (max-width: 640px) {
     .eth-bar-row { grid-template-columns: 55px 1fr; }

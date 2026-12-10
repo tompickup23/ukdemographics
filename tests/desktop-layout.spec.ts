@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { disableMotion, stabilizePage, waitForFonts } from "./layout-helpers";
+import { disableMotion, measureLineCharts, stabilizePage, waitForFonts } from "./layout-helpers";
 
 const pages = [
   { name: "home", path: "/", h1Match: /how is your area changing/i },
@@ -87,6 +87,25 @@ test.describe("population first", () => {
       expect(density).toBeGreaterThan(census);
       expect(text.indexOf("Median age: ")).toBeGreaterThan(density);
       expect(text.match(/median age/gi)?.length ?? 0).toBe(2);
+    });
+  }
+});
+
+// Place page line charts on a wide screen (R627): the wide pictures are the ones on
+// show, with nothing printed over another label or outside the picture.
+test.describe("place page line charts, desktop", () => {
+  for (const slug of ["burnley", "tower-hamlets"]) {
+    test(`${slug}: wide charts are shown, legible and clear`, async ({ page }) => {
+      await stabilizePage(page);
+      await page.goto(`/places/${slug}/`, { waitUntil: "networkidle" });
+      const charts = await measureLineCharts(page);
+      expect(charts.length).toBeGreaterThan(0);
+      for (const c of charts) {
+        expect(c.chart).not.toMatch(/narrow/);
+        expect(c.minPx, `${c.chart} smallest text`).toBeGreaterThanOrEqual(9);
+        expect(c.overlaps, `${c.chart} overprinting`).toEqual([]);
+        expect(c.outside, `${c.chart} outside the picture`).toEqual([]);
+      }
     });
   }
 });
