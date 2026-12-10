@@ -23,6 +23,36 @@ export const RELEASES_DESCRIPTION =
 
 const ENTRIES: ReleaseEntry[] = [
   {
+    date: "2026-12-10",
+    title: "Moves in and out of the UK for every council, region and county council area",
+    summary: "Every council population change page now shows moves in from outside the UK and moves out of the UK each year since mid-2011, as counts and for every 1,000 residents, beside the council's region and England and Wales. The nine English regions, Wales and the 21 county council areas gain population change pages of their own, each the exact sum of its whole councils, with a CSV each. A new page at /migration/by-region/ sets every region on one scale. The figures are from ONS table MYEB3, published 29 July 2026, already used on the population change pages; the only figure worked out here is the rate for every 1,000 residents. These are the mid-year estimates of moves, not the ONS net migration figure for the UK, which is on the migration page.",
+    sourceUrl: "https://ukdemographics.co.uk/migration/by-region/"
+  },
+  {
+    date: "2026-12-03",
+    title: "Estimates of what immigration costs or contributes: every UK study on one page",
+    summary: "A new page lists every UK estimate of the net fiscal effect of immigrants for a single year or a span of years, starting with a Home Office study of the year 1999/2000. Each figure is read from the study itself and set beside the same study's figure for the UK-born, with its price basis where the study states one. OBR migration scenarios, HMRC tax receipts by nationality and Home Office asylum spending are shown separately, because they measure different things. Points the documents leave open, such as a price basis a study does not state, are listed on the page rather than settled by assumption.",
+    sourceUrl: "https://ukdemographics.co.uk/migration/fiscal-estimates/"
+  },
+  {
+    date: "2026-12-03",
+    title: "Money sent abroad from the UK",
+    summary: "A new page brings together the official figures on money sent from the UK to other countries: the ONS series for transfers paid abroad and received by UK households, what the State Bank of Pakistan records receiving from the UK, what EU countries record receiving from the UK (Eurostat), and State Pension paid to people living abroad (DWP). Each series is shown in its own currency, with no conversion and no estimate added.",
+    sourceUrl: "https://ukdemographics.co.uk/migration/money-sent-abroad/"
+  },
+  {
+    date: "2026-12-03",
+    title: "Arrivals and departures: who came to live in the UK and who left",
+    summary: "A new page shows long-term arrivals to and departures from the UK by age, sex and broad nationality group, from the ONS long-term international migration estimates, with no model added and no estimate of cost. Alongside are official records by route: for each route of first leave, the share of people still holding valid leave, settled or with leave expired in each later year (worked out from the Home Office Migrant journey report), visa holders' PAYE employment and earnings (Home Office visa holder earnings statistics), and Universal Credit claimants by immigration status (DWP). Leave expired means the permission ended; it does not show that the person left.",
+    sourceUrl: "https://ukdemographics.co.uk/migration/arrivals-and-departures/"
+  },
+  {
+    date: "2026-12-03",
+    title: "Finding: why the estimates of immigration's lifetime fiscal effect disagree",
+    summary: "The Home Office puts the lifetime effect on the public finances of care workers and their adult dependants expected to settle from 2026 to 2030 at minus £10 billion. IPPR puts all skilled workers and their adult dependants expected to settle in the same years at plus £115 billion. Both take their per person values from the same Migration Advisory Committee estimates and apply them to the same Home Office settlement forecast; they differ in which groups they multiply. The finding sets five estimates out on one basis.",
+    sourceUrl: "https://ukdemographics.co.uk/findings/fiscal-estimates-one-basis/"
+  },
+  {
     date: "2026-12-01",
     title: "Net migration for the year to June 2026, and a correction to the reasons table",
     summary: "The net migration page now uses the ONS bulletin Long-term international migration, provisional: year ending June 2026, released 26 November 2026, and its data tables. Net migration was 77,000 in the year to June 2026: 738,000 people arrived to stay and 661,000 left. A year earlier it was 204,000, and the peak was 944,000 in the year to March 2023. ONS now publishes a 90 percent revision interval, 31,000 to 128,000 for the latest figure, which is the range it expects its own later revisions to fall within. It replaces the 95 percent interval published up to May 2026 and ONS says the two cannot be compared. The British figures in this release rest on a 15-month projection, because the tax and benefit records ONS uses for British nationals were not available. A new table gives net migration by nationality: for non-EU+ nationals it fell from 379,000 to 258,000 over the year. Correction: since the page was first published in May 2026, the section headed non-EU+ immigration by reason had shown ONS Table 4a, which covers EU+ visa holders. It now shows Table 4b, the non-EU+ table: of 550,000 non-EU+ nationals who arrived to stay, 257,000 came to study, 135,000 to work and 73,000 claimed asylum. The methodology and sources pages now read the same file as the migration page, so the three cannot disagree.",

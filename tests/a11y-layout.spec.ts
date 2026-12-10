@@ -18,6 +18,8 @@ const paths = [
   "/population-pyramids/",
   "/places/burnley/population-change/",
   "/population-change/",
+  "/places/regions/north-west/population-change/",
+  "/migration/by-region/",
   "/maps/",
   "/national/",
   "/regional/",
