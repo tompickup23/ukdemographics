@@ -1,13 +1,18 @@
 ---
 interface Props {
-  chartId?: string;
   source: string;
   sourceUrl?: string;
   downloadFilename?: string;
+  /**
+   * A PNG built with the site (src/lib/pyramid-image.ts). When given, the download is a
+   * plain link to it, which works with no script; otherwise the button below draws the
+   * chart onto a canvas in the browser.
+   */
+  imageHref?: string;
 }
 
-const { chartId, source, sourceUrl, downloadFilename = "chart" } = Astro.props;
-const embedUrl = chartId ? `/embed/${chartId}/` : undefined;
+const { source, sourceUrl, downloadFilename = "chart", imageHref } = Astro.props;
+const imageFile = imageHref?.split("/").pop();
 ---
 
 <div class="chart-actions">
@@ -20,14 +25,15 @@ const embedUrl = chartId ? `/embed/${chartId}/` : undefined;
     )}
   </div>
   <div class="chart-btns">
-    <button type="button" class="chart-action-btn" data-chart-download={downloadFilename} title="Download as PNG">
-      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      <span>PNG</span>
-    </button>
-    {embedUrl && (
-      <button type="button" class="chart-action-btn" data-chart-embed={embedUrl} title="Get embed code">
-        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-        <span>Embed</span>
+    {imageHref ? (
+      <a class="chart-action-btn" href={imageHref} download={imageFile} type="image/png" data-chart-image>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Download PNG</span>
+      </a>
+    ) : (
+      <button type="button" class="chart-action-btn" data-chart-download={downloadFilename} title="Download as PNG">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>PNG</span>
       </button>
     )}
   </div>
@@ -66,20 +72,6 @@ const embedUrl = chartId ? `/embed/${chartId}/` : undefined;
         link.click();
       };
       img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgData)}`;
-    });
-  });
-
-  // Embed code copy
-  document.querySelectorAll("[data-chart-embed]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const url = (btn as HTMLElement).dataset.chartEmbed;
-      const code = `<iframe src="https://ukdemographics.co.uk${url}" width="600" height="340" frameborder="0" style="border: 1px solid #1e293b; border-radius: 12px;" loading="lazy"></iframe>`;
-      await navigator.clipboard.writeText(code);
-      const label = btn.querySelector("span");
-      if (label) {
-        label.textContent = "Copied!";
-        setTimeout(() => (label.textContent = "Embed"), 2000);
-      }
     });
   });
 </script>
@@ -121,8 +113,10 @@ const embedUrl = chartId ? `/embed/${chartId}/` : undefined;
     border: 1px solid var(--border);
     border-radius: 8px;
     cursor: pointer;
+    text-decoration: none;
     transition: color 180ms, border-color 180ms;
   }
+  a.chart-action-btn { white-space: nowrap; flex-shrink: 0; min-height: 2.25rem; }
   .chart-action-btn:hover {
     color: var(--ink);
     border-color: var(--accent);
