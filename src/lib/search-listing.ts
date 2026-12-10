@@ -8,8 +8,11 @@
  * profile date from the projection file's lastUpdated. Nothing is typed.
  *
  * Place pages use the listing format that won the October 2026 test, arm B
- * (docs/seo/README.md, "Result"). The test's other arms are retired; the
- * assignment that ran it is kept in listing-arm.ts for the record.
+ * (docs/seo/README.md, "Result"), led since December 2026 by the ONS mid-year
+ * estimate (R357): the plain name and "population" first, then the latest
+ * estimate, its change since mid-2011 and the median age, then the Census
+ * topics. The test's other arms are retired; the assignment that ran it is
+ * kept in listing-arm.ts for the record.
  */
 import rawProjections from "../data/live/ethnic-projections.json";
 import cobChange from "../data/live/country-of-birth-change-2011-2021.json";
@@ -135,6 +138,21 @@ export interface PlaceCoverage {
   hasHousing: boolean;
   hasSchools: boolean;
   hasServices: boolean;
+  /**
+   * The ONS mid-year estimate for the place, as placeEstimate() in
+   * population-headline.ts reads it from population-estimates.json. When it is
+   * absent the listing keeps the arm B wording.
+   */
+  estimate?: PlaceEstimateFacts | null;
+}
+
+/** The parts of the ONS mid-year estimate a place listing quotes. */
+export interface PlaceEstimateFacts {
+  year: number;
+  population: number;
+  baseYear: number;
+  changePct: number;
+  medianAge: number | null;
 }
 
 export interface PlaceListing {
@@ -158,6 +176,7 @@ function compositionPhrase(c: PlaceCoverage): string {
 
 function coverageTopics(c: PlaceCoverage, counted: boolean): string {
   return joinList([
+    c.estimate ? `the ONS mid-${c.estimate.year} population estimate` : "",
     populationPhrase(c, counted),
     compositionPhrase(c),
     c.arrivalsSince != null ? `arrivals since ${c.arrivalsSince}` : "",
@@ -168,18 +187,46 @@ function coverageTopics(c: PlaceCoverage, counted: boolean): string {
 }
 
 /**
- * The place listing, in the format of arm B of the October 2026 test: what the
- * page covers, with the profile's revision year in the title, and a
- * description saying the population is the Census count, so "2026" is not read
- * as a 2026 population estimate. No group is named and no figure other than a
- * year is quoted.
+ * The place listing.
  *
- * If the projection file carries no revision date, the year cannot be read
- * from the data, so the listing falls back to the same breadth copy without
- * it (the test's arm A wording) rather than typing one in.
+ * With an ONS mid-year estimate (every place since R359), the title leads with
+ * the plain name, "population" and the latest estimate, and the description
+ * gives the estimate, its change since mid-2011 and the median age before the
+ * Census topics (R357, December 2026). The year in the title is the estimate's
+ * own reference year, so it always matches the figure beside it. No ethnic
+ * group is named and no share of the population is quoted.
+ *
+ * Without an estimate the listing keeps the format of arm B of the October 2026
+ * test: what the page covers, with the profile's revision year in the title,
+ * and a description saying the population is the Census count. If the
+ * projection file carries no revision date either, the year cannot be read
+ * from the data, so the listing falls back to the same breadth copy without it
+ * (the test's arm A wording) rather than typing one in.
  */
 export function buildPlaceListing(c: PlaceCoverage, updatedIso: string | null): PlaceListing {
   const projectionsTitle = c.projectionTo != null ? `projections to ${c.projectionTo}` : "";
+
+  if (c.estimate) {
+    const e = c.estimate;
+    const change = `${e.changePct >= 0 ? "up" : "down"} ${pct(Math.abs(e.changePct))} since mid-${e.baseYear}`;
+    const age = e.medianAge != null ? `, with a median age of ${e.medianAge.toFixed(1)}` : "";
+    const after = joinList([
+      populationPhrase(c, true),
+      compositionPhrase(c),
+      c.arrivalsSince != null ? `arrivals since ${c.arrivalsSince}` : "",
+      c.hasHousing ? "housing" : "",
+      c.hasSchools ? "schools" : "",
+      c.hasServices ? "services" : "",
+    ]);
+    const topics = coverageTopics(c, true);
+    return {
+      title: `${c.areaName} population: ${count(e.population)} at mid-${e.year}, demographics and ethnicity`,
+      description: `${c.areaName} had ${count(e.population)} residents at mid-${e.year}, the latest ONS estimate, ${change}${age}. The profile adds the ${after}.`,
+      summary: updatedIso != null
+        ? `Updated ${formatMonthYear(updatedIso)}, this profile covers ${topics}, drawn from ${SOURCES_CLAUSE}.`
+        : `This profile covers ${topics}, drawn from ${SOURCES_CLAUSE}.`,
+    };
+  }
 
   if (updatedIso == null) {
     const title = `${c.areaName} demographics: ${joinList([
