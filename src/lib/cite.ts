@@ -36,3 +36,12 @@ export function placeCitation(opts: { areaCode: string; areaName: string; title:
   const text = `${CITE_AUTHOR} (${opts.year}) ${opts.title}. Data: ${editions}. Available at: ${opts.url} (Accessed: ${ACCESSED_PLACEHOLDER}).`;
   return { text, csvPath: placeCodes().includes(opts.areaCode) ? placeCsvPath(opts.areaName) : null };
 }
+
+/**
+ * The constituency page citation (search plan action 8): the same Harvard shape,
+ * naming the sources of the constituency CSV so the two describe the same figures.
+ */
+export function constituencyCitation(opts: { title: string; url: string; year: string; sources: readonly string[]; csvPath: string }): Citation {
+  const text = `${CITE_AUTHOR} (${opts.year}) ${opts.title}. Data: ${opts.sources.join("; ")}. Available at: ${opts.url} (Accessed: ${ACCESSED_PLACEHOLDER}).`;
+  return { text, csvPath: opts.csvPath };
+}

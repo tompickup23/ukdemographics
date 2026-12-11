@@ -5,7 +5,7 @@ import path from "node:path";
 import { getAllPcons } from "./pcon-data";
 import { canonicalAreaCode } from "./area-codes";
 import { formatPlaceCount } from "./coverage";
-import { alternateNames, placeSameAs, plainPlaceName } from "./place-names";
+import { schemaAlternateNames, placeSameAs, plainPlaceName } from "./place-names";
 import { citationSubjectOf } from "./citations";
 
 export const SITE_NAME = "UK Demographics";
@@ -251,10 +251,11 @@ export function buildPlaceStructuredData(
 ): StructuredDataNode[] {
   const areaId = `${options.canonicalUrl}#area`;
   const datasetId = `${options.canonicalUrl}#dataset`;
-  // Plain name first ("Bristol"), with the ONS name and others as alternateName
-  // and the Wikidata item for the area code as sameAs (R360, place-names.ts).
+  // Plain name first ("Bristol"), with the ONS name, the Wikidata label and others as
+  // alternateName and the Wikidata item for the area code as sameAs (R360 and search
+  // action 14, place-names.ts).
   const name = plainPlaceName(area.areaCode, area.areaName);
-  const alternates = alternateNames(area.areaCode);
+  const alternates = schemaAlternateNames(area.areaCode);
   const sameAs = placeSameAs(area.areaCode);
 
   return [
@@ -372,6 +373,8 @@ interface ConstituencyStructuredDataOptions {
   description: string;
   snapshotDate: string | null;
   generalElectionYear: number | null;
+  /** The page's CSV (search plan action 8): only figures the page shows, with source and date columns. */
+  csv?: { path: string; dateModified: string | null };
 }
 
 /**
@@ -435,7 +438,17 @@ export function buildConstituencyStructuredData(
         "PIP claimants",
         "Ethnic composition (estimated from council figures)",
         "Country of birth (estimated from council figures)"
-      ]
+      ],
+      ...(options.csv ? {
+        distribution: [{
+          "@type": "DataDownload",
+          name: `${pcon.name}: general election result, PIP claimants and local authority postcode shares`,
+          encodingFormat: "text/csv",
+          contentUrl: buildAbsoluteUrl(options.csv.path),
+          license: DATA_LICENCE_URL,
+          ...(options.csv.dateModified ? { dateModified: options.csv.dateModified } : {})
+        }]
+      } : {})
     }
   ];
 }

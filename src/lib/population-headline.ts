@@ -10,6 +10,7 @@
  * are read from that file, so an annual refresh moves the copy with the data.
  */
 import rawMye from "../data/live/population-estimates.json";
+import { nextUpdateText, seriesDates } from "./section-dates";
 
 interface MyeArea {
   name: string;
@@ -43,6 +44,21 @@ export const MYE_SOURCE_LINE = `ONS mid-${MYE_LATEST_YEAR} population estimate, 
 export const MYE_SERIES_SOURCE_LINE = `ONS mid-year population estimates, mid-${MYE_BASE_YEAR} to mid-${MYE_LATEST_YEAR} (table MYE4 and the detailed time series${
   MYE_PUBLISHED ? `, published ${MYE_PUBLISHED}` : ""
 })`;
+
+/**
+ * The line under a place page's mid-year figures (R357): the held year is the latest
+ * official estimate, and when ONS says the next is due. The date is the publisher's own
+ * statement held in release-calendar.json (series "ons-mye"), with the date it was read;
+ * nothing is typed here. Throws if the calendar row describes a different edition from
+ * the one population-estimates.json holds, so the two cannot drift apart unseen.
+ */
+export function latestEstimateNote(): string {
+  const s = seriesDates("ons-mye");
+  if (!s.label.includes(`mid-${MYE_LATEST_YEAR}`)) {
+    throw new Error(`release-calendar.json "ons-mye" is "${s.label}", but population-estimates.json holds mid-${MYE_LATEST_YEAR}`);
+  }
+  return `Mid-${MYE_LATEST_YEAR} is the latest official estimate. ${nextUpdateText(s)}.`;
+}
 
 export interface PlaceEstimate {
   year: number;

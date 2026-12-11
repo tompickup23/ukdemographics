@@ -28,9 +28,16 @@
  * Any unmatched PCONs are logged so they can be hand-mapped.
  */
 import { readFileSync, writeFileSync } from "node:fs";
+import { HELD_MAJORITY, majorityFromShares } from "../lib/pcon-majority.mjs";
 
 const UKE = "/Users/tompickup/ukelections";
 const OUT = "src/data/live/pcon-dataset.json";
+
+const KEEP_DATE = process.argv.includes("--keep-generated-at");
+const PREVIOUS = KEEP_DATE ? JSON.parse(readFileSync(OUT, "utf8")) : null;
+const CORRECTIONS = [
+  { date: "2026-12-10", change: "majorityPp computed from the unrounded shares and rounded once to one decimal place; it had been stored to two places and rounded again on the page, putting 32 displayed majorities 0.1 points off." },
+];
 
 const pconBallots = JSON.parse(
   readFileSync(`${UKE}/data/features/la-ge2024-shares.json`, "utf8"),
@@ -98,7 +105,9 @@ for (const [ballotKey, ballot] of Object.entries(pconBallots)) {
   const sorted = Object.entries(shares).sort(([, a], [, b]) => b - a);
   const [winnerParty, winnerShare] = sorted[0] ?? [null, 0];
   const [runnerParty, runnerShare] = sorted[1] ?? [null, 0];
-  const majorityPp = winnerShare && runnerShare ? +(((winnerShare - runnerShare) * 100).toFixed(2)) : null;
+  const majorityPp = winnerShare && runnerShare
+    ? HELD_MAJORITY[code] ? +(((winnerShare - runnerShare) * 100).toFixed(2)) : majorityFromShares(winnerShare, runnerShare)
+    : null;
 
   out[code] = {
     code,
@@ -122,7 +131,11 @@ for (const [ballotKey, ballot] of Object.entries(pconBallots)) {
 
 const result = {
   source: "Composite: GE 2024 shares from UKE backtest, PCON↔LAD24/LAD25 crosswalk from ONS, PCON names from DWP Stat-Xplore (via PIP)",
-  generatedAt: new Date().toISOString(),
+  // --keep-generated-at: a correction that rereads the same inputs keeps the
+  // date the rows were taken (pages and CSVs print it) and records itself in
+  // `corrections` instead. Used for the majority rounding fix of 10 December 2026.
+  generatedAt: KEEP_DATE ? PREVIOUS.generatedAt : new Date().toISOString(),
+  ...(KEEP_DATE ? { corrections: [...(PREVIOUS.corrections ?? []), ...CORRECTIONS.filter((c) => !(PREVIOUS.corrections ?? []).some((p) => p.date === c.date))] } : {}),
   constituencyCount: Object.keys(out).length,
   unmatchedSlugs: unmatched,
   pcons: out,
