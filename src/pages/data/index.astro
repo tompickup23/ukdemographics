@@ -5,6 +5,7 @@ import { COLUMNS, SOURCES, placeCodes, placeCsvPath } from "../../lib/place-down
 import { SITE_URL, buildAbsoluteUrl } from "../../lib/site";
 import { formatPlaceCount } from "../../lib/coverage";
 import rawProjections from "../../data/live/ethnic-projections.json";
+import { BIRTHS_CSV_PATH, BIRTHS_HUB_PATH, TENURE_CSV_PATH, TENURE_HUB_PATH } from "../../lib/dataset-hub-paths";
 
 const names = (rawProjections as unknown as { areas: Record<string, { areaName: string }> }).areas;
 const places = placeCodes()
@@ -72,6 +73,15 @@ const structuredData = [
       <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" rel="noopener">Open Government Licence v3.0</a>.
       Cite the original ONS table; the source columns say which.
     </p>
+  </section>
+
+  <section class="dl-section" aria-labelledby="dl-hubs">
+    <h2 id="dl-hubs">Every council on one page</h2>
+    <ul class="dl-files">
+      <li><a href={BIRTHS_HUB_PATH}>Births by mother's country of birth, by local authority</a>, from ONS (<a href={BIRTHS_CSV_PATH} download>CSV</a>).</li>
+      <li><a href={TENURE_HUB_PATH}>Home ownership and renting by ethnic group, by local authority</a>, from Census 2021 (<a href={TENURE_CSV_PATH} download>CSV</a>).</li>
+    </ul>
+    <p class="note">These files use their own columns, and every row names its source and date.</p>
   </section>
 
   <section class="dl-section">

@@ -1,6 +1,12 @@
 {
   "source": "Composite: GE 2024 shares from UKE backtest, PCON↔LAD24/LAD25 crosswalk from ONS, PCON names from DWP Stat-Xplore (via PIP)",
   "generatedAt": "2026-11-27T21:13:09.375Z",
+  "corrections": [
+    {
+      "date": "2026-12-10",
+      "change": "majorityPp computed from the unrounded shares and rounded once to one decimal place; it had been stored to two places and rounded again on the page, putting 32 displayed majorities 0.1 points off."
+    }
+  ],
   "constituencyCount": 632,
   "unmatchedSlugs": [
     "belfast-east",
@@ -44,7 +50,7 @@
         "winnerSharePct": 49.89,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 20.93,
-        "majorityPp": 28.96
+        "majorityPp": 29
       },
       "constituentLas": [
         {
@@ -79,7 +85,7 @@
         "winnerSharePct": 34.52,
         "runnerUp": "Labour",
         "runnerUpSharePct": 30.34,
-        "majorityPp": 4.18
+        "majorityPp": 4.2
       },
       "constituentLas": [
         {
@@ -106,7 +112,7 @@
         "winnerSharePct": 35.23,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 32.77,
-        "majorityPp": 2.47
+        "majorityPp": 2.5
       },
       "constituentLas": [
         {
@@ -140,7 +146,7 @@
         "winnerSharePct": 32.83,
         "runnerUp": "Labour",
         "runnerUpSharePct": 24.72,
-        "majorityPp": 8.11
+        "majorityPp": 8.1
       },
       "constituentLas": [
         {
@@ -169,7 +175,7 @@
         "winnerSharePct": 51.47,
         "runnerUp": "SNP",
         "runnerUpSharePct": 30.88,
-        "majorityPp": 20.58
+        "majorityPp": 20.6
       },
       "constituentLas": [
         {
@@ -197,7 +203,7 @@
         "winnerSharePct": 40.71,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.01,
-        "majorityPp": 11.71
+        "majorityPp": 11.7
       },
       "constituentLas": [
         {
@@ -259,7 +265,7 @@
         "winnerSharePct": 43.78,
         "runnerUp": "SNP",
         "runnerUpSharePct": 28.92,
-        "majorityPp": 14.86
+        "majorityPp": 14.9
       },
       "constituentLas": [
         {
@@ -291,7 +297,7 @@
         "winnerSharePct": 40.42,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 32.31,
-        "majorityPp": 8.11
+        "majorityPp": 8.1
       },
       "constituentLas": [
         {
@@ -320,7 +326,7 @@
         "winnerSharePct": 42.39,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 22.13,
-        "majorityPp": 20.27
+        "majorityPp": 20.3
       },
       "constituentLas": [
         {
@@ -347,7 +353,7 @@
         "winnerSharePct": 37.02,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 28.67,
-        "majorityPp": 8.36
+        "majorityPp": 8.4
       },
       "constituentLas": [
         {
@@ -375,7 +381,7 @@
         "winnerSharePct": 40.43,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 30.14,
-        "majorityPp": 10.29
+        "majorityPp": 10.3
       },
       "constituentLas": [
         {
@@ -408,7 +414,7 @@
         "winnerSharePct": 35.32,
         "runnerUp": "Labour",
         "runnerUpSharePct": 33.37,
-        "majorityPp": 1.95
+        "majorityPp": 1.9
       },
       "constituentLas": [
         {
@@ -440,7 +446,7 @@
         "winnerSharePct": 34.73,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 20.84,
-        "majorityPp": 13.89
+        "majorityPp": 13.9
       },
       "constituentLas": [
         {
@@ -472,7 +478,7 @@
         "winnerSharePct": 40.19,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 18.03,
-        "majorityPp": 22.17
+        "majorityPp": 22.2
       },
       "constituentLas": [
         {
@@ -508,7 +514,7 @@
         "winnerSharePct": 42.78,
         "runnerUp": "Labour",
         "runnerUpSharePct": 28.97,
-        "majorityPp": 13.81
+        "majorityPp": 13.8
       },
       "constituentLas": [
         {
@@ -540,7 +546,7 @@
         "winnerSharePct": 32.49,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.7,
-        "majorityPp": 3.79
+        "majorityPp": 3.8
       },
       "constituentLas": [
         {
@@ -572,7 +578,7 @@
         "winnerSharePct": 43.92,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 24.77,
-        "majorityPp": 19.15
+        "majorityPp": 19.2
       },
       "constituentLas": [
         {
@@ -601,7 +607,7 @@
         "winnerSharePct": 30.2,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.94,
-        "majorityPp": 1.26
+        "majorityPp": 1.3
       },
       "constituentLas": [
         {
@@ -630,7 +636,7 @@
         "winnerSharePct": 36.47,
         "runnerUp": "SNP",
         "runnerUpSharePct": 26.32,
-        "majorityPp": 10.15
+        "majorityPp": 10.1
       },
       "constituentLas": [
         {
@@ -664,7 +670,7 @@
         "winnerSharePct": 38.33,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.57,
-        "majorityPp": 6.76
+        "majorityPp": 6.8
       },
       "constituentLas": [
         {
@@ -698,7 +704,7 @@
         "winnerSharePct": 33.62,
         "runnerUp": "Plaid Cymru",
         "runnerUpSharePct": 21.87,
-        "majorityPp": 11.75
+        "majorityPp": 11.8
       },
       "constituentLas": [
         {
@@ -766,7 +772,7 @@
         "winnerSharePct": 50.44,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 29.27,
-        "majorityPp": 21.17
+        "majorityPp": 21.2
       },
       "constituentLas": [
         {
@@ -796,7 +802,7 @@
         "winnerSharePct": 46.74,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 33.21,
-        "majorityPp": 13.53
+        "majorityPp": 13.5
       },
       "constituentLas": [
         {
@@ -824,7 +830,7 @@
         "winnerSharePct": 43.9,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.29,
-        "majorityPp": 12.61
+        "majorityPp": 12.6
       },
       "constituentLas": [
         {
@@ -857,7 +863,7 @@
         "winnerSharePct": 30.64,
         "runnerUp": "Labour",
         "runnerUpSharePct": 30.59,
-        "majorityPp": 0.05
+        "majorityPp": 0
       },
       "constituentLas": [
         {
@@ -885,7 +891,7 @@
         "winnerSharePct": 42.71,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.47,
-        "majorityPp": 13.24
+        "majorityPp": 13.2
       },
       "constituentLas": [
         {
@@ -912,7 +918,7 @@
         "winnerSharePct": 41.17,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.32,
-        "majorityPp": 12.85
+        "majorityPp": 12.9
       },
       "constituentLas": [
         {
@@ -941,7 +947,7 @@
         "winnerSharePct": 41.31,
         "runnerUp": "Labour",
         "runnerUpSharePct": 18,
-        "majorityPp": 23.31
+        "majorityPp": 23.3
       },
       "constituentLas": [
         {
@@ -971,7 +977,7 @@
         "winnerSharePct": 47.01,
         "runnerUp": "SNP",
         "runnerUpSharePct": 27.22,
-        "majorityPp": 19.79
+        "majorityPp": 19.8
       },
       "constituentLas": [
         {
@@ -1006,7 +1012,7 @@
         "winnerSharePct": 48.81,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 23.24,
-        "majorityPp": 25.57
+        "majorityPp": 25.6
       },
       "constituentLas": [
         {
@@ -1035,7 +1041,7 @@
         "winnerSharePct": 38.75,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 27.32,
-        "majorityPp": 11.43
+        "majorityPp": 11.4
       },
       "constituentLas": [
         {
@@ -1062,7 +1068,7 @@
         "winnerSharePct": 49.31,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 24.6,
-        "majorityPp": 24.71
+        "majorityPp": 24.7
       },
       "constituentLas": [
         {
@@ -1091,7 +1097,7 @@
         "winnerSharePct": 45.11,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 21.92,
-        "majorityPp": 23.19
+        "majorityPp": 23.2
       },
       "constituentLas": [
         {
@@ -1119,7 +1125,7 @@
         "winnerSharePct": 44.83,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 24.12,
-        "majorityPp": 20.71
+        "majorityPp": 20.7
       },
       "constituentLas": [
         {
@@ -1149,7 +1155,7 @@
         "winnerSharePct": 40.53,
         "runnerUp": "SNP",
         "runnerUpSharePct": 26.36,
-        "majorityPp": 14.17
+        "majorityPp": 14.2
       },
       "constituentLas": [
         {
@@ -1209,7 +1215,7 @@
         "winnerSharePct": 34.53,
         "runnerUp": "Labour",
         "runnerUpSharePct": 34.25,
-        "majorityPp": 0.28
+        "majorityPp": 0.3
       },
       "constituentLas": [
         {
@@ -1239,7 +1245,7 @@
         "winnerSharePct": 33.9,
         "runnerUp": "Labour",
         "runnerUpSharePct": 28.33,
-        "majorityPp": 5.56
+        "majorityPp": 5.6
       },
       "constituentLas": [
         {
@@ -1270,7 +1276,7 @@
         "winnerSharePct": 36.16,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.3,
-        "majorityPp": 4.86
+        "majorityPp": 4.9
       },
       "constituentLas": [
         {
@@ -1298,7 +1304,7 @@
         "winnerSharePct": 38.67,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.8,
-        "majorityPp": 9.87
+        "majorityPp": 9.9
       },
       "constituentLas": [
         {
@@ -1330,7 +1336,7 @@
         "winnerSharePct": 52.09,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 20.1,
-        "majorityPp": 31.99
+        "majorityPp": 32
       },
       "constituentLas": [
         {
@@ -1358,7 +1364,7 @@
         "winnerSharePct": 44.35,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 21.99,
-        "majorityPp": 22.36
+        "majorityPp": 22.4
       },
       "constituentLas": [
         {
@@ -1387,7 +1393,7 @@
         "winnerSharePct": 43.28,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 22.72,
-        "majorityPp": 20.56
+        "majorityPp": 20.6
       },
       "constituentLas": [
         {
@@ -1443,7 +1449,7 @@
         "winnerSharePct": 31.21,
         "runnerUp": "Workers Party",
         "runnerUpSharePct": 26.63,
-        "majorityPp": 4.59
+        "majorityPp": 4.6
       },
       "constituentLas": [
         {
@@ -1475,7 +1481,7 @@
         "winnerSharePct": 42.53,
         "runnerUp": "Independent",
         "runnerUpSharePct": 33.18,
-        "majorityPp": 9.35
+        "majorityPp": 9.4
       },
       "constituentLas": [
         {
@@ -1504,7 +1510,7 @@
         "winnerSharePct": 39.65,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 25.34,
-        "majorityPp": 14.31
+        "majorityPp": 14.3
       },
       "constituentLas": [
         {
@@ -1561,7 +1567,7 @@
         "winnerSharePct": 45.21,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 15.18,
-        "majorityPp": 30.03
+        "majorityPp": 30
       },
       "constituentLas": [
         {
@@ -1589,7 +1595,7 @@
         "winnerSharePct": 31.19,
         "runnerUp": "Workers Party",
         "runnerUpSharePct": 29.28,
-        "majorityPp": 1.92
+        "majorityPp": 1.9
       },
       "constituentLas": [
         {
@@ -1673,7 +1679,7 @@
         "winnerSharePct": 53.81,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 21.1,
-        "majorityPp": 32.71
+        "majorityPp": 32.7
       },
       "constituentLas": [
         {
@@ -1707,7 +1713,7 @@
         "winnerSharePct": 40.05,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.93,
-        "majorityPp": 11.11
+        "majorityPp": 11.1
       },
       "constituentLas": [
         {
@@ -1740,7 +1746,7 @@
         "winnerSharePct": 48.08,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 28.62,
-        "majorityPp": 19.47
+        "majorityPp": 19.5
       },
       "constituentLas": [
         {
@@ -1770,7 +1776,7 @@
         "winnerSharePct": 53.56,
         "runnerUp": "Plaid Cymru",
         "runnerUpSharePct": 12.85,
-        "majorityPp": 40.72
+        "majorityPp": 40.7
       },
       "constituentLas": [
         {
@@ -1802,7 +1808,7 @@
         "winnerSharePct": 50.12,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 23.7,
-        "majorityPp": 26.42
+        "majorityPp": 26.4
       },
       "constituentLas": [
         {
@@ -1861,7 +1867,7 @@
         "winnerSharePct": 32.78,
         "runnerUp": "Labour",
         "runnerUpSharePct": 29.09,
-        "majorityPp": 3.69
+        "majorityPp": 3.7
       },
       "constituentLas": [
         {
@@ -1921,7 +1927,7 @@
         "winnerSharePct": 37.28,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 21.94,
-        "majorityPp": 15.34
+        "majorityPp": 15.3
       },
       "constituentLas": [
         {
@@ -1950,7 +1956,7 @@
         "winnerSharePct": 40.87,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 22.61,
-        "majorityPp": 18.26
+        "majorityPp": 18.3
       },
       "constituentLas": [
         {
@@ -1982,7 +1988,7 @@
         "winnerSharePct": 38.93,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 27.84,
-        "majorityPp": 11.09
+        "majorityPp": 11.1
       },
       "constituentLas": [
         {
@@ -2010,7 +2016,7 @@
         "winnerSharePct": 68.75,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 12.21,
-        "majorityPp": 56.54
+        "majorityPp": 56.5
       },
       "constituentLas": [
         {
@@ -2039,7 +2045,7 @@
         "winnerSharePct": 38.36,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 33.4,
-        "majorityPp": 4.97
+        "majorityPp": 5
       },
       "constituentLas": [
         {
@@ -2101,7 +2107,7 @@
         "winnerSharePct": 36.44,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.26,
-        "majorityPp": 8.18
+        "majorityPp": 8.2
       },
       "constituentLas": [
         {
@@ -2130,7 +2136,7 @@
         "winnerSharePct": 33.72,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.93,
-        "majorityPp": 1.79
+        "majorityPp": 1.8
       },
       "constituentLas": [
         {
@@ -2191,7 +2197,7 @@
         "winnerSharePct": 35.81,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 22.52,
-        "majorityPp": 13.29
+        "majorityPp": 13.3
       },
       "constituentLas": [
         {
@@ -2247,7 +2253,7 @@
         "winnerSharePct": 35.52,
         "runnerUp": "Labour",
         "runnerUpSharePct": 28.03,
-        "majorityPp": 7.49
+        "majorityPp": 7.5
       },
       "constituentLas": [
         {
@@ -2281,7 +2287,7 @@
         "winnerSharePct": 29.51,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 26.35,
-        "majorityPp": 3.16
+        "majorityPp": 3.2
       },
       "constituentLas": [
         {
@@ -2314,7 +2320,7 @@
         "winnerSharePct": 51.24,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 16.73,
-        "majorityPp": 34.51
+        "majorityPp": 34.5
       },
       "constituentLas": [
         {
@@ -2343,7 +2349,7 @@
         "winnerSharePct": 44.21,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 22.5,
-        "majorityPp": 21.71
+        "majorityPp": 21.7
       },
       "constituentLas": [
         {
@@ -2375,7 +2381,7 @@
         "winnerSharePct": 41.71,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 32.54,
-        "majorityPp": 9.17
+        "majorityPp": 9.2
       },
       "constituentLas": [
         {
@@ -2403,7 +2409,7 @@
         "winnerSharePct": 36.69,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 24.31,
-        "majorityPp": 12.37
+        "majorityPp": 12.4
       },
       "constituentLas": [
         {
@@ -2436,7 +2442,7 @@
         "winnerSharePct": 39.92,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 19.14,
-        "majorityPp": 20.77
+        "majorityPp": 20.8
       },
       "constituentLas": [
         {
@@ -2465,7 +2471,7 @@
         "winnerSharePct": 30.6,
         "runnerUp": "Labour",
         "runnerUpSharePct": 27.24,
-        "majorityPp": 3.36
+        "majorityPp": 3.4
       },
       "constituentLas": [
         {
@@ -2495,7 +2501,7 @@
         "winnerSharePct": 34.58,
         "runnerUp": "Labour",
         "runnerUpSharePct": 27.3,
-        "majorityPp": 7.28
+        "majorityPp": 7.3
       },
       "constituentLas": [
         {
@@ -2522,7 +2528,7 @@
         "winnerSharePct": 37.42,
         "runnerUp": "Labour",
         "runnerUpSharePct": 29.79,
-        "majorityPp": 7.63
+        "majorityPp": 7.6
       },
       "constituentLas": [
         {
@@ -2554,7 +2560,7 @@
         "winnerSharePct": 43.98,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 20.23,
-        "majorityPp": 23.75
+        "majorityPp": 23.8
       },
       "constituentLas": [
         {
@@ -2588,7 +2594,7 @@
         "winnerSharePct": 55.02,
         "runnerUp": "Labour",
         "runnerUpSharePct": 27.73,
-        "majorityPp": 27.29
+        "majorityPp": 27.3
       },
       "constituentLas": [
         {
@@ -2644,7 +2650,7 @@
         "winnerSharePct": 45,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 30.67,
-        "majorityPp": 14.33
+        "majorityPp": 14.3
       },
       "constituentLas": [
         {
@@ -2706,7 +2712,7 @@
         "winnerSharePct": 49.64,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 17.31,
-        "majorityPp": 32.33
+        "majorityPp": 32.3
       },
       "constituentLas": [
         {
@@ -2734,7 +2740,7 @@
         "winnerSharePct": 42.67,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 25.01,
-        "majorityPp": 17.66
+        "majorityPp": 17.7
       },
       "constituentLas": [
         {
@@ -2761,7 +2767,7 @@
         "winnerSharePct": 32.97,
         "runnerUp": "Labour",
         "runnerUpSharePct": 31.51,
-        "majorityPp": 1.45
+        "majorityPp": 1.5
       },
       "constituentLas": [
         {
@@ -2793,7 +2799,7 @@
         "winnerSharePct": 34.05,
         "runnerUp": "Labour",
         "runnerUpSharePct": 33.4,
-        "majorityPp": 0.65
+        "majorityPp": 0.6
       },
       "constituentLas": [
         {
@@ -2822,7 +2828,7 @@
         "winnerSharePct": 32.8,
         "runnerUp": "Labour",
         "runnerUpSharePct": 26.82,
-        "majorityPp": 5.98
+        "majorityPp": 6
       },
       "constituentLas": [
         {
@@ -2851,7 +2857,7 @@
         "winnerSharePct": 36.81,
         "runnerUp": "Labour",
         "runnerUpSharePct": 30.15,
-        "majorityPp": 6.65
+        "majorityPp": 6.7
       },
       "constituentLas": [
         {
@@ -2884,7 +2890,7 @@
         "winnerSharePct": 40.89,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 23.32,
-        "majorityPp": 17.57
+        "majorityPp": 17.6
       },
       "constituentLas": [
         {
@@ -2912,7 +2918,7 @@
         "winnerSharePct": 36.95,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.87,
-        "majorityPp": 5.08
+        "majorityPp": 5.1
       },
       "constituentLas": [
         {
@@ -2944,7 +2950,7 @@
         "winnerSharePct": 31.72,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 23.11,
-        "majorityPp": 8.61
+        "majorityPp": 8.6
       },
       "constituentLas": [
         {
@@ -2976,7 +2982,7 @@
         "winnerSharePct": 35.55,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 30.59,
-        "majorityPp": 4.97
+        "majorityPp": 5
       },
       "constituentLas": [
         {
@@ -3005,7 +3011,7 @@
         "winnerSharePct": 43.11,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 27.86,
-        "majorityPp": 15.25
+        "majorityPp": 15.3
       },
       "constituentLas": [
         {
@@ -3036,7 +3042,7 @@
         "winnerSharePct": 45.59,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 23.42,
-        "majorityPp": 22.18
+        "majorityPp": 22.2
       },
       "constituentLas": [
         {
@@ -3070,7 +3076,7 @@
         "winnerSharePct": 32.9,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 30.05,
-        "majorityPp": 2.85
+        "majorityPp": 2.9
       },
       "constituentLas": [
         {
@@ -3104,7 +3110,7 @@
         "winnerSharePct": 34.03,
         "runnerUp": "Labour",
         "runnerUpSharePct": 24.09,
-        "majorityPp": 9.94
+        "majorityPp": 9.9
       },
       "constituentLas": [
         {
@@ -3132,7 +3138,7 @@
         "winnerSharePct": 38.02,
         "runnerUp": "Plaid Cymru",
         "runnerUpSharePct": 21.24,
-        "majorityPp": 16.79
+        "majorityPp": 16.8
       },
       "constituentLas": [
         {
@@ -3161,7 +3167,7 @@
         "winnerSharePct": 49.37,
         "runnerUp": "SNP",
         "runnerUpSharePct": 26.6,
-        "majorityPp": 22.78
+        "majorityPp": 22.8
       },
       "constituentLas": [
         {
@@ -3190,7 +3196,7 @@
         "winnerSharePct": 44.44,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 26.32,
-        "majorityPp": 18.12
+        "majorityPp": 18.1
       },
       "constituentLas": [
         {
@@ -3219,7 +3225,7 @@
         "winnerSharePct": 40.51,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 24.18,
-        "majorityPp": 16.34
+        "majorityPp": 16.3
       },
       "constituentLas": [
         {
@@ -3248,7 +3254,7 @@
         "winnerSharePct": 46.59,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 20.28,
-        "majorityPp": 26.31
+        "majorityPp": 26.3
       },
       "constituentLas": [
         {
@@ -3275,7 +3281,7 @@
         "winnerSharePct": 36.48,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.21,
-        "majorityPp": 7.28
+        "majorityPp": 7.3
       },
       "constituentLas": [
         {
@@ -3303,7 +3309,7 @@
         "winnerSharePct": 41.35,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 23.03,
-        "majorityPp": 18.32
+        "majorityPp": 18.3
       },
       "constituentLas": [
         {
@@ -3332,7 +3338,7 @@
         "winnerSharePct": 40.47,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 17.22,
-        "majorityPp": 23.25
+        "majorityPp": 23.3
       },
       "constituentLas": [
         {
@@ -3360,7 +3366,7 @@
         "winnerSharePct": 43.92,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 20.31,
-        "majorityPp": 23.61
+        "majorityPp": 23.6
       },
       "constituentLas": [
         {
@@ -3392,7 +3398,7 @@
         "winnerSharePct": 44.49,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 14.45,
-        "majorityPp": 30.04
+        "majorityPp": 30
       },
       "constituentLas": [
         {
@@ -3427,7 +3433,7 @@
         "winnerSharePct": 36.74,
         "runnerUp": "Plaid Cymru",
         "runnerUpSharePct": 21.05,
-        "majorityPp": 15.68
+        "majorityPp": 15.7
       },
       "constituentLas": [
         {
@@ -3460,7 +3466,7 @@
         "winnerSharePct": 39.43,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.12,
-        "majorityPp": 11.31
+        "majorityPp": 11.3
       },
       "constituentLas": [
         {
@@ -3490,7 +3496,7 @@
         "winnerSharePct": 43.12,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 26.19,
-        "majorityPp": 16.94
+        "majorityPp": 16.9
       },
       "constituentLas": [
         {
@@ -3551,7 +3557,7 @@
         "winnerSharePct": 43.68,
         "runnerUp": "SNP",
         "runnerUpSharePct": 27.09,
-        "majorityPp": 16.58
+        "majorityPp": 16.6
       },
       "constituentLas": [
         {
@@ -3583,7 +3589,7 @@
         "winnerSharePct": 31.5,
         "runnerUp": "Labour",
         "runnerUpSharePct": 31.39,
-        "majorityPp": 0.11
+        "majorityPp": 0.1
       },
       "constituentLas": [
         {
@@ -3619,7 +3625,7 @@
         "winnerSharePct": 32.62,
         "runnerUp": "Labour",
         "runnerUpSharePct": 23.38,
-        "majorityPp": 9.24
+        "majorityPp": 9.2
       },
       "constituentLas": [
         {
@@ -3656,7 +3662,7 @@
         "winnerSharePct": 46.95,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 15.01,
-        "majorityPp": 31.94
+        "majorityPp": 31.9
       },
       "constituentLas": [
         {
@@ -3690,7 +3696,7 @@
         "winnerSharePct": 33.51,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.62,
-        "majorityPp": 4.89
+        "majorityPp": 4.9
       },
       "constituentLas": [
         {
@@ -3723,7 +3729,7 @@
         "winnerSharePct": 46.68,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 22.56,
-        "majorityPp": 24.12
+        "majorityPp": 24.1
       },
       "constituentLas": [
         {
@@ -3753,7 +3759,7 @@
         "winnerSharePct": 39.86,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 30.49,
-        "majorityPp": 9.37
+        "majorityPp": 9.4
       },
       "constituentLas": [
         {
@@ -3782,7 +3788,7 @@
         "winnerSharePct": 39.38,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 39.06,
-        "majorityPp": 0.32
+        "majorityPp": 0.3
       },
       "constituentLas": [
         {
@@ -3813,7 +3819,7 @@
         "winnerSharePct": 50.62,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 36.06,
-        "majorityPp": 14.55
+        "majorityPp": 14.6
       },
       "constituentLas": [
         {
@@ -3842,7 +3848,7 @@
         "winnerSharePct": 44.85,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 34.84,
-        "majorityPp": 10.01
+        "majorityPp": 10
       },
       "constituentLas": [
         {
@@ -3871,7 +3877,7 @@
         "winnerSharePct": 46.48,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 20.45,
-        "majorityPp": 26.04
+        "majorityPp": 26
       },
       "constituentLas": [
         {
@@ -3898,7 +3904,7 @@
         "winnerSharePct": 49.8,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 23.24,
-        "majorityPp": 26.56
+        "majorityPp": 26.6
       },
       "constituentLas": [
         {
@@ -3926,7 +3932,7 @@
         "winnerSharePct": 37.92,
         "runnerUp": "Labour",
         "runnerUpSharePct": 32.1,
-        "majorityPp": 5.82
+        "majorityPp": 5.8
       },
       "constituentLas": [
         {
@@ -3958,7 +3964,7 @@
         "winnerSharePct": 49.17,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 25.73,
-        "majorityPp": 23.43
+        "majorityPp": 23.4
       },
       "constituentLas": [
         {
@@ -3990,7 +3996,7 @@
         "winnerSharePct": 35.62,
         "runnerUp": "Labour",
         "runnerUpSharePct": 25.82,
-        "majorityPp": 9.81
+        "majorityPp": 9.8
       },
       "constituentLas": [
         {
@@ -4022,7 +4028,7 @@
         "winnerSharePct": 45.55,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.11,
-        "majorityPp": 16.44
+        "majorityPp": 16.4
       },
       "constituentLas": [
         {
@@ -4051,7 +4057,7 @@
         "winnerSharePct": 42.44,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 36.71,
-        "majorityPp": 5.73
+        "majorityPp": 5.7
       },
       "constituentLas": [
         {
@@ -4078,7 +4084,7 @@
         "winnerSharePct": 74.31,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 13.73,
-        "majorityPp": 60.58
+        "majorityPp": 60.6
       },
       "constituentLas": [
         {
@@ -4109,7 +4115,7 @@
         "winnerSharePct": 35.79,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 20.04,
-        "majorityPp": 15.75
+        "majorityPp": 15.7
       },
       "constituentLas": [
         {
@@ -4144,7 +4150,7 @@
         "winnerSharePct": 39.02,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 32.12,
-        "majorityPp": 6.91
+        "majorityPp": 6.9
       },
       "constituentLas": [
         {
@@ -4176,7 +4182,7 @@
         "winnerSharePct": 47.09,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 18.15,
-        "majorityPp": 28.94
+        "majorityPp": 28.9
       },
       "constituentLas": [
         {
@@ -4207,7 +4213,7 @@
         "winnerSharePct": 46.18,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 27.9,
-        "majorityPp": 18.29
+        "majorityPp": 18.3
       },
       "constituentLas": [
         {
@@ -4236,7 +4242,7 @@
         "winnerSharePct": 56.54,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 14.41,
-        "majorityPp": 42.13
+        "majorityPp": 42.1
       },
       "constituentLas": [
         {
@@ -4265,7 +4271,7 @@
         "winnerSharePct": 38.65,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.99,
-        "majorityPp": 9.67
+        "majorityPp": 9.7
       },
       "constituentLas": [
         {
@@ -4301,7 +4307,7 @@
         "winnerSharePct": 35.54,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 32.67,
-        "majorityPp": 2.87
+        "majorityPp": 2.9
       },
       "constituentLas": [
         {
@@ -4335,7 +4341,7 @@
         "winnerSharePct": 49.81,
         "runnerUp": "SNP",
         "runnerUpSharePct": 33.43,
-        "majorityPp": 16.38
+        "majorityPp": 16.4
       },
       "constituentLas": [
         {
@@ -4363,7 +4369,7 @@
         "winnerSharePct": 41.88,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 23.5,
-        "majorityPp": 18.37
+        "majorityPp": 18.4
       },
       "constituentLas": [
         {
@@ -4391,7 +4397,7 @@
         "winnerSharePct": 41.04,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 30.3,
-        "majorityPp": 10.74
+        "majorityPp": 10.7
       },
       "constituentLas": [
         {
@@ -4420,7 +4426,7 @@
         "winnerSharePct": 37.66,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 30.9,
-        "majorityPp": 6.76
+        "majorityPp": 6.8
       },
       "constituentLas": [
         {
@@ -4448,7 +4454,7 @@
         "winnerSharePct": 42.39,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.62,
-        "majorityPp": 12.77
+        "majorityPp": 12.8
       },
       "constituentLas": [
         {
@@ -4505,7 +4511,7 @@
         "winnerSharePct": 46.86,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 20.28,
-        "majorityPp": 26.59
+        "majorityPp": 26.6
       },
       "constituentLas": [
         {
@@ -4535,7 +4541,7 @@
         "winnerSharePct": 47.65,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 23.78,
-        "majorityPp": 23.87
+        "majorityPp": 23.9
       },
       "constituentLas": [
         {
@@ -4565,7 +4571,7 @@
         "winnerSharePct": 45.72,
         "runnerUp": "SNP",
         "runnerUpSharePct": 27.97,
-        "majorityPp": 17.76
+        "majorityPp": 17.8
       },
       "constituentLas": [
         {
@@ -4594,7 +4600,7 @@
         "winnerSharePct": 49.07,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 20.83,
-        "majorityPp": 28.24
+        "majorityPp": 28.2
       },
       "constituentLas": [
         {
@@ -4632,7 +4638,7 @@
         "winnerSharePct": 38.24,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 26.77,
-        "majorityPp": 11.47
+        "majorityPp": 11.5
       },
       "constituentLas": [
         {
@@ -4662,7 +4668,7 @@
         "winnerSharePct": 44.15,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 23.54,
-        "majorityPp": 20.61
+        "majorityPp": 20.6
       },
       "constituentLas": [
         {
@@ -4689,7 +4695,7 @@
         "winnerSharePct": 42.35,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 26.76,
-        "majorityPp": 15.59
+        "majorityPp": 15.6
       },
       "constituentLas": [
         {
@@ -4718,7 +4724,7 @@
         "winnerSharePct": 40.01,
         "runnerUp": "Labour",
         "runnerUpSharePct": 35.33,
-        "majorityPp": 4.68
+        "majorityPp": 4.7
       },
       "constituentLas": [
         {
@@ -4748,7 +4754,7 @@
         "winnerSharePct": 54.07,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 16.75,
-        "majorityPp": 37.32
+        "majorityPp": 37.3
       },
       "constituentLas": [
         {
@@ -4776,7 +4782,7 @@
         "winnerSharePct": 45.18,
         "runnerUp": "SNP",
         "runnerUpSharePct": 35.07,
-        "majorityPp": 10.11
+        "majorityPp": 10.1
       },
       "constituentLas": [
         {
@@ -4808,7 +4814,7 @@
         "winnerSharePct": 42.64,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 24.18,
-        "majorityPp": 18.46
+        "majorityPp": 18.5
       },
       "constituentLas": [
         {
@@ -4839,7 +4845,7 @@
         "winnerSharePct": 39.22,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 33.8,
-        "majorityPp": 5.42
+        "majorityPp": 5.4
       },
       "constituentLas": [
         {
@@ -4866,7 +4872,7 @@
         "winnerSharePct": 34.6,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.92,
-        "majorityPp": 2.68
+        "majorityPp": 2.7
       },
       "constituentLas": [
         {
@@ -4893,7 +4899,7 @@
         "winnerSharePct": 33.67,
         "runnerUp": "Labour",
         "runnerUpSharePct": 27.99,
-        "majorityPp": 5.67
+        "majorityPp": 5.7
       },
       "constituentLas": [
         {
@@ -4924,7 +4930,7 @@
         "winnerSharePct": 45.5,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 23.72,
-        "majorityPp": 21.79
+        "majorityPp": 21.8
       },
       "constituentLas": [
         {
@@ -4953,7 +4959,7 @@
         "winnerSharePct": 34.64,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 33.95,
-        "majorityPp": 0.68
+        "majorityPp": 0.7
       },
       "constituentLas": [
         {
@@ -4990,7 +4996,7 @@
         "winnerSharePct": 38.78,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 22.73,
-        "majorityPp": 16.05
+        "majorityPp": 16
       },
       "constituentLas": [
         {
@@ -5018,7 +5024,7 @@
         "winnerSharePct": 41.08,
         "runnerUp": "Labour",
         "runnerUpSharePct": 22.87,
-        "majorityPp": 18.21
+        "majorityPp": 18.2
       },
       "constituentLas": [
         {
@@ -5046,7 +5052,7 @@
         "winnerSharePct": 39.82,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.43,
-        "majorityPp": 11.39
+        "majorityPp": 11.4
       },
       "constituentLas": [
         {
@@ -5079,7 +5085,7 @@
         "winnerSharePct": 46.16,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 20.99,
-        "majorityPp": 25.17
+        "majorityPp": 25.2
       },
       "constituentLas": [
         {
@@ -5107,7 +5113,7 @@
         "winnerSharePct": 38.64,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 32.74,
-        "majorityPp": 5.91
+        "majorityPp": 5.9
       },
       "constituentLas": [
         {
@@ -5142,7 +5148,7 @@
         "winnerSharePct": 52.35,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 22.92,
-        "majorityPp": 29.44
+        "majorityPp": 29.4
       },
       "constituentLas": [
         {
@@ -5169,7 +5175,7 @@
         "winnerSharePct": 41.87,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.08,
-        "majorityPp": 10.79
+        "majorityPp": 10.8
       },
       "constituentLas": [
         {
@@ -5208,7 +5214,7 @@
         "winnerSharePct": 39.64,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 23.77,
-        "majorityPp": 15.88
+        "majorityPp": 15.9
       },
       "constituentLas": [
         {
@@ -5236,7 +5242,7 @@
         "winnerSharePct": 40.26,
         "runnerUp": "Labour",
         "runnerUpSharePct": 22.13,
-        "majorityPp": 18.13
+        "majorityPp": 18.1
       },
       "constituentLas": [
         {
@@ -5265,7 +5271,7 @@
         "winnerSharePct": 34.12,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.82,
-        "majorityPp": 5.31
+        "majorityPp": 5.3
       },
       "constituentLas": [
         {
@@ -5293,7 +5299,7 @@
         "winnerSharePct": 60.28,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 18.88,
-        "majorityPp": 41.41
+        "majorityPp": 41.4
       },
       "constituentLas": [
         {
@@ -5326,7 +5332,7 @@
         "winnerSharePct": 29.55,
         "runnerUp": "SNP",
         "runnerUpSharePct": 27.52,
-        "majorityPp": 2.03
+        "majorityPp": 2
       },
       "constituentLas": [
         {
@@ -5355,7 +5361,7 @@
         "winnerSharePct": 33.92,
         "runnerUp": "SNP",
         "runnerUpSharePct": 24.33,
-        "majorityPp": 9.59
+        "majorityPp": 9.6
       },
       "constituentLas": [
         {
@@ -5395,7 +5401,7 @@
         "winnerSharePct": 40.01,
         "runnerUp": "Labour",
         "runnerUpSharePct": 38.27,
-        "majorityPp": 1.74
+        "majorityPp": 1.7
       },
       "constituentLas": [
         {
@@ -5457,7 +5463,7 @@
         "winnerSharePct": 32.52,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.08,
-        "majorityPp": 1.45
+        "majorityPp": 1.4
       },
       "constituentLas": [
         {
@@ -5554,7 +5560,7 @@
         "winnerSharePct": 47.8,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 18.84,
-        "majorityPp": 28.96
+        "majorityPp": 29
       },
       "constituentLas": [
         {
@@ -5584,7 +5590,7 @@
         "winnerSharePct": 49.13,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 15.39,
-        "majorityPp": 33.73
+        "majorityPp": 33.7
       },
       "constituentLas": [
         {
@@ -5611,7 +5617,7 @@
         "winnerSharePct": 39.66,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 37.81,
-        "majorityPp": 1.85
+        "majorityPp": 1.8
       },
       "constituentLas": [
         {
@@ -5643,7 +5649,7 @@
         "winnerSharePct": 48.87,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 29.81,
-        "majorityPp": 19.06
+        "majorityPp": 19.1
       },
       "constituentLas": [
         {
@@ -5671,7 +5677,7 @@
         "winnerSharePct": 52.06,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 25.3,
-        "majorityPp": 26.76
+        "majorityPp": 26.8
       },
       "constituentLas": [
         {
@@ -5699,7 +5705,7 @@
         "winnerSharePct": 38.34,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 21.51,
-        "majorityPp": 16.83
+        "majorityPp": 16.8
       },
       "constituentLas": [
         {
@@ -5764,7 +5770,7 @@
         "winnerSharePct": 37.01,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 34.46,
-        "majorityPp": 2.55
+        "majorityPp": 2.5
       },
       "constituentLas": [
         {
@@ -5798,7 +5804,7 @@
         "winnerSharePct": 48.56,
         "runnerUp": "SNP",
         "runnerUpSharePct": 29.17,
-        "majorityPp": 19.39
+        "majorityPp": 19.4
       },
       "constituentLas": [
         {
@@ -5826,7 +5832,7 @@
         "winnerSharePct": 34.4,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.07,
-        "majorityPp": 3.33
+        "majorityPp": 3.3
       },
       "constituentLas": [
         {
@@ -5861,7 +5867,7 @@
         "winnerSharePct": 43.67,
         "runnerUp": "SNP",
         "runnerUpSharePct": 26.91,
-        "majorityPp": 16.77
+        "majorityPp": 16.8
       },
       "constituentLas": [
         {
@@ -5890,7 +5896,7 @@
         "winnerSharePct": 35.58,
         "runnerUp": "Labour",
         "runnerUpSharePct": 20.43,
-        "majorityPp": 15.14
+        "majorityPp": 15.1
       },
       "constituentLas": [
         {
@@ -5922,7 +5928,7 @@
         "winnerSharePct": 39.93,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 23.61,
-        "majorityPp": 16.32
+        "majorityPp": 16.3
       },
       "constituentLas": [
         {
@@ -5950,7 +5956,7 @@
         "winnerSharePct": 35.7,
         "runnerUp": "Labour",
         "runnerUpSharePct": 25.71,
-        "majorityPp": 9.99
+        "majorityPp": 10
       },
       "constituentLas": [
         {
@@ -6015,7 +6021,7 @@
         "winnerSharePct": 41.23,
         "runnerUp": "SNP",
         "runnerUpSharePct": 33.08,
-        "majorityPp": 8.15
+        "majorityPp": 8.2
       },
       "constituentLas": [
         {
@@ -6051,7 +6057,7 @@
         "winnerSharePct": 42.05,
         "runnerUp": "SNP",
         "runnerUpSharePct": 27.36,
-        "majorityPp": 14.69
+        "majorityPp": 14.7
       },
       "constituentLas": [
         {
@@ -6082,7 +6088,7 @@
         "winnerSharePct": 53.34,
         "runnerUp": "SNP",
         "runnerUpSharePct": 16.5,
-        "majorityPp": 36.84
+        "majorityPp": 36.8
       },
       "constituentLas": [
         {
@@ -6112,7 +6118,7 @@
         "winnerSharePct": 40.87,
         "runnerUp": "SNP",
         "runnerUpSharePct": 27.26,
-        "majorityPp": 13.61
+        "majorityPp": 13.6
       },
       "constituentLas": [
         {
@@ -6142,7 +6148,7 @@
         "winnerSharePct": 50.78,
         "runnerUp": "SNP",
         "runnerUpSharePct": 19.39,
-        "majorityPp": 31.39
+        "majorityPp": 31.4
       },
       "constituentLas": [
         {
@@ -6172,7 +6178,7 @@
         "winnerSharePct": 49.99,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 19.22,
-        "majorityPp": 30.78
+        "majorityPp": 30.8
       },
       "constituentLas": [
         {
@@ -6200,7 +6206,7 @@
         "winnerSharePct": 57.64,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 17.34,
-        "majorityPp": 40.29
+        "majorityPp": 40.3
       },
       "constituentLas": [
         {
@@ -6267,7 +6273,7 @@
         "winnerSharePct": 32.7,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.76,
-        "majorityPp": 0.95
+        "majorityPp": 0.9
       },
       "constituentLas": [
         {
@@ -6300,7 +6306,7 @@
         "winnerSharePct": 49.13,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 19.85,
-        "majorityPp": 29.28
+        "majorityPp": 29.3
       },
       "constituentLas": [
         {
@@ -6328,7 +6334,7 @@
         "winnerSharePct": 43.2,
         "runnerUp": "Labour",
         "runnerUpSharePct": 29.59,
-        "majorityPp": 13.61
+        "majorityPp": 13.6
       },
       "constituentLas": [
         {
@@ -6357,7 +6363,7 @@
         "winnerSharePct": 37.92,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.16,
-        "majorityPp": 6.76
+        "majorityPp": 6.8
       },
       "constituentLas": [
         {
@@ -6389,7 +6395,7 @@
         "winnerSharePct": 40.05,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 26.43,
-        "majorityPp": 13.62
+        "majorityPp": 13.6
       },
       "constituentLas": [
         {
@@ -6418,7 +6424,7 @@
         "winnerSharePct": 55.09,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 14.72,
-        "majorityPp": 40.37
+        "majorityPp": 40.4
       },
       "constituentLas": [
         {
@@ -6450,7 +6456,7 @@
         "winnerSharePct": 52.55,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 30.27,
-        "majorityPp": 22.28
+        "majorityPp": 22.3
       },
       "constituentLas": [
         {
@@ -6507,7 +6513,7 @@
         "winnerSharePct": 28.7,
         "runnerUp": "Labour",
         "runnerUpSharePct": 28.46,
-        "majorityPp": 0.24
+        "majorityPp": 0.2
       },
       "constituentLas": [
         {
@@ -6541,7 +6547,7 @@
         "winnerSharePct": 43.03,
         "runnerUp": "SNP",
         "runnerUpSharePct": 31.31,
-        "majorityPp": 11.72
+        "majorityPp": 11.7
       },
       "constituentLas": [
         {
@@ -6570,7 +6576,7 @@
         "winnerSharePct": 35.04,
         "runnerUp": "Labour",
         "runnerUpSharePct": 22.91,
-        "majorityPp": 12.13
+        "majorityPp": 12.1
       },
       "constituentLas": [
         {
@@ -6606,7 +6612,7 @@
         "winnerSharePct": 35.75,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 33.2,
-        "majorityPp": 2.54
+        "majorityPp": 2.5
       },
       "constituentLas": [
         {
@@ -6638,7 +6644,7 @@
         "winnerSharePct": 31.8,
         "runnerUp": "Labour",
         "runnerUpSharePct": 28.65,
-        "majorityPp": 3.15
+        "majorityPp": 3.2
       },
       "constituentLas": [
         {
@@ -6671,7 +6677,7 @@
         "winnerSharePct": 41.5,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 21.07,
-        "majorityPp": 20.43
+        "majorityPp": 20.4
       },
       "constituentLas": [
         {
@@ -6698,7 +6704,7 @@
         "winnerSharePct": 45.48,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 25.62,
-        "majorityPp": 19.85
+        "majorityPp": 19.9
       },
       "constituentLas": [
         {
@@ -6728,7 +6734,7 @@
         "winnerSharePct": 44.34,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 35.05,
-        "majorityPp": 9.29
+        "majorityPp": 9.3
       },
       "constituentLas": [
         {
@@ -6758,7 +6764,7 @@
         "winnerSharePct": 34.73,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 26.11,
-        "majorityPp": 8.62
+        "majorityPp": 8.6
       },
       "constituentLas": [
         {
@@ -6786,7 +6792,7 @@
         "winnerSharePct": 34.05,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 33.47,
-        "majorityPp": 0.58
+        "majorityPp": 0.6
       },
       "constituentLas": [
         {
@@ -6818,7 +6824,7 @@
         "winnerSharePct": 35.49,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 23.9,
-        "majorityPp": 11.59
+        "majorityPp": 11.6
       },
       "constituentLas": [
         {
@@ -6851,7 +6857,7 @@
         "winnerSharePct": 33.19,
         "runnerUp": "Labour",
         "runnerUpSharePct": 32.02,
-        "majorityPp": 1.17
+        "majorityPp": 1.2
       },
       "constituentLas": [
         {
@@ -6883,7 +6889,7 @@
         "winnerSharePct": 35.63,
         "runnerUp": "Labour",
         "runnerUpSharePct": 28.07,
-        "majorityPp": 7.57
+        "majorityPp": 7.6
       },
       "constituentLas": [
         {
@@ -6912,7 +6918,7 @@
         "winnerSharePct": 45.37,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 21.39,
-        "majorityPp": 23.98
+        "majorityPp": 24
       },
       "constituentLas": [
         {
@@ -6940,7 +6946,7 @@
         "winnerSharePct": 47.78,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 23.39,
-        "majorityPp": 24.39
+        "majorityPp": 24.4
       },
       "constituentLas": [
         {
@@ -6970,7 +6976,7 @@
         "winnerSharePct": 37.83,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.17,
-        "majorityPp": 9.65
+        "majorityPp": 9.7
       },
       "constituentLas": [
         {
@@ -6999,7 +7005,7 @@
         "winnerSharePct": 43.85,
         "runnerUp": "SNP",
         "runnerUpSharePct": 33.18,
-        "majorityPp": 10.68
+        "majorityPp": 10.7
       },
       "constituentLas": [
         {
@@ -7028,7 +7034,7 @@
         "winnerSharePct": 42.19,
         "runnerUp": "SNP",
         "runnerUpSharePct": 32,
-        "majorityPp": 10.19
+        "majorityPp": 10.2
       },
       "constituentLas": [
         {
@@ -7118,7 +7124,7 @@
         "winnerSharePct": 43.6,
         "runnerUp": "SNP",
         "runnerUpSharePct": 34.39,
-        "majorityPp": 9.21
+        "majorityPp": 9.2
       },
       "constituentLas": [
         {
@@ -7147,7 +7153,7 @@
         "winnerSharePct": 46.67,
         "runnerUp": "SNP",
         "runnerUpSharePct": 30.51,
-        "majorityPp": 16.15
+        "majorityPp": 16.2
       },
       "constituentLas": [
         {
@@ -7174,7 +7180,7 @@
         "winnerSharePct": 42.74,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.87,
-        "majorityPp": 13.88
+        "majorityPp": 13.9
       },
       "constituentLas": [
         {
@@ -7201,7 +7207,7 @@
         "winnerSharePct": 44.26,
         "runnerUp": "SNP",
         "runnerUpSharePct": 36.08,
-        "majorityPp": 8.17
+        "majorityPp": 8.2
       },
       "constituentLas": [
         {
@@ -7231,7 +7237,7 @@
         "winnerSharePct": 36.05,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.54,
-        "majorityPp": 7.51
+        "majorityPp": 7.5
       },
       "constituentLas": [
         {
@@ -7259,7 +7265,7 @@
         "winnerSharePct": 42.59,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 40.96,
-        "majorityPp": 1.63
+        "majorityPp": 1.6
       },
       "constituentLas": [
         {
@@ -7291,7 +7297,7 @@
         "winnerSharePct": 38.16,
         "runnerUp": "Labour",
         "runnerUpSharePct": 30.98,
-        "majorityPp": 7.18
+        "majorityPp": 7.2
       },
       "constituentLas": [
         {
@@ -7346,7 +7352,7 @@
         "winnerSharePct": 50.75,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 14.06,
-        "majorityPp": 36.69
+        "majorityPp": 36.7
       },
       "constituentLas": [
         {
@@ -7379,7 +7385,7 @@
         "winnerSharePct": 40.27,
         "runnerUp": "Labour",
         "runnerUpSharePct": 26.6,
-        "majorityPp": 13.67
+        "majorityPp": 13.7
       },
       "constituentLas": [
         {
@@ -7412,7 +7418,7 @@
         "winnerSharePct": 43.36,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 18.87,
-        "majorityPp": 24.49
+        "majorityPp": 24.5
       },
       "constituentLas": [
         {
@@ -7441,7 +7447,7 @@
         "winnerSharePct": 36.36,
         "runnerUp": "Labour",
         "runnerUpSharePct": 26.61,
-        "majorityPp": 9.75
+        "majorityPp": 9.7
       },
       "constituentLas": [
         {
@@ -7472,7 +7478,7 @@
         "winnerSharePct": 38.45,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 32.18,
-        "majorityPp": 6.27
+        "majorityPp": 6.3
       },
       "constituentLas": [
         {
@@ -7501,7 +7507,7 @@
         "winnerSharePct": 41.88,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 28.76,
-        "majorityPp": 13.12
+        "majorityPp": 13.1
       },
       "constituentLas": [
         {
@@ -7560,7 +7566,7 @@
         "winnerSharePct": 56.18,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 13.19,
-        "majorityPp": 42.99
+        "majorityPp": 43
       },
       "constituentLas": [
         {
@@ -7588,7 +7594,7 @@
         "winnerSharePct": 47.49,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 30.04,
-        "majorityPp": 17.45
+        "majorityPp": 17.5
       },
       "constituentLas": [
         {
@@ -7617,7 +7623,7 @@
         "winnerSharePct": 59.46,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 22.64,
-        "majorityPp": 36.82
+        "majorityPp": 36.8
       },
       "constituentLas": [
         {
@@ -7646,7 +7652,7 @@
         "winnerSharePct": 59.29,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 23.95,
-        "majorityPp": 35.34
+        "majorityPp": 35.3
       },
       "constituentLas": [
         {
@@ -7677,7 +7683,7 @@
         "winnerSharePct": 38.94,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 27.63,
-        "majorityPp": 11.31
+        "majorityPp": 11.3
       },
       "constituentLas": [
         {
@@ -7710,7 +7716,7 @@
         "winnerSharePct": 35.15,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 19.56,
-        "majorityPp": 15.59
+        "majorityPp": 15.6
       },
       "constituentLas": [
         {
@@ -7738,7 +7744,7 @@
         "winnerSharePct": 36.43,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 27.53,
-        "majorityPp": 8.89
+        "majorityPp": 8.9
       },
       "constituentLas": [
         {
@@ -7774,7 +7780,7 @@
         "winnerSharePct": 49.95,
         "runnerUp": "SNP",
         "runnerUpSharePct": 27.44,
-        "majorityPp": 22.51
+        "majorityPp": 22.5
       },
       "constituentLas": [
         {
@@ -7804,7 +7810,7 @@
         "winnerSharePct": 52.31,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 19.08,
-        "majorityPp": 33.22
+        "majorityPp": 33.2
       },
       "constituentLas": [
         {
@@ -7837,7 +7843,7 @@
         "winnerSharePct": 48.26,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 17.43,
-        "majorityPp": 30.83
+        "majorityPp": 30.8
       },
       "constituentLas": [
         {
@@ -7869,7 +7875,7 @@
         "winnerSharePct": 36.94,
         "runnerUp": "Labour",
         "runnerUpSharePct": 32.22,
-        "majorityPp": 4.72
+        "majorityPp": 4.7
       },
       "constituentLas": [
         {
@@ -7901,7 +7907,7 @@
         "winnerSharePct": 37.62,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.85,
-        "majorityPp": 5.78
+        "majorityPp": 5.8
       },
       "constituentLas": [
         {
@@ -7937,7 +7943,7 @@
         "winnerSharePct": 50.21,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 30.5,
-        "majorityPp": 19.71
+        "majorityPp": 19.7
       },
       "constituentLas": [
         {
@@ -7969,7 +7975,7 @@
         "winnerSharePct": 46.05,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 30.23,
-        "majorityPp": 15.82
+        "majorityPp": 15.8
       },
       "constituentLas": [
         {
@@ -7998,7 +8004,7 @@
         "winnerSharePct": 53.3,
         "runnerUp": "Labour",
         "runnerUpSharePct": 28.85,
-        "majorityPp": 24.45
+        "majorityPp": 24.4
       },
       "constituentLas": [
         {
@@ -8030,7 +8036,7 @@
         "winnerSharePct": 43.84,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.16,
-        "majorityPp": 14.68
+        "majorityPp": 14.7
       },
       "constituentLas": [
         {
@@ -8060,7 +8066,7 @@
         "winnerSharePct": 46.22,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 24.54,
-        "majorityPp": 21.68
+        "majorityPp": 21.7
       },
       "constituentLas": [
         {
@@ -8087,7 +8093,7 @@
         "winnerSharePct": 34.39,
         "runnerUp": "Labour",
         "runnerUpSharePct": 31.97,
-        "majorityPp": 2.42
+        "majorityPp": 2.4
       },
       "constituentLas": [
         {
@@ -8121,7 +8127,7 @@
         "winnerSharePct": 41.6,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 22.79,
-        "majorityPp": 18.81
+        "majorityPp": 18.8
       },
       "constituentLas": [
         {
@@ -8153,7 +8159,7 @@
         "winnerSharePct": 30.78,
         "runnerUp": "Labour",
         "runnerUpSharePct": 30.56,
-        "majorityPp": 0.22
+        "majorityPp": 0.2
       },
       "constituentLas": [
         {
@@ -8209,7 +8215,7 @@
         "winnerSharePct": 37.67,
         "runnerUp": "Labour",
         "runnerUpSharePct": 23.54,
-        "majorityPp": 14.13
+        "majorityPp": 14.1
       },
       "constituentLas": [
         {
@@ -8236,7 +8242,7 @@
         "winnerSharePct": 38.19,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 27.18,
-        "majorityPp": 11.01
+        "majorityPp": 11
       },
       "constituentLas": [
         {
@@ -8266,7 +8272,7 @@
         "winnerSharePct": 38.43,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 38.39,
-        "majorityPp": 0.04
+        "majorityPp": 0
       },
       "constituentLas": [
         {
@@ -8295,7 +8301,7 @@
         "winnerSharePct": 44.97,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 33.18,
-        "majorityPp": 11.79
+        "majorityPp": 11.8
       },
       "constituentLas": [
         {
@@ -8323,7 +8329,7 @@
         "winnerSharePct": 32.63,
         "runnerUp": "Labour",
         "runnerUpSharePct": 29.83,
-        "majorityPp": 2.81
+        "majorityPp": 2.8
       },
       "constituentLas": [
         {
@@ -8350,7 +8356,7 @@
         "winnerSharePct": 35.31,
         "runnerUp": "Labour",
         "runnerUpSharePct": 30.2,
-        "majorityPp": 5.12
+        "majorityPp": 5.1
       },
       "constituentLas": [
         {
@@ -8387,7 +8393,7 @@
         "winnerSharePct": 38.53,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.74,
-        "majorityPp": 8.79
+        "majorityPp": 8.8
       },
       "constituentLas": [
         {
@@ -8415,7 +8421,7 @@
         "winnerSharePct": 44.68,
         "runnerUp": "Labour",
         "runnerUpSharePct": 28.04,
-        "majorityPp": 16.65
+        "majorityPp": 16.6
       },
       "constituentLas": [
         {
@@ -8447,7 +8453,7 @@
         "winnerSharePct": 46.28,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 39.12,
-        "majorityPp": 7.16
+        "majorityPp": 7.2
       },
       "constituentLas": [
         {
@@ -8478,7 +8484,7 @@
         "winnerSharePct": 40.58,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 24.2,
-        "majorityPp": 16.38
+        "majorityPp": 16.4
       },
       "constituentLas": [
         {
@@ -8505,7 +8511,7 @@
         "winnerSharePct": 45.79,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.72,
-        "majorityPp": 16.07
+        "majorityPp": 16.1
       },
       "constituentLas": [
         {
@@ -8533,7 +8539,7 @@
         "winnerSharePct": 35.63,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 24.32,
-        "majorityPp": 11.31
+        "majorityPp": 11.3
       },
       "constituentLas": [
         {
@@ -8565,7 +8571,7 @@
         "winnerSharePct": 43.93,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.49,
-        "majorityPp": 15.44
+        "majorityPp": 15.4
       },
       "constituentLas": [
         {
@@ -8629,7 +8635,7 @@
         "winnerSharePct": 45.42,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 32.19,
-        "majorityPp": 13.23
+        "majorityPp": 13.2
       },
       "constituentLas": [
         {
@@ -8661,7 +8667,7 @@
         "winnerSharePct": 32.53,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 28.39,
-        "majorityPp": 4.14
+        "majorityPp": 4.1
       },
       "constituentLas": [
         {
@@ -8690,7 +8696,7 @@
         "winnerSharePct": 58.66,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 14.51,
-        "majorityPp": 44.15
+        "majorityPp": 44.1
       },
       "constituentLas": [
         {
@@ -8723,7 +8729,7 @@
         "winnerSharePct": 38.98,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 34.44,
-        "majorityPp": 4.54
+        "majorityPp": 4.5
       },
       "constituentLas": [
         {
@@ -8750,7 +8756,7 @@
         "winnerSharePct": 47.05,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 29.15,
-        "majorityPp": 17.91
+        "majorityPp": 17.9
       },
       "constituentLas": [
         {
@@ -8778,7 +8784,7 @@
         "winnerSharePct": 52.42,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 14.29,
-        "majorityPp": 38.13
+        "majorityPp": 38.1
       },
       "constituentLas": [
         {
@@ -8805,7 +8811,7 @@
         "winnerSharePct": 37.6,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 26.31,
-        "majorityPp": 11.29
+        "majorityPp": 11.3
       },
       "constituentLas": [
         {
@@ -8833,7 +8839,7 @@
         "winnerSharePct": 35.08,
         "runnerUp": "Labour",
         "runnerUpSharePct": 32.2,
-        "majorityPp": 2.88
+        "majorityPp": 2.9
       },
       "constituentLas": [
         {
@@ -8860,7 +8866,7 @@
         "winnerSharePct": 33.5,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.86,
-        "majorityPp": 4.64
+        "majorityPp": 4.6
       },
       "constituentLas": [
         {
@@ -8892,7 +8898,7 @@
         "winnerSharePct": 33.37,
         "runnerUp": "Independent",
         "runnerUpSharePct": 32.24,
-        "majorityPp": 1.13
+        "majorityPp": 1.1
       },
       "constituentLas": [
         {
@@ -8922,7 +8928,7 @@
         "winnerSharePct": 40.17,
         "runnerUp": "Independent",
         "runnerUpSharePct": 23.42,
-        "majorityPp": 16.75
+        "majorityPp": 16.7
       },
       "constituentLas": [
         {
@@ -8956,7 +8962,7 @@
         "winnerSharePct": 46.92,
         "runnerUp": "SNP",
         "runnerUpSharePct": 31.13,
-        "majorityPp": 15.79
+        "majorityPp": 15.8
       },
       "constituentLas": [
         {
@@ -8989,7 +8995,7 @@
         "winnerSharePct": 37.79,
         "runnerUp": "SNP",
         "runnerUpSharePct": 33.29,
-        "majorityPp": 4.49
+        "majorityPp": 4.5
       },
       "constituentLas": [
         {
@@ -9046,7 +9052,7 @@
         "winnerSharePct": 30.6,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 20.85,
-        "majorityPp": 9.75
+        "majorityPp": 9.8
       },
       "constituentLas": [
         {
@@ -9074,7 +9080,7 @@
         "winnerSharePct": 38.61,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.35,
-        "majorityPp": 9.27
+        "majorityPp": 9.3
       },
       "constituentLas": [
         {
@@ -9133,7 +9139,7 @@
         "winnerSharePct": 53.67,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 17.52,
-        "majorityPp": 36.15
+        "majorityPp": 36.1
       },
       "constituentLas": [
         {
@@ -9165,7 +9171,7 @@
         "winnerSharePct": 51.34,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 26.93,
-        "majorityPp": 24.41
+        "majorityPp": 24.4
       },
       "constituentLas": [
         {
@@ -9198,7 +9204,7 @@
         "winnerSharePct": 40.25,
         "runnerUp": "Labour",
         "runnerUpSharePct": 36.73,
-        "majorityPp": 3.52
+        "majorityPp": 3.5
       },
       "constituentLas": [
         {
@@ -9227,7 +9233,7 @@
         "winnerSharePct": 36.37,
         "runnerUp": "Labour",
         "runnerUpSharePct": 24.05,
-        "majorityPp": 12.33
+        "majorityPp": 12.3
       },
       "constituentLas": [
         {
@@ -9266,7 +9272,7 @@
         "winnerSharePct": 40.62,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 33.7,
-        "majorityPp": 6.93
+        "majorityPp": 6.9
       },
       "constituentLas": [
         {
@@ -9329,7 +9335,7 @@
         "winnerSharePct": 44.86,
         "runnerUp": "SNP",
         "runnerUpSharePct": 32.81,
-        "majorityPp": 12.05
+        "majorityPp": 12.1
       },
       "constituentLas": [
         {
@@ -9359,7 +9365,7 @@
         "winnerSharePct": 51.06,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 17.04,
-        "majorityPp": 34.02
+        "majorityPp": 34
       },
       "constituentLas": [
         {
@@ -9386,7 +9392,7 @@
         "winnerSharePct": 43.76,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 30.61,
-        "majorityPp": 13.15
+        "majorityPp": 13.1
       },
       "constituentLas": [
         {
@@ -9416,7 +9422,7 @@
         "winnerSharePct": 48.34,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 20.41,
-        "majorityPp": 27.94
+        "majorityPp": 27.9
       },
       "constituentLas": [
         {
@@ -9448,7 +9454,7 @@
         "winnerSharePct": 46.82,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 23.3,
-        "majorityPp": 23.52
+        "majorityPp": 23.5
       },
       "constituentLas": [
         {
@@ -9480,7 +9486,7 @@
         "winnerSharePct": 40.28,
         "runnerUp": "Labour",
         "runnerUpSharePct": 26.33,
-        "majorityPp": 13.95
+        "majorityPp": 14
       },
       "constituentLas": [
         {
@@ -9513,7 +9519,7 @@
         "winnerSharePct": 67.25,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 16.43,
-        "majorityPp": 50.82
+        "majorityPp": 50.8
       },
       "constituentLas": [
         {
@@ -9540,7 +9546,7 @@
         "winnerSharePct": 44.91,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 23.4,
-        "majorityPp": 21.51
+        "majorityPp": 21.5
       },
       "constituentLas": [
         {
@@ -9574,7 +9580,7 @@
         "winnerSharePct": 50.18,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 23.52,
-        "majorityPp": 26.66
+        "majorityPp": 26.7
       },
       "constituentLas": [
         {
@@ -9637,7 +9643,7 @@
         "winnerSharePct": 51.5,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 15.89,
-        "majorityPp": 35.61
+        "majorityPp": 35.6
       },
       "constituentLas": [
         {
@@ -9696,7 +9702,7 @@
         "winnerSharePct": 54.03,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 18.43,
-        "majorityPp": 35.61
+        "majorityPp": 35.6
       },
       "constituentLas": [
         {
@@ -9725,7 +9731,7 @@
         "winnerSharePct": 43.97,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 23.02,
-        "majorityPp": 20.95
+        "majorityPp": 20.9
       },
       "constituentLas": [
         {
@@ -9755,7 +9761,7 @@
         "winnerSharePct": 49.3,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 17.1,
-        "majorityPp": 32.19
+        "majorityPp": 32.2
       },
       "constituentLas": [
         {
@@ -9784,7 +9790,7 @@
         "winnerSharePct": 31.1,
         "runnerUp": "Labour",
         "runnerUpSharePct": 21.62,
-        "majorityPp": 9.47
+        "majorityPp": 9.5
       },
       "constituentLas": [
         {
@@ -9871,7 +9877,7 @@
         "winnerSharePct": 48.51,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 26.94,
-        "majorityPp": 21.57
+        "majorityPp": 21.6
       },
       "constituentLas": [
         {
@@ -9899,7 +9905,7 @@
         "winnerSharePct": 50.58,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 26.84,
-        "majorityPp": 23.74
+        "majorityPp": 23.7
       },
       "constituentLas": [
         {
@@ -9933,7 +9939,7 @@
         "winnerSharePct": 58.19,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 13.71,
-        "majorityPp": 44.47
+        "majorityPp": 44.5
       },
       "constituentLas": [
         {
@@ -9964,7 +9970,7 @@
         "winnerSharePct": 57.66,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 21.93,
-        "majorityPp": 35.73
+        "majorityPp": 35.7
       },
       "constituentLas": [
         {
@@ -9993,7 +9999,7 @@
         "winnerSharePct": 59.05,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 19.41,
-        "majorityPp": 39.64
+        "majorityPp": 39.6
       },
       "constituentLas": [
         {
@@ -10027,7 +10033,7 @@
         "winnerSharePct": 47.46,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 15.53,
-        "majorityPp": 31.93
+        "majorityPp": 31.9
       },
       "constituentLas": [
         {
@@ -10059,7 +10065,7 @@
         "winnerSharePct": 35.09,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 33.44,
-        "majorityPp": 1.65
+        "majorityPp": 1.6
       },
       "constituentLas": [
         {
@@ -10094,7 +10100,7 @@
         "winnerSharePct": 43.81,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 22.95,
-        "majorityPp": 20.86
+        "majorityPp": 20.9
       },
       "constituentLas": [
         {
@@ -10128,7 +10134,7 @@
         "winnerSharePct": 58.37,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 10.49,
-        "majorityPp": 47.87
+        "majorityPp": 47.9
       },
       "constituentLas": [
         {
@@ -10158,7 +10164,7 @@
         "winnerSharePct": 61.89,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 16.2,
-        "majorityPp": 45.68
+        "majorityPp": 45.7
       },
       "constituentLas": [
         {
@@ -10186,7 +10192,7 @@
         "winnerSharePct": 70.57,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 15.69,
-        "majorityPp": 54.89
+        "majorityPp": 54.9
       },
       "constituentLas": [
         {
@@ -10218,7 +10224,7 @@
         "winnerSharePct": 57.96,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 17.01,
-        "majorityPp": 40.95
+        "majorityPp": 40.9
       },
       "constituentLas": [
         {
@@ -10246,7 +10252,7 @@
         "winnerSharePct": 66.57,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 12.84,
-        "majorityPp": 53.74
+        "majorityPp": 53.7
       },
       "constituentLas": [
         {
@@ -10279,7 +10285,7 @@
         "winnerSharePct": 40.87,
         "runnerUp": "SNP",
         "runnerUpSharePct": 33,
-        "majorityPp": 7.87
+        "majorityPp": 7.9
       },
       "constituentLas": [
         {
@@ -10308,7 +10314,7 @@
         "winnerSharePct": 31.3,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 27.6,
-        "majorityPp": 3.69
+        "majorityPp": 3.7
       },
       "constituentLas": [
         {
@@ -10337,7 +10343,7 @@
         "winnerSharePct": 48.97,
         "runnerUp": "SNP",
         "runnerUpSharePct": 21.39,
-        "majorityPp": 27.58
+        "majorityPp": 27.6
       },
       "constituentLas": [
         {
@@ -10364,7 +10370,7 @@
         "winnerSharePct": 40.82,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.08,
-        "majorityPp": 11.74
+        "majorityPp": 11.7
       },
       "constituentLas": [
         {
@@ -10394,7 +10400,7 @@
         "winnerSharePct": 37.52,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 25.68,
-        "majorityPp": 11.85
+        "majorityPp": 11.8
       },
       "constituentLas": [
         {
@@ -10421,7 +10427,7 @@
         "winnerSharePct": 34.58,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.76,
-        "majorityPp": 4.82
+        "majorityPp": 4.8
       },
       "constituentLas": [
         {
@@ -10451,7 +10457,7 @@
         "winnerSharePct": 37.88,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 18.5,
-        "majorityPp": 19.38
+        "majorityPp": 19.4
       },
       "constituentLas": [
         {
@@ -10480,7 +10486,7 @@
         "winnerSharePct": 35.42,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 17.55,
-        "majorityPp": 17.87
+        "majorityPp": 17.9
       },
       "constituentLas": [
         {
@@ -10513,7 +10519,7 @@
         "winnerSharePct": 46.73,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.46,
-        "majorityPp": 17.28
+        "majorityPp": 17.3
       },
       "constituentLas": [
         {
@@ -10541,7 +10547,7 @@
         "winnerSharePct": 43.5,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 37.62,
-        "majorityPp": 5.89
+        "majorityPp": 5.9
       },
       "constituentLas": [
         {
@@ -10574,7 +10580,7 @@
         "winnerSharePct": 30.49,
         "runnerUp": "Labour",
         "runnerUpSharePct": 26.89,
-        "majorityPp": 3.61
+        "majorityPp": 3.6
       },
       "constituentLas": [
         {
@@ -10606,7 +10612,7 @@
         "winnerSharePct": 45.21,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 31.8,
-        "majorityPp": 13.41
+        "majorityPp": 13.4
       },
       "constituentLas": [
         {
@@ -10633,7 +10639,7 @@
         "winnerSharePct": 38.87,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 25.02,
-        "majorityPp": 13.86
+        "majorityPp": 13.9
       },
       "constituentLas": [
         {
@@ -10668,7 +10674,7 @@
         "winnerSharePct": 50.81,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 16.08,
-        "majorityPp": 34.73
+        "majorityPp": 34.7
       },
       "constituentLas": [
         {
@@ -10701,7 +10707,7 @@
         "winnerSharePct": 51.85,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 23.49,
-        "majorityPp": 28.36
+        "majorityPp": 28.4
       },
       "constituentLas": [
         {
@@ -10730,7 +10736,7 @@
         "winnerSharePct": 52.88,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 19.37,
-        "majorityPp": 33.51
+        "majorityPp": 33.5
       },
       "constituentLas": [
         {
@@ -10760,7 +10766,7 @@
         "winnerSharePct": 39.06,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 30.58,
-        "majorityPp": 8.48
+        "majorityPp": 8.5
       },
       "constituentLas": [
         {
@@ -10787,7 +10793,7 @@
         "winnerSharePct": 39.12,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 34.43,
-        "majorityPp": 4.69
+        "majorityPp": 4.7
       },
       "constituentLas": [
         {
@@ -10817,7 +10823,7 @@
         "winnerSharePct": 38.11,
         "runnerUp": "Labour",
         "runnerUpSharePct": 26.38,
-        "majorityPp": 11.73
+        "majorityPp": 11.7
       },
       "constituentLas": [
         {
@@ -10848,7 +10854,7 @@
         "winnerSharePct": 38.13,
         "runnerUp": "Labour",
         "runnerUpSharePct": 27.72,
-        "majorityPp": 10.41
+        "majorityPp": 10.4
       },
       "constituentLas": [
         {
@@ -10879,7 +10885,7 @@
         "winnerSharePct": 44.84,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 23.69,
-        "majorityPp": 21.15
+        "majorityPp": 21.1
       },
       "constituentLas": [
         {
@@ -10913,7 +10919,7 @@
         "winnerSharePct": 35.4,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.37,
-        "majorityPp": 4.03
+        "majorityPp": 4
       },
       "constituentLas": [
         {
@@ -10942,7 +10948,7 @@
         "winnerSharePct": 34.08,
         "runnerUp": "Labour",
         "runnerUpSharePct": 31.42,
-        "majorityPp": 2.66
+        "majorityPp": 2.7
       },
       "constituentLas": [
         {
@@ -10975,7 +10981,7 @@
         "winnerSharePct": 37.35,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 26.46,
-        "majorityPp": 10.88
+        "majorityPp": 10.9
       },
       "constituentLas": [
         {
@@ -11003,7 +11009,7 @@
         "winnerSharePct": 44.47,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 22.96,
-        "majorityPp": 21.51
+        "majorityPp": 21.5
       },
       "constituentLas": [
         {
@@ -11036,7 +11042,7 @@
         "winnerSharePct": 36.48,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 32.53,
-        "majorityPp": 3.95
+        "majorityPp": 4
       },
       "constituentLas": [
         {
@@ -11073,7 +11079,7 @@
         "winnerSharePct": 47.19,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 20.48,
-        "majorityPp": 26.72
+        "majorityPp": 26.7
       },
       "constituentLas": [
         {
@@ -11104,7 +11110,7 @@
         "winnerSharePct": 43.3,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 42.73,
-        "majorityPp": 0.56
+        "majorityPp": 0.6
       },
       "constituentLas": [
         {
@@ -11135,7 +11141,7 @@
         "winnerSharePct": 43.3,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 40.57,
-        "majorityPp": 2.73
+        "majorityPp": 2.7
       },
       "constituentLas": [
         {
@@ -11168,7 +11174,7 @@
         "winnerSharePct": 42.38,
         "runnerUp": "SNP",
         "runnerUpSharePct": 24.04,
-        "majorityPp": 18.34
+        "majorityPp": 18.3
       },
       "constituentLas": [
         {
@@ -11195,7 +11201,7 @@
         "winnerSharePct": 36.91,
         "runnerUp": "Labour",
         "runnerUpSharePct": 32.33,
-        "majorityPp": 4.58
+        "majorityPp": 4.6
       },
       "constituentLas": [
         {
@@ -11231,7 +11237,7 @@
         "winnerSharePct": 48.64,
         "runnerUp": "SNP",
         "runnerUpSharePct": 30.14,
-        "majorityPp": 18.49
+        "majorityPp": 18.5
       },
       "constituentLas": [
         {
@@ -11258,7 +11264,7 @@
         "winnerSharePct": 36.54,
         "runnerUp": "Labour",
         "runnerUpSharePct": 29.88,
-        "majorityPp": 6.65
+        "majorityPp": 6.7
       },
       "constituentLas": [
         {
@@ -11290,7 +11296,7 @@
         "winnerSharePct": 39.63,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 27.14,
-        "majorityPp": 12.49
+        "majorityPp": 12.5
       },
       "constituentLas": [
         {
@@ -11318,7 +11324,7 @@
         "winnerSharePct": 42.34,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 27.07,
-        "majorityPp": 15.28
+        "majorityPp": 15.3
       },
       "constituentLas": [
         {
@@ -11345,7 +11351,7 @@
         "winnerSharePct": 42.02,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 30.21,
-        "majorityPp": 11.81
+        "majorityPp": 11.8
       },
       "constituentLas": [
         {
@@ -11374,7 +11380,7 @@
         "winnerSharePct": 55.43,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 13.97,
-        "majorityPp": 41.46
+        "majorityPp": 41.5
       },
       "constituentLas": [
         {
@@ -11405,7 +11411,7 @@
         "winnerSharePct": 41.32,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 34.76,
-        "majorityPp": 6.57
+        "majorityPp": 6.6
       },
       "constituentLas": [
         {
@@ -11433,7 +11439,7 @@
         "winnerSharePct": 29.38,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 20.56,
-        "majorityPp": 8.82
+        "majorityPp": 8.8
       },
       "constituentLas": [
         {
@@ -11466,7 +11472,7 @@
         "winnerSharePct": 32.14,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.99,
-        "majorityPp": 2.15
+        "majorityPp": 2.2
       },
       "constituentLas": [
         {
@@ -11532,7 +11538,7 @@
         "winnerSharePct": 49.12,
         "runnerUp": "SNP",
         "runnerUpSharePct": 30.96,
-        "majorityPp": 18.15
+        "majorityPp": 18.2
       },
       "constituentLas": [
         {
@@ -11566,7 +11572,7 @@
         "winnerSharePct": 49.47,
         "runnerUp": "SNP",
         "runnerUpSharePct": 21.11,
-        "majorityPp": 28.36
+        "majorityPp": 28.4
       },
       "constituentLas": [
         {
@@ -11594,7 +11600,7 @@
         "winnerSharePct": 41.85,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 25.34,
-        "majorityPp": 16.51
+        "majorityPp": 16.5
       },
       "constituentLas": [
         {
@@ -11628,7 +11634,7 @@
         "winnerSharePct": 39.22,
         "runnerUp": "Labour",
         "runnerUpSharePct": 32.54,
-        "majorityPp": 6.68
+        "majorityPp": 6.7
       },
       "constituentLas": [
         {
@@ -11665,7 +11671,7 @@
         "winnerSharePct": 40.15,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 35.29,
-        "majorityPp": 4.86
+        "majorityPp": 4.9
       },
       "constituentLas": [
         {
@@ -11692,7 +11698,7 @@
         "winnerSharePct": 40.37,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 27.57,
-        "majorityPp": 12.79
+        "majorityPp": 12.8
       },
       "constituentLas": [
         {
@@ -11720,7 +11726,7 @@
         "winnerSharePct": 45.64,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 18.9,
-        "majorityPp": 26.74
+        "majorityPp": 26.7
       },
       "constituentLas": [
         {
@@ -11751,7 +11757,7 @@
         "winnerSharePct": 50.09,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 19.81,
-        "majorityPp": 30.29
+        "majorityPp": 30.3
       },
       "constituentLas": [
         {
@@ -11784,7 +11790,7 @@
         "winnerSharePct": 50.27,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 13.74,
-        "majorityPp": 36.53
+        "majorityPp": 36.5
       },
       "constituentLas": [
         {
@@ -11817,7 +11823,7 @@
         "winnerSharePct": 38.5,
         "runnerUp": "Labour",
         "runnerUpSharePct": 19.71,
-        "majorityPp": 18.78
+        "majorityPp": 18.8
       },
       "constituentLas": [
         {
@@ -11846,7 +11852,7 @@
         "winnerSharePct": 35.42,
         "runnerUp": "Labour",
         "runnerUpSharePct": 23.33,
-        "majorityPp": 12.09
+        "majorityPp": 12.1
       },
       "constituentLas": [
         {
@@ -11876,7 +11882,7 @@
         "winnerSharePct": 42.49,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 19.1,
-        "majorityPp": 23.38
+        "majorityPp": 23.4
       },
       "constituentLas": [
         {
@@ -11905,7 +11911,7 @@
         "winnerSharePct": 41.5,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 20.36,
-        "majorityPp": 21.14
+        "majorityPp": 21.1
       },
       "constituentLas": [
         {
@@ -11939,7 +11945,7 @@
         "winnerSharePct": 31.67,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 26.99,
-        "majorityPp": 4.68
+        "majorityPp": 4.7
       },
       "constituentLas": [
         {
@@ -11968,7 +11974,7 @@
         "winnerSharePct": 46.16,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 23.98,
-        "majorityPp": 22.18
+        "majorityPp": 22.2
       },
       "constituentLas": [
         {
@@ -11995,7 +12001,7 @@
         "winnerSharePct": 47.53,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 29.2,
-        "majorityPp": 18.33
+        "majorityPp": 18.3
       },
       "constituentLas": [
         {
@@ -12024,7 +12030,7 @@
         "winnerSharePct": 43.55,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 21.99,
-        "majorityPp": 21.56
+        "majorityPp": 21.6
       },
       "constituentLas": [
         {
@@ -12053,7 +12059,7 @@
         "winnerSharePct": 38.47,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.2,
-        "majorityPp": 9.27
+        "majorityPp": 9.3
       },
       "constituentLas": [
         {
@@ -12142,7 +12148,7 @@
         "winnerSharePct": 47.02,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 27.59,
-        "majorityPp": 19.43
+        "majorityPp": 19.4
       },
       "constituentLas": [
         {
@@ -12170,7 +12176,7 @@
         "winnerSharePct": 34.69,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 28.01,
-        "majorityPp": 6.68
+        "majorityPp": 6.7
       },
       "constituentLas": [
         {
@@ -12206,7 +12212,7 @@
         "winnerSharePct": 42.44,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.32,
-        "majorityPp": 13.12
+        "majorityPp": 13.1
       },
       "constituentLas": [
         {
@@ -12265,7 +12271,7 @@
         "winnerSharePct": 39.85,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 25.72,
-        "majorityPp": 14.13
+        "majorityPp": 14.1
       },
       "constituentLas": [
         {
@@ -12294,7 +12300,7 @@
         "winnerSharePct": 41.47,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 23.12,
-        "majorityPp": 18.35
+        "majorityPp": 18.4
       },
       "constituentLas": [
         {
@@ -12322,7 +12328,7 @@
         "winnerSharePct": 38.35,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 34.53,
-        "majorityPp": 3.82
+        "majorityPp": 3.8
       },
       "constituentLas": [
         {
@@ -12354,7 +12360,7 @@
         "winnerSharePct": 54.73,
         "runnerUp": "SNP",
         "runnerUpSharePct": 23.18,
-        "majorityPp": 31.55
+        "majorityPp": 31.5
       },
       "constituentLas": [
         {
@@ -12384,7 +12390,7 @@
         "winnerSharePct": 38.12,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 36.98,
-        "majorityPp": 1.14
+        "majorityPp": 1.1
       },
       "constituentLas": [
         {
@@ -12415,7 +12421,7 @@
         "winnerSharePct": 34.95,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.29,
-        "majorityPp": 3.66
+        "majorityPp": 3.7
       },
       "constituentLas": [
         {
@@ -12507,7 +12513,7 @@
         "winnerSharePct": 41.43,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 35.93,
-        "majorityPp": 5.49
+        "majorityPp": 5.5
       },
       "constituentLas": [
         {
@@ -12536,7 +12542,7 @@
         "winnerSharePct": 36.56,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 26.18,
-        "majorityPp": 10.37
+        "majorityPp": 10.4
       },
       "constituentLas": [
         {
@@ -12564,7 +12570,7 @@
         "winnerSharePct": 52.86,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 21.98,
-        "majorityPp": 30.87
+        "majorityPp": 30.9
       },
       "constituentLas": [
         {
@@ -12592,7 +12598,7 @@
         "winnerSharePct": 35.59,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 34.41,
-        "majorityPp": 1.19
+        "majorityPp": 1.2
       },
       "constituentLas": [
         {
@@ -12619,7 +12625,7 @@
         "winnerSharePct": 35.97,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 30.6,
-        "majorityPp": 5.37
+        "majorityPp": 5.4
       },
       "constituentLas": [
         {
@@ -12650,7 +12656,7 @@
         "winnerSharePct": 33.28,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 33.19,
-        "majorityPp": 0.09
+        "majorityPp": 0.1
       },
       "constituentLas": [
         {
@@ -12714,7 +12720,7 @@
         "winnerSharePct": 34.96,
         "runnerUp": "Labour",
         "runnerUpSharePct": 28.49,
-        "majorityPp": 6.47
+        "majorityPp": 6.5
       },
       "constituentLas": [
         {
@@ -12746,7 +12752,7 @@
         "winnerSharePct": 34.73,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 32.65,
-        "majorityPp": 2.08
+        "majorityPp": 2.1
       },
       "constituentLas": [
         {
@@ -12773,7 +12779,7 @@
         "winnerSharePct": 36.12,
         "runnerUp": "Labour",
         "runnerUpSharePct": 25,
-        "majorityPp": 11.12
+        "majorityPp": 11.1
       },
       "constituentLas": [
         {
@@ -12801,7 +12807,7 @@
         "winnerSharePct": 45.44,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 21.73,
-        "majorityPp": 23.71
+        "majorityPp": 23.7
       },
       "constituentLas": [
         {
@@ -12834,7 +12840,7 @@
         "winnerSharePct": 47.64,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 18.28,
-        "majorityPp": 29.36
+        "majorityPp": 29.4
       },
       "constituentLas": [
         {
@@ -12867,7 +12873,7 @@
         "winnerSharePct": 53.55,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 11.9,
-        "majorityPp": 41.65
+        "majorityPp": 41.7
       },
       "constituentLas": [
         {
@@ -12894,7 +12900,7 @@
         "winnerSharePct": 47.08,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 20.15,
-        "majorityPp": 26.93
+        "majorityPp": 26.9
       },
       "constituentLas": [
         {
@@ -12927,7 +12933,7 @@
         "winnerSharePct": 47.38,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 16.07,
-        "majorityPp": 31.31
+        "majorityPp": 31.3
       },
       "constituentLas": [
         {
@@ -12955,7 +12961,7 @@
         "winnerSharePct": 36.92,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.48,
-        "majorityPp": 8.44
+        "majorityPp": 8.4
       },
       "constituentLas": [
         {
@@ -12988,7 +12994,7 @@
         "winnerSharePct": 37.6,
         "runnerUp": "Labour",
         "runnerUpSharePct": 30.15,
-        "majorityPp": 7.45
+        "majorityPp": 7.4
       },
       "constituentLas": [
         {
@@ -13017,7 +13023,7 @@
         "winnerSharePct": 35.17,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 19.3,
-        "majorityPp": 15.87
+        "majorityPp": 15.9
       },
       "constituentLas": [
         {
@@ -13073,7 +13079,7 @@
         "winnerSharePct": 55.07,
         "runnerUp": "SNP",
         "runnerUpSharePct": 17.33,
-        "majorityPp": 37.74
+        "majorityPp": 37.7
       },
       "constituentLas": [
         {
@@ -13105,7 +13111,7 @@
         "winnerSharePct": 37.99,
         "runnerUp": "Labour",
         "runnerUpSharePct": 26.88,
-        "majorityPp": 11.11
+        "majorityPp": 11.1
       },
       "constituentLas": [
         {
@@ -13137,7 +13143,7 @@
         "winnerSharePct": 39.28,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.92,
-        "majorityPp": 10.35
+        "majorityPp": 10.4
       },
       "constituentLas": [
         {
@@ -13173,7 +13179,7 @@
         "winnerSharePct": 49.67,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 12.9,
-        "majorityPp": 36.77
+        "majorityPp": 36.8
       },
       "constituentLas": [
         {
@@ -13203,7 +13209,7 @@
         "winnerSharePct": 50.9,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 18.52,
-        "majorityPp": 32.38
+        "majorityPp": 32.4
       },
       "constituentLas": [
         {
@@ -13235,7 +13241,7 @@
         "winnerSharePct": 47.11,
         "runnerUp": "SNP",
         "runnerUpSharePct": 31.86,
-        "majorityPp": 15.25
+        "majorityPp": 15.3
       },
       "constituentLas": [
         {
@@ -13269,7 +13275,7 @@
         "winnerSharePct": 47.44,
         "runnerUp": "SNP",
         "runnerUpSharePct": 31.63,
-        "majorityPp": 15.81
+        "majorityPp": 15.8
       },
       "constituentLas": [
         {
@@ -13300,7 +13306,7 @@
         "winnerSharePct": 58.8,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 19.55,
-        "majorityPp": 39.25
+        "majorityPp": 39.3
       },
       "constituentLas": [
         {
@@ -13330,7 +13336,7 @@
         "winnerSharePct": 34.5,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 32.57,
-        "majorityPp": 1.93
+        "majorityPp": 1.9
       },
       "constituentLas": [
         {
@@ -13361,7 +13367,7 @@
         "winnerSharePct": 43.6,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 23.72,
-        "majorityPp": 19.88
+        "majorityPp": 19.9
       },
       "constituentLas": [
         {
@@ -13394,7 +13400,7 @@
         "winnerSharePct": 40.56,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.89,
-        "majorityPp": 10.67
+        "majorityPp": 10.7
       },
       "constituentLas": [
         {
@@ -13426,7 +13432,7 @@
         "winnerSharePct": 37.8,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.56,
-        "majorityPp": 8.24
+        "majorityPp": 8.2
       },
       "constituentLas": [
         {
@@ -13456,7 +13462,7 @@
         "winnerSharePct": 32.05,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.76,
-        "majorityPp": 0.28
+        "majorityPp": 0.3
       },
       "constituentLas": [
         {
@@ -13483,7 +13489,7 @@
         "winnerSharePct": 41.22,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.14,
-        "majorityPp": 13.08
+        "majorityPp": 13.1
       },
       "constituentLas": [
         {
@@ -13514,7 +13520,7 @@
         "winnerSharePct": 49.4,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 17.74,
-        "majorityPp": 31.66
+        "majorityPp": 31.7
       },
       "constituentLas": [
         {
@@ -13542,7 +13548,7 @@
         "winnerSharePct": 47.53,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 29.09,
-        "majorityPp": 18.44
+        "majorityPp": 18.4
       },
       "constituentLas": [
         {
@@ -13571,7 +13577,7 @@
         "winnerSharePct": 41.2,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 19.87,
-        "majorityPp": 21.34
+        "majorityPp": 21.3
       },
       "constituentLas": [
         {
@@ -13600,7 +13606,7 @@
         "winnerSharePct": 31.84,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.8,
-        "majorityPp": 0.04
+        "majorityPp": 0
       },
       "constituentLas": [
         {
@@ -13630,7 +13636,7 @@
         "winnerSharePct": 43.05,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 13.88,
-        "majorityPp": 29.17
+        "majorityPp": 29.2
       },
       "constituentLas": [
         {
@@ -13657,7 +13663,7 @@
         "winnerSharePct": 34.85,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 32.97,
-        "majorityPp": 1.88
+        "majorityPp": 1.9
       },
       "constituentLas": [
         {
@@ -13685,7 +13691,7 @@
         "winnerSharePct": 48.44,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 14.65,
-        "majorityPp": 33.79
+        "majorityPp": 33.8
       },
       "constituentLas": [
         {
@@ -13745,7 +13751,7 @@
         "winnerSharePct": 48.92,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 23.58,
-        "majorityPp": 25.33
+        "majorityPp": 25.3
       },
       "constituentLas": [
         {
@@ -13774,7 +13780,7 @@
         "winnerSharePct": 52.49,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 13.6,
-        "majorityPp": 38.89
+        "majorityPp": 38.9
       },
       "constituentLas": [
         {
@@ -13806,7 +13812,7 @@
         "winnerSharePct": 49,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 28.62,
-        "majorityPp": 20.38
+        "majorityPp": 20.4
       },
       "constituentLas": [
         {
@@ -13837,7 +13843,7 @@
         "winnerSharePct": 37.01,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 25.29,
-        "majorityPp": 11.72
+        "majorityPp": 11.7
       },
       "constituentLas": [
         {
@@ -13898,7 +13904,7 @@
         "winnerSharePct": 34.96,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 32.03,
-        "majorityPp": 2.92
+        "majorityPp": 2.9
       },
       "constituentLas": [
         {
@@ -13958,7 +13964,7 @@
         "winnerSharePct": 34.95,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 33.09,
-        "majorityPp": 1.86
+        "majorityPp": 1.9
       },
       "constituentLas": [
         {
@@ -13989,7 +13995,7 @@
         "winnerSharePct": 35.41,
         "runnerUp": "Labour",
         "runnerUpSharePct": 29.41,
-        "majorityPp": 5.99
+        "majorityPp": 6
       },
       "constituentLas": [
         {
@@ -14017,7 +14023,7 @@
         "winnerSharePct": 47.81,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 26.05,
-        "majorityPp": 21.76
+        "majorityPp": 21.8
       },
       "constituentLas": [
         {
@@ -14049,7 +14055,7 @@
         "winnerSharePct": 34.94,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 33.29,
-        "majorityPp": 1.65
+        "majorityPp": 1.6
       },
       "constituentLas": [
         {
@@ -14089,7 +14095,7 @@
         "winnerSharePct": 47.52,
         "runnerUp": "Labour",
         "runnerUpSharePct": 22.41,
-        "majorityPp": 25.11
+        "majorityPp": 25.1
       },
       "constituentLas": [
         {
@@ -14118,7 +14124,7 @@
         "winnerSharePct": 54.65,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 21.79,
-        "majorityPp": 32.86
+        "majorityPp": 32.9
       },
       "constituentLas": [
         {
@@ -14150,7 +14156,7 @@
         "winnerSharePct": 32.82,
         "runnerUp": "Workers Party",
         "runnerUpSharePct": 29.2,
-        "majorityPp": 3.63
+        "majorityPp": 3.6
       },
       "constituentLas": [
         {
@@ -14179,7 +14185,7 @@
         "winnerSharePct": 36.16,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.28,
-        "majorityPp": 6.88
+        "majorityPp": 6.9
       },
       "constituentLas": [
         {
@@ -14208,7 +14214,7 @@
         "winnerSharePct": 34.82,
         "runnerUp": "Labour",
         "runnerUpSharePct": 31.5,
-        "majorityPp": 3.32
+        "majorityPp": 3.3
       },
       "constituentLas": [
         {
@@ -14236,7 +14242,7 @@
         "winnerSharePct": 39.76,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 35.38,
-        "majorityPp": 4.38
+        "majorityPp": 4.4
       },
       "constituentLas": [
         {
@@ -14268,7 +14274,7 @@
         "winnerSharePct": 40.9,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.28,
-        "majorityPp": 12.61
+        "majorityPp": 12.6
       },
       "constituentLas": [
         {
@@ -14301,7 +14307,7 @@
         "winnerSharePct": 45.14,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 30.27,
-        "majorityPp": 14.87
+        "majorityPp": 14.9
       },
       "constituentLas": [
         {
@@ -14356,7 +14362,7 @@
         "winnerSharePct": 39.86,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 30.82,
-        "majorityPp": 9.04
+        "majorityPp": 9
       },
       "constituentLas": [
         {
@@ -14453,7 +14459,7 @@
         "winnerSharePct": 38.22,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 22.41,
-        "majorityPp": 15.81
+        "majorityPp": 15.8
       },
       "constituentLas": [
         {
@@ -14485,7 +14491,7 @@
         "winnerSharePct": 43.8,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 30.94,
-        "majorityPp": 12.86
+        "majorityPp": 12.9
       },
       "constituentLas": [
         {
@@ -14516,7 +14522,7 @@
         "winnerSharePct": 50.51,
         "runnerUp": "SNP",
         "runnerUpSharePct": 29.88,
-        "majorityPp": 20.64
+        "majorityPp": 20.6
       },
       "constituentLas": [
         {
@@ -14581,7 +14587,7 @@
         "winnerSharePct": 53.22,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 15.19,
-        "majorityPp": 38.03
+        "majorityPp": 38
       },
       "constituentLas": [
         {
@@ -14610,7 +14616,7 @@
         "winnerSharePct": 34.1,
         "runnerUp": "Labour",
         "runnerUpSharePct": 26.51,
-        "majorityPp": 7.59
+        "majorityPp": 7.6
       },
       "constituentLas": [
         {
@@ -14640,7 +14646,7 @@
         "winnerSharePct": 40.16,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 27.93,
-        "majorityPp": 12.23
+        "majorityPp": 12.2
       },
       "constituentLas": [
         {
@@ -14669,7 +14675,7 @@
         "winnerSharePct": 39.65,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 30.58,
-        "majorityPp": 9.07
+        "majorityPp": 9.1
       },
       "constituentLas": [
         {
@@ -14697,7 +14703,7 @@
         "winnerSharePct": 56.42,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 17.89,
-        "majorityPp": 38.53
+        "majorityPp": 38.5
       },
       "constituentLas": [
         {
@@ -14724,7 +14730,7 @@
         "winnerSharePct": 46.3,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 25.58,
-        "majorityPp": 20.71
+        "majorityPp": 20.7
       },
       "constituentLas": [
         {
@@ -14790,7 +14796,7 @@
         "winnerSharePct": 51.57,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 14.87,
-        "majorityPp": 36.69
+        "majorityPp": 36.7
       },
       "constituentLas": [
         {
@@ -14820,7 +14826,7 @@
         "winnerSharePct": 52.1,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 26.04,
-        "majorityPp": 26.05
+        "majorityPp": 26.1
       },
       "constituentLas": [
         {
@@ -14849,7 +14855,7 @@
         "winnerSharePct": 46.27,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 30.4,
-        "majorityPp": 15.87
+        "majorityPp": 15.9
       },
       "constituentLas": [
         {
@@ -14879,7 +14885,7 @@
         "winnerSharePct": 55.22,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 15.41,
-        "majorityPp": 39.81
+        "majorityPp": 39.8
       },
       "constituentLas": [
         {
@@ -14908,7 +14914,7 @@
         "winnerSharePct": 52.3,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 17.48,
-        "majorityPp": 34.83
+        "majorityPp": 34.8
       },
       "constituentLas": [
         {
@@ -14936,7 +14942,7 @@
         "winnerSharePct": 38.72,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 27.53,
-        "majorityPp": 11.19
+        "majorityPp": 11.2
       },
       "constituentLas": [
         {
@@ -14976,7 +14982,7 @@
         "winnerSharePct": 45,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 27.19,
-        "majorityPp": 17.81
+        "majorityPp": 17.8
       },
       "constituentLas": [
         {
@@ -15005,7 +15011,7 @@
         "winnerSharePct": 44.48,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 22.45,
-        "majorityPp": 22.02
+        "majorityPp": 22
       },
       "constituentLas": [
         {
@@ -15034,7 +15040,7 @@
         "winnerSharePct": 29.07,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.21,
-        "majorityPp": 0.87
+        "majorityPp": 0.9
       },
       "constituentLas": [
         {
@@ -15064,7 +15070,7 @@
         "winnerSharePct": 35.23,
         "runnerUp": "Labour",
         "runnerUpSharePct": 32.15,
-        "majorityPp": 3.09
+        "majorityPp": 3.1
       },
       "constituentLas": [
         {
@@ -15092,7 +15098,7 @@
         "winnerSharePct": 35.72,
         "runnerUp": "Labour",
         "runnerUpSharePct": 26.77,
-        "majorityPp": 8.95
+        "majorityPp": 8.9
       },
       "constituentLas": [
         {
@@ -15152,7 +15158,7 @@
         "winnerSharePct": 48.01,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 16.15,
-        "majorityPp": 31.86
+        "majorityPp": 31.9
       },
       "constituentLas": [
         {
@@ -15180,7 +15186,7 @@
         "winnerSharePct": 34.74,
         "runnerUp": "Labour",
         "runnerUpSharePct": 24.88,
-        "majorityPp": 9.86
+        "majorityPp": 9.9
       },
       "constituentLas": [
         {
@@ -15208,7 +15214,7 @@
         "winnerSharePct": 41.47,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 25.43,
-        "majorityPp": 16.04
+        "majorityPp": 16
       },
       "constituentLas": [
         {
@@ -15237,7 +15243,7 @@
         "winnerSharePct": 44.53,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 18.47,
-        "majorityPp": 26.07
+        "majorityPp": 26.1
       },
       "constituentLas": [
         {
@@ -15266,7 +15272,7 @@
         "winnerSharePct": 30.79,
         "runnerUp": "Labour",
         "runnerUpSharePct": 30.54,
-        "majorityPp": 0.25
+        "majorityPp": 0.2
       },
       "constituentLas": [
         {
@@ -15298,7 +15304,7 @@
         "winnerSharePct": 46.83,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 27.44,
-        "majorityPp": 19.39
+        "majorityPp": 19.4
       },
       "constituentLas": [
         {
@@ -15332,7 +15338,7 @@
         "winnerSharePct": 43.91,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 34.4,
-        "majorityPp": 9.51
+        "majorityPp": 9.5
       },
       "constituentLas": [
         {
@@ -15369,7 +15375,7 @@
         "winnerSharePct": 38.77,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.66,
-        "majorityPp": 9.11
+        "majorityPp": 9.1
       },
       "constituentLas": [
         {
@@ -15397,7 +15403,7 @@
         "winnerSharePct": 46,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.45,
-        "majorityPp": 14.54
+        "majorityPp": 14.5
       },
       "constituentLas": [
         {
@@ -15429,7 +15435,7 @@
         "winnerSharePct": 31.93,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.8,
-        "majorityPp": 2.14
+        "majorityPp": 2.1
       },
       "constituentLas": [
         {
@@ -15457,7 +15463,7 @@
         "winnerSharePct": 31.79,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 27.92,
-        "majorityPp": 3.88
+        "majorityPp": 3.9
       },
       "constituentLas": [
         {
@@ -15486,7 +15492,7 @@
         "winnerSharePct": 38.82,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.67,
-        "majorityPp": 10.15
+        "majorityPp": 10.2
       },
       "constituentLas": [
         {
@@ -15521,7 +15527,7 @@
         "winnerSharePct": 35.64,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.49,
-        "majorityPp": 4.15
+        "majorityPp": 4.1
       },
       "constituentLas": [
         {
@@ -15582,7 +15588,7 @@
         "winnerSharePct": 38.02,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 23.09,
-        "majorityPp": 14.93
+        "majorityPp": 14.9
       },
       "constituentLas": [
         {
@@ -15613,7 +15619,7 @@
         "winnerSharePct": 35.56,
         "runnerUp": "Labour",
         "runnerUpSharePct": 24.84,
-        "majorityPp": 10.72
+        "majorityPp": 10.7
       },
       "constituentLas": [
         {
@@ -15675,7 +15681,7 @@
         "winnerSharePct": 35.74,
         "runnerUp": "Labour",
         "runnerUpSharePct": 28.87,
-        "majorityPp": 6.87
+        "majorityPp": 6.9
       },
       "constituentLas": [
         {
@@ -15707,7 +15713,7 @@
         "winnerSharePct": 38.29,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 25.44,
-        "majorityPp": 12.85
+        "majorityPp": 12.8
       },
       "constituentLas": [
         {
@@ -15738,7 +15744,7 @@
         "winnerSharePct": 42.47,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.55,
-        "majorityPp": 13.91
+        "majorityPp": 13.9
       },
       "constituentLas": [
         {
@@ -15770,7 +15776,7 @@
         "winnerSharePct": 41.07,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 23,
-        "majorityPp": 18.07
+        "majorityPp": 18.1
       },
       "constituentLas": [
         {
@@ -15797,7 +15803,7 @@
         "winnerSharePct": 34.13,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 30.98,
-        "majorityPp": 3.14
+        "majorityPp": 3.1
       },
       "constituentLas": [
         {
@@ -15824,7 +15830,7 @@
         "winnerSharePct": 32.95,
         "runnerUp": "Labour",
         "runnerUpSharePct": 26.71,
-        "majorityPp": 6.24
+        "majorityPp": 6.2
       },
       "constituentLas": [
         {
@@ -15854,7 +15860,7 @@
         "winnerSharePct": 34.29,
         "runnerUp": "Labour",
         "runnerUpSharePct": 30.25,
-        "majorityPp": 4.04
+        "majorityPp": 4
       },
       "constituentLas": [
         {
@@ -15893,7 +15899,7 @@
         "winnerSharePct": 34.11,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 24.87,
-        "majorityPp": 9.23
+        "majorityPp": 9.2
       },
       "constituentLas": [
         {
@@ -15928,7 +15934,7 @@
         "winnerSharePct": 26.72,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 25.3,
-        "majorityPp": 1.42
+        "majorityPp": 1.4
       },
       "constituentLas": [
         {
@@ -15960,7 +15966,7 @@
         "winnerSharePct": 33.83,
         "runnerUp": "Labour",
         "runnerUpSharePct": 26.8,
-        "majorityPp": 7.02
+        "majorityPp": 7
       },
       "constituentLas": [
         {
@@ -15988,7 +15994,7 @@
         "winnerSharePct": 30.41,
         "runnerUp": "Labour",
         "runnerUpSharePct": 26.96,
-        "majorityPp": 3.44
+        "majorityPp": 3.4
       },
       "constituentLas": [
         {
@@ -16016,7 +16022,7 @@
         "winnerSharePct": 39.15,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 24.08,
-        "majorityPp": 15.07
+        "majorityPp": 15.1
       },
       "constituentLas": [
         {
@@ -16045,7 +16051,7 @@
         "winnerSharePct": 40.28,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 30.29,
-        "majorityPp": 9.99
+        "majorityPp": 10
       },
       "constituentLas": [
         {
@@ -16076,7 +16082,7 @@
         "winnerSharePct": 35.36,
         "runnerUp": "Labour",
         "runnerUpSharePct": 32.64,
-        "majorityPp": 2.71
+        "majorityPp": 2.7
       },
       "constituentLas": [
         {
@@ -16105,7 +16111,7 @@
         "winnerSharePct": 56.62,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 18.19,
-        "majorityPp": 38.43
+        "majorityPp": 38.4
       },
       "constituentLas": [
         {
@@ -16134,7 +16140,7 @@
         "winnerSharePct": 43.83,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 20.89,
-        "majorityPp": 22.93
+        "majorityPp": 22.9
       },
       "constituentLas": [
         {
@@ -16163,7 +16169,7 @@
         "winnerSharePct": 34.15,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.86,
-        "majorityPp": 5.29
+        "majorityPp": 5.3
       },
       "constituentLas": [
         {
@@ -16191,7 +16197,7 @@
         "winnerSharePct": 41.43,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 25.94,
-        "majorityPp": 15.49
+        "majorityPp": 15.5
       },
       "constituentLas": [
         {
@@ -16227,7 +16233,7 @@
         "winnerSharePct": 52.59,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 22.52,
-        "majorityPp": 30.07
+        "majorityPp": 30.1
       },
       "constituentLas": [
         {
@@ -16255,7 +16261,7 @@
         "winnerSharePct": 49.74,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 18.34,
-        "majorityPp": 31.41
+        "majorityPp": 31.4
       },
       "constituentLas": [
         {
@@ -16322,7 +16328,7 @@
         "winnerSharePct": 52.04,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 23.38,
-        "majorityPp": 28.66
+        "majorityPp": 28.7
       },
       "constituentLas": [
         {
@@ -16355,7 +16361,7 @@
         "winnerSharePct": 36.91,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.17,
-        "majorityPp": 8.74
+        "majorityPp": 8.7
       },
       "constituentLas": [
         {
@@ -16388,7 +16394,7 @@
         "winnerSharePct": 49.88,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 14.92,
-        "majorityPp": 34.96
+        "majorityPp": 35
       },
       "constituentLas": [
         {
@@ -16415,7 +16421,7 @@
         "winnerSharePct": 45.8,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 24.57,
-        "majorityPp": 21.23
+        "majorityPp": 21.2
       },
       "constituentLas": [
         {
@@ -16475,7 +16481,7 @@
         "winnerSharePct": 42.36,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 24.2,
-        "majorityPp": 18.16
+        "majorityPp": 18.2
       },
       "constituentLas": [
         {
@@ -16503,7 +16509,7 @@
         "winnerSharePct": 40.33,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 26.27,
-        "majorityPp": 14.06
+        "majorityPp": 14.1
       },
       "constituentLas": [
         {
@@ -16535,7 +16541,7 @@
         "winnerSharePct": 34.73,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 33.2,
-        "majorityPp": 1.53
+        "majorityPp": 1.5
       },
       "constituentLas": [
         {
@@ -16571,7 +16577,7 @@
         "winnerSharePct": 46.48,
         "runnerUp": "Labour",
         "runnerUpSharePct": 33.7,
-        "majorityPp": 12.78
+        "majorityPp": 12.8
       },
       "constituentLas": [
         {
@@ -16603,7 +16609,7 @@
         "winnerSharePct": 38.46,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 30.76,
-        "majorityPp": 7.71
+        "majorityPp": 7.7
       },
       "constituentLas": [
         {
@@ -16632,7 +16638,7 @@
         "winnerSharePct": 44.08,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 17.29,
-        "majorityPp": 26.78
+        "majorityPp": 26.8
       },
       "constituentLas": [
         {
@@ -16665,7 +16671,7 @@
         "winnerSharePct": 44.28,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 30.83,
-        "majorityPp": 13.45
+        "majorityPp": 13.4
       },
       "constituentLas": [
         {
@@ -16695,7 +16701,7 @@
         "winnerSharePct": 52.14,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 17.12,
-        "majorityPp": 35.02
+        "majorityPp": 35
       },
       "constituentLas": [
         {
@@ -16728,7 +16734,7 @@
         "winnerSharePct": 49.22,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 14.11,
-        "majorityPp": 35.11
+        "majorityPp": 35.1
       },
       "constituentLas": [
         {
@@ -16757,7 +16763,7 @@
         "winnerSharePct": 46.37,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 25.75,
-        "majorityPp": 20.62
+        "majorityPp": 20.6
       },
       "constituentLas": [
         {
@@ -16784,7 +16790,7 @@
         "winnerSharePct": 31.69,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 29.53,
-        "majorityPp": 2.16
+        "majorityPp": 2.2
       },
       "constituentLas": [
         {
@@ -16874,7 +16880,7 @@
         "winnerSharePct": 34.08,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 20.16,
-        "majorityPp": 13.91
+        "majorityPp": 13.9
       },
       "constituentLas": [
         {
@@ -16902,7 +16908,7 @@
         "winnerSharePct": 36.92,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.94,
-        "majorityPp": 7.98
+        "majorityPp": 8
       },
       "constituentLas": [
         {
@@ -16930,7 +16936,7 @@
         "winnerSharePct": 38.28,
         "runnerUp": "Labour",
         "runnerUpSharePct": 33.02,
-        "majorityPp": 5.26
+        "majorityPp": 5.3
       },
       "constituentLas": [
         {
@@ -16959,7 +16965,7 @@
         "winnerSharePct": 41.4,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 17.52,
-        "majorityPp": 23.88
+        "majorityPp": 23.9
       },
       "constituentLas": [
         {
@@ -16988,7 +16994,7 @@
         "winnerSharePct": 40.6,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.31,
-        "majorityPp": 9.29
+        "majorityPp": 9.3
       },
       "constituentLas": [
         {
@@ -17016,7 +17022,7 @@
         "winnerSharePct": 48.39,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 26.95,
-        "majorityPp": 21.44
+        "majorityPp": 21.4
       },
       "constituentLas": [
         {
@@ -17045,7 +17051,7 @@
         "winnerSharePct": 35.03,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.87,
-        "majorityPp": 3.16
+        "majorityPp": 3.2
       },
       "constituentLas": [
         {
@@ -17076,7 +17082,7 @@
         "winnerSharePct": 38.44,
         "runnerUp": "Labour",
         "runnerUpSharePct": 36.26,
-        "majorityPp": 2.19
+        "majorityPp": 2.2
       },
       "constituentLas": [
         {
@@ -17112,7 +17118,7 @@
         "winnerSharePct": 48.38,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 24.64,
-        "majorityPp": 23.74
+        "majorityPp": 23.7
       },
       "constituentLas": [
         {
@@ -17139,7 +17145,7 @@
         "winnerSharePct": 44.71,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 24.82,
-        "majorityPp": 19.89
+        "majorityPp": 19.9
       },
       "constituentLas": [
         {
@@ -17203,7 +17209,7 @@
         "winnerSharePct": 32.63,
         "runnerUp": "Labour",
         "runnerUpSharePct": 30.86,
-        "majorityPp": 1.77
+        "majorityPp": 1.8
       },
       "constituentLas": [
         {
@@ -17235,7 +17241,7 @@
         "winnerSharePct": 39.25,
         "runnerUp": "Labour",
         "runnerUpSharePct": 24.09,
-        "majorityPp": 15.16
+        "majorityPp": 15.2
       },
       "constituentLas": [
         {
@@ -17262,7 +17268,7 @@
         "winnerSharePct": 39,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 33.36,
-        "majorityPp": 5.65
+        "majorityPp": 5.6
       },
       "constituentLas": [
         {
@@ -17291,7 +17297,7 @@
         "winnerSharePct": 42.73,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 25.5,
-        "majorityPp": 17.24
+        "majorityPp": 17.2
       },
       "constituentLas": [
         {
@@ -17319,7 +17325,7 @@
         "winnerSharePct": 36.91,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 26.28,
-        "majorityPp": 10.63
+        "majorityPp": 10.6
       },
       "constituentLas": [
         {
@@ -17350,7 +17356,7 @@
         "winnerSharePct": 38.59,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 31.2,
-        "majorityPp": 7.38
+        "majorityPp": 7.4
       },
       "constituentLas": [
         {
@@ -17383,7 +17389,7 @@
         "winnerSharePct": 40.77,
         "runnerUp": "Labour",
         "runnerUpSharePct": 18.58,
-        "majorityPp": 22.19
+        "majorityPp": 22.2
       },
       "constituentLas": [
         {
@@ -17417,7 +17423,7 @@
         "winnerSharePct": 55.17,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 18.36,
-        "majorityPp": 36.81
+        "majorityPp": 36.8
       },
       "constituentLas": [
         {
@@ -17475,7 +17481,7 @@
         "winnerSharePct": 42.5,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 22,
-        "majorityPp": 20.51
+        "majorityPp": 20.5
       },
       "constituentLas": [
         {
@@ -17503,7 +17509,7 @@
         "winnerSharePct": 31.58,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 23.81,
-        "majorityPp": 7.77
+        "majorityPp": 7.8
       },
       "constituentLas": [
         {
@@ -17539,7 +17545,7 @@
         "winnerSharePct": 57.45,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 19.01,
-        "majorityPp": 38.44
+        "majorityPp": 38.4
       },
       "constituentLas": [
         {
@@ -17572,7 +17578,7 @@
         "winnerSharePct": 41.35,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 25.13,
-        "majorityPp": 16.22
+        "majorityPp": 16.2
       },
       "constituentLas": [
         {
@@ -17600,7 +17606,7 @@
         "winnerSharePct": 43.61,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 27.6,
-        "majorityPp": 16.01
+        "majorityPp": 16
       },
       "constituentLas": [
         {
@@ -17628,7 +17634,7 @@
         "winnerSharePct": 56.28,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 16.27,
-        "majorityPp": 40.01
+        "majorityPp": 40
       },
       "constituentLas": [
         {
@@ -17658,7 +17664,7 @@
         "winnerSharePct": 50.58,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 18.66,
-        "majorityPp": 31.92
+        "majorityPp": 31.9
       },
       "constituentLas": [
         {
@@ -17688,7 +17694,7 @@
         "winnerSharePct": 36.15,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 34.87,
-        "majorityPp": 1.28
+        "majorityPp": 1.3
       },
       "constituentLas": [
         {
@@ -17746,7 +17752,7 @@
         "winnerSharePct": 57.35,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 17.09,
-        "majorityPp": 40.26
+        "majorityPp": 40.3
       },
       "constituentLas": [
         {
@@ -17780,7 +17786,7 @@
         "winnerSharePct": 43.72,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 20.73,
-        "majorityPp": 22.99
+        "majorityPp": 23
       },
       "constituentLas": [
         {
@@ -17841,7 +17847,7 @@
         "winnerSharePct": 33.65,
         "runnerUp": "Independent",
         "runnerUpSharePct": 20.44,
-        "majorityPp": 13.21
+        "majorityPp": 13.2
       },
       "constituentLas": [
         {
@@ -17871,7 +17877,7 @@
         "winnerSharePct": 59.5,
         "runnerUp": "Green Party",
         "runnerUpSharePct": 20.09,
-        "majorityPp": 39.41
+        "majorityPp": 39.4
       },
       "constituentLas": [
         {
@@ -17899,7 +17905,7 @@
         "winnerSharePct": 46.78,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 23.83,
-        "majorityPp": 22.95
+        "majorityPp": 23
       },
       "constituentLas": [
         {
@@ -17928,7 +17934,7 @@
         "winnerSharePct": 46.71,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 23.88,
-        "majorityPp": 22.83
+        "majorityPp": 22.8
       },
       "constituentLas": [
         {
@@ -17956,7 +17962,7 @@
         "winnerSharePct": 48.73,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 23.5,
-        "majorityPp": 25.23
+        "majorityPp": 25.2
       },
       "constituentLas": [
         {
@@ -17984,7 +17990,7 @@
         "winnerSharePct": 47.76,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 29.09,
-        "majorityPp": 18.67
+        "majorityPp": 18.7
       },
       "constituentLas": [
         {
@@ -18017,7 +18023,7 @@
         "winnerSharePct": 35.33,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 24.71,
-        "majorityPp": 10.62
+        "majorityPp": 10.6
       },
       "constituentLas": [
         {
@@ -18084,7 +18090,7 @@
         "winnerSharePct": 39.84,
         "runnerUp": "Labour",
         "runnerUpSharePct": 23.23,
-        "majorityPp": 16.61
+        "majorityPp": 16.6
       },
       "constituentLas": [
         {
@@ -18120,7 +18126,7 @@
         "winnerSharePct": 40.32,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 27.85,
-        "majorityPp": 12.47
+        "majorityPp": 12.5
       },
       "constituentLas": [
         {
@@ -18148,7 +18154,7 @@
         "winnerSharePct": 46.9,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 24.82,
-        "majorityPp": 22.08
+        "majorityPp": 22.1
       },
       "constituentLas": [
         {
@@ -18179,7 +18185,7 @@
         "winnerSharePct": 41.02,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 33.18,
-        "majorityPp": 7.84
+        "majorityPp": 7.8
       },
       "constituentLas": [
         {
@@ -18208,7 +18214,7 @@
         "winnerSharePct": 35.6,
         "runnerUp": "SNP",
         "runnerUpSharePct": 28.57,
-        "majorityPp": 7.03
+        "majorityPp": 7
       },
       "constituentLas": [
         {
@@ -18237,7 +18243,7 @@
         "winnerSharePct": 46.25,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 20.06,
-        "majorityPp": 26.19
+        "majorityPp": 26.2
       },
       "constituentLas": [
         {
@@ -18264,7 +18270,7 @@
         "winnerSharePct": 51.32,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 36.52,
-        "majorityPp": 14.81
+        "majorityPp": 14.8
       },
       "constituentLas": [
         {
@@ -18294,7 +18300,7 @@
         "winnerSharePct": 48.79,
         "runnerUp": "SNP",
         "runnerUpSharePct": 33.6,
-        "majorityPp": 15.18
+        "majorityPp": 15.2
       },
       "constituentLas": [
         {
@@ -18328,7 +18334,7 @@
         "winnerSharePct": 45.21,
         "runnerUp": "Independent",
         "runnerUpSharePct": 19.75,
-        "majorityPp": 25.46
+        "majorityPp": 25.5
       },
       "constituentLas": [
         {
@@ -18355,7 +18361,7 @@
         "winnerSharePct": 50.46,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 19.64,
-        "majorityPp": 30.83
+        "majorityPp": 30.8
       },
       "constituentLas": [
         {
@@ -18385,7 +18391,7 @@
         "winnerSharePct": 62.71,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 19.36,
-        "majorityPp": 43.35
+        "majorityPp": 43.3
       },
       "constituentLas": [
         {
@@ -18441,7 +18447,7 @@
         "winnerSharePct": 34.26,
         "runnerUp": "Labour",
         "runnerUpSharePct": 27.22,
-        "majorityPp": 7.03
+        "majorityPp": 7
       },
       "constituentLas": [
         {
@@ -18469,7 +18475,7 @@
         "winnerSharePct": 36.17,
         "runnerUp": "Liberal Democrats",
         "runnerUpSharePct": 24.2,
-        "majorityPp": 11.97
+        "majorityPp": 12
       },
       "constituentLas": [
         {
@@ -18501,7 +18507,7 @@
         "winnerSharePct": 39.41,
         "runnerUp": "Labour",
         "runnerUpSharePct": 30.14,
-        "majorityPp": 9.27
+        "majorityPp": 9.3
       },
       "constituentLas": [
         {
@@ -18532,7 +18538,7 @@
         "winnerSharePct": 52.99,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 21.24,
-        "majorityPp": 31.75
+        "majorityPp": 31.8
       },
       "constituentLas": [
         {
@@ -18560,7 +18566,7 @@
         "winnerSharePct": 61.61,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 18.52,
-        "majorityPp": 43.09
+        "majorityPp": 43.1
       },
       "constituentLas": [
         {
@@ -18592,7 +18598,7 @@
         "winnerSharePct": 47.44,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 24.09,
-        "majorityPp": 23.35
+        "majorityPp": 23.3
       },
       "constituentLas": [
         {
@@ -18622,7 +18628,7 @@
         "winnerSharePct": 45.09,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 22.15,
-        "majorityPp": 22.93
+        "majorityPp": 22.9
       },
       "constituentLas": [
         {
@@ -18655,7 +18661,7 @@
         "winnerSharePct": 52.45,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 28.24,
-        "majorityPp": 24.22
+        "majorityPp": 24.2
       },
       "constituentLas": [
         {
@@ -18684,7 +18690,7 @@
         "winnerSharePct": 36.43,
         "runnerUp": "Labour",
         "runnerUpSharePct": 22.16,
-        "majorityPp": 14.27
+        "majorityPp": 14.3
       },
       "constituentLas": [
         {
@@ -18719,7 +18725,7 @@
         "winnerSharePct": 46.36,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 26.34,
-        "majorityPp": 20.02
+        "majorityPp": 20
       },
       "constituentLas": [
         {
@@ -18747,7 +18753,7 @@
         "winnerSharePct": 37.21,
         "runnerUp": "Labour",
         "runnerUpSharePct": 27.04,
-        "majorityPp": 10.17
+        "majorityPp": 10.2
       },
       "constituentLas": [
         {
@@ -18784,7 +18790,7 @@
         "winnerSharePct": 41.18,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 32.61,
-        "majorityPp": 8.58
+        "majorityPp": 8.6
       },
       "constituentLas": [
         {
@@ -18816,7 +18822,7 @@
         "winnerSharePct": 49.89,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 26.53,
-        "majorityPp": 23.36
+        "majorityPp": 23.4
       },
       "constituentLas": [
         {
@@ -18843,7 +18849,7 @@
         "winnerSharePct": 47.67,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 32.22,
-        "majorityPp": 15.45
+        "majorityPp": 15.5
       },
       "constituentLas": [
         {
@@ -18870,7 +18876,7 @@
         "winnerSharePct": 42.9,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 26.62,
-        "majorityPp": 16.29
+        "majorityPp": 16.3
       },
       "constituentLas": [
         {
@@ -18902,7 +18908,7 @@
         "winnerSharePct": 50.33,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 22.8,
-        "majorityPp": 27.52
+        "majorityPp": 27.5
       },
       "constituentLas": [
         {
@@ -18935,7 +18941,7 @@
         "winnerSharePct": 44.28,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 26.26,
-        "majorityPp": 18.02
+        "majorityPp": 18
       },
       "constituentLas": [
         {
@@ -18964,7 +18970,7 @@
         "winnerSharePct": 40.45,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 24.99,
-        "majorityPp": 15.46
+        "majorityPp": 15.5
       },
       "constituentLas": [
         {
@@ -18994,7 +19000,7 @@
         "winnerSharePct": 47.66,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 21.59,
-        "majorityPp": 26.07
+        "majorityPp": 26.1
       },
       "constituentLas": [
         {
@@ -19026,7 +19032,7 @@
         "winnerSharePct": 40.24,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 32.49,
-        "majorityPp": 7.74
+        "majorityPp": 7.7
       },
       "constituentLas": [
         {
@@ -19059,7 +19065,7 @@
         "winnerSharePct": 39.22,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 24.49,
-        "majorityPp": 14.73
+        "majorityPp": 14.7
       },
       "constituentLas": [
         {
@@ -19089,7 +19095,7 @@
         "winnerSharePct": 35.92,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 25.64,
-        "majorityPp": 10.29
+        "majorityPp": 10.3
       },
       "constituentLas": [
         {
@@ -19146,7 +19152,7 @@
         "winnerSharePct": 52.63,
         "runnerUp": "Reform UK",
         "runnerUpSharePct": 15.3,
-        "majorityPp": 37.34
+        "majorityPp": 37.3
       },
       "constituentLas": [
         {
@@ -19178,7 +19184,7 @@
         "winnerSharePct": 48.55,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 23.49,
-        "majorityPp": 25.06
+        "majorityPp": 25.1
       },
       "constituentLas": [
         {
@@ -19208,7 +19214,7 @@
         "winnerSharePct": 32.46,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 30.5,
-        "majorityPp": 1.95
+        "majorityPp": 2
       },
       "constituentLas": [
         {
@@ -19236,7 +19242,7 @@
         "winnerSharePct": 56.64,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 12.43,
-        "majorityPp": 44.21
+        "majorityPp": 44.2
       },
       "constituentLas": [
         {
@@ -19265,7 +19271,7 @@
         "winnerSharePct": 45.32,
         "runnerUp": "Conservative",
         "runnerUpSharePct": 26.94,
-        "majorityPp": 18.38
+        "majorityPp": 18.4
       },
       "constituentLas": [
         {
