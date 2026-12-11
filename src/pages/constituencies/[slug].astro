@@ -6,6 +6,8 @@ import { PCON_SOURCES, pconCsvLatestDate, pconCsvPath } from "../../lib/pcon-dow
 import StatCard from "../../components/StatCard.astro";
 import RaceBar from "../../components/RaceBar.astro";
 import MiniMap from "../../components/MiniMap.astro";
+import SisterSiteLinks from "../../components/SisterSiteLinks.astro";
+import { constituencySisterLinks } from "../../lib/sister-links";
 import {
   getAllPcons,
   getGeneralElectionDate,
@@ -49,6 +51,9 @@ const pipMonthLabel = (() => {
 })();
 const pipClaimants = getPipClaimantsForPcon(pcon.code);
 const demog = getPconDemographics(pcon);
+// The same seat on UK Elections and UK Places, only where its address was in that
+// site's sitemap snapshot (scripts/build/build-sister-links.mjs).
+const sisterLinks = constituencySisterLinks(pcon.slug, pcon.name);
 
 // Build LA cross-links. Only show LAs that have a UKD place page.
 const publicAreas = getPublicPlaceAreas();
@@ -250,6 +255,8 @@ const structuredData = buildConstituencyStructuredData(pcon, {
       </div>
     </section>
   )}
+
+  <SisterSiteLinks links={sisterLinks} placeName={pcon.name} />
 
   <CiteThisPage
     citation={constituencyCitation({ title: pageTitle, url: canonicalUrl, year: pconCsvLatestDate().slice(0, 4), sources: Object.values(PCON_SOURCES), csvPath: pconCsvPath(pcon.slug) }).text}

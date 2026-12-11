@@ -1,0 +1,148 @@
+---
+/**
+ * Home ownership and renting by ethnic group of the household reference person, every
+ * council, from Census 2021 table RM134 (search plan of 2 December 2026, action 5).
+ * Figures are read from src/data/live/census-tenure-ethnic.json through
+ * src/lib/dataset-hubs.ts. The one worked figure, a share owning, sits beside both of
+ * its inputs. Councils are listed A to Z; none is ranked.
+ */
+import DatasetHub from "../../components/DatasetHub.astro";
+import DistributionChart from "../../components/DistributionChart.astro";
+import {
+  TENURE_CSV_PATH,
+  TENURE_GROUPS,
+  TENURE_HUB_PATH,
+  TENURE_SOURCE,
+  fmt,
+  sourceLine,
+  tenureAnswer,
+  tenureCovered,
+  tenureFigures,
+  tenureRows
+} from "../../lib/dataset-hubs";
+import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../../lib/site";
+
+const rows = tenureRows();
+const formed = rows.filter((r) => !r.area);
+const heading = "Home ownership and renting by ethnic group, by local authority";
+const title = "Home ownership and renting by ethnic group, by local authority, Census 2021 | UK Demographics";
+const description = "Households that own or rent their home in every local authority in England and Wales, by the ethnic group of the household reference person, from Census 2021 table RM134, with a CSV of every figure.";
+const url = buildAbsoluteUrl(TENURE_HUB_PATH);
+const citation = `UK Demographics (${TENURE_SOURCE.dateIso.slice(0, 4)}) Home ownership and renting by ethnic group, by local authority, Census 2021. Data: ${sourceLine(TENURE_SOURCE)}. Available at: ${url} (Accessed: [date]).`;
+const columns = [{ key: "Total", short: "All households" }, ...TENURE_GROUPS];
+
+const structuredData: StructuredDataNode[] = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: buildAbsoluteUrl("/") },
+      { "@type": "ListItem", position: 2, name: "Housing", item: buildAbsoluteUrl("/housing/") },
+      { "@type": "ListItem", position: 3, name: heading, item: url }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: "Tenure by ethnic group of the household reference person, by local authority, Census 2021",
+    description,
+    url,
+    isAccessibleForFree: true,
+    license: DATA_LICENCE_URL,
+    dateModified: TENURE_SOURCE.dateIso,
+    temporalCoverage: "2021-03-21",
+    spatialCoverage: { "@type": "Place", name: "England and Wales" },
+    variableMeasured: ["Households", "Households owning their home", "Households in social rented homes", "Households in private rented homes or living rent free", "Share of households owning their home"],
+    isBasedOn: TENURE_SOURCE.url,
+    includedInDataCatalog: { "@type": "DataCatalog", name: "UK Demographics data downloads", url: buildAbsoluteUrl("/data/") },
+    distribution: [{
+      "@type": "DataDownload",
+      name: "Tenure by ethnic group and local authority, Census 2021",
+      encodingFormat: "text/csv",
+      contentUrl: buildAbsoluteUrl(TENURE_CSV_PATH),
+      license: DATA_LICENCE_URL,
+      dateModified: TENURE_SOURCE.dateIso
+    }],
+    creator: { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` }
+  }
+];
+---
+
+<DatasetHub
+  title={title}
+  description={description}
+  heading={heading}
+  eyebrow="ONS Census 2021, 21 March 2021"
+  section={{ label: "Housing", href: "/housing/" }}
+  answer={tenureAnswer()}
+  citation={citation}
+  csvPath={TENURE_CSV_PATH}
+  csvLabel="tenure by ethnic group"
+  publisher="ONS"
+  structuredData={structuredData}
+>
+  <h2>How councils compare</h2>
+  <DistributionChart
+    id="tenure-distribution"
+    title="Councils by share of all households that own their home, Census 2021"
+    values={rows.map((r) => tenureFigures(r.area?.byEthnic.Total)?.ownedShare)}
+    step={5}
+    min={0}
+    max={100}
+    axisLabel="Share of households that own their home, %"
+    unit="%"
+    noun="councils"
+    source={sourceLine(TENURE_SOURCE)}
+    note={`Owned households divided by all households, both from RM134, for the ${tenureCovered()} councils with a row in it. Each bar counts councils; none is named or ranked.`}
+  />
+
+  <h2>Every council, A to Z</h2>
+  <p class="ds-intro">
+    For all households and for each of the five high level ethnic groups: the share owning their home, with the two published counts it is worked from beneath it.
+    The CSV adds owned outright, owned with a mortgage, social renting and private renting for every group, and the three White groups.
+    Each council's name opens its profile.
+  </p>
+  <div class="ds-scroll" tabindex="0" role="region" aria-label="Home ownership by ethnic group by council, table">
+    <table class="ds-table">
+      <caption>Share of households owning their home, by ethnic group of the household reference person: owned households of all households in the group. {sourceLine(TENURE_SOURCE)}.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Local authority</th>
+          {columns.map((c) => <th scope="col">{c.short}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr>
+            <th scope="row"><a href={r.href}>{r.name}</a></th>
+            {r.area ? columns.map((c) => {
+              const f = tenureFigures(r.area!.byEthnic[c.key]);
+              return (
+                <td data-group={c.key}>
+                  {f && f.ownedShare != null ? `${f.ownedShare.toFixed(1)}%` : "No households"}
+                  {f && <span class="ds-pair">{fmt(f.owned)} of {fmt(f.households)}</span>}
+                </td>
+              );
+            }) : (
+              <td colspan={columns.length} class="ds-gap">
+                Formed on 1 April 2023, after Census day. Census 2021 counted its former districts ({r.predecessors.map((p) => p.name).join(", ")}), which are in the CSV.
+              </td>
+            )}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>What these figures count</h2>
+  <ul class="ds-notes">
+    <li>Each figure counts households, not people. A household is placed in the ethnic group of its household reference person, the member Census 2021 used to stand for the household; other members may belong to other groups.</li>
+    <li>"Owned" includes owning outright, owning with a mortgage or loan, and shared ownership. Renting is split in the CSV into social renting and private renting, where private renting includes living rent free.</li>
+    <li>The share owning is the one figure worked here: owned households divided by all households in the group, both counts as ONS publishes them. Where a group has few households in a council, a handful of homes moves the share a long way.</li>
+    <li>ONS changes small counts slightly to protect people's confidentiality, so groups may not add up exactly to all households.</li>
+    <li>The figures describe 21 March 2021. {formed.map((r) => r.name).join(", ")} became councils on 1 April 2023; Census 2021 counted their former districts, and those districts' rows are in the CSV with a note.</li>
+    <li>This site holds the council rows of RM134 and not its England and Wales row, so no national figure is given.</li>
+    <li>Source: <a href={TENURE_SOURCE.url} rel="noopener">{sourceLine(TENURE_SOURCE)}</a>. For projected tenure, see <a href="/housing/">housing demand projections</a>.</li>
+  </ul>
+</DatasetHub>

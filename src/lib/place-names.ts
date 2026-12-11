@@ -42,6 +42,23 @@ export function alternateNames(areaCode: string): string[] {
   return ids.plainNames[areaCode]?.alternateNames ?? [];
 }
 
+/**
+ * Every other name for the area, for alternateName on its AdministrativeArea node
+ * (search action 14): the names above, then the Wikidata item's English label where it
+ * differs from the name the page uses, such as "London Borough of Barnet" for Barnet or
+ * "City of Westminster" for Westminster. A label held only as a bare item number
+ * (two Welsh councils) is left out. Kept apart from
+ * alternateNames(), which also matches findings to places, so related findings do not move.
+ */
+export function schemaAlternateNames(areaCode: string): string[] {
+  const ons = areaNames[areaCode]?.areaName;
+  const plain = ons != null ? plainPlaceName(areaCode, ons) : null;
+  const label = ids.areas[areaCode]?.label;
+  const names = [...alternateNames(areaCode)];
+  if (label && !/^Q\d+$/.test(label) && label !== plain && label !== ons && !names.includes(label)) names.push(label);
+  return names;
+}
+
 /** The Wikidata item carrying this area's GSS code. */
 export function placeSameAs(areaCode: string): string[] {
   const w = ids.areas[areaCode]?.wikidata;

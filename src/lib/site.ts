@@ -5,8 +5,9 @@ import path from "node:path";
 import { getAllPcons } from "./pcon-data";
 import { canonicalAreaCode } from "./area-codes";
 import { formatPlaceCount } from "./coverage";
-import { alternateNames, placeSameAs, plainPlaceName } from "./place-names";
+import { schemaAlternateNames, placeSameAs, plainPlaceName } from "./place-names";
 import { citationSubjectOf } from "./citations";
+import { DATASET_HUB_PATHS } from "./dataset-hub-paths";
 
 export const SITE_NAME = "UK Demographics";
 export const SITE_URL = "https://ukdemographics.co.uk";
@@ -217,6 +218,7 @@ export function getIndexableSitePaths(): string[] {
     paths.add(`/constituencies/${pcon.slug}/`);
   }
 
+  for (const hub of DATASET_HUB_PATHS) paths.add(hub); // Dataset hubs (src/lib/dataset-hub-paths.ts).
   // Age pyramids: the hub and one page per council, on the place page's slug
   // (src/lib/age-pyramid.ts builds the same addresses from the same names).
   paths.add("/population-pyramids/");
@@ -251,10 +253,11 @@ export function buildPlaceStructuredData(
 ): StructuredDataNode[] {
   const areaId = `${options.canonicalUrl}#area`;
   const datasetId = `${options.canonicalUrl}#dataset`;
-  // Plain name first ("Bristol"), with the ONS name and others as alternateName
-  // and the Wikidata item for the area code as sameAs (R360, place-names.ts).
+  // Plain name first ("Bristol"), with the ONS name, the Wikidata label and others as
+  // alternateName and the Wikidata item for the area code as sameAs (R360 and search
+  // action 14, place-names.ts).
   const name = plainPlaceName(area.areaCode, area.areaName);
-  const alternates = alternateNames(area.areaCode);
+  const alternates = schemaAlternateNames(area.areaCode);
   const sameAs = placeSameAs(area.areaCode);
 
   return [

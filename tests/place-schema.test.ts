@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import config from "../astro.config.mjs";
 import { buildPlaceListing, modelProvenance, profileUpdatedDate, type PlaceCoverage } from "../src/lib/search-listing";
 import { plainPlaceName } from "../src/lib/place-names";
+import { placeEstimate } from "../src/lib/population-headline";
 import { placeCodes, placeCsvDate, placeCsvFor, placeCsvPath } from "../src/lib/place-downloads";
 import {
   DATA_LICENCE_URL,
@@ -50,9 +51,11 @@ describe("plain names in every title, H1 and breadcrumb", () => {
     for (const p of places) {
       const h1 = plainPlaceName(p.areaCode, p.areaName);
       expect(h1, p.areaName).not.toMatch(ONS_SUFFIX);
-      const { title } = buildPlaceListing({ ...full, areaName: h1 }, profileUpdatedDate());
+      const e = placeEstimate(p.areaCode)!;
+      const estimate = { year: e.year, population: e.population, baseYear: e.baseYear, changePct: e.changePct, medianAge: e.medianAge };
+      const { title } = buildPlaceListing({ ...full, areaName: h1, estimate }, profileUpdatedDate());
       expect(title, title).not.toMatch(/, (City|County) of\b/);
-      expect(title, title).toMatch(new RegExp(`^${h1.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} demographics \\d{4}: `));
+      expect(title, title).toMatch(new RegExp(`^${h1.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} population: [\\d,]+ at mid-\\d{4}, `));
       const crumbs = placeNodes(p).find((n) => n["@type"] === "BreadcrumbList").itemListElement;
       expect(crumbs.at(-1).name).toBe(h1);
     }
