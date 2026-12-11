@@ -1,4 +1,7 @@
 ---
+import { roundAxis, roundStep } from "../lib/chart-axis";
+import { LABEL_MARGIN, baselineBelow, textWidth } from "../lib/chart-text";
+
 /**
  * 24-year NINo flow line chart for a single LA, with national reference
  * shown as a normalised second axis on the right (per 1k UK population
@@ -24,62 +27,41 @@ const {
   peakYear, peakValue, troughYear, troughValue,
 } = Astro.props as Props;
 
-const width = 720;
-const height = 260;
-const pad = { top: 20, right: 56, bottom: 40, left: 52 };
-const uw = width - pad.left - pad.right;
-const uh = height - pad.top - pad.bottom;
+// Two pictures of the same chart: the wide one for screens over 640 px, the narrow one
+// for phones, where it is drawn about 370 px wide on a 390 px screen, so its smallest
+// text (10 units) is about 9.7 px.
+interface Layout {
+  name: "wide" | "narrow";
+  width: number;
+  height: number;
+  pad: { top: number; right: number; bottom: number; left: number };
+  text: number;
+  /** The UK axis label always goes on a second line (it also does when both will not fit on one). */
+  stackLabels: boolean;
+}
+const LAYOUTS: Layout[] = [
+  { name: "wide", width: 720, height: 260, pad: { top: 20, right: 56, bottom: 40, left: 52 }, text: 11, stackLabels: false },
+  { name: "narrow", width: 380, height: 280, pad: { top: 36, right: 40, bottom: 30, left: 46 }, text: 10.5, stackLabels: true }
+];
 
 const minYear = years[0];
 const maxYear = years[years.length - 1];
 const yearRange = maxYear - minYear;
 
-// LA scale (left axis)
+// LA scale (left axis), in round steps from zero (src/lib/chart-axis.ts)
 const laVals = totalByYear.filter((v): v is number => v != null);
-const laMax = Math.max(...laVals, 1);
+const laAxis = roundAxis(0, Math.max(...laVals, 1), { intervals: 4, floor: 0 });
+const laTicks = laAxis.ticks;
+const laMax = laAxis.hi;
 const laMin = 0;
 
-// National scale (right axis), independent so both lines are visually comparable
+// National scale (right axis), independent so both lines are visually comparable. It has
+// as many round steps as the left axis, so each of its labels sits on a gridline.
 const natVals = nationalByYear.filter((v): v is number => v != null);
-const natMax = Math.max(...natVals, 1);
-
-function x(year: number): number {
-  return pad.left + ((year - minYear) / yearRange) * uw;
-}
-function yLA(val: number): number {
-  return pad.top + uh - ((val - laMin) / (laMax - laMin)) * uh;
-}
-function yNat(val: number): number {
-  return pad.top + uh - (val / natMax) * uh;
-}
-
-function buildPath(values: Array<number | null>, scaleFn: (v: number) => number): string {
-  let d = "";
-  let started = false;
-  values.forEach((v, i) => {
-    if (v == null) {
-      started = false;
-      return;
-    }
-    const px = x(years[i]).toFixed(1);
-    const py = scaleFn(v).toFixed(1);
-    d += started ? ` L ${px} ${py}` : `M ${px} ${py}`;
-    started = true;
-  });
-  return d;
-}
-
-const laPath = buildPath(totalByYear, yLA);
-const natPath = buildPath(nationalByYear, yNat);
-
-// Y-axis ticks for LA scale (5 ticks)
-const tickCount = 5;
-const laTicks = Array.from({ length: tickCount }, (_, i) =>
-  Math.round((laMax / (tickCount - 1)) * i),
-);
-const natTicks = Array.from({ length: tickCount }, (_, i) =>
-  Math.round((natMax / (tickCount - 1)) * i),
-);
+const intervals = laTicks.length - 1;
+const natStep = roundStep(Math.max(...natVals, 1) / intervals);
+const natMax = natStep * intervals;
+const natTicks = laTicks.map((_, i) => natStep * i);
 
 // X-axis labels, every 5 years plus first and last
 const xLabels = Array.from(new Set([
@@ -88,23 +70,82 @@ const xLabels = Array.from(new Set([
   maxYear,
 ])).sort((a, b) => a - b);
 
-const peakX = peakYear != null ? x(peakYear) : null;
-const peakY = peakValue != null ? yLA(peakValue) : null;
-const troughX = troughYear != null ? x(troughYear) : null;
-const troughYpt = troughValue != null ? yLA(troughValue) : null;
+function geometry(L: Layout) {
+  const { width, height, pad } = L;
+  const uw = width - pad.left - pad.right;
+  const uh = height - pad.top - pad.bottom;
+  const x = (year: number) => pad.left + ((year - minYear) / yearRange) * uw;
+  const yLA = (val: number) => pad.top + uh - ((val - laMin) / (laMax - laMin)) * uh;
+  const yNat = (val: number) => pad.top + uh - (val / natMax) * uh;
+  const buildPath = (values: Array<number | null>, scaleFn: (v: number) => number) => {
+    let d = "";
+    let started = false;
+    values.forEach((v, i) => {
+      if (v == null) {
+        started = false;
+        return;
+      }
+      const px = x(years[i]).toFixed(1);
+      const py = scaleFn(v).toFixed(1);
+      d += started ? ` L ${px} ${py}` : `M ${px} ${py}`;
+      started = true;
+    });
+    return d;
+  };
+  return {
+    ...L, uw, uh, x, yLA, yNat,
+    laPath: buildPath(totalByYear, yLA),
+    natPath: buildPath(nationalByYear, yNat),
+    peakX: peakYear != null ? x(peakYear) : null,
+    peakY: peakValue != null ? yLA(peakValue) : null,
+    troughX: troughYear != null ? x(troughYear) : null,
+    troughYpt: troughValue != null ? yLA(troughValue) : null,
+    // A marker label turns inward when it would run past the plot (widths from
+    // src/lib/chart-text.ts, on the wide side).
+    edge: (label: string) => Math.ceil(textWidth(label, L.text)) / 2 + 6,
+    ...axisLabels(L),
+  };
+}
+const pictures = LAYOUTS.map(geometry);
 
 const fmt = (n: number) => n.toLocaleString();
+
+// The two axis names above the plot, in capitals with 0.04 em spacing (see the styles).
+// The area name starts over the plot when it fits and at the left edge when it does not;
+// the UK name goes on a line of its own below it when the two would meet. Each is placed
+// from its estimated width and the font's text box, so they stay apart on any platform.
+function axisLabels(L: Layout) {
+  const caps = { uppercase: true, letterSpacingEm: 0.04 };
+  const areaW = textWidth(`${areaName} (annual)`, L.text, caps);
+  const ukW = textWidth("UK (annual)", L.text, caps);
+  const areaX = L.pad.left + areaW <= L.width - LABEL_MARGIN ? L.pad.left : LABEL_MARGIN;
+  const areaY = 12;
+  const stacked = L.stackLabels || areaX + areaW + 3 * LABEL_MARGIN > L.width - L.pad.right - ukW;
+  const ukY = stacked ? Math.ceil(baselineBelow(areaY, { size: L.text }, { size: L.text })) : areaY;
+  return { areaX, areaY, ukY };
+}
 ---
 
 <figure class="nino-history-chart">
-  <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Annual NINo registrations in ${areaName}, ${minYear} to ${maxYear}`}>
+  {pictures.map((g) => {
+    const peakText = peakYear != null && peakValue != null ? `peak ${peakYear} (${fmt(peakValue)})` : "";
+    const troughText = troughYear != null && troughValue != null ? `low ${troughYear} (${fmt(troughValue)})` : "";
+    const side = (px: number, text: string) => {
+      const nearRight = px > g.width - g.pad.right - g.edge(text);
+      const nearLeft = px < g.pad.left + g.edge(text);
+      return { anchor: nearRight ? "end" : nearLeft ? "start" : "middle", dx: nearRight ? -10 : nearLeft ? 10 : 0 };
+    };
+    return (
+  <svg class={`nh-svg nh-svg-${g.name}`} viewBox={`0 0 ${g.width} ${g.height}`} role="img"
+       aria-label={`Annual NINo registrations in ${areaName}, ${minYear} to ${maxYear}`}
+       style={`--nh-text: ${g.text}px;`}>
     <!-- Grid -->
     {laTicks.map((t) => (
       <line
-        x1={pad.left}
-        y1={yLA(t)}
-        x2={width - pad.right}
-        y2={yLA(t)}
+        x1={g.pad.left}
+        y1={g.yLA(t)}
+        x2={g.width - g.pad.right}
+        y2={g.yLA(t)}
         stroke="var(--border)"
         stroke-width="1"
         stroke-dasharray="3 5"
@@ -114,8 +155,8 @@ const fmt = (n: number) => n.toLocaleString();
     <!-- LA scale ticks (left) -->
     {laTicks.map((t) => (
       <text
-        x={pad.left - 8}
-        y={yLA(t) + 4}
+        x={g.pad.left - 6}
+        y={g.yLA(t) + 4}
         text-anchor="end"
         class="nh-tick"
       >{fmt(t)}</text>
@@ -124,8 +165,8 @@ const fmt = (n: number) => n.toLocaleString();
     <!-- National scale ticks (right), show the value range -->
     {natTicks.map((t) => (
       <text
-        x={width - pad.right + 8}
-        y={yNat(t) + 4}
+        x={g.width - g.pad.right + 6}
+        y={g.yNat(t) + 4}
         text-anchor="start"
         class="nh-tick nh-tick-national"
       >{Math.round(t / 1000)}k</text>
@@ -134,8 +175,8 @@ const fmt = (n: number) => n.toLocaleString();
     <!-- X-axis labels -->
     {xLabels.map((yr) => (
       <text
-        x={x(yr)}
-        y={height - 8}
+        x={g.x(yr)}
+        y={g.height - 8}
         text-anchor="middle"
         class="nh-tick"
       >{yr}</text>
@@ -143,7 +184,7 @@ const fmt = (n: number) => n.toLocaleString();
 
     <!-- National line (thin reference) -->
     <path
-      d={natPath}
+      d={g.natPath}
       fill="none"
       stroke="var(--border-strong)"
       stroke-width="1.5"
@@ -152,7 +193,7 @@ const fmt = (n: number) => n.toLocaleString();
 
     <!-- LA line -->
     <path
-      d={laPath}
+      d={g.laPath}
       fill="none"
       stroke="#7c3aed"
       stroke-width="2.5"
@@ -161,42 +202,60 @@ const fmt = (n: number) => n.toLocaleString();
     />
 
     <!-- Peak marker, flip label side when near edges to avoid overlap -->
-    {peakX != null && peakY != null && (() => {
-      const nearRight = peakX > width - pad.right - 90;
-      const nearLeft = peakX < pad.left + 90;
-      const labelAnchor = nearRight ? "end" : nearLeft ? "start" : "middle";
-      const labelDx = nearRight ? -10 : nearLeft ? 10 : 0;
-      const labelDy = peakY - pad.top < 24 ? 22 : -12;
+    {g.peakX != null && g.peakY != null && peakText && (() => {
+      const s = side(g.peakX, peakText);
+      const labelDy = g.peakY - g.pad.top < 24 ? 22 : -12;
       return (
         <g>
-          <circle cx={peakX} cy={peakY} r="5" fill="#fbbf24" stroke="#0f0f17" stroke-width="2" />
-          <text x={peakX + labelDx} y={peakY + labelDy} text-anchor={labelAnchor} class="nh-marker-label">
-            peak {peakYear} ({fmt(peakValue!)})
+          <circle cx={g.peakX} cy={g.peakY} r="5" fill="#fbbf24" stroke="#0f0f17" stroke-width="2" />
+          <text x={g.peakX + s.dx} y={g.peakY + labelDy} text-anchor={s.anchor} class="nh-marker-label">
+            {peakText}
           </text>
         </g>
       );
     })()}
 
     <!-- Trough marker -->
-    {troughX != null && troughYpt != null && (() => {
-      const nearRight = troughX > width - pad.right - 90;
-      const nearLeft = troughX < pad.left + 90;
-      const labelAnchor = nearRight ? "end" : nearLeft ? "start" : "middle";
-      const labelDx = nearRight ? -10 : nearLeft ? 10 : 0;
+    {g.troughX != null && g.troughYpt != null && troughText && (() => {
+      const s = side(g.troughX, troughText);
+      // Below the marker, unless that would print it over the year labels.
+      const below = g.troughYpt + 18 <= g.pad.top + g.uh - 2;
       return (
         <g>
-          <circle cx={troughX} cy={troughYpt} r="4" fill="var(--accent-bright)" stroke="#0f0f17" stroke-width="2" />
-          <text x={troughX + labelDx} y={troughYpt + 18} text-anchor={labelAnchor} class="nh-marker-label nh-marker-trough">
-            low {troughYear} ({fmt(troughValue!)})
+          <circle cx={g.troughX} cy={g.troughYpt} r="4" fill="var(--accent-bright)" stroke="#0f0f17" stroke-width="2" />
+          <text x={g.troughX + s.dx} y={below ? g.troughYpt + 18 : g.troughYpt - 10} text-anchor={s.anchor} class="nh-marker-label nh-marker-trough">
+            {troughText}
           </text>
         </g>
       );
     })()}
 
     <!-- Axis labels -->
-    <text x={pad.left} y={12} text-anchor="start" class="nh-axis-label">{areaName} (annual)</text>
-    <text x={width - pad.right} y={12} text-anchor="end" class="nh-axis-label nh-axis-label-national">UK (annual)</text>
+    <text x={g.areaX} y={g.areaY} text-anchor="start" class="nh-axis-label">{areaName} (annual)</text>
+    <text x={g.width - g.pad.right} y={g.ukY} text-anchor="end" class="nh-axis-label nh-axis-label-national">UK (annual)</text>
   </svg>
+    );
+  })}
+
+  <!-- Table twin: the values the two lines draw, year by year. -->
+  <details class="nh-table">
+    <summary>Show the figures</summary>
+    <table>
+      <caption class="visually-hidden">Annual NINo registrations, {areaName} and the UK, {minYear} to {maxYear}</caption>
+      <thead>
+        <tr><th scope="col">Year</th><th scope="col">{areaName}</th><th scope="col">UK</th></tr>
+      </thead>
+      <tbody>
+        {years.map((yr, i) => (
+          <tr>
+            <th scope="row">{yr}</th>
+            <td>{totalByYear[i] == null ? "" : fmt(totalByYear[i]!)}</td>
+            <td>{nationalByYear[i] == null ? "" : fmt(nationalByYear[i]!)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
 </figure>
 
 <style>
@@ -210,9 +269,26 @@ const fmt = (n: number) => n.toLocaleString();
     height: auto;
     display: block;
   }
+  .nino-history-chart .nh-svg-narrow { display: none; }
+  .nh-table { margin-top: 0.6rem; font-size: 0.82rem; }
+  .nh-table summary { cursor: pointer; color: var(--muted); padding: 0.2rem 0; }
+  .nh-table table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+  .nh-table th, .nh-table td { padding: 0.28rem 0.5rem; text-align: right; border-bottom: 1px solid var(--border); }
+  .nh-table th { font-weight: 600; }
+  .nh-table tbody th, .nh-table thead th:first-child { text-align: left; }
+  .nh-table td { font-variant-numeric: tabular-nums; }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  @media (max-width: 640px) {
+    .nino-history-chart .nh-svg-wide { display: none; }
+    .nino-history-chart .nh-svg-narrow { display: block; }
+  }
   .nh-tick {
     font-family: var(--font-display);
-    font-size: 11px;
+    font-size: var(--nh-text);
     fill: var(--text-muted);
     font-variant-numeric: tabular-nums;
   }
@@ -221,7 +297,7 @@ const fmt = (n: number) => n.toLocaleString();
   }
   .nh-axis-label {
     font-family: var(--font-display);
-    font-size: 11px;
+    font-size: var(--nh-text);
     font-weight: 600;
     fill: #7c3aed;
     letter-spacing: 0.04em;
@@ -232,7 +308,7 @@ const fmt = (n: number) => n.toLocaleString();
   }
   .nh-marker-label {
     font-family: var(--font-display);
-    font-size: 11px;
+    font-size: var(--nh-text);
     font-weight: 600;
     fill: #fbbf24;
     font-variant-numeric: tabular-nums;

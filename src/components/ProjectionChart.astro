@@ -1,4 +1,7 @@
 ---
+import { roundAxis } from "../lib/chart-axis";
+import { FONT_BOX, LABEL_MARGIN, baselineBelow, spreadLabels, textHeight, textWidth } from "../lib/chart-text";
+
 /**
  * Multi-line SVG projection chart with optional confidence band.
  * Shows ethnic/religion/nativity composition trajectories over time.
@@ -39,11 +42,21 @@ const {
   takeaway
 } = Astro.props;
 
-const width = 560;
-const height = chartHeight;
-const pad = { top: 14, right: 116, bottom: 34, left: 42 };
-const uw = width - pad.left - pad.right;
-const uh = height - pad.top - pad.bottom;
+// Two pictures of the same chart: a wide one for screens over 600 px and a narrow one
+// for phones. Text sizes are viewBox units; the narrow picture is drawn about 350 px wide
+// on a 390 px screen, so its smallest text (10 units) is about 9.7 px there.
+interface Layout {
+  name: "wide" | "narrow";
+  width: number;
+  height: number;
+  pad: { top: number; right: number; bottom: number; left: number };
+  tick: number;
+  label: number;
+}
+const LAYOUTS: Layout[] = [
+  { name: "wide", width: 560, height: chartHeight, pad: { top: 28, right: 116, bottom: 30, left: 36 }, tick: 11, label: 10 },
+  { name: "narrow", width: 360, height: Math.round(chartHeight * 0.95), pad: { top: 28, right: 100, bottom: 28, left: 30 }, tick: 10.5, label: 10 }
+];
 
 // Compute scales from all data
 const allYears = lines.flatMap(l => l.points.map(p => p.year));
@@ -54,21 +67,9 @@ if (confidenceBand) {
 const minYear = Math.min(...allYears);
 const maxYear = Math.max(...allYears);
 const yearRange = Math.max(maxYear - minYear, 1);
-const maxVal = Math.min(100, Math.max(...allValues) + 5);
-const minVal = Math.max(0, Math.min(...allValues) - 5);
-const valRange = Math.max(maxVal - minVal, 1);
-
-function x(year: number) { return pad.left + ((year - minYear) / yearRange) * uw; }
-function y(val: number) { return pad.top + uh - ((val - minVal) / valRange) * uh; }
-
-// Y-axis ticks
-const tickCount = 5;
-const ticks = Array.from({ length: tickCount }, (_, i) => minVal + (valRange / (tickCount - 1)) * i);
-
-// Build SVG paths
-function buildLinePath(points: Array<{ year: number; value: number }>): string {
-  return points.map((p, i) => `${i === 0 ? "M" : "L"} ${x(p.year).toFixed(1)} ${y(p.value).toFixed(1)}`).join(" ");
-}
+// Round ticks: the scale runs in whole steps (src/lib/chart-axis.ts), so each label
+// names the value at its own gridline.
+const axis = roundAxis(Math.min(...allValues) - 2, Math.max(...allValues) + 2, { intervals: 5, floor: 0, ceiling: 100 });
 
 // Observed and projected are different kinds of claim and must not look alike.
 // Census points are drawn solid; anything past nowYear is dashed, so a reader
@@ -83,22 +84,59 @@ function projectedPoints(points: LineData["points"]) {
 
 const hasProjection = lines.some((l) => l.points.some((p) => p.year > nowYear));
 
-// End labels are spread vertically so two lines ending close together (White British
-// and Asian both at 39%, say) never print over each other; a label moved off its dot
-// gets a short leader in the line's colour.
-const LABEL_GAP = 12;
-const endLabelY = new Map<LineData, number>();
-{
-  const ends = lines
-    .filter((l) => l.points.length > 0)
-    .map((l) => ({ l, y: y(l.points[l.points.length - 1].value) + 4 }))
-    .sort((a, b) => a.y - b.y);
-  for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + LABEL_GAP);
-  const over = ends.length ? ends[ends.length - 1].y - (height - pad.bottom) : 0;
-  if (over > 0) for (const e of ends) e.y -= over;
-  for (let i = ends.length - 2; i >= 0; i--) ends[i].y = Math.min(ends[i].y, ends[i + 1].y - LABEL_GAP);
-  for (const e of ends) endLabelY.set(e.l, e.y);
+function lastPoint(l: LineData) { return l.points[l.points.length - 1]; }
+function endText(l: LineData) { return `${l.label} ${lastPoint(l).value.toFixed(0)}%`; }
+const labelled = lines.filter((l) => l.points.length > 0);
+const illustrative = maxYear > 2051;
+
+// Year labels
+const labelYears = [minYear, nowYear, ...([2031, 2041, 2051, 2061].filter(yr => yr <= maxYear && yr > nowYear))].filter((v, i, a) => a.indexOf(v) === i);
+
+// Every label is placed from the text boxes in src/lib/chart-text.ts, with a clear
+// margin between neighbours, so nothing prints over anything else even where a
+// platform draws the font a little wider (CI run 48579371347 on Linux, for one).
+function geometry(L: Layout) {
+  const { width, height } = L;
+  const asc = FONT_BOX.serif.ascent, desc = FONT_BOX.serif.descent;
+  // The right margin holds the end labels; it widens when the longest would not fit.
+  const endW = Math.max(0, ...labelled.map((l) => textWidth(endText(l), L.label)));
+  const pad = { ...L.pad, right: Math.max(L.pad.right, Math.ceil(11 + endW + LABEL_MARGIN)) };
+  const uw = width - pad.left - pad.right;
+  const uh = height - pad.top - pad.bottom;
+  const x = (year: number) => pad.left + ((year - minYear) / yearRange) * uw;
+  const y = (val: number) => pad.top + uh - ((val - axis.lo) / (axis.hi - axis.lo)) * uh;
+  const linePath = (points: LineData["points"]) =>
+    points.map((p, i) => `${i === 0 ? "M" : "L"} ${x(p.year).toFixed(1)} ${y(p.value).toFixed(1)}`).join(" ");
+  const bandPath = (band: BandPoint[]) => {
+    const upper = band.map(b => `${x(b.year).toFixed(1)} ${y(b.high).toFixed(1)}`);
+    const lower = [...band].reverse().map(b => `${x(b.year).toFixed(1)} ${y(b.low).toFixed(1)}`);
+    return `M ${upper.join(" L ")} L ${lower.join(" L ")} Z`;
+  };
+
+  // The unit, "Census 2021" and "Illustrative" sit in the band above the plot, clear of
+  // the top tick label (baseline at pad.top + 4). Year labels sit clear of the bottom one.
+  const bandY = Math.floor(Math.min(pad.top - 12, pad.top + 4 - asc * L.tick - LABEL_MARGIN - desc * L.label));
+  const yearY = Math.max(height - 8, baselineBelow(pad.top + uh + 4, { size: L.tick }, { size: L.tick }));
+  const nowX = x(nowYear);
+  const nowAnchor = nowX - textWidth("Census 2021", L.label) / 2 < pad.left + LABEL_MARGIN ? "start" : "middle";
+
+  // End labels are spread vertically so two lines ending close together (White British
+  // and Asian both at 39%, say) never print over each other; a label moved off its dot
+  // gets a short leader in the line's colour. The column runs from below "Illustrative"
+  // (it shares the right of the band) to above the year labels. If the labels cannot fit
+  // even touching, none is drawn: the key below names every line and the table gives
+  // every value.
+  const minY = illustrative ? baselineBelow(bandY, { size: L.label }, { size: L.label }) : Math.ceil(asc * L.label) + 1;
+  const maxY = Math.min(height - pad.bottom, yearY - asc * L.tick - LABEL_MARGIN - desc * L.label);
+  const targets = labelled.map((l) => y(lastPoint(l).value) + 4);
+  const spread =
+    spreadLabels(targets, { gap: Math.ceil(textHeight(L.label) + LABEL_MARGIN), min: minY, max: maxY }) ??
+    spreadLabels(targets, { gap: textHeight(L.label) + 0.5, min: minY, max: maxY });
+  const endLabelY = new Map<LineData, number>();
+  if (spread) labelled.forEach((l, i) => endLabelY.set(l, spread[i]));
+  return { ...L, pad, uw, uh, x, y, linePath, bandPath, endLabelY, bandY, yearY, nowX, nowAnchor };
 }
+const pictures = LAYOUTS.map(geometry);
 
 // Table twin. A third of readers have low graph literacy, and the values are
 // the product here, so they get a real table rather than a hover.
@@ -114,49 +152,43 @@ const ariaLabel =
   `Line chart. ${title}. ${lines.map((l) => l.label).join(", ")}, ${minYear} to ${maxYear}` +
     (hasProjection ? `, projected after ${nowYear}.` : ".");
 
-function buildBandPath(band: BandPoint[]): string {
-  const upper = band.map(b => `${x(b.year).toFixed(1)} ${y(b.high).toFixed(1)}`);
-  const lower = [...band].reverse().map(b => `${x(b.year).toFixed(1)} ${y(b.low).toFixed(1)}`);
-  return `M ${upper.join(" L ")} L ${lower.join(" L ")} Z`;
-}
-
-// Year labels
-const labelYears = [minYear, nowYear, ...([2031, 2041, 2051, 2061].filter(yr => yr <= maxYear && yr > nowYear))].filter((v, i, a) => a.indexOf(v) === i);
 ---
 
 <figure class="viz-card projection-chart">
   <div class="viz-head">
     <h3>{title}</h3>
   </div>
-  <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={ariaLabel}>
+  {pictures.map((g) => (
+  <svg class={`proj-svg proj-svg-${g.name}`} viewBox={`0 0 ${g.width} ${g.height}`} role="img" aria-label={ariaLabel}
+       style={`--proj-tick: ${g.tick}px; --proj-label: ${g.label}px;`}>
     <!-- Grid -->
-    {ticks.map(tick => (
+    {axis.ticks.map(tick => (
       <>
-        <line x1={pad.left} y1={y(tick)} x2={width - pad.right} y2={y(tick)}
+        <line x1={g.pad.left} y1={g.y(tick)} x2={g.width - g.pad.right} y2={g.y(tick)}
               stroke="var(--border)" stroke-width="1" stroke-dasharray="4 6" />
-        <text x={pad.left - 6} y={y(tick) + 4} text-anchor="end" class="proj-tick">{Math.round(tick)}</text>
+        <text x={g.pad.left - 5} y={g.y(tick) + 4} text-anchor="end" class="proj-tick">{tick}</text>
       </>
     ))}
 
-    <!-- Y axis label -->
-    <text x={8} y={pad.top + uh / 2} text-anchor="middle" transform={`rotate(-90 8 ${pad.top + uh / 2})`} class="proj-axis-label">{yLabel}</text>
+    <!-- Unit, above the tick labels -->
+    <text x={g.pad.left - 5} y={g.bandY} text-anchor="end" class="proj-axis-label">{yLabel}</text>
 
     <!-- Confidence band (shaded area) -->
     {confidenceBand && confidenceBand.length > 0 && (
-      <path d={buildBandPath(confidenceBand)} fill="rgba(129, 140, 248, 0.16)" />
+      <path d={g.bandPath(confidenceBand)} fill="rgba(129, 140, 248, 0.16)" />
     )}
 
     <!-- Now line -->
-    <line x1={x(nowYear)} y1={pad.top} x2={x(nowYear)} y2={pad.top + uh}
+    <line x1={g.nowX} y1={g.pad.top} x2={g.nowX} y2={g.pad.top + g.uh}
           stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 4" />
-    <text x={x(nowYear)} y={pad.top - 3} text-anchor="middle" class="proj-now-label">Census 2021</text>
+    <text x={g.nowAnchor === "start" ? g.nowX + 3 : g.nowX} y={g.bandY} text-anchor={g.nowAnchor} class="proj-now-label">Census 2021</text>
 
     <!-- 2051 boundary (if 2061 data exists) -->
-    {maxYear > 2051 && (
+    {illustrative && (
       <>
-        <line x1={x(2051)} y1={pad.top} x2={x(2051)} y2={pad.top + uh}
+        <line x1={g.x(2051)} y1={g.pad.top} x2={g.x(2051)} y2={g.pad.top + g.uh}
               stroke="color-mix(in srgb, var(--warning) 22%, transparent)" stroke-width="1" stroke-dasharray="2 4" />
-        <text x={x(2051)} y={pad.top + uh + 20} text-anchor="middle" class="proj-now-label" fill="var(--warning)">Illustrative</text>
+        <text x={g.x(2051) + 3} y={g.bandY} text-anchor="start" class="proj-now-label proj-illustrative">Illustrative</text>
       </>
     )}
 
@@ -164,33 +196,33 @@ const labelYears = [minYear, nowYear, ...([2031, 2041, 2051, 2061].filter(yr => 
     {lines.map(line => (
       <>
         {observedPoints(line.points).length > 1 && (
-          <path d={buildLinePath(observedPoints(line.points))} fill="none" stroke={line.color}
+          <path d={g.linePath(observedPoints(line.points))} fill="none" stroke={line.color}
                 stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
         )}
         {projectedPoints(line.points).length > 1 && (
-          <path d={buildLinePath(projectedPoints(line.points))} fill="none" stroke={line.color}
+          <path d={g.linePath(projectedPoints(line.points))} fill="none" stroke={line.color}
                 stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"
                 stroke-dasharray="5 4" opacity="0.9" />
         )}
         {/* End label */}
-        {line.points.length > 0 && (
+        {g.endLabelY.has(line) && (
           <>
-          {Math.abs(endLabelY.get(line)! - 4 - y(line.points[line.points.length - 1].value)) > 2 && (
-            <line x1={x(line.points[line.points.length - 1].year) + 3} y1={y(line.points[line.points.length - 1].value)}
-                  x2={x(line.points[line.points.length - 1].year) + 9} y2={endLabelY.get(line)! - 4}
+          {Math.abs(g.endLabelY.get(line)! - 4 - g.y(lastPoint(line).value)) > 2 && (
+            <line x1={g.x(lastPoint(line).year) + 3} y1={g.y(lastPoint(line).value)}
+                  x2={g.x(lastPoint(line).year) + 9} y2={g.endLabelY.get(line)! - 4}
                   stroke={line.color} stroke-width="1" />
           )}
-          <text x={x(line.points[line.points.length - 1].year) + 11}
-                y={endLabelY.get(line)}
+          <text x={g.x(lastPoint(line).year) + 11}
+                y={g.endLabelY.get(line)}
                 class="proj-line-label">
-            {line.label} {line.points[line.points.length - 1].value.toFixed(0)}%
+            {endText(line)}
           </text>
           </>
         )}
         {/* End dot */}
         {line.points.length > 0 && (
-          <circle cx={x(line.points[line.points.length - 1].year)}
-                  cy={y(line.points[line.points.length - 1].value)}
+          <circle cx={g.x(lastPoint(line).year)}
+                  cy={g.y(lastPoint(line).value)}
                   r="3.5" fill={line.color} />
         )}
       </>
@@ -198,9 +230,10 @@ const labelYears = [minYear, nowYear, ...([2031, 2041, 2051, 2061].filter(yr => 
 
     <!-- X axis labels -->
     {labelYears.map(yr => (
-      <text x={x(yr)} y={height - 8} text-anchor="middle" class="proj-year-label">{yr}</text>
+      <text x={g.x(yr)} y={g.yearY} text-anchor="middle" class="proj-year-label">{yr}</text>
     ))}
   </svg>
+  ))}
 
   <!-- Legend -->
   <div class="proj-legend">
@@ -251,13 +284,23 @@ const labelYears = [minYear, nowYear, ...([2031, 2041, 2051, 2061].filter(yr => 
 </figure>
 
 <style>
+  /* A figure keeps the browser's 40 px side margins unless told otherwise; on a 390 px
+     screen they took the chart down to 254 px wide. */
+  .projection-chart { margin: 0; }
   .projection-chart svg { width: 100%; height: auto; display: block; }
-  .proj-tick { font-size: 11px; fill: var(--text-faint); font-family: var(--font-display); }
-  .proj-axis-label { font-size: 10px; fill: var(--text-faint); font-family: var(--font-display); }
-  .proj-now-label { font-size: 10px; fill: var(--text-faint); font-family: var(--font-display); }
+  .projection-chart .proj-svg-narrow { display: none; }
+  @media (max-width: 600px) {
+    .projection-chart { padding: 0.75rem; }
+    .projection-chart .proj-svg-wide { display: none; }
+    .projection-chart .proj-svg-narrow { display: block; }
+  }
+  .proj-tick { font-size: var(--proj-tick); fill: var(--text-faint); font-family: var(--font-display); }
+  .proj-axis-label { font-size: var(--proj-label); fill: var(--text-faint); font-family: var(--font-display); }
+  .proj-now-label { font-size: var(--proj-label); fill: var(--text-faint); font-family: var(--font-display); }
+  .proj-illustrative { fill: var(--warning); }
   /* The body text colour, not the line's: a 10 px label needs 4.5:1, and it names its line. */
-  .proj-line-label { font-size: 10px; font-family: var(--font-display); font-weight: 600; fill: var(--text); }
-  .proj-year-label { font-size: 11px; fill: var(--text-muted); font-family: var(--font-display); }
+  .proj-line-label { font-size: var(--proj-label); font-family: var(--font-display); font-weight: 600; fill: var(--text); }
+  .proj-year-label { font-size: var(--proj-tick); fill: var(--text-muted); font-family: var(--font-display); }
   .proj-legend { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
   .proj-legend-item { display: flex; align-items: center; gap: 0.3rem; font-size: 0.82rem; color: var(--muted); }
   .proj-legend-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
