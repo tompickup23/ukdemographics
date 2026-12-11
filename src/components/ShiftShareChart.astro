@@ -16,6 +16,18 @@ const { total, national, structural, local, areaName } = Astro.props;
 const maxAbs = Math.max(Math.abs(national), Math.abs(structural), Math.abs(local), 1);
 const barWidth = (val: number) => Math.abs(val) / maxAbs * 100;
 const barColor = (val: number) => val < 0 ? "var(--accent-bright)" : "var(--warning)";
+// Each value as the bars print it: a sign when it is a rise, then percentage points.
+const signed = (val: number) => `${val > 0 ? "+" : ""}${val}pp`;
+const spoken = (val: number) => `${val > 0 ? "plus " : val < 0 ? "minus " : ""}${Math.abs(val)} percentage points`;
+const rows = [
+  { label: "National trend", value: national },
+  { label: "Composition adjustment", value: structural },
+  { label: "Local residual", value: local }
+];
+// The accessible name says what the bars show and gives every value they draw.
+const ariaLabel = `Bar chart of the components of change in White British share in ${areaName}, 2011 to 2021: ` +
+  rows.map((r) => `${r.label.toLowerCase()} ${spoken(r.value)}`).join(", ") +
+  `. Total change ${spoken(total)}.`;
 ---
 
 <figure class="viz-card shift-share-chart">
@@ -23,33 +35,40 @@ const barColor = (val: number) => val < 0 ? "var(--accent-bright)" : "var(--warn
     <h3>Components of change in {areaName}</h3>
     <span class="chip">{total > 0 ? "+" : ""}{total}pp</span>
   </div>
-  <div class="ss-bars">
-    <div class="ss-row">
-      <span class="ss-label">National trend</span>
-      <div class="ss-track">
-        <div class="ss-bar" style={`width: ${barWidth(national)}%; background: ${barColor(national)}`}></div>
+  <div class="ss-bars" role="img" aria-label={ariaLabel}>
+    {rows.map((r) => (
+      <div class="ss-row">
+        <span class="ss-label">{r.label}</span>
+        <div class="ss-track">
+          <div class="ss-bar" style={`width: ${barWidth(r.value)}%; background: ${barColor(r.value)}`}></div>
+        </div>
+        <span class="ss-value">{signed(r.value)}</span>
       </div>
-      <span class="ss-value">{national > 0 ? "+" : ""}{national}pp</span>
-    </div>
-    <div class="ss-row">
-      <span class="ss-label">Composition adjustment</span>
-      <div class="ss-track">
-        <div class="ss-bar" style={`width: ${barWidth(structural)}%; background: ${barColor(structural)}`}></div>
-      </div>
-      <span class="ss-value">{structural > 0 ? "+" : ""}{structural}pp</span>
-    </div>
-    <div class="ss-row">
-      <span class="ss-label">Local residual</span>
-      <div class="ss-track">
-        <div class="ss-bar" style={`width: ${barWidth(local)}%; background: ${barColor(local)}`}></div>
-      </div>
-      <span class="ss-value">{local > 0 ? "+" : ""}{local}pp</span>
-    </div>
+    ))}
   </div>
-  <p class="ss-caption">White British share, 2011 to 2021. Descriptive components, not measured causes. Cyan = fall. Amber = rise.</p>
+  <p class="ss-caption">White British share, 2011 to 2021. Descriptive components, not measured causes. Violet = fall. Amber = rise.</p>
+  <details class="ss-table">
+    <summary>Show the figures</summary>
+    <table>
+      <caption class="visually-hidden">Components of change in White British share, {areaName}, 2011 to 2021</caption>
+      <thead>
+        <tr><th scope="col">Component</th><th scope="col">Change</th></tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr><th scope="row">{r.label}</th><td>{signed(r.value)}</td></tr>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr><th scope="row">Total change</th><td>{signed(total)}</td></tr>
+      </tfoot>
+    </table>
+  </details>
 </figure>
 
 <style>
+  /* A figure keeps the browser's 40 px side margins unless told otherwise. */
+  .shift-share-chart { margin: 0; }
   .ss-bars { display: flex; flex-direction: column; gap: 0.6rem; }
   .ss-row { display: grid; grid-template-columns: 7rem 1fr 3.5rem; align-items: center; gap: 0.5rem; }
   .ss-label { font-size: 0.82rem; color: var(--muted); }
@@ -57,4 +76,16 @@ const barColor = (val: number) => val < 0 ? "var(--accent-bright)" : "var(--warn
   .ss-bar { height: 100%; border-radius: 4px; min-width: 4px; transition: width 300ms; }
   .ss-value { font-size: 0.8rem; font-weight: 600; font-family: var(--font-display); text-align: right; }
   .ss-caption { font-size: 0.78rem; color: var(--muted); opacity: 0.6; margin-top: 0.5rem; }
+  .ss-table { margin-top: 0.6rem; font-size: 0.82rem; }
+  .ss-table summary { cursor: pointer; color: var(--muted); padding: 0.2rem 0; }
+  .ss-table table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+  .ss-table th, .ss-table td { padding: 0.28rem 0.5rem; text-align: right; border-bottom: 1px solid var(--border); }
+  .ss-table th { text-align: left; font-weight: 600; }
+  .ss-table thead th:not(:first-child) { text-align: right; }
+  .ss-table td { font-variant-numeric: tabular-nums; }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
 </style>

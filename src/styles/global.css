@@ -1224,8 +1224,7 @@ main {
 
 .guide-card,
 .freshness-card,
-.viz-card,
-.benchmark-card {
+.viz-card {
   position: relative;
   overflow: hidden;
   padding: 1.2rem;
@@ -1237,8 +1236,7 @@ main {
 
 .guide-card::before,
 .freshness-card::before,
-.viz-card::before,
-.benchmark-card::before {
+.viz-card::before {
   content: "";
   position: absolute;
   inset: auto auto -3rem -3rem;
@@ -1250,16 +1248,14 @@ main {
 
 .guide-card > *,
 .freshness-card > *,
-.viz-card > *,
-.benchmark-card > * {
+.viz-card > * {
   position: relative;
   z-index: 1;
 }
 
 .guide-card h3,
 .freshness-card h3,
-.viz-card h3,
-.benchmark-card h3 {
+.viz-card h3 {
   margin: 0.45rem 0 0.55rem;
   font-family: var(--font-display);
   font-size: 1.15rem;
@@ -3243,39 +3239,26 @@ button.region-map-shortlist-link {
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
 }
 
-.viz-card.tone-warm::before,
-.benchmark-card.tone-warm::before {
+.viz-card.tone-warm::before {
   background: radial-gradient(circle, var(--accent-wash), transparent 72%);
 }
 
-.viz-card.tone-teal::before,
-.benchmark-card.tone-teal::before {
+.viz-card.tone-teal::before {
   background: var(--bg-subtle);
 }
 
-.viz-head,
-.benchmark-copy {
+.viz-head {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
   align-items: flex-start;
 }
 
-.viz-head .chip,
-.benchmark-copy strong {
+.viz-head .chip {
   flex-shrink: 0;
 }
 
-.benchmark-copy strong {
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  font-weight: 600;
-  letter-spacing: -0.05em;
-}
-
-.trend-chart,
-.region-map,
-.benchmark-strip {
+.region-map {
   width: 100%;
   height: auto;
   margin-top: 0.8rem;
@@ -3365,39 +3348,10 @@ button.region-map-shortlist-link {
   line-height: 1.6;
 }
 
-.trend-label,
-.trend-tick,
-.trend-annotation,
-.benchmark-label,
 .region-map-label,
 .region-map-value {
   fill: var(--muted);
   font-family: var(--font-sans);
-}
-
-.trend-label,
-.benchmark-label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.trend-tick {
-  font-size: 10px;
-}
-
-.trend-annotation {
-  font-size: 11px;
-  font-weight: 600;
-  fill: var(--ink-soft);
-}
-
-.trend-event-label {
-  font-size: 8px;
-  font-weight: 600;
-  font-family: var(--font-display);
-  letter-spacing: 0.02em;
 }
 
 .region-map-label {
@@ -4035,9 +3989,7 @@ button.region-map-shortlist-link {
   padding: 0.75rem 0.85rem;
 }
 
-.viz-card-compact .trend-chart,
-.viz-card-compact .region-map,
-.viz-card-compact .benchmark-strip {
+.viz-card-compact .region-map {
   margin-top: 0;
 }
 
@@ -5801,35 +5753,6 @@ tr:last-child td {
    Phase 1 components, ported from UKE elevation campaign (19 May 2026)
    ==================================================================== */
 
-/* === HeroClock === */
-.hero-clock {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.2rem;
-  padding-left: 1rem;
-  border-left: 4px solid color-mix(in oklab, var(--accent-3) 35%, transparent);
-  font-family: var(--font-display);
-  font-feature-settings: "tnum" 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.clock-number {
-  font-size: clamp(3.5rem, 9vw, 6.5rem);
-  line-height: 0.85;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-}
-
-.clock-label {
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-
 /* === RaceBar, categorical stacked share bar === */
 .hero-race {
   margin: 0 0 1.75rem;
@@ -6062,19 +5985,8 @@ tr:last-child td {
   background: color-mix(in oklab, var(--accent) 8%, transparent);
 }
 
-/* === Mobile responsive, race bar + clock === */
+/* === Mobile responsive, race bar === */
 @media (max-width: 720px) {
-  .hero-clock {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 0.6rem;
-    padding-left: 0;
-    border-left: none;
-    border-top: 3px solid color-mix(in oklab, var(--accent-3) 35%, transparent);
-    padding-top: 0.8rem;
-  }
-  .clock-number { font-size: 3.25rem; }
-  .clock-label  { font-size: 0.78rem; }
   .hero-race-bar { height: 56px; }
 }
 

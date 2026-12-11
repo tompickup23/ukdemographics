@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { disableMotion, stabilizePage } from "./layout-helpers";
+import { disableMotion, measureLineCharts, stabilizePage } from "./layout-helpers";
 
 // Smoke test set covering the UK Demographics page surface.
 // Each entry: a route, the heading text we expect to find, and an optional
@@ -72,6 +72,69 @@ test.describe("how to cite this page", () => {
     const csv = await request.get(href!);
     expect(csv.status()).toBe(200);
     expect((await csv.text()).startsWith("area_code,")).toBe(true);
+
+    const overflowWidth = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflowWidth).toBeLessThanOrEqual(2);
+  });
+});
+
+// Place page charts on a 390 px phone (ideas register I033, register row R627): every
+// line chart's text at 9 px or more, no label printed over another or outside its
+// picture, the scenario chart drawn with scripts off, and the two HTML bar charts
+// named for a screen reader with a table of every value they draw.
+const CHART_PLACES = ["burnley", "tower-hamlets", "birmingham", "rutland", "cardiff"];
+test.describe("place page charts at 390 px", () => {
+  for (const slug of CHART_PLACES) {
+    test(`${slug}: line chart text is 9 px or more, with nothing printed over or outside`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await stabilizePage(page);
+      await page.goto(`/places/${slug}/`, { waitUntil: "networkidle" });
+      const charts = await measureLineCharts(page);
+      expect(charts.length).toBeGreaterThan(0);
+      for (const c of charts) {
+        expect(c.minPx, `${c.chart} smallest text`).toBeGreaterThanOrEqual(9);
+        expect(c.overlaps, `${c.chart} overprinting`).toEqual([]);
+        expect(c.outside, `${c.chart} outside the picture`).toEqual([]);
+      }
+    });
+  }
+
+  test("the scenario chart is drawn with scripts off", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await page.goto(new URL("/places/burnley/", test.info().project.use.baseURL).href);
+    const chart = page.locator(".scenario-chart:visible");
+    await expect(chart).toHaveCount(1);
+    expect(await chart.locator("path").count()).toBeGreaterThan(0);
+    await expect(chart.locator("text.sc-end")).toHaveText(/^\d+(\.\d)?%$/);
+    await expect(page.locator(".scenario-chart-label")).toContainText("Central scenario");
+    await context.close();
+  });
+
+  test("the shift-share and ethnicity charts are named and have a table of every value", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await stabilizePage(page);
+    await page.goto("/places/burnley/", { waitUntil: "networkidle" });
+
+    const ss = page.locator(".shift-share-chart");
+    await expect(ss.locator('[role="img"]')).toHaveAttribute("aria-label", /^Bar chart of the components of change in White British share in Burnley, 2011 to 2021: national trend .+ Total change .+\.$/);
+    await ss.locator("summary").click();
+    await expect(ss.locator("tbody tr")).toHaveCount(3);
+    const printed = await ss.locator(".ss-value").allTextContents();
+    expect(await ss.locator("tbody td").allTextContents()).toEqual(printed);
+
+    const eth = page.locator(".eth-timeline");
+    const bars = await eth.locator(".eth-bar-row").count();
+    await expect(eth.locator('[role="img"]')).toHaveAttribute("aria-label", /^Stacked bar chart of the ethnic composition of Burnley/);
+    await eth.locator("summary").click();
+    await expect(eth.locator("thead th")).toHaveCount(bars + 1);
+    await expect(eth.locator("tbody tr")).toHaveCount(6);
+    const cells = (await eth.locator("tbody td").allTextContents()).map((t) => parseFloat(t));
+    expect(cells.every((v) => Number.isFinite(v))).toBe(true);
+    // The sentence about what the bars leave out is there exactly when a bar leaves a group out.
+    const segments = await eth.locator(".eth-segment").count();
+    expect(cells).toHaveLength(bars * 6);
+    await expect(eth.locator(".eth-left-out")).toHaveCount(segments < bars * 6 ? 1 : 0);
 
     const overflowWidth = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflowWidth).toBeLessThanOrEqual(2);

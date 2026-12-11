@@ -4,16 +4,7 @@
  * Shows a 3×3 grid (fertility × migration) and updates the WBI trajectory chart.
  * Uses pre-computed scenario-summaries.json for fast client-side switching.
  */
-interface ScenarioYear {
-  wbiPct: number;
-  total: number;
-}
-
-interface ScenarioData {
-  [scenario: string]: {
-    [year: string]: ScenarioYear;
-  };
-}
+import { SCENARIO_LAYOUTS, scenarioCaption, scenarioDrawing, type ScenarioData } from "../lib/scenario-chart";
 
 interface Props {
   areaCode: string;
@@ -47,19 +38,24 @@ const max2051 = Math.max(...wbi2051Values);
 const central2051 = scenarioData[centralScenario]?.["2051"]?.wbiPct ?? 0;
 const spreadPp = Math.round((max2051 - min2051) * 10) / 10;
 
-// Pre-render central scenario chart data for server-side display
-const centralData = scenarioData[centralScenario];
-const years = ["2031", "2041", "2051", "2061"].filter(y => centralData?.[y]);
+// The central scenario is drawn at build time, so the chart is there with scripts off.
+// The script below redraws both pictures from the same function on each switch.
+const drawings = SCENARIO_LAYOUTS.map((L) => ({ L, d: scenarioDrawing(scenarioData, centralScenario, centralScenario, L) }));
+const first = drawings[0].d;
+const caption = first.endValue != null && first.endYear != null
+  ? scenarioCaption(centralScenario, centralScenario, first.endValue, first.endYear)
+  : `Central scenario: WBI ${central2051.toFixed(1)}% by 2051`;
 // The chart's accessible name, from its own data: what it shows, for which place, the
 // span of years, and the scenario on show. The script below rewrites it on each switch.
-const chartAriaLabel = `Line chart of White British share in ${areaName}, ${years[0] ?? 2031} to ${years[years.length - 1] ?? 2061}. Central scenario: WBI ${central2051.toFixed(1)}% by 2051.`;
+const chartAriaLabel = `Line chart of White British share in ${areaName}, ${first.years[0] ?? 2031} to ${first.endYear ?? 2061}. ${caption}.`;
+const clientData = JSON.stringify({ scenarioData, centralScenario, areaName }).replace(/</g, "\\u003c");
 ---
 
 <div class="scenario-section" data-area={areaCode} data-central={centralScenario}>
   <h3>Scenario explorer</h3>
   <p class="scenario-range-text">
-    Under different assumptions, White British share in {areaName} ranges from
-    <strong>{min2051.toFixed(1)}%</strong> to <strong>{max2051.toFixed(1)}%</strong>
+    Under different assumptions, White British share in {areaName} ranges from{" "}
+    <strong>{min2051.toFixed(1)}%</strong> to <strong>{max2051.toFixed(1)}%</strong>{" "}
     by 2051: a <strong>{spreadPp}pp spread</strong>.
   </p>
 
@@ -103,105 +99,56 @@ const chartAriaLabel = `Line chart of White British share in ${areaName}, ${year
     <div class="scenario-grid-label-x">Migration</div>
   </div>
 
-  <!-- Chart area updated by JS -->
+  <!-- Drawn at build time for the central scenario; the script redraws on each switch.
+       Two pictures of the same chart: the narrow one is shown on phones, so its text
+       is at least 9 px on a 390 px screen. -->
   <div class="scenario-chart-area">
-    <div class="scenario-chart-label" id={`scenario-label-${areaCode}`}>
-      Central scenario: WBI {central2051.toFixed(1)}% by 2051
-    </div>
-    <svg class="scenario-chart" id={`scenario-chart-${areaCode}`}
-         viewBox="0 0 480 180" role="img" aria-label={chartAriaLabel}>
-      <!-- Rendered by client-side JS -->
-    </svg>
+    <div class="scenario-chart-label" id={`scenario-label-${areaCode}`}>{caption}</div>
+    {drawings.map(({ L, d }) => (
+      <svg class={`scenario-chart scenario-chart-${L.name}`} data-layout={L.name}
+           id={L.name === "wide" ? `scenario-chart-${areaCode}` : undefined}
+           viewBox={`0 0 ${L.width} ${L.height}`} role="img" aria-label={chartAriaLabel}
+           set:html={d.markup} />
+    ))}
   </div>
 
-  <!-- Embed scenario data for JS -->
-  <script define:vars={{ areaCode, areaName, scenarioData, centralScenario }}>
-    (function() {
-      const container = document.querySelector(`[data-area="${areaCode}"]`);
-      if (!container) return;
-
-      const svg = document.getElementById(`scenario-chart-${areaCode}`);
-      const label = document.getElementById(`scenario-label-${areaCode}`);
-      const cells = container.querySelectorAll('.sg-cell');
-      const allData = scenarioData;
-      const W = 480, H = 180;
-      const pad = { top: 12, right: 14, bottom: 28, left: 40 };
-
-      function renderChart(scenario) {
-        const data = allData[scenario];
-        if (!data || !svg) return;
-
-        const years = [2031, 2041, 2051, 2061].filter(y => data[String(y)]);
-        const values = years.map(y => data[String(y)].wbiPct);
-        if (values.length === 0) return;
-
-        const minY = Math.max(0, Math.min(...values) - 5);
-        const maxY = Math.min(100, Math.max(...values) + 5);
-        const yRange = Math.max(maxY - minY, 1);
-        const xRange = Math.max(years[years.length - 1] - years[0], 1);
-
-        function sx(yr) { return pad.left + ((yr - years[0]) / xRange) * (W - pad.left - pad.right); }
-        function sy(v) { return pad.top + (H - pad.top - pad.bottom) - ((v - minY) / yRange) * (H - pad.top - pad.bottom); }
-
-        // Also render central as ghost line
-        const centralData = allData[centralScenario];
-        const centralVals = years.map(y => centralData?.[String(y)]?.wbiPct).filter(v => v !== undefined);
-        let centralPath = '';
-        if (scenario !== centralScenario && centralVals.length === years.length) {
-          centralPath = years.map((yr, i) => `${i === 0 ? 'M' : 'L'} ${sx(yr).toFixed(1)} ${sy(centralVals[i]).toFixed(1)}`).join(' ');
-        }
-
-        const linePath = years.map((yr, i) => `${i === 0 ? 'M' : 'L'} ${sx(yr).toFixed(1)} ${sy(values[i]).toFixed(1)}`).join(' ');
-        const endVal = values[values.length - 1];
-        const endYr = years[years.length - 1];
-
-        svg.innerHTML = `
-          ${[0, 25, 50, 75, 100].filter(t => t >= minY && t <= maxY).map(t => `
-            <line x1="${pad.left}" y1="${sy(t).toFixed(1)}" x2="${W - pad.right}" y2="${sy(t).toFixed(1)}"
-                  stroke="var(--border)" stroke-dasharray="4 6" />
-            <text x="${pad.left - 6}" y="${(sy(t) + 4).toFixed(1)}" text-anchor="end"
-                  style="font-size:10px;fill:var(--text-faint);font-family:var(--font-sans)">${t}</text>
-          `).join('')}
-          ${centralPath ? `<path d="${centralPath}" fill="none" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="4 4" />` : ''}
-          <path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" />
-          <circle cx="${sx(endYr).toFixed(1)}" cy="${sy(endVal).toFixed(1)}" r="4" fill="var(--accent)" />
-          <text x="${(sx(endYr) + 8).toFixed(1)}" y="${(sy(endVal) + 4).toFixed(1)}"
-                style="font-size:12px;fill:var(--accent);font-weight:600;font-family:var(--font-display)">${endVal.toFixed(1)}%</text>
-          ${years.map(yr => `
-            <text x="${sx(yr).toFixed(1)}" y="${H - 6}" text-anchor="middle"
-                  style="font-size:10px;fill:var(--text-faint);font-family:var(--font-sans)">${yr}</text>
-          `).join('')}
-        `;
-
-        // Update label
-        const parts = scenario.split('__');
-        const fert = parts[0].replace(/_/g, ' ');
-        const mig = parts[1].replace(/_/g, ' ');
-        const isCentral = scenario === centralScenario;
-        label.innerHTML = isCentral
-          ? `Central scenario: WBI ${endVal.toFixed(1)}% by ${endYr}`
-          : `${fert} fertility, ${mig}: WBI ${endVal.toFixed(1)}% by ${endYr}`;
-        svg.setAttribute('aria-label', `Line chart of White British share in ${areaName}, ${years[0]} to ${endYr}. ${label.textContent.trim()}.`);
-      }
-
-      // Initial render
-      renderChart(centralScenario);
-
-      // Click handlers
-      cells.forEach(cell => {
-        cell.addEventListener('click', () => {
-          cells.forEach(c => c.classList.remove('sg-cell-active'));
-          cell.classList.add('sg-cell-active');
-          renderChart(cell.dataset.scenario);
-        });
-      });
-
-      // Set central as initially active
-      const centralCell = container.querySelector(`[data-scenario="${centralScenario}"]`);
-      if (centralCell) centralCell.classList.add('sg-cell-active');
-    })();
-  </script>
+  <script type="application/json" data-scenario-json set:html={clientData} />
 </div>
+
+<script>
+  import { SCENARIO_LAYOUTS, scenarioCaption, scenarioDrawing, type ScenarioData } from "../lib/scenario-chart";
+
+  for (const container of document.querySelectorAll<HTMLElement>(".scenario-section")) {
+    const json = container.querySelector("[data-scenario-json]")?.textContent;
+    if (!json) continue;
+    const { scenarioData, centralScenario, areaName } = JSON.parse(json) as {
+      scenarioData: ScenarioData; centralScenario: string; areaName: string;
+    };
+    const label = container.querySelector<HTMLElement>(".scenario-chart-label");
+    const cells = container.querySelectorAll<HTMLButtonElement>(".sg-cell");
+
+    const render = (scenario: string) => {
+      for (const L of SCENARIO_LAYOUTS) {
+        const svg = container.querySelector(`svg[data-layout="${L.name}"]`);
+        const d = scenarioDrawing(scenarioData, centralScenario, scenario, L);
+        if (!svg || d.endValue == null || d.endYear == null) continue;
+        svg.innerHTML = d.markup;
+        const text = scenarioCaption(centralScenario, scenario, d.endValue, d.endYear);
+        if (label) label.textContent = text;
+        svg.setAttribute("aria-label", `Line chart of White British share in ${areaName}, ${d.years[0]} to ${d.endYear}. ${text}.`);
+      }
+    };
+
+    cells.forEach((cell) => {
+      cell.addEventListener("click", () => {
+        cells.forEach((c) => c.classList.remove("sg-cell-active"));
+        cell.classList.add("sg-cell-active");
+        render(cell.dataset.scenario ?? centralScenario);
+      });
+    });
+    container.querySelector(`[data-scenario="${centralScenario}"]`)?.classList.add("sg-cell-active");
+  }
+</script>
 
 <style>
   .scenario-section { margin-top: 2rem; }
@@ -316,6 +263,11 @@ const chartAriaLabel = `Line chart of White British share in ${areaName}, ${year
     min-height: 1.2em;
   }
   .scenario-chart { width: 100%; height: auto; display: block; }
+  .scenario-chart-narrow { display: none; }
+  @media (max-width: 600px) {
+    .scenario-chart-wide { display: none; }
+    .scenario-chart-narrow { display: block; }
+  }
 
   @media (max-width: 600px) {
     .sg-cell { padding: 0.3rem 0.15rem; }
