@@ -7,6 +7,7 @@ import { canonicalAreaCode } from "./area-codes";
 import { formatPlaceCount } from "./coverage";
 import { schemaAlternateNames, placeSameAs, plainPlaceName } from "./place-names";
 import { citationSubjectOf } from "./citations";
+import { DATASET_HUB_PATHS } from "./dataset-hub-paths";
 
 export const SITE_NAME = "UK Demographics";
 export const SITE_URL = "https://ukdemographics.co.uk";
@@ -217,6 +218,7 @@ export function getIndexableSitePaths(): string[] {
     paths.add(`/constituencies/${pcon.slug}/`);
   }
 
+  for (const hub of DATASET_HUB_PATHS) paths.add(hub); // Dataset hubs (src/lib/dataset-hub-paths.ts).
   // Age pyramids: the hub and one page per council, on the place page's slug
   // (src/lib/age-pyramid.ts builds the same addresses from the same names).
   paths.add("/population-pyramids/");

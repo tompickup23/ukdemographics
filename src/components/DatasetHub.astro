@@ -1,0 +1,66 @@
+---
+/**
+ * The frame shared by the three dataset hubs (src/lib/dataset-hubs.ts): breadcrumbs,
+ * the two sentence answer, then the page's chart, table and notes in the slot, then
+ * the citation and download. Styles for the hub tables live here so the three pages
+ * look the same.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
+import CiteThisPage from "./CiteThisPage.astro";
+import type { StructuredDataNode } from "../lib/site";
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  eyebrow: string;
+  section: { label: string; href: string };
+  answer: string[];
+  citation: string;
+  csvPath: string;
+  csvLabel: string;
+  publisher: string;
+  structuredData: StructuredDataNode[];
+}
+
+const { title, description, heading, eyebrow, section, answer, citation, csvPath, csvLabel, publisher, structuredData } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} structuredData={structuredData}>
+  <article class="ds-hub shell">
+    <Breadcrumbs items={[section, { label: heading }]} />
+    <header>
+      <p class="ds-eyebrow">{eyebrow}</p>
+      <h1>{heading}</h1>
+      <p class="ds-answer" data-hub-answer>{answer.join(" ")}</p>
+      <p class="ds-download"><a href={csvPath} download>Download every figure on this page (CSV)</a></p>
+    </header>
+    <slot />
+    <CiteThisPage citation={citation} csvPath={csvPath} placeName={csvLabel} publisher={publisher} />
+  </article>
+</BaseLayout>
+
+<style>
+  .ds-hub { padding-block: var(--space-6, 1.5rem) var(--space-8, 3rem); }
+  .ds-hub h1 { margin: 0 0 0.75rem; }
+  .ds-eyebrow { margin: 1rem 0 0.35rem; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); }
+  .ds-answer { max-width: 46rem; font-size: 1.05rem; }
+  .ds-download { margin: 0.5rem 0 1.5rem; }
+  .ds-hub :global(h2) { font-size: 1.25rem; margin-top: 2.25rem; }
+  .ds-hub :global(.ds-intro) { max-width: 46rem; color: var(--text-muted); }
+  .ds-hub :global(.ds-scroll) { overflow: auto; max-width: 100%; max-height: min(40rem, 75vh); margin: 0.75rem 0 0; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  .ds-hub :global(.ds-scroll:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ds-hub :global(.ds-table) { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .ds-hub :global(.ds-table caption) { caption-side: top; text-align: left; padding: 0.6rem 0.75rem; color: var(--text-muted); font-size: 0.85rem; }
+  .ds-hub :global(.ds-table th), .ds-hub :global(.ds-table td) { padding: 0.45rem 0.6rem; border-top: 1px solid var(--border); vertical-align: top; }
+  .ds-hub :global(.ds-table thead th) { position: sticky; top: 0; background: var(--bg-subtle); text-align: right; white-space: nowrap; font-size: 0.82rem; }
+  .ds-hub :global(.ds-table thead th:first-child), .ds-hub :global(.ds-table tbody th) { text-align: left; }
+  .ds-hub :global(.ds-table tbody th) { font-weight: 500; min-width: 8.5rem; }
+  .ds-hub :global(.ds-table td) { text-align: right; white-space: nowrap; }
+  .ds-hub :global(.ds-table td.ds-gap) { text-align: left; white-space: normal; color: var(--text-muted); font-size: 0.82rem; min-width: 12rem; }
+  .ds-hub :global(.ds-table .ds-pair) { display: block; font-size: 0.78rem; color: var(--text-muted); }
+  .ds-hub :global(.ds-table tr.ds-total th), .ds-hub :global(.ds-table tr.ds-total td) { font-weight: 700; background: color-mix(in srgb, var(--accent) 6%, transparent); }
+  .ds-hub :global(.ds-notes) { max-width: 46rem; }
+  .ds-hub :global(.ds-notes li) { margin-bottom: 0.5rem; }
+</style>
