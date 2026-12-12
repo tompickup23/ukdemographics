@@ -49,6 +49,7 @@ describe("UK observed layer: the source", () => {
   it("is ONS's UK detailed time series, mid-2011 to mid-2025, with its notes quoted", () => {
     expect(uk.source.publisher).toBe("Office for National Statistics");
     expect(uk.source.release).toBe("Release number: MYE25UK");
+    expect(uk.source.title).toBe("Population estimates. Detailed time series 2011 to 2025. United Kingdom, local authorities, sex and age");
     expect(uk.source.published).toMatch(/1 October 2026/);
     expect(uk.source.consistentWith).toMatch(/29 July 2026.*14 July 2026.*24 September 2026/);
     expect(uk.years).toEqual(ew.years);

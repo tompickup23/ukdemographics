@@ -22,6 +22,7 @@ import {
   UK_PYRAMID_SOURCE_DATA,
   pyramidFor,
   pyramidSentences,
+  summarise,
   ukPyramidCitation,
   ukPyramidCsvPath,
   ukPyramidPath
@@ -48,6 +49,8 @@ const isUnion = code.startsWith("K");
 const prose = pyramid.prose ?? name;
 const producer = code === SCOTLAND ? "National Records of Scotland" : code === NORTHERN_IRELAND ? "the Northern Ireland Statistics and Research Agency" : null;
 const scotlandYears = ukChangeFailingYears(SCOTLAND);
+// Read from the data: Scotland's totals come out as whole hundreds although its single years of age do not.
+const totalsInHundreds = code === SCOTLAND && pyramid.years.every((y) => summarise(pyramid, y).population % 100 === 0);
 const trail = [{ label: "Population pyramids", href: PYRAMID_HUB_PATH }, { label: name }];
 
 const structuredData: StructuredDataNode[] = [
@@ -128,6 +131,9 @@ const structuredData: StructuredDataNode[] = [
         )}
         <li>ONS: "{notes.revisions.replace(/^Revisions to mid-2022 to mid-2024 population estimates:\s*/, "")}"</li>
         <li>{PYRAMID_ACCURACY_NOTE}</li>
+        {totalsInHundreds && (
+          <li>Scotland's total in every year of this table is a whole number of hundreds, though the counts for single years of age are not rounded.</li>
+        )}
         <li>The top bar is everyone aged 90 and over, so it is longer than the single years of age below it.</li>
         <li>
           {ukChangeAddsUp(code)

@@ -74,7 +74,8 @@ const coverLine = (pattern, what) => {
   if (!line) throw new Error(`cover sheet: no line stating ${what}`);
   return line;
 };
-const title = cover.slice(0, 3).join(". ");
+// The title is the first cell of the cover sheet, three lines in one cell.
+const title = String(sheet("Cover sheet")[0][0]).split(/\r?\n/).map((l) => l.trim()).filter(Boolean).join(". ");
 if (!/United Kingdom, local authorities/i.test(title)) throw new Error(`unexpected title: ${title}`);
 const published = coverLine(/originally published/i, "the publication date");
 const nextPublication = coverLine(/next publication/i, "the next publication");
