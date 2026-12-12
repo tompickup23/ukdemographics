@@ -24,6 +24,12 @@ export const RELEASES_DESCRIPTION =
 const ENTRIES: ReleaseEntry[] = [
   {
     date: "2026-12-12",
+    title: "Correction: projected crossing years in the Blackburn and Birmingham findings",
+    summary: "The Blackburn finding gave single years for four Lancashire councils falling below half White British: Blackburn with Darwen 2027, Pendle around 2034, Preston around 2037 and Burnley around 2050. The Birmingham finding repeated Blackburn's 2027 and placed Birmingham's Muslim share passing half in the middle of the 2040s. The model projects 2031, 2041, 2051 and 2061 only, and those years had been read off a straight line drawn between them, which the place pages stopped doing in October 2026. Both findings now give the decade in which the projection first falls below or passes half: Blackburn with Darwen between 2021 and 2031, Pendle and Preston between 2031 and 2041, Burnley between 2041 and 2051, and Birmingham's Muslim share between 2041 and 2051. The Blackburn finding now also says that Burnley's 2051 projection, 49.2%, sits inside the model's own 95% band of 45.6% to 55.2%, and that the cohort-component model gives 55.8% for the same year. No projected share changes. Both findings carry a dated correction.",
+    sourceUrl: "https://ukdemographics.co.uk/findings/blackburn-minority-wb-2027/"
+  },
+  {
+    date: "2026-12-12",
     title: "State Pension paid abroad: every year since 1995/96, frozen and uprated, and by country",
     summary: "A new page shows the State Pension DWP paid to people whose address was outside Great Britain or not known: £5,670 million in 2025/26, against £990 million in 1995/96, in the money of each year. It splits each year into frozen pensions and pensions uprated as in the UK, quoting DWP's own definition, and lists every country of residence in 2025/26 in DWP's own order, with no ranking. DWP's 1998/99 figures do not add up (£557 million frozen and £625 million non frozen against a total of £1,184 million) and are shown as printed. All figures are from DWP's State Pension expenditure by country 2025 to 2026, Tables 1a and 2, in the Benefit expenditure and caseload tables 2026, updated 24 November 2026. The figures are money, not a count of people: DWP publishes the number of recipients by country only on Stat-Xplore.",
     sourceUrl: "https://ukdemographics.co.uk/migration/state-pension-paid-abroad/"
