@@ -584,7 +584,10 @@ textarea {
   flex-wrap: wrap;
 }
 
-.site-search-head h2 {
+/* The dialog's title is a paragraph, not a heading: the dialog sits before the page's
+   h1 in every page's source, so an h2 here put a level 2 heading first in the outline.
+   The dialog is named by aria-labelledby, which does not need a heading. */
+.site-search-head .site-search-title {
   margin: 0.28rem 0 0;
   font-family: var(--font-display);
   font-size: clamp(1.25rem, 2vw, 1.75rem);
@@ -6033,6 +6036,34 @@ tr:last-child td {
    (src/scripts/section-picker.ts) changes no box. The selectors carry an extra class so
    they outrank the page's own scoped rail styles, which are written for the tablet chip
    row. */
+/* Above the phone width the button the script puts in place of the rail heading is still
+   the heading, so it is drawn as one: the page's scoped .place-rail-head rule does not
+   reach an element made by script, which otherwise shows the browser's grey button. */
+@media (min-width: 721px) {
+  .js .place-body > .place-rail > .section-picker-toggle {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-faint);
+    font: inherit;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-align: left;
+    text-transform: uppercase;
+    cursor: default;
+  }
+
+  .js .place-body > .place-rail .section-picker-current,
+  .js .place-body > .place-rail .section-picker-caret {
+    display: none;
+  }
+}
+
 @media (max-width: 720px) {
   .js .place-body > .place-rail {
     position: sticky;
