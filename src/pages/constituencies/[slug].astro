@@ -265,9 +265,12 @@ const structuredData = buildConstituencyStructuredData(pcon, {
   )}
 
   {!population && PCON_POPULATION_STATUS === "published" && pcon.country === "Scotland" && (
-    <p class="section-note" id="population">
-      No ONS population figure for this seat. The ONS constituency estimates ({PCON_POPULATION_LABEL}, {populationSource?.datasetReference}) cover England and Wales only; Scottish seats are outside that release.
-    </p>
+    <section class="section" id="population">
+      <h2>Population and age</h2>
+      <p class="section-note">
+        No ONS population figure for this seat. The ONS constituency estimates ({PCON_POPULATION_LABEL}, {populationSource?.datasetReference}) cover England and Wales only; Scottish seats are outside that release.
+      </p>
+    </section>
   )}
 
   {demog && (

@@ -24,6 +24,12 @@ export const RELEASES_DESCRIPTION =
 const ENTRIES: ReleaseEntry[] = [
   {
     date: "2026-12-12",
+    title: "Constituency population and age at mid-2025, from ONS",
+    summary: "Each of the 575 constituency pages in England and Wales now shows the ONS estimate of the people usually living in the seat at 30 June 2025, with the median age and the shares aged 0 to 17, 18 to 64 and 65 and over, beside England and Wales. The figures replace the snapshot the site had estimated from council figures by postcode share. They are from ONS, Population estimates by output areas, electoral, health and other geographies, England and Wales: mid-2025, revised mid-2022 to mid-2024, published 1 December 2026, which ONS publishes for constituencies only on Nomis (dataset PESTOA2021) and classes as official statistics in development. The seats add exactly to the ONS mid-2025 estimates for England and for Wales. The 57 Scottish seats are outside the release and have no population figure; each of their pages now says why. Each constituency CSV now carries the same figures.",
+    sourceUrl: "https://ukdemographics.co.uk/constituencies/"
+  },
+  {
+    date: "2026-12-12",
     title: "State Pension paid abroad: every year since 1995/96, frozen and uprated, and by country",
     summary: "A new page shows the State Pension DWP paid to people whose address was outside Great Britain or not known: £5,670 million in 2025/26, against £990 million in 1995/96, in the money of each year. It splits each year into frozen pensions and pensions uprated as in the UK, quoting DWP's own definition, and lists every country of residence in 2025/26 in DWP's own order, with no ranking. DWP's 1998/99 figures do not add up (£557 million frozen and £625 million non frozen against a total of £1,184 million) and are shown as printed. All figures are from DWP's State Pension expenditure by country 2025 to 2026, Tables 1a and 2, in the Benefit expenditure and caseload tables 2026, updated 24 November 2026. The figures are money, not a count of people: DWP publishes the number of recipients by country only on Stat-Xplore.",
     sourceUrl: "https://ukdemographics.co.uk/migration/state-pension-paid-abroad/"
