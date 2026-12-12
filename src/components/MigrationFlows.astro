@@ -1,0 +1,115 @@
+---
+/**
+ * Moves in from outside the UK and moves out of the UK for one area, every year from
+ * mid-2011 (docs/product/arrivals-departures-by-area-spec-2026-12-02.md).
+ *
+ * Two charts drawn at build time and one table, so everything reads with no script:
+ * the two rates for every 1,000 residents beside England and Wales, then the counts.
+ * The table also gives the same rates for each comparator passed in.
+ */
+import ChartActions from "./ChartActions.astro";
+import { CHANGE_BASE_YEAR, CHANGE_SOURCE, CHANGE_SOURCE_LINE, signed, type Change } from "../lib/population-change";
+import { FLOW_RATE_NOTE, flowRows, flowSentences, rateText, renderFlowsSvg, renderRatesSvg } from "../lib/migration-flows";
+
+interface Props {
+  change: Change;
+  /** England and Wales, drawn as the dashed line; null on its own page. */
+  compare: Change | null;
+  /** Areas whose rates sit beside this one's in the sentences and the table: the region, then England and Wales. */
+  comparators?: Change[];
+  /** File name stem for saved images. */
+  imageName: string;
+  headingLevel?: 2 | 3;
+}
+
+const { change, compare, comparators = [], imageName, headingLevel = 2 } = Astro.props;
+const others = comparators.filter((o) => o.code !== change.code);
+const rows = flowRows(change);
+const otherRows = others.map((o) => flowRows(o));
+const rates = renderRatesSvg(change, compare, `${imageName}-rates`);
+const flows = renderFlowsSvg(change, `${imageName}-flows`);
+const n = (v: number) => v.toLocaleString("en-GB");
+const Heading = `h${headingLevel}` as "h2" | "h3";
+const id = `${imageName}-flows-heading`;
+---
+
+<section class="intl-flows" aria-labelledby={id}>
+  <Heading id={id} class="if-heading">Moves in and out of the UK since mid-{CHANGE_BASE_YEAR}</Heading>
+  <p class="if-answer" data-flow-answer>{flowSentences(change, others).join(" ")}</p>
+  <figure class="if-figure">
+    <div class="if-plot" style={`aspect-ratio: ${rates.width} / ${rates.height}`} set:html={rates.svg} />
+    <ChartActions source={CHANGE_SOURCE_LINE} sourceUrl={CHANGE_SOURCE.landing} downloadFilename={`${imageName}-moves-per-1000`} />
+  </figure>
+  <figure class="if-figure">
+    <div class="if-plot" style={`aspect-ratio: ${flows.width} / ${flows.height}`} set:html={flows.svg} />
+    <ChartActions source={CHANGE_SOURCE_LINE} sourceUrl={CHANGE_SOURCE.landing} downloadFilename={`${imageName}-moves-in-and-out`} />
+  </figure>
+  <details class="if-details">
+    <summary>Table: moves in and out of the UK, each year</summary>
+    <div class="if-scroll" tabindex="0" role="region" aria-label="Moves in and out of the UK each year, table">
+      <table class="if-table">
+        <caption>
+          {change.name}, each twelve months to 30 June. Moves are counted as moves, so one person who moves twice counts twice.
+          {" "}{FLOW_RATE_NOTE} Source: {CHANGE_SOURCE_LINE}.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Year to mid</th>
+            <th scope="col">Moves in</th>
+            <th scope="col">Moves out</th>
+            <th scope="col">In minus out</th>
+            <th scope="col">In, per 1,000</th>
+            <th scope="col">Out, per 1,000</th>
+            {others.map((o) => <><th scope="col">{o.name}: in, per 1,000</th><th scope="col">{o.name}: out, per 1,000</th></>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr>
+              <th scope="row">{r.to}</th>
+              <td>{n(r.arrivals)}</td>
+              <td>{n(r.departures)}</td>
+              <td>{signed(r.net)}</td>
+              <td>{rateText(r.arrivalRate)}</td>
+              <td>{rateText(r.departureRate)}</td>
+              {otherRows.map((o) => <><td>{rateText(o[i].arrivalRate)}</td><td>{rateText(o[i].departureRate)}</td></>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<style is:global>
+  .intl-flows { margin: var(--space-8, 2rem) 0 var(--space-6, 1.5rem); }
+  .intl-flows .if-heading { font-size: 1.25rem; margin: 0 0 0.75rem; }
+  .intl-flows .if-answer { max-width: 46rem; }
+  .intl-flows .if-figure { margin: 1.25rem 0 0; min-width: 0; max-width: 34rem; }
+  /* ChartActions fades its source line to 70 per cent, which fails contrast; here it is shown at full strength. */
+  .intl-flows .if-figure .chart-source { opacity: 1; }
+  .if-plot svg { display: block; width: 100%; height: 100%; }
+  .if-plot .pc-ground { fill: transparent; }
+  .if-plot .pc-t { fill: var(--text); }
+  .if-plot :is(.pc-sub, .pc-tick, .pc-source) { fill: var(--text-muted); }
+  .if-plot .pc-part { fill: var(--series-1); }
+  .if-plot .pc-total { fill: var(--text); }
+  .if-plot .if-line { stroke: var(--series-1); }
+  .if-plot .if-compare { stroke: var(--text); }
+  .if-plot :is(.pc-rule, .pc-grid) { stroke: var(--border); }
+  .if-plot .pc-zero { stroke: var(--text); }
+  .if-details { margin-top: 1rem; max-width: 46rem; }
+  .if-details summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 0.6rem 0; min-height: 44px; }
+  .if-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .if-scroll { overflow-x: auto; max-width: 100%; }
+  .if-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .if-table { border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .if-table caption { caption-side: bottom; text-align: left; font-size: 0.8rem; color: var(--text-muted); padding-top: 0.5rem; }
+  .if-table th, .if-table td { padding: 0.3rem 0.6rem; border-bottom: 1px solid var(--border); text-align: right; vertical-align: bottom; }
+  .if-table tbody th, .if-table thead th:first-child { text-align: left; font-weight: 400; }
+  .if-table thead th { color: var(--text-muted); font-weight: 600; font-size: 0.85rem; }
+  .if-table .if-sum th, .if-table .if-sum td { font-weight: 600; }
+  @media print {
+    .if-details { display: block; }
+  }
+</style>

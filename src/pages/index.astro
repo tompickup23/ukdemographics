@@ -198,9 +198,14 @@ function findingColor(verdict: string): string {
           autocomplete="off"
           spellcheck="false"
           aria-label="Search for a local authority"
+          aria-describedby="area-search-note"
         />
         <div class="lookup-results" id="area-results" hidden></div>
       </div>
+      <p class="hero-search-note" id="area-search-note">
+        A postcode is sent to Postcodes.io to find its council. This site does not record it.{" "}
+        <a href="/privacy/#postcode-lookup">Privacy details</a>.
+      </p>
 
       <ul class="hero-trust">
         <li><strong>{fmtInt(totalAreas)}</strong> local authorities</li>
@@ -219,7 +224,7 @@ function findingColor(verdict: string): string {
         <span class="hero-panel-eyebrow">England and Wales</span>
         <h2 class="hero-panel-title" id="hero-pop-title">Population, mid-{popSeries.base.year} to mid-{popSeries.latest.year}</h2>
         <p class="hero-pop-lead">
-          <strong>{fmtInt(popSeries.latest.population)}</strong> people at mid-{popSeries.latest.year},
+          <strong>{fmtInt(popSeries.latest.population)}</strong> people at mid-{popSeries.latest.year},{" "}
           {popSeries.change >= 0 ? "up" : "down"} {fmtInt(Math.abs(popSeries.change))} ({Math.abs(popSeries.changePct).toFixed(1)}%) since mid-{popSeries.base.year}.
         </p>
         <svg
@@ -258,6 +263,10 @@ function findingColor(verdict: string): string {
           Source: {MYE_SERIES_SOURCE_LINE}. Resident population at 30 June each year, the sum of
           the {fmtInt(popSeries.areas)} local authorities this site covers, which is the
           workbook's England and Wales total. The axis starts at {popMin / 1e6} million.
+        </p>
+        <p class="hero-panel-more">
+          Each council, year by year: <a href="/population-pyramids/">population pyramids</a> by age and sex,
+          and <a href="/population-change/">population change</a> from births, deaths and migration.
         </p>
       </aside>
 
@@ -493,6 +502,7 @@ function findingColor(verdict: string): string {
         <a href="/places/" class="cta-btn cta-btn--primary">Look up your area</a>
         <a href="/findings/" class="cta-btn cta-btn--secondary">Read the research</a>
         <a href="/sources/" class="cta-btn cta-btn--ghost">Check the sources</a>
+        <a href="/data/" class="cta-btn cta-btn--ghost">Download the data</a>
       </div>
       <div style="margin-top: 1rem;">
         <ShareButton
@@ -812,6 +822,8 @@ function findingColor(verdict: string): string {
     border: 1px solid var(--accent-bright);
   }
   .hero-panel-note { margin: 0.75rem 0 0; font-size: 0.79rem; line-height: 1.6; color: var(--text-faint); }
+  .hero-panel-more { margin: 0.75rem 0 0; font-size: 0.85rem; line-height: 1.6; color: var(--muted); }
+  .hero-panel-more a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
   .hero-eyebrow {
     font-size: 0.68rem;
     font-weight: 600;
@@ -872,6 +884,13 @@ function findingColor(verdict: string): string {
     border-radius: var(--radius-sm);
     outline: none;
     transition: border-color 180ms, box-shadow 180ms;
+  }
+  .hero-search-note {
+    width: min(38rem, 100%);
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--text-faint);
   }
   .hero-search input::placeholder { color: var(--muted); opacity: 0.7; }
   .hero-search input:focus {
@@ -1083,7 +1102,6 @@ function findingColor(verdict: string): string {
   .impact-calc {
     font-size: 0.72rem;
     color: var(--muted);
-    opacity: 0.65;
     margin-top: 0.25rem;
     font-family: var(--font-display);
   }
@@ -1091,7 +1109,6 @@ function findingColor(verdict: string): string {
     text-align: center;
     font-size: 0.78rem;
     color: var(--muted);
-    opacity: 0.6;
     margin-top: 1rem;
     line-height: 1.5;
   }

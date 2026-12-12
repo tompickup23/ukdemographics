@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getPublicPlaceAreas } from '../src/lib/site';
+import { PLACE_COUNT } from '../src/lib/coverage';
 import { canonicalAreaCode } from '../src/lib/area-codes';
 import { plainPlaceName } from '../src/lib/place-names';
 import {
@@ -40,12 +41,12 @@ describe('verified tax site links', () => {
       .map(slug => `https://ukcounciltax.co.uk/councils/${slug}/`));
   });
 
-  it('joins 296 of 318 route areas, leaving only 22 Welsh areas and no refusals', () => {
+  it('joins 296 of the place route areas, leaving only 22 Welsh areas and no refusals', () => {
     const joined = areas.filter(a => taxSiteLinks(a.areaCode, a.areaName));
     const without = areas.filter(a => !taxSiteLinks(a.areaCode, a.areaName));
-    expect(areas).toHaveLength(318);
+    expect(areas).toHaveLength(PLACE_COUNT);
     expect(joined).toHaveLength(296);
-    expect(without).toHaveLength(22);
+    expect(without).toHaveLength(PLACE_COUNT - 296);
     expect(without.filter(a => a.areaCode.startsWith('W06'))).toHaveLength(22);
     expect(without.filter(a => !a.areaCode.startsWith('W06'))).toEqual([]);
     const crosswalkCodes = new Set(taxCrosswalk.councils.map(c => canonicalAreaCode(c.gss)));

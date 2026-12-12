@@ -18,8 +18,9 @@ const links = html => [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>([\s\S]*
   .map(m => ({ url: decode(m[1]), label: text(m[2]) }));
 const isCouncilLink = link => /^https:\/\/(?:ukcounciltax|ukcouncils)\.co\.uk\/councils\//.test(link.url);
 const routePaths = new Set(Object.values(areas).map(a => `places/${slugify(a.areaName)}/index.html`));
-assert.equal(Object.keys(areas).length, 318, 'Expected 318 route records');
-assert.equal(routePaths.size, 318, 'Expected 318 distinct route paths');
+// The place count comes from the data, as src/lib/coverage.ts derives PLACE_COUNT.
+const placeCount = Object.keys(areas).length;
+assert.equal(routePaths.size, placeCount, 'Expected one distinct route path per place record');
 assert.equal(crosswalk.councils.length, 296, 'Expected 296 crosswalk councils');
 const failures = [];
 let withLine = 0;
@@ -83,5 +84,5 @@ for (const file of htmlFiles('dist')) {
 assert.deepEqual(builtRoutePaths.sort(), [...routePaths].sort(), 'Built place route differs from its records');
 const counts = { routePages: builtRoutePaths.length, withLine, withoutLine, welshWithout, englishWithout };
 console.log(`Tax site links: ${JSON.stringify(counts)}`);
-assert.deepEqual(counts, { routePages: 318, withLine: 296, withoutLine: 22, welshWithout: 22, englishWithout: 0 });
+assert.deepEqual(counts, { routePages: placeCount, withLine: 296, withoutLine: placeCount - 296, welshWithout: 22, englishWithout: 0 });
 assert.deepEqual(failures, [], 'Tax site link checks failed');

@@ -12,7 +12,9 @@ import { placeCitation } from "../../lib/cite";
 import SectionDates from "../../components/SectionDates.astro";
 import ShareButton from "../../components/ShareButton.astro";
 import StatCard from "../../components/StatCard.astro";
-import { placeEstimate, MYE_SOURCE_LINE } from "../../lib/population-headline";
+import { placeEstimate, MYE_SOURCE_LINE, latestEstimateNote } from "../../lib/population-headline";
+import { pyramidFor, pyramidPath, PYRAMID_BASE_YEAR, PYRAMID_LATEST_YEAR } from "../../lib/age-pyramid";
+import { changeFor, changePath } from "../../lib/population-change";
 import MiniMap from "../../components/MiniMap.astro";
 import PlaceMap from "../../components/PlaceMap.astro";
 import { cardPath, placeCardSpecs, placeOgCard, renderCard } from "../../lib/map/cards";
@@ -22,7 +24,6 @@ import { ETHNIC_GROUP_KEYS } from "../../lib/ethnic-palette";
 import ProjectionChart from "../../components/ProjectionChart.astro";
 import ShiftShareChart from "../../components/ShiftShareChart.astro";
 import { crossingDecade, decadePhrase } from "../../lib/crossing";
-import ScenarioSelector from "../../components/ScenarioSelector.astro";
 import {
   getEthnicProjection,
   getReligionData, getNativityData,
@@ -67,6 +68,7 @@ import healthDemand from "../../data/live/health-demand.json";
 import languageProjections from "../../data/live/language-projections.json";
 import fiscalResilience from "../../data/live/fiscal-resilience.json";
 import scenarioSummaries from "../../data/live/scenario-summaries.json";
+import { scenarioExplorerEnabled } from "../../lib/scenario-explorer";
 import { getCollection } from "astro:content";
 import { relatedFindings as matchRelatedFindings } from "../../lib/related-findings";
 import NeighbourLinks from "../../components/NeighbourLinks.astro";
@@ -80,6 +82,7 @@ import {
 } from "../../lib/search-listing";
 import { consistentBandSeries } from "../../lib/projection-consistency";
 import { describeRank } from "../../lib/percentile";
+import { comparisonPhrase } from "../../lib/areas/dataset-coverage";
 import {
   plausibleThrough,
   isTruncated,
@@ -327,7 +330,12 @@ if (payrollRegion?.byIndustry) {
 const modelSpread = (projData?.projections_detail
   ? projData?.modelSpread2051
   : undefined) as { hamiltonPerry: number; cohortComponent: number; spreadPp: number } | undefined;
-const areaScenarios = (scenarioSummaries as any).areas?.[area.areaCode];
+// Hidden until model v8.1: see src/lib/scenario-explorer.ts. The component is imported
+// only when the flag is on, so its markup, script and CSS stay out of a default build.
+const ScenarioSelector = __SCENARIO_EXPLORER__ && scenarioExplorerEnabled()
+  ? (await import("../../components/ScenarioSelector.astro")).default
+  : null;
+const areaScenarios = scenarioExplorerEnabled() ? (scenarioSummaries as any).areas?.[area.areaCode] : undefined;
 const centralScenario = (scenarioSummaries as any).centralScenario as string | undefined;
 
 const headlineStat = projData?.headlineStat;
@@ -470,6 +478,9 @@ const canonicalUrl = buildAbsoluteUrl(`/places/${slugifyAreaName(area.areaName)}
 // listing test (arm B: the coverage, with the profile's data year in the title
 // and the population named as the Census count). The test and its result are
 // in docs/seo/README.md; src/lib/listing-arm.ts keeps the retired assignment.
+// The ONS mid-year estimate leads the title and description (R357, December 2026),
+// as it leads the answer box (R359).
+const placeMye = placeEstimate(area.areaCode);
 const firstArrivalIdx = ninoHistorical?.totalByYear.findIndex((v) => v != null) ?? -1;
 const placeListing = buildPlaceListing({
   areaName: displayName,
@@ -485,6 +496,9 @@ const placeListing = buildPlaceListing({
   // PIP; the Welsh pages that gained crime from the Police Force Area tables did not,
   // and their titles and descriptions were left as the listing test set them.
   hasServices: !!(asc || send || pipMatch),
+  estimate: placeMye
+    ? { year: placeMye.year, population: placeMye.population, baseYear: placeMye.baseYear, changePct: placeMye.changePct, medianAge: placeMye.medianAge }
+    : null,
 }, profileUpdatedDate());
 const pageTitle = placeListing.title;
 const metaDescription = placeListing.description;
@@ -501,11 +515,27 @@ const directAnswer = directAnswerSentences?.join(" ") ?? null;
 // Answer box order (decision R359, 4 November 2026): the ONS mid-year estimate and its
 // change since mid-2011 come first, then the 2021 Census count, then density (MYE5) and
 // median age (MYE6), then the rest of the Census lines.
-const placeMye = placeEstimate(area.areaCode);
 const signedInt = (n: number) => `${n < 0 ? "\u2212" : "+"}${Math.abs(n).toLocaleString("en-GB")}`;
 const signedPct1 = (n: number) => `${n < 0 ? "\u2212" : "+"}${Math.abs(n).toFixed(1)}%`;
 // A council with no MYE5 row gets no lines rather than a neighbour's figure.
 const densityLines = densityAnswerLines(area.areaCode);
+// Links to this council's own population pyramid and population change pages (R618).
+// Each is listed only where the page is built: both are built from the same data the
+// guards read (pyramidCodes() and changeCodes()), under the ONS name's slug.
+const placePyramid = pyramidFor(area.areaCode);
+const placeChange = changeFor(area.areaCode);
+const populationLinks = [
+  ...(placePyramid ? [{
+    href: pyramidPath(area.areaName),
+    label: "Population pyramid",
+    text: `residents by single year of age and sex, every year from mid-${PYRAMID_BASE_YEAR} to mid-${PYRAMID_LATEST_YEAR}`,
+  }] : []),
+  ...(placeChange ? [{
+    href: changePath(area.areaName),
+    label: "Population change",
+    text: `births, deaths, moves within the UK and moves in and out of the UK, each year from mid-${placeChange.years[0]} to mid-${placeChange.years[placeChange.years.length - 1]}`,
+  }] : []),
+];
 
 // Findings that name this place, then its county or region, then a category this page
 // has a section for, then the newest; never a piece about another named place. The
@@ -630,6 +660,41 @@ const wbiHeadcount = projData?.current?.groups_absolute?.white_british ?? null;
 const growthComparison = populationGrowthComparison(area.areaCode);
 const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : null;
 
+// The sections this page renders, by id, so the contents list names only those and
+// works without script. Each test is the one that guards the section in the template
+// below; tests/place-lead-layout.spec.ts checks every contents link against the page.
+const renderedSections = new Set(Object.entries({
+  "map": true,
+  "ethnic-composition": !!(ethnicProjection && ethChartLines.length > 0),
+  "shift-share": !!(shiftShareData && typeof shiftShareData.totalChangePp === "number" && typeof shiftShareData.nationalEffectPp === "number" && typeof shiftShareData.structuralEffectPp === "number" && typeof shiftShareData.localEffectPp === "number"),
+  "diversity": !!diversityIndex,
+  "religion": !!religionData,
+  "nativity": !!nativityData,
+  "english": !!(censusEnglish || language?.dataAvailable),
+  "pressure": !!pressure,
+  "nino": !!(nino && nino.totalRollingYear > 0),
+  "nino-history": !!(ninoHistorical && ninoHistorical.totalByYear.some((v) => v != null)),
+  "nino-demographic": !!(ninoDemog && ninoDemog.rollingYearTotal > 0),
+  "visa-routes": visaRouteRows.length > 0,
+  "cob-change": !!(cobChange && cobChange.population2011 > 0),
+  "econ-passport": epRows.length > 0,
+  "schools-eal": !!(ealDistrict && ealDistrict.totalPupils > 0),
+  "regional-labour": !!(payrollRegion && payrollRegion.totalEmployment),
+  "crime": !!crime,
+  "asc": !!asc,
+  "health-ethnic": topHealthByEthnic.length > 0,
+  "send": !!send,
+  "pip": !!(pipMatch && pipConstituencies.length > 0),
+  "nhs-funding": !!(nhsCtx && ihsLatest && ihsRevenueLatest),
+  "economy": !!econ?.summary,
+  "housing": !!(hmo || ctSpd || housing?.dataAvailable),
+  "schools": !!school?.dataAvailable,
+  "constituencies": overlappingPcons.length > 0,
+}).filter(([, shown]) => shown).map(([id]) => id));
+const contentsGroups = SECTION_GROUPS
+  .map((g) => ({ ...g, items: g.items.filter((it) => renderedSections.has(it.id)) }))
+  .filter((g) => g.items.length > 0);
+
 ---
 
 <BaseLayout
@@ -647,41 +712,14 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
     { label: displayName }
   ]} />
 
-  <div class="place-header">
+  <div class="place-lead">
     <div class="place-identity">
       <h1>{displayName}</h1>
       {displayName !== area.areaName && (
         <span class="place-council">{displayCouncil ? `${displayCouncil}. ` : ""}ONS name: {area.areaName}</span>
       )}
       <span class="place-region">{area.regionName} &middot; {area.countryName} &middot; {area.areaCode}</span>
-      <p class="place-summary">
-        {placeListing.summary}
-        {" "}Modelled projections are labelled as such. Read the <a href="/methodology/">methodology and limitations</a> or inspect the <a href="/sources/">official sources</a>.
-      </p>
     </div>
-    <div class="place-header-aside">
-      <MiniMap
-        focalCode={area.areaCode}
-        focalName={area.areaName}
-        focalKind="lad"
-        focalColour="var(--accent)"
-        contextColour="var(--bg-subtle)"
-        contextStroke="var(--border-strong)"
-        width={260}
-        height={170}
-        padding={1.6}
-        ariaLabel={`Location map showing ${area.areaName} highlighted against neighbouring local authorities.`}
-      />
-      <ShareButton
-        url={canonicalUrl}
-        title={`${area.areaName} demographic profile, UK Demographics`}
-        text={wbi2051 != null
-          ? `${area.areaName}: White British ${fmtPct(wbi2021)} (2021) to ${fmtPct(wbi2051)} (2051). See the full profile.`
-          : `${area.areaName}: White British ${fmtPct(wbi2021)} at the 2021 Census. See the full profile.`}
-        compact
-      />
-    </div>
-  </div>
 
   {(placeMye || directAnswer) && (
     <section class="place-answer" aria-label={`${area.areaName} in brief`}>
@@ -711,28 +749,71 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
           <p class="place-answer-source">
             Source: {MYE_SOURCE_LINE}. Change since mid-{placeMye.baseYear} from the same series{placeMye.density != null ? "; density from table MYE5" : ""}.
           </p>
+          <p class="place-answer-source place-answer-next">{latestEstimateNote()}</p>
         </div>
       )}
-      {directAnswerSentences && densityLines.length > 0 ? (
-        <>
-          <p class="place-answer-text">{directAnswerSentences[0]}</p>
-          <ul class="place-answer-facts">
-            {densityLines.map((line) => (
-              <li>{line.text} <span class="place-answer-fact-source">({line.source})</span></li>
-            ))}
-          </ul>
-          {directAnswerSentences.length > 1 && (
-            <p class="place-answer-text">{directAnswerSentences.slice(1).join(" ")}</p>
-          )}
-        </>
-      ) : (
-        directAnswer && <p class="place-answer-text">{directAnswer}</p>
-      )}
-      <p class="place-answer-links">
-        Looking at a street rather than the whole area? <a href="/your-area/">Look up your postcode</a> for the local authority and constituency it sits in.
+      <div class="place-answer-body">
+        {directAnswerSentences && densityLines.length > 0 ? (
+          <>
+            <p class="place-answer-text">{directAnswerSentences[0]}</p>
+            <ul class="place-answer-facts">
+              {densityLines.map((line) => (
+                <li>{line.text} <span class="place-answer-fact-source">({line.source})</span></li>
+              ))}
+            </ul>
+            {directAnswerSentences.length > 1 && (
+              <p class="place-answer-text">{directAnswerSentences.slice(1).join(" ")}</p>
+            )}
+          </>
+        ) : (
+          directAnswer && <p class="place-answer-text">{directAnswer}</p>
+        )}
+        {populationLinks.length > 0 && (
+          <nav class="place-population-links" aria-labelledby="place-population-links-title">
+            <h2 id="place-population-links-title" class="place-population-links-title">More on {displayName}&rsquo;s population</h2>
+            <ul>
+              {populationLinks.map((l) => (
+                <li><a href={l.href}>{l.label}</a>: {l.text}</li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        <p class="place-answer-links">
+          Looking at a street rather than the whole area? <a href="/your-area/">Look up your postcode</a> for the local authority and constituency it sits in.
+        </p>
+      </div>
+      {/* Last in the box so the estimate and the answer are read first; on a wide screen
+          it sits under the estimate, in the space beside the answer text. */}
+      <p class="place-summary">
+        {placeListing.summary}
+        {" "}Modelled projections are labelled as such: see the <a href="/methodology/">methodology and limitations</a> and the <a href="/sources/">official sources</a>.
       </p>
     </section>
   )}
+
+    <div class="place-header-aside">
+      <MiniMap
+        focalCode={area.areaCode}
+        focalName={area.areaName}
+        focalKind="lad"
+        focalColour="var(--accent)"
+        contextColour="var(--bg-subtle)"
+        contextStroke="var(--border-strong)"
+        width={260}
+        height={170}
+        padding={1.6}
+        ariaLabel={`Location map showing ${area.areaName} highlighted against neighbouring local authorities.`}
+      />
+      <ShareButton
+        url={canonicalUrl}
+        title={`${area.areaName} demographic profile, UK Demographics`}
+        text={wbi2051 != null
+          ? `${area.areaName}: White British ${fmtPct(wbi2021)} (2021) to ${fmtPct(wbi2051)} (2051). See the full profile.`
+          : `${area.areaName}: White British ${fmtPct(wbi2021)} at the 2021 Census. See the full profile.`}
+        compact
+      />
+    </div>
+  </div>
 
   {(showCrossing || (wbi2021 != null && wbi2021 < 50)) && (
     <p class="place-trajectory">
@@ -773,7 +854,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
   )}
 
   <!-- Key metrics -->
-  <section class="stat-card-row">
+  <section class="stat-card-row place-key-stats">
     <StatCard
       value={fmtInt(population)}
       label="Population (2021 Census)"
@@ -827,7 +908,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
   <div class="place-body">
     <aside class="place-rail" aria-label="Sections on this page">
       <span class="place-rail-head">On this page</span>
-      {SECTION_GROUPS.map((g) => (
+      {contentsGroups.map((g) => (
         <div class="place-rail-group" data-group>
           <span class="place-rail-title">{g.title}</span>
           {g.items.map((it) => (
@@ -882,6 +963,8 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
       )}
 
       {modelSpread && wbi2051 != null && typeof modelSpread.hamiltonPerry === 'number' && typeof modelSpread.cohortComponent === 'number' && (
+        <details class="place-more model-compare-more">
+        <summary>Two-model comparison: White British, 2051 (&plusmn;{Number(modelSpread.spreadPp ?? 0).toFixed(1)}pp spread between the models)</summary>
         <div class="model-compare">
           <div class="model-compare-head">
             <h3>Two-model comparison: White British, 2051</h3>
@@ -905,9 +988,10 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
             The chart above shows HP. See the <a href="/methodology/#two-models">methodology</a> for why both numbers are published.
           </p>
         </div>
+        </details>
       )}
 
-      {areaScenarios && centralScenario && (
+      {ScenarioSelector && areaScenarios && centralScenario && (
         <div class="scenario-wrap">
           <ScenarioSelector
             areaCode={area.areaCode}
@@ -1084,7 +1168,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
       <p class="section-desc">
         Adults from overseas registering for a National Insurance number, rolling year ending {nino.periodEnd}.
         {ninoPercentile != null && (
-          <> {area.areaName} ranks {describeRank(ninoPercentile).lead}<strong>{describeRank(ninoPercentile).emphasis}</strong> nationally for total NINo registrations.</>
+          <> Among {comparisonPhrase("nino-dashboard")}, {area.areaName} ranks {describeRank(ninoPercentile).lead}<strong>{describeRank(ninoPercentile).emphasis}</strong> for total NINo registrations.</>
         )}
       </p>
       <div class="data-grid">
@@ -1099,6 +1183,8 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
         )}
       </div>
       {nino.byNationality && nino.byNationality.length > 0 && (
+        <details class="place-more">
+        <summary>Registrations by nationality: {nino.byNationality.length} nationalities, with the count and share for each</summary>
         <div class="nino-nat-table">
           <div class="nino-nat-head">
             <span>Nationality</span><span>Registrations</span><span>Share</span>
@@ -1111,6 +1197,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
             </div>
           ))}
         </div>
+        </details>
       )}
       <p class="section-note">{getNinoSource()}. {getNinoCaveat()}</p>
       <SectionDates section="nino" />
@@ -1224,6 +1311,8 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
         Local-authority breakdowns of visa routes are not published, so we apply the national mix at nationality level.
       </p>
 
+      <details class="place-more">
+      <summary>Route mix for each of the {visaRouteRows.length} nationalities, with the number arriving in {area.areaName}</summary>
       <div class="vr-legend" aria-hidden="true">
         <span class="vr-legend-item"><span class="vr-swatch vr-work"></span>Work</span>
         <span class="vr-legend-item"><span class="vr-swatch vr-study"></span>Study</span>
@@ -1292,6 +1381,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
           );
         })}
       </div>
+      </details>
 
       <p class="section-note">{getVisaRoutesSource()} {getVisaRoutesCaveat()}</p>
       <SectionDates section="visa-routes" />
@@ -1307,6 +1397,8 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
         Population changed from <strong>{cobChange.population2011.toLocaleString()}</strong> in 2011 to <strong>{cobChange.population2021.toLocaleString()}</strong> in 2021 ({cobChange.populationChangePct != null ? `${cobChange.populationChangePct > 0 ? '+' : ''}${cobChange.populationChangePct.toFixed(1)}%` : "change n/a"}).
         Non-UK-born residents went from <strong>{cobChange.nonUkBorn2011.toLocaleString()}</strong> ({cobChange.nonUkBornPct2011 != null ? `${cobChange.nonUkBornPct2011.toFixed(1)}% of population` : "share n/a"}) to <strong>{cobChange.nonUkBorn2021.toLocaleString()}</strong> ({cobChange.nonUkBornPct2021 != null ? `${cobChange.nonUkBornPct2021.toFixed(1)}%` : "share n/a"}).
       </p>
+      <details class="place-more">
+      <summary>Table: {cobChangeRows.length} country of birth groups in 2011 and 2021, with the change</summary>
       <div class="cc-table">
         <div class="cc-row cc-head">
           <span>Group</span>
@@ -1323,6 +1415,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
           </div>
         ))}
       </div>
+      </details>
       <p class="section-note">
         Source: ONS Census 2011 KS204EW (NOMIS NM_611_1) and Census 2021 TS012 (NOMIS NM_2032_1), aligned to broad country-of-birth groups.
         2011 data uses 2011 LA boundaries; 2021 data uses 2023 boundaries. LAs whose ONS code changed between Censuses (Buckinghamshire, Northamptonshire, North Yorkshire, Somerset reorganisations) are not in this comparison.
@@ -1336,8 +1429,10 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
     <section class="section" id="econ-passport">
       <h2>Working and not working, by passport group</h2>
       <p class="section-desc">
-        Census 2021 employment status of {area.areaName} residents aged 16 and over, by passport held. Three numbers shown per group:
+        Census 2021 employment status of {area.areaName} residents aged 16 and over, by passport held.
       </p>
+      <details class="place-more">
+      <summary>Table: {epRows.length} passport groups by work status, with how to read each column</summary>
       <ul class="ep-help">
         <li>The first three columns sum to 100% for each row. Every adult is either in work, unemployed, or inactive.</li>
         <li><strong>In work</strong>: share of all adults aged 16+ who have a paid job.</li>
@@ -1365,6 +1460,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
           </div>
         ))}
       </div>
+      </details>
       <p class="section-note">{getEconPassportSource()} {getEconPassportCaveat()}</p>
       <SectionDates section="econ-passport" />
     </section>
@@ -1404,8 +1500,10 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
     <section class="section" id="regional-labour">
       <h2>{regionFromArea} labour market</h2>
       <p class="section-desc">
-        Payrolled employments in the {regionFromArea} region ({payrollRegion.latestSnapshotDate}). Provides {area.areaName} with regional context. Local-authority RTI is not published; the region is the smallest geography for HMRC's nationality breakdown.
+        Payrolled employments in the {regionFromArea} region ({payrollRegion.latestSnapshotDate}), the same figures on every council page in the region: local-authority RTI is not published, and the region is the smallest geography for HMRC's nationality breakdown. <a href="/migration/by-region/">Every region side by side</a>.
       </p>
+      <details class="place-more">
+      <summary>{regionFromArea} figures: total employments, non-UK share, five-year change and the industries with the highest non-UK share</summary>
       <div class="data-grid">
         <div class="data-item"><span class="data-label">Total employments</span><span class="data-value">{payrollRegion.totalEmployment.toLocaleString()}</span></div>
         <div class="data-item"><span class="data-label">Non-UK share</span><span class="data-value">{payrollRegion.nonUkSharePct != null ? `${payrollRegion.nonUkSharePct.toFixed(1)}%` : "n/a"}</span></div>
@@ -1443,6 +1541,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
       <p class="section-note">
         Source: HM Revenue and Customs, PAYE Real Time Information, payrolled employments by region and industrial sector, July 2014 to {payrollRegion.latestSnapshotDate}; the five-year change runs from {payrollRegion.fiveYearBaselineDate}. Counts are employments not employees, rounded to the nearest 100; suppressed cells appear as missing.
       </p>
+      </details>
       <SectionDates section="regional-labour" />
     </section>
   )}
@@ -1454,7 +1553,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
       <p class="section-desc">
         Police-recorded crime rates per 1,000 population, {crime.period}.
         {crimePercentile != null && (
-          <> {area.areaName} ranks {describeRank(crimePercentile).lead}<strong>{describeRank(crimePercentile).emphasis}</strong> nationally for total crime rate.</>
+          <> Among {comparisonPhrase("crime-dashboard")}, {area.areaName} ranks {describeRank(crimePercentile).lead}<strong>{describeRank(crimePercentile).emphasis}</strong> for total crime rate.</>
         )}
       </p>
       {crime.suppressed && crime.suppressionNote && (
@@ -1516,7 +1615,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
       <p class="section-desc">
         Council spending on adult social care ({asc.grossSpendPeriod}) and residential care for people aged 65 and over ({asc.residentialPeriod}), against each age group's population in the ONS mid-2025 estimates.
         {ascPercentile != null && (
-          <> Spend per adult ranks {describeRank(ascPercentile).lead}<strong>{describeRank(ascPercentile).emphasis}</strong> nationally.</>
+          <> Among {comparisonPhrase("asc-dashboard")}, spend per adult ranks {describeRank(ascPercentile).lead}<strong>{describeRank(ascPercentile).emphasis}</strong>.</>
         )}
       </p>
       <div class="data-grid">
@@ -1556,7 +1655,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
           </div>
         ))}
       </div>
-      <p class="section-note">ONS Census 2021 (RM043 - General health by ethnic group by age) via NOMIS. All ages, no age-standardisation: younger ethnic-group populations will show lower rates partly because they're younger, not necessarily because they're healthier. Group labels shortened for display.</p>
+      <p class="section-note">ONS Census 2021 (<cite data-dash-ok>RM043 - General health by ethnic group by age</cite>) via NOMIS. All ages, no age-standardisation: younger ethnic-group populations will show lower rates partly because they're younger, not necessarily because they're healthier. Group labels shortened for display.</p>
       <SectionDates section="health-ethnic" />
     </section>
   )}
@@ -1573,7 +1672,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
       <p class="section-desc">
         EHCPs and primary need breakdown, {send.period}.
         {sendGrowthPercentile != null && (
-          <> 5-year EHCP growth ranks {describeRank(sendGrowthPercentile).lead}<strong>{describeRank(sendGrowthPercentile).emphasis}</strong> nationally.</>
+          <> Among {comparisonPhrase("send-dashboard")}, 5-year EHCP growth ranks {describeRank(sendGrowthPercentile).lead}<strong>{describeRank(sendGrowthPercentile).emphasis}</strong>.</>
         )}
       </p>
       <div class="data-grid">
@@ -1596,7 +1695,9 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
         )}
       </div>
       {send.primaryNeeds && send.primaryNeeds.length > 0 && (
-        <div class="data-grid" style="margin-top: 0.75rem;">
+        <details class="place-more">
+        <summary>Primary need breakdown: the {send.primaryNeeds.slice(0, 6).length} most common needs, in per cent</summary>
+        <div class="data-grid">
           {send.primaryNeeds.slice(0, 6).map((n) => (
             <div class="data-item">
               <span class="data-label">{n.need}</span>
@@ -1604,6 +1705,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
             </div>
           ))}
         </div>
+        </details>
       )}
       <p class="section-note">{getSendSource()}. {getSendCaveat()}</p>
       <SectionDates section="send" />
@@ -1650,6 +1752,11 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
     <section class="section" id="nhs-funding">
       <h2>How NHS care for overseas residents is funded (national context)</h2>
       <p class="section-desc">
+        The same national figures appear on every council page: most non-UK residents pay for NHS care through the Immigration Health Surcharge (IHS), and per-council NHS cost recovery is not centrally published.
+      </p>
+      <details class="place-more">
+      <summary>England and Wales figures: IHS rates and revenue, the rate history and charges for visitors</summary>
+      <p class="section-desc">
         Most non-UK residents in {area.areaName} pay for NHS care up-front through the Immigration Health Surcharge (IHS), which is added to most visa applications. Asylum seekers, refugees, ILR holders and Irish citizens are exempt. Visitors and undocumented residents are charged at 150% of the national NHS tariff. The figures below are England + Wales national totals; per-LA NHS cost-recovery is not centrally published.
       </p>
       <div class="data-grid">
@@ -1695,6 +1802,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
       <p class="section-note">
         Sources: NHS (Charges to Overseas Visitors) Regulations 2015 (as amended); Home Office IHS caseworker guidance (Sept 2025); House of Commons Library briefing CBP-7274; NHS England NHS Payment Scheme (national tariff). Approximately 80% of identified overseas-visitor debt across all NHS treatment is uncollected (NAO, follow-up scrutiny).
       </p>
+      </details>
       <SectionDates section="nhs-funding" />
     </section>
   )}
@@ -1744,8 +1852,8 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
         </>
       )}
       {topTenureByEthnic.length > 0 && (
-        <>
-          <h3 class="subhead">Tenure by ethnic group</h3>
+        <details class="place-more">
+          <summary>Tenure by ethnic group: home ownership for the {topTenureByEthnic.length} largest groups, Census 2021</summary>
           <p class="section-desc">Household ownership rates for {area.areaName}'s largest ethnic groups, Census 2021.</p>
           <div class="data-grid">
             {topTenureByEthnic.map(({ group, data }) => (
@@ -1755,12 +1863,12 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
               </div>
             ))}
           </div>
-          <p class="section-note">ONS Census 2021 (RM134 - Tenure by ethnic group, Household Reference Persons) via NOMIS. Group labels shortened for display.</p>
-        </>
+          <p class="section-note">ONS Census 2021 (<cite data-dash-ok>RM134 - Tenure by ethnic group - Household Reference Persons</cite>) via NOMIS. Group labels shortened for display.</p>
+        </details>
       )}
       {housing?.dataAvailable && (
-        <>
-          <h3 class="subhead">Tenure projection</h3>
+        <details class="place-more">
+          <summary>Tenure projection: ownership and renting in 2021{housing.projectedTenure2041 ? " and projected for 2041" : ""}</summary>
           <p class="section-desc">Census 2021 tenure patterns by ethnicity, projected to 2041 from demographic composition change.</p>
           <div class="data-grid">
             <div class="data-item"><span class="data-label">Ownership (2021)</span><span class="data-value">{housing.currentTenure?.ownershipPct}%</span></div>
@@ -1781,7 +1889,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
               <span class="data-flag-note">A threshold on one projected variable, not a housing-need assessment.</span>
             </p>
           )}
-        </>
+        </details>
       )}
       <SectionDates section="housing" omit={[
         !(ctSpd && ctSpd.singlePersonDiscountPctOfChargeable != null) && "mhclg-ctb",
@@ -1876,8 +1984,18 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
 
 <style>
   [data-tax-site-links] a { color: var(--accent); }
-  .place-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap; }
-  .place-identity { max-width: 46ch; }
+  /* The lead (R622 and the 12 December 2026 audit). On a phone the name, the mid-year
+     estimate and its source come first, then the profile line, then the share button;
+     the outline map is left to the map section further down. On a wide screen the name
+     sits beside the outline map, and the estimate and the answer text sit side by side
+     across the full width rather than in a narrow column beside empty space. */
+  .place-lead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4, 1rem);
+    margin-bottom: 1.5rem;
+  }
+  .place-identity { min-width: 0; }
   .place-identity h1 {
     font-family: var(--font-display);
     font-size: clamp(2.2rem, 5vw, 3.4rem);
@@ -1888,8 +2006,30 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
     color: var(--text);
     text-wrap: balance;
   }
-  .place-summary { margin: 0.85rem 0 0; color: var(--text-muted); font-size: 1.02rem; line-height: 1.7; }
-  .place-answer { margin: 0 0 1.5rem; padding: var(--space-4, 1rem) var(--space-5, 1.25rem); background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-sm, 8px); max-width: 72ch; }
+  .place-summary { margin: 0.9rem 0 0; padding-top: 0.75rem; border-top: 1px solid var(--border); max-width: 72ch; color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
+  .place-answer { margin: 0; padding: var(--space-4, 1rem) var(--space-5, 1.25rem); background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-sm, 8px); }
+  .place-answer-body { max-width: 72ch; }
+  @media (min-width: 1001px) {
+    .place-lead { grid-template-columns: minmax(0, 1fr) auto; column-gap: 2.5rem; row-gap: 1.25rem; }
+    .place-identity { grid-column: 1; grid-row: 1; align-self: end; }
+    .place-lead .place-header-aside { grid-column: 2; grid-row: 1; flex-direction: row-reverse; align-items: flex-end; }
+    .place-lead .place-header-aside :global(.mini-map) { width: 200px; }
+    .place-answer { grid-column: 1 / -1; }
+    .place-answer:has(.place-answer-estimate) {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      grid-template-rows: auto 1fr;
+      column-gap: 2.25rem;
+      align-items: start;
+    }
+    .place-answer:has(.place-answer-estimate) .place-answer-estimate { grid-column: 1; grid-row: 1; }
+    .place-answer:has(.place-answer-estimate) .place-answer-body { grid-column: 2; grid-row: 1 / span 2; }
+    .place-answer:has(.place-answer-estimate) .place-summary { grid-column: 1; grid-row: 2; }
+    .place-answer-estimate .place-answer-stats { grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .place-answer { padding: var(--space-3, 0.75rem) var(--space-4, 1rem); }
+  }
   .place-answer-stats { margin: 0 0 0.5rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
   .place-answer-source { margin: 0 0 0.9rem; font-size: 0.8rem; line-height: 1.5; color: var(--muted); }
   .place-answer-text { margin: 0; font-size: 1rem; line-height: 1.65; color: var(--ink); }
@@ -1897,6 +2037,10 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
   .place-answer-facts + .place-answer-text { margin-top: 0.5rem; }
   .place-answer-fact-source { font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; }
   .place-answer-links { margin: 0.6rem 0 0; font-size: 0.9rem; color: var(--muted); }
+  .place-answer-source:has(+ .place-answer-next) { margin-bottom: 0.25rem; }
+  .place-population-links { margin: 0.9rem 0 0; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+  .place-population-links-title { margin: 0 0 0.35rem; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .place-population-links ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.3rem; font-size: 0.95rem; line-height: 1.55; color: var(--ink); }
   .place-trajectory { margin: 0 0 1rem; font-size: 0.98rem; color: var(--text-muted); max-width: 72ch; }
   .place-related { margin: 1.25rem 0 0; padding: 0.85rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-sm, 8px); max-width: 72ch; }
   .place-related-head { display: block; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.4rem; }
@@ -1916,17 +2060,31 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
     width: 272px;
   }
   .place-header-aside :global(.mini-map svg) { display: block; width: 100%; height: auto; }
-  @media (max-width: 600px) {
+  /* Below the desktop layout the outline map gives way: the map section further down
+     shows the same council against its neighbours, with every figure in a table. */
+  @media (max-width: 1000px) {
     .place-header-aside { align-items: flex-start; width: 100%; }
-    .place-header-aside :global(.mini-map) { width: 100%; max-width: 280px; }
+    .place-header-aside :global(.mini-map) { display: none; }
   }
 
   .place-hero-row { grid-template-columns: 1fr; max-width: 32rem; margin: 0 0 1.25rem; }
+  /* Four Census and projection cards stacked one to a row took most of a phone screen;
+     two to a row keeps each value and its label whole at 375 px. */
+  @media (min-width: 360px) and (max-width: 720px) {
+    .place-key-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  /* The provenance chip is 0.68rem across the site; on this page it reads at 12 px. */
+  .place-lead :global(.stat-card-note),
+  .place-key-stats :global(.stat-card-note),
+  .place-hero-row :global(.stat-card-note) { font-size: 0.75rem; }
   .place-hero-row .stat-card-value { font-size: clamp(2rem, 3.5vw, 2.8rem); color: var(--accent); }
   .place-hero-row .stat-card-label { color: var(--ink-soft); }
 
 
   .section { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+  @media (max-width: 720px) {
+    .section { margin-top: 1.75rem; padding-top: 1.5rem; }
+  }
   .section h2 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; color: var(--ink); margin: 0 0 0.5rem; }
   .section-desc { color: var(--muted); font-size: 0.92rem; margin: 0 0 1rem; max-width: 700px; }
   .section-note { font-size: 0.82rem; color: var(--muted); margin-top: 0.75rem; }
@@ -1943,7 +2101,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
     border-radius: var(--radius-sm);
   }
   .data-flag-label {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -2004,6 +2162,8 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
   .pressure-category { font-size: 0.92rem; font-weight: 600; color: var(--ink-soft); }
   .pressure-rank { font-size: 0.82rem; color: var(--muted); }
 
+  .model-compare-more { margin-top: 1.25rem; }
+  .model-compare-more .model-compare { margin-top: 0.25rem; }
   .model-compare {
     margin-top: 1.5rem;
     padding: 1.25rem;
@@ -2018,7 +2178,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
   .model-card { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-subtle); }
   .model-card-primary { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
   .model-card-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; display: flex; gap: 0.4rem; align-items: center; }
-  .model-card-tag { font-size: 0.65rem; background: var(--accent); color: var(--on-accent); padding: 0.05rem 0.4rem; border-radius: 999px; letter-spacing: 0.04em; }
+  .model-card-tag { font-size: 0.75rem; background: var(--accent); color: var(--on-accent); padding: 0.05rem 0.4rem; border-radius: 999px; letter-spacing: 0.04em; }
   .model-card-value { font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; color: var(--ink); }
   .model-card-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.4; }
   .model-compare-note { font-size: 0.85rem; color: var(--muted); line-height: 1.5; margin-top: 0.9rem; max-width: 700px; }
@@ -2161,7 +2321,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
   }
   @media (max-width: 540px) {
     .vr-bar { height: 26px; }
-    .vr-seg { font-size: 0.72rem; }
+    .vr-seg { font-size: 0.75rem; }
   }
 
   /* Demographic profile (age + sex) */
@@ -2273,6 +2433,35 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
   .demog-summary strong { color: var(--ink); }
   @media (max-width: 760px) {
     .demog-grid { grid-template-columns: 1fr; }
+  }
+
+  /* A long table or list behind a disclosure (R622). The summary says what is inside, so
+     a reader can tell without opening it; every figure stays in the page. */
+  .place-more {
+    margin: 0.85rem 0 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm, 8px);
+    background: var(--panel);
+  }
+  .place-more > summary {
+    cursor: pointer;
+    padding: 0.6rem 0.85rem;
+    color: var(--ink);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.45;
+    list-style: none;
+  }
+  .place-more > summary::-webkit-details-marker { display: none; }
+  .place-more > summary::before { content: "\25B8\00A0"; color: var(--accent); }
+  .place-more[open] > summary::before { content: "\25BE\00A0"; }
+  .place-more > summary:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .place-more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .place-more[open] { padding-bottom: 0.85rem; }
+  .place-more > :not(summary) { margin-left: 0.85rem; margin-right: 0.85rem; }
+  .place-more > .section-desc:first-of-type { margin-top: 0.25rem; }
+  @media (max-width: 400px) {
+    .place-more > :not(summary) { margin-left: 0.4rem; margin-right: 0.4rem; }
   }
 
   /* NHS funding context details */
@@ -2435,11 +2624,20 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
   @media (max-width: 640px) {
     .ep-row {
       grid-template-columns: 1.3fr 55px 55px 60px 55px;
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       gap: 0.25rem;
       padding: 0.45rem 0.5rem;
     }
     .ep-row > span:nth-child(6) { display: none; }
+  }
+  /* Under 360 px the five columns of figures need narrower boxes to stay on the screen. */
+  @media (max-width: 359px) {
+    .ep-row {
+      grid-template-columns: minmax(0, 1.3fr) 48px 48px 54px 48px;
+      gap: 0.2rem;
+      padding: 0.4rem;
+    }
+    .ep-name { overflow-wrap: anywhere; }
   }
 
   /* Regional labour mini bars */
@@ -2512,7 +2710,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
     overflow-y: auto;
   }
   .place-rail-head {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -2521,7 +2719,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
   .place-rail-group { display: flex; flex-direction: column; gap: 0.1rem; }
   .place-rail-title {
     margin-bottom: 0.35rem;
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -2579,7 +2777,7 @@ const wbiComparison = wbi2021 != null ? whiteBritishComparison(area.areaCode) : 
   }
   .place-crossing-main { display: flex; flex-direction: column; gap: 0.1rem; }
   .place-crossing-eyebrow {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;

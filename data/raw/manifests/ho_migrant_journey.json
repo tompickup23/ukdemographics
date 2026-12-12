@@ -1,0 +1,81 @@
+{
+  "dataset": "ho_migrant_journey",
+  "publisher": "Home Office",
+  "cadence": "annual (May)",
+  "landing": "https://www.gov.uk/government/collections/migrant-journey",
+  "discovery": "https://www.gov.uk/api/search.json?filter_organisations=home-office&filter_content_store_document_type=official_statistics&q=migrant+journey+report&count=50&fields=title,link,public_timestamp",
+  "note": "Stored under a stable stem; the publisher's file name is published_file_name. Only table MJ_D01 is read, by scripts/transform/transform_ho_migrant_journey.py. report_attempts records the HTML report's GOV.UK content record, from which the transform quotes the journey definition.",
+  "report_current": {
+    "fileName": "migrant-journey-report_2025.json",
+    "fileSha256": "90cabac7948602cee40067586f6ed9f76dc4b32a7d6930db1fe19f9f7e999f84",
+    "sizeBytes": 58631,
+    "sourceUrl": "https://www.gov.uk/api/content/government/statistics/migrant-journey-2025-report/migrant-journey-2025-report",
+    "landingPage": "https://www.gov.uk/government/statistics/migrant-journey-2025-report/migrant-journey-2025-report"
+  },
+  "report_attempts": [
+    {
+      "url": "https://www.gov.uk/api/content/government/statistics/migrant-journey-2025-report/migrant-journey-2025-report",
+      "attempted_at": "2026-12-02T11:08:00.165Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "allowed",
+      "blob_sha256": "90cabac7948602cee40067586f6ed9f76dc4b32a7d6930db1fe19f9f7e999f84",
+      "bytes": 58631,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "migrant-journey-report_2025.json",
+      "attachment_title": "Migrant journey: 2025 report",
+      "landing_page": "https://www.gov.uk/government/statistics/migrant-journey-2025-report/migrant-journey-2025-report",
+      "role": "report",
+      "etag": "W/\"90cabac7948602cee40067586f6ed9f7\"",
+      "last_modified": null
+    }
+  ],
+  "current": {
+    "fileName": "migrant-journey-detailed_2025.xlsx",
+    "fileSha256": "b30f3a40ad172f4e597ff8ec2a83f7f9481dc24ed1e4d185c9a654aca931b69b",
+    "sizeBytes": 72683248,
+    "sourceUrl": "https://assets.publishing.service.gov.uk/media/6a0c23ffc75cc34a8ff8f4ac/migrant-journey-detailed-datasets-2025.xlsx",
+    "edition": "Migrant journey: 2025 report",
+    "landingPage": "https://www.gov.uk/government/statistics/migrant-journey-2025-report"
+  },
+  "attempts": [
+    {
+      "url": "https://assets.publishing.service.gov.uk/media/6a0c23ffc75cc34a8ff8f4ac/migrant-journey-detailed-datasets-2025.xlsx",
+      "attempted_at": "2026-12-02T10:57:13.490Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "b30f3a40ad172f4e597ff8ec2a83f7f9481dc24ed1e4d185c9a654aca931b69b",
+      "bytes": 72683248,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "migrant-journey-detailed_2025.xlsx",
+      "published_file_name": "migrant-journey-detailed-datasets-2025.xlsx",
+      "attachment_title": "Migrant journey detailed datasets 2025",
+      "landing_page": "https://www.gov.uk/government/statistics/migrant-journey-2025-report",
+      "edition": "Migrant journey: 2025 report",
+      "edition_first_published_at": "2026-05-21T09:30:00+01:00",
+      "edition_updated_at": "2026-05-21T09:30:00+01:00",
+      "etag": "\"6a0c23ff-4550ef0\"",
+      "last_modified": "Tue, 19 May 2026 08:49:03 GMT"
+    },
+    {
+      "url": "https://assets.publishing.service.gov.uk/media/6a0c23ffc75cc34a8ff8f4ac/migrant-journey-detailed-datasets-2025.xlsx",
+      "attempted_at": "2026-12-02T11:07:56.883Z",
+      "outcome": "unchanged",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "b30f3a40ad172f4e597ff8ec2a83f7f9481dc24ed1e4d185c9a654aca931b69b",
+      "bytes": 72683248,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "migrant-journey-detailed_2025.xlsx",
+      "published_file_name": "migrant-journey-detailed-datasets-2025.xlsx",
+      "attachment_title": "Migrant journey detailed datasets 2025",
+      "landing_page": "https://www.gov.uk/government/statistics/migrant-journey-2025-report",
+      "edition": "Migrant journey: 2025 report",
+      "edition_first_published_at": "2026-05-21T09:30:00+01:00",
+      "edition_updated_at": "2026-05-21T09:30:00+01:00",
+      "etag": "\"6a0c23ff-4550ef0\"",
+      "last_modified": "Tue, 19 May 2026 08:49:03 GMT"
+    }
+  ]
+}
