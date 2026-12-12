@@ -127,6 +127,10 @@ export const GET: APIRoute = async ({ props }) => {
         style: {
           width: `${OG_WIDTH}px`,
           height: `${OG_HEIGHT}px`,
+          // Satori 0.63 and later size boxes content-box by default. Without this the
+          // padding is added to the canvas size and the footer falls below the visible
+          // edge, as happened on Asylum Stats and UK Elections in November 2026.
+          boxSizing: "border-box",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
