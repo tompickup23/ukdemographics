@@ -114,7 +114,7 @@ What to read in the diff:
 
 Why not a fetch script. On 25 November 2024 ONS stopped releasing constituency estimates as workbooks on ons.gov.uk; the dataset page there says the latest estimates are on Nomis. The Nomis dataset is "Population estimates - small area" (reference PESTOA2021, `nomisweb.co.uk/datasets/pestoa2021`), and its only download routes are the query tool and the dataset interface. Nomis's robots.txt disallows both for all agents (read 27 November 2026). So no script in this repo requests the table. It comes from one query a year in the query tool, in a browser.
 
-Who makes the query is recorded with the file. On 27 November 2026 Tom chose to have the mid-2024 sample made in his own Chrome by Claude: one query, no sign-in, 105,800 cells, a CSV of 467 KB. That sample proved the reader and is not published or committed.
+Who makes the query is recorded with the file. On 27 November 2026 Tom chose to have the mid-2024 sample made in his own Chrome by Claude: one query, no sign-in, 105,800 cells, a CSV of 467 KB. That sample proved the reader and is not published or committed. The mid-2025 table was queried the same way on 12 December 2026 (one query, one download of 452,925 bytes, sha256 `73a7c7f8…4160e62`); the record is in `data/raw/manifests/ons_pcon_estimates.json`, and the raw file stays out of git.
 
 On the day of the release (mid-2025: 1 December 2026 at 9:30am, per the ONS release page):
 
@@ -124,7 +124,7 @@ On the day of the release (mid-2025: 1 December 2026 at 9:30am, per the ONS rele
    - Date: the new mid-year.
    - Age: under "Individual ages and 5 year age bands", tick the third quick-select box, "Select all Individual age at this level (91 selections)". That is Age 0 to Age 89 and Aged 90+. "All Ages" may stay ticked.
    - Sex: tick Male and Female, untick Total.
-   - Format / Layout: "Comma separated values (.csv)", columns Age, rows geography, round to nearest 0, and tick "Include area codes".
+   - Format / Layout: "Comma separated values (.csv)", columns Age, rows geography, round to nearest 0, and tick "Include area codes". Leave the page by its own button, not the side menu: on 12 December 2026 the tick was lost when the page was left through "Summary Of Selections", and the file came without codes. Before downloading, the page should say the query gives 105,800 cells (575 seats, 92 ages, two sexes).
    - "Download Data", then the "Download data (.csv)" link.
 3. Record the file, then build:
 
@@ -137,7 +137,7 @@ node scripts/build/build-pcon-population.mjs --published 2026-12-01 \
 npm test
 ```
 
-The reader (`scripts/lib/pcon-population.mjs`) takes the query tool's CSV: a block per sex, and in each a row per seat with its name, code, a figure for all ages and a column per age. It also takes a long table (a row per seat, sex and age). If it stops it prints the first lines it found: adjust the reader, never the file.
+The reader (`scripts/lib/pcon-population.mjs`) takes the query tool's CSV: a block per sex, and in each a row per seat with its name, code, a figure for all ages and a column per age. When the file has no code column, each row is matched to its 2024 code by name from `pcon-dataset.json` (accents and case ignored), and the read stops unless every row matches exactly one seat; the build records this in `source.codesMatchedByName`. It also takes a long table (a row per seat, sex and age). If it stops it prints the first lines it found: adjust the reader, never the file.
 
 The build writes nothing unless all 575 seats have 91 ages for both sexes, each row's ages add to its own figure for all ages, and the seats in each country add exactly to that country's mid-year estimate in `population-estimates.json`. The last check held on the mid-2024 sample: its seats add to 58,620,101 for England and 3,186,581 for Wales, the mid-2024 estimates as ONS published them in July 2025 (held in `population-estimates.json` under `revisions`). If it fails on a new edition, find out why before publishing anything.
 

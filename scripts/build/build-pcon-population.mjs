@@ -6,7 +6,7 @@
  *   node scripts/build/build-pcon-population.mjs \
  *     --published 2026-12-01 \
  *     --release-title "<the release's title, copied from its ONS page>" \
- *     --release-url <the ONS release page>
+ *     --release-url <the ONS release page or bulletin>
  *
  * The table carries no publication date or release title of its own, so a person
  * copies both from the ONS release page and passes them here. The reference date
@@ -19,7 +19,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { checkPconTable, readPconTable } from "../lib/pcon-population.mjs";
+import { checkPconTable, pconCodesByName, readPconTable } from "../lib/pcon-population.mjs";
 
 const args = process.argv.slice(2);
 const argValue = (flag) => {
@@ -33,8 +33,8 @@ if (!published || !/^\d{4}-\d{2}-\d{2}$/.test(published) || !releaseTitle || !re
   console.error("Needs --published <yyyy-mm-dd> --release-title <title> --release-url <url>, all copied from the ONS release page");
   process.exit(2);
 }
-if (!/^https:\/\/www\.ons\.gov\.uk\/releases\//.test(releaseUrl)) {
-  console.error(`--release-url must be an ONS release page, got ${releaseUrl}`);
+if (!/^https:\/\/www\.ons\.gov\.uk\/(releases\/|[a-z]+\/[a-z]+\/[a-z]+\/bulletins\/)/.test(releaseUrl)) {
+  console.error(`--release-url must be an ONS release page or statistical bulletin, got ${releaseUrl}`);
   process.exit(2);
 }
 
@@ -47,7 +47,10 @@ if (fileSha256 !== manifest.current.fileSha256) throw new Error(`${manifest.curr
 
 const referenceDate = manifest.current.referenceDate;
 const year = Number(referenceDate.slice(0, 4));
-const table = readPconTable(bytes.toString("utf8"));
+// The query tool gives the code column only when "Include area codes" is saved; without
+// it each row is matched to its 2024 code by name, exactly and one to one.
+const codeForName = pconCodesByName(Object.values(JSON.parse(readFileSync(path.resolve("src/data/live/pcon-dataset.json"), "utf8")).pcons));
+const table = readPconTable(bytes.toString("utf8"), { codeForName });
 if (table.dates.length && !table.dates.every((d) => String(d).includes(String(year)))) {
   throw new Error(`the table is dated ${table.dates.join(", ")}, the manifest says ${referenceDate}`);
 }
@@ -91,7 +94,8 @@ const out = {
     geography: "Westminster parliamentary constituencies in England and Wales, on 2024 boundaries",
     fileName: manifest.current.fileName,
     fileSha256,
-    retrievedAt: manifest.current.retrievedAt
+    retrievedAt: manifest.current.retrievedAt,
+    ...(table.matchedByName ? { codesMatchedByName: `The file has no code column; each of its ${table.matchedByName} rows (${codes.length} seats, one row for each sex) was matched to its 2024 code by name, exactly and one to one, from pcon-dataset.json (ONS PCON24 names)` } : {})
   },
   referenceDate,
   generatedBy: "scripts/build/build-pcon-population.mjs",

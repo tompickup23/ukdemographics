@@ -10,6 +10,8 @@ import {
   ageFromLabel,
   checkPconTable,
   countFrom,
+  foldName,
+  pconCodesByName,
   readPconTable,
   sexFromLabel
 } from "../scripts/lib/pcon-population.mjs";
@@ -140,6 +142,33 @@ describe("reading a constituency table", () => {
     expect(seat.F).toEqual(counts(2, "F"));
     expect(table.sexTotals.get(`${welshCode(31)} F`)).toBe(sum(counts(2, "F")));
     expect(table.sexTotals.size).toBe(6);
+  });
+
+  it("matches a wide table with no code column to codes by name, exactly and one to one", () => {
+    // The mid-2025 file (12 December 2026) came without the code column: name, All Ages, ages.
+    const codes = [englishCode(0), welshCode(31)];
+    const names = ["Seat Zero", "Ynys Mon"];
+    const text = wideTable(codes, "split")
+      .split("\r\n")
+      .map((l) => l.replace(/^"mnemonic",/, "").replace(/^"(E14|W07)\d{6}","Seat (\d+)"/, (_, __, n) => `"${names[Number(n)] ?? `Seat ${n}`}"`))
+      .join("\r\n");
+    const lookup = pconCodesByName([{ code: codes[0], name: "Seat Zero" }, { code: codes[1], name: "Ynys Môn" }, { code: "S14000001", name: "A Scottish Seat" }]);
+    expect(() => readPconTable(text)).toThrow(/carry no constituency code/);
+    const table = readPconTable(text, { codeForName: lookup });
+    expect([...table.seats.keys()].sort()).toEqual([...codes].sort());
+    expect(table.seats.get(welshCode(31)).name).toBe("Ynys Mon");
+    expect(table.seats.get(welshCode(31)).F).toEqual(counts(1, "F"));
+    expect(table.matchedByName).toBe(4);
+    expect(() => readPconTable(text.replace('"Seat Zero"', '"Seat Nought"'), { codeForName: lookup })).toThrow(/not the name of any 2024 constituency/);
+    expect(() => readPconTable(text.replaceAll('"Ynys Mon"', '"Seat Zero"'), { codeForName: lookup })).toThrow(/two rows for sex/);
+    expect(foldName("  Ynys  Môn ")).toBe("ynys mon");
+    expect(() => pconCodesByName([{ code: englishCode(0), name: "Same" }, { code: englishCode(1), name: "SAME" }])).toThrow(/two seats are named/);
+  });
+
+  it("matches every 2024 seat in England and Wales to its own code by name", () => {
+    const entries = Object.values(read("src/data/live/pcon-dataset.json").pcons) as { code: string; name: string }[];
+    const lookup = pconCodesByName(entries);
+    for (const e of entries.filter((x) => /^(E14|W07)/.test(x.code))) expect(lookup(foldName(e.name))).toBe(e.code);
   });
 
   it("stops on a table it cannot read, and on a value that is not a count", () => {
@@ -279,7 +308,7 @@ describe("pcon-population.json, in whichever state it is in", () => {
     expect(file.source.publisher).toBe("Office for National Statistics");
     expect(file.source.title.length).toBeGreaterThan(20);
     expect(file.source.published).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(file.source.releaseUrl).toMatch(/^https:\/\/www\.ons\.gov\.uk\/releases\//);
+    expect(file.source.releaseUrl).toMatch(/^https:\/\/www\.ons\.gov\.uk\/(releases\/|[a-z]+\/[a-z]+\/[a-z]+\/bulletins\/)/);
     expect(file.source.fileSha256).toBe(manifest.current.fileSha256);
     expect(file.referenceDate).toBe(manifest.current.referenceDate);
     expect(file.source.datasetName).toBe(manifest.datasetName);
@@ -327,5 +356,37 @@ describe("the constituency page", () => {
     expect(section).toContain("{PCON_POPULATION_PUBLISHED_DAY}");
     expect(section).not.toMatch(/\d{2},\d{3}|\b20\d\d\b|\d+(\.\d+)?%/);
     expect(section).not.toMatch(/[‒-―]| - /);
+  });
+
+  it("says why a Scottish seat has no ONS figure, once the release is held", () => {
+    expect(page).toMatch(/!population && PCON_POPULATION_STATUS === "published" && pcon\.country === "Scotland"/);
+    expect(page).toContain("cover England and Wales only; Scottish seats are outside that release.");
+    expect(page).toContain("{populationSource.datasetReference}");
+    expect(page).toContain("official statistics in development");
+  });
+});
+
+describe("the constituency CSV carries the ONS figures the page shows", () => {
+  const file = read("src/data/live/pcon-population.json");
+  const pcons = getAllPcons();
+  it("re-reads population, median age and the three band shares at the page's precision", async () => {
+    const { pconCsvRows, PCON_SOURCES, pconSourcesFor } = await import("../src/lib/pcon-downloads");
+    for (const p of pcons) {
+      const got = getPconPopulation(p.code);
+      const rows = pconCsvRows(p as Parameters<typeof pconCsvRows>[0]).filter((r) => r.source === PCON_SOURCES.population);
+      if (!got) {
+        expect(rows, p.name).toEqual([]);
+        expect(pconSourcesFor(p.code)).not.toContain(PCON_SOURCES.population);
+        continue;
+      }
+      expect(rows.find((r) => r.measure === "population")?.value).toBe(got.population);
+      expect(rows.find((r) => r.measure === "median_age")?.value).toBe(Number(got.medianAge.toFixed(1)));
+      const shares = rows.filter((r) => r.measure === "population_share_by_age").map((r) => r.value);
+      expect(shares).toEqual((["0-17", "18-64", "65+"] as const).map((b) => Number(sharePct(got.bands[b], got.population).replace("%", ""))));
+      for (const r of rows) {
+        expect(r.period).toBe(file.referenceDate);
+        expect(r.source_date).toBe(file.source.published);
+      }
+    }
   });
 });

@@ -24,7 +24,7 @@
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { readPconTable } from "../lib/pcon-population.mjs";
+import { pconCodesByName, readPconTable } from "../lib/pcon-population.mjs";
 
 const args = process.argv.slice(2);
 const argValue = (flag) => {
@@ -61,7 +61,10 @@ if (!/\.(csv|tsv|txt)$/i.test(name)) {
 }
 
 // The file must read as a constituency table before it is recorded as one.
-const table = readPconTable(bytes.toString("utf8"));
+// The query tool gives the code column only when "Include area codes" is saved; without
+// it each row is matched to its 2024 code by name, exactly and one to one.
+const codeForName = pconCodesByName(Object.values(JSON.parse(readFileSync(path.resolve("src/data/live/pcon-dataset.json"), "utf8")).pcons));
+const table = readPconTable(bytes.toString("utf8"), { codeForName });
 
 const attempt = {
   attempted_at: new Date().toISOString(),
@@ -74,6 +77,8 @@ const attempt = {
   file_name: name,
   layout: table.layout,
   seats: table.seats.size,
+  // Rows matched to their 2024 code by name, because the file has no code column.
+  rows_matched_by_name: table.matchedByName,
   dates_in_file: table.dates
 };
 

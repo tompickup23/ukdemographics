@@ -11,6 +11,12 @@
  *   wide   what the query tool gives as CSV (seen 27 November 2026, mid-2024 table):
  *          a block per sex under a line such as "Gender     :","Male", a row per
  *          constituency (name, code, "All Ages", then a column per age)
+ *          The code column comes only when "Include area codes" is ticked on the
+ *          Format / Layout page and that page is left by its own button. The
+ *          mid-2025 file (12 December 2026) came without it: a row is then the
+ *          name, "All Ages", then a column per age, and the code is found from the
+ *          name through `codeForName` (see pconCodesByName), which must match every
+ *          row to exactly one 2024 constituency or the read stops.
  *   long   one row per constituency, sex and age, with a header naming the columns
  *
  * Nothing here estimates or fills a gap. A seat without all 91 ages for both sexes
@@ -119,16 +125,38 @@ function readLong(rows, headerAt) {
     seat[sex][age] = value;
     seats.set(code, seat);
   }
-  return { layout: "long", seats, dates: [...dates], totals, sexTotals: new Map() };
+  return { layout: "long", seats, dates: [...dates], totals, sexTotals: new Map(), matchedByName: 0 };
 }
 
-function readWide(rows) {
+/** A name folded for matching: accents dropped, case and spacing ignored ("Ynys Môn" is "ynys mon"). */
+export function foldName(name) {
+  return String(name).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+/**
+ * A lookup from constituency name to 2024 code, from a list of { code, name } as ONS
+ * names the seats (src/data/live/pcon-dataset.json, built from the ONS PCON24 to LAD
+ * postcode crosswalk). Stops if two seats fold to the same name.
+ */
+export function pconCodesByName(entries) {
+  const byName = new Map();
+  for (const { code, name } of entries) {
+    if (!PCON_CODE.test(code)) continue;
+    const key = foldName(name);
+    if (byName.has(key) && byName.get(key) !== code) throw new Error(`two seats are named "${name}": ${byName.get(key)} and ${code}`);
+    byName.set(key, code);
+  }
+  return (name) => byName.get(foldName(name));
+}
+
+function readWide(rows, codeForName) {
   const seats = new Map();
   const dates = new Set();
   const sexTotals = new Map();
   let sex = null;
   let ages = null;
   let allAgesAt = -1;
+  let matchedByName = 0;
   for (const r of rows) {
     const cells = r.filter((c) => c !== "");
     if (cells.length === 0) continue;
@@ -144,17 +172,28 @@ function readWide(rows) {
       allAgesAt = r.findIndex((c) => /^all ages$/i.test(c));
       continue;
     }
-    const codeAt = r.findIndex((c) => PCON_CODE.test(c));
-    if (codeAt < 0) continue;
+    let codeAt = r.findIndex((c) => PCON_CODE.test(c));
+    let nameOnly = null;
+    if (codeAt < 0) {
+      // A row with no code: the name, then counts. Only read when a name lookup is given.
+      const isDataRow = ages && r.length >= AGE_COUNT && r[0] && countFrom(r[0]) === null && countFrom(r[1] ?? "") !== null;
+      if (!isDataRow) continue;
+      if (!codeForName) throw new Error(`wide table: rows carry no constituency code (first: "${r[0]}"); pass a name lookup, or query again with area codes`);
+      const found = codeForName(r[0]);
+      if (!found) throw new Error(`wide table: "${r[0]}" is not the name of any 2024 constituency in the lookup`);
+      nameOnly = { code: found, name: r[0] };
+      codeAt = 0;
+    }
     if (!ages) throw new Error(`wide table: a constituency row before any row of age headings: [${r.slice(0, 4).join(" | ")}]`);
     if (!sex) throw new Error(`wide table: a constituency row before any line naming the sex: [${r.slice(0, 4).join(" | ")}]`);
     if (sex === "T") continue;
-    const code = PCON_CODE.exec(r[codeAt])[1];
+    if (nameOnly) matchedByName++;
+    const code = nameOnly ? nameOnly.code : PCON_CODE.exec(r[codeAt])[1];
     // The name shares the code's cell, or sits in the cell before it or after it.
     const beside = [r[codeAt - 1], r[codeAt + 1]].find((c) => c && countFrom(c) === null && ageFromLabel(c) === null);
-    const name = r[codeAt].replace(code, "").replace(/^[\s:,-]+|[\s:,-]+$/g, "") || beside || "";
+    const name = nameOnly ? nameOnly.name : r[codeAt].replace(code, "").replace(/^[\s:,-]+|[\s:,-]+$/g, "") || beside || "";
     const seat = seats.get(code) ?? { name, M: [], F: [] };
-    if (seat[sex].length) throw new Error(`${code}: two rows for sex ${sex}`);
+    if (seat[sex].length) throw new Error(`${code}: two rows for sex ${sex}${nameOnly ? ` (named "${nameOnly.name}")` : ""}`);
     ages.forEach((age, i) => {
       if (age === null) return;
       const value = countFrom(r[i] ?? "");
@@ -166,16 +205,16 @@ function readWide(rows) {
     const stated = allAgesAt >= 0 ? countFrom(r[allAgesAt] ?? "") : null;
     if (stated !== null) sexTotals.set(`${code} ${sex}`, stated);
   }
-  return { layout: "wide", seats, dates: [...dates], totals: new Map(), sexTotals };
+  return { layout: "wide", seats, dates: [...dates], totals: new Map(), sexTotals, matchedByName };
 }
 
 /** Reads either shape. Throws, naming what it saw, when the text is neither. */
-export function readPconTable(text) {
+export function readPconTable(text, { codeForName } = {}) {
   const rows = parseDelimited(text);
   const headerAt = rows.findIndex(
     (r) => r.some((c) => /^(obs[_ ]?value|value|count|population)$/i.test(c)) && r.some((c) => /^(gender|sex)([_ ]?name)?$/i.test(c))
   );
-  const table = headerAt >= 0 ? readLong(rows, headerAt) : readWide(rows);
+  const table = headerAt >= 0 ? readLong(rows, headerAt) : readWide(rows, codeForName);
   if (table.seats.size === 0) {
     const sample = rows.filter((r) => r.some((c) => c !== "")).slice(0, 6).map((r) => r.slice(0, 5).join(" | "));
     throw new Error(`no constituency rows found. First lines:\n  ${sample.join("\n  ")}`);

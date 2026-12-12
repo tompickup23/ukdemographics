@@ -2,7 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import CiteThisPage from "../../components/CiteThisPage.astro";
 import { constituencyCitation } from "../../lib/cite";
-import { PCON_SOURCES, pconCsvLatestDate, pconCsvPath } from "../../lib/pcon-downloads";
+import { pconCsvLatestDate, pconCsvPath, pconSourcesFor } from "../../lib/pcon-downloads";
 import StatCard from "../../components/StatCard.astro";
 import RaceBar from "../../components/RaceBar.astro";
 import MiniMap from "../../components/MiniMap.astro";
@@ -26,6 +26,7 @@ import {
   PCON_POPULATION_LABEL,
   PCON_POPULATION_PUBLISHED_DAY,
   PCON_POPULATION_SOURCE,
+  PCON_POPULATION_STATUS,
   getPconPopulation,
   sharePct,
 } from "../../lib/pcon-population";
@@ -254,13 +255,19 @@ const structuredData = buildConstituencyStructuredData(pcon, {
         ))}
       </div>
       <p class="section-note">
-        Source: {populationSource.publisher}, <a href={populationSource.releaseUrl}><cite data-dash-ok>{populationSource.title}</cite></a>, published {PCON_POPULATION_PUBLISHED_DAY}. The figures are its estimates for {populationSource.geography}, by single year of age and sex, which ONS publishes on Nomis as <a href={populationSource.datasetUrl}><cite data-dash-ok>{populationSource.datasetName}</cite></a>.
+        Source: {populationSource.publisher}, <a href={populationSource.releaseUrl}><cite data-dash-ok>{populationSource.title}</cite></a>, published {PCON_POPULATION_PUBLISHED_DAY}. The figures are its {PCON_POPULATION_LABEL} estimates for {populationSource.geography}, by single year of age and sex, which ONS publishes only on Nomis, as the dataset <a href={populationSource.datasetUrl}><cite data-dash-ok>{populationSource.datasetName}</cite></a> ({populationSource.datasetReference}). ONS classes its constituency estimates as official statistics in development.
       </p>
       <p class="section-note">
         The count is of people usually resident in the constituency. Median age and the three age bands are worked out here from the single years of age.{" "}
         {PYRAMID_ACCURACY_NOTE}
       </p>
     </section>
+  )}
+
+  {!population && PCON_POPULATION_STATUS === "published" && pcon.country === "Scotland" && (
+    <p class="section-note" id="population">
+      No ONS population figure for this seat. The ONS constituency estimates ({PCON_POPULATION_LABEL}, {populationSource?.datasetReference}) cover England and Wales only; Scottish seats are outside that release.
+    </p>
   )}
 
   {demog && (
@@ -317,10 +324,10 @@ const structuredData = buildConstituencyStructuredData(pcon, {
   <SisterSiteLinks links={sisterLinks} placeName={pcon.name} />
 
   <CiteThisPage
-    citation={constituencyCitation({ title: pageTitle, url: canonicalUrl, year: pconCsvLatestDate().slice(0, 4), sources: Object.values(PCON_SOURCES), csvPath: pconCsvPath(pcon.slug) }).text}
+    citation={constituencyCitation({ title: pageTitle, url: canonicalUrl, year: pconCsvLatestDate().slice(0, 4), sources: pconSourcesFor(pcon.code), csvPath: pconCsvPath(pcon.slug) }).text}
     csvPath={pconCsvPath(pcon.slug)}
     placeName={pcon.name}
-    csvNote={`The CSV holds the election result, PIP count and postcode shares shown above, with a source and date for each row${demog ? "; the estimated snapshot is not in it" : ""}`}
+    csvNote={`The CSV holds the election result, PIP count${population ? ", ONS population and age figures" : ""} and postcode shares shown above, with a source and date for each row${demog ? "; the estimated snapshot is not in it" : ""}`}
   />
 </BaseLayout>
 

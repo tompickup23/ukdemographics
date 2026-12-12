@@ -439,13 +439,17 @@ export function buildConstituencyStructuredData(
       measurementTechnique: [
         ge != null ? `UK Parliament general election results, ${ge}` : "UK Parliament general election results",
         "DWP Stat-Xplore Personal Independence Payment claimant counts",
-        "Local authority Census 2021 profiles aggregated by postcode share and population"
+        options.officialPopulation
+          ? "ONS small area population estimates for parliamentary constituencies (Nomis dataset PESTOA2021)"
+          : "Local authority Census 2021 profiles aggregated by postcode share and population"
       ],
       spatialCoverage: { "@id": areaId },
       citation: [
         { "@type": "WebPage", name: "UK Parliament Members API", url: "https://members-api.parliament.uk/" },
         { "@type": "WebPage", name: "DWP Stat-Xplore", url: "https://stat-xplore.dwp.gov.uk/" },
-        { "@type": "CreativeWork", name: "ONS Census 2021", url: "https://www.ons.gov.uk/census" },
+        options.officialPopulation
+          ? { "@type": "Dataset", name: "ONS Population estimates, small area (PESTOA2021)", url: "https://www.nomisweb.co.uk/datasets/pestoa2021" }
+          : { "@type": "CreativeWork", name: "ONS Census 2021", url: "https://www.ons.gov.uk/census" },
         { "@type": "WebPage", name: "UK Demographics methodology and limitations", url: buildAbsoluteUrl("/methodology/") }
       ],
       creator: { "@id": `${SITE_URL}/#organization` },
@@ -462,7 +466,9 @@ export function buildConstituencyStructuredData(
       ...(options.csv ? {
         distribution: [{
           "@type": "DataDownload",
-          name: `${pcon.name}: general election result, PIP claimants and local authority postcode shares`,
+          name: options.officialPopulation
+            ? `${pcon.name}: general election result, PIP claimants, ONS population and age, and local authority postcode shares`
+            : `${pcon.name}: general election result, PIP claimants and local authority postcode shares`,
           encodingFormat: "text/csv",
           contentUrl: buildAbsoluteUrl(options.csv.path),
           license: DATA_LICENCE_URL,
