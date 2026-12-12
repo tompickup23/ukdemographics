@@ -28,6 +28,7 @@ import {
   yearSentences
 } from "../lib/population-change";
 import { FLOWS_HUB_PATH } from "../lib/migration-flows";
+import { changeGroupTitle } from "../lib/change-group-title";
 import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../lib/site";
 
 interface Props { group: ChangeGroup }
@@ -41,9 +42,8 @@ const members = group.members
   .map((code) => ({ name: changeFor(code)!.name, href: changePath(changeOnsName(code)!) }))
   .sort((a, b) => a.name.localeCompare(b.name));
 const canonicalUrl = buildAbsoluteUrl(group.path);
-const span = `${CHANGE_BASE_YEAR} to ${CHANGE_LATEST_YEAR}`;
 const heading = `${group.name} population change`;
-const pageTitle = `${group.name} population change: births, deaths and migration, ${span} | UK Demographics`;
+const pageTitle = changeGroupTitle(group.name);
 const description = `How the population of ${proseName(change)} changed each year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}: births, deaths, moves to and from the rest of the UK and international migration, as the sum of its ${members.length} ${memberNoun}. From ONS table ${CHANGE_SOURCE.table}.`;
 const citation = changeCitation({ title: pageTitle.replace(/ \| UK Demographics$/, ""), url: canonicalUrl });
 const trail = isCounty

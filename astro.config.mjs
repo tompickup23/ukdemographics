@@ -24,6 +24,14 @@ export default defineConfig({
   // scripts/check/published-spacing.mjs fails the build checks if it returns.
   compressHTML: true,
 
+  // The scenario explorer on place pages is off until model v8.1
+  // (src/lib/scenario-explorer.ts). The flag is written into the code at build
+  // time, so with it off the component's import is dropped as dead code and its
+  // script and CSS are not built at all.
+  vite: {
+    define: { __SCENARIO_EXPLORER__: JSON.stringify(process.env.SCENARIO_EXPLORER === "1") },
+  },
+
   redirects: {
     // The body of this finding was corrected to 86 on 13 August 2026, but the
     // slug still said 109 and the slug is what gets shared, linked and indexed.

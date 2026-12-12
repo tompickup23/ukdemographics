@@ -23,7 +23,6 @@ import { ETHNIC_GROUP_KEYS } from "../../lib/ethnic-palette";
 import ProjectionChart from "../../components/ProjectionChart.astro";
 import ShiftShareChart from "../../components/ShiftShareChart.astro";
 import { crossingDecade, decadePhrase } from "../../lib/crossing";
-import ScenarioSelector from "../../components/ScenarioSelector.astro";
 import {
   getEthnicProjection,
   getReligionData, getNativityData,
@@ -68,6 +67,7 @@ import healthDemand from "../../data/live/health-demand.json";
 import languageProjections from "../../data/live/language-projections.json";
 import fiscalResilience from "../../data/live/fiscal-resilience.json";
 import scenarioSummaries from "../../data/live/scenario-summaries.json";
+import { scenarioExplorerEnabled } from "../../lib/scenario-explorer";
 import { getCollection } from "astro:content";
 import { relatedFindings as matchRelatedFindings } from "../../lib/related-findings";
 import NeighbourLinks from "../../components/NeighbourLinks.astro";
@@ -326,7 +326,12 @@ if (payrollRegion?.byIndustry) {
 const modelSpread = (projData?.projections_detail
   ? projData?.modelSpread2051
   : undefined) as { hamiltonPerry: number; cohortComponent: number; spreadPp: number } | undefined;
-const areaScenarios = (scenarioSummaries as any).areas?.[area.areaCode];
+// Hidden until model v8.1: see src/lib/scenario-explorer.ts. The component is imported
+// only when the flag is on, so its markup, script and CSS stay out of a default build.
+const ScenarioSelector = __SCENARIO_EXPLORER__ && scenarioExplorerEnabled()
+  ? (await import("../../components/ScenarioSelector.astro")).default
+  : null;
+const areaScenarios = scenarioExplorerEnabled() ? (scenarioSummaries as any).areas?.[area.areaCode] : undefined;
 const centralScenario = (scenarioSummaries as any).centralScenario as string | undefined;
 
 const headlineStat = projData?.headlineStat;
@@ -982,7 +987,7 @@ const contentsGroups = SECTION_GROUPS
         </details>
       )}
 
-      {areaScenarios && centralScenario && (
+      {ScenarioSelector && areaScenarios && centralScenario && (
         <div class="scenario-wrap">
           <ScenarioSelector
             areaCode={area.areaCode}

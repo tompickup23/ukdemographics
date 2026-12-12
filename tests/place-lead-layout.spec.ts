@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { disableMotion, stabilizePage } from "./layout-helpers";
 
 // The place page lead and length (R622, 12 December 2026 audit).
@@ -116,4 +116,27 @@ test.describe("contents list without script", () => {
       }
     });
   }
+});
+
+// The scenario explorer is off until model v8.1 (src/lib/scenario-explorer.ts). A build
+// without SCENARIO_EXPLORER=1 must carry no explorer markup, data or script on any place page.
+test("no place page carries the scenario explorer", async ({ page }, testInfo) => {
+  test.skip(!testInfo.project.name.startsWith("mobile"), "one sweep is enough");
+  test.skip(process.env.SCENARIO_EXPLORER === "1", "explorer switched on for this build");
+  const dist = resolve("dist/places");
+  expect(existsSync(dist)).toBe(true);
+  const hits: string[] = [];
+  let pages = 0;
+  for (const slug of readdirSync(dist)) {
+    const file = join(dist, slug, "index.html");
+    if (!existsSync(file)) continue;
+    pages++;
+    const html = readFileSync(file, "utf8");
+    for (const m of ["scenario-section", "Scenario explorer", "scenario-chart", "data-scenario"]) if (html.includes(m)) hits.push(`${slug}: ${m}`);
+  }
+  expect(pages).toBeGreaterThan(300);
+  expect(hits).toEqual([]);
+  expect(readdirSync(resolve("dist/_astro")).filter((f) => /ScenarioSelector/.test(f))).toEqual([]);
+  await page.goto("/places/burnley/");
+  await expect(page.locator(".scenario-section")).toHaveCount(0);
 });
