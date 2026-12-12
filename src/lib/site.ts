@@ -254,8 +254,8 @@ export function getIndexableSitePaths(): string[] {
 export const UK_PYRAMID_PAGE_PATHS = [
   "/places/united-kingdom/population-pyramid/",
   "/places/great-britain/population-pyramid/",
-  "/places/regions/northern-ireland/population-pyramid/",
-  "/places/regions/scotland/population-pyramid/"
+  "/places/northern-ireland/population-pyramid/",
+  "/places/scotland/population-pyramid/"
 ] as const;
 
 /** The licence the site's data is published under (/terms/ and /data/ say the same). */

@@ -10,8 +10,8 @@ import { disableMotion, stabilizePage } from "./layout-helpers";
 const PAGES = [
   "/places/united-kingdom/population-pyramid/",
   "/places/great-britain/population-pyramid/",
-  "/places/regions/northern-ireland/population-pyramid/",
-  "/places/regions/scotland/population-pyramid/"
+  "/places/northern-ireland/population-pyramid/",
+  "/places/scotland/population-pyramid/"
 ];
 const HUB = "/population-pyramids/";
 const overflow = (page: import("@playwright/test").Page) =>

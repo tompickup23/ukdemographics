@@ -20,8 +20,10 @@ import {
   ukPyramidPath
 } from "../src/lib/age-pyramid";
 import { pyramidImageCodes, pyramidImagePage, pyramidImageText } from "../src/lib/pyramid-image";
-import { UK_PYRAMID_PAGE_PATHS, getIndexableSitePaths } from "../src/lib/site";
-import { listYears, ukChangeAddsUp, ukChangeFailingYears } from "../src/lib/uk-observed";
+import { UK_PYRAMID_PAGE_PATHS, buildPlacePath, getIndexableSitePaths, getPublicPlaceAreas, slugifyAreaName } from "../src/lib/site";
+import { allCouncils } from "../src/lib/areas/registry";
+import placeIdentities from "../src/data/lookups/place-identities.json";
+import { listYears, ukChangeAddsUp, ukChangeFailingYears, ukChangeMissAmount, ukChangeMisses } from "../src/lib/uk-observed";
 import { DASHES } from "../src/lib/map";
 
 describe("UK layer pyramid pages", () => {
@@ -30,6 +32,22 @@ describe("UK layer pyramid pages", () => {
     expect(UK_PYRAMID_CODES.map(ukPyramidPath)).toEqual([...UK_PYRAMID_PAGE_PATHS]);
     const sitemap = new Set(getIndexableSitePaths());
     for (const p of UK_PYRAMID_PAGE_PATHS) expect(sitemap.has(p), p).toBe(true);
+  });
+
+  it("take /places/<slug>/ names that no council, redirect or section holds", () => {
+    const slugs = UK_PYRAMID_PAGE_PATHS.map((p) => p.split("/")[2]);
+    expect(slugs).toEqual(["united-kingdom", "great-britain", "northern-ireland", "scotland"]);
+    const taken = new Set<string>([
+      "regions",
+      "counties",
+      // The 318 council profiles, and every UK council by its registry name, so that a
+      // Scottish or Northern Irish council page added later cannot take one of these.
+      ...getPublicPlaceAreas().map((a) => buildPlacePath(a).split("/")[2]),
+      ...allCouncils().map((c) => slugifyAreaName(c.name)),
+      ...Object.keys((placeIdentities as { redirects: Record<string, string> }).redirects).map((from) => from.split("/").filter(Boolean).at(-1)!)
+    ]);
+    expect(allCouncils()).toHaveLength(361);
+    for (const slug of slugs) expect(taken.has(slug), slug).toBe(false);
   });
 
   it("give every page a title of 85 characters or fewer with the suffix", () => {
@@ -63,9 +81,11 @@ describe("UK layer pyramid pages", () => {
     expect(pyramidImageCodes()).toHaveLength(1 + 318 + 4);
   });
 
-  it("put the article before the unions in running text, and use no dashes", () => {
+  it("put the article before the United Kingdom only in running text, and use no dashes", () => {
     expect(pyramidSentences(pyramidFor("K02000001")!)[0]).toMatch(/^At mid-\d{4} the United Kingdom had/);
     expect(pyramidSentences(pyramidFor("S92000003")!)[0]).toMatch(/^At mid-\d{4} Scotland had/);
+    // "Great Britain" takes no article in running text.
+    expect(pyramidSentences(pyramidFor("K03000001")!)[0]).toMatch(/^At mid-\d{4} Great Britain had/);
     for (const code of UK_PYRAMID_CODES) expect(pyramidSentences(pyramidFor(code)!).join(" ")).not.toMatch(DASHES);
   });
 
@@ -73,5 +93,14 @@ describe("UK layer pyramid pages", () => {
     expect(ukChangeAddsUp("N92000002")).toBe(true);
     for (const code of ["K02000001", "K03000001", "S92000003"]) expect(ukChangeAddsUp(code)).toBe(false);
     expect(listYears(ukChangeFailingYears("S92000003"))).toBe("mid-2012, mid-2017 and mid-2020");
+    // The amounts the page states: the parts miss by 100 in each of those years, for Scotland,
+    // Great Britain and the UK alike (ONS table MYEB5, MYE25UK).
+    const misses = (code: string) => ukChangeMisses(code).map((m) => [m.year, m.parts - m.table]);
+    expect(misses("S92000003")).toEqual([[2012, -100], [2017, 100], [2020, 100]]);
+    for (const code of ["K02000001", "K03000001", "S92000003"]) {
+      expect(ukChangeMissAmount(code)).toBe("by 100");
+      expect(misses(code)).toEqual(misses("S92000003"));
+    }
+    expect(ukChangeMisses("N92000002")).toEqual([]);
   });
 });

@@ -123,11 +123,15 @@ export const UK_PYRAMID_SOURCE: PyramidSource = {
 export const UK_PYRAMID_CODES: readonly string[] = ["K02000001", "K03000001", "N92000002", "S92000003"];
 for (const code of UK_PYRAMID_CODES) if (!uk.countries[code]) throw new Error(`age-pyramids-uk.json has no row for ${code}`);
 
-/** The countries sit beside Wales under /places/regions/; the two unions under /places/. */
+/**
+ * All four on the council pyramid pattern, /places/<slug>/population-pyramid/. None has a
+ * page of its own above the pyramid, so the breadcrumb goes to /population-pyramids/.
+ * tests/uk-observed-pages.test.ts checks that no council slug takes one of these names.
+ */
 export function ukPyramidPath(code: string): string {
   const name = uk.countries[code]?.name;
   if (!name || !UK_PYRAMID_CODES.includes(code)) throw new Error(`${code}: no UK layer pyramid page`);
-  return code.startsWith("K") ? `/places/${slugifyAreaName(name)}/population-pyramid/` : `/places/regions/${slugifyAreaName(name)}/population-pyramid/`;
+  return `/places/${slugifyAreaName(name)}/population-pyramid/`;
 }
 export const ukPyramidCsvPath = (code: string) => `/data/pyramids/${slugifyAreaName(uk.countries[code].name)}.csv`;
 export const ukPyramidName = (code: string): string | null => (UK_PYRAMID_CODES.includes(code) ? uk.countries[code].name : null);
@@ -139,7 +143,7 @@ export function pyramidCodes(): string[] {
 export function pyramidFor(code: string): Pyramid | null {
   if (UK_PYRAMID_CODES.includes(code)) {
     const c = uk.countries[code];
-    return { code, name: c.name, years: uk.years, M: c.M, F: c.F, source: UK_PYRAMID_SOURCE, ...(code.startsWith("K") ? { prose: `the ${c.name}` } : {}) };
+    return { code, name: c.name, years: uk.years, M: c.M, F: c.F, source: UK_PYRAMID_SOURCE, ...(code === "K02000001" ? { prose: `the ${c.name}` } : {}) };
   }
   if (code === ENGLAND_AND_WALES) {
     return { code, name: data.englandAndWales.name, years: data.years, M: data.englandAndWales.M, F: data.englandAndWales.F };

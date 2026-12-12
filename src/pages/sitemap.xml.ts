@@ -8,6 +8,7 @@ import { PYRAMID_HUB_PATH, PYRAMID_PUBLISHED_ISO, UK_PYRAMID_PUBLISHED_ISO } fro
 import { CHANGE_HUB_PATH, CHANGE_PUBLISHED_ISO } from "../lib/population-change";
 import { DATASET_HUB_FILES, DATASET_HUB_PATHS } from "../lib/dataset-hub-paths";
 import { FLOWS_HUB_PATH } from "../lib/migration-flows";
+import councilPyramidPages from "../data/lookups/council-pyramid-pages.json";
 
 export const prerender = true;
 
@@ -73,12 +74,18 @@ export const GET: APIRoute = async () => {
     "src/lib/search-listing.ts",
   ]));
   // Age pyramids are dated by the ONS edition they draw, or by the last change to
-  // the code that draws them if that is later.
-  const pyramidDate = latest(PYRAMID_PUBLISHED_ISO, lastCommitDate([
-    "src/pages/places/[slug]/population-pyramid.astro",
+  // what they show if that is later. The council pages share their code with the hub
+  // and the UK layer pages, so a commit to that code need not change them: their date
+  // is the one recorded with a fingerprint of their built output, which
+  // scripts/check/council-pyramid-revision.mjs holds to the build. The hub is dated
+  // by the last commit to its own page and the code and data it draws.
+  const councilPyramidDate = latest(PYRAMID_PUBLISHED_ISO, councilPyramidPages.revised);
+  const pyramidHubDate = latest(PYRAMID_PUBLISHED_ISO, UK_PYRAMID_PUBLISHED_ISO, lastCommitDate([
+    "src/pages/population-pyramids/index.astro",
     "src/components/AgePyramid.astro",
     "src/lib/age-pyramid.ts",
     "src/data/live/age-pyramids.json",
+    "src/data/live/age-pyramids-uk.json",
   ]));
   const ukPyramidDate = latest(UK_PYRAMID_PUBLISHED_ISO, lastCommitDate([
     "src/components/UkPyramidPage.astro",
@@ -114,7 +121,8 @@ export const GET: APIRoute = async () => {
       : path === FLOWS_HUB_PATH || /^\/places\/(regions|counties)\/[^/]+\/population-change\/$/.test(path) ? changeDate
       : path.startsWith("/places/counties/") ? countyDate
       : path.startsWith("/places/regions/") ? latest(regionDate, placeDate, countyDate)
-      : path === PYRAMID_HUB_PATH || /^\/places\/[^/]+\/population-pyramid\/$/.test(path) ? pyramidDate
+      : path === PYRAMID_HUB_PATH ? pyramidHubDate
+      : /^\/places\/[^/]+\/population-pyramid\/$/.test(path) ? councilPyramidDate
       : path === CHANGE_HUB_PATH || /^\/places\/[^/]+\/population-change\/$/.test(path) ? changeDate
       : (DATASET_HUB_PATHS as readonly string[]).includes(path) ? lastCommitDate(DATASET_HUB_FILES)
       : /^\/places\/[^/]+\/$/.test(path) ? placeDate

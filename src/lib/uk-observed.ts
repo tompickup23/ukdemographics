@@ -21,6 +21,24 @@ export function ukChangeFailingYears(code: string): number[] {
   return (data.refused[code]?.failures ?? []).filter((f) => f.problems.some((p) => p.startsWith("the parts give"))).map((f) => f.year);
 }
 
+/** Each year in which the parts miss, with what they give and what the table gives for the population at its end. */
+export function ukChangeMisses(code: string): Array<{ year: number; parts: number; table: number }> {
+  const out: Array<{ year: number; parts: number; table: number }> = [];
+  for (const f of data.refused[code]?.failures ?? []) {
+    for (const p of f.problems) {
+      const m = /^the parts give (-?\d+), the table gives (-?\d+)$/.exec(p);
+      if (m) out.push({ year: f.year, parts: Number(m[1]), table: Number(m[2]) });
+    }
+  }
+  return out;
+}
+
+/** "by 100" when the parts miss by the same amount in every such year, otherwise "". */
+export function ukChangeMissAmount(code: string): string {
+  const amounts = new Set(ukChangeMisses(code).map((m) => Math.abs(m.parts - m.table)));
+  return amounts.size === 1 ? `by ${[...amounts][0].toLocaleString("en-GB")}` : "";
+}
+
 export const ukCouncilsRefused = data.councilsRefused;
 
 /** "mid-2012, mid-2017 and mid-2020". */
