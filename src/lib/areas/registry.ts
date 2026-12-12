@@ -14,8 +14,10 @@
  * (Barnsley, Sheffield) are keyed in this site's data files by an earlier code; siteCode()
  * gives the code to look a council up by in those files.
  *
- * No page reads this module yet. It is the base for grouped areas beyond the counties and
- * regions already published, and for councils in Scotland and Northern Ireland.
+ * Pages read it through src/lib/site.ts (each council's region, country and county council
+ * area) and src/lib/change-areas.ts (which councils make up each region, Wales and county
+ * council area). It is also the base for grouped areas beyond those already published,
+ * and for councils in Scotland and Northern Ireland.
  */
 import raw from "../../data/lookups/area-registry.json";
 
