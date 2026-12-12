@@ -1,0 +1,272 @@
+---
+/**
+ * State Pension paid to people living abroad, from DWP's "State Pension expenditure by
+ * country" (audit of 12 December 2026). Money only: the series is never turned into a
+ * count of people, never converted or adjusted, and Table 2's countries stay in DWP's own
+ * order. Every figure is read at build time from src/data/live/fiscal-observed-lines.json
+ * through src/lib/state-pension-abroad.ts.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import CiteThisPage from "../../components/CiteThisPage.astro";
+import MigrationNav from "../../components/MigrationNav.astro";
+import { migrationBreadcrumbNode, migrationCrumbs } from "../../lib/migration-section";
+import { formatDay } from "../../lib/section-dates";
+import { renderPensionSvg } from "../../lib/money-sent-abroad";
+import {
+  ABROAD_ROWS,
+  COUNTRY_ROWS,
+  FIRST,
+  GAP,
+  GOVUK_INCREASES,
+  LATEST,
+  NON_FROZEN_NOTE,
+  OTHER_YEARS_MAX_GAP,
+  ROW_NOTES,
+  SOURCES_NOTE,
+  SP,
+  SP_ABROAD_CSV_PATH,
+  SP_ABROAD_PATH,
+  T2_PERIOD,
+  TABLE_1A,
+  TABLE_2,
+  T2_COLUMN,
+  SHEET_1A,
+  SHEET_2,
+  REAL_TERMS_TABLES,
+  ROUNDING_1A,
+  ROUNDING_2,
+  note,
+  NOT_YET_RECORDED_FROM,
+  TOURS_FROM,
+  UPDATED_ISO,
+  YEARS,
+  cellRef,
+  fmtTenth,
+  footMarks,
+  gbpM,
+  num,
+  overseasSentence,
+  renderSplitSvg
+} from "../../lib/state-pension-abroad";
+import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../../lib/site";
+
+const heading = "State Pension paid abroad";
+const title = `State Pension paid to people living abroad, ${FIRST.period} to ${LATEST.period}`;
+const description = `How much State Pension DWP paid to people whose address was outside Great Britain or not known, each year from ${FIRST.period} to ${LATEST.period}: frozen and uprated pensions, and every country of residence in ${T2_PERIOD}, in DWP's own order. Money in £ million, not a count of people.`;
+const url = buildAbsoluteUrl(SP_ABROAD_PATH);
+const updated = formatDay(UPDATED_ISO);
+const sourceLine = `${SP.publisher}, ${SP.document}, ${SP.file_title}, ${TABLE_1A.split(".")[0]} and ${TABLE_2.split(".")[0]}, updated ${updated}`;
+const citation = `UK Demographics (${UPDATED_ISO.slice(0, 4)}) State Pension paid abroad, ${FIRST.period} to ${LATEST.period}. Data: ${sourceLine}. Available at: ${url} (Accessed: [date]).`;
+const yearsDesc = [...YEARS].reverse();
+const nonFrozenRows = ABROAD_ROWS.filter((r) => r.nonFrozen).length;
+const unknownRow = ABROAD_ROWS.find((r) => /not known/.test(r.label))!;
+const otherYears = YEARS.length - 1;
+
+const structuredData: StructuredDataNode[] = [
+  migrationBreadcrumbNode(SP_ABROAD_PATH, heading),
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: `State Pension expenditure on people whose address was outside Great Britain or not known, ${FIRST.period} to ${LATEST.period}`,
+    description,
+    url,
+    isAccessibleForFree: true,
+    license: DATA_LICENCE_URL,
+    dateModified: UPDATED_ISO,
+    temporalCoverage: `${FIRST.period.slice(0, 4)}-04/${LATEST.period.slice(0, 2)}${LATEST.period.slice(-2)}-03`,
+    variableMeasured: [
+      "State Pension expenditure, overseas and unknown, £ million nominal",
+      "State Pension expenditure, frozen pensions, £ million nominal",
+      "State Pension expenditure, non frozen pensions, £ million nominal",
+      `State Pension expenditure by country of residence, ${T2_PERIOD}, £ million nominal`
+    ],
+    isBasedOn: SP.landing,
+    includedInDataCatalog: { "@type": "DataCatalog", name: "UK Demographics data downloads", url: buildAbsoluteUrl("/data/") },
+    distribution: [{
+      "@type": "DataDownload",
+      name: "State Pension paid abroad: every figure on the page, with its DWP sheet and cell",
+      encodingFormat: "text/csv",
+      contentUrl: buildAbsoluteUrl(SP_ABROAD_CSV_PATH),
+      license: DATA_LICENCE_URL,
+      dateModified: UPDATED_ISO
+    }],
+    creator: { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` }
+  }
+];
+---
+
+<BaseLayout title={title} description={description} structuredData={structuredData}>
+  <Breadcrumbs items={migrationCrumbs(SP_ABROAD_PATH, heading)} />
+  <h1>{heading}</h1>
+  <p class="ad-lede" data-sp-answer>{overseasSentence()} This is money, not people: DWP's figure counts pounds paid out, out of {gbpM(num(LATEST.total))} of State Pension in all that year, and says nothing about how many people received it or their nationality.</p>
+  <p class="ad-text">Below are the total each year, how it divides between pensions that are frozen and pensions that rise each year, and every country of residence in {T2_PERIOD}. All figures are DWP's own, in pounds of each year, with nothing converted or estimated. The <a href="#sources">sources</a> are at the foot of the page, and <a href={SP_ABROAD_CSV_PATH} download>every figure is in one CSV</a> with its DWP sheet and cell.</p>
+
+  <section aria-labelledby="sp-total">
+    <h2 id="sp-total" class="ad-h2">The total each year, {FIRST.period} to {LATEST.period}</h2>
+    <p class="ad-text">DWP's {TABLE_1A.split(".")[0]} gives one row for people whose address is overseas or unknown. It is State Pension paid by DWP; Northern Ireland is not a row of the table.</p>
+    <figure class="fp-panel">
+      <figcaption class="fp-caption"><span class="fp-group">State Pension paid to people whose address was outside Great Britain or not known</span><span class="fp-period">£ million, UK financial years April to March, money of each year</span></figcaption>
+      <div class="ad-chart" set:html={renderPensionSvg("sp-total-c")} />
+    </figure>
+  </section>
+
+  <section aria-labelledby="sp-split">
+    <h2 id="sp-split" class="ad-h2">Frozen and uprated pensions</h2>
+    <p class="ad-text">DWP divides the overseas total into frozen pensions and non frozen pensions. In {LATEST.period} it paid {gbpM(num(LATEST.frozen))} in frozen pensions and {gbpM(num(LATEST.non_frozen))} in non frozen pensions.</p>
+    <div class="fp-british-notes">
+      <p>DWP's own definition, from the note to {TABLE_2.split(".")[0]} ({cellRef(NON_FROZEN_NOTE)}): “{NON_FROZEN_NOTE.published_text.replace(/^\*\*\s*/, "")}”</p>
+      <p>DWP's table gives no separate definition of a frozen pension. GOV.UK's guide <a href={GOVUK_INCREASES.url}>{GOVUK_INCREASES.title}</a> (part “{GOVUK_INCREASES.part}”, updated {formatDay(GOVUK_INCREASES.updated)}) says: “{GOVUK_INCREASES.lead}”</p>
+      <ul class="sp-govuk-list">{GOVUK_INCREASES.places.map((p) => <li>“{p}”</li>)}</ul>
+      <p>It goes on: “{GOVUK_INCREASES.after}”</p>
+    </div>
+    <figure class="fp-panel">
+      <figcaption class="fp-caption"><span class="fp-group">Frozen and non frozen State Pension paid abroad</span><span class="fp-period">£ million, UK financial years, money of each year</span></figcaption>
+      <div class="ad-chart" set:html={renderSplitSvg("sp-split-c")} />
+      <p class="sp-key"><span class="sp-swatch sp-swatch-non" aria-hidden="true"></span>Non frozen <span class="sp-swatch sp-swatch-frozen" aria-hidden="true"></span>Frozen</p>
+    </figure>
+    <p class="ad-note">DWP also prints a row for the EEA countries. It is part of the overseas total and overlaps both the frozen and the non frozen rows, so it is in the table but not drawn as a further part.</p>
+
+    <details class="pf-details" data-sp="years">
+      <summary>Every value in both charts</summary>
+      <div class="ad-scroll" tabindex="0" role="region" aria-label="State Pension paid abroad by year, table">
+        <table class="ad-table">
+          <caption>{SP.publisher}, {SP.file_title}, {TABLE_1A}, sheet {SHEET_1A}. DWP: “{ROUNDING_1A.published_text}”</caption>
+          <thead>
+            <tr><th scope="col">Financial year</th><th scope="col">Overseas and unknown</th><th scope="col">Frozen</th><th scope="col">Non frozen</th><th scope="col">EEA countries</th><th scope="col">Great Britain</th><th scope="col">All DWP</th></tr>
+          </thead>
+          <tbody>
+            {yearsDesc.map((r) => (
+              <tr data-sp-year={r.period}>
+                <th scope="row">{r.period}</th>
+                <td>{num(r.overseas).toLocaleString("en-GB")}</td>
+                <td>{num(r.frozen).toLocaleString("en-GB")}</td>
+                <td>{num(r.non_frozen).toLocaleString("en-GB")}</td>
+                <td>{num(r.eea).toLocaleString("en-GB")}</td>
+                <td>{num(r.great_britain).toLocaleString("en-GB")}</td>
+                <td>{num(r.total).toLocaleString("en-GB")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section aria-labelledby="sp-gap">
+    <h2 id="sp-gap" class="ad-h2">Where DWP's own figures do not add up: {GAP.period}</h2>
+    <p class="ad-text" data-sp-gap>For {GAP.period}, DWP prints {gbpM(num(GAP.total))} for overseas and unknown ({cellRef(GAP.total)}), but {gbpM(num(GAP.frozen))} frozen ({cellRef(GAP.frozen)}) and {gbpM(num(GAP.non_frozen))} non frozen ({cellRef(GAP.non_frozen)}), which make {gbpM(num(GAP.frozen) + num(GAP.non_frozen))}. The parts fall {gbpM(GAP.difference)} short of the total. Rounding each figure to the nearest million cannot explain a gap of that size. In the other {otherYears} years the parts are never more than {gbpM(OTHER_YEARS_MAX_GAP)} from the total. This page shows DWP's figures as printed and does not correct them.</p>
+  </section>
+
+  <section aria-labelledby="sp-country">
+    <h2 id="sp-country" class="ad-h2">Every country of residence, {T2_PERIOD}</h2>
+    <p class="ad-text">DWP's {TABLE_2.split(".")[0]} gives {ABROAD_ROWS.length} rows abroad, with Great Britain above them and the total below. The table keeps DWP's own order, which is alphabetical between a first row for people abroad whose country is not known (£{fmtTenth(unknownRow.value)} million in {T2_PERIOD}) and a last row headed “{ABROAD_ROWS[ABROAD_ROWS.length - 1].printed}”. DWP marks {nonFrozenRows} rows abroad as non frozen rate countries; they are marked “Uprated” here.</p>
+    <p class="ad-note">There is no chart of the countries. A chart of every row in DWP's order could not be read at phone width, and drawing only some of them would mean choosing countries by the size of their figure, which this site does not do. Great Britain and the rows abroad add up to DWP's printed total within rounding.</p>
+    <details class="pf-details" data-sp="countries">
+      <summary>All {COUNTRY_ROWS.length} rows of {TABLE_2.split(".")[0]}, in DWP's order</summary>
+      <div class="ad-scroll sp-country-scroll" tabindex="0" role="region" aria-label={`State Pension paid by country of residence, ${T2_PERIOD}, table`}>
+        <table class="ad-table">
+          <caption>{SP.publisher}, {SP.file_title}, {TABLE_2}, sheet {SHEET_2}, column {T2_COLUMN} ({T2_PERIOD}). DWP: “{ROUNDING_2.published_text}” The small marks after some names are DWP's footnotes, quoted below the table.</caption>
+          <thead><tr><th scope="col">Country, as DWP lists it</th><th scope="col">£ million</th><th scope="col">Rate (DWP **)</th></tr></thead>
+          <tbody>
+            {COUNTRY_ROWS.map((r) => (
+              <tr class={r.kind === "total" ? "sp-total-row" : undefined} data-sp-country={r.ref.cell}>
+                <th scope="row">{r.label}{footMarks(r.printed) ? ` ${footMarks(r.printed)}` : ""}</th>
+                <td>{r.kind === "abroad" ? fmtTenth(r.value) : r.value.toLocaleString("en-GB")}</td>
+                <td>{r.nonFrozen || (r.kind === "gb" && /\*\*/.test(r.printed)) ? "Uprated" : ""}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul class="ad-notes sp-notes">
+        {ROW_NOTES.map((n) => <li>“{n.published_text}” ({cellRef(n)})</li>)}
+        <li>DWP's notes in {cellRef(note("A220"))} and {note("A221").ref.cell} say that people on a cruise or a long holiday, listed as “Tours” until {TOURS_FROM}, are counted from {TOURS_FROM} in the row for people abroad whose country is not known, and that this row also holds cases not yet recorded, from {NOT_YET_RECORDED_FROM}.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section aria-labelledby="sp-not">
+    <h2 id="sp-not" class="ad-h2">What this page does not show, and why</h2>
+    <ul class="ad-text ms-list">
+      <li><strong>How many people.</strong> DWP publishes the number of State Pension recipients by country only on Stat-Xplore, which needs an account and a key, so it is not used here. The money is never divided into a count of people.</li>
+      <li><strong>Who they are.</strong> DWP records where the pension is paid, not the recipient's nationality, when they left Great Britain, or how many years they worked here.</li>
+      <li><strong>Why the total grew.</strong> The table does not separate a change in the number of people paid from a change in the amounts paid to them, so the page does not say which explains the rise.</li>
+      <li><strong>Prices.</strong> Each year is in the money of that year. DWP also publishes both tables in real terms ({REAL_TERMS_TABLES}); they are not shown here.</li>
+      <li><strong>Earlier years by country.</strong> DWP's {TABLE_2.split(".")[0]} goes back to {FIRST.period}, but only {T2_PERIOD} is held here.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="sources" class="ad-sources">
+    <h2 id="sources" class="ad-h2">Sources</h2>
+    <dl class="ad-source-list">
+      <div>
+        <dt>{SP.publisher}: <a href={SP.landing}>{SP.document}</a></dt>
+        <dd>“{SP.file_title}” (<a href={SP.file.url}>spreadsheet</a>), {TABLE_1A} (sheet {SHEET_1A}) and {TABLE_2} (sheet {SHEET_2}). First published {formatDay(SP.edition_first_published_at.slice(0, 10))}, updated {updated}. DWP's sources line: “{SOURCES_NOTE.published_text}”</dd>
+      </div>
+      <div>
+        <dt>{GOVUK_INCREASES.publisher}: <a href={GOVUK_INCREASES.url}>{GOVUK_INCREASES.title}</a></dt>
+        <dd>Part “{GOVUK_INCREASES.part}”, updated {formatDay(GOVUK_INCREASES.updated)}.</dd>
+      </div>
+    </dl>
+    <p class="ad-note">The same overseas total is on the <a href="/migration/money-sent-abroad/">money sent abroad</a> page, beside private transfers.</p>
+  </section>
+
+  <CiteThisPage citation={citation} csvPath={SP_ABROAD_CSV_PATH} placeName="State Pension paid abroad" publisher="DWP" />
+  <MigrationNav current={SP_ABROAD_PATH} />
+</BaseLayout>
+
+<style is:global>
+  .ad-lede a, .ad-text a, .ad-note a, .ad-sources a, .fp-british-notes a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .ad-lede { font-size: 1.02rem; line-height: 1.55; max-width: 46rem; margin: 0 0 1rem; color: var(--text); }
+  .ad-h2 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; margin: 2.25rem 0 0.75rem; }
+  .ad-text, .ad-note { max-width: 46rem; line-height: 1.55; }
+  .ad-text { font-size: 0.95rem; margin: 0 0 0.75rem; }
+  .ad-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.6rem 0 0; }
+  .ms-list { padding-left: 1.1rem; }
+  .ms-list li { margin: 0 0 0.4rem; }
+  .ad-scroll { overflow-x: auto; max-width: 100%; }
+  .sp-country-scroll { max-height: min(40rem, 75vh); overflow-y: auto; }
+  .sp-country-scroll .ad-table th { white-space: normal; }
+  .sp-country-scroll .ad-table thead th { position: sticky; top: 0; background: var(--bg, var(--surface)); }
+  div.ad-scroll[tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ad-table { border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; min-width: 100%; }
+  .ad-table caption { caption-side: bottom; text-align: left; font-size: 0.8rem; color: var(--text-muted); padding-top: 0.45rem; }
+  .ad-table th, .ad-table td { padding: 0.3rem 0.55rem; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+  .ad-table tbody th { text-align: left; font-weight: 400; }
+  .ad-table thead th { color: var(--text-muted); font-weight: 600; }
+  .ad-table thead th:first-child { text-align: left; }
+  .ad-table tr.sp-total-row th, .ad-table tr.sp-total-row td { font-weight: 700; }
+  .fp-british-notes { max-width: 46rem; margin: 0.75rem 0 1rem; padding: 0.75rem 1rem; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: var(--radius-sm); font-size: 0.9rem; line-height: 1.5; }
+  .fp-british-notes p { margin: 0 0 0.5rem; }
+  .fp-british-notes p:last-child { margin: 0; }
+  .fp-panel { margin: 0.75rem 0 0.5rem; max-width: 46rem; }
+  .fp-caption { display: flex; flex-direction: column; gap: 0.15rem; margin: 0 0 0.4rem; }
+  .fp-group { font-weight: 600; }
+  .fp-period { font-size: 0.85rem; color: var(--text-muted); }
+  .ad-chart svg { width: 100%; height: auto; display: block; }
+  .ms-svg .ms-grid, .sp-svg .sp-grid { stroke: var(--border); stroke-width: 1; }
+  .ms-svg .ms-axis, .sp-svg .sp-axis { stroke: var(--text-muted); stroke-width: 1; }
+  .ms-svg .ms-tick, .sp-svg .sp-tick { fill: var(--text-muted); font-size: 13px; }
+  .sp-svg .sp-label { fill: var(--text); font-size: 13px; font-weight: 600; }
+  .ms-svg .ms-bar { fill: var(--series-1); }
+  .sp-svg .sp-line { fill: none; stroke-width: 2.5; }
+  .sp-svg .sp-line-non { stroke: var(--series-1); }
+  .sp-svg .sp-line-frozen { stroke: var(--series-2, var(--text-muted)); stroke-dasharray: 6 4; }
+  .sp-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: var(--text-muted); margin: 0.4rem 0 0; }
+  .sp-swatch { display: inline-block; width: 1.4rem; height: 0; border-top: 3px solid var(--series-1); margin-left: 0.4rem; }
+  .sp-swatch:first-child { margin-left: 0; }
+  .sp-swatch-frozen { border-top: 3px dashed var(--series-2, var(--text-muted)); }
+  .pf-details { margin: 0.5rem 0 0; max-width: 46rem; }
+  .pf-details[data-sp="years"] { max-width: 60rem; }
+  .pf-details[data-sp="years"] .ad-table thead th { white-space: normal; vertical-align: bottom; }
+  .pf-details summary { cursor: pointer; color: var(--accent); font-size: 0.9rem; }
+  .ad-notes { font-size: 0.85rem; color: var(--text-muted); max-width: 46rem; padding-left: 1.1rem; }
+  .ad-notes li { margin: 0 0 0.35rem; }
+  .sp-govuk-list { margin: 0 0 0.5rem; padding-left: 1.1rem; }
+  .ad-source-list { margin: 0; }
+  .ad-source-list > div { margin: 0 0 0.9rem; }
+  .ad-source-list dt { font-weight: 600; }
+  .ad-source-list dd { margin: 0.15rem 0 0; font-size: 0.9rem; color: var(--text-muted); }
+</style>

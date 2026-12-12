@@ -1,0 +1,36 @@
+{
+  "dataset": "dwp_state_pension_abroad",
+  "publisher": "Department for Work and Pensions",
+  "cadence": "annual",
+  "landing": "https://www.gov.uk/government/publications/benefit-expenditure-and-caseload-tables-2026",
+  "note": "Figures are read from the table by scripts/build/build-fiscal-observed-lines.mjs into src/data/live/fiscal-observed-lines.json.",
+  "current": {
+    "fileName": "State-Pension-Expenditure-by-Country-2025-2026.ods",
+    "fileSha256": "097e59541a8483187f344a987d272670cc4b739e925d06e4330f9f4f6a26ef4b",
+    "sizeBytes": 70468,
+    "sourceUrl": "https://assets.publishing.service.gov.uk/media/6b0066d913d2d60fe05e3c30/State-Pension-Expenditure-by-Country-2025-2026..ods",
+    "edition": "Benefit expenditure and caseload tables 2026",
+    "landingPage": "https://www.gov.uk/government/publications/benefit-expenditure-and-caseload-tables-2026"
+  },
+  "attempts": [
+    {
+      "url": "https://assets.publishing.service.gov.uk/media/6b0066d913d2d60fe05e3c30/State-Pension-Expenditure-by-Country-2025-2026..ods",
+      "attempted_at": "2026-12-02T21:34:26.981Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "097e59541a8483187f344a987d272670cc4b739e925d06e4330f9f4f6a26ef4b",
+      "bytes": 70468,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "State-Pension-Expenditure-by-Country-2025-2026.ods",
+      "published_file_name": "State-Pension-Expenditure-by-Country-2025-2026..ods",
+      "attachment_title": "State Pension expenditure by country 2025 to 2026",
+      "landing_page": "https://www.gov.uk/government/publications/benefit-expenditure-and-caseload-tables-2026",
+      "edition": "Benefit expenditure and caseload tables 2026",
+      "edition_first_published_at": "2026-04-14T09:30:00+01:00",
+      "edition_updated_at": "2026-11-24T12:30:07+00:00",
+      "etag": "\"6b0066d9-11344\"",
+      "last_modified": "Fri, 20 Nov 2026 15:27:21 GMT"
+    }
+  ]
+}

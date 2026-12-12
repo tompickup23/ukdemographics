@@ -1,6 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import StatCard from "../components/StatCard.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import MigrationNav from "../components/MigrationNav.astro";
+import { DATA_LICENCE_URL, type StructuredDataNode } from "../lib/site";
+import { MIGRATION_SECTION, migrationBreadcrumbNode, migrationCrumbs, siteDatasetFields, sourceWork, spanInterval, yearEndingMonths } from "../lib/migration-section";
 import ltim from "../data/live/ons-ltim.json";
 import { formatDay } from "../lib/section-dates";
 
@@ -25,6 +29,30 @@ const shortLabel = (label: string) => label.replace(/(\d{2})$/, "20$1");
 const fallFromPeak = Math.round((1 - latest.net_migration_all / peak.net_migration_all) * 100);
 
 const tsAll = data.time_series_by_nationality.all;
+
+const PATH = MIGRATION_SECTION.href;
+const description = `Long-term international migration estimates, ${latest.period_long}. Net migration by nationality, the revision interval, the revisions tracker, and the gap between ONS, Home Office and DWP figures.`;
+// The span of the series on the page, read from its first and last period labels.
+const seriesSpan = [tsAll[0], tsAll[tsAll.length - 1]].map((r: any) => yearEndingMonths(r.period)).filter((s): s is { start: string; end: string } => s !== null);
+const structuredData: StructuredDataNode[] = [
+  migrationBreadcrumbNode(PATH, "Net migration"),
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: `Long-term international migration to and from the UK by nationality, ${data.source_title}`,
+    description,
+    ...siteDatasetFields(PATH),
+    license: DATA_LICENCE_URL,
+    dateModified: data.release_date,
+    ...(seriesSpan.length === 2 ? { temporalCoverage: spanInterval(seriesSpan) } : {}),
+    spatialCoverage: { "@type": "Place", name: "United Kingdom" },
+    variableMeasured: ["Long-term immigration", "Long-term emigration", "Net migration", "Net migration by nationality group", `${level} percent revision interval`],
+    isBasedOn: [
+      sourceWork("Office for National Statistics", data.source_title, data.source_url, data.release_date),
+      sourceWork("Office for National Statistics", `${data.source_title}: data tables`, data.dataset_url, data.release_date)
+    ]
+  }
+];
 
 // Net migration by nationality: latest period against the same period a year earlier.
 const groups = [
@@ -79,8 +107,10 @@ function fmtChange(v: number): string {
 
 <BaseLayout
   title="Net migration: ONS LTIM"
-  description={`Long-term international migration estimates, ${latest.period_long}. Net migration by nationality, the revision interval, the revisions tracker, and the gap between ONS, Home Office and DWP figures.`}
+  description={description}
+  structuredData={structuredData}
 >
+  <Breadcrumbs items={migrationCrumbs(PATH, "Net migration")} />
   <h1>Net migration</h1>
   <p class="desc">ONS long-term international migration, provisional estimates for the {latest.period_long}. Released {releasedDay}. Net migration was {fmtFull(latest.net_migration_all)}: {fmtFull(latest.immigration_all)} people arrived to stay and {fmtFull(latest.emigration_all)} left. That is {fallFromPeak} percent below the peak in the {peak.period_long}. The figure is provisional and ONS will revise it.</p>
 
@@ -102,6 +132,8 @@ function fmtChange(v: number): string {
     {fmtFull(netInterval.lower)} to {fmtFull(netInterval.upper)}.
     This is the range within which ONS expects its own later revisions of the {fmtFull(latest.net_migration_all)} figure to fall, with values near the middle the most likely. It is not a margin of error from a survey: the estimate is built from visa, travel, tax and benefit records.
   </div>
+
+  <p class="ts-note">Who arrived and who left by age, sex and nationality group, and what official records show by visa route: <a class="ad-link" href="/migration/arrivals-and-departures/">arrivals and departures</a>. What households send to other countries, and what comes back: <a class="ad-link" href="/migration/money-sent-abroad/">money sent abroad</a>. State Pension paid to people living outside Great Britain, frozen and uprated, and by country: <a class="ad-link" href="/migration/state-pension-paid-abroad/">State Pension paid abroad</a>. Every UK estimate of what immigrants paid and received in a year, each beside the UK-born figure from the same study: <a class="ad-link" href="/migration/fiscal-estimates/">estimates of what immigration costs or contributes</a>. Moves in from outside the UK and out of the UK for each region of England, Wales, county council area and council, from the ONS mid-year estimates: <a class="ad-link" href="/migration/by-region/">moves in and out of the UK by region</a>.</p>
 
   {releaseNotes.length > 0 && (
     <>
@@ -248,8 +280,12 @@ function fmtChange(v: number): string {
     ONS replaced the International Passenger Survey with the Home Office Borders and Immigration Data (HOBID) for EU and non-EU visa holders, and the Department for Work and Pensions Registration and Population Interaction Database (RAPID) for British nationals. The shift was applied retroactively from year ending June 2021 onwards. Estimates before that period use the older IPS method and are not directly comparable.
   </p>
   <p class="meth-text">
+    For England and Wales by region, county council area and council, from the ONS mid-year population estimates: <a href="/migration/by-region/">moves in and out of the UK by region</a>.
+  </p>
+  <p class="meth-text">
     Source: <a href={data.source_url} target="_blank" rel="noopener">{data.source_title}</a>, released {releasedDay}, with its <a href={data.dataset_url} target="_blank" rel="noopener">data tables</a> (Tables 1, 2, 4b, 5 and 6b). Companion ONS article: <a href="https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/articles/ukemigrationexplainedwhatweknowaboutbritsmovingabroad/2026-05-21" target="_blank" rel="noopener">UK emigration explained</a>. Independent commentary: <a href="https://migrationobservatory.ox.ac.uk/resources/briefings/long-term-international-migration-flows-to-and-from-the-uk/" target="_blank" rel="noopener">Migration Observatory</a>.
   </p>
+  <MigrationNav current={PATH} />
 </BaseLayout>
 
 <style>
@@ -317,5 +353,6 @@ function fmtChange(v: number): string {
 
   .meth-text { font-size: 0.88rem; color: var(--muted); max-width: 760px; margin: 0 0 0.75rem; line-height: 1.55; }
   /* Underlined so a link in the sentence is not told apart by colour alone. */
+  .ad-link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
   .meth-text a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 </style>

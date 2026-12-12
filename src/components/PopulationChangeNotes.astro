@@ -14,7 +14,9 @@ import {
   ESTIMATES_SOURCE_LINE,
   ESTIMATES_SOURCE_URL,
   REBASED_UNTIL,
+  ENGLAND_AND_WALES,
   isWhole,
+  proseName,
   signed,
   type Certainty,
   type Change
@@ -75,7 +77,9 @@ const lastRevised = certainty?.revisions.at(-1);
       "originating elsewhere in the UK" and out moves "terminating elsewhere in the UK"; international migration is moves
       "originating from outside the UK" and moves "terminating outside the UK".
     </li>
-    <li>Moves are counted as moves, not people, so someone who moves twice in a year counts twice.{whole && " For England and Wales as a whole, moves between councils cancel out, so the figure for the rest of the UK is the net flow to and from Scotland and Northern Ireland."}</li>
+    <li>Moves are counted as moves, not people, so someone who moves twice in a year counts twice.{whole && (change.code === ENGLAND_AND_WALES
+      ? " For England and Wales as a whole, moves between councils cancel out, so the figure for the rest of the UK is the net flow to and from Scotland and Northern Ireland."
+      : ` For ${proseName(change)} as a whole, moves between its councils cancel out, so the figure for the rest of the UK is the net flow across its boundary.`)}</li>
     <li>
       Other changes are, in ONS's words, the "estimated net effect of changes to special populations", which are prisoners, the armed forces
       and their dependants overseas, together with change "not attributed to a specific cause" and small boundary adjustments. For mid-{CHANGE_BASE_YEAR} to

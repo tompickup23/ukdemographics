@@ -19,7 +19,10 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "Themes",
     items: [
+      { href: "/population-pyramids/", label: "Population pyramids", desc: "Age and sex each year, every council" },
+      { href: "/population-change/", label: "Population change", desc: "Births, deaths and migration each year" },
       { href: "/pressure/", label: "Exposure Index", desc: "Demographic change exposure" },
+      { href: "/migration/", label: "Migration", desc: "Arrivals, departures, money sent abroad, fiscal estimates" },
       { href: "/schools/", label: "Schools", desc: "DfE school census" },
       { href: "/housing/", label: "Housing", desc: "Tenure, prices, stress" },
       { href: "/regional/", label: "Regional", desc: "9 English regions + nations" },
@@ -29,6 +32,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: "Research",
     items: [
       { href: "/findings/", label: "Findings", desc: "Published research" },
+      { href: "/data/", label: "Data downloads", desc: "CSV files for each place and dataset" },
       { href: "/releases/", label: "Releases", desc: "Version history" },
     ],
   },
@@ -228,7 +232,7 @@ function isActiveGroup(group: NavGroup): boolean {
     <div class="site-search-head">
       <div>
         <span class="tiny">Search the publication</span>
-        <h2 id="site-search-title">Pages, regions, and place profiles</h2>
+        <p id="site-search-title" class="site-search-title">Pages, regions, and place profiles</p>
       </div>
       <button class="source-pill" type="button" data-site-search-close>Close</button>
     </div>

@@ -1,0 +1,528 @@
+{
+  "dataset": "sbp_workers_remittances_uk",
+  "publisher": "State Bank of Pakistan",
+  "document": "Country-wise Workers' Remittances (Table No. 9), archive workbook",
+  "listing_title": "Country-wise Workers Remittances, Monthly, Updated on EasyData",
+  "listing_page": "https://www.sbp.org.pk/economic-data",
+  "listing_date": "10 November 2026",
+  "file": {
+    "url": "https://www.sbp.org.pk/assets/document/Homeremit_Arch.xlsx",
+    "sha256": "a8a3f8c523953927479ec09921149d6cbbd6477be13ba7e0e6bbcc81f4e27866",
+    "bytes": 213473,
+    "last_modified": "Tue, 10 Nov 2026 06:01:56 GMT"
+  },
+  "read": {
+    "read_at": "2026-12-03",
+    "method": "The State Bank's site refuses scripted requests (HTTP 403 from its bot protection; robots.txt itself returns 403). The workbook was opened in a browser on 3 December 2026 and its sheets read in the page: the row labelled U.K. (row 8 of each sheet) at every column headed FY in row 5. The file was not saved. Values are the stored cell values; value is that number rounded to two decimals, as the State Bank prints the older years.",
+    "held": false
+  },
+  "unit": "US$ million, current prices",
+  "period": "Pakistan fiscal years, July to June; 1972-73 is printed FY 73",
+  "counts": "Workers' remittances received in Pakistan through banks and money transfer firms, recorded by the country they were sent from. Row label U.K.",
+  "notes_verbatim": {
+    "July 2018 onwards !B41": "R: Revised",
+    "July 2018 onwards !B43": "1. Workers' remitances updates are no longer available on Economic Data Page of SBP website in this format. These data are now available on SBP EasyData at: (https://easydata.sbp.org.pk/apex/f?p=10:1:0:)",
+    "July 2018 onwards !B44": "2.  The data of Workers’ Remittances includes the conversions related to current transfers from Roshan Digital Accounts since September 2020.",
+    "July 2018 onwards !B45": "3. Data is based on original country of remitter from July,2019. The details of country wise revisions are available at: http://www.sbp.org.pk/departments/stats/AdvanceNotice.pdf",
+    "July 2018 onwards !B47": "# Encashments from FCBCs and FEBCs are added in Other Countries. It also includes EU countries not specified under group 6 above.",
+    "July 2010- Jun 2018!A40": "… Negligible amount"
+  },
+  "breaks": [
+    {
+      "from": "2019/20",
+      "note": "From July 2019 the State Bank records each remittance by the country of the person who sent it (note 3). Before that some transfers were recorded under the country of the money transfer firm that handled them. 2018/19 and earlier are on the old basis and are not comparable with 2019/20 and later."
+    },
+    {
+      "from": "2020/21",
+      "note": "From September 2020 the figures include conversions from Roshan Digital Accounts, accounts held in Pakistan by people living abroad (note 2)."
+    }
+  ],
+  "values": [
+    {
+      "fiscal_year": "1972/73",
+      "fy_label": "FY 73",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "P8",
+      "header_cell": "P5",
+      "stored_value": "72.13",
+      "value": 72.13
+    },
+    {
+      "fiscal_year": "1973/74",
+      "fy_label": "FY 74",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "AC8",
+      "header_cell": "AC5",
+      "stored_value": "55.379999999999995",
+      "value": 55.38
+    },
+    {
+      "fiscal_year": "1974/75",
+      "fy_label": "FY 75",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "AP8",
+      "header_cell": "AP5",
+      "stored_value": "74.11",
+      "value": 74.11
+    },
+    {
+      "fiscal_year": "1975/76",
+      "fy_label": "FY 76",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "BC8",
+      "header_cell": "BC5",
+      "stored_value": "54.379999999999988",
+      "value": 54.38
+    },
+    {
+      "fiscal_year": "1976/77",
+      "fy_label": "FY 77",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "BP8",
+      "header_cell": "BP5",
+      "stored_value": "49.289999999999992",
+      "value": 49.29
+    },
+    {
+      "fiscal_year": "1977/78",
+      "fy_label": "FY 78",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "CC8",
+      "header_cell": "CC5",
+      "stored_value": "76.690000000000012",
+      "value": 76.69
+    },
+    {
+      "fiscal_year": "1978/79",
+      "fy_label": "FY 79",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "CP8",
+      "header_cell": "CP5",
+      "stored_value": "119.12",
+      "value": 119.12
+    },
+    {
+      "fiscal_year": "1979/80",
+      "fy_label": "FY 80",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "DC8",
+      "header_cell": "DC5",
+      "stored_value": "149.72",
+      "value": 149.72
+    },
+    {
+      "fiscal_year": "1980/81",
+      "fy_label": "FY 81",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "DP8",
+      "header_cell": "DP5",
+      "stored_value": "184.92000000000002",
+      "value": 184.92
+    },
+    {
+      "fiscal_year": "1981/82",
+      "fy_label": "FY 82",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "EC8",
+      "header_cell": "EC5",
+      "stored_value": "121.31",
+      "value": 121.31
+    },
+    {
+      "fiscal_year": "1982/83",
+      "fy_label": "FY 83",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "EP8",
+      "header_cell": "EP5",
+      "stored_value": "161.71999999999997",
+      "value": 161.72
+    },
+    {
+      "fiscal_year": "1983/84",
+      "fy_label": "FY 84",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "FC8",
+      "header_cell": "FC5",
+      "stored_value": "141.78999999999996",
+      "value": 141.79
+    },
+    {
+      "fiscal_year": "1984/85",
+      "fy_label": "FY 85",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "FP8",
+      "header_cell": "FP5",
+      "stored_value": "135.97999999999999",
+      "value": 135.98
+    },
+    {
+      "fiscal_year": "1985/86",
+      "fy_label": "FY 86",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "GC8",
+      "header_cell": "GC5",
+      "stored_value": "223.27",
+      "value": 223.27
+    },
+    {
+      "fiscal_year": "1986/87",
+      "fy_label": "FY 87",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "GP8",
+      "header_cell": "GP5",
+      "stored_value": "204.93",
+      "value": 204.93
+    },
+    {
+      "fiscal_year": "1987/88",
+      "fy_label": "FY 88",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "HC8",
+      "header_cell": "HC5",
+      "stored_value": "215.88000000000005",
+      "value": 215.88
+    },
+    {
+      "fiscal_year": "1988/89",
+      "fy_label": "FY 89",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "HP8",
+      "header_cell": "HP5",
+      "stored_value": "171.05999999999997",
+      "value": 171.06
+    },
+    {
+      "fiscal_year": "1989/90",
+      "fy_label": "FY 90",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "IC8",
+      "header_cell": "IC5",
+      "stored_value": "178.16",
+      "value": 178.16
+    },
+    {
+      "fiscal_year": "1990/91",
+      "fy_label": "FY 91",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "IP8",
+      "header_cell": "IP5",
+      "stored_value": "180.04999999999998",
+      "value": 180.05
+    },
+    {
+      "fiscal_year": "1991/92",
+      "fy_label": "FY 92",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "JC8",
+      "header_cell": "JC5",
+      "stored_value": "137.01999999999998",
+      "value": 137.02
+    },
+    {
+      "fiscal_year": "1992/93",
+      "fy_label": "FY 93",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "JP8",
+      "header_cell": "JP5",
+      "stored_value": "114.01999999999998",
+      "value": 114.02
+    },
+    {
+      "fiscal_year": "1993/94",
+      "fy_label": "FY 94",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "KC8",
+      "header_cell": "KC5",
+      "stored_value": "101.19000000000001",
+      "value": 101.19
+    },
+    {
+      "fiscal_year": "1994/95",
+      "fy_label": "FY 95",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "KP8",
+      "header_cell": "KP5",
+      "stored_value": "109.96",
+      "value": 109.96
+    },
+    {
+      "fiscal_year": "1995/96",
+      "fy_label": "FY 96",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "LC8",
+      "header_cell": "LC5",
+      "stored_value": "109.74",
+      "value": 109.74
+    },
+    {
+      "fiscal_year": "1996/97",
+      "fy_label": "FY 97",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "LP8",
+      "header_cell": "LP5",
+      "stored_value": "97.940000000000012",
+      "value": 97.94
+    },
+    {
+      "fiscal_year": "1997/98",
+      "fy_label": "FY 98",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "MC8",
+      "header_cell": "MC5",
+      "stored_value": "98.83",
+      "value": 98.83
+    },
+    {
+      "fiscal_year": "1998/99",
+      "fy_label": "FY 99",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "MP8",
+      "header_cell": "MP5",
+      "stored_value": "73.589999999999989",
+      "value": 73.59
+    },
+    {
+      "fiscal_year": "1999/00",
+      "fy_label": "FY 00",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "NC8",
+      "header_cell": "NC5",
+      "stored_value": "73.27000000000001",
+      "value": 73.27
+    },
+    {
+      "fiscal_year": "2000/01",
+      "fy_label": "FY 01",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "NP8",
+      "header_cell": "NP5",
+      "stored_value": "81.39",
+      "value": 81.39
+    },
+    {
+      "fiscal_year": "2001/02",
+      "fy_label": "FY 02",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "OC8",
+      "header_cell": "OC5",
+      "stored_value": "151.93",
+      "value": 151.93
+    },
+    {
+      "fiscal_year": "2002/03",
+      "fy_label": "FY 03",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "OP8",
+      "header_cell": "OP5",
+      "stored_value": "273.83",
+      "value": 273.83
+    },
+    {
+      "fiscal_year": "2003/04",
+      "fy_label": "FY 04",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "PC8",
+      "header_cell": "PC5",
+      "stored_value": "333.94",
+      "value": 333.94
+    },
+    {
+      "fiscal_year": "2004/05",
+      "fy_label": "FY 05",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "PP8",
+      "header_cell": "PP5",
+      "stored_value": "371.86",
+      "value": 371.86
+    },
+    {
+      "fiscal_year": "2005/06",
+      "fy_label": "FY 06",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "QC8",
+      "header_cell": "QC5",
+      "stored_value": "438.65000000000003",
+      "value": 438.65
+    },
+    {
+      "fiscal_year": "2006/07",
+      "fy_label": "FY 07",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "QP8",
+      "header_cell": "QP5",
+      "stored_value": "430.04",
+      "value": 430.04
+    },
+    {
+      "fiscal_year": "2007/08",
+      "fy_label": "FY 08",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "RC8",
+      "header_cell": "RC5",
+      "stored_value": "458.87",
+      "value": 458.87
+    },
+    {
+      "fiscal_year": "2008/09",
+      "fy_label": "FY 09",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "RP8",
+      "header_cell": "RP5",
+      "stored_value": "605.59",
+      "value": 605.59
+    },
+    {
+      "fiscal_year": "2009/10",
+      "fy_label": "FY 10",
+      "sheet": "Jul 72 to  Jun 10",
+      "cell": "SC8",
+      "header_cell": "SC5",
+      "stored_value": "876.38000000000011",
+      "value": 876.38
+    },
+    {
+      "fiscal_year": "2010/11",
+      "fy_label": "FY 11",
+      "sheet": "July 2010- Jun 2018",
+      "cell": "P8",
+      "header_cell": "P5",
+      "stored_value": "1199.67",
+      "value": 1199.67
+    },
+    {
+      "fiscal_year": "2011/12",
+      "fy_label": "FY 12",
+      "sheet": "July 2010- Jun 2018",
+      "cell": "AC8",
+      "header_cell": "AC5",
+      "stored_value": "1521.1",
+      "value": 1521.1
+    },
+    {
+      "fiscal_year": "2012/13",
+      "fy_label": "FY 13",
+      "sheet": "July 2010- Jun 2018",
+      "cell": "AP8",
+      "header_cell": "AP5",
+      "stored_value": "1946.01",
+      "value": 1946.01
+    },
+    {
+      "fiscal_year": "2013/14",
+      "fy_label": "FY14",
+      "sheet": "July 2010- Jun 2018",
+      "cell": "BC8",
+      "header_cell": "BC5",
+      "stored_value": "2180.23",
+      "value": 2180.23
+    },
+    {
+      "fiscal_year": "2014/15",
+      "fy_label": "FY15",
+      "sheet": "July 2010- Jun 2018",
+      "cell": "BP8",
+      "header_cell": "BP5",
+      "stored_value": "2376.15",
+      "value": 2376.15
+    },
+    {
+      "fiscal_year": "2015/16",
+      "fy_label": "FY16",
+      "sheet": "July 2010- Jun 2018",
+      "cell": "CC8",
+      "header_cell": "CC5",
+      "stored_value": "2579.69",
+      "value": 2579.69
+    },
+    {
+      "fiscal_year": "2016/17",
+      "fy_label": "FY17",
+      "sheet": "July 2010- Jun 2018",
+      "cell": "CP8",
+      "header_cell": "CP5",
+      "stored_value": "2341.66",
+      "value": 2341.66
+    },
+    {
+      "fiscal_year": "2017/18",
+      "fy_label": "FY18",
+      "sheet": "July 2010- Jun 2018",
+      "cell": "DC8",
+      "header_cell": "DC5",
+      "stored_value": "2892.37",
+      "value": 2892.37
+    },
+    {
+      "fiscal_year": "2018/19",
+      "fy_label": "FY19",
+      "sheet": "July 2018 onwards ",
+      "cell": "P8",
+      "header_cell": "P5",
+      "stored_value": "3412.3100000000004",
+      "value": 3412.31
+    },
+    {
+      "fiscal_year": "2019/20",
+      "fy_label": "FY20",
+      "sheet": "July 2018 onwards ",
+      "cell": "AC8",
+      "header_cell": "AC5",
+      "stored_value": "2569.02",
+      "value": 2569.02
+    },
+    {
+      "fiscal_year": "2020/21",
+      "fy_label": "FY21",
+      "sheet": "July 2018 onwards ",
+      "cell": "AP8",
+      "header_cell": "AP5",
+      "stored_value": "4090.9507191799999",
+      "value": 4090.95
+    },
+    {
+      "fiscal_year": "2021/22",
+      "fy_label": "FY22",
+      "sheet": "July 2018 onwards ",
+      "cell": "BC8",
+      "header_cell": "BC5",
+      "stored_value": "4492.8875618718885",
+      "value": 4492.89
+    },
+    {
+      "fiscal_year": "2022/23",
+      "fy_label": "FY23",
+      "sheet": "July 2018 onwards ",
+      "cell": "BP8",
+      "header_cell": "BP5",
+      "stored_value": "4073.2352293500303",
+      "value": 4073.24
+    },
+    {
+      "fiscal_year": "2023/24",
+      "fy_label": "FY24",
+      "sheet": "July 2018 onwards ",
+      "cell": "CC8",
+      "header_cell": "CC5",
+      "stored_value": "4521.5259402510401",
+      "value": 4521.53
+    },
+    {
+      "fiscal_year": "2024/25",
+      "fy_label": "FY25",
+      "sheet": "July 2018 onwards ",
+      "cell": "CP8",
+      "header_cell": "CP5",
+      "stored_value": "5904.9330908127495",
+      "value": 5904.93
+    },
+    {
+      "fiscal_year": "2025/26",
+      "fy_label": "FY26",
+      "sheet": "July 2018 onwards ",
+      "cell": "DC8",
+      "header_cell": "DC5",
+      "stored_value": "6325.75782847972",
+      "value": 6325.76
+    }
+  ]
+}
