@@ -81,6 +81,15 @@ const STATIC_PAGE_ENTRIES: SiteSearchEntry[] = [
     searchText: "remittances money sent abroad personal transfers pakistan state bank eu eurostat romania poland state pension abroad balance of payments pink book"
   },
   {
+    href: "/migration/state-pension-paid-abroad/",
+    title: "State Pension paid abroad",
+    kind: "page",
+    kicker: "Migration",
+    description: "State Pension DWP paid to people whose address was outside Great Britain or not known, each year: frozen and uprated pensions, and every country of residence in DWP's own order. Money, not a count of people.",
+    priority: 110,
+    searchText: "state pension abroad overseas frozen pension uprated non frozen pensioners living abroad expat retire abroad dwp expenditure by country australia canada spain"
+  },
+  {
     href: "/migration/fiscal-estimates/",
     title: "What immigration costs or contributes: UK estimates",
     kind: "page",

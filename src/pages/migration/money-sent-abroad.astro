@@ -24,8 +24,6 @@ import {
   pakistanLatest,
   pakistanValues,
   pension,
-  pensionFirst,
-  pensionLatest,
   pensionValues,
   renderEurostatSvg,
   renderOnsSvg,
@@ -34,6 +32,7 @@ import {
   sbpM,
   usdM
 } from "../../lib/money-sent-abroad";
+import { SP_ABROAD_PATH, overseasSentence } from "../../lib/state-pension-abroad";
 
 // Every figure, year and date on this page is read at build time from
 // src/data/live/money-sent-abroad.json through src/lib/money-sent-abroad.ts.
@@ -123,9 +122,9 @@ const es2 = esEu27.filter((v) => v.value !== null).reverse();
 
   <section aria-labelledby="ms-sp">
     <h2 id="ms-sp" class="ad-h2">State Pension paid to people living abroad</h2>
-    <p class="ad-text">This is public money. In {pensionLatest.period} the {pension.publisher} paid {gbpM(pensionLatest.value)} of State Pension to people whose address was outside Great Britain or not known, against {gbpM(pensionFirst.value)} in {pensionFirst.period}, in the money of each year.</p>
+    <p class="ad-text">This is public money. {overseasSentence()} How it divides between frozen and uprated pensions, and every country of residence, is on the page <a href={SP_ABROAD_PATH}>State Pension paid abroad</a>.</p>
     <figure class="fp-panel">
-      <figcaption class="fp-caption"><span class="fp-group">State Pension paid outside Great Britain</span><span class="fp-period">£ million, UK financial years, money of each year</span></figcaption>
+      <figcaption class="fp-caption"><span class="fp-group">State Pension paid to people whose address was outside Great Britain or not known</span><span class="fp-period">£ million, UK financial years, money of each year</span></figcaption>
       <div class="ad-chart" set:html={renderPensionSvg("ms-sp-c")} />
     </figure>
     <details class="pf-details">

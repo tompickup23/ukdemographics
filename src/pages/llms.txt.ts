@@ -38,6 +38,7 @@ Observed figures (ONS, DfE, DWP, Home Office, DHSC) and projections are labelled
 - [National](${SITE_URL}/national/): England and Wales series
 - [Arrivals and departures](${SITE_URL}/migration/arrivals-and-departures/): who came to live in the UK and who left, by age, sex and broad nationality group, with stay rates and PAYE by visa route and Universal Credit by immigration status
 - [Money sent abroad](${SITE_URL}/migration/money-sent-abroad/): transfers paid abroad and received by UK households (ONS), remittances received in Pakistan from the UK (State Bank of Pakistan) and in EU countries (Eurostat), and State Pension paid abroad (DWP), each in its own currency
+- [State Pension paid abroad](${SITE_URL}/migration/state-pension-paid-abroad/): DWP State Pension paid to people whose address was outside Great Britain or not known, each year from 1995/96, frozen and non frozen pensions, and every country of residence for the latest year in DWP's own order; money, not a count of people
 - [What immigration costs or contributes: UK estimates](${SITE_URL}/migration/fiscal-estimates/): every UK estimate of the net fiscal effect of immigrants for a single year or span, each beside the same study's UK-born figure, with OBR scenarios, HMRC tax by nationality and asylum spending kept separate
 - [Findings](${SITE_URL}/findings/): short articles with their figures and sources
 

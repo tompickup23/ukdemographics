@@ -176,7 +176,7 @@ describe("fiscal observed lines: publisher titles and counting notes", () => {
 describe("fiscal observed lines: copy", () => {
   // Verbatim publisher text keeps its own punctuation; everything written here may not
   // use a dash. En and em dashes, and their entities, are refused everywhere.
-  const VERBATIM = new Set(["published_label", "published_title", "file_title", "attachment_title", "published_file_name"]);
+  const VERBATIM = new Set(["published_label", "published_text", "published_title", "file_title", "attachment_title", "published_file_name"]);
   const HARD = /[‒–—―]|&ndash;|&mdash;|&#821[12];/;
   const SPACED = /\s-\s/;
 
@@ -205,18 +205,18 @@ describe("fiscal observed lines: copy", () => {
   });
 });
 
-describe("fiscal observed lines: not on any page yet", () => {
-  it("nothing under src outside src/data imports the file", () => {
+describe("fiscal observed lines: which pages read it", () => {
+  it("only the State Pension paid abroad reader imports the file under src outside src/data", () => {
     const hits: string[] = [];
     const walkDir = (dir: string) => {
       for (const name of readdirSync(dir)) {
         const p = path.join(dir, name);
         if (p.startsWith(path.join("src", "data"))) continue;
         if (statSync(p).isDirectory()) walkDir(p);
-        else if (/\.(astro|ts|tsx|js|mjs|md|mdx)$/.test(name) && readFileSync(p, "utf8").includes("fiscal-observed-lines")) hits.push(p);
+        else if (/\.(astro|ts|tsx|js|mjs|md|mdx)$/.test(name) && /from\s+["'][^"']*fiscal-observed-lines\.json["']/.test(readFileSync(p, "utf8"))) hits.push(p);
       }
     };
     walkDir("src");
-    expect(hits).toEqual([]);
+    expect(hits).toEqual([path.join("src", "lib", "state-pension-abroad.ts")]);
   });
 });

@@ -15,8 +15,9 @@
  * from its manifest, or if a header or row label is not where this script expects it, so
  * a new edition with a moved table fails loudly instead of being read wrongly.
  *
- * Nothing on the site imports the output yet. The panel that shows it is step 3 of the
- * scope's work breakdown and is not built here.
+ * The DWP series is read by /migration/state-pension-paid-abroad/ (src/lib/state-pension-abroad.ts)
+ * and, for the overseas total only, by the money sent abroad page. The SLC and HMRC series
+ * are not read by any page yet.
  */
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -157,6 +158,19 @@ function buildDwp() {
     values.push(entry);
   }
 
+  // DWP's own notes under the tables, carried verbatim with their cells so the page can
+  // quote them (the definition of a non frozen rate country is A214).
+  const notes = [
+    [s1n, s1, "A13", /^Sources: DWP Accounting Data/],
+    [s1n, s1, "A14", /^Figures in £ million, nominal terms/],
+    ...["A213", "A214", "A215", "A216", "A217", "A218", "A219", "A220", "A221"].map((ref) => [s2n, s2, ref, /\S/])
+  ].map(([name, sheet, ref, pattern]) => {
+    const raw = sheet[ref] ? String(sheet[ref].v) : "";
+    if (!pattern.test(raw)) throw new Error(`${name}!${ref} reads "${raw}", expected ${pattern}`);
+    // Runs of spaces are closed up; every other character is kept as printed.
+    return { ref: { sheet: name, cell: ref }, published_text: raw.replace(/\s+/g, " ").trim() };
+  });
+
   return {
     id: "dwp_state_pension_abroad",
     title: "State Pension paid to people living outside Great Britain",
@@ -182,6 +196,7 @@ function buildDwp() {
       "Table 1a is rounded to the nearest £1 million and Table 2 to the nearest £0.1 million, each figure on its own, so parts can differ from printed totals by rounding.",
     note:
       "Counts money paid as State Pension to recipients recorded as living outside Great Britain or whose location is unknown, in £ million nominal, for each financial year 1995/96 to 2025/26, with each country of residence for 2025/26. Covers State Pension paid by DWP; Northern Ireland is not shown. It does not count recipients (that series is on Stat-Xplore only and is left out), and it says nothing about nationality, when people left, or their contribution record.",
+    published_notes: notes,
     values,
     checks: [
       ...values
@@ -441,7 +456,7 @@ const out = {
   dataset: "fiscal_observed_lines",
   built_by: "scripts/build/build-fiscal-observed-lines.mjs",
   note:
-    "The observed lines of the two sided ledger: published counts read cell by cell from three files, with no modelling and nothing derived. Each value keeps its sheet and cell. They sit beside any scenario and are never added to it. No page reads this file yet.",
+    "The observed lines of the two sided ledger: published counts read cell by cell from three files, with no modelling and nothing derived. Each value keeps its sheet and cell. They sit beside any scenario and are never added to it. The DWP series is shown on /migration/state-pension-paid-abroad/; the SLC and HMRC series are not shown on any page yet.",
   series,
   left_out: [
     {

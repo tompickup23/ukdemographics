@@ -1,7 +1,7 @@
 {
   "dataset": "fiscal_observed_lines",
   "built_by": "scripts/build/build-fiscal-observed-lines.mjs",
-  "note": "The observed lines of the two sided ledger: published counts read cell by cell from three files, with no modelling and nothing derived. Each value keeps its sheet and cell. They sit beside any scenario and are never added to it. No page reads this file yet.",
+  "note": "The observed lines of the two sided ledger: published counts read cell by cell from three files, with no modelling and nothing derived. Each value keeps its sheet and cell. They sit beside any scenario and are never added to it. The DWP series is shown on /migration/state-pension-paid-abroad/; the SLC and HMRC series are not shown on any page yet.",
   "series": [
     {
       "id": "dwp_state_pension_abroad",
@@ -31,6 +31,19 @@
       "does_not_show": "It does not count people: State Pension caseload by country of residence is published on DWP Stat-Xplore, which needs an account and an API key, so it is left out. It does not show the recipient's nationality, when they left Great Britain, or how many contribution years they built here. Real terms tables (1b and 3) are not carried. The EEA row is part of the overseas total and overlaps the frozen and non frozen rows, so it is not a further part.",
       "rounding": "Table 1a is rounded to the nearest £1 million and Table 2 to the nearest £0.1 million, each figure on its own, so parts can differ from printed totals by rounding.",
       "note": "Counts money paid as State Pension to recipients recorded as living outside Great Britain or whose location is unknown, in £ million nominal, for each financial year 1995/96 to 2025/26, with each country of residence for 2025/26. Covers State Pension paid by DWP; Northern Ireland is not shown. It does not count recipients (that series is on Stat-Xplore only and is left out), and it says nothing about nationality, when people left, or their contribution record.",
+      "published_notes": [
+        {"ref":{"sheet":"SP1_Rounded","cell":"A13"},"published_text":"Sources: DWP Accounting Data; 5% sample data (up to 2001/02) and WPLS 100% quarterly data (from 2002/03)"},
+        {"ref":{"sheet":"SP1_Rounded","cell":"A14"},"published_text":"Figures in £ million, nominal terms, rounded to nearest million."},
+        {"ref":{"sheet":"SP2_Rounded","cell":"A213"},"published_text":"Figures in £ million, nominal terms, rounded to nearest £0.1 million."},
+        {"ref":{"sheet":"SP2_Rounded","cell":"A214"},"published_text":"** These countries are \"Non-Frozen rate\" countries: people living in these countries get their State Pension uprated in the same way as people living in the United Kingdom."},
+        {"ref":{"sheet":"SP2_Rounded","cell":"A215"},"published_text":"¹ From 2022/23, expenditure for Alderney and Sark is counted as expenditure in Guernsey."},
+        {"ref":{"sheet":"SP2_Rounded","cell":"A216"},"published_text":"² Before 2022/23, only expenditure from Antigua was included in this row. From 2022/23 onwards expenditure for Antigua and Barbuda is included."},
+        {"ref":{"sheet":"SP2_Rounded","cell":"A217"},"published_text":"³ From 2022/23, expenditure for Ascension, St Helena and Tristan da Cunha is counted under St Helena & Deps."},
+        {"ref":{"sheet":"SP2_Rounded","cell":"A218"},"published_text":"⁴ Before 2022/23, Cambodia, Eswatini, Madagascar and North Macedonia were published as Kampuchea, Swaziland, Malagasy Republic and FYR Macedonia. For the 2022/23 publication these names were corrected."},
+        {"ref":{"sheet":"SP2_Rounded","cell":"A219"},"published_text":"¬* Only the French part of St. Martins is \"Non-Frozen rate\"."},
+        {"ref":{"sheet":"SP2_Rounded","cell":"A220"},"published_text":"^* The category \"Tours\" relates to individuals 'on tour' i.e. those on a cruise or holiday that is longer than usual. From 2022/23, these cases are included in the \"Abroad - unknown or no information held\" category."},
+        {"ref":{"sheet":"SP2_Rounded","cell":"A221"},"published_text":"The \"Abroad - unknown or no information held\" category also includes \"Not yet recorded\" cases that were previously included in the others category. This only affects figures from 2008/09 onwards as prior to that there were no \"Not yet recorded\" cases"}
+      ],
       "values": [
         {"id":"great_britain.1995/96","table":"Table 1a","row":"great_britain","label":"Great Britain","published_label":"Great Britain","period":"1995/96","unit":"£ million, nominal","value":29008,"ref":{"sheet":"SP1_Rounded","cell":"B5"}},
         {"id":"great_britain.1996/97","table":"Table 1a","row":"great_britain","label":"Great Britain","published_label":"Great Britain","period":"1996/97","unit":"£ million, nominal","value":30981,"ref":{"sheet":"SP1_Rounded","cell":"C5"}},
