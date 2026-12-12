@@ -24,6 +24,12 @@ export const RELEASES_DESCRIPTION =
 const ENTRIES: ReleaseEntry[] = [
   {
     date: "2026-12-12",
+    title: "Constituency population and age at mid-2025, from ONS",
+    summary: "Each of the 575 constituency pages in England and Wales now shows the ONS estimate of the people usually living in the seat at 30 June 2025, with the median age and the shares aged 0 to 17, 18 to 64 and 65 and over, beside England and Wales. The figures replace the snapshot the site had estimated from council figures by postcode share. They are from ONS, Population estimates by output areas, electoral, health and other geographies, England and Wales: mid-2025, revised mid-2022 to mid-2024, published 1 December 2026, which ONS publishes for constituencies only on Nomis (dataset PESTOA2021) and classes as official statistics in development. The seats add exactly to the ONS mid-2025 estimates for England and for Wales. The 57 Scottish seats are outside the release and have no population figure; each of their pages now says why. Each constituency CSV now carries the same figures.",
+    sourceUrl: "https://ukdemographics.co.uk/constituencies/"
+  },
+  {
+    date: "2026-12-12",
     title: "Correction: projected crossing years in the Blackburn and Birmingham findings",
     summary: "The Blackburn finding gave single years for four Lancashire councils falling below half White British: Blackburn with Darwen 2027, Pendle around 2034, Preston around 2037 and Burnley around 2050. The Birmingham finding repeated Blackburn's 2027 and placed Birmingham's Muslim share passing half in the middle of the 2040s. The model projects 2031, 2041, 2051 and 2061 only, and those years had been read off a straight line drawn between them, which the place pages stopped doing in October 2026. Both findings now give the decade in which the projection first falls below or passes half: Blackburn with Darwen between 2021 and 2031, Pendle and Preston between 2031 and 2041, Burnley between 2041 and 2051, and Birmingham's Muslim share between 2041 and 2051. The Blackburn finding now also says that Burnley's 2051 projection, 49.2%, sits inside the model's own 95% band of 45.6% to 55.2%, and that the cohort-component model gives 55.8% for the same year. No projected share changes. Both findings carry a dated correction.",
     sourceUrl: "https://ukdemographics.co.uk/findings/blackburn-minority-wb-2027/"

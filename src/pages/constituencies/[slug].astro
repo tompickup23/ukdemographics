@@ -2,7 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import CiteThisPage from "../../components/CiteThisPage.astro";
 import { constituencyCitation } from "../../lib/cite";
-import { PCON_SOURCES, pconCsvLatestDate, pconCsvPath } from "../../lib/pcon-downloads";
+import { pconCsvLatestDate, pconCsvPath, pconSourcesFor } from "../../lib/pcon-downloads";
 import StatCard from "../../components/StatCard.astro";
 import RaceBar from "../../components/RaceBar.astro";
 import MiniMap from "../../components/MiniMap.astro";
@@ -20,6 +20,17 @@ import {
 import { buildAbsoluteUrl, buildConstituencyStructuredData, getPublicPlaceAreas, slugifyAreaName } from "../../lib/site";
 import { buildConstituencyDescription, generalElectionYear, pconDatasetDate } from "../../lib/search-listing";
 import { getPconDemographics } from "../../lib/pcon-demographics";
+import {
+  ENGLAND_AND_WALES_POPULATION,
+  PCON_POPULATION_DAY,
+  PCON_POPULATION_LABEL,
+  PCON_POPULATION_PUBLISHED_DAY,
+  PCON_POPULATION_SOURCE,
+  PCON_POPULATION_STATUS,
+  getPconPopulation,
+  sharePct,
+} from "../../lib/pcon-population";
+import { PYRAMID_ACCURACY_NOTE } from "../../lib/age-pyramid";
 import { partyColour } from "../../lib/party-colours";
 import pipPcon from "../../data/live/pip-pcon.json";
 
@@ -50,7 +61,18 @@ const pipMonthLabel = (() => {
   return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 })();
 const pipClaimants = getPipClaimantsForPcon(pcon.code);
-const demog = getPconDemographics(pcon);
+// The ONS estimate for the seat itself, where the small area release covers it
+// (England and Wales). It takes the place of the snapshot built from council
+// figures by postcode share; a seat with no ONS figure keeps that snapshot.
+const population = getPconPopulation(pcon.code);
+const populationSource = PCON_POPULATION_SOURCE;
+const ew = ENGLAND_AND_WALES_POPULATION;
+const demog = population ? null : getPconDemographics(pcon);
+const AGE_BANDS = [
+  { key: "0-17", label: "Aged 0 to 17" },
+  { key: "18-64", label: "Aged 18 to 64" },
+  { key: "65+", label: "Aged 65 and over" },
+] as const;
 // The same seat on UK Elections and UK Places, only where its address was in that
 // site's sitemap snapshot (scripts/build/build-sister-links.mjs).
 const sisterLinks = constituencySisterLinks(pcon.slug, pcon.name);
@@ -89,6 +111,7 @@ const pageDescription = buildConstituencyDescription(pcon.name, {
   mp: !!mp,
   pip: pipClaimants != null,
   demographics: !!demog,
+  populationLabel: population ? PCON_POPULATION_LABEL : null,
   localAuthorities: constituentLasWithPages.length > 0,
 });
 const canonicalUrl = buildAbsoluteUrl(`/constituencies/${pcon.slug}/`);
@@ -98,6 +121,7 @@ const structuredData = buildConstituencyStructuredData(pcon, {
   description: pageDescription,
   snapshotDate: pconDatasetDate(),
   generalElectionYear: generalElectionYear(),
+  officialPopulation: !!population,
 });
 ---
 
@@ -205,6 +229,50 @@ const structuredData = buildConstituencyStructuredData(pcon, {
     </section>
   )}
 
+  {population && populationSource && (
+    <section class="section" id="population">
+      <h2>Population and age, {PCON_POPULATION_LABEL}</h2>
+      <p class="section-desc">
+        The ONS estimate for this constituency of the people usually living here on {PCON_POPULATION_DAY}, with England and Wales beside it.
+      </p>
+      <div class="stat-card-row">
+        <StatCard
+          value={population.population.toLocaleString("en-GB")}
+          label={`Residents, ${PCON_POPULATION_LABEL}`}
+          note="ONS estimate"
+        />
+        <StatCard
+          value={population.medianAge.toFixed(1)}
+          label="Median age"
+          compare={ew ? `England and Wales: ${ew.medianAge.toFixed(1)}` : null}
+        />
+        {AGE_BANDS.map((b) => (
+          <StatCard
+            value={sharePct(population.bands[b.key], population.population)}
+            label={b.label}
+            compare={ew ? `England and Wales: ${sharePct(ew.bands[b.key], ew.population)}` : null}
+          />
+        ))}
+      </div>
+      <p class="section-note">
+        Source: {populationSource.publisher}, <a href={populationSource.releaseUrl}><cite data-dash-ok>{populationSource.title}</cite></a>, published {PCON_POPULATION_PUBLISHED_DAY}. The figures are its {PCON_POPULATION_LABEL} estimates for {populationSource.geography}, by single year of age and sex, which ONS publishes only on Nomis, as the dataset <a href={populationSource.datasetUrl}><cite data-dash-ok>{populationSource.datasetName}</cite></a> ({populationSource.datasetReference}). ONS classes its constituency estimates as official statistics in development.
+      </p>
+      <p class="section-note">
+        The count is of people usually resident in the constituency. Median age and the three age bands are worked out here from the single years of age.{" "}
+        {PYRAMID_ACCURACY_NOTE}
+      </p>
+    </section>
+  )}
+
+  {!population && PCON_POPULATION_STATUS === "published" && pcon.country === "Scotland" && (
+    <section class="section" id="population">
+      <h2>Population and age</h2>
+      <p class="section-note">
+        No ONS population figure for this seat. The ONS constituency estimates ({PCON_POPULATION_LABEL}, {populationSource?.datasetReference}) cover England and Wales only; Scottish seats are outside that release.
+      </p>
+    </section>
+  )}
+
   {demog && (
     <section class="section" id="demographics">
       <h2>Demographic snapshot, estimated</h2>
@@ -259,10 +327,10 @@ const structuredData = buildConstituencyStructuredData(pcon, {
   <SisterSiteLinks links={sisterLinks} placeName={pcon.name} />
 
   <CiteThisPage
-    citation={constituencyCitation({ title: pageTitle, url: canonicalUrl, year: pconCsvLatestDate().slice(0, 4), sources: Object.values(PCON_SOURCES), csvPath: pconCsvPath(pcon.slug) }).text}
+    citation={constituencyCitation({ title: pageTitle, url: canonicalUrl, year: pconCsvLatestDate().slice(0, 4), sources: pconSourcesFor(pcon.code), csvPath: pconCsvPath(pcon.slug) }).text}
     csvPath={pconCsvPath(pcon.slug)}
     placeName={pcon.name}
-    csvNote={`The CSV holds the election result, PIP count and postcode shares shown above, with a source and date for each row${demog ? "; the estimated snapshot is not in it" : ""}`}
+    csvNote={`The CSV holds the election result, PIP count${population ? ", ONS population and age figures" : ""} and postcode shares shown above, with a source and date for each row${demog ? "; the estimated snapshot is not in it" : ""}`}
   />
 </BaseLayout>
 

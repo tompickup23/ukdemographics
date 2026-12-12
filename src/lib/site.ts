@@ -390,6 +390,8 @@ interface ConstituencyStructuredDataOptions {
   description: string;
   snapshotDate: string | null;
   generalElectionYear: number | null;
+  /** True when the page carries the ONS estimate for the seat itself. */
+  officialPopulation?: boolean;
   /** The page's CSV (search plan action 8): only figures the page shows, with source and date columns. */
   csv?: { path: string; dateModified: string | null };
 }
@@ -437,13 +439,17 @@ export function buildConstituencyStructuredData(
       measurementTechnique: [
         ge != null ? `UK Parliament general election results, ${ge}` : "UK Parliament general election results",
         "DWP Stat-Xplore Personal Independence Payment claimant counts",
-        "Local authority Census 2021 profiles aggregated by postcode share and population"
+        options.officialPopulation
+          ? "ONS small area population estimates for parliamentary constituencies (Nomis dataset PESTOA2021)"
+          : "Local authority Census 2021 profiles aggregated by postcode share and population"
       ],
       spatialCoverage: { "@id": areaId },
       citation: [
         { "@type": "WebPage", name: "UK Parliament Members API", url: "https://members-api.parliament.uk/" },
         { "@type": "WebPage", name: "DWP Stat-Xplore", url: "https://stat-xplore.dwp.gov.uk/" },
-        { "@type": "CreativeWork", name: "ONS Census 2021", url: "https://www.ons.gov.uk/census" },
+        options.officialPopulation
+          ? { "@type": "Dataset", name: "ONS Population estimates, small area (PESTOA2021)", url: "https://www.nomisweb.co.uk/datasets/pestoa2021" }
+          : { "@type": "CreativeWork", name: "ONS Census 2021", url: "https://www.ons.gov.uk/census" },
         { "@type": "WebPage", name: "UK Demographics methodology and limitations", url: buildAbsoluteUrl("/methodology/") }
       ],
       creator: { "@id": `${SITE_URL}/#organization` },
@@ -453,13 +459,16 @@ export function buildConstituencyStructuredData(
         "Sitting MP",
         "General election vote shares",
         "PIP claimants",
-        "Ethnic composition (estimated from council figures)",
-        "Country of birth (estimated from council figures)"
+        ...(options.officialPopulation
+          ? ["Population by age and sex (ONS mid-year estimate)"]
+          : ["Ethnic composition (estimated from council figures)", "Country of birth (estimated from council figures)"])
       ],
       ...(options.csv ? {
         distribution: [{
           "@type": "DataDownload",
-          name: `${pcon.name}: general election result, PIP claimants and local authority postcode shares`,
+          name: options.officialPopulation
+            ? `${pcon.name}: general election result, PIP claimants, ONS population and age, and local authority postcode shares`
+            : `${pcon.name}: general election result, PIP claimants and local authority postcode shares`,
           encodingFormat: "text/csv",
           contentUrl: buildAbsoluteUrl(options.csv.path),
           license: DATA_LICENCE_URL,
