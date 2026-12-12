@@ -113,7 +113,7 @@ const ethLabels = eth.years.map((y) => yearLabel(eth.ind, y));
           </div>
           <details class="pm-details">
             <summary>Change since mid-{popFirst}, every year</summary>
-            <div class="pm-table-wrap pm-scroll">
+            <div class="pm-table-wrap pm-scroll" tabindex="0" role="region" aria-label={`Change in population since mid-${popFirst}, every year, table`}>
               <table class="pm-table">
                 <caption>Change in the estimated population compared with mid-{popFirst}, A to Z. Source: {pop.ind.source(popLast)}.</caption>
                 <thead><tr><th scope="col">Council</th>{pop.years.map((y) => <th scope="col">{y}</th>)}</tr></thead>
@@ -175,7 +175,7 @@ const ethLabels = eth.years.map((y) => yearLabel(eth.ind, y));
           </div>
           <details class="pm-details">
             <summary>All six groups, 2011 and 2021</summary>
-            <div class="pm-table-wrap pm-scroll">
+            <div class="pm-table-wrap pm-scroll" tabindex="0" role="region" aria-label="Ethnic groups, 2011 and 2021, table">
               <table class="pm-table">
                 <caption>Share of usual residents in each ethnic group, A to Z. Source: ONS Census 2011 table KS201EW and Census 2021 table TS021.</caption>
                 <thead><tr><th scope="col">Council</th><th scope="col">Census</th>{GROUPS.map((g) => <th scope="col">{g.label}</th>)}</tr></thead>

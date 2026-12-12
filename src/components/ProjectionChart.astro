@@ -256,6 +256,7 @@ const ariaLabel =
 
   <details class="proj-table">
     <summary>Show the figures</summary>
+    <div class="proj-scroll" tabindex="0" role="region" aria-label={`${title}, table`}>
     <table>
       <caption class="visually-hidden">{title}</caption>
       <thead>
@@ -278,6 +279,7 @@ const ariaLabel =
         ))}
       </tbody>
     </table>
+    </div>
   </details>
 
   {source && <figcaption class="proj-source">Source: {source}</figcaption>}
@@ -326,6 +328,8 @@ const ariaLabel =
     padding: 0.2rem 0; user-select: none;
   }
   .proj-table summary:hover { color: var(--text, inherit); }
+  /* A table wider than the chart scrolls inside its own box rather than widening the page. */
+  .proj-scroll { overflow-x: auto; contain: inline-size; }
   .proj-table table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
   .proj-table th, .proj-table td {
     padding: 0.28rem 0.5rem; text-align: right;

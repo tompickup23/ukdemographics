@@ -10,8 +10,8 @@
  * Place pages use the listing format that won the October 2026 test, arm B
  * (docs/seo/README.md, "Result"), led since December 2026 by the ONS mid-year
  * estimate (R357): the plain name and "population" first, then the latest
- * estimate, its change since mid-2011 and the median age, then the Census
- * topics. The test's other arms are retired; the assignment that ran it is
+ * estimate, its change since mid-2011 and the median age, then as many of the
+ * Census topics as fit in about 160 characters (R622). The test's other arms are retired; the assignment that ran it is
  * kept in listing-arm.ts for the record.
  */
 import rawProjections from "../data/live/ethnic-projections.json";
@@ -186,13 +186,48 @@ function coverageTopics(c: PlaceCoverage, counted: boolean): string {
   ]);
 }
 
+/** The longest a place description runs to when the name allows: search results show about 155 to 160 characters. */
+export const PLACE_DESCRIPTION_MAX = 160;
+
+/**
+ * The second sentence of a place description: the Census and ethnicity always, then
+ * arrivals, housing, schools and services, in that order, for as many as fit in
+ * PLACE_DESCRIPTION_MAX with the lead sentence of a place with this name. Topics are
+ * never reordered to fit, so a long name drops the last ones first.
+ */
+function placeDescriptionLead(areaName: string, e: PlaceEstimateFacts): string {
+  const change = `${e.changePct >= 0 ? "up" : "down"} ${pct(Math.abs(e.changePct))} since mid-${e.baseYear}`;
+  const age = e.medianAge != null ? `; median age ${e.medianAge.toFixed(1)}` : "";
+  return `${areaName} had ${count(e.population)} residents at mid-${e.year} (ONS), ${change}${age}.`;
+}
+
+function descriptionTopics(c: PlaceCoverage): string {
+  const leadLength = placeDescriptionLead(c.areaName, c.estimate!).length + 1;
+  const sentence = (topics: string[]) => `Also covers the ${joinList(topics)}.`;
+  const topics = [c.censusYear != null ? `${c.censusYear} Census` : "Census", "ethnicity"];
+  const optional = [
+    c.arrivalsSince != null ? "arrivals" : "",
+    c.hasHousing ? "housing" : "",
+    c.hasSchools ? "schools" : "",
+    c.hasServices ? "services" : "",
+  ].filter(Boolean);
+  for (const t of optional) {
+    if (leadLength + sentence([...topics, t]).length > PLACE_DESCRIPTION_MAX) break;
+    topics.push(t);
+  }
+  return sentence(topics);
+}
+
 /**
  * The place listing.
  *
  * With an ONS mid-year estimate (every place since R359), the title leads with
  * the plain name, "population" and the latest estimate, and the description
  * gives the estimate, its change since mid-2011 and the median age before the
- * Census topics (R357, December 2026). The year in the title is the estimate's
+ * Census topics (R357, December 2026). Since R622 (12 December 2026) the
+ * description keeps to PLACE_DESCRIPTION_MAX characters, about one search
+ * result: the three figures are kept as they were and the topic list is cut
+ * to fit, and the full list moved to the profile line under the estimate. The year in the title is the estimate's
  * own reference year, so it always matches the figure beside it. No ethnic
  * group is named and no share of the population is quoted.
  *
@@ -208,23 +243,19 @@ export function buildPlaceListing(c: PlaceCoverage, updatedIso: string | null): 
 
   if (c.estimate) {
     const e = c.estimate;
-    const change = `${e.changePct >= 0 ? "up" : "down"} ${pct(Math.abs(e.changePct))} since mid-${e.baseYear}`;
-    const age = e.medianAge != null ? `, with a median age of ${e.medianAge.toFixed(1)}` : "";
-    const after = joinList([
-      populationPhrase(c, true),
-      compositionPhrase(c),
-      c.arrivalsSince != null ? `arrivals since ${c.arrivalsSince}` : "",
-      c.hasHousing ? "housing" : "",
-      c.hasSchools ? "schools" : "",
-      c.hasServices ? "services" : "",
-    ]);
-    const topics = coverageTopics(c, true);
+    const lead = placeDescriptionLead(c.areaName, e);
     return {
       title: `${c.areaName} population: ${count(e.population)} at mid-${e.year}, demographics and ethnicity`,
-      description: `${c.areaName} had ${count(e.population)} residents at mid-${e.year}, the latest ONS estimate, ${change}${age}. The profile adds the ${after}.`,
-      summary: updatedIso != null
-        ? `Updated ${formatMonthYear(updatedIso)}, this profile covers ${topics}, drawn from ${SOURCES_CLAUSE}.`
-        : `This profile covers ${topics}, drawn from ${SOURCES_CLAUSE}.`,
+      description: `${lead} ${descriptionTopics(c)}`,
+      summary: `${updatedIso != null ? `Updated ${formatMonthYear(updatedIso)}. ` : ""}Covers ${joinList([
+        `the ONS mid-${e.year} estimate`,
+        c.censusYear != null ? `the ${c.censusYear} Census count` : "",
+        compositionPhrase(c),
+        c.arrivalsSince != null ? `arrivals since ${c.arrivalsSince}` : "",
+        c.hasHousing ? "housing" : "",
+        c.hasSchools ? "schools" : "",
+        c.hasServices ? "services" : "",
+      ])}, from ${SOURCES_CLAUSE}.`,
     };
   }
 

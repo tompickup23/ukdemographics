@@ -76,7 +76,7 @@ const ariaLabel =
         <div class="eth-bar-track">
           {bar.segments.map(seg => (
             <div
-              class={`eth-segment eth-ink-${groupInk[seg.key]}`}
+              class={`eth-segment eth-ink-${groupInk[seg.key]}${seg.pct < 14 ? " eth-seg-narrow" : ""}`}
               style={`width: ${seg.pct}%; background: ${seg.color};`}
               title={`${seg.label}: ${seg.pct.toFixed(1)}%`}
             >
@@ -168,7 +168,7 @@ const ariaLabel =
     gap: 0.35rem;
   }
   .eth-proj-badge {
-    font-size: 0.62rem;
+    font-size: 0.75rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -196,7 +196,7 @@ const ariaLabel =
   /* Each label takes the ink that passes on its own segment, 4.5:1 or more in both
      schemes (src/lib/ethnic-palette.ts; maps plan v2.2, issues I17 and I24). */
   .eth-seg-label {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: var(--on-fill-light);
     pointer-events: none;
@@ -244,7 +244,7 @@ const ariaLabel =
   .eth-table th { font-weight: 600; }
   .eth-table tbody th, .eth-table thead th:first-child { text-align: left; }
   .eth-table td { font-variant-numeric: tabular-nums; }
-  .eth-modelled { display: block; font-weight: 400; color: var(--muted); font-size: 0.85em; }
+  .eth-modelled { display: block; font-weight: 400; color: var(--muted); font-size: 0.75rem; }
   .visually-hidden {
     position: absolute; width: 1px; height: 1px;
     padding: 0; margin: -1px; overflow: hidden;
@@ -257,6 +257,8 @@ const ariaLabel =
        bar was drawn over it. */
     .eth-year { font-size: 0.78rem; flex-direction: column; align-items: flex-start; gap: 0.1rem; }
     .eth-proj-badge { padding: 0 0.25rem; }
-    .eth-seg-label { font-size: 0.62rem; }
+    /* 12 px labels fit a segment of 14% or more at 375 px; narrower segments keep their
+       value in the table under the bars rather than print past their edge. */
+    .eth-seg-narrow .eth-seg-label { display: none; }
   }
 </style>

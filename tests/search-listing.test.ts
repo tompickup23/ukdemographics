@@ -5,6 +5,7 @@ import {
   buildConstituencyDescription,
   buildPlaceDirectAnswer,
   buildPlaceListing,
+  PLACE_DESCRIPTION_MAX,
   buildRegionListing,
   censusYear,
   listingHorizon,
@@ -154,7 +155,21 @@ describe("place listing led by the ONS mid-year estimate (R357, December 2026)",
         expectHouseStyle(text);
       }
       expect(l.description).toMatch(new RegExp(`(up|down) ${Math.abs(e.changePct).toFixed(1)}% since mid-${e.baseYear}`));
-      if (e.medianAge != null) expect(l.description).toContain(`median age of ${e.medianAge.toFixed(1)}`);
+      if (e.medianAge != null) expect(l.description).toContain(`median age ${e.medianAge.toFixed(1)}`);
+    }
+  });
+
+  it("keeps every description to about one search result line, figures intact (R622)", () => {
+    for (const code of codes) {
+      const c = withEstimate(code);
+      const e = c.estimate!;
+      const d = buildPlaceListing(c, updated).description;
+      expect(d.length, d).toBeLessThanOrEqual(PLACE_DESCRIPTION_MAX);
+      expect(d).toContain(`${e.population.toLocaleString("en-GB")} residents at mid-${e.year}`);
+      expect(d).toContain(`${Math.abs(e.changePct).toFixed(1)}% since mid-${e.baseYear}`);
+      if (e.medianAge != null) expect(d).toContain(`median age ${e.medianAge.toFixed(1)}`);
+      expect(d).toContain(`${censusYear()} Census`);
+      expect(d).toContain("ethnicity");
     }
   });
 
