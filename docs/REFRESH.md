@@ -46,6 +46,8 @@ There are two ways, and each opens an issue labelled `refresh-failed`.
 - **An ingest failed.** The workflow keeps one open issue titled "Data refresh: an ingest failed". It names each failed ingest and quotes the end of its fetch and transform logs. Each fetch names the publisher and the URL it could not use. The issue is rewritten on every failing run and closed by the first run in which all six ingests pass.
 - **The refreshed data failed `npm test`.** The data is pushed to a `data/refresh-failed-<date>` branch instead of main, and an issue titled "Data refresh failed the tests (<date>)" links the run and the branch.
 
+A new edition fails the tests on purpose. `tests/section-dates.test.ts` checks that each series' row in `src/data/lookups/release-calendar.json` carries the same edition date as the refreshed data file, and that row is kept by hand: its label, source page and the publisher's statement of the next release have to be read from the publisher, not from the data. When the log shows a new edition, check it on the publisher's page, then move that row (label, `lastUpdated`, `lastUpdatedNote`, `sourceUrl` and `next`, with the quote and the date it was read) in the same PR as the parked data. The 23 November 2026 run is the worked example: Council Taxbase 2026 in England, first published 18 November 2026.
+
 To tell whose fix it is, open the publisher's page named in the log. A moved file, a renamed sheet or column, or a new edition's layout is the script's to fix: change the script and add a fixture test for the new shape, as `tests/test_asc_schema.py` does for the DHSC workbook. A withdrawn file, a gated page or a refusal is the publisher's: the fetch should fail with a message naming the publisher and the URL, and the dataset waits.
 
 ## Running it locally
@@ -71,6 +73,40 @@ python3 scripts/transform/transform_asc.py
 ```
 
 A local run writes to the manifests. Commit them only with the data they describe, as the workflow does.
+
+## Datasets refreshed by hand: arrivals and departures
+
+Four datasets added in December 2026 for the arrivals and departures section are not in the weekly workflow and not in `release-calendar.json`. Each is refreshed by hand when its publisher releases a new edition, and the diff is read before it is committed. Raw files stay out of git; the folder for each new source holds its own `.gitignore`.
+
+| Output | Publisher and source | Fetch | Transform | Test | Next release |
+|---|---|---|---|---|---|
+| `migration-flows.json` | ONS, Long-term international migration, provisional, Tables 7a to 7d (immigration, emigration and net migration by age and sex for British, EU+ visa, EU+ settled and non-EU+ nationals) | None. Uses the workbook already held for `ons-ltim.json`, `data/raw/ons_ltim/ltim-ye-jun-2026-nov2026publication.xlsx` | `transform_ons_ltim_flows.py`, run after `transform_ons_ltim.py`, whose cover facts and `RELEASE_NOTES` it imports | `tests/migration-flows.test.ts` | 27 May 2027 |
+| `visa-holder-paye.json` | Home Office, Visa holder earnings, employment and Income Tax statistics, tables ME_EC01, PROP_EC04, IT_EC07 and ME_EXT01, PROP_EXT04, IT_EXT07 | `fetch-ho-visa-earnings.mjs`: the GOV.UK search API finds the newest "year ending" edition, its content record gives the one ODS and the user guide | `transform_ho_visa_earnings.py` | `tests/visa-holder-paye.test.ts` | To be confirmed by the Home Office (cover sheet) |
+| `uc-immigration-status.json` | DWP, Universal Credit immigration status and nationality statistics, Tables 1 and 2, an attachment to each quarterly Universal Credit statistics release | `fetch-dwp-uc-immigration-status.mjs`: the GOV.UK search API finds the newest Universal Credit statistics release, its content record gives the attachment | `transform_dwp_uc_immigration_status.py` | `tests/uc-immigration-status.test.ts` | 16 February 2027 (Contents sheet), then quarterly |
+| `migrant-journey.json` | Home Office, Migrant journey report, detailed table MJ_D01 | `fetch-ho-migrant-journey.mjs`: the GOV.UK search API finds the newest "Migrant journey: <year> report", its content record gives the detailed datasets workbook (72.7 MB for 2025) and the HTML report | `transform_ho_migrant_journey.py` (streams about 950,000 rows; about a minute) | `tests/migrant-journey.test.ts` | 21 May 2027 (cover sheet) |
+
+To refresh one of the three fetched datasets, run its fetch, then its transform, then its test:
+
+```bash
+node scripts/fetch/fetch-ho-visa-earnings.mjs
+```
+
+```bash
+uv run --with pandas --with odfpy python scripts/transform/transform_ho_visa_earnings.py
+```
+
+```bash
+npx vitest run tests/visa-holder-paye.test.ts
+```
+
+The DWP transform runs the same way (`uv run --with pandas --with odfpy`); the Migrant journey transform needs only `uv run --with openpyxl`. Each fetch records every attempt in `data/raw/manifests/<dataset>.json` (`ho_visa_earnings`, `dwp_uc_immigration_status`, `ho_migrant_journey`) and each transform refuses a file whose sha256 is not the manifest's current one. The visa and Migrant journey manifests also record the HTML document the caveats are quoted from (`guide_current`, `report_current`).
+
+What to read in the diff:
+
+- **Visa holder PAYE.** A new edition may add or drop visa type subgroups, or a year. The transform stops on an unrecognised column or a row that is in one table but not the others. Each test pins the year ending March 2026 edition only while that edition is held; for a new edition, check one row by hand against the workbook and pin it.
+- **Universal Credit.** Each quarter adds three months and revises earlier ones (notes 5 and 6), so the whole series changes. The transform stops if Table 2 is published by anything other than DWP's four nationality groups. A `[u]` cell is kept as null; the workbook does not define it, so ask DWP before a page explains it.
+- **Migrant journey.** Each report adds a cohort and a year for every earlier cohort, and figures for earlier years can change because the data is extracted from live systems (note 17). The transform checks its sums against the publisher's own pivot on the MJ_D01 sheet and stops if they differ.
+- **Migration flows.** Refresh `ons-ltim.json` first; see the `transform_ons_ltim.py` row in `CLAUDE.md`.
 
 ## Datasets that need a key
 

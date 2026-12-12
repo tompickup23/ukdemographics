@@ -1,8 +1,13 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import CiteThisPage from "../../components/CiteThisPage.astro";
+import { constituencyCitation } from "../../lib/cite";
+import { PCON_SOURCES, pconCsvLatestDate, pconCsvPath } from "../../lib/pcon-downloads";
 import StatCard from "../../components/StatCard.astro";
 import RaceBar from "../../components/RaceBar.astro";
 import MiniMap from "../../components/MiniMap.astro";
+import SisterSiteLinks from "../../components/SisterSiteLinks.astro";
+import { constituencySisterLinks } from "../../lib/sister-links";
 import {
   getAllPcons,
   getGeneralElectionDate,
@@ -46,6 +51,9 @@ const pipMonthLabel = (() => {
 })();
 const pipClaimants = getPipClaimantsForPcon(pcon.code);
 const demog = getPconDemographics(pcon);
+// The same seat on UK Elections and UK Places, only where its address was in that
+// site's sitemap snapshot (scripts/build/build-sister-links.mjs).
+const sisterLinks = constituencySisterLinks(pcon.slug, pcon.name);
 
 // Build LA cross-links. Only show LAs that have a UKD place page.
 const publicAreas = getPublicPlaceAreas();
@@ -73,7 +81,7 @@ const winnerShareText = pcon.ge2024.winnerSharePct > 0
 
 // Search intent: people look for "<constituency> population" and
 // "<constituency> MP", not "constituency profile".
-const pageTitle = `${pcon.name}. Population, demographics and MP`;
+const pageTitle = `${pcon.name} population, demographics and MP`;
 
 // A description that says what is on the page in plain words, and the same
 // structured data and social card the place pages carry.
@@ -85,6 +93,7 @@ const pageDescription = buildConstituencyDescription(pcon.name, {
 });
 const canonicalUrl = buildAbsoluteUrl(`/constituencies/${pcon.slug}/`);
 const structuredData = buildConstituencyStructuredData(pcon, {
+  csv: { path: pconCsvPath(pcon.slug), dateModified: pconCsvLatestDate() },
   canonicalUrl,
   description: pageDescription,
   snapshotDate: pconDatasetDate(),
@@ -246,6 +255,15 @@ const structuredData = buildConstituencyStructuredData(pcon, {
       </div>
     </section>
   )}
+
+  <SisterSiteLinks links={sisterLinks} placeName={pcon.name} />
+
+  <CiteThisPage
+    citation={constituencyCitation({ title: pageTitle, url: canonicalUrl, year: pconCsvLatestDate().slice(0, 4), sources: Object.values(PCON_SOURCES), csvPath: pconCsvPath(pcon.slug) }).text}
+    csvPath={pconCsvPath(pcon.slug)}
+    placeName={pcon.name}
+    csvNote={`The CSV holds the election result, PIP count and postcode shares shown above, with a source and date for each row${demog ? "; the estimated snapshot is not in it" : ""}`}
+  />
 </BaseLayout>
 
 <style>

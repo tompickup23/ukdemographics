@@ -13,7 +13,7 @@ jobs:
         # their templates (src/pages/sitemap.xml.ts). A shallow clone has none.
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -26,6 +26,8 @@ jobs:
         run: python3 -m pip install --quiet pandas==2.2.3 odfpy==1.4.1 openpyxl==3.1.5
       - name: Check DHSC workbook schemas
         run: python3 -m unittest discover -s tests -p test_asc_schema.py
+      - name: Check the vendored estate kit copy against its VERSION file
+        run: node src/vendor/estate-kit/verify-vendor.mjs
       - run: npm test
       - run: npm run check
       - env:
@@ -35,7 +37,9 @@ jobs:
       - run: node scripts/check/national-map-weight.mjs
       - run: node scripts/check/group-map-weight.mjs
       - run: node scripts/check/published-dashes.mjs
+      - run: node scripts/check/published-spacing.mjs
       - run: node scripts/check/published-anonymity.mjs
+      - run: node scripts/check/sister-links.mjs
       - run: node scripts/check/place-cards.mjs
       - run: npx playwright install --with-deps chromium
       - run: npm run test:mobile

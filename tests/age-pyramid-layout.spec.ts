@@ -94,6 +94,35 @@ test.describe("age pyramid", () => {
     await context.close();
   });
 
+  // The download used to be a button that drew the page's SVG onto a canvas: with no script
+  // it did nothing, and the image carried no title, credit or page address. It is now a link
+  // to a PNG built with the site (src/lib/pyramid-image.ts).
+  test("the image download is a plain link to the built PNG, with or without script", async ({ browser, baseURL }) => {
+    for (const javaScriptEnabled of [true, false]) {
+      const context = await browser.newContext({ javaScriptEnabled, baseURL, acceptDownloads: true });
+      const page = await context.newPage();
+      await page.goto(BURNLEY);
+      const root = page.locator("[data-age-pyramid]");
+      await expect(root.locator("[data-chart-download], [data-chart-embed]")).toHaveCount(0);
+      const link = root.getByRole("link", { name: "Download PNG" });
+      await expect(link).toHaveAttribute("href", /^\/media\/pyramids\/burnley-population-pyramid-\d{4}\.png$/);
+      const href = (await link.getAttribute("href"))!;
+      await expect(link).toHaveAttribute("download", href.split("/").pop()!);
+      const box = await link.boundingBox();
+      expect(box!.height).toBeGreaterThanOrEqual(24);
+      const [download] = await Promise.all([page.waitForEvent("download"), link.click()]);
+      expect(download.suggestedFilename()).toBe(href.split("/").pop());
+      const res = await page.request.get(href);
+      expect(res.status()).toBe(200);
+      expect(res.headers()["content-type"]).toContain("image/png");
+      const png = await res.body();
+      // Width and height from the PNG header: 1,200 wide, taller than wide.
+      expect(png.readUInt32BE(16)).toBe(1200);
+      expect(png.readUInt32BE(20)).toBeGreaterThan(1200);
+      await context.close();
+    }
+  });
+
   for (const path of [BURNLEY, "/places/cardiff/population-pyramid/", HUB]) {
     test(`has no axe violations and no sideways scroll on ${path}`, async ({ page }) => {
       await stabilizePage(page);

@@ -1,0 +1,2541 @@
+{
+  "source": "Home Office",
+  "source_title": "Visa holder earnings, employment and Income Tax statistics, year ending March 2026",
+  "source_url": "https://www.gov.uk/government/statistics/visa-holder-earnings-employment-and-income-tax-statistics-year-ending-march-2026",
+  "source_file": {
+    "name": "visa-holder-earnings_2026.ods",
+    "published_name": "visa-holder-earnings-employment-and-income-tax-statistics-year-ending-2026.ods",
+    "url": "https://assets.publishing.service.gov.uk/media/6b06ccf2c29db7468056bfc8/visa-holder-earnings-employment-and-income-tax-statistics-year-ending-2026.ods",
+    "sha256": "9b4bc0629612babdb88c6009d683839f47f49fb63a39801524d75292dd132b2a",
+    "bytes": 378671
+  },
+  "user_guide": {
+    "title": "User guide to: visa holder earnings, employment and Income Tax statistics",
+    "url": "https://www.gov.uk/government/statistics/visa-holder-earnings-employment-and-income-tax-statistics-year-ending-march-2026/user-guide-to-visa-holder-earnings-employment-and-income-tax-statistics",
+    "sha256": "12bd10b9e0149171c51cbe297ea1049ff253ba2ee2ed65c185741e51b5027661"
+  },
+  "release_date": "2026-11-26",
+  "next_release": null,
+  "next_release_note": "The cover sheet gives the next update as \"To be confirmed\".",
+  "geography": "United Kingdom",
+  "years": [
+    "March 2022",
+    "March 2023",
+    "March 2024",
+    "March 2025",
+    "March 2026"
+  ],
+  "tables": {
+    "entry_clearance": [
+      {
+        "sheet": "1_1_ME_EC01",
+        "title": "Median annual earnings by granted entry clearance visas, from year ending March 2022 to 2026"
+      },
+      {
+        "sheet": "1_4_PROP_EC04",
+        "title": "Proportion found to have PAYE earnings by granted entry clearance visas, from year ending March 2022 to 2026"
+      },
+      {
+        "sheet": "1_7_IT_EC07",
+        "title": "Income Tax liabilities by granted entry clearance visas, from year ending March 2022 to 2026"
+      }
+    ],
+    "extension_of_stay": [
+      {
+        "sheet": "2_1_ME_EXT01",
+        "title": "Median annual earnings by granted extensions of stay in the UK, from year ending March 2022 to 2026"
+      },
+      {
+        "sheet": "2_4_PROP_EXT04",
+        "title": "Proportion found to have PAYE earnings by granted extensions of stay in the UK, from year ending March 2022 to 2026"
+      },
+      {
+        "sheet": "2_7_IT_EXT07",
+        "title": "Income Tax liabilities by granted extensions of stay in the UK, from year ending March 2022 to 2026"
+      }
+    ]
+  },
+  "dropped": "Nationality tables (02, 05, 08 in each block) and industry tables (03, 06, 09) are not read: the site works on route and broad nationality group only, and this publication gives no broad group breakdown.",
+  "units": {
+    "count_with_paye_earnings": "people, unrounded",
+    "median_annual_earnings_gbp": "pounds a year, annualised from months with PAYE earnings, rounded by the publisher to the nearest 100",
+    "count_eligible_to_earn": "people, unrounded",
+    "percent_with_paye_earnings": "whole percentage points as published",
+    "count_with_income_tax_liability": "people, unrounded",
+    "total_income_tax_liability_gbp_m": "pounds million deducted through PAYE in the year, rounded by the publisher to the nearest 10,000 pounds",
+    "median_income_tax_liability_gbp": "pounds deducted through PAYE in the year, not annualised, rounded by the publisher to the nearest 100"
+  },
+  "caveats": [
+    {
+      "key": "paye_only",
+      "source": "Notes sheet of the data tables",
+      "text": "These statistics only report on earnings and estimated Income Tax liabilities through PAYE and do not capture an individual's total income from other sources, such as from self-employment, savings or investments, or other taxes such as National Insurance Contributions (NICs)."
+    },
+    {
+      "key": "matching_error",
+      "source": "Notes sheet of the data tables",
+      "text": "These statistics are therefore prone to data matching error."
+    },
+    {
+      "key": "live_visa_only",
+      "source": "Notes sheet of the data tables",
+      "text": "Only PAYE earnings and Income Tax liabilities recorded while the relevant visa was 'live’ are included."
+    },
+    {
+      "key": "unmatched_counted_as_no_earnings",
+      "source": "Notes sheet of the data tables",
+      "text": "Individuals whose visa record could not be matched are treated as not having been found to have PAYE earnings when calculating the reported proportion."
+    },
+    {
+      "key": "proportion_caution",
+      "source": "Notes sheet of the data tables",
+      "text": "Statistics on proportions found to have PAYE earnings should be interpreted with caution."
+    },
+    {
+      "key": "not_final_liability",
+      "source": "Notes sheet of the data tables",
+      "text": "They do not necessarily represent an individual’s final Income Tax liability, which may be affected by PAYE reconciliation, repayments, adjustments or Self Assessment."
+    },
+    {
+      "key": "comparisons_caution",
+      "source": "Notes sheet of the data tables",
+      "text": "Comparisons across YE March periods and between visa type subgroups should be made with caution."
+    },
+    {
+      "key": "suppression",
+      "source": "Notes sheet of the data tables",
+      "text": "The shorthand '[c]' is placed in all cells which relate to a count, or would otherwise reveal information relating to a count, of below 25 individuals."
+    },
+    {
+      "key": "rounding",
+      "source": "Notes sheet of the data tables",
+      "text": "All counts are unrounded."
+    },
+    {
+      "key": "not_inflation_adjusted",
+      "source": "Notes sheet of the data tables",
+      "text": "All currency figures are in Pound Sterling (£) and are not inflation adjusted."
+    },
+    {
+      "key": "tax_not_annualised",
+      "source": "Notes sheet of the data tables",
+      "text": "Income Tax liabilities deducted thorough PAYE have not been annually adjusted for these statistics."
+    },
+    {
+      "key": "match_rate",
+      "source": "User guide to: visa holder earnings, employment and Income Tax statistics (GOV.UK)",
+      "text": "Of the approximately 5.2 million unique visa records extracted from Home Office caseworking systems that were in scope for Visa holder earnings, employment and Income Tax statistics, approximately 4.5 million (86%) yielded an accepted match to HMRC’s Migrant Worker Scan (MWS) database, enabling these records to be linked to PAYE RTI data."
+    },
+    {
+      "key": "no_national_insurance",
+      "source": "User guide to: visa holder earnings, employment and Income Tax statistics (GOV.UK)",
+      "text": "The figures do not include National Insurance contributions (NICs)."
+    },
+    {
+      "key": "no_self_assessment",
+      "source": "User guide to: visa holder earnings, employment and Income Tax statistics (GOV.UK)",
+      "text": "Self Assessment information is not included in the earnings, employment and Income Tax measures presented in these statistics."
+    },
+    {
+      "key": "unmatched_excluded_from_medians",
+      "source": "User guide to: visa holder earnings, employment and Income Tax statistics (GOV.UK)",
+      "text": "Unmatched individuals are excluded from calculations of median earnings and Income Tax deducted through PAYE."
+    },
+    {
+      "key": "switch_detection",
+      "source": "User guide to: visa holder earnings, employment and Income Tax statistics (GOV.UK)",
+      "text": "The PAYE earnings and Income Tax liabilities deducted through PAYE of visa holders following a switch to another visa type subgroup or following the grant of an extension of stay are excluded from all calculations. This makes the statistics more reflective of the labour market outcomes of a typical visa holder solely while on a given entry clearance visa or extension of stay. However, switch detection is currently done using a unique person ID which is not believed to be as reliable as the identifier available from the Migrant Journey Dataset used to produce Migrant Journey reports."
+    },
+    {
+      "key": "settlement_not_detected",
+      "source": "User guide to: visa holder earnings, employment and Income Tax statistics (GOV.UK)",
+      "text": "Records were not treated in this way to account for those granted indefinite leave to remain (ILR) before the expiry of their visa. As a result, in places, some portion of a visa holder’s earnings or Income Tax liabilities could have been incorrectly attributed to a period on a given visa, as opposed to a period in the UK with ILR."
+    },
+    {
+      "key": "no_travel_history",
+      "source": "User guide to: visa holder earnings, employment and Income Tax statistics (GOV.UK)",
+      "text": "The Home Office to HMRC matched dataset is not currently matched to any reliable indicator of visa holder travel history."
+    },
+    {
+      "key": "next_release",
+      "source": "User guide to: visa holder earnings, employment and Income Tax statistics (GOV.UK)",
+      "text": "The exact date of the next release is to be confirmed as it is dependent on the further expansion of the Home Office to HMRC matched visa dataset."
+    },
+    {
+      "key": "lower_bound",
+      "source": "Work-related visa holder earnings, employment and Income Tax, year ending March 2026 (GOV.UK)",
+      "text": "Employment figures show the proportion of visa holders found to have PAYE earnings and should not be interpreted as employment rates. This is because they do not account, for example, for visa holders who were self-employed, on a long-term unpaid absence from work, had alternative payroll arrangements, had left the UK before their visa expired, or may never have arrived in the UK. Some visa holders may have also remained unmatched due to differences between Home Office and HMRC data. These figures are therefore best interpreted as lower bounds."
+    }
+  ],
+  "row_order": "Fixed: grant type, visa type group (Work, Study, Family), then subgroup and applicant type alphabetically. Not ranked by any value.",
+  "rows": [
+    {
+      "grant_type": "entry_clearance",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "Dependant - Global Business Mobility",
+      "applicant_type": "Dependant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 2046,
+          "median_annual_earnings_gbp": 26200,
+          "count_eligible_to_earn": 7605,
+          "percent_with_paye_earnings": 27,
+          "count_with_income_tax_liability": 1567,
+          "total_income_tax_liability_gbp_m": 7.52,
+          "median_income_tax_liability_gbp": 2200,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 2346,
+          "median_annual_earnings_gbp": 26200,
+          "count_eligible_to_earn": 10327,
+          "percent_with_paye_earnings": 23,
+          "count_with_income_tax_liability": 1840,
+          "total_income_tax_liability_gbp_m": 8.73,
+          "median_income_tax_liability_gbp": 1800,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 1749,
+          "median_annual_earnings_gbp": 26900,
+          "count_eligible_to_earn": 9174,
+          "percent_with_paye_earnings": 19,
+          "count_with_income_tax_liability": 1344,
+          "total_income_tax_liability_gbp_m": 7.61,
+          "median_income_tax_liability_gbp": 2200,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "entry_clearance",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "Global Talent",
+      "applicant_type": "Dependant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 100,
+          "median_annual_earnings_gbp": 26700,
+          "count_eligible_to_earn": 260,
+          "percent_with_paye_earnings": 38,
+          "count_with_income_tax_liability": 71,
+          "total_income_tax_liability_gbp_m": 0.68,
+          "median_income_tax_liability_gbp": 2500,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 487,
+          "median_annual_earnings_gbp": 24500,
+          "count_eligible_to_earn": 1026,
+          "percent_with_paye_earnings": 47,
+          "count_with_income_tax_liability": 360,
+          "total_income_tax_liability_gbp_m": 2.85,
+          "median_income_tax_liability_gbp": 2400,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 1052,
+          "median_annual_earnings_gbp": 27200,
+          "count_eligible_to_earn": 2365,
+          "percent_with_paye_earnings": 44,
+          "count_with_income_tax_liability": 816,
+          "total_income_tax_liability_gbp_m": 6.19,
+          "median_income_tax_liability_gbp": 2800,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 1588,
+          "median_annual_earnings_gbp": 28400,
+          "count_eligible_to_earn": 3826,
+          "percent_with_paye_earnings": 42,
+          "count_with_income_tax_liability": 1250,
+          "total_income_tax_liability_gbp_m": 9.83,
+          "median_income_tax_liability_gbp": 3000,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 1902,
+          "median_annual_earnings_gbp": 29100,
+          "count_eligible_to_earn": 4700,
+          "percent_with_paye_earnings": 40,
+          "count_with_income_tax_liability": 1514,
+          "total_income_tax_liability_gbp_m": 14.11,
+          "median_income_tax_liability_gbp": 3200,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "entry_clearance",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "Global Talent",
+      "applicant_type": "Main Applicant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 524,
+          "median_annual_earnings_gbp": 38600,
+          "count_eligible_to_earn": 990,
+          "percent_with_paye_earnings": 53,
+          "count_with_income_tax_liability": 463,
+          "total_income_tax_liability_gbp_m": 4.67,
+          "median_income_tax_liability_gbp": 4900,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 1863,
+          "median_annual_earnings_gbp": 42000,
+          "count_eligible_to_earn": 2904,
+          "percent_with_paye_earnings": 64,
+          "count_with_income_tax_liability": 1710,
+          "total_income_tax_liability_gbp_m": 22.59,
+          "median_income_tax_liability_gbp": 5700,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 3780,
+          "median_annual_earnings_gbp": 42900,
+          "count_eligible_to_earn": 5924,
+          "percent_with_paye_earnings": 64,
+          "count_with_income_tax_liability": 3502,
+          "total_income_tax_liability_gbp_m": 47.19,
+          "median_income_tax_liability_gbp": 5600,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 5466,
+          "median_annual_earnings_gbp": 44700,
+          "count_eligible_to_earn": 9164,
+          "percent_with_paye_earnings": 60,
+          "count_with_income_tax_liability": 5046,
+          "total_income_tax_liability_gbp_m": 71.66,
+          "median_income_tax_liability_gbp": 5900,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 6671,
+          "median_annual_earnings_gbp": 45500,
+          "count_eligible_to_earn": 11351,
+          "percent_with_paye_earnings": 59,
+          "count_with_income_tax_liability": 6182,
+          "total_income_tax_liability_gbp_m": 103.66,
+          "median_income_tax_liability_gbp": 6000,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "entry_clearance",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "Health and Care Worker",
+      "applicant_type": "Dependant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 2398,
+          "median_annual_earnings_gbp": 18800,
+          "count_eligible_to_earn": 3309,
+          "percent_with_paye_earnings": 72,
+          "count_with_income_tax_liability": 1753,
+          "total_income_tax_liability_gbp_m": 2.44,
+          "median_income_tax_liability_gbp": 900,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 15566,
+          "median_annual_earnings_gbp": 21200,
+          "count_eligible_to_earn": 20461,
+          "percent_with_paye_earnings": 76,
+          "count_with_income_tax_liability": 13047,
+          "total_income_tax_liability_gbp_m": 27.77,
+          "median_income_tax_liability_gbp": 1500,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 52926,
+          "median_annual_earnings_gbp": 23600,
+          "count_eligible_to_earn": 67038,
+          "percent_with_paye_earnings": 79,
+          "count_with_income_tax_liability": 45257,
+          "total_income_tax_liability_gbp_m": 105.25,
+          "median_income_tax_liability_gbp": 1900,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 119417,
+          "median_annual_earnings_gbp": 25500,
+          "count_eligible_to_earn": 154092,
+          "percent_with_paye_earnings": 77,
+          "count_with_income_tax_liability": 103134,
+          "total_income_tax_liability_gbp_m": 263.15,
+          "median_income_tax_liability_gbp": 2200,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 102778,
+          "median_annual_earnings_gbp": 27800,
+          "count_eligible_to_earn": 137787,
+          "percent_with_paye_earnings": 75,
+          "count_with_income_tax_liability": 91725,
+          "total_income_tax_liability_gbp_m": 262.95,
+          "median_income_tax_liability_gbp": 2500,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "entry_clearance",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "Health and Care Worker",
+      "applicant_type": "Main Applicant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 6822,
+          "median_annual_earnings_gbp": 33100,
+          "count_eligible_to_earn": 7427,
+          "percent_with_paye_earnings": 92,
+          "count_with_income_tax_liability": 6603,
+          "total_income_tax_liability_gbp_m": 30.93,
+          "median_income_tax_liability_gbp": 3800,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 38847,
+          "median_annual_earnings_gbp": 35500,
+          "count_eligible_to_earn": 42754,
+          "percent_with_paye_earnings": 91,
+          "count_with_income_tax_liability": 38178,
+          "total_income_tax_liability_gbp_m": 186.55,
+          "median_income_tax_liability_gbp": 4200,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 119916,
+          "median_annual_earnings_gbp": 32300,
+          "count_eligible_to_earn": 133049,
+          "percent_with_paye_earnings": 90,
+          "count_with_income_tax_liability": 113805,
+          "total_income_tax_liability_gbp_m": 478.13,
+          "median_income_tax_liability_gbp": 3600,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 177282,
+          "median_annual_earnings_gbp": 30600,
+          "count_eligible_to_earn": 212935,
+          "percent_with_paye_earnings": 83,
+          "count_with_income_tax_liability": 162961,
+          "total_income_tax_liability_gbp_m": 615.61,
+          "median_income_tax_liability_gbp": 3200,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 137359,
+          "median_annual_earnings_gbp": 33500,
+          "count_eligible_to_earn": 172136,
+          "percent_with_paye_earnings": 80,
+          "count_with_income_tax_liability": 129404,
+          "total_income_tax_liability_gbp_m": 522.59,
+          "median_income_tax_liability_gbp": 3300,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "entry_clearance",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "High Potential Individual",
+      "applicant_type": "Dependant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 81,
+          "median_annual_earnings_gbp": 26900,
+          "count_eligible_to_earn": 159,
+          "percent_with_paye_earnings": 51,
+          "count_with_income_tax_liability": 64,
+          "total_income_tax_liability_gbp_m": 0.48,
+          "median_income_tax_liability_gbp": 2500,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 148,
+          "median_annual_earnings_gbp": 33400,
+          "count_eligible_to_earn": 339,
+          "percent_with_paye_earnings": 44,
+          "count_with_income_tax_liability": 127,
+          "total_income_tax_liability_gbp_m": 0.71,
+          "median_income_tax_liability_gbp": 2600,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 119,
+          "median_annual_earnings_gbp": 35300,
+          "count_eligible_to_earn": 297,
+          "percent_with_paye_earnings": 40,
+          "count_with_income_tax_liability": 103,
+          "total_income_tax_liability_gbp_m": 1.03,
+          "median_income_tax_liability_gbp": 3200,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "entry_clearance",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "High Potential Individual",
+      "applicant_type": "Main Applicant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 921,
+          "median_annual_earnings_gbp": 36300,
+          "count_eligible_to_earn": 1792,
+          "percent_with_paye_earnings": 51,
+          "count_with_income_tax_liability": 823,
+          "total_income_tax_liability_gbp_m": 5.91,
+          "median_income_tax_liability_gbp": 4000,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 1743,
+          "median_annual_earnings_gbp": 39700,
+          "count_eligible_to_earn": 3650,
+          "percent_with_paye_earnings": 48,
+          "count_with_income_tax_liability": 1603,
+          "total_income_tax_liability_gbp_m": 11.65,
+          "median_income_tax_liability_gbp": 3400,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 1691,
+          "median_annual_earnings_gbp": 40700,
+          "count_eligible_to_earn": 3515,
+          "percent_with_paye_earnings": 48,
+          "count_with_income_tax_liability": 1565,
+          "total_income_tax_liability_gbp_m": 12.44,
+          "median_income_tax_liability_gbp": 3600,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "entry_clearance",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "Senior or Specialist Worker (Global Business Mobility)",
+      "applicant_type": "Main Applicant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 11585,
+          "median_annual_earnings_gbp": 47600,
+          "count_eligible_to_earn": 16068,
+          "percent_with_paye_earnings": 72,
+          "count_with_income_tax_liability": 11442,
+          "total_income_tax_liability_gbp_m": 284.15,
+          "median_income_tax_liability_gbp": 5100,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 14999,
+          "median_annual_earnings_gbp": 52200,
+          "count_eligible_to_earn": 22565,
+          "percent_with_paye_earnings": 66,
+          "count_with_income_tax_liability": 14795,
+          "total_income_tax_liability_gbp_m": 454.62,
+          "median_income_tax_liability_gbp": 5200,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 13458,
+          "median_annual_earnings_gbp": 65200,
+          "count_eligible_to_earn": 21427,
+          "percent_with_paye_earnings": 63,
+          "count_with_income_tax_liability": 13270,
+          "total_income_tax_liability_gbp_m": 513.27,
+          "median_income_tax_liability_gbp": 7700,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "entry_clearance",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "Skilled Worker",
+      "applicant_type": "Dependant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 958,
+          "median_annual_earnings_gbp": 31300,
+          "count_eligible_to_earn": 2123,
+          "percent_with_paye_earnings": 45,
+          "count_with_income_tax_liability": 691,
+          "total_income_tax_liability_gbp_m": 4.72,
+          "median_income_tax_liability_gbp": 3000,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 9073,
+          "median_annual_earnings_gbp": 33500,
+          "count_eligible_to_earn": 17412,
+          "percent_with_paye_earnings": 52,
+          "count_with_income_tax_liability": 7373,
+          "total_income_tax_liability_gbp_m": 57.58,
+          "median_income_tax_liability_gbp": 3900,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 21677,
+          "median_annual_earnings_gbp": 30100,
+          "count_eligible_to_earn": 41720,
+          "percent_with_paye_earnings": 52,
+          "count_with_income_tax_liability": 17783,
+          "total_income_tax_liability_gbp_m": 132.72,
+          "median_income_tax_liability_gbp": 3400,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 35085,
+          "median_annual_earnings_gbp": 26400,
+          "count_eligible_to_earn": 67190,
+          "percent_with_paye_earnings": 52,
+          "count_with_income_tax_liability": 27922,
+          "total_income_tax_liability_gbp_m": 177.59,
+          "median_income_tax_liability_gbp": 2700,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 41008,
+          "median_annual_earnings_gbp": 26500,
+          "count_eligible_to_earn": 79109,
+          "percent_with_paye_earnings": 52,
+          "count_with_income_tax_liability": 33167,
+          "total_income_tax_liability_gbp_m": 194.4,
+          "median_income_tax_liability_gbp": 2500,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "entry_clearance",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "Skilled Worker",
+      "applicant_type": "Main Applicant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 4304,
+          "median_annual_earnings_gbp": 58200,
+          "count_eligible_to_earn": 4948,
+          "percent_with_paye_earnings": 87,
+          "count_with_income_tax_liability": 4278,
+          "total_income_tax_liability_gbp_m": 111.08,
+          "median_income_tax_liability_gbp": 9200,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 39926,
+          "median_annual_earnings_gbp": 58200,
+          "count_eligible_to_earn": 46438,
+          "percent_with_paye_earnings": 86,
+          "count_with_income_tax_liability": 39732,
+          "total_income_tax_liability_gbp_m": 989.07,
+          "median_income_tax_liability_gbp": 9400,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 88886,
+          "median_annual_earnings_gbp": 56400,
+          "count_eligible_to_earn": 104893,
+          "percent_with_paye_earnings": 85,
+          "count_with_income_tax_liability": 88140,
+          "total_income_tax_liability_gbp_m": 2122.91,
+          "median_income_tax_liability_gbp": 8800,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 119076,
+          "median_annual_earnings_gbp": 51400,
+          "count_eligible_to_earn": 149274,
+          "percent_with_paye_earnings": 80,
+          "count_with_income_tax_liability": 117180,
+          "total_income_tax_liability_gbp_m": 2692.77,
+          "median_income_tax_liability_gbp": 6700,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 119217,
+          "median_annual_earnings_gbp": 51600,
+          "count_eligible_to_earn": 156095,
+          "percent_with_paye_earnings": 76,
+          "count_with_income_tax_liability": 117143,
+          "total_income_tax_liability_gbp_m": 3015.21,
+          "median_income_tax_liability_gbp": 6400,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "entry_clearance",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "Youth Mobility Scheme (Previously Tier 5)",
+      "applicant_type": "Main Applicant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 8557,
+          "median_annual_earnings_gbp": 26800,
+          "count_eligible_to_earn": 24160,
+          "percent_with_paye_earnings": 35,
+          "count_with_income_tax_liability": 7506,
+          "total_income_tax_liability_gbp_m": 19.8,
+          "median_income_tax_liability_gbp": 1300,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 9439,
+          "median_annual_earnings_gbp": 25700,
+          "count_eligible_to_earn": 16093,
+          "percent_with_paye_earnings": 59,
+          "count_with_income_tax_liability": 8207,
+          "total_income_tax_liability_gbp_m": 29.01,
+          "median_income_tax_liability_gbp": 1900,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 19526,
+          "median_annual_earnings_gbp": 28900,
+          "count_eligible_to_earn": 28970,
+          "percent_with_paye_earnings": 67,
+          "count_with_income_tax_liability": 17331,
+          "total_income_tax_liability_gbp_m": 75.29,
+          "median_income_tax_liability_gbp": 2300,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 28138,
+          "median_annual_earnings_gbp": 31000,
+          "count_eligible_to_earn": 43731,
+          "percent_with_paye_earnings": 64,
+          "count_with_income_tax_liability": 25322,
+          "total_income_tax_liability_gbp_m": 109.16,
+          "median_income_tax_liability_gbp": 2500,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 29870,
+          "median_annual_earnings_gbp": 31000,
+          "count_eligible_to_earn": 47760,
+          "percent_with_paye_earnings": 63,
+          "count_with_income_tax_liability": 27315,
+          "total_income_tax_liability_gbp_m": 119.3,
+          "median_income_tax_liability_gbp": 2400,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "entry_clearance",
+      "visa_type_group": "Study",
+      "visa_type_subgroup": "Student",
+      "applicant_type": "Dependant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 3048,
+          "median_annual_earnings_gbp": 19900,
+          "count_eligible_to_earn": 4594,
+          "percent_with_paye_earnings": 66,
+          "count_with_income_tax_liability": 2394,
+          "total_income_tax_liability_gbp_m": 3.89,
+          "median_income_tax_liability_gbp": 1000,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 32111,
+          "median_annual_earnings_gbp": 22900,
+          "count_eligible_to_earn": 43392,
+          "percent_with_paye_earnings": 74,
+          "count_with_income_tax_liability": 27630,
+          "total_income_tax_liability_gbp_m": 55.09,
+          "median_income_tax_liability_gbp": 1400,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 78422,
+          "median_annual_earnings_gbp": 25200,
+          "count_eligible_to_earn": 102594,
+          "percent_with_paye_earnings": 76,
+          "count_with_income_tax_liability": 69959,
+          "total_income_tax_liability_gbp_m": 138.44,
+          "median_income_tax_liability_gbp": 1600,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 71793,
+          "median_annual_earnings_gbp": 27100,
+          "count_eligible_to_earn": 102282,
+          "percent_with_paye_earnings": 70,
+          "count_with_income_tax_liability": 64613,
+          "total_income_tax_liability_gbp_m": 123.35,
+          "median_income_tax_liability_gbp": 1600,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 12665,
+          "median_annual_earnings_gbp": 28600,
+          "count_eligible_to_earn": 22532,
+          "percent_with_paye_earnings": 56,
+          "count_with_income_tax_liability": 11453,
+          "total_income_tax_liability_gbp_m": 27.01,
+          "median_income_tax_liability_gbp": 1800,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "entry_clearance",
+      "visa_type_group": "Study",
+      "visa_type_subgroup": "Student",
+      "applicant_type": "Main Applicant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 29124,
+          "median_annual_earnings_gbp": 9300,
+          "count_eligible_to_earn": 72878,
+          "percent_with_paye_earnings": 40,
+          "count_with_income_tax_liability": 13233,
+          "total_income_tax_liability_gbp_m": 6.85,
+          "median_income_tax_liability_gbp": 200,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 170042,
+          "median_annual_earnings_gbp": 10200,
+          "count_eligible_to_earn": 403988,
+          "percent_with_paye_earnings": 42,
+          "count_with_income_tax_liability": 80328,
+          "total_income_tax_liability_gbp_m": 53.78,
+          "median_income_tax_liability_gbp": 300,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 291425,
+          "median_annual_earnings_gbp": 11100,
+          "count_eligible_to_earn": 613961,
+          "percent_with_paye_earnings": 47,
+          "count_with_income_tax_liability": 142340,
+          "total_income_tax_liability_gbp_m": 94.18,
+          "median_income_tax_liability_gbp": 300,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 294855,
+          "median_annual_earnings_gbp": 11900,
+          "count_eligible_to_earn": 687283,
+          "percent_with_paye_earnings": 43,
+          "count_with_income_tax_liability": 147719,
+          "total_income_tax_liability_gbp_m": 102.96,
+          "median_income_tax_liability_gbp": 300,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 263167,
+          "median_annual_earnings_gbp": 12400,
+          "count_eligible_to_earn": 646506,
+          "percent_with_paye_earnings": 41,
+          "count_with_income_tax_liability": 145364,
+          "total_income_tax_liability_gbp_m": 119.69,
+          "median_income_tax_liability_gbp": 400,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "entry_clearance",
+      "visa_type_group": "Family",
+      "visa_type_subgroup": "Family: Partner",
+      "applicant_type": "All",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 37040,
+          "median_annual_earnings_gbp": 18500,
+          "count_eligible_to_earn": 68986,
+          "percent_with_paye_earnings": 54,
+          "count_with_income_tax_liability": 25400,
+          "total_income_tax_liability_gbp_m": 63.07,
+          "median_income_tax_liability_gbp": 1300,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 39725,
+          "median_annual_earnings_gbp": 20200,
+          "count_eligible_to_earn": 74316,
+          "percent_with_paye_earnings": 53,
+          "count_with_income_tax_liability": 28907,
+          "total_income_tax_liability_gbp_m": 81.84,
+          "median_income_tax_liability_gbp": 1400,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 50235,
+          "median_annual_earnings_gbp": 21500,
+          "count_eligible_to_earn": 94537,
+          "percent_with_paye_earnings": 53,
+          "count_with_income_tax_liability": 36601,
+          "total_income_tax_liability_gbp_m": 110.65,
+          "median_income_tax_liability_gbp": 1600,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 63090,
+          "median_annual_earnings_gbp": 22700,
+          "count_eligible_to_earn": 116140,
+          "percent_with_paye_earnings": 54,
+          "count_with_income_tax_liability": 46517,
+          "total_income_tax_liability_gbp_m": 151.46,
+          "median_income_tax_liability_gbp": 2000,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 73378,
+          "median_annual_earnings_gbp": 23900,
+          "count_eligible_to_earn": 135965,
+          "percent_with_paye_earnings": 54,
+          "count_with_income_tax_liability": 55826,
+          "total_income_tax_liability_gbp_m": 168.68,
+          "median_income_tax_liability_gbp": 1900,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "entry_clearance",
+      "visa_type_group": "Family",
+      "visa_type_subgroup": "Refugee Family Reunion",
+      "applicant_type": "All",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 1334,
+          "median_annual_earnings_gbp": 12400,
+          "count_eligible_to_earn": 5969,
+          "percent_with_paye_earnings": 22,
+          "count_with_income_tax_liability": 665,
+          "total_income_tax_liability_gbp_m": 0.74,
+          "median_income_tax_liability_gbp": 700,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 1749,
+          "median_annual_earnings_gbp": 11600,
+          "count_eligible_to_earn": 7659,
+          "percent_with_paye_earnings": 23,
+          "count_with_income_tax_liability": 830,
+          "total_income_tax_liability_gbp_m": 1.25,
+          "median_income_tax_liability_gbp": 900,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 1957,
+          "median_annual_earnings_gbp": 13000,
+          "count_eligible_to_earn": 9072,
+          "percent_with_paye_earnings": 22,
+          "count_with_income_tax_liability": 989,
+          "total_income_tax_liability_gbp_m": 1.65,
+          "median_income_tax_liability_gbp": 1000,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 2499,
+          "median_annual_earnings_gbp": 14300,
+          "count_eligible_to_earn": 12848,
+          "percent_with_paye_earnings": 19,
+          "count_with_income_tax_liability": 1263,
+          "total_income_tax_liability_gbp_m": 1.85,
+          "median_income_tax_liability_gbp": 900,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 3276,
+          "median_annual_earnings_gbp": 13900,
+          "count_eligible_to_earn": 17922,
+          "percent_with_paye_earnings": 18,
+          "count_with_income_tax_liability": 1656,
+          "total_income_tax_liability_gbp_m": 2.95,
+          "median_income_tax_liability_gbp": 1300,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "extension_of_stay",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "Dependant - Global Business Mobility",
+      "applicant_type": "Dependant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 1258,
+          "median_annual_earnings_gbp": 21600,
+          "count_eligible_to_earn": 3139,
+          "percent_with_paye_earnings": 40,
+          "count_with_income_tax_liability": 933,
+          "total_income_tax_liability_gbp_m": 2.92,
+          "median_income_tax_liability_gbp": 1500,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 1676,
+          "median_annual_earnings_gbp": 23300,
+          "count_eligible_to_earn": 4670,
+          "percent_with_paye_earnings": 36,
+          "count_with_income_tax_liability": 1320,
+          "total_income_tax_liability_gbp_m": 5.04,
+          "median_income_tax_liability_gbp": 1600,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 2146,
+          "median_annual_earnings_gbp": 24500,
+          "count_eligible_to_earn": 6035,
+          "percent_with_paye_earnings": 36,
+          "count_with_income_tax_liability": 1722,
+          "total_income_tax_liability_gbp_m": 6.47,
+          "median_income_tax_liability_gbp": 1700,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "extension_of_stay",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "Global Talent",
+      "applicant_type": "Dependant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 149,
+          "median_annual_earnings_gbp": 26100,
+          "count_eligible_to_earn": 263,
+          "percent_with_paye_earnings": 57,
+          "count_with_income_tax_liability": 119,
+          "total_income_tax_liability_gbp_m": 0.89,
+          "median_income_tax_liability_gbp": 3300,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 426,
+          "median_annual_earnings_gbp": 29700,
+          "count_eligible_to_earn": 662,
+          "percent_with_paye_earnings": 64,
+          "count_with_income_tax_liability": 356,
+          "total_income_tax_liability_gbp_m": 2.89,
+          "median_income_tax_liability_gbp": 3200,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 856,
+          "median_annual_earnings_gbp": 30400,
+          "count_eligible_to_earn": 1391,
+          "percent_with_paye_earnings": 62,
+          "count_with_income_tax_liability": 717,
+          "total_income_tax_liability_gbp_m": 4.96,
+          "median_income_tax_liability_gbp": 3500,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 1489,
+          "median_annual_earnings_gbp": 30000,
+          "count_eligible_to_earn": 2403,
+          "percent_with_paye_earnings": 62,
+          "count_with_income_tax_liability": 1253,
+          "total_income_tax_liability_gbp_m": 9.07,
+          "median_income_tax_liability_gbp": 3500,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 2260,
+          "median_annual_earnings_gbp": 30900,
+          "count_eligible_to_earn": 3501,
+          "percent_with_paye_earnings": 65,
+          "count_with_income_tax_liability": 1895,
+          "total_income_tax_liability_gbp_m": 12.86,
+          "median_income_tax_liability_gbp": 3400,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "extension_of_stay",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "Global Talent",
+      "applicant_type": "Main Applicant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 768,
+          "median_annual_earnings_gbp": 41200,
+          "count_eligible_to_earn": 985,
+          "percent_with_paye_earnings": 78,
+          "count_with_income_tax_liability": 723,
+          "total_income_tax_liability_gbp_m": 12.32,
+          "median_income_tax_liability_gbp": 5400,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 2027,
+          "median_annual_earnings_gbp": 42300,
+          "count_eligible_to_earn": 2470,
+          "percent_with_paye_earnings": 82,
+          "count_with_income_tax_liability": 1934,
+          "total_income_tax_liability_gbp_m": 25.53,
+          "median_income_tax_liability_gbp": 5600,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 3859,
+          "median_annual_earnings_gbp": 43500,
+          "count_eligible_to_earn": 4693,
+          "percent_with_paye_earnings": 82,
+          "count_with_income_tax_liability": 3686,
+          "total_income_tax_liability_gbp_m": 64.55,
+          "median_income_tax_liability_gbp": 5700,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 6250,
+          "median_annual_earnings_gbp": 44700,
+          "count_eligible_to_earn": 7681,
+          "percent_with_paye_earnings": 81,
+          "count_with_income_tax_liability": 5953,
+          "total_income_tax_liability_gbp_m": 99.91,
+          "median_income_tax_liability_gbp": 5800,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 8349,
+          "median_annual_earnings_gbp": 44400,
+          "count_eligible_to_earn": 10532,
+          "percent_with_paye_earnings": 79,
+          "count_with_income_tax_liability": 7917,
+          "total_income_tax_liability_gbp_m": 115.84,
+          "median_income_tax_liability_gbp": 5700,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "extension_of_stay",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "Graduate",
+      "applicant_type": "Dependant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 3488,
+          "median_annual_earnings_gbp": 22400,
+          "count_eligible_to_earn": 4376,
+          "percent_with_paye_earnings": 80,
+          "count_with_income_tax_liability": 2924,
+          "total_income_tax_liability_gbp_m": 8.04,
+          "median_income_tax_liability_gbp": 1900,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 11547,
+          "median_annual_earnings_gbp": 24400,
+          "count_eligible_to_earn": 15229,
+          "percent_with_paye_earnings": 76,
+          "count_with_income_tax_liability": 9779,
+          "total_income_tax_liability_gbp_m": 26.03,
+          "median_income_tax_liability_gbp": 1900,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 27431,
+          "median_annual_earnings_gbp": 27000,
+          "count_eligible_to_earn": 34664,
+          "percent_with_paye_earnings": 79,
+          "count_with_income_tax_liability": 24389,
+          "total_income_tax_liability_gbp_m": 74.27,
+          "median_income_tax_liability_gbp": 2600,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 62603,
+          "median_annual_earnings_gbp": 29300,
+          "count_eligible_to_earn": 76048,
+          "percent_with_paye_earnings": 82,
+          "count_with_income_tax_liability": 57387,
+          "total_income_tax_liability_gbp_m": 179.9,
+          "median_income_tax_liability_gbp": 2800,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "extension_of_stay",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "Graduate",
+      "applicant_type": "Main Applicant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 34188,
+          "median_annual_earnings_gbp": 24000,
+          "count_eligible_to_earn": 42957,
+          "percent_with_paye_earnings": 80,
+          "count_with_income_tax_liability": 29786,
+          "total_income_tax_liability_gbp_m": 78.39,
+          "median_income_tax_liability_gbp": 2100,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 99191,
+          "median_annual_earnings_gbp": 25500,
+          "count_eligible_to_earn": 129679,
+          "percent_with_paye_earnings": 76,
+          "count_with_income_tax_liability": 87576,
+          "total_income_tax_liability_gbp_m": 211.81,
+          "median_income_tax_liability_gbp": 1900,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 154093,
+          "median_annual_earnings_gbp": 26000,
+          "count_eligible_to_earn": 205952,
+          "percent_with_paye_earnings": 75,
+          "count_with_income_tax_liability": 137287,
+          "total_income_tax_liability_gbp_m": 339.45,
+          "median_income_tax_liability_gbp": 2100,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 233157,
+          "median_annual_earnings_gbp": 27200,
+          "count_eligible_to_earn": 299139,
+          "percent_with_paye_earnings": 78,
+          "count_with_income_tax_liability": 211702,
+          "total_income_tax_liability_gbp_m": 537.91,
+          "median_income_tax_liability_gbp": 2200,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "extension_of_stay",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "Health and Care Worker",
+      "applicant_type": "Dependant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 500,
+          "median_annual_earnings_gbp": 24700,
+          "count_eligible_to_earn": 760,
+          "percent_with_paye_earnings": 66,
+          "count_with_income_tax_liability": 429,
+          "total_income_tax_liability_gbp_m": 1.8,
+          "median_income_tax_liability_gbp": 2400,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 6045,
+          "median_annual_earnings_gbp": 25000,
+          "count_eligible_to_earn": 8409,
+          "percent_with_paye_earnings": 72,
+          "count_with_income_tax_liability": 5216,
+          "total_income_tax_liability_gbp_m": 19.78,
+          "median_income_tax_liability_gbp": 2400,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 27549,
+          "median_annual_earnings_gbp": 26000,
+          "count_eligible_to_earn": 35079,
+          "percent_with_paye_earnings": 79,
+          "count_with_income_tax_liability": 24425,
+          "total_income_tax_liability_gbp_m": 87.12,
+          "median_income_tax_liability_gbp": 2600,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 62321,
+          "median_annual_earnings_gbp": 27900,
+          "count_eligible_to_earn": 76775,
+          "percent_with_paye_earnings": 81,
+          "count_with_income_tax_liability": 56368,
+          "total_income_tax_liability_gbp_m": 203.42,
+          "median_income_tax_liability_gbp": 2900,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 99993,
+          "median_annual_earnings_gbp": 29700,
+          "count_eligible_to_earn": 122516,
+          "percent_with_paye_earnings": 82,
+          "count_with_income_tax_liability": 91768,
+          "total_income_tax_liability_gbp_m": 354.09,
+          "median_income_tax_liability_gbp": 3200,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "extension_of_stay",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "Health and Care Worker",
+      "applicant_type": "Main Applicant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 2388,
+          "median_annual_earnings_gbp": 49000,
+          "count_eligible_to_earn": 2501,
+          "percent_with_paye_earnings": 95,
+          "count_with_income_tax_liability": 2379,
+          "total_income_tax_liability_gbp_m": 20.24,
+          "median_income_tax_liability_gbp": 6100,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 22354,
+          "median_annual_earnings_gbp": 46000,
+          "count_eligible_to_earn": 23705,
+          "percent_with_paye_earnings": 94,
+          "count_with_income_tax_liability": 22176,
+          "total_income_tax_liability_gbp_m": 161.61,
+          "median_income_tax_liability_gbp": 5400,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 78619,
+          "median_annual_earnings_gbp": 37400,
+          "count_eligible_to_earn": 84300,
+          "percent_with_paye_earnings": 93,
+          "count_with_income_tax_liability": 76421,
+          "total_income_tax_liability_gbp_m": 475.94,
+          "median_income_tax_liability_gbp": 4100,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 149424,
+          "median_annual_earnings_gbp": 34500,
+          "count_eligible_to_earn": 162248,
+          "percent_with_paye_earnings": 92,
+          "count_with_income_tax_liability": 144715,
+          "total_income_tax_liability_gbp_m": 817.79,
+          "median_income_tax_liability_gbp": 3800,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 213445,
+          "median_annual_earnings_gbp": 36200,
+          "count_eligible_to_earn": 233000,
+          "percent_with_paye_earnings": 92,
+          "count_with_income_tax_liability": 208897,
+          "total_income_tax_liability_gbp_m": 1175.55,
+          "median_income_tax_liability_gbp": 4200,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "extension_of_stay",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "High Potential Individual",
+      "applicant_type": "Dependant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        }
+      ]
+    },
+    {
+      "grant_type": "extension_of_stay",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "High Potential Individual",
+      "applicant_type": "Main Applicant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 95,
+          "median_annual_earnings_gbp": 37600,
+          "count_eligible_to_earn": 133,
+          "percent_with_paye_earnings": 71,
+          "count_with_income_tax_liability": 87,
+          "total_income_tax_liability_gbp_m": 0.66,
+          "median_income_tax_liability_gbp": 4500,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 185,
+          "median_annual_earnings_gbp": 39900,
+          "count_eligible_to_earn": 271,
+          "percent_with_paye_earnings": 68,
+          "count_with_income_tax_liability": 174,
+          "total_income_tax_liability_gbp_m": 1.01,
+          "median_income_tax_liability_gbp": 3800,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 145,
+          "median_annual_earnings_gbp": 41600,
+          "count_eligible_to_earn": 246,
+          "percent_with_paye_earnings": 59,
+          "count_with_income_tax_liability": 139,
+          "total_income_tax_liability_gbp_m": 0.89,
+          "median_income_tax_liability_gbp": 3900,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "extension_of_stay",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "Senior or Specialist Worker (Global Business Mobility)",
+      "applicant_type": "Main Applicant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 4913,
+          "median_annual_earnings_gbp": 58600,
+          "count_eligible_to_earn": 5726,
+          "percent_with_paye_earnings": 86,
+          "count_with_income_tax_liability": 4851,
+          "total_income_tax_liability_gbp_m": 84.28,
+          "median_income_tax_liability_gbp": 5600,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 6681,
+          "median_annual_earnings_gbp": 63600,
+          "count_eligible_to_earn": 8401,
+          "percent_with_paye_earnings": 80,
+          "count_with_income_tax_liability": 6619,
+          "total_income_tax_liability_gbp_m": 131.94,
+          "median_income_tax_liability_gbp": 7300,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 8336,
+          "median_annual_earnings_gbp": 65000,
+          "count_eligible_to_earn": 10582,
+          "percent_with_paye_earnings": 79,
+          "count_with_income_tax_liability": 8259,
+          "total_income_tax_liability_gbp_m": 170.74,
+          "median_income_tax_liability_gbp": 8400,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "extension_of_stay",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "Skilled Worker",
+      "applicant_type": "Dependant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 1431,
+          "median_annual_earnings_gbp": 33800,
+          "count_eligible_to_earn": 2174,
+          "percent_with_paye_earnings": 66,
+          "count_with_income_tax_liability": 1198,
+          "total_income_tax_liability_gbp_m": 9.98,
+          "median_income_tax_liability_gbp": 4300,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 10410,
+          "median_annual_earnings_gbp": 33100,
+          "count_eligible_to_earn": 15693,
+          "percent_with_paye_earnings": 66,
+          "count_with_income_tax_liability": 8749,
+          "total_income_tax_liability_gbp_m": 81.06,
+          "median_income_tax_liability_gbp": 4500,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 21257,
+          "median_annual_earnings_gbp": 31800,
+          "count_eligible_to_earn": 31233,
+          "percent_with_paye_earnings": 68,
+          "count_with_income_tax_liability": 18103,
+          "total_income_tax_liability_gbp_m": 155.72,
+          "median_income_tax_liability_gbp": 4000,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 33666,
+          "median_annual_earnings_gbp": 29600,
+          "count_eligible_to_earn": 48722,
+          "percent_with_paye_earnings": 69,
+          "count_with_income_tax_liability": 28696,
+          "total_income_tax_liability_gbp_m": 209.96,
+          "median_income_tax_liability_gbp": 3300,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 50171,
+          "median_annual_earnings_gbp": 30000,
+          "count_eligible_to_earn": 71353,
+          "percent_with_paye_earnings": 70,
+          "count_with_income_tax_liability": 43450,
+          "total_income_tax_liability_gbp_m": 295.54,
+          "median_income_tax_liability_gbp": 3400,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "extension_of_stay",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "Skilled Worker",
+      "applicant_type": "Main Applicant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 6746,
+          "median_annual_earnings_gbp": 47800,
+          "count_eligible_to_earn": 7222,
+          "percent_with_paye_earnings": 93,
+          "count_with_income_tax_liability": 6732,
+          "total_income_tax_liability_gbp_m": 127.79,
+          "median_income_tax_liability_gbp": 6300,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 42326,
+          "median_annual_earnings_gbp": 57200,
+          "count_eligible_to_earn": 45770,
+          "percent_with_paye_earnings": 92,
+          "count_with_income_tax_liability": 42183,
+          "total_income_tax_liability_gbp_m": 815.21,
+          "median_income_tax_liability_gbp": 8500,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 84019,
+          "median_annual_earnings_gbp": 55700,
+          "count_eligible_to_earn": 91601,
+          "percent_with_paye_earnings": 92,
+          "count_with_income_tax_liability": 83544,
+          "total_income_tax_liability_gbp_m": 1525.29,
+          "median_income_tax_liability_gbp": 8100,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 137926,
+          "median_annual_earnings_gbp": 46700,
+          "count_eligible_to_earn": 152530,
+          "percent_with_paye_earnings": 90,
+          "count_with_income_tax_liability": 136919,
+          "total_income_tax_liability_gbp_m": 2039.9,
+          "median_income_tax_liability_gbp": 5700,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 188129,
+          "median_annual_earnings_gbp": 45400,
+          "count_eligible_to_earn": 210112,
+          "percent_with_paye_earnings": 90,
+          "count_with_income_tax_liability": 186515,
+          "total_income_tax_liability_gbp_m": 2681.44,
+          "median_income_tax_liability_gbp": 5600,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "extension_of_stay",
+      "visa_type_group": "Work",
+      "visa_type_subgroup": "Youth Mobility Scheme (Previously Tier 5)",
+      "applicant_type": "Main Applicant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": null,
+          "median_annual_earnings_gbp": null,
+          "count_eligible_to_earn": null,
+          "percent_with_paye_earnings": null,
+          "count_with_income_tax_liability": null,
+          "total_income_tax_liability_gbp_m": null,
+          "median_income_tax_liability_gbp": null,
+          "suppressed": true,
+          "suppressed_fields": [
+            "count_with_paye_earnings",
+            "median_annual_earnings_gbp",
+            "count_eligible_to_earn",
+            "percent_with_paye_earnings",
+            "count_with_income_tax_liability",
+            "total_income_tax_liability_gbp_m",
+            "median_income_tax_liability_gbp"
+          ]
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 797,
+          "median_annual_earnings_gbp": 41800,
+          "count_eligible_to_earn": 945,
+          "percent_with_paye_earnings": 84,
+          "count_with_income_tax_liability": 769,
+          "total_income_tax_liability_gbp_m": 5.34,
+          "median_income_tax_liability_gbp": 4500,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 4503,
+          "median_annual_earnings_gbp": 41700,
+          "count_eligible_to_earn": 5830,
+          "percent_with_paye_earnings": 77,
+          "count_with_income_tax_liability": 4361,
+          "total_income_tax_liability_gbp_m": 21.16,
+          "median_income_tax_liability_gbp": 2800,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "extension_of_stay",
+      "visa_type_group": "Study",
+      "visa_type_subgroup": "Student",
+      "applicant_type": "Dependant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 901,
+          "median_annual_earnings_gbp": 22300,
+          "count_eligible_to_earn": 1405,
+          "percent_with_paye_earnings": 64,
+          "count_with_income_tax_liability": 724,
+          "total_income_tax_liability_gbp_m": 1.9,
+          "median_income_tax_liability_gbp": 1600,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 1775,
+          "median_annual_earnings_gbp": 23600,
+          "count_eligible_to_earn": 3000,
+          "percent_with_paye_earnings": 59,
+          "count_with_income_tax_liability": 1451,
+          "total_income_tax_liability_gbp_m": 3.73,
+          "median_income_tax_liability_gbp": 1200,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 3535,
+          "median_annual_earnings_gbp": 25000,
+          "count_eligible_to_earn": 5920,
+          "percent_with_paye_earnings": 60,
+          "count_with_income_tax_liability": 3034,
+          "total_income_tax_liability_gbp_m": 6.91,
+          "median_income_tax_liability_gbp": 1500,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 2573,
+          "median_annual_earnings_gbp": 26900,
+          "count_eligible_to_earn": 4487,
+          "percent_with_paye_earnings": 57,
+          "count_with_income_tax_liability": 2218,
+          "total_income_tax_liability_gbp_m": 5.47,
+          "median_income_tax_liability_gbp": 1500,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 2117,
+          "median_annual_earnings_gbp": 28600,
+          "count_eligible_to_earn": 3660,
+          "percent_with_paye_earnings": 58,
+          "count_with_income_tax_liability": 1865,
+          "total_income_tax_liability_gbp_m": 4.89,
+          "median_income_tax_liability_gbp": 1700,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "extension_of_stay",
+      "visa_type_group": "Study",
+      "visa_type_subgroup": "Student",
+      "applicant_type": "Main Applicant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 4636,
+          "median_annual_earnings_gbp": 10800,
+          "count_eligible_to_earn": 9613,
+          "percent_with_paye_earnings": 48,
+          "count_with_income_tax_liability": 2299,
+          "total_income_tax_liability_gbp_m": 2.24,
+          "median_income_tax_liability_gbp": 400,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 11521,
+          "median_annual_earnings_gbp": 10600,
+          "count_eligible_to_earn": 28240,
+          "percent_with_paye_earnings": 41,
+          "count_with_income_tax_liability": 5362,
+          "total_income_tax_liability_gbp_m": 6.35,
+          "median_income_tax_liability_gbp": 400,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 16991,
+          "median_annual_earnings_gbp": 10600,
+          "count_eligible_to_earn": 57380,
+          "percent_with_paye_earnings": 30,
+          "count_with_income_tax_liability": 7588,
+          "total_income_tax_liability_gbp_m": 6.77,
+          "median_income_tax_liability_gbp": 400,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 16708,
+          "median_annual_earnings_gbp": 11000,
+          "count_eligible_to_earn": 46296,
+          "percent_with_paye_earnings": 36,
+          "count_with_income_tax_liability": 7647,
+          "total_income_tax_liability_gbp_m": 6.99,
+          "median_income_tax_liability_gbp": 400,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 17947,
+          "median_annual_earnings_gbp": 11300,
+          "count_eligible_to_earn": 48253,
+          "percent_with_paye_earnings": 37,
+          "count_with_income_tax_liability": 8762,
+          "total_income_tax_liability_gbp_m": 8.86,
+          "median_income_tax_liability_gbp": 400,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "extension_of_stay",
+      "visa_type_group": "Family",
+      "visa_type_subgroup": "Partner",
+      "applicant_type": "Dependant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 953,
+          "median_annual_earnings_gbp": 13100,
+          "count_eligible_to_earn": 1870,
+          "percent_with_paye_earnings": 51,
+          "count_with_income_tax_liability": 570,
+          "total_income_tax_liability_gbp_m": 0.62,
+          "median_income_tax_liability_gbp": 700,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 1448,
+          "median_annual_earnings_gbp": 13800,
+          "count_eligible_to_earn": 2670,
+          "percent_with_paye_earnings": 54,
+          "count_with_income_tax_liability": 889,
+          "total_income_tax_liability_gbp_m": 1.06,
+          "median_income_tax_liability_gbp": 700,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 1645,
+          "median_annual_earnings_gbp": 14800,
+          "count_eligible_to_earn": 2971,
+          "percent_with_paye_earnings": 55,
+          "count_with_income_tax_liability": 1061,
+          "total_income_tax_liability_gbp_m": 1.31,
+          "median_income_tax_liability_gbp": 700,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 1582,
+          "median_annual_earnings_gbp": 15700,
+          "count_eligible_to_earn": 2909,
+          "percent_with_paye_earnings": 54,
+          "count_with_income_tax_liability": 1006,
+          "total_income_tax_liability_gbp_m": 1.41,
+          "median_income_tax_liability_gbp": 1000,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 1475,
+          "median_annual_earnings_gbp": 16000,
+          "count_eligible_to_earn": 2598,
+          "percent_with_paye_earnings": 57,
+          "count_with_income_tax_liability": 968,
+          "total_income_tax_liability_gbp_m": 1.71,
+          "median_income_tax_liability_gbp": 1200,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    },
+    {
+      "grant_type": "extension_of_stay",
+      "visa_type_group": "Family",
+      "visa_type_subgroup": "Partner",
+      "applicant_type": "Main Applicant",
+      "by_year": [
+        {
+          "year_ending": "March 2022",
+          "count_with_paye_earnings": 61935,
+          "median_annual_earnings_gbp": 21600,
+          "count_eligible_to_earn": 90872,
+          "percent_with_paye_earnings": 68,
+          "count_with_income_tax_liability": 47230,
+          "total_income_tax_liability_gbp_m": 201.44,
+          "median_income_tax_liability_gbp": 1900,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2023",
+          "count_with_paye_earnings": 78258,
+          "median_annual_earnings_gbp": 22900,
+          "count_eligible_to_earn": 117706,
+          "percent_with_paye_earnings": 66,
+          "count_with_income_tax_liability": 61062,
+          "total_income_tax_liability_gbp_m": 283.61,
+          "median_income_tax_liability_gbp": 2200,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2024",
+          "count_with_paye_earnings": 85382,
+          "median_annual_earnings_gbp": 24600,
+          "count_eligible_to_earn": 130721,
+          "percent_with_paye_earnings": 65,
+          "count_with_income_tax_liability": 68101,
+          "total_income_tax_liability_gbp_m": 292.25,
+          "median_income_tax_liability_gbp": 2100,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2025",
+          "count_with_paye_earnings": 79335,
+          "median_annual_earnings_gbp": 25900,
+          "count_eligible_to_earn": 121370,
+          "percent_with_paye_earnings": 65,
+          "count_with_income_tax_liability": 64500,
+          "total_income_tax_liability_gbp_m": 304.89,
+          "median_income_tax_liability_gbp": 2400,
+          "suppressed": false,
+          "suppressed_fields": []
+        },
+        {
+          "year_ending": "March 2026",
+          "count_with_paye_earnings": 77953,
+          "median_annual_earnings_gbp": 27700,
+          "count_eligible_to_earn": 115945,
+          "percent_with_paye_earnings": 67,
+          "count_with_income_tax_liability": 64951,
+          "total_income_tax_liability_gbp_m": 340.97,
+          "median_income_tax_liability_gbp": 2900,
+          "suppressed": false,
+          "suppressed_fields": []
+        }
+      ]
+    }
+  ]
+}

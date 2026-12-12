@@ -1,11 +1,15 @@
 ---
 import AnalyticsBeacon from "../components/AnalyticsBeacon.astro";
+import SpeculationRules from "../components/SpeculationRules.astro";
 import {
   DEFAULT_DESCRIPTION,
   DEFAULT_SOCIAL_IMAGE_PATH,
   SITE_NAME,
+  FEED_PATH,
+  FEED_TITLE,
   SITE_URL,
   normalisePageTitle,
+  organizationNode,
   type StructuredDataNode
 } from "../lib/site";
 
@@ -42,6 +46,7 @@ const pageTitle = normalisePageTitle(title);
 // The default card shows the page title on the brand ground (maps plan v2.2, I25: no pseudo-dash).
 const socialImageAlt = imageAlt ?? `Share card: ${pageTitle}`;
 const canonicalUrl = new URL(pathname, siteOrigin).toString();
+const feedUrl = new URL(FEED_PATH, siteOrigin).toString();
 const socialImageUrl = /^https?:\/\//.test(image) ? image : new URL(image, siteOrigin).toString();
 const robotsContent = noIndex ? "noindex,follow,max-image-preview:large" : "index,follow,max-image-preview:large";
 const socialImageMime = socialImageUrl.endsWith(".png")
@@ -90,17 +95,7 @@ const structuredData = [
             "@id": `${SITE_URL}/#organization`
           }
         },
-        {
-          "@context": "https://schema.org",
-          "@type": "Organization",
-          "@id": `${SITE_URL}/#organization`,
-          name: SITE_NAME,
-          url: SITE_URL,
-          logo: {
-            "@type": "ImageObject",
-            url: new URL("/favicon.svg", siteOrigin).toString()
-          }
-        }
+        organizationNode(siteOrigin)
       ]
     : []),
   ...pageStructuredData
@@ -119,6 +114,7 @@ const structuredData = [
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="application/rss+xml" title={FEED_TITLE} href={feedUrl} />
     <meta property="og:locale" content="en_GB" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
@@ -153,6 +149,7 @@ const structuredData = [
     <header><a href="/" class="brand">UK Demographics</a><nav aria-label="Main navigation"><a href="/places/">Places</a><a href="/maps/" aria-current="page">Maps</a><a href="/national/">National</a><a href="/sources/">Sources</a></nav></header>
     <main id="main-content" tabindex="-1"><slot /></main>
     <footer><p>© ukdemographics.co.uk. An independent demographic research project by <a href="https://tompickup.co.uk/" rel="author">Tom Pickup</a>.</p><a href="/accessibility/">Accessibility</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer>
+    <SpeculationRules />
   </body>
 </html>
 <style is:global>
