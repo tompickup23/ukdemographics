@@ -5,27 +5,36 @@
  * docs/product/arrivals-departures-by-area-spec-2026-12-02.md).
  *
  * Nothing here is a new figure: every series is ONS table MYEB3 added up over the
- * councils of the area. Regions are listed in the order of their ONS codes and
- * counties A to Z; no list is ordered by a value.
+ * councils of the area. Which councils make up each area comes from the area registry
+ * (src/lib/areas/registry.ts), and canReport() checks that population-change.json covers
+ * every one of them before anything is added. Regions are listed in the order of their
+ * ONS codes and counties A to Z; no list is ordered by a value.
  */
 import { countyPath, countyRecords, publicCounties } from "./counties";
 import { withArticle } from "./place-comparisons";
 import { sumChange, type Change } from "./population-change";
 import { buildPublicPlaceRegionPath, buildPublicPlaceRegionSlug, getPublicPlaceAreas } from "./site";
+import { getGroup, groupsOfType, siteMembersOf, WALES } from "./areas/registry";
+import { canReport } from "./areas/dataset-coverage";
 
-/** ONS codes for the nine English regions and for Wales, in code order. */
-export const REGION_CODES: Record<string, string> = {
-  "North East": "E12000001",
-  "North West": "E12000002",
-  "Yorkshire and The Humber": "E12000003",
-  "East Midlands": "E12000004",
-  "West Midlands": "E12000005",
-  "East of England": "E12000006",
-  London: "E12000007",
-  "South East": "E12000008",
-  "South West": "E12000009",
-  Wales: "W92000004"
-};
+const DATASET = "population-change";
+
+/**
+ * ONS codes for the nine English regions and for Wales, in code order, keyed by name.
+ * Read from the area registry; Wales has no regions, so the country stands in as one.
+ */
+export const REGION_CODES: Record<string, string> = Object.fromEntries(
+  [...groupsOfType("region"), getGroup(WALES)!]
+    .sort((a, b) => a.code.localeCompare(b.code))
+    .map((g) => [g.name, g.code])
+);
+
+/** The councils of an area, as this site's data files key them, once the dataset is shown to cover it. */
+function membersFor(code: string): string[] {
+  const ok = canReport(DATASET, code);
+  if (!ok.ok) throw new Error(`change-areas: ${ok.reason}`);
+  return siteMembersOf(code);
+}
 
 export interface ChangeGroup {
   kind: "region" | "county";
@@ -47,7 +56,9 @@ let cache: { regions: ChangeGroup[]; counties: ChangeGroup[] } | null = null;
 function build(): { regions: ChangeGroup[]; counties: ChangeGroup[] } {
   const areas = getPublicPlaceAreas();
   const regions = Object.entries(REGION_CODES).map(([name, code]): ChangeGroup => {
-    const members = areas.filter((a) => a.regionName === name).map((a) => a.areaCode);
+    const inRegion = new Set(membersFor(code));
+    const members = areas.filter((a) => inRegion.has(a.areaCode)).map((a) => a.areaCode);
+    if (members.length !== inRegion.size) throw new Error(`change-areas: ${name} has councils in the registry with no profile`);
     const slug = buildPublicPlaceRegionSlug(name);
     const placePath = buildPublicPlaceRegionPath(name);
     return {
@@ -62,7 +73,11 @@ function build(): { regions: ChangeGroup[]; counties: ChangeGroup[] } {
   if (placed !== areas.length) throw new Error(`change-areas: ${areas.length - placed} councils have no region in REGION_CODES`);
 
   const counties = publicCounties.map((c): ChangeGroup => {
-    const members = countyRecords[c.code].districts;
+    const members = membersFor(c.code);
+    const held = countyRecords[c.code]?.districts ?? [];
+    if (held.length !== members.length || !held.every((d) => members.includes(d))) {
+      throw new Error(`change-areas: ${c.name} districts in county-census.json differ from the area registry`);
+    }
     const placePath = countyPath(c.name);
     const slug = placePath.split("/").filter(Boolean).pop()!;
     return {

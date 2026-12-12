@@ -81,6 +81,7 @@ import {
 } from "../../lib/search-listing";
 import { consistentBandSeries } from "../../lib/projection-consistency";
 import { describeRank } from "../../lib/percentile";
+import { comparisonPhrase } from "../../lib/areas/dataset-coverage";
 import {
   plausibleThrough,
   isTruncated,
@@ -1164,7 +1165,7 @@ const contentsGroups = SECTION_GROUPS
       <p class="section-desc">
         Adults from overseas registering for a National Insurance number, rolling year ending {nino.periodEnd}.
         {ninoPercentile != null && (
-          <> {area.areaName} ranks {describeRank(ninoPercentile).lead}<strong>{describeRank(ninoPercentile).emphasis}</strong> nationally for total NINo registrations.</>
+          <> Among {comparisonPhrase("nino-dashboard")}, {area.areaName} ranks {describeRank(ninoPercentile).lead}<strong>{describeRank(ninoPercentile).emphasis}</strong> for total NINo registrations.</>
         )}
       </p>
       <div class="data-grid">
@@ -1549,7 +1550,7 @@ const contentsGroups = SECTION_GROUPS
       <p class="section-desc">
         Police-recorded crime rates per 1,000 population, {crime.period}.
         {crimePercentile != null && (
-          <> {area.areaName} ranks {describeRank(crimePercentile).lead}<strong>{describeRank(crimePercentile).emphasis}</strong> nationally for total crime rate.</>
+          <> Among {comparisonPhrase("crime-dashboard")}, {area.areaName} ranks {describeRank(crimePercentile).lead}<strong>{describeRank(crimePercentile).emphasis}</strong> for total crime rate.</>
         )}
       </p>
       {crime.suppressed && crime.suppressionNote && (
@@ -1611,7 +1612,7 @@ const contentsGroups = SECTION_GROUPS
       <p class="section-desc">
         Council spending on adult social care ({asc.grossSpendPeriod}) and residential care for people aged 65 and over ({asc.residentialPeriod}), against each age group's population in the ONS mid-2025 estimates.
         {ascPercentile != null && (
-          <> Spend per adult ranks {describeRank(ascPercentile).lead}<strong>{describeRank(ascPercentile).emphasis}</strong> nationally.</>
+          <> Among {comparisonPhrase("asc-dashboard")}, spend per adult ranks {describeRank(ascPercentile).lead}<strong>{describeRank(ascPercentile).emphasis}</strong>.</>
         )}
       </p>
       <div class="data-grid">
@@ -1668,7 +1669,7 @@ const contentsGroups = SECTION_GROUPS
       <p class="section-desc">
         EHCPs and primary need breakdown, {send.period}.
         {sendGrowthPercentile != null && (
-          <> 5-year EHCP growth ranks {describeRank(sendGrowthPercentile).lead}<strong>{describeRank(sendGrowthPercentile).emphasis}</strong> nationally.</>
+          <> Among {comparisonPhrase("send-dashboard")}, 5-year EHCP growth ranks {describeRank(sendGrowthPercentile).lead}<strong>{describeRank(sendGrowthPercentile).emphasis}</strong>.</>
         )}
       </p>
       <div class="data-grid">
