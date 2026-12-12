@@ -1,9 +1,9 @@
-import { publicCounties, countyPath, countyForDistrict } from "./counties";
+import { publicCounties, countyPath } from "./counties";
 import fs from "node:fs";
 import path from "node:path";
 
 import { getAllPcons } from "./pcon-data";
-import { canonicalAreaCode } from "./area-codes";
+import { getCouncil, getGroup } from "./areas/registry";
 import { formatPlaceCount } from "./coverage";
 import { schemaAlternateNames, placeSameAs, plainPlaceName } from "./place-names";
 import { citationSubjectOf } from "./citations";
@@ -125,9 +125,39 @@ export function buildPublicPlaceRegionPath(regionName: string): string {
 }
 
 /**
+ * A council's region and country, from the area registry (src/lib/areas/registry.ts).
+ * A Welsh council has no region, so its country stands in for one, as the place pages
+ * and the region list have always shown it. A council the registry does not hold, or one
+ * with neither a region nor a country, stops the build: there is no default to fall back on.
+ */
+export function registryPlaceOf(areaCode: string): { regionName: string; countryName: string } {
+  const council = getCouncil(areaCode);
+  if (!council) throw new Error(`site: ${areaCode} has a profile but is not a council in the area registry`);
+  const country = getGroup(council.country);
+  if (!country) throw new Error(`site: ${areaCode} names country ${council.country}, which the area registry does not hold`);
+  const region = council.region ? getGroup(council.region) : null;
+  if (council.region && !region) throw new Error(`site: ${areaCode} names region ${council.region}, which the area registry does not hold`);
+  return { regionName: region?.name ?? country.name, countryName: country.name };
+}
+
+/**
+ * The county council area a district sits in, from the area registry; null for a council
+ * that is not in one (unitaries, metropolitan boroughs, London boroughs, Welsh councils).
+ * Metropolitan counties and Inner and Outer London are held in the same registry field
+ * but are not county council areas, so they do not count here.
+ */
+export function registryCountyOf(areaCode: string): { countyCode: string; countyName: string } | null {
+  const council = getCouncil(areaCode);
+  if (!council) throw new Error(`site: ${areaCode} is not a council in the area registry`);
+  const county = council.county ? getGroup(council.county) : null;
+  return county?.type === "county" ? { countyCode: county.code, countyName: county.name } : null;
+}
+
+/**
  * Return all areas from the ethnic projections dataset.
  * Unlike asylumstats (which filters by asylum support thresholds),
- * UK Demographics publishes every local authority with projection data.
+ * UK Demographics publishes every local authority with projection data. Region and
+ * country come from the area registry (registryPlaceOf above).
  */
 export function getPublicPlaceAreas(): DemographicAreaSummary[] {
   const dataPath = path.resolve("src/data/live/ethnic-projections.json");
@@ -136,33 +166,16 @@ export function getPublicPlaceAreas(): DemographicAreaSummary[] {
   const raw = JSON.parse(fs.readFileSync(dataPath, "utf8"));
   const areas: DemographicAreaSummary[] = [];
 
-  // Build region lookup from local-route-latest (only source of regionName)
-  const regionLookup = new Map<string, { regionName: string; countryName: string }>();
-  const routePath = path.resolve("src/data/live/local-route-latest.json");
-  if (fs.existsSync(routePath)) {
-    const routeData = JSON.parse(fs.readFileSync(routePath, "utf8"));
-    // Home Office local route data files Barnsley and Sheffield under the codes
-    // ONS reissued in 2025, while the projections are keyed on the codes the
-    // Census 2021 model uses. Resolving here is what stops those two showing a
-    // region of "Unknown" and dropping out of the regional summary.
-    for (const routeArea of routeData.areas ?? []) {
-      regionLookup.set(canonicalAreaCode(routeArea.areaCode), {
-        regionName: routeArea.regionName ?? "Unknown",
-        countryName: routeArea.countryName ?? "England",
-      });
-    }
-  }
-
   // ethnic-projections.json has areas as object keyed by area code (e.g. "E08000025")
   if (raw.areas && typeof raw.areas === "object" && !Array.isArray(raw.areas)) {
     for (const [areaCode, areaData] of Object.entries(raw.areas)) {
       const data = areaData as Record<string, any>;
-      const region = regionLookup.get(areaCode);
+      const place = registryPlaceOf(areaCode);
       areas.push({
         areaCode,
         areaName: data.areaName ?? areaCode,
-        regionName: region?.regionName ?? "Unknown",
-        countryName: region?.countryName ?? "England",
+        regionName: place.regionName,
+        countryName: place.countryName,
         population: data.current?.total_population,
         wbiPct2021: (data.current?.census_groups ?? data.current?.groups)?.white_british,
         wbiPct2041: data.projections?.["2041"]?.white_british,
@@ -260,6 +273,7 @@ export function buildPlaceStructuredData(
   const name = plainPlaceName(area.areaCode, area.areaName);
   const alternates = schemaAlternateNames(area.areaCode);
   const sameAs = placeSameAs(area.areaCode);
+  const county = registryCountyOf(area.areaCode);
 
   return [
     {
@@ -269,7 +283,7 @@ export function buildPlaceStructuredData(
         {name: "Home", item: SITE_URL},
         {name: "Places", item: buildAbsoluteUrl("/places/")},
         {name: area.regionName, item: buildAbsoluteUrl(buildPublicPlaceRegionPath(area.regionName))},
-        ...(countyForDistrict(area.areaCode) ? [{name: countyForDistrict(area.areaCode)!.countyName, item: buildAbsoluteUrl(countyPath(countyForDistrict(area.areaCode)!.countyName))}] : []),
+        ...(county ? [{name: county.countyName, item: buildAbsoluteUrl(countyPath(county.countyName))}] : []),
         {name, item: options.canonicalUrl}
       ].map((item,index)=>({"@type":"ListItem",position:index+1,...item}))
     },
