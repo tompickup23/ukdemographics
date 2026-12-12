@@ -1,5 +1,9 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import MigrationNav from "../../components/MigrationNav.astro";
+import { DATA_LICENCE_URL, type StructuredDataNode } from "../../lib/site";
+import { migrationBreadcrumbNode, migrationCrumbs, siteDatasetFields, sourceWork, spanInterval, yearEndingMonths } from "../../lib/migration-section";
 import { formatDay } from "../../lib/section-dates";
 import {
   AGE_BANDS,
@@ -7,6 +11,7 @@ import {
   BRITISH_PROJECTION_NOTE,
   FLOW_GROUPS,
   FLOW_GEOMETRY,
+  FLOW_PERIODS,
   LATEST_FLOW_PERIOD,
   flowClientData,
   flowHeadline,
@@ -84,13 +89,40 @@ const ucEmp = ucEmployment();
 const ucEmpProvisional = ucEmp.some((r) => r.provisional);
 const reasons = reasonsLatest();
 const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
+
+const PATH = "/migration/arrivals-and-departures/";
+const heading = "Arrivals and departures";
+const description = `Long-term arrivals to and departures from the UK by age, sex and broad nationality group, ${latestLong}, from ONS Tables ${tableSpan}. ONS estimates as published, with no model added and no estimate of cost.`;
+// The Dataset node covers the ONS flows by age and sex (Tables 7a to 7d), the page's
+// main series; the other sources on the page are named in its Sources section.
+const flowSpan = [FLOW_PERIODS[0], latest].map((p) => yearEndingMonths(p)).filter((s): s is { start: string; end: string } => s !== null);
+const structuredData: StructuredDataNode[] = [
+  migrationBreadcrumbNode(PATH, heading),
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: `Long-term immigration, emigration and net migration by age group, sex and nationality group, UK, ${periodLong(FLOW_PERIODS[0])} to ${latestLong}`,
+    description,
+    ...siteDatasetFields(PATH),
+    license: DATA_LICENCE_URL,
+    dateModified: flowSource.releaseDate,
+    ...(flowSpan.length === 2 ? { temporalCoverage: spanInterval(flowSpan) } : {}),
+    spatialCoverage: { "@type": "Place", name: "United Kingdom" },
+    variableMeasured: ["Long-term immigration", "Long-term emigration", "Net migration", "Age group", "Sex", "Nationality group"],
+    isBasedOn: [
+      sourceWork(flowSource.publisher, flowSource.title, flowSource.url, flowSource.releaseDate),
+      sourceWork(flowSource.publisher, `${flowSource.title}: data tables`, flowSource.datasetUrl, flowSource.releaseDate)
+    ]
+  }
+];
 ---
 
 <BaseLayout
   title="Arrivals and departures: who came and who left"
-  description={`Long-term arrivals to and departures from the UK by age, sex and broad nationality group, ${latestLong}, from ONS Tables ${tableSpan}. ONS estimates as published, with no model added and no estimate of cost.`}
+  description={description}
+  structuredData={structuredData}
 >
-  <nav class="ad-crumb" aria-label="Breadcrumb"><a href="/migration/">Net migration</a></nav>
+  <Breadcrumbs items={migrationCrumbs(PATH, heading)} />
   <h1>Arrivals and departures</h1>
   <p class="ad-lede">Who came to live in the UK and who left, by age, sex and broad nationality group, with what official records show about the routes people arrive on. Every figure comes from one of four official releases: the Office for National Statistics' long-term international migration estimates, the Home Office's visa holder earnings statistics and Migrant journey report, and DWP's Universal Credit statistics. ONS's figures are its own estimates, built from administrative records, with assumptions for the latest periods; the stay shares are worked out here from the Home Office's published counts. The page adds no model of its own and makes no estimate of cost. The <a href="#sources">sources</a> are listed in full at the foot of the page. For moves in and out of the UK by region, county council area and council, from the ONS mid-year estimates, see <a href="/migration/by-region/">moves in and out of the UK by region</a>.</p>
 
@@ -410,12 +442,12 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
       </div>
     </dl>
   </section>
+  <MigrationNav current={PATH} />
   <script is:inline src="/scripts/flow-pyramid.js" defer></script>
 </BaseLayout>
 
 <style is:global>
-  .ad-crumb { font-size: 0.9rem; margin: 0 0 0.5rem; }
-  .ad-crumb a, .ad-lede a, .ad-text a, .ad-note a, .ad-sources a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .ad-lede a, .ad-text a, .ad-note a, .ad-sources a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
   .ad-lede { font-size: 1.02rem; line-height: 1.55; max-width: 46rem; margin: 0 0 1.5rem; color: var(--text); }
   .ad-h2 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; margin: 2.25rem 0 0.75rem; }
   .ad-h3 { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; margin: 1.5rem 0 0.5rem; }

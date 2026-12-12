@@ -121,6 +121,27 @@ test.describe("phone header and section picker", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   });
 
+  test("the phone menu holds the pyramid, change and data pages, with tap targets of 44px", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    // A migration page, so the Themes group (the longest) opens as the active one.
+    await page.goto("/migration/", { waitUntil: "networkidle" });
+    await page.locator("[data-mobile-menu-toggle]").click();
+    const drawer = page.locator(".mobile-drawer-panel");
+    await expect(drawer).toBeVisible();
+    for (const href of ["/population-pyramids/", "/population-change/", "/data/"]) {
+      await expect(drawer.locator(`a.mobile-group-item[href="${href}"]`)).toHaveCount(1);
+    }
+    const sizes = await drawer.locator(".mobile-group[open] a.mobile-group-item, .mobile-group-trigger").evaluateAll((els) =>
+      els.map((el) => ({ text: (el.textContent ?? "").trim().slice(0, 30), height: el.getBoundingClientRect().height }))
+    );
+    expect(sizes.length).toBeGreaterThan(8);
+    expect(sizes.filter((s) => s.height < 44)).toEqual([]);
+    // The open group and the four triggers fit the drawer without its body scrolling.
+    const fit = await drawer.locator(".mobile-drawer-body").evaluate((el) => ({ scroll: el.scrollHeight, client: el.clientHeight }));
+    expect(fit.scroll).toBeLessThanOrEqual(fit.client + 1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+  });
+
   test("the place page section picker sticks, opens, and closes on a jump", async ({ page }) => {
     await page.goto(BRISTOL, { waitUntil: "networkidle" });
     await disableMotion(page);

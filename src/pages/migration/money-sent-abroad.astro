@@ -1,5 +1,9 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import MigrationNav from "../../components/MigrationNav.astro";
+import { type StructuredDataNode } from "../../lib/site";
+import { financialYearMonths, julyJuneYearMonths, migrationBreadcrumbNode, migrationCrumbs, siteDatasetFields, sourceWork, spanInterval } from "../../lib/migration-section";
 import { formatDay } from "../../lib/section-dates";
 import {
   MAC_REMITTANCES,
@@ -43,13 +47,54 @@ const firstFy = pakistanValues[0].fiscal_year;
 const esTop = esCountriesLatest.slice(0, 2);
 const onsRows = onsPayments.map((p) => ({ year: p.year, paid: p.value, received: onsReceipts.find((r) => r.year === p.year)?.value ?? null })).reverse();
 const es2 = esEu27.filter((v) => v.value !== null).reverse();
+
+const PATH = "/migration/money-sent-abroad/";
+const heading = "Money sent abroad";
+const description = `Money sent from the UK to other countries: the ONS total for UK households, ${firstOns} to ${onsLatest.year}, what Pakistan's central bank and EU countries record receiving from the UK, and State Pension paid abroad. Each series in its own currency, with no conversion or estimate added.`;
+// Four series, each over its own years: ONS and Eurostat calendar years, the State Bank's
+// July to June years and DWP's April to March years. The span is the earliest start to the
+// latest end. No licence is given: the State Bank and Eurostat series are not published
+// under the Open Government Licence.
+const esYears = esEu27.filter((v) => v.value !== null).map((v) => v.year);
+const moneySpan = spanInterval([
+  { start: `${firstOns}-01`, end: `${onsLatest.year}-12` },
+  { start: julyJuneYearMonths(pakistanValues[0].fiscal_year).start, end: julyJuneYearMonths(pakistanLatest.fiscal_year).end },
+  { start: `${Math.min(...esYears)}-01`, end: `${Math.max(...esYears)}-12` },
+  { start: financialYearMonths(pensionValues[0].period).start, end: financialYearMonths(pensionValues[pensionValues.length - 1].period).end }
+]);
+const structuredData: StructuredDataNode[] = [
+  migrationBreadcrumbNode(PATH, heading),
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: "Money sent abroad from the UK: household transfers, remittances recorded by Pakistan and EU countries, and State Pension paid abroad",
+    description,
+    ...siteDatasetFields(PATH),
+    dateModified: [ons.release_date, eurostat.updated, pension.edition_updated_at].sort().at(-1),
+    temporalCoverage: moneySpan,
+    variableMeasured: [
+      `${ons.payments.title}, £ million`,
+      `${ons.receipts.title}, £ million`,
+      "Workers' remittances received in Pakistan from the UK, US$ million",
+      `${eurostat.title}, received from the UK, € million`,
+      "State Pension paid to people whose address was outside Great Britain or not known, £ million"
+    ],
+    isBasedOn: [
+      sourceWork(ons.publisher, ons.document, ons.pink_book.file.landing, ons.release_date),
+      sourceWork(pakistan.publisher, pakistan.listing_title, pakistan.listing_page),
+      sourceWork(eurostat.publisher, `${eurostat.title} (${eurostat.dataset})`, eurostat.file.landing, eurostat.updated),
+      sourceWork(pension.publisher, pension.document, pension.landing, pension.edition_updated_at)
+    ]
+  }
+];
 ---
 
 <BaseLayout
   title="Money sent abroad from the UK"
-  description={`Money sent from the UK to other countries: the ONS total for UK households, ${firstOns} to ${onsLatest.year}, what Pakistan's central bank and EU countries record receiving from the UK, and State Pension paid abroad. Each series in its own currency, with no conversion or estimate added.`}
+  description={description}
+  structuredData={structuredData}
 >
-  <nav class="ad-crumb" aria-label="Breadcrumb"><a href="/migration/">Net migration</a></nav>
+  <Breadcrumbs items={migrationCrumbs(PATH, heading)} />
   <h1>Money sent abroad</h1>
   <p class="ad-lede">How much money people in the UK send to other countries, and how much comes back, from the records that exist. No UK body counts this money by destination. The UK's own figure is one ONS estimate for all households. The countries that receive the money count it themselves, by the country it came from, and two of them are shown here: Pakistan and the members of the EU. State Pension paid to people living abroad, which is public money, is shown separately at the end. Each series stays in its publisher's own currency and is never added to another. The <a href="#sources">sources</a> are listed at the foot of the page.</p>
 
@@ -172,11 +217,11 @@ const es2 = esEu27.filter((v) => v.value !== null).reverse();
       </div>
     </dl>
   </section>
+  <MigrationNav current={PATH} />
 </BaseLayout>
 
 <style is:global>
-  .ad-crumb { font-size: 0.9rem; margin: 0 0 0.5rem; }
-  .ad-crumb a, .ad-lede a, .ad-text a, .ad-note a, .ad-sources a, .fp-british-notes a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .ad-lede a, .ad-text a, .ad-note a, .ad-sources a, .fp-british-notes a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
   .ad-lede { font-size: 1.02rem; line-height: 1.55; max-width: 46rem; margin: 0 0 1.5rem; color: var(--text); }
   .ad-h2 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; margin: 2.25rem 0 0.75rem; }
   .ad-text, .ad-note { max-width: 46rem; line-height: 1.55; }
