@@ -18,6 +18,11 @@ const series = sectionSeries(section).filter((s) => !omit.includes(s.id));
 const external = (url: string) => /^https?:/.test(url);
 ---
 
+{/* Behind a disclosure since R622 (12 December 2026): on a page of 25 sections the
+    dates took about a screen and a half on a phone. The summary says what is inside. */}
+{series.length > 0 && (
+<details class="section-dates-more">
+  <summary>Last updated, next update and source data{series.length > 1 ? ` (${series.length} series)` : ""}</summary>
 <ul class="section-dates" data-section-dates={section}>
   {series.map((s) => (
     <li>
@@ -28,13 +33,29 @@ const external = (url: string) => /^https?:/.test(url);
     </li>
   ))}
 </ul>
+</details>
+)}
 
 <style>
+  .section-dates-more {
+    margin: 0.9rem 0 0;
+    padding: 0.45rem 0 0;
+    border-top: 1px dashed var(--border);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .section-dates-more > summary {
+    cursor: pointer;
+    width: fit-content;
+    max-width: 100%;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+  .section-dates-more > summary:hover { color: var(--accent); }
   .section-dates {
     list-style: none;
-    margin: 0.9rem 0 0;
-    padding: 0.55rem 0 0;
-    border-top: 1px dashed var(--border);
+    margin: 0.35rem 0 0;
+    padding: 0;
     font-size: 0.78rem;
     line-height: 1.5;
     color: var(--muted);

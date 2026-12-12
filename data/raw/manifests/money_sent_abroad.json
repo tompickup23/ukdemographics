@@ -1,0 +1,124 @@
+{
+  "dataset": "money_sent_abroad",
+  "note": "Read by scripts/build/build-money-sent-abroad.mjs into src/data/live/money-sent-abroad.json.",
+  "current": {
+    "ons_fkiq": {
+      "fileName": "ons_fkiq_pb.json",
+      "fileSha256": "6614ad330c3c274354796fbcdb06d94567ec3b0a6291197773a2a345c335790b",
+      "sizeBytes": 8231,
+      "sourceUrl": "https://www.ons.gov.uk/economy/nationalaccounts/balanceofpayments/timeseries/fkiq/pb/data",
+      "landingPage": "https://www.ons.gov.uk/economy/nationalaccounts/balanceofpayments/timeseries/fkiq/pb",
+      "retrievedAt": "2026-12-03T12:37:58.732Z"
+    },
+    "ons_fkil": {
+      "fileName": "ons_fkil_pb.json",
+      "fileSha256": "5273a6bc32f57da7470ec787acee73b1e77284be7d3c813161b9fb86278d0e42",
+      "sizeBytes": 8232,
+      "sourceUrl": "https://www.ons.gov.uk/economy/nationalaccounts/balanceofpayments/timeseries/fkil/pb/data",
+      "landingPage": "https://www.ons.gov.uk/economy/nationalaccounts/balanceofpayments/timeseries/fkil/pb",
+      "retrievedAt": "2026-12-03T12:37:59.199Z"
+    },
+    "eurostat_bop_rem6_d752_uk": {
+      "fileName": "eurostat_bop_rem6_d752_uk.json",
+      "fileSha256": "114811f672b02c17f05e3c4512987c6fb14db1320542cb353112bd5e6a433022",
+      "sizeBytes": 10542,
+      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/bop_rem6?format=JSON&lang=EN&freq=A&currency=MIO_EUR&bop_item=D752&stk_flow=CRE&partner=UK",
+      "landingPage": "https://ec.europa.eu/eurostat/databrowser/view/bop_rem6/default/table",
+      "retrievedAt": "2026-12-03T12:37:59.437Z"
+    },
+    "ons_pink_book_ch5": {
+      "fileName": "pinkbook2026_chapter5.xlsx",
+      "fileSha256": "bd4429cb952b56765e42e76697a25c8a1bb2e4c20f25edd5007824388f599ee5",
+      "sizeBytes": 47202,
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/economy/nationalaccounts/balanceofpayments/datasets/5secondaryincomethepinkbook2016/thepinkbook2026/chapter5.xlsx",
+      "landingPage": "https://www.ons.gov.uk/economy/nationalaccounts/balanceofpayments/datasets/5secondaryincomethepinkbook2016",
+      "retrievedAt": "2026-12-03T12:37:59.298Z"
+    }
+  },
+  "attempts": [
+    {
+      "key": "ons_fkiq",
+      "url": "https://www.ons.gov.uk/economy/nationalaccounts/balanceofpayments/timeseries/fkiq/pb/data",
+      "attempted_at": "2026-12-03T12:23:54.672Z",
+      "user_agent": "ukdemographics-data-fetch",
+      "robots_status": "absent",
+      "http_status": 200,
+      "outcome": "stored",
+      "blob_sha256": "6614ad330c3c274354796fbcdb06d94567ec3b0a6291197773a2a345c335790b",
+      "bytes": 8231,
+      "file_name": "ons_fkiq_pb.json"
+    },
+    {
+      "key": "ons_fkil",
+      "url": "https://www.ons.gov.uk/economy/nationalaccounts/balanceofpayments/timeseries/fkil/pb/data",
+      "attempted_at": "2026-12-03T12:23:55.048Z",
+      "user_agent": "ukdemographics-data-fetch",
+      "robots_status": "absent",
+      "http_status": 200,
+      "outcome": "stored",
+      "blob_sha256": "5273a6bc32f57da7470ec787acee73b1e77284be7d3c813161b9fb86278d0e42",
+      "bytes": 8232,
+      "file_name": "ons_fkil_pb.json"
+    },
+    {
+      "key": "eurostat_bop_rem6_d752_uk",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/bop_rem6?format=JSON&lang=EN&freq=A&currency=MIO_EUR&bop_item=D752&stk_flow=CRE&partner=UK",
+      "attempted_at": "2026-12-03T12:23:55.176Z",
+      "user_agent": "ukdemographics-data-fetch",
+      "robots_status": "allowed",
+      "http_status": 200,
+      "outcome": "stored",
+      "blob_sha256": "114811f672b02c17f05e3c4512987c6fb14db1320542cb353112bd5e6a433022",
+      "bytes": 10542,
+      "file_name": "eurostat_bop_rem6_d752_uk.json"
+    },
+    {
+      "key": "ons_fkiq",
+      "url": "https://www.ons.gov.uk/economy/nationalaccounts/balanceofpayments/timeseries/fkiq/pb/data",
+      "attempted_at": "2026-12-03T12:37:58.732Z",
+      "user_agent": "ukdemographics-data-fetch",
+      "robots_status": "absent",
+      "http_status": 200,
+      "outcome": "stored",
+      "blob_sha256": "6614ad330c3c274354796fbcdb06d94567ec3b0a6291197773a2a345c335790b",
+      "bytes": 8231,
+      "file_name": "ons_fkiq_pb.json"
+    },
+    {
+      "key": "ons_fkil",
+      "url": "https://www.ons.gov.uk/economy/nationalaccounts/balanceofpayments/timeseries/fkil/pb/data",
+      "attempted_at": "2026-12-03T12:37:59.199Z",
+      "user_agent": "ukdemographics-data-fetch",
+      "robots_status": "absent",
+      "http_status": 200,
+      "outcome": "stored",
+      "blob_sha256": "5273a6bc32f57da7470ec787acee73b1e77284be7d3c813161b9fb86278d0e42",
+      "bytes": 8232,
+      "file_name": "ons_fkil_pb.json"
+    },
+    {
+      "key": "ons_pink_book_ch5",
+      "url": "https://www.ons.gov.uk/file?uri=/economy/nationalaccounts/balanceofpayments/datasets/5secondaryincomethepinkbook2016/thepinkbook2026/chapter5.xlsx",
+      "attempted_at": "2026-12-03T12:37:59.298Z",
+      "user_agent": "ukdemographics-data-fetch",
+      "robots_status": "absent",
+      "http_status": 200,
+      "outcome": "stored",
+      "blob_sha256": "bd4429cb952b56765e42e76697a25c8a1bb2e4c20f25edd5007824388f599ee5",
+      "bytes": 47202,
+      "file_name": "pinkbook2026_chapter5.xlsx"
+    },
+    {
+      "key": "eurostat_bop_rem6_d752_uk",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/bop_rem6?format=JSON&lang=EN&freq=A&currency=MIO_EUR&bop_item=D752&stk_flow=CRE&partner=UK",
+      "attempted_at": "2026-12-03T12:37:59.437Z",
+      "user_agent": "ukdemographics-data-fetch",
+      "robots_status": "allowed",
+      "http_status": 200,
+      "outcome": "stored",
+      "blob_sha256": "114811f672b02c17f05e3c4512987c6fb14db1320542cb353112bd5e6a433022",
+      "bytes": 10542,
+      "file_name": "eurostat_bop_rem6_d752_uk.json"
+    }
+  ]
+}

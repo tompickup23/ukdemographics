@@ -1,0 +1,41 @@
+{
+  "dataset": "obr_frs_annexes",
+  "publisher": "Office for Budget Responsibility",
+  "title": "Fiscal risks and sustainability, July 2026: charts and tables, Annexes",
+  "cadence": "annual",
+  "landing": "https://obr.uk/frs/fiscal-risks-and-sustainability-july-2026/",
+  "note": "Workbook not committed. Sheets CC.1 to CC.3 hold the tax and spending by age profiles; what they include is set out from the workbook's own notes in docs/model/fiscal-ledger-inputs-2026-12.md.",
+  "current": {
+    "fileName": "obr_frs_july2026_annexes.xlsx",
+    "fileSha256": "03441907650a7a251e403f048ce5ae0577b186d14e3609f27e755353d3dcea71",
+    "sizeBytes": 418445,
+    "sourceUrl": "https://obr.uk/download/july-2026-fiscal-risks-and-sustainability-charts-and-tables-annexes/",
+    "servedFrom": "https://assets.publishing.service.gov.uk/media/6a4cb54cc5aa1b17abab40d7/7._Fiscal_risks_and_sustainability_July_2026_charts_and_tables_-_Annexes.xlsx"
+  },
+  "attempts": [
+    {
+      "url": "https://obr.uk/download/july-2026-fiscal-risks-and-sustainability-charts-and-tables-annexes/",
+      "final_url": "https://assets.publishing.service.gov.uk/media/6a4cb54cc5aa1b17abab40d7/7._Fiscal_risks_and_sustainability_July_2026_charts_and_tables_-_Annexes.xlsx",
+      "hops": [
+        {
+          "url": "https://obr.uk/download/july-2026-fiscal-risks-and-sustainability-charts-and-tables-annexes/",
+          "robots_status": "allowed"
+        },
+        {
+          "url": "https://assets.publishing.service.gov.uk/media/6a4cb54cc5aa1b17abab40d7/7._Fiscal_risks_and_sustainability_July_2026_charts_and_tables_-_Annexes.xlsx",
+          "robots_status": "absent"
+        }
+      ],
+      "attempted_at": "2026-12-02T20:32:27.208Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "allowed -> absent",
+      "etag": "\"6a4cb54d-6628d\"",
+      "last_modified": "Tue, 07 Jul 2026 08:14:05 GMT",
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "obr_frs_july2026_annexes.xlsx",
+      "blob_sha256": "03441907650a7a251e403f048ce5ae0577b186d14e3609f27e755353d3dcea71",
+      "bytes": 418445
+    }
+  ]
+}

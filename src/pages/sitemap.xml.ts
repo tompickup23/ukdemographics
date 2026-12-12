@@ -6,6 +6,8 @@ import rawProjections from "../data/live/ethnic-projections.json";
 import { pconDatasetDate } from "../lib/search-listing";
 import { PYRAMID_HUB_PATH, PYRAMID_PUBLISHED_ISO } from "../lib/age-pyramid";
 import { CHANGE_HUB_PATH, CHANGE_PUBLISHED_ISO } from "../lib/population-change";
+import { DATASET_HUB_FILES, DATASET_HUB_PATHS } from "../lib/dataset-hub-paths";
+import { FLOWS_HUB_PATH } from "../lib/migration-flows";
 
 export const prerender = true;
 
@@ -85,6 +87,11 @@ export const GET: APIRoute = async () => {
     "src/components/PopulationChangeNotes.astro",
     "src/lib/population-change.ts",
     "src/data/live/population-change.json",
+    "src/pages/migration/by-region.astro",
+    "src/components/MigrationFlows.astro",
+    "src/components/PopulationChangeGroup.astro",
+    "src/lib/migration-flows.ts",
+    "src/lib/change-areas.ts",
   ]));
   // Hubs take the date of the newest page they list: the region pages list
   // place profiles and county pages, the counties index lists county pages,
@@ -97,10 +104,12 @@ export const GET: APIRoute = async () => {
   };
   for (const path of paths) {
     const date = path in hubDate ? hubDate[path]
+      : path === FLOWS_HUB_PATH || /^\/places\/(regions|counties)\/[^/]+\/population-change\/$/.test(path) ? changeDate
       : path.startsWith("/places/counties/") ? countyDate
       : path.startsWith("/places/regions/") ? latest(regionDate, placeDate, countyDate)
       : path === PYRAMID_HUB_PATH || /^\/places\/[^/]+\/population-pyramid\/$/.test(path) ? pyramidDate
       : path === CHANGE_HUB_PATH || /^\/places\/[^/]+\/population-change\/$/.test(path) ? changeDate
+      : (DATASET_HUB_PATHS as readonly string[]).includes(path) ? lastCommitDate(DATASET_HUB_FILES)
       : /^\/places\/[^/]+\/$/.test(path) ? placeDate
       : /^\/constituencies\/[^/]+\/$/.test(path) ? pconDate
       : null;

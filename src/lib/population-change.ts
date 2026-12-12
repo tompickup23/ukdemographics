@@ -93,6 +93,13 @@ export interface Change {
   internationalIn: Series;
   internationalOut: Series;
   other: Series;
+  /** The name as it reads inside a sentence, where that differs: "the North West". */
+  prose?: string;
+  /**
+   * Set when the area is a sum of whole councils (a region or a county council area):
+   * how many councils were added together. England and Wales is also such a sum.
+   */
+  sumOf?: number;
 }
 
 export function changeCodes(): string[] {
@@ -103,6 +110,29 @@ export function changeFor(code: string): Change | null {
   if (code === ENGLAND_AND_WALES) return { code, ...data.englandAndWales, years: data.years };
   const area = data.areas[code];
   return area ? { code, ...area, name: plainPlaceName(code, area.name), years: data.years } : null;
+}
+
+/**
+ * A region or county council area as the exact sum of its councils, year by year.
+ * Every series is a plain sum, so the parts still add up to the change. The summed
+ * internal in and out include every move between two of its councils; only their
+ * difference crosses the area's boundary, so the pages show that difference only.
+ */
+export function sumChange(code: string, name: string, memberCodes: readonly string[]): Change {
+  const members = memberCodes.map((m) => {
+    const area = data.areas[m];
+    if (!area) throw new Error(`${code}: ${m} is not a council in population-change.json`);
+    return area;
+  });
+  if (members.length === 0) throw new Error(`${code}: no councils to add up`);
+  const sum = (key: keyof RawArea): Series =>
+    (members[0][key] as Series).map((_, i) => members.reduce((t, a) => t + (a[key] as Series)[i], 0));
+  return {
+    code, name, years: data.years, sumOf: members.length,
+    population: sum("population"), births: sum("births"), deaths: sum("deaths"),
+    internalIn: sum("internalIn"), internalOut: sum("internalOut"),
+    internationalIn: sum("internationalIn"), internationalOut: sum("internationalOut"), other: sum("other")
+  };
 }
 
 /** The ONS name of a council, which is what its place page address is built from. */
@@ -201,16 +231,19 @@ function movement(p: Parts, name: string): string {
  * include every move between two councils; only their difference is a flow across the
  * boundary, to and from Scotland and Northern Ireland. The page shows that difference only.
  */
-export const isWhole = (c: Change) => c.code === ENGLAND_AND_WALES;
+export const proseName = (c: Change) => c.prose ?? c.name;
+export const isWhole = (c: Change) => c.code === ENGLAND_AND_WALES || c.sumOf != null;
+/** Where the net UK flow of a summed area goes to and comes from. */
+export const restOfUk = (c: Change) => (c.code === ENGLAND_AND_WALES ? "Scotland and Northern Ireland" : "the rest of the UK");
 export const internalLabel = (c: Change) => (isWhole(c) ? "Moves to and from the rest of the UK, net" : "Moves within the UK, net");
 
 /** The sentences for one year, in the order the chart reads. */
 export function yearSentences(c: Change, p: Parts = latestParts(c)): string[] {
   return [
-    `Between mid-${p.from} and mid-${p.to} ${movement(p, c.name)}.`,
+    `Between mid-${p.from} and mid-${p.to} ${movement(p, proseName(c))}.`,
     `There were ${count(p.births)} births and ${count(p.deaths)} deaths, so ${naturalWords(p)}.`,
     isWhole(c)
-      ? `Moves to and from Scotland and Northern Ireland gave ${netWords(p.internalNet)}.`
+      ? `Moves to and from ${restOfUk(c)} gave ${netWords(p.internalNet)}.`
       : `There were ${count(p.internalIn)} moves into ${c.name} from elsewhere in the UK and ${count(p.internalOut)} moves out to elsewhere in the UK, ${netWords(p.internalNet)}.`,
     `There were ${count(p.internationalIn)} moves in from outside the UK and ${count(p.internationalOut)} moves out to outside the UK, ${netWords(p.internationalNet)}.`,
     otherWords(p.other)
@@ -223,7 +256,7 @@ export function spanSentences(c: Change): string[] {
   const years = CHANGE_LATEST_YEAR - CHANGE_BASE_YEAR;
   const net = (v: number) => (v > 0 ? `added ${count(v)}` : v < 0 ? `took away ${count(-v)}` : "made no difference");
   const out = [
-    `From mid-${p.from} to mid-${p.to} ${movement(p, c.name)}.`,
+    `From mid-${p.from} to mid-${p.to} ${movement(p, proseName(c))}.`,
     `Over those ${years} years ${naturalWords(p)}, moves ${isWhole(c) ? "to and from the rest of the UK" : "within the UK"} ${net(p.internalNet)}, international migration ${net(p.internationalNet)} and other changes ${net(p.other)}.`
   ];
   const rebased = partsBetween(c, CHANGE_BASE_YEAR, REBASED_UNTIL).other;
@@ -275,7 +308,8 @@ export const CHANGE_INK = {
 } as const;
 
 export const CHART_WIDTH = 360;
-const PAD = 8;
+export const CHART_PAD = 8;
+const PAD = CHART_PAD;
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const escapeXml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -284,7 +318,7 @@ export interface TextBox { text: string; x: number; y: number; width: number; si
 export interface MarkBox { x: number; y: number; width: number; height: number }
 export interface Drawn { svg: string; width: number; height: number; texts: TextBox[]; marks: MarkBox[]; alt: string }
 
-class Canvas {
+export class Canvas {
   parts: string[] = [];
   texts: TextBox[] = [];
   marks: MarkBox[] = [];
@@ -297,18 +331,23 @@ class Canvas {
     this.marks.push({ x, y, width, height });
     this.parts.push(`<rect class="${cls}" x="${r1(x)}" y="${r1(y)}" width="${r1(width)}" height="${r1(height)}" fill="${fill}"/>`);
   }
+  /** A line through points, for a series over years. Not a mark: no label is ever placed inside a plot. */
+  path(points: Array<[number, number]>, cls: string, stroke: string, width: number, dash?: string) {
+    const d = points.map(([x, y], i) => `${i ? "L" : "M"}${r1(x)} ${r1(y)}`).join(" ");
+    this.parts.push(`<path class="${cls}" d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`);
+  }
   line(x1: number, y1: number, x2: number, y2: number, cls: string, stroke: string, width = 1) {
     this.parts.push(`<line class="${cls}" x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" stroke="${stroke}" stroke-width="${width}"/>`);
   }
 }
 
 /** The heading size: 14 units, stepped down for the longest names so the line stays inside the picture. */
-function headSize(text: string): number {
+export function headSize(text: string): number {
   const room = CHART_WIDTH - 2 * PAD;
   return textWidth(text, 14) <= room ? 14 : Math.floor((room / (text.length * 0.56)) * 10) / 10;
 }
 
-function wrapSvg(id: string, title: string, desc: string, height: number, body: Canvas, cls: string): string {
+export function wrapSvg(id: string, title: string, desc: string, height: number, body: Canvas, cls: string): string {
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CHART_WIDTH} ${r1(height)}" role="img" aria-labelledby="${id}-title ${id}-desc" class="pc-svg ${cls}" font-family="'Source Sans 3', system-ui, sans-serif">`,
     `<title id="${id}-title">${escapeXml(title)}</title><desc id="${id}-desc">${escapeXml(desc)}</desc>`,
@@ -411,7 +450,7 @@ export function panelScale(rows: Parts[]): { top: number; bottom: number; step: 
 }
 
 /** The year labels under each panel: the first, the last, and every fourth between. */
-export function yearTicks(rows: Parts[]): number[] {
+export function yearTicks(rows: Array<{ to: number }>): number[] {
   const last = rows[rows.length - 1].to;
   const ticks = rows.map((p) => p.to).filter((y, i) => i % 4 === 0 && last - y >= 3);
   return [...ticks, last];
@@ -485,6 +524,22 @@ export function textEdges(t: TextBox): [number, number] {
 // ---------------------------------------------------------------------------
 
 export const CHANGE_SOURCE_ID = "ons-myeb3";
+/** For a summed area the gross UK moves are not a flow of the area, so its download gives the net figure. */
+export const CHANGE_SUM_CSV_COLUMNS = [
+  "area_code", "area_name", "councils_summed", "from_mid_year", "to_mid_year", "population_start", "births", "deaths",
+  "internal_net", "international_in", "international_out", "other", "population_end", "source_id"
+] as const;
+
+export function changeSumCsvRows(c: Change): Array<Record<(typeof CHANGE_SUM_CSV_COLUMNS)[number], string | number>> {
+  if (c.sumOf == null) throw new Error(`${c.code} is not a sum of councils`);
+  return yearParts(c).map((p) => ({
+    area_code: c.code, area_name: c.name, councils_summed: c.sumOf!, from_mid_year: p.from, to_mid_year: p.to,
+    population_start: p.start, births: p.births, deaths: p.deaths, internal_net: p.internalNet,
+    international_in: p.internationalIn, international_out: p.internationalOut, other: p.other,
+    population_end: p.end, source_id: CHANGE_SOURCE_ID
+  }));
+}
+
 export const CHANGE_CSV_COLUMNS = [
   "area_code", "area_name", "from_mid_year", "to_mid_year", "population_start", "births", "deaths",
   "internal_in", "internal_out", "international_in", "international_out", "other", "population_end", "source_id"

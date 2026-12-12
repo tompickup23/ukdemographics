@@ -17,6 +17,7 @@ import {
   internalLabel,
   isWhole,
   latestParts,
+  proseName,
   renderYearSvg,
   renderYearsSvg,
   signed,
@@ -108,7 +109,7 @@ const whole = isWhole(change);
     <summary>Table: births, deaths and moves {whole ? "in and out of the UK" : "in and out"}, each year</summary>
     <div class="pc-scroll" tabindex="0" role="region" aria-label={`Births, deaths and moves each year, table`}>
       <table class="pc-table">
-        <caption>{change.name}, each twelve months to 30 June. Moves are counted as moves, so one person who moves twice counts twice.{whole && " Moves between councils cancel out for England and Wales as a whole, so only the net figure for the rest of the UK is shown, in the table above."} Source: {CHANGE_SOURCE_LINE}.</caption>
+        <caption>{change.name}, each twelve months to 30 June. Moves are counted as moves, so one person who moves twice counts twice.{whole && ` Moves between councils cancel out for ${proseName(change)} as a whole, so only the net figure for the rest of the UK is shown, in the table above.`} Source: {CHANGE_SOURCE_LINE}.</caption>
         <thead>
           <tr>
             <th scope="col">Year to mid</th>

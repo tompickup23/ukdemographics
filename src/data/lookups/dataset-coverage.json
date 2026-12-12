@@ -1,0 +1,444 @@
+{
+ "dataset": "dataset_coverage",
+ "note": "For each file in src/data/live: the level its records are keyed at, the smallest of England, England and Wales, Great Britain and the United Kingdom that holds every council it carries, and whether it carries all of them. extent is a code in the area registry. level none means the file is not keyed by council or constituency, and nothing is claimed about it here. tests/dataset-coverage.test.ts reads every file again and fails when a declaration no longer matches.",
+ "datasets": {
+  "age-pyramids": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "all",
+   "count": 318
+  },
+  "area-series": {
+   "level": "council",
+   "extent": "K02000001",
+   "councils": "partial",
+   "count": 354,
+   "note": "Home Office local series; seven councils carry no row."
+  },
+  "asc-dashboard": {
+   "level": "upper-tier",
+   "extent": "E92000001",
+   "councils": "partial",
+   "count": 132,
+   "note": "A service of upper-tier councils in England: unitaries, metropolitan districts, London boroughs and county councils. Districts have no figure of their own."
+  },
+  "asylum-bridge": {
+   "level": "none",
+   "extent": null
+  },
+  "asylum-grant-rates": {
+   "level": "none",
+   "extent": null
+  },
+  "births-by-mother-cob": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "partial",
+   "count": 316,
+   "note": "Cornwall and Isles of Scilly have no row of their own."
+  },
+  "births-history-national": {
+   "level": "none",
+   "extent": null
+  },
+  "census-2011-successors": {
+   "level": "council",
+   "extent": "E92000001",
+   "councils": "partial",
+   "count": 11,
+   "earlierCodes": 41,
+   "note": "Only the councils formed since 2011."
+  },
+  "census-english-proficiency": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "all",
+   "count": 318,
+   "earlierCodes": 17,
+   "note": "Also holds rows on earlier council codes beside the current ones."
+  },
+  "census-health-ethnic": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "partial",
+   "count": 314,
+   "earlierCodes": 17,
+   "note": "Also holds rows on earlier council codes; the four April 2023 unitaries have no row."
+  },
+  "census-tenure-ethnic": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "partial",
+   "count": 314,
+   "earlierCodes": 17,
+   "note": "Also holds rows on earlier council codes; the four April 2023 unitaries have no row."
+  },
+  "citizenship": {
+   "level": "none",
+   "extent": null
+  },
+  "companies-house-psc-nationality": {
+   "level": "none",
+   "extent": null
+  },
+  "council-tax-spd": {
+   "level": "council",
+   "extent": "E92000001",
+   "councils": "all",
+   "count": 296
+  },
+  "country-of-birth-change-2011-2021": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "partial",
+   "count": 307,
+   "note": "Councils formed since 2011 have no 2011 figure."
+  },
+  "country-of-birth": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "all",
+   "count": 318
+  },
+  "county-census": {
+   "level": "council",
+   "extent": "E92000001",
+   "councils": "partial",
+   "count": 164,
+   "note": "Districts of the 21 county council areas, and the county rows."
+  },
+  "crime-dashboard": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "all",
+   "count": 318
+  },
+  "dependency-ratios": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "all",
+   "count": 318
+  },
+  "econ-activity-by-passport": {
+   "level": "council",
+   "extent": "E92000001",
+   "councils": "partial",
+   "count": 148,
+   "note": "Census 2021 RM021 extract for 148 English councils only."
+  },
+  "economic-profile": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "all",
+   "count": 318
+  },
+  "education-visas": {
+   "level": "none",
+   "extent": null
+  },
+  "ethnic-projections": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "all",
+   "count": 318
+  },
+  "eu-settlement-scheme": {
+   "level": "none",
+   "extent": null
+  },
+  "fertility-rates": {
+   "level": "none",
+   "extent": null
+  },
+  "fiscal-estimates-history": {
+   "level": "none",
+   "extent": null
+  },
+  "fiscal-observed-lines": {
+   "level": "none",
+   "extent": null
+  },
+  "fiscal-resilience": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "all",
+   "count": 318
+  },
+  "grant-rates-nationality": {
+   "level": "none",
+   "extent": null
+  },
+  "health-demand": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "all",
+   "count": 318
+  },
+  "hmo-density": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "all",
+   "count": 318
+  },
+  "housing-demand": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "all",
+   "count": 318
+  },
+  "income-taxpayers-la": {
+   "level": "council",
+   "extent": "K02000001",
+   "councils": "all",
+   "count": 361
+  },
+  "language-projections": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "all",
+   "count": 318
+  },
+  "local-route-latest": {
+   "level": "council",
+   "extent": "K02000001",
+   "councils": "all",
+   "count": 361
+  },
+  "migrant-journey": {
+   "level": "none",
+   "extent": null
+  },
+  "migration-ethnicity": {
+   "level": "council",
+   "extent": "E92000001",
+   "councils": "partial",
+   "count": 291,
+   "earlierCodes": 17,
+   "note": "English councils only; also holds rows on earlier council codes."
+  },
+  "migration-flows": {
+   "level": "none",
+   "extent": null
+  },
+  "model-validation": {
+   "level": "council",
+   "extent": "E92000001",
+   "councils": "partial",
+   "count": 269,
+   "note": "The 269 areas the current model run projects."
+  },
+  "money-sent-abroad": {
+   "level": "none",
+   "extent": null
+  },
+  "mp-directory": {
+   "level": "none",
+   "extent": null
+  },
+  "nationality-ethnicity-map": {
+   "level": "council",
+   "extent": "E92000001",
+   "councils": "partial",
+   "count": 63,
+   "note": "Councils with a mapped nationality only."
+  },
+  "newethpop-validation": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "partial",
+   "count": 296,
+   "note": "Areas with a NEWETHPOP comparison."
+  },
+  "nhs-funding-context": {
+   "level": "none",
+   "extent": null
+  },
+  "nino-dashboard": {
+   "level": "council",
+   "extent": "E92000001",
+   "councils": "partial",
+   "count": 295,
+   "note": "English councils only in this extract; Isles of Scilly has no row."
+  },
+  "nino-demographic-profile": {
+   "level": "council",
+   "extent": "K02000001",
+   "councils": "partial",
+   "count": 359,
+   "note": "Two councils carry no row."
+  },
+  "nino-historical": {
+   "level": "council",
+   "extent": "K02000001",
+   "councils": "all",
+   "count": 361
+  },
+  "nino-nationality-history": {
+   "level": "council",
+   "extent": "K02000001",
+   "councils": "all",
+   "count": 361
+  },
+  "obr-fiscal-profiles": {
+   "level": "none",
+   "extent": null
+  },
+  "ons-ltim": {
+   "level": "none",
+   "extent": null
+  },
+  "ons-mye5-density": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "all",
+   "count": 318
+  },
+  "out-of-sample-validation": {
+   "level": "council",
+   "extent": "E92000001",
+   "councils": "partial",
+   "count": 285,
+   "note": "English councils whose code did not change between 2001 and 2021."
+  },
+  "payroll-by-nationality": {
+   "level": "none",
+   "extent": null
+  },
+  "payroll-by-region-industry": {
+   "level": "none",
+   "extent": null
+  },
+  "pcon-dataset": {
+   "level": "constituency",
+   "extent": "K03000001",
+   "note": "One record per constituency in Great Britain; council codes are the councils each seat overlaps. Northern Ireland has no record."
+  },
+  "pcon-population": {
+   "level": "constituency",
+   "extent": "K04000001",
+   "note": "ONS small area release (PESTOA2021): constituencies in England and Wales only. Scotland's seats are outside it."
+  },
+  "pip-pcon": {
+   "level": "constituency",
+   "extent": "K03000001",
+   "note": "DWP publishes for Great Britain; Northern Ireland has no record."
+  },
+  "place-boundaries": {
+   "level": "council",
+   "extent": "K02000001",
+   "councils": "partial",
+   "count": 148,
+   "note": "Outlines for some councils only; superseded by the UK boundary file."
+  },
+  "population-change": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "all",
+   "count": 318
+  },
+  "population-estimates": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "all",
+   "count": 318
+  },
+  "scenario-summaries": {
+   "level": "council",
+   "extent": "E92000001",
+   "councils": "all",
+   "count": 296
+  },
+  "school-eal-district": {
+   "level": "council",
+   "extent": "E92000001",
+   "councils": "all",
+   "count": 296
+  },
+  "school-eal": {
+   "level": "upper-tier",
+   "extent": "E92000001",
+   "councils": "partial",
+   "count": 294,
+   "earlierCodes": 4,
+   "note": "DfE publishes by local education authority in England; some rows are on earlier codes."
+  },
+  "school-fertility-proxy": {
+   "level": "upper-tier",
+   "extent": "E92000001",
+   "councils": "partial",
+   "count": 131,
+   "earlierCodes": 4,
+   "note": "DfE local education authorities in England; some rows are on earlier codes."
+  },
+  "school-pressure": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "all",
+   "count": 318
+  },
+  "school-validation": {
+   "level": "upper-tier",
+   "extent": "E92000001",
+   "councils": "partial",
+   "count": 126,
+   "note": "126 English upper-tier councils with a school census comparison."
+  },
+  "send-dashboard": {
+   "level": "upper-tier",
+   "extent": "E92000001",
+   "councils": "partial",
+   "count": 132,
+   "note": "A service of upper-tier councils in England. Districts have no figure of their own."
+  },
+  "sister-links": {
+   "level": "constituency",
+   "extent": "K03000001",
+   "note": "Links for the constituencies in pcon-dataset."
+  },
+  "sister-sites-snapshot": {
+   "level": "none",
+   "extent": null
+  },
+  "source-scope": {
+   "level": "none",
+   "extent": null
+  },
+  "stop-and-search": {
+   "level": "none",
+   "extent": null
+  },
+  "tb-notifications": {
+   "level": "council",
+   "extent": "E92000001",
+   "councils": "partial",
+   "count": 291,
+   "note": "UKHSA publishes England only; five councils have no row."
+  },
+  "uc-immigration-status": {
+   "level": "none",
+   "extent": null
+  },
+  "uk-provisional-estimate": {
+   "level": "none",
+   "extent": null
+  },
+  "ukplaces-places": {
+   "level": "council",
+   "extent": "K02000001",
+   "councils": "all",
+   "count": 361
+  },
+  "visa-holder-paye": {
+   "level": "none",
+   "extent": null
+  },
+  "visa-routes": {
+   "level": "none",
+   "extent": null
+  },
+  "work-visas-by-occupation": {
+   "level": "none",
+   "extent": null
+  }
+ }
+}

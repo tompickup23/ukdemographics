@@ -1,0 +1,18 @@
+---
+/**
+ * Speculation rules for both layouts (estate kit idea I060). The rules come from
+ * the vendored kit's speculationRules(), which is what the kit's own
+ * Speculation.astro renders, with one pattern corrected (see src/lib/speculation.ts):
+ * the kit's query exclusion "/*\?*" matches every same-site address in Chrome,
+ * so with it the block fetches nothing. Once the kit ships the fix and is
+ * vendored again, this component can give way to <Speculation /> itself.
+ *
+ * Inline, as the kit's component is: no client script file, and the page's
+ * Content Security Policy allows inline script ('unsafe-inline').
+ */
+import { siteSpeculationRules } from "../lib/speculation";
+
+const rules = siteSpeculationRules();
+---
+
+<script type="speculationrules" is:inline set:html={JSON.stringify(rules)} />

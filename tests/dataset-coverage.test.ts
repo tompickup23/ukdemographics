@@ -1,0 +1,116 @@
+import fs from "node:fs";
+import { describe, expect, it } from "vitest";
+
+import { canReport, comparisonPhrase, coverageOf, declaredDatasets } from "../src/lib/areas/dataset-coverage";
+import {
+  ENGLAND,
+  ENGLAND_AND_WALES,
+  GREAT_BRITAIN,
+  SCOTLAND,
+  UNITED_KINGDOM,
+  getCouncil,
+  siteMembersOf
+} from "../src/lib/areas/registry";
+
+const LIVE = "src/data/live";
+const files = fs.readdirSync(LIVE).filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, "")).sort();
+// Smallest first: a file is declared at the smallest extent that holds its councils.
+const EXTENTS = [ENGLAND, ENGLAND_AND_WALES, GREAT_BRITAIN, UNITED_KINGDOM];
+const COUNCIL_CODE = /"((?:E0[6789]|W06|S12|N09)\d{6})"/g;
+
+/** The council codes a file carries, as this site's codes, split into current and earlier. */
+function councilCodes(name: string): { current: Set<string>; earlier: number } {
+  const text = fs.readFileSync(`${LIVE}/${name}.json`, "utf8");
+  const current = new Set<string>();
+  const earlier = new Set<string>();
+  for (const [, code] of text.matchAll(COUNCIL_CODE)) {
+    const council = getCouncil(code);
+    if (council) current.add(council.siteCode ?? council.code);
+    else earlier.add(code);
+  }
+  return { current, earlier: earlier.size };
+}
+
+describe("dataset coverage: declarations", () => {
+  it("declares every file in src/data/live, and nothing else", () => {
+    expect(declaredDatasets().sort()).toEqual(files);
+  });
+
+  it.each(files)("%s is declared as the file itself reads", (name) => {
+    const cover = coverageOf(name);
+    const { current, earlier } = councilCodes(name);
+    if (cover.level === "none") {
+      expect(current.size, "a file declared as not keyed by area carries council codes").toBe(0);
+      expect(cover.extent).toBeNull();
+      return;
+    }
+    if (cover.level === "constituency") {
+      // Constituency files cover Great Britain, except a release that covers England
+      // and Wales only, which may carry no Scottish seat (S14 code).
+      expect([GREAT_BRITAIN, ENGLAND_AND_WALES]).toContain(cover.extent);
+      if (cover.extent === ENGLAND_AND_WALES) {
+        expect(fs.readFileSync(`${LIVE}/${name}.json`, "utf8")).not.toMatch(/"S14\d{6}"/);
+      }
+      const allowed = new Set(siteMembersOf(GREAT_BRITAIN));
+      for (const code of current) expect(allowed.has(code), code).toBe(true);
+      return;
+    }
+    const smallest = EXTENTS.find((extent) => {
+      const members = new Set(siteMembersOf(extent));
+      return [...current].every((c) => members.has(c));
+    });
+    expect(cover.extent, "extent").toBe(smallest);
+    expect(cover.count, "count of councils").toBe(current.size);
+    const complete = current.size === siteMembersOf(smallest!).length;
+    expect(cover.councils).toBe(complete ? "all" : "partial");
+    expect(cover.earlierCodes ?? 0, "records on earlier council codes").toBe(earlier);
+    if (!complete) expect(cover.note, "a partial file says why").toBeTruthy();
+  });
+});
+
+describe("dataset coverage: what may be reported", () => {
+  it("allows an England and Wales file for areas inside England and Wales", () => {
+    expect(canReport("population-estimates", "E10000017")).toEqual({ ok: true });
+    expect(canReport("population-estimates", ENGLAND_AND_WALES)).toEqual({ ok: true });
+    expect(canReport("population-estimates", "E07000117")).toEqual({ ok: true });
+  });
+
+  it("refuses a United Kingdom or Scottish figure from an England and Wales file", () => {
+    for (const area of [UNITED_KINGDOM, GREAT_BRITAIN, SCOTLAND, "S12000036"]) {
+      const result = canReport("population-estimates", area);
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.reason).toMatch(/covers England and Wales only/);
+    }
+  });
+
+  it("refuses a Welsh or England and Wales figure from an England file", () => {
+    expect(canReport("council-tax-spd", ENGLAND).ok).toBe(true);
+    expect(canReport("council-tax-spd", ENGLAND_AND_WALES).ok).toBe(false);
+    expect(canReport("council-tax-spd", "W06000015").ok).toBe(false);
+  });
+
+  it("allows a United Kingdom file anywhere", () => {
+    expect(canReport("income-taxpayers-la", UNITED_KINGDOM).ok).toBe(true);
+    expect(canReport("income-taxpayers-la", SCOTLAND).ok).toBe(true);
+  });
+
+  it("refuses to add up a service file or a file keyed by no area", () => {
+    const service = canReport("asc-dashboard", ENGLAND);
+    expect(service.ok).toBe(false);
+    if (!service.ok) expect(service.reason).toMatch(/keyed by upper-tier/);
+    expect(canReport("ons-ltim", ENGLAND).ok).toBe(false);
+  });
+
+  it("throws for a file or an area it does not know", () => {
+    expect(() => canReport("no-such-file", ENGLAND)).toThrow(/not declared/);
+    expect(() => canReport("population-estimates", "E99999999")).toThrow(/neither a council/);
+  });
+
+  it("words a comparison by what the file covers, never as national", () => {
+    expect(comparisonPhrase("nino-dashboard")).toBe("councils in England");
+    expect(comparisonPhrase("asc-dashboard")).toBe("upper-tier councils in England");
+    expect(comparisonPhrase("crime-dashboard")).toBe("councils in England and Wales");
+    expect(comparisonPhrase("nino-historical")).toBe("councils in the United Kingdom");
+    expect(() => comparisonPhrase("ons-ltim")).toThrow();
+  });
+});

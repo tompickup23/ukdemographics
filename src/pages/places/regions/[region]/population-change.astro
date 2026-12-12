@@ -1,0 +1,14 @@
+---
+/**
+ * Population change for each English region and for Wales, as the exact sum of its
+ * councils (docs/product/arrivals-departures-by-area-spec-2026-12-02.md).
+ */
+import type { GetStaticPaths } from "astro";
+import PopulationChangeGroup from "../../../../components/PopulationChangeGroup.astro";
+import { changeRegions, type ChangeGroup } from "../../../../lib/change-areas";
+
+export const getStaticPaths: GetStaticPaths = () => changeRegions().map((group) => ({ params: { region: group.slug }, props: { group } }));
+const { group } = Astro.props as { group: ChangeGroup };
+---
+
+<PopulationChangeGroup group={group} />

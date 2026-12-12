@@ -23,6 +23,60 @@ export const RELEASES_DESCRIPTION =
 
 const ENTRIES: ReleaseEntry[] = [
   {
+    date: "2026-12-12",
+    title: "State Pension paid abroad: every year since 1995/96, frozen and uprated, and by country",
+    summary: "A new page shows the State Pension DWP paid to people whose address was outside Great Britain or not known: £5,670 million in 2025/26, against £990 million in 1995/96, in the money of each year. It splits each year into frozen pensions and pensions uprated as in the UK, quoting DWP's own definition, and lists every country of residence in 2025/26 in DWP's own order, with no ranking. DWP's 1998/99 figures do not add up (£557 million frozen and £625 million non frozen against a total of £1,184 million) and are shown as printed. All figures are from DWP's State Pension expenditure by country 2025 to 2026, Tables 1a and 2, in the Benefit expenditure and caseload tables 2026, updated 24 November 2026. The figures are money, not a count of people: DWP publishes the number of recipients by country only on Stat-Xplore.",
+    sourceUrl: "https://ukdemographics.co.uk/migration/state-pension-paid-abroad/"
+  },
+  {
+    date: "2026-12-10",
+    title: "Correction: 2024 majorities on 32 constituency pages",
+    summary: "The majority over the runner up, in percentage points, was rounded twice: stored to two decimal places and then rounded again to the one place the pages and CSVs show. On 32 constituency pages that put the majority 0.1 points off. It is now worked out from the unrounded vote shares and rounded once. In Ynys Môn, Plaid Cymru's 10,590 votes less the Conservatives' 9,953, of 32,628 valid votes, is a majority of 1.952 points, which rounds to 2.0; the page had shown 1.9 (House of Commons Library general election results, checked against Democracy Club's record of the declarations). The other changes, old value then new: Ashton-under-Lyne 19.1 to 19.2; Ayr, Carrick and Cumnock 10.2 to 10.1; Basildon and Billericay 0.1 to 0.0 (a majority of 20 votes); Bassetlaw 12.8 to 12.9; Birmingham Ladywood 9.3 to 9.4; Broadland and Fakenham 1.4 to 1.5; Bromley and Biggin Hill 0.7 to 0.6; Christchurch 15.8 to 15.7; Derby South 16.1 to 16.0; Earley and Woodley 1.9 to 1.8; Faversham and Mid Kent 3.1 to 3.2; Glasgow West 16.1 to 16.2; Grantham and Bourne 9.8 to 9.7; Guildford 17.4 to 17.5; Ilford South 16.8 to 16.7; Kingston upon Hull East 13.2 to 13.1; Kingswinford and South Staffordshire 13.9 to 14.0; Liverpool Wavertree 41.0 to 40.9; Moray West, Nairn and Strathspey 2.1 to 2.2; Motherwell, Wishaw and Carluke 18.1 to 18.2; North East Fife 31.6 to 31.5; Nottingham East 41.6 to 41.7; Old Bexley and Sidcup 7.5 to 7.4; Ossett and Denby Dale 10.3 to 10.4; South Basildon and East Thurrock 0.3 to 0.2; Southend West and Leigh 4.2 to 4.1; Thornbury and Yate 5.7 to 5.6; Warrington North 22.9 to 23.0; Westmorland and Lonsdale 43.4 to 43.3; Wigan 23.4 to 23.3; Wokingham 15.4 to 15.5. Each new value was checked against the declared votes.",
+    sourceUrl: "https://ukdemographics.co.uk/constituencies/ynys-mon/"
+  },
+  {
+    date: "2026-12-10",
+    title: "Place pages lead with the latest population estimate, and link to their age and change pages",
+    summary: "Each council page's title and search description now start with the council's name and its population at mid-2025 from the ONS mid-year estimates, then the change since mid-2011 and the median age; the Census 2021 ethnicity, religion and country of birth topics follow. Under the figures, a line says mid-2025 is the latest official estimate and when ONS says the next is due. Each council page now links to its own population pyramid and population change pages, and each region and county council area page links to its population change page. Region and county pages open with the mid-2025 total, which is the sum of the councils they cover, and say which councils those are. No figure is new: every one was already on the site.",
+    sourceUrl: "https://ukdemographics.co.uk/places/"
+  },
+  {
+    date: "2026-12-10",
+    title: "Moves in and out of the UK for every council, region and county council area",
+    summary: "Every council population change page now shows moves in from outside the UK and moves out of the UK each year since mid-2011, as counts and for every 1,000 residents, beside the council's region and England and Wales. The nine English regions, Wales and the 21 county council areas gain population change pages of their own, each the exact sum of its whole councils, with a CSV each. A new page at /migration/by-region/ sets every region on one scale. The figures are from ONS table MYEB3, published 29 July 2026, already used on the population change pages; the only figure worked out here is the rate for every 1,000 residents. These are the mid-year estimates of moves, not the ONS net migration figure for the UK, which is on the migration page.",
+    sourceUrl: "https://ukdemographics.co.uk/migration/by-region/"
+  },
+  {
+    date: "2026-12-03",
+    title: "Estimates of what immigration costs or contributes: every UK study on one page",
+    summary: "A new page lists every UK estimate of the net fiscal effect of immigrants for a single year or a span of years, starting with a Home Office study of the year 1999/2000. Each figure is read from the study itself and set beside the same study's figure for the UK-born, with its price basis where the study states one. OBR migration scenarios, HMRC tax receipts by nationality and Home Office asylum spending are shown separately, because they measure different things. Points the documents leave open, such as a price basis a study does not state, are listed on the page rather than settled by assumption.",
+    sourceUrl: "https://ukdemographics.co.uk/migration/fiscal-estimates/"
+  },
+  {
+    date: "2026-12-03",
+    title: "Money sent abroad from the UK",
+    summary: "A new page brings together the official figures on money sent from the UK to other countries: the ONS series for transfers paid abroad and received by UK households, what the State Bank of Pakistan records receiving from the UK, what EU countries record receiving from the UK (Eurostat), and State Pension paid to people living abroad (DWP). Each series is shown in its own currency, with no conversion and no estimate added.",
+    sourceUrl: "https://ukdemographics.co.uk/migration/money-sent-abroad/"
+  },
+  {
+    date: "2026-12-03",
+    title: "Arrivals and departures: who came to live in the UK and who left",
+    summary: "A new page shows long-term arrivals to and departures from the UK by age, sex and broad nationality group, from the ONS long-term international migration estimates, with no model added and no estimate of cost. Alongside are official records by route: for each route of first leave, the share of people still holding valid leave, settled or with leave expired in each later year (worked out from the Home Office Migrant journey report), visa holders' PAYE employment and earnings (Home Office visa holder earnings statistics), and Universal Credit claimants by immigration status (DWP). Leave expired means the permission ended; it does not show that the person left.",
+    sourceUrl: "https://ukdemographics.co.uk/migration/arrivals-and-departures/"
+  },
+  {
+    date: "2026-12-03",
+    title: "Finding: why the estimates of immigration's lifetime fiscal effect disagree",
+    summary: "The Home Office puts the lifetime effect on the public finances of care workers and their adult dependants expected to settle from 2026 to 2030 at minus £10 billion. IPPR puts all skilled workers and their adult dependants expected to settle in the same years at plus £115 billion. Both take their per person values from the same Migration Advisory Committee estimates and apply them to the same Home Office settlement forecast; they differ in which groups they multiply. The finding sets five estimates out on one basis.",
+    sourceUrl: "https://ukdemographics.co.uk/findings/fiscal-estimates-one-basis/"
+  },
+  {
+    date: "2026-12-01",
+    title: "Net migration for the year to June 2026, and a correction to the reasons table",
+    summary: "The net migration page now uses the ONS bulletin Long-term international migration, provisional: year ending June 2026, released 26 November 2026, and its data tables. Net migration was 77,000 in the year to June 2026: 738,000 people arrived to stay and 661,000 left. A year earlier it was 204,000, and the peak was 944,000 in the year to March 2023. ONS now publishes a 90 percent revision interval, 31,000 to 128,000 for the latest figure, which is the range it expects its own later revisions to fall within. It replaces the 95 percent interval published up to May 2026 and ONS says the two cannot be compared. The British figures in this release rest on a 15-month projection, because the tax and benefit records ONS uses for British nationals were not available. A new table gives net migration by nationality: for non-EU+ nationals it fell from 379,000 to 258,000 over the year. Correction: since the page was first published in May 2026, the section headed non-EU+ immigration by reason had shown ONS Table 4a, which covers EU+ visa holders. It now shows Table 4b, the non-EU+ table: of 550,000 non-EU+ nationals who arrived to stay, 257,000 came to study, 135,000 to work and 73,000 claimed asylum. The methodology and sources pages now read the same file as the migration page, so the three cannot disagree.",
+    sourceUrl: "https://ukdemographics.co.uk/migration/"
+  },
+  {
     date: "2026-11-27",
     title: "The latest UK population figure, the ONS provisional estimate for mid-2026, on the national page",
     summary: "The national page now gives the latest official population figure for the whole UK: 69,564,000 people at 30 June 2026, from the ONS statistical bulletin Provisional population estimate for the UK: mid-2026, released 26 November 2026. ONS starts from its mid-2025 estimate of 69,484,000, adds 646,000 births, takes off 643,000 deaths and adds long-term net international migration of 77,000 for the year to 30 June 2026. The figure is provisional and ONS gives each part to the nearest thousand. It covers the UK and has no breakdown by council, age or sex, so no place page changes, and the projections on the national page still cover England and Wales only. ONS aims to publish full mid-2026 estimates, with local authorities, in summer 2027.",

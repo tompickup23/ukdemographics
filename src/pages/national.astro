@@ -1,11 +1,12 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
 import DataFreshness from "../components/DataFreshness.astro";
 import StatCard from "../components/StatCard.astro";
 import RaceBar from "../components/RaceBar.astro";
 import { getAreasBelowWhiteBritishMajority } from "../lib/ethnic-projections";
 import rawProjections from "../data/live/ethnic-projections.json";
-import { getPublicPlaceAreas, slugifyAreaName } from "../lib/site";
+import { buildAbsoluteUrl, getPublicPlaceAreas, slugifyAreaName, type StructuredDataNode } from "../lib/site";
 import ninoHistorical from "../data/live/nino-historical.json";
 import birthsHistory from "../data/live/births-history-national.json";
 import {
@@ -119,18 +120,31 @@ function fmtCompact(n: number) {
   if (n >= 1_000) return `${(n / 1_000).toFixed(0)}k`;
   return String(n);
 }
+
+const structuredData: StructuredDataNode[] = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: buildAbsoluteUrl("/") },
+      { "@type": "ListItem", position: 2, name: "National", item: buildAbsoluteUrl("/national/") }
+    ]
+  }
+];
 ---
 
 <BaseLayout
   title="National demographic outlook"
+  structuredData={structuredData}
   description={`${shifts2051.count} of ${shifts2051.covered} local authorities projected White British under 50% by 2051. Hamilton-Perry model, out-of-sample tested against Census 2021.`}
 >
+  <Breadcrumbs items={[{ label: "National" }]} />
   <h1>National demographic outlook</h1>
   <p class="desc">Projections for England and Wales from Census 2021 to 2061. Anchored to two national time series that do not share the same footprint: 24 years of UK-wide National Insurance number (NINo) registrations from overseas, and 17 years of England and Wales births by mother's country of birth. Every section heading below carries the geography its source actually covers.</p>
 
   <DataFreshness updated={projData.lastUpdated ?? "2026-04-14"} source="Census 2021, ONS SNPP, DWP NINo, ONS births by parents' COB" sourceUrl="https://www.ons.gov.uk/census" />
 
-  <p class="desc">For age and sex year by year, see the <a href="/population-pyramids/">population pyramids</a> for England and Wales and for each council. For births, deaths and migration each year, see <a href="/population-change/">population change</a>.</p>
+  <p class="desc">For age and sex year by year, see the <a href="/population-pyramids/">population pyramids</a> for England and Wales and for each council. For births, deaths and migration each year, see <a href="/population-change/">population change</a>. For net migration to the UK, who arrived and who left, money sent abroad and the published estimates of what immigration costs or contributes, see <a href="/migration/">migration</a>.</p>
 
   <p class="desc">The latest official figure for the whole UK is {formatWhole(UK_ESTIMATE.population)} people at {ukYearEndDay}, a provisional ONS estimate released {UK_ESTIMATE_PUBLISHED_DAY}. <a href={`#${UK_ESTIMATE_ANCHOR}`}>See the source and the parts behind it</a>.</p>
 
