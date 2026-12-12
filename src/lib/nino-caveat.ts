@@ -1,5 +1,6 @@
 /**
- * The caveat for National Insurance number (NINo) registration totals outside place pages.
+ * The caveat for National Insurance number (NINo) registration totals, on the national,
+ * compare and place pages.
  *
  * Every NINo total on the site is a sum of Stat-Xplore cells by nationality (and quarter).
  * DWP applies random error to each cell for disclosure control, so the sum is not DWP's
@@ -17,6 +18,7 @@
  * that file stops matching the bulletin year, so a data refresh forces this file to move.
  */
 import ninoHistorical from "../data/live/nino-historical.json";
+import ninoDemographic from "../data/live/nino-demographic-profile.json";
 
 export const DWP_NINO_BULLETIN = {
   title: "National Insurance numbers allocated to adult overseas nationals to December 2025",
@@ -63,3 +65,55 @@ export function ninoCaveatText(subject: string): string {
 
 /** A phrase the caveat always contains, for the tests that look for it in built pages. */
 export const NINO_CAVEAT_MARKER = "so it is not DWP's own total";
+
+/**
+ * DWP's own description of why two Stat-Xplore tables of the same registrations give
+ * different sums. The GOV.UK methodology note (section "Disclosure control", updated
+ * 27 February 2025) says perturbation is used and sends readers to this Stat-Xplore
+ * page "For further detail on perturbation methodology". Quoted from the page's raw
+ * text, fetched 12 December 2026 (sha256 of the HTML recorded in the PR body).
+ */
+export const DWP_STATXPLORE_CONFIDENTIALITY = {
+  title: "Data Confidentiality",
+  publisher: "DWP Stat-Xplore",
+  url: "https://stat-xplore.dwp.gov.uk/webapi/metadata/Data%20Confidentiality.html?dbid=NINO",
+  accessed: "12 December 2026",
+  quote:
+    "The effect of the introduced random error is minimised if the statistic required is found direct from a tabulation rather than from aggregating more finely classified data.",
+} as const;
+
+/** UK sum of the age and sex table for the bulletin year, read from the file the place pages draw. */
+export function siteUkNinoDemographicTotal(): number | null {
+  return (ninoDemographic as { national?: { rollingYearTotal?: number } }).national?.rollingYearTotal ?? null;
+}
+
+/**
+ * The caveat for the age and sex table on place pages: the same point as
+ * ninoCaveatText, with the UK sum that table gives, not the nationality table's.
+ */
+export function ninoDemographicCaveatText(subject: string): string {
+  const site = siteUkNinoDemographicTotal();
+  const b = DWP_NINO_BULLETIN;
+  return (
+    `${subject} is a sum of DWP's Stat-Xplore counts by age and sex, which DWP alters with random error to protect confidentiality (DWP methodology note, ${DWP_NINO_METHODOLOGY.section}), ` +
+    `so it is not DWP's own total: summed the same way, the UK had ${site == null ? "no figure" : fmt(site)} registrations in ${b.year}, ` +
+    `against the ${fmt(b.ukTotal)} DWP gives in ${b.title} (${b.section}, published ${b.published}).`
+  );
+}
+
+/**
+ * One sentence for a place page that shows two counts of the same year's
+ * registrations, from the table by nationality and the table by age and sex.
+ * `where` names the section holding the nationality count ("under New arrivals").
+ */
+export function ninoTwoCountsText(areaName: string, nationalityTotal: number, ageSexTotal: number, where: string): string {
+  const q = DWP_STATXPLORE_CONFIDENTIALITY;
+  return (
+    `The ${fmt(ageSexTotal)} here and the ${fmt(nationalityTotal)} ${where} count the same ${DWP_NINO_BULLETIN.year} registrations in ${areaName} from two DWP tables, ` +
+    `one by age and sex and one by nationality, which splits them into far more cells; DWP says the effect of its random error ` +
+    `"${q.quote.replace(/^The effect of the introduced random error /, "").replace(/\.$/, "")}" (${q.publisher}, ${q.title}).`
+  );
+}
+
+/** A phrase the two counts sentence always contains. */
+export const NINO_TWO_COUNTS_MARKER = "from two DWP tables";

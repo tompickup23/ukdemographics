@@ -1,7 +1,7 @@
 ---
 headline: "24 years of NINo arrivals: 14.9 million adults, with one third in the post-2020 surge"
 date: "2026-05-19"
-updated: "2026-12-03"
+updated: "2026-12-12"
 category: migration
 stat_value: "1.07M in 2023"
 stat_label: "Peak annual NINo registrations from overseas"
