@@ -220,7 +220,7 @@ export function renderPensionSvg(idBase: string): string {
     idBase,
     pensionValues.map((v) => ({ label: v.period, value: v.value })),
     {
-      title: `State Pension paid to people living outside Great Britain, ${pensionFirst.period} to ${pensionLatest.period}, £ million`,
+      title: `State Pension paid to people whose address was outside Great Britain or not known, ${pensionFirst.period} to ${pensionLatest.period}, £ million`,
       desc: `From ${gbpM(pensionFirst.value)} in ${pensionFirst.period} to ${gbpM(pensionLatest.value)} in ${pensionLatest.period}, in the money of each year. Every value is in the table below the chart.`,
       unitTick: (v) => (v ? `£${tickText(v)}` : "£0"),
       tickEvery: 6

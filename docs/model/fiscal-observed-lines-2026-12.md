@@ -1,6 +1,6 @@
 # Fiscal ledger: the observed lines (December 2026)
 
-Step 3 of the two sided ledger scope (Reports, `Website_Audits/ukd_two_sided_ledger_scope_2026-12-02.md`, sections 6 and 8), data only. No page reads the output yet.
+Step 3 of the two sided ledger scope (Reports, `Website_Audits/ukd_two_sided_ledger_scope_2026-12-02.md`, sections 6 and 8), data only. The DWP series is shown on `/migration/state-pension-paid-abroad/` (from 12 December 2026, through `src/lib/state-pension-abroad.ts`, which also takes DWP's table notes from `published_notes`); the SLC and HMRC series are not shown on any page yet.
 
 The observed lines are published figures for money or people the state records as crossing the border. They are read cell by cell, nothing is modelled or derived, and they are never added to the scenario figures.
 
