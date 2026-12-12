@@ -99,7 +99,10 @@ test.describe("place page charts at 390 px", () => {
     });
   }
 
+  // The explorer is off until model v8.1 (src/lib/scenario-explorer.ts); this runs on a
+  // build made with SCENARIO_EXPLORER=1.
   test("the scenario chart is drawn with scripts off", async ({ browser }) => {
+    test.skip(process.env.SCENARIO_EXPLORER !== "1", "scenario explorer off until model v8.1");
     const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
     await page.goto(new URL("/places/burnley/", test.info().project.use.baseURL).href);
