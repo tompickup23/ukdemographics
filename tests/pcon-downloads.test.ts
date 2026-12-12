@@ -88,8 +88,8 @@ describe("constituency citation and Dataset distribution", () => {
   });
 
   it("is in Harvard shape and names every CSV source", () => {
-    const c = constituencyCitation({ title: "Burnley. Population, demographics and MP", url: "https://ukdemographics.co.uk/constituencies/burnley/", year: "2026", sources: Object.values(PCON_SOURCES), csvPath: pconCsvPath("burnley") });
-    expect(c.text.startsWith(`${CITE_AUTHOR} (2026) Burnley. Population, demographics and MP. Data: `)).toBe(true);
+    const c = constituencyCitation({ title: "Burnley population, demographics and MP", url: "https://ukdemographics.co.uk/constituencies/burnley/", year: "2026", sources: Object.values(PCON_SOURCES), csvPath: pconCsvPath("burnley") });
+    expect(c.text.startsWith(`${CITE_AUTHOR} (2026) Burnley population, demographics and MP. Data: `)).toBe(true);
     expect(c.text.endsWith(`Available at: https://ukdemographics.co.uk/constituencies/burnley/ (Accessed: ${ACCESSED_PLACEHOLDER}).`)).toBe(true);
     for (const s of Object.values(PCON_SOURCES)) expect(c.text).toContain(s);
     expect(c.text).not.toMatch(/Tom Pickup/);
