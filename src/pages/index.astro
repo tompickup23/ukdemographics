@@ -264,6 +264,10 @@ function findingColor(verdict: string): string {
           the {fmtInt(popSeries.areas)} local authorities this site covers, which is the
           workbook's England and Wales total. The axis starts at {popMin / 1e6} million.
         </p>
+        <p class="hero-panel-more">
+          Each council, year by year: <a href="/population-pyramids/">population pyramids</a> by age and sex,
+          and <a href="/population-change/">population change</a> from births, deaths and migration.
+        </p>
       </aside>
 
       <aside class="hero-panel">
@@ -498,6 +502,7 @@ function findingColor(verdict: string): string {
         <a href="/places/" class="cta-btn cta-btn--primary">Look up your area</a>
         <a href="/findings/" class="cta-btn cta-btn--secondary">Read the research</a>
         <a href="/sources/" class="cta-btn cta-btn--ghost">Check the sources</a>
+        <a href="/data/" class="cta-btn cta-btn--ghost">Download the data</a>
       </div>
       <div style="margin-top: 1rem;">
         <ShareButton
@@ -817,6 +822,8 @@ function findingColor(verdict: string): string {
     border: 1px solid var(--accent-bright);
   }
   .hero-panel-note { margin: 0.75rem 0 0; font-size: 0.79rem; line-height: 1.6; color: var(--text-faint); }
+  .hero-panel-more { margin: 0.75rem 0 0; font-size: 0.85rem; line-height: 1.6; color: var(--muted); }
+  .hero-panel-more a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
   .hero-eyebrow {
     font-size: 0.68rem;
     font-weight: 600;

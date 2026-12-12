@@ -1,6 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import StatCard from "../components/StatCard.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import MigrationNav from "../components/MigrationNav.astro";
+import { DATA_LICENCE_URL, type StructuredDataNode } from "../lib/site";
+import { MIGRATION_SECTION, migrationBreadcrumbNode, migrationCrumbs, siteDatasetFields, sourceWork, spanInterval, yearEndingMonths } from "../lib/migration-section";
 import ltim from "../data/live/ons-ltim.json";
 import { formatDay } from "../lib/section-dates";
 
@@ -25,6 +29,30 @@ const shortLabel = (label: string) => label.replace(/(\d{2})$/, "20$1");
 const fallFromPeak = Math.round((1 - latest.net_migration_all / peak.net_migration_all) * 100);
 
 const tsAll = data.time_series_by_nationality.all;
+
+const PATH = MIGRATION_SECTION.href;
+const description = `Long-term international migration estimates, ${latest.period_long}. Net migration by nationality, the revision interval, the revisions tracker, and the gap between ONS, Home Office and DWP figures.`;
+// The span of the series on the page, read from its first and last period labels.
+const seriesSpan = [tsAll[0], tsAll[tsAll.length - 1]].map((r: any) => yearEndingMonths(r.period)).filter((s): s is { start: string; end: string } => s !== null);
+const structuredData: StructuredDataNode[] = [
+  migrationBreadcrumbNode(PATH, "Net migration"),
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: `Long-term international migration to and from the UK by nationality, ${data.source_title}`,
+    description,
+    ...siteDatasetFields(PATH),
+    license: DATA_LICENCE_URL,
+    dateModified: data.release_date,
+    ...(seriesSpan.length === 2 ? { temporalCoverage: spanInterval(seriesSpan) } : {}),
+    spatialCoverage: { "@type": "Place", name: "United Kingdom" },
+    variableMeasured: ["Long-term immigration", "Long-term emigration", "Net migration", "Net migration by nationality group", `${level} percent revision interval`],
+    isBasedOn: [
+      sourceWork("Office for National Statistics", data.source_title, data.source_url, data.release_date),
+      sourceWork("Office for National Statistics", `${data.source_title}: data tables`, data.dataset_url, data.release_date)
+    ]
+  }
+];
 
 // Net migration by nationality: latest period against the same period a year earlier.
 const groups = [
@@ -79,8 +107,10 @@ function fmtChange(v: number): string {
 
 <BaseLayout
   title="Net migration: ONS LTIM"
-  description={`Long-term international migration estimates, ${latest.period_long}. Net migration by nationality, the revision interval, the revisions tracker, and the gap between ONS, Home Office and DWP figures.`}
+  description={description}
+  structuredData={structuredData}
 >
+  <Breadcrumbs items={migrationCrumbs(PATH, "Net migration")} />
   <h1>Net migration</h1>
   <p class="desc">ONS long-term international migration, provisional estimates for the {latest.period_long}. Released {releasedDay}. Net migration was {fmtFull(latest.net_migration_all)}: {fmtFull(latest.immigration_all)} people arrived to stay and {fmtFull(latest.emigration_all)} left. That is {fallFromPeak} percent below the peak in the {peak.period_long}. The figure is provisional and ONS will revise it.</p>
 
@@ -255,6 +285,7 @@ function fmtChange(v: number): string {
   <p class="meth-text">
     Source: <a href={data.source_url} target="_blank" rel="noopener">{data.source_title}</a>, released {releasedDay}, with its <a href={data.dataset_url} target="_blank" rel="noopener">data tables</a> (Tables 1, 2, 4b, 5 and 6b). Companion ONS article: <a href="https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration/articles/ukemigrationexplainedwhatweknowaboutbritsmovingabroad/2026-05-21" target="_blank" rel="noopener">UK emigration explained</a>. Independent commentary: <a href="https://migrationobservatory.ox.ac.uk/resources/briefings/long-term-international-migration-flows-to-and-from-the-uk/" target="_blank" rel="noopener">Migration Observatory</a>.
   </p>
+  <MigrationNav current={PATH} />
 </BaseLayout>
 
 <style>

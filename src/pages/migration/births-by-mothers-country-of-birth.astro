@@ -7,6 +7,8 @@
  */
 import DatasetHub from "../../components/DatasetHub.astro";
 import DistributionChart from "../../components/DistributionChart.astro";
+import MigrationNav from "../../components/MigrationNav.astro";
+import { MIGRATION_SECTION, migrationBreadcrumbNode } from "../../lib/migration-section";
 import {
   BIRTHS_CSV_PATH,
   BIRTHS_HUB_PATH,
@@ -36,15 +38,7 @@ const citation = `UK Demographics (${BIRTHS_SOURCE.dateIso.slice(0, 4)}) Births 
 const values = birthsChartValues();
 
 const structuredData: StructuredDataNode[] = [
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: buildAbsoluteUrl("/") },
-      { "@type": "ListItem", position: 2, name: "Migration", item: buildAbsoluteUrl("/migration/") },
-      { "@type": "ListItem", position: 3, name: heading, item: url }
-    ]
-  },
+  migrationBreadcrumbNode(BIRTHS_HUB_PATH, heading),
   {
     "@context": "https://schema.org",
     "@type": "Dataset",
@@ -78,7 +72,7 @@ const structuredData: StructuredDataNode[] = [
   description={description}
   heading={heading}
   eyebrow={`ONS, births registered in ${BIRTHS_YEAR}`}
-  section={{ label: "Migration", href: "/migration/" }}
+  section={MIGRATION_SECTION}
   answer={birthsAnswer()}
   citation={citation}
   csvPath={BIRTHS_CSV_PATH}
@@ -166,4 +160,5 @@ const structuredData: StructuredDataNode[] = [
     <li>ONS publishes Cornwall and the Isles of Scilly as one row ({jointRows.map((r) => r.name).join(" and ")} each have a profile on this site), so neither has a figure of its own here.</li>
     <li>Source: <a href={BIRTHS_SOURCE.url} rel="noopener">{sourceLine(BIRTHS_SOURCE)}</a>. For the England and Wales series over time, see <a href="/national/">national trends</a>.</li>
   </ul>
+  <MigrationNav current={BIRTHS_HUB_PATH} />
 </DatasetHub>
