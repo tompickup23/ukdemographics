@@ -9,6 +9,7 @@ import { plausibleThrough } from "../src/lib/projection-plausibility";
 import { getPublicPlaceAreas } from "../src/lib/site";
 import { nationalWhiteBritishAggregate } from "../src/lib/national-share";
 import { crossingDecade } from "../src/lib/crossing";
+import ninoHistory from "../src/data/live/nino-historical.json";
 
 /**
  * Figures quoted in findings prose, checked against the data file each one comes
@@ -275,6 +276,80 @@ describe("cohort-component figures against modelSpread2051", () => {
 // in "the middle of the 2040s", both read off a straight line between projection
 // decades. Every finding now gives a projected crossing as the decade between two
 // projection years.
+describe("NINo 24-year finding against nino-historical.json", () => {
+  // Every figure here is the site's sum of DWP's perturbed Stat-Xplore cells (see the
+  // finding's correction of 3 December 2026), so it is checked against that sum.
+  // Corrected 12 December 2026: the 2002 to 2019 row, point 2 and point 3.
+  const text = prose(read("nino-24-year-arc"));
+  const H = ninoHistory as any;
+  const years: number[] = H.years;
+  const byYear = new Map<number, number>(years.map((y, i) => [y, H.national.totalByYear[i]]));
+  const sum = (from: number, to: number) => years.filter((y) => y >= from && y <= to).reduce((s, y) => s + byYear.get(y)!, 0);
+  const total = sum(2002, 2025);
+  const pct = (x: number) => Math.round((1000 * x) / total) / 10;
+
+  it("sums the councils to the UK series it quotes", () => {
+    for (const [i, y] of years.entries()) {
+      const councils = Object.values(H.areas).reduce((s: number, a: any) => s + a.totalByYear[i], 0);
+      expect(councils, String(y)).toBe(byYear.get(y));
+    }
+  });
+
+  it("quotes every window row as the sum of its years and its share of the 24-year sum", () => {
+    expect(text).toContain(`Cumulative 2002 to 2025: ${total.toLocaleString("en-GB")} registrations`);
+    const rows: Array<[RegExp, number, number]> = [
+      [/\| 2002 to 2019 \(18 years\) \| ([\d,]+) \| ([\d.]+)% \|/, 2002, 2019],
+      [/\| 2020 alone \(pandemic\) \| ([\d,]+) \| ([\d.]+)% \|/, 2020, 2020],
+      [/\| 2021 to 2022 [^|]*\| ([\d,]+) \| ([\d.]+)% \|/, 2021, 2022],
+      [/\| 2023 to 2025 [^|]*\| ([\d,]+) \| ([\d.]+)% \|/, 2023, 2025],
+      [/\| 2022 to 2025 [^|]*\| ([\d,]+) \| ([\d.]+)% \|/, 2022, 2025],
+    ];
+    for (const [re, from, to] of rows) {
+      const [count, share] = grab(text, re, `window ${from} to ${to}`);
+      expect(n(count), `${from} to ${to}`).toBe(sum(from, to));
+      expect(Number(share), `${from} to ${to}`).toBe(pct(sum(from, to)));
+    }
+  });
+
+  it("names the years below 2025 and the 24-year mean exactly, with no percentile or 17-year mean", () => {
+    const [count, list, mean] = grab(
+      text,
+      /(\d+) of the 24 years are lower: ([^.]+?)\. It is below the 24-year mean of ([\d,]+)/,
+      "point 2",
+    );
+    const lower = years.filter((y) => byYear.get(y)! < byYear.get(2025)!);
+    expect(Number(count)).toBe(lower.length);
+    expect(list.match(/\d{4}/g)!.map(Number)).toEqual(lower);
+    expect(n(mean)).toBe(Math.round(total / 24));
+    expect(byYear.get(2025)!).toBeLessThan(total / 24);
+    expect(text).not.toMatch(/percentile|17-year mean|580,000|roughly average/i);
+  });
+
+  it("gives the 20 largest councils' share of 2024 with its numerator and denominator", () => {
+    const i = years.indexOf(2024);
+    const rows = Object.entries(H.areas).map(([code, a]: [string, any]) => [code, a.totalByYear[i]] as [string, number]);
+    const notCouncil = (c: string) => c === "XXZZZZZZZ" || c === "ZZXXXXXXX";
+    const councils = rows.filter(([c]) => !notCouncil(c)).map(([, v]) => v).sort((a, b) => b - a);
+    const all = rows.reduce((s, [, v]) => s + v, 0);
+    const [top, denom, share, toHalf, abroad, unknown] = grab(
+      text,
+      /The 20 councils with the most registrations in 2024 took ([\d,]+) of the ([\d,]+) summed registrations, ([\d.]+)%\. It takes (\d+) councils to reach half\. A further ([\d,]+) registrations were recorded as abroad and ([\d,]+) with no known area/,
+      "point 3",
+    );
+    const top20 = councils.slice(0, 20).reduce((s, v) => s + v, 0);
+    expect(n(top)).toBe(top20);
+    expect(n(denom)).toBe(all);
+    expect(n(denom)).toBe(byYear.get(2024));
+    expect(Number(share)).toBe(Math.round((1000 * top20) / all) / 10);
+    let k = 0;
+    for (let acc = 0; acc < all / 2; k++) acc += councils[k];
+    expect(Number(toHalf)).toBe(k);
+    expect(n(abroad)).toBe(H.areas.XXZZZZZZZ.totalByYear[i]);
+    expect(n(unknown)).toBe(H.areas.ZZXXXXXXX.totalByYear[i]);
+    expect(text).not.toMatch(/Half of the summed 2024/);
+  });
+});
+
 describe("projected crossings in every finding", () => {
   const files = fs.readdirSync(path.resolve("src/content/findings")).filter((f) => f.endsWith(".md"));
   const notDecade = "20(2[2-9]|3[02-9]|4[02-9]|5[02-9]|6[02-9])";
@@ -295,6 +370,41 @@ describe("projected crossings in every finding", () => {
       expect(text, f).not.toMatch(/(middle|mid|early|late)[- ](of )?the 20[3-6]0s/i);
       expect(text, f).not.toMatch(new RegExp(`(approximately|around) ${notDecade}\\b`, "i"));
     }
+  });
+
+  // Correction notices are a record, so they may name a withdrawn year, but only in a
+  // sentence that plainly reports what the piece or an earlier correction used to say:
+  // the reporting verb has to come before the year. "Is dated to the middle of the
+  // 2040s, later than this piece previously placed it" asserts the year as current,
+  // and was on the live page until 12 December 2026.
+  const reportsThePast = /\b(said|gave|then dated|used to say)\b/i;
+  const yearPatterns = [
+    crossing,
+    /(middle|mid|early|late)[- ](of )?the 20[3-6]0s/i,
+    new RegExp(`(approximately|around) ${notDecade}\\b`, "i"),
+  ];
+  const correctionSentences = (raw: string) =>
+    raw
+      .split("\n")
+      .filter((line) => line.trimStart().startsWith(">"))
+      .map((line) => line.replace(/^\s*>\s?/, ""))
+      .join(" ")
+      .replace(/\*\*/g, "")
+      .replace(/\s+/g, " ")
+      .split(/(?<=\.)\s+(?=[A-Z])/);
+
+  it("names a single year between projection decades in a correction only when reporting what was said", () => {
+    const offending: string[] = [];
+    for (const f of files) {
+      let raw = fs.readFileSync(path.resolve("src/content/findings", f), "utf8");
+      for (const q of otherPublishers) raw = raw.replace(q, "");
+      for (const sentence of correctionSentences(raw)) {
+        const at = yearPatterns.map((re) => sentence.search(re)).filter((i) => i >= 0);
+        if (at.length === 0) continue;
+        if (!reportsThePast.test(sentence.slice(0, Math.min(...at)))) offending.push(`${f}: ${sentence}`);
+      }
+    }
+    expect(offending).toEqual([]);
   });
 
   it("gives Birmingham's Muslim crossing and Blackburn's White British crossing as the file's decades", () => {
