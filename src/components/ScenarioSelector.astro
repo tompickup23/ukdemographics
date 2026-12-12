@@ -166,7 +166,7 @@ const clientData = JSON.stringify({ scenarioData, centralScenario, areaName }).r
     left: -1.8rem;
     top: 50%;
     transform: rotate(-90deg) translateX(-50%);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -174,7 +174,7 @@ const clientData = JSON.stringify({ scenarioData, centralScenario, areaName }).r
 
   .scenario-grid-label-x {
     text-align: center;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -200,7 +200,7 @@ const clientData = JSON.stringify({ scenarioData, centralScenario, areaName }).r
   }
 
   .sg-header-label { font-weight: 600; color: var(--text); }
-  .sg-header-desc { font-size: 0.68rem; color: var(--muted); }
+  .sg-header-desc { font-size: 0.75rem; color: var(--muted); }
 
   .sg-row-header {
     text-align: right;
@@ -247,7 +247,8 @@ const clientData = JSON.stringify({ scenarioData, centralScenario, areaName }).r
     position: absolute;
     top: -6px;
     right: -4px;
-    font-size: 0.6rem;
+    font-size: 0.75rem;
+    line-height: 1.2;
     background: rgba(245, 158, 11, 0.8);
     color: #000;
     padding: 1px 4px;
@@ -270,7 +271,8 @@ const clientData = JSON.stringify({ scenarioData, centralScenario, areaName }).r
   }
 
   @media (max-width: 600px) {
-    .sg-cell { padding: 0.3rem 0.15rem; }
+    /* The top padding clears the "central" badge, which sits over the cell's top edge. */
+    .sg-cell { padding: 0.8rem 0.15rem 0.3rem; }
     .sg-cell-value { font-size: 0.85rem; }
     .sg-header-desc { display: none; }
     .scenario-grid-label-y { display: none; }
