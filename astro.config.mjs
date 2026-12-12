@@ -17,6 +17,13 @@ const placeRedirects = Object.fromEntries(
 export default defineConfig({
   site: "https://ukdemographics.co.uk",
 
+  // Astro 7 changed the default to "jsx", which applies JSX whitespace rules:
+  // a line break between text and a `{expression}` or a tag is removed, so
+  // "runs\n{share}" published as "runs56.0%" on 320 pages. `true` is the
+  // Astro 6 behaviour: whitespace is collapsed, never removed between words.
+  // scripts/check/published-spacing.mjs fails the build checks if it returns.
+  compressHTML: true,
+
   redirects: {
     // The body of this finding was corrected to 86 on 13 August 2026, but the
     // slug still said 109 and the slug is what gets shared, linked and indexed.
