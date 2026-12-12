@@ -1,0 +1,30 @@
+{
+  "dataset": "ons_mye_uk_timeseries",
+  "publisher": "Office for National Statistics",
+  "cadence": "annual",
+  "landing": "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatesforukenglandandwalesscotlandandnorthernireland",
+  "note": "The UK detailed time series (MYEB tables): mid-2011 onwards by local authority across the UK, sex and single year of age. Read by scripts/build/build-uk-observed.mjs for the Scottish and Northern Irish councils and the country rows; not a model input.",
+  "current": {
+    "fileName": "myebtablesuk20112025.xlsx",
+    "fileSha256": "d9ff4766d114ace7a40c351ba697f4a875e9e80270d9f58185319a26791f2c53",
+    "sizeBytes": 50208665,
+    "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatesforukenglandandwalesscotlandandnorthernireland/mid2011tomid2025/myebtablesuk20112025.xlsx",
+    "heldAt": "~/ukdemographics/data/raw/ons_mye_uk"
+  },
+  "attempts": [
+    {
+      "url": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatesforukenglandandwalesscotlandandnorthernireland/mid2011tomid2025/myebtablesuk20112025.xlsx",
+      "attempted_at": "2026-12-12T21:30:14.269Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "etag": "\"90718abf4ad83c2fbe45bd6efefdff63e153fcb9--gzip\"",
+      "last_modified": null,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "myebtablesuk20112025.xlsx",
+      "held_at": "~/ukdemographics/data/raw/ons_mye_uk",
+      "blob_sha256": "d9ff4766d114ace7a40c351ba697f4a875e9e80270d9f58185319a26791f2c53",
+      "bytes": 50208665
+    }
+  ]
+}

@@ -5,6 +5,8 @@
  *
  *   ons_npp_england        ONS national population projections, England, machine-readable zip
  *   ons_mye_timeseries     ONS mid-year estimates, England and Wales, detailed time series workbook
+ *   ons_mye_uk_timeseries  ONS mid-year estimates, UK detailed time series workbook (not a model
+ *                          input: read by the UK observed layer, 12 Dec 2026; left out of --all)
  *   ons_3596               ONS user requested data 3596: mid-2025 estimates rescaled with the NPP
  *   wg_lapp                Welsh Government local authority population projections (StatsWales)
  *
@@ -49,6 +51,15 @@ export const DATASETS = {
     link: /href="(\/file\?uri=[^"]*\/myebtablesenglandwales\d{8}\.xlsx)"/gi,
     robotsOrigin: ONS,
     note: "The detailed time series (MYEB tables): mid-2011 onwards by local authority, sex and single year of age, carrying the July 2026 revisions to mid-2022 to mid-2024.",
+  },
+  ons_mye_uk_timeseries: {
+    publisher: "Office for National Statistics",
+    cadence: "annual",
+    landing: `${ONS}/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatesforukenglandandwalesscotlandandnorthernireland`,
+    link: /href="(\/file\?uri=[^"]*\/myebtablesuk\d{8}\.xlsx)"/gi,
+    robotsOrigin: ONS,
+    notInAll: true,
+    note: "The UK detailed time series (MYEB tables): mid-2011 onwards by local authority across the UK, sex and single year of age. Read by scripts/build/build-uk-observed.mjs for the Scottish and Northern Irish councils and the country rows; not a model input.",
   },
   ons_3596: {
     publisher: "Office for National Statistics",
@@ -174,7 +185,7 @@ const argValue = (flag) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) {
-  const names = args.includes("--all") ? Object.keys(DATASETS) : [argValue("--dataset")].filter(Boolean);
+  const names = args.includes("--all") ? Object.keys(DATASETS).filter((n) => !DATASETS[n].notInAll) : [argValue("--dataset")].filter(Boolean);
   if (names.length === 0) {
     console.error(`usage: --dataset <${Object.keys(DATASETS).join("|")}> or --all`);
     process.exit(2);
