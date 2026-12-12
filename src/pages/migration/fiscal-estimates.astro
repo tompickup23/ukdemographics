@@ -1,5 +1,10 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import MigrationNav from "../../components/MigrationNav.astro";
+import history from "../../data/live/fiscal-estimates-history.json";
+import { type StructuredDataNode } from "../../lib/site";
+import { migrationBreadcrumbNode, migrationCrumbs, siteDatasetFields, sourceWork } from "../../lib/migration-section";
 import {
   A8,
   ASYLUM,
@@ -50,13 +55,34 @@ const spanPrices = pricesOf(SPANS[0]);
 const a8Cite = cite("dfh_2010");
 const docTitle = (id: string) => SOURCES[id]?.title ?? id;
 const title = `What immigration costs or contributes: UK estimates, ${FIRST_YEAR} to ${LAST_YEAR}`;
+const PATH = "/migration/fiscal-estimates/";
+const heading = "What immigration costs or contributes";
+const description = `Every UK estimate of the net fiscal effect of immigrants for a single year or span from ${FIRST_YEAR} to ${LAST_YEAR}, read from the documents, each beside the same study's figure for the UK-born. With OBR migration scenarios, HMRC tax by nationality and Home Office asylum spending, kept separate.`;
+// One node for the register of published estimates. No licence is given: most of the
+// documents are not published under the Open Government Licence.
+const structuredData: StructuredDataNode[] = [
+  migrationBreadcrumbNode(PATH, heading),
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: `UK estimates of the net fiscal effect of immigrants, ${FIRST_YEAR} to ${LAST_YEAR}, as published`,
+    description,
+    ...siteDatasetFields(PATH),
+    dateModified: history.built_at,
+    temporalCoverage: `${FIRST_YEAR}/${LAST_YEAR}`,
+    spatialCoverage: { "@type": "Place", name: "United Kingdom" },
+    variableMeasured: ["Net fiscal effect of immigrants", "Net fiscal effect of the UK-born, from the same study"],
+    isBasedOn: REFERENCES.map((r) => sourceWork(r.publisher, r.title, r.url))
+  }
+];
 ---
 
 <BaseLayout
   title={title}
-  description={`Every UK estimate of the net fiscal effect of immigrants for a single year or span from ${FIRST_YEAR} to ${LAST_YEAR}, read from the documents, each beside the same study's figure for the UK-born. With OBR migration scenarios, HMRC tax by nationality and Home Office asylum spending, kept separate.`}
+  description={description}
+  structuredData={structuredData}
 >
-  <nav class="ad-crumb" aria-label="Breadcrumb"><a href="/migration/">Net migration</a></nav>
+  <Breadcrumbs items={migrationCrumbs(PATH, heading)} />
   <h1>{title}</h1>
   <p class="ad-lede">Studies have tried to say whether people who came to live in the UK paid more in tax than was spent on them in a given year. This page lists every such estimate that could be read in the document itself, with the same study's figure for people born in the UK beside it. It adds no estimate of its own. Newer studies follow arrivals over their whole lives instead of a single year; the <a href="/findings/fiscal-estimates-one-basis/">finding on fiscal estimates</a> puts those on one basis. The <a href="#sources">sources</a> are listed in full at the foot of the page.</p>
 
@@ -233,10 +259,10 @@ const title = `What immigration costs or contributes: UK estimates, ${FIRST_YEAR
       {REFERENCES.map((r) => <li data-fh-ref={r.id}>{r.reference}{r.held_copy ? " Read from the Internet Archive copy of the original address." : ""}</li>)}
     </ul>
   </section>
+  <MigrationNav current={PATH} />
 </BaseLayout>
 <style is:global>
-  .ad-crumb { font-size: 0.9rem; margin: 0 0 0.5rem; }
-  .ad-crumb a, .ad-lede a, .ad-text a, .ad-note a, .ad-sources a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .ad-lede a, .ad-text a, .ad-note a, .ad-sources a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
   .ad-lede { font-size: 1.02rem; line-height: 1.55; max-width: 46rem; margin: 0 0 1.5rem; color: var(--text); }
   .ad-h2 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; margin: 2.25rem 0 0.75rem; }
   .ad-h3 { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; margin: 1.5rem 0 0.5rem; }

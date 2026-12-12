@@ -7,7 +7,10 @@
  * through src/lib/state-pension-abroad.ts.
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import CiteThisPage from "../../components/CiteThisPage.astro";
+import MigrationNav from "../../components/MigrationNav.astro";
+import { migrationBreadcrumbNode, migrationCrumbs } from "../../lib/migration-section";
 import { formatDay } from "../../lib/section-dates";
 import { renderPensionSvg } from "../../lib/money-sent-abroad";
 import {
@@ -61,15 +64,7 @@ const unknownRow = ABROAD_ROWS.find((r) => /not known/.test(r.label))!;
 const otherYears = YEARS.length - 1;
 
 const structuredData: StructuredDataNode[] = [
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: buildAbsoluteUrl("/") },
-      { "@type": "ListItem", position: 2, name: "Migration", item: buildAbsoluteUrl("/migration/") },
-      { "@type": "ListItem", position: 3, name: heading, item: url }
-    ]
-  },
+  migrationBreadcrumbNode(SP_ABROAD_PATH, heading),
   {
     "@context": "https://schema.org",
     "@type": "Dataset",
@@ -103,7 +98,7 @@ const structuredData: StructuredDataNode[] = [
 ---
 
 <BaseLayout title={title} description={description} structuredData={structuredData}>
-  <nav class="ad-crumb" aria-label="Breadcrumb"><a href="/migration/">Net migration</a></nav>
+  <Breadcrumbs items={migrationCrumbs(SP_ABROAD_PATH, heading)} />
   <h1>{heading}</h1>
   <p class="ad-lede" data-sp-answer>{overseasSentence()} This is money, not people: DWP's figure counts pounds paid out, out of {gbpM(num(LATEST.total))} of State Pension in all that year, and says nothing about how many people received it or their nationality.</p>
   <p class="ad-text">Below are the total each year, how it divides between pensions that are frozen and pensions that rise each year, and every country of residence in {T2_PERIOD}. All figures are DWP's own, in pounds of each year, with nothing converted or estimated. The <a href="#sources">sources</a> are at the foot of the page, and <a href={SP_ABROAD_CSV_PATH} download>every figure is in one CSV</a> with its DWP sheet and cell.</p>
@@ -219,11 +214,11 @@ const structuredData: StructuredDataNode[] = [
   </section>
 
   <CiteThisPage citation={citation} csvPath={SP_ABROAD_CSV_PATH} placeName="State Pension paid abroad" publisher="DWP" />
+  <MigrationNav current={SP_ABROAD_PATH} />
 </BaseLayout>
 
 <style is:global>
-  .ad-crumb { font-size: 0.9rem; margin: 0 0 0.5rem; }
-  .ad-crumb a, .ad-lede a, .ad-text a, .ad-note a, .ad-sources a, .fp-british-notes a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .ad-lede a, .ad-text a, .ad-note a, .ad-sources a, .fp-british-notes a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
   .ad-lede { font-size: 1.02rem; line-height: 1.55; max-width: 46rem; margin: 0 0 1rem; color: var(--text); }
   .ad-h2 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; margin: 2.25rem 0 0.75rem; }
   .ad-text, .ad-note { max-width: 46rem; line-height: 1.55; }

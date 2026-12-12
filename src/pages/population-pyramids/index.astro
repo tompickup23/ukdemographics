@@ -32,7 +32,7 @@ const councils = pyramidCodes()
   .sort((a, b) => a.name.localeCompare(b.name));
 const letters = [...new Set(councils.map((c) => c.name[0].toUpperCase()))];
 const span = `${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}`;
-const pageTitle = `Population pyramids for England and Wales and every council, ${span} | UK Demographics`;
+const pageTitle = `Population pyramids by council: age and sex, ${span} | UK Demographics`;
 const description = `Population by single year of age and sex for England and Wales and for ${formatPlaceCount()}, every year from mid-${PYRAMID_BASE_YEAR} to mid-${PYRAMID_LATEST_YEAR}. From ONS mid-year estimates, table ${PYRAMID_SOURCE.table}.`;
 const sentences = pyramidSentences(national);
 

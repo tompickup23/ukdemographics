@@ -54,6 +54,51 @@ const STATIC_PAGE_ENTRIES: SiteSearchEntry[] = [
     searchText: "national england wales uk projections white british ethnic change nino births"
   },
   {
+    href: "/population-pyramids/",
+    title: "Population pyramids",
+    kind: "page",
+    kicker: "Age and sex",
+    description: "Population by single year of age and sex for England and Wales and for each council, every year from the ONS mid-year estimates.",
+    priority: 114,
+    searchText: "population pyramid age sex single year of age median age older younger ageing mid-year estimates myeb1"
+  },
+  {
+    href: "/population-change/",
+    title: "Population change",
+    kind: "page",
+    kicker: "Components of change",
+    description: "Births, deaths, moves within the UK and international migration for England and Wales and for each council, every year, adding up to the ONS estimate.",
+    priority: 114,
+    searchText: "population change components births deaths natural change internal migration international migration growth mid-year estimates myeb3"
+  },
+  {
+    href: "/data/",
+    title: "Download the data",
+    kind: "page",
+    kicker: "Data downloads",
+    description: "CSV downloads for each place, for every council on one page and for the UK tables, with sources and file hashes.",
+    priority: 113,
+    searchText: "data download csv files open data spreadsheet export places pyramids population change sources"
+  },
+  {
+    href: "/migration/",
+    title: "Net migration",
+    kind: "page",
+    kicker: "Migration",
+    description: "ONS long-term international migration: net migration by nationality, the revision interval, the revisions tracker, and how ONS, Home Office and DWP figures differ.",
+    priority: 113,
+    searchText: "net migration immigration emigration ons ltim long-term international migration nationality revisions home office dwp"
+  },
+  {
+    href: "/migration/births-by-mothers-country-of-birth/",
+    title: "Births by mother's country of birth",
+    kind: "page",
+    kicker: "Migration",
+    description: "Live births in every local authority in England and Wales, split by whether the mother was born in the UK or outside it, from ONS Table 6a.",
+    priority: 110,
+    searchText: "births mother country of birth born outside uk non-uk born mothers foreign born ons table 6a local authority"
+  },
+  {
     href: "/migration/arrivals-and-departures/",
     title: "Arrivals and departures",
     kind: "page",
