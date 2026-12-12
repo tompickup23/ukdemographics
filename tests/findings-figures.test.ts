@@ -269,3 +269,49 @@ describe("cohort-component figures against modelSpread2051", () => {
     expect(Number(quoted)).toBe(areas.E08000025.modelSpread2051.cohortComponent);
   });
 });
+
+// Corrected 12 December 2026: the Birmingham piece still said Blackburn with Darwen
+// would be minority White British "by 2027" and placed the Muslim majority crossing
+// in "the middle of the 2040s", both read off a straight line between projection
+// decades. Every finding now gives a projected crossing as the decade between two
+// projection years.
+describe("projected crossings in every finding", () => {
+  const files = fs.readdirSync(path.resolve("src/content/findings")).filter((f) => f.endsWith(".md"));
+  const notDecade = "20(2[2-9]|3[02-9]|4[02-9]|5[02-9]|6[02-9])";
+  const crossing = new RegExp(
+    `(minority|majority|below (half|50%)|crossing|crosses|threshold)[^.]{0,60}\\b(by|around|approximately|about|in) ${notDecade}\\b`,
+    "i",
+  );
+
+  // Years another publisher gives for its own projection are quoted as theirs.
+  const otherPublishers = [/CHSS report \(2025\) which projects White British minority by 2063/];
+
+  it("names no single year between projection decades", () => {
+    for (const f of files) {
+      let raw = fs.readFileSync(path.resolve("src/content/findings", f), "utf8");
+      for (const q of otherPublishers) raw = raw.replace(q, "");
+      const text = prose(raw.replace(/^---[\s\S]*?\n---/, (fm) => fm.replace(/^(?!(headline|summary|stat_value):).*$/gm, "")));
+      expect(text, f).not.toMatch(crossing);
+      expect(text, f).not.toMatch(/(middle|mid|early|late)[- ](of )?the 20[3-6]0s/i);
+      expect(text, f).not.toMatch(new RegExp(`(approximately|around) ${notDecade}\\b`, "i"));
+    }
+  });
+
+  it("gives Birmingham's Muslim crossing and Blackburn's White British crossing as the file's decades", () => {
+    const text = prose(read("birmingham-demographic-transformation"));
+    const rel = areas.E08000025.religion;
+    const [m41, m51, f, t] = grab(
+      text,
+      /Muslim at ([\d.]+)% in 2041 and ([\d.]+)% in 2051, so the Muslim share passes half between (\d{4}) and (\d{4})/,
+      "Birmingham Muslim crossing",
+    );
+    expect(Number(m41)).toBeCloseTo(rel["2041"].Muslim, 1);
+    expect(Number(m51)).toBeCloseTo(rel["2051"].Muslim, 1);
+    expect(rel["2041"].Muslim).toBeLessThan(50);
+    expect(rel["2051"].Muslim).toBeGreaterThanOrEqual(50);
+    expect([Number(f), Number(t)]).toEqual([2041, 2051]);
+    const bwd = crossingDecade(areas.E06000008) as any;
+    const [bf, bt] = grab(text, /Blackburn with Darwen: White British projected below half between (\d{4}) and (\d{4})/, "Blackburn decade");
+    expect([Number(bf), Number(bt)]).toEqual([bwd.from, bwd.to]);
+  });
+});
