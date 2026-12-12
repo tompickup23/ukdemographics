@@ -46,8 +46,9 @@ export const STATIC_TITLES: Record<string, string> = {
   "/population-change/": "Population change for every council",
 };
 
-/** A per council pyramid or change page, which the suggestions leave out. */
-export const isPerCouncilChart = (path: string) => /^\/places\/[^/]+\/population-(pyramid|change)\/$/.test(path);
+/** A per council pyramid or change page, or a country's pyramid, which the suggestions leave out. */
+export const isPerCouncilChart = (path: string) =>
+  /^\/places\/[^/]+\/population-(pyramid|change)\/$/.test(path) || /^\/places\/regions\/[^/]+\/population-pyramid\/$/.test(path);
 
 /** A readable title from an address, for a path no lookup names. */
 export function titleFromPath(path: string): string {

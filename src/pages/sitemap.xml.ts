@@ -1,10 +1,10 @@
 import type { APIRoute } from "astro";
 import { execFileSync } from "node:child_process";
-import { buildAbsoluteUrl, getIndexableSitePaths } from "../lib/site";
+import { buildAbsoluteUrl, getIndexableSitePaths, UK_PYRAMID_PAGE_PATHS } from "../lib/site";
 import { getCollection } from "astro:content";
 import rawProjections from "../data/live/ethnic-projections.json";
 import { pconDatasetDate } from "../lib/search-listing";
-import { PYRAMID_HUB_PATH, PYRAMID_PUBLISHED_ISO } from "../lib/age-pyramid";
+import { PYRAMID_HUB_PATH, PYRAMID_PUBLISHED_ISO, UK_PYRAMID_PUBLISHED_ISO } from "../lib/age-pyramid";
 import { CHANGE_HUB_PATH, CHANGE_PUBLISHED_ISO } from "../lib/population-change";
 import { DATASET_HUB_FILES, DATASET_HUB_PATHS } from "../lib/dataset-hub-paths";
 import { FLOWS_HUB_PATH } from "../lib/migration-flows";
@@ -80,6 +80,12 @@ export const GET: APIRoute = async () => {
     "src/lib/age-pyramid.ts",
     "src/data/live/age-pyramids.json",
   ]));
+  const ukPyramidDate = latest(UK_PYRAMID_PUBLISHED_ISO, lastCommitDate([
+    "src/components/UkPyramidPage.astro",
+    "src/components/AgePyramid.astro",
+    "src/lib/age-pyramid.ts",
+    "src/data/live/age-pyramids-uk.json",
+  ]));
   const changeDate = latest(CHANGE_PUBLISHED_ISO, lastCommitDate([
     "src/pages/places/[slug]/population-change.astro",
     "src/pages/population-change/index.astro",
@@ -104,6 +110,7 @@ export const GET: APIRoute = async () => {
   };
   for (const path of paths) {
     const date = path in hubDate ? hubDate[path]
+      : (UK_PYRAMID_PAGE_PATHS as readonly string[]).includes(path) ? ukPyramidDate
       : path === FLOWS_HUB_PATH || /^\/places\/(regions|counties)\/[^/]+\/population-change\/$/.test(path) ? changeDate
       : path.startsWith("/places/counties/") ? countyDate
       : path.startsWith("/places/regions/") ? latest(regionDate, placeDate, countyDate)

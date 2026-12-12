@@ -9,6 +9,7 @@
  * script. public/scripts/age-pyramid.js redraws the same marks for another year.
  */
 import rawPyramids from "../data/live/age-pyramids.json";
+import rawUk from "../data/live/age-pyramids-uk.json";
 import { slugifyAreaName } from "./site";
 import { plainPlaceName } from "./place-names";
 
@@ -47,6 +48,26 @@ export const PYRAMID_SOURCE_LINE = `ONS, ${data.source.title.split(". ")[0]}, de
 export const PYRAMID_ACCURACY_NOTE =
   "ONS publishes these estimates unrounded and says they should not be taken to be accurate to the level of detail provided.";
 
+/** Where a pyramid's figures come from, as the chart, the table and the download cite it. */
+export interface PyramidSource {
+  /** The id of its row in /data/sources.csv. */
+  id: string;
+  table: string;
+  /** "ONS, Population estimates, ..., table MYEB1, published 29 July 2026". */
+  line: string;
+  publishedDay: string;
+  landing: string;
+}
+
+export const PYRAMID_SOURCE_ID = "ons-myeb1";
+const EW_SOURCE: PyramidSource = {
+  id: PYRAMID_SOURCE_ID,
+  table: data.source.table,
+  line: PYRAMID_SOURCE_LINE,
+  publishedDay: PYRAMID_PUBLISHED_DAY,
+  landing: data.source.landing
+};
+
 export interface Pyramid {
   code: string;
   /** The name the page uses: the plain place name for a council. */
@@ -54,13 +75,72 @@ export interface Pyramid {
   years: readonly number[];
   M: Rows;
   F: Rows;
+  /** Absent for England and Wales and its councils, which read age-pyramids.json. */
+  source?: PyramidSource;
+  /** The name in running text where it differs: "the United Kingdom". */
+  prose?: string;
 }
+
+export const sourceOf = (p: Pyramid): PyramidSource => p.source ?? EW_SOURCE;
+
+// ---------------------------------------------------------------------------
+// The UK observed layer (scripts/build/build-uk-observed.mjs): ONS's UK detailed time
+// series, table MYEB4, for the United Kingdom, Great Britain, Scotland and Northern
+// Ireland. Stage 1 gives these four areas pages; the Scottish and Northern Irish councils
+// are in the file but have no page yet.
+// ---------------------------------------------------------------------------
+interface UkArea { name: string; sourceName: string; totals: number[]; M: Rows; F: Rows }
+const uk = rawUk as unknown as {
+  source: {
+    publisher: string; title: string; release: string; published: string; nextPublication: string; consistentWith: string;
+    landing: string; sourceUrl: string; fileName: string; fileSha256: string;
+    notes: Record<"revisions" | "comparing" | "coverage" | "countryNotSum" | "internalMigration", string>;
+    tables: { councils: string; countries: string };
+  };
+  years: number[];
+  countries: Record<string, UkArea>;
+};
+if (JSON.stringify(uk.years) !== JSON.stringify(data.years)) throw new Error("age-pyramids-uk.json covers different years from age-pyramids.json");
+
+export const UK_PYRAMID_SOURCE_DATA = uk.source;
+export const UK_PYRAMID_PUBLISHED_DAY = /(\d{1,2} [A-Z][a-z]+ \d{4})/.exec(uk.source.published)?.[1] ?? "";
+export const UK_PYRAMID_PUBLISHED_ISO: string | null = (() => {
+  const m = /^(\d{1,2}) ([A-Z][a-z]+) (\d{4})$/.exec(UK_PYRAMID_PUBLISHED_DAY);
+  const month = m ? MONTHS.indexOf(m[2]) : -1;
+  return m && month >= 0 ? `${m[3]}-${String(month + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}` : null;
+})();
+export const UK_PYRAMID_NEXT_STATED = /scheduled for (.+?)\.?$/.exec(uk.source.nextPublication)?.[1] ?? null;
+export const UK_PYRAMID_SOURCE_ID = "ons-myeb4-uk";
+export const UK_PYRAMID_SOURCE: PyramidSource = {
+  id: UK_PYRAMID_SOURCE_ID,
+  table: "MYEB4",
+  line: `ONS, Population estimates, detailed time series ${data.years[0]} to ${data.years[data.years.length - 1]}, United Kingdom, table MYEB4${UK_PYRAMID_PUBLISHED_DAY ? `, published ${UK_PYRAMID_PUBLISHED_DAY}` : ""}`,
+  publishedDay: UK_PYRAMID_PUBLISHED_DAY,
+  landing: uk.source.landing
+};
+
+/** The four areas with a UK layer page, in ONS code order: United Kingdom, Great Britain, Northern Ireland, Scotland. */
+export const UK_PYRAMID_CODES: readonly string[] = ["K02000001", "K03000001", "N92000002", "S92000003"];
+for (const code of UK_PYRAMID_CODES) if (!uk.countries[code]) throw new Error(`age-pyramids-uk.json has no row for ${code}`);
+
+/** The countries sit beside Wales under /places/regions/; the two unions under /places/. */
+export function ukPyramidPath(code: string): string {
+  const name = uk.countries[code]?.name;
+  if (!name || !UK_PYRAMID_CODES.includes(code)) throw new Error(`${code}: no UK layer pyramid page`);
+  return code.startsWith("K") ? `/places/${slugifyAreaName(name)}/population-pyramid/` : `/places/regions/${slugifyAreaName(name)}/population-pyramid/`;
+}
+export const ukPyramidCsvPath = (code: string) => `/data/pyramids/${slugifyAreaName(uk.countries[code].name)}.csv`;
+export const ukPyramidName = (code: string): string | null => (UK_PYRAMID_CODES.includes(code) ? uk.countries[code].name : null);
 
 export function pyramidCodes(): string[] {
   return Object.keys(data.areas);
 }
 
 export function pyramidFor(code: string): Pyramid | null {
+  if (UK_PYRAMID_CODES.includes(code)) {
+    const c = uk.countries[code];
+    return { code, name: c.name, years: uk.years, M: c.M, F: c.F, source: UK_PYRAMID_SOURCE, ...(code.startsWith("K") ? { prose: `the ${c.name}` } : {}) };
+  }
   if (code === ENGLAND_AND_WALES) {
     return { code, name: data.englandAndWales.name, years: data.years, M: data.englandAndWales.M, F: data.englandAndWales.F };
   }
@@ -276,7 +356,8 @@ export function renderPyramidSvg(p: Pyramid, opts: PyramidSvgOptions): string {
   const w = (v: number) => r1((v / scale.max) * G.side);
 
   const title = `${p.name}: population by single year of age and sex, mid-${year}${then ? ` against mid-${then.year}` : ""}`;
-  const desc = `Back-to-back bars, males on the left and females on the right, with age rising upwards from 0. Mid-${year}: ${count(now.population)} residents, median age ${now.medianAge.toFixed(1)}.${then ? ` Mid-${then.year}: ${count(then.population)} residents, median age ${then.medianAge.toFixed(1)}.` : ""} Source: ${PYRAMID_SOURCE_LINE}.`;
+  const src = sourceOf(p);
+  const desc = `Back-to-back bars, males on the left and females on the right, with age rising upwards from 0. Mid-${year}: ${count(now.population)} residents, median age ${now.medianAge.toFixed(1)}.${then ? ` Mid-${then.year}: ${count(then.population)} residents, median age ${then.medianAge.toFixed(1)}.` : ""} Source: ${src.line}.`;
 
   const parts: string[] = [];
   parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${G.width} ${G.height}" role="img" aria-labelledby="${idPrefix}-title ${idPrefix}-desc" class="ap-svg" font-family="'Source Sans 3', system-ui, sans-serif">`);
@@ -317,7 +398,7 @@ export function renderPyramidSvg(p: Pyramid, opts: PyramidSvgOptions): string {
 
   parts.push(`<text class="ap-t ap-axis" x="${G.centre}" y="${plotBottom + 27}" font-size="10" text-anchor="middle" fill="${PYRAMID_INK.muted}" data-ap="axis-label">People at each single year of age (90+ is 90 and over)</text>`);
   parts.push(`<text class="ap-t ap-source" x="8" y="${plotBottom + 44}" font-size="9.5" fill="${PYRAMID_INK.muted}">Source: ONS population estimates, detailed time series,</text>`);
-  parts.push(`<text class="ap-t ap-source" x="8" y="${plotBottom + 55}" font-size="9.5" fill="${PYRAMID_INK.muted}">${escapeXml(`table ${PYRAMID_SOURCE.table}${PYRAMID_PUBLISHED_DAY ? `, published ${PYRAMID_PUBLISHED_DAY}` : ""}.`)}</text>`);
+  parts.push(`<text class="ap-t ap-source" x="8" y="${plotBottom + 55}" font-size="9.5" fill="${PYRAMID_INK.muted}">${escapeXml(`${p.source ? "United Kingdom, " : ""}table ${src.table}${src.publishedDay ? `, published ${src.publishedDay}` : ""}.`)}</text>`);
   parts.push(`</svg>`);
   return parts.join("");
 }
@@ -350,13 +431,11 @@ export function pyramidSentences(p: Pyramid): string[] {
   const now = summarise(p, PYRAMID_LATEST_YEAR);
   const then = summarise(p, PYRAMID_BASE_YEAR);
   return [
-    `At mid-${now.year} ${p.name} had ${count(now.population)} residents and a median age of ${now.medianAge.toFixed(1)}.`,
+    `At mid-${now.year} ${p.prose ?? p.name} had ${count(now.population)} residents and a median age of ${now.medianAge.toFixed(1)}.`,
     `At mid-${then.year} it had ${count(then.population)} residents and a median age of ${then.medianAge.toFixed(1)}.`
   ];
 }
 
-/** The id of this workbook's row in /data/sources.csv. */
-export const PYRAMID_SOURCE_ID = "ons-myeb1";
 export const PYRAMID_CSV_COLUMNS = ["area_code", "area_name", "year", "sex", "age", "population", "source_id"] as const;
 
 /** Long-format rows for the download: one per year, sex and single year of age. */
@@ -365,7 +444,7 @@ export function pyramidCsvRows(p: Pyramid): Array<Record<(typeof PYRAMID_CSV_COL
   p.years.forEach((year, i) => {
     for (const [sex, label] of [["M", "male"], ["F", "female"]] as const) {
       p[sex][i].forEach((population, age) => {
-        rows.push({ area_code: p.code, area_name: data.areas[p.code]?.name ?? p.name, year, sex: label, age: age === OPEN_AGE ? "90+" : age, population, source_id: PYRAMID_SOURCE_ID });
+        rows.push({ area_code: p.code, area_name: data.areas[p.code]?.name ?? p.name, year, sex: label, age: age === OPEN_AGE ? "90+" : age, population, source_id: sourceOf(p).id });
       });
     }
   });
@@ -381,3 +460,10 @@ export function pyramidCitation(opts: { title: string; url: string }): string {
 
 /** "summer 2027", from the workbook's own sentence about its next publication. */
 export const PYRAMID_NEXT_STATED = /scheduled for (.+?)\.?$/.exec(PYRAMID_SOURCE.nextPublication)?.[1] ?? null;
+
+/** "How to cite this page" for a UK layer pyramid page. */
+export function ukPyramidCitation(opts: { title: string; url: string }): string {
+  const year = UK_PYRAMID_PUBLISHED_ISO?.slice(0, 4) ?? String(PYRAMID_LATEST_YEAR + 1);
+  const edition = `Population estimates, detailed time series ${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}, United Kingdom, table MYEB4${UK_PYRAMID_PUBLISHED_DAY ? ` (published ${UK_PYRAMID_PUBLISHED_DAY})` : ""}`;
+  return `UK Demographics (${year}) ${opts.title}. Data: ${UK_PYRAMID_SOURCE_DATA.publisher}, ${edition}. Available at: ${opts.url} (Accessed: [date]).`;
+}

@@ -1,0 +1,157 @@
+---
+/**
+ * The population pyramid of the United Kingdom, Great Britain, Scotland or Northern
+ * Ireland: the UK observed layer, stage 1. Every figure is ONS table MYEB4 of the UK
+ * detailed time series (src/data/live/age-pyramids-uk.json), never typed. Shared by
+ * /places/regions/[region]/population-pyramid.astro and the two union routes.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
+import AgePyramid from "./AgePyramid.astro";
+import CiteThisPage from "./CiteThisPage.astro";
+import {
+  PYRAMID_ACCURACY_NOTE,
+  PYRAMID_BASE_YEAR,
+  PYRAMID_HUB_PATH,
+  PYRAMID_LATEST_YEAR,
+  PYRAMID_PUBLISHED_DAY,
+  UK_PYRAMID_NEXT_STATED,
+  UK_PYRAMID_PUBLISHED_DAY,
+  UK_PYRAMID_PUBLISHED_ISO,
+  UK_PYRAMID_SOURCE,
+  UK_PYRAMID_SOURCE_DATA,
+  pyramidFor,
+  pyramidSentences,
+  ukPyramidCitation,
+  ukPyramidCsvPath,
+  ukPyramidPath
+} from "../lib/age-pyramid";
+import { listYears, ukChangeAddsUp, ukChangeFailingYears } from "../lib/uk-observed";
+import { NORTHERN_IRELAND, SCOTLAND } from "../lib/areas/registry";
+import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../lib/site";
+
+interface Props { code: string }
+const { code } = Astro.props;
+const pyramid = pyramidFor(code)!;
+const name = pyramid.name;
+const path = ukPyramidPath(code);
+const csvPath = ukPyramidCsvPath(code);
+const canonicalUrl = buildAbsoluteUrl(path);
+const span = `${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}`;
+const heading = `${name} population pyramid`;
+const pageTitle = `${name} population pyramid: age and sex, ${span} | UK Demographics`;
+const description = `The population of ${pyramid.prose ?? name} by single year of age and sex, for every year from mid-${PYRAMID_BASE_YEAR} to mid-${PYRAMID_LATEST_YEAR}. From ONS mid-year estimates for the UK, table MYEB4.`;
+const sentences = pyramidSentences(pyramid);
+const citation = ukPyramidCitation({ title: pageTitle.replace(/ \| UK Demographics$/, ""), url: canonicalUrl });
+const notes = UK_PYRAMID_SOURCE_DATA.notes;
+const isUnion = code.startsWith("K");
+const prose = pyramid.prose ?? name;
+const producer = code === SCOTLAND ? "National Records of Scotland" : code === NORTHERN_IRELAND ? "the Northern Ireland Statistics and Research Agency" : null;
+const scotlandYears = ukChangeFailingYears(SCOTLAND);
+const trail = [{ label: "Population pyramids", href: PYRAMID_HUB_PATH }, { label: name }];
+
+const structuredData: StructuredDataNode[] = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [{ label: "Home", href: "/" }, ...trail].map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.label, item: buildAbsoluteUrl(t.href ?? path) }))
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: `${name}: population by single year of age and sex, mid-${PYRAMID_BASE_YEAR} to mid-${PYRAMID_LATEST_YEAR}`,
+    description,
+    url: canonicalUrl,
+    identifier: code,
+    isAccessibleForFree: true,
+    license: DATA_LICENCE_URL,
+    ...(UK_PYRAMID_PUBLISHED_ISO ? { dateModified: UK_PYRAMID_PUBLISHED_ISO } : {}),
+    temporalCoverage: `${PYRAMID_BASE_YEAR}/${PYRAMID_LATEST_YEAR}`,
+    spatialCoverage: { "@type": "AdministrativeArea", name, identifier: code },
+    variableMeasured: ["Usual resident population by sex and single year of age"],
+    isBasedOn: UK_PYRAMID_SOURCE.landing,
+    includedInDataCatalog: { "@type": "DataCatalog", name: "UK Demographics data downloads", url: buildAbsoluteUrl("/data/") },
+    distribution: [{
+      "@type": "DataDownload",
+      name: `${name}: population by year, sex and single year of age`,
+      encodingFormat: "text/csv",
+      contentUrl: buildAbsoluteUrl(csvPath),
+      license: DATA_LICENCE_URL,
+      ...(UK_PYRAMID_PUBLISHED_ISO ? { dateModified: UK_PYRAMID_PUBLISHED_ISO } : {})
+    }],
+    creator: { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` }
+  }
+];
+---
+
+<BaseLayout title={pageTitle} description={description} structuredData={structuredData}>
+  <article class="pyramid-page shell">
+    <Breadcrumbs items={trail} />
+
+    <header class="pyramid-header">
+      <p class="eyebrow">Age and sex, mid-{PYRAMID_BASE_YEAR} to mid-{PYRAMID_LATEST_YEAR}</p>
+      <h1>{heading}</h1>
+      <p class="lede" data-pyramid-answer>{sentences.join(" ")}</p>
+      <p class="pyramid-how">
+        Each bar is the number of residents at one year of age, males on the left and females on the right.
+        The bars show mid-{PYRAMID_LATEST_YEAR} and the outline shows mid-{PYRAMID_BASE_YEAR}, so the gap between them is the change.
+        These are ONS estimates of the people who usually live in {prose}, not a projection.
+      </p>
+    </header>
+
+    <AgePyramid pyramid={pyramid} />
+
+    <section class="pyramid-notes" aria-labelledby="pyramid-notes-heading">
+      <h2 id="pyramid-notes-heading">About these figures</h2>
+      <ul>
+        <li>
+          Source: {UK_PYRAMID_SOURCE.line}.
+          <a href={UK_PYRAMID_SOURCE.landing} target="_blank" rel="noopener">Source data</a>
+        </li>
+        <li>
+          Last updated {UK_PYRAMID_PUBLISHED_DAY}. {UK_PYRAMID_NEXT_STATED
+            ? `ONS says the next publication is scheduled for ${UK_PYRAMID_NEXT_STATED}.`
+            : "ONS has not stated the next publication."}
+        </li>
+        <li>
+          Each figure is ONS's estimate of the usual resident population at 30 June of that year, the same measure as the
+          {" "}<a href={PYRAMID_HUB_PATH}>England and Wales pyramids</a> on this site.
+          {producer && ` The figures for ${name} are produced by ${producer} and published by ONS in this table.`}
+          {" "}ONS notes that "{notes.comparing.replace(/^Comparing mid-year population estimates changes:\s*/, "")}"
+        </li>
+        {isUnion && (
+          <li>
+            The England and Wales part of these figures is the same, for every year, sex and age, as the England and Wales
+            pyramid on this site, which comes from ONS's England and Wales edition published {PYRAMID_PUBLISHED_DAY}.
+          </li>
+        )}
+        <li>ONS: "{notes.revisions.replace(/^Revisions to mid-2022 to mid-2024 population estimates:\s*/, "")}"</li>
+        <li>{PYRAMID_ACCURACY_NOTE}</li>
+        <li>The top bar is everyone aged 90 and over, so it is longer than the single years of age below it.</li>
+        <li>
+          {ukChangeAddsUp(code)
+            ? `This site shows births, deaths and migration only where ONS's published parts add up exactly to the change in population. ${name}'s do, but this site has no population change page for ${name} yet.`
+            : `This site shows births, deaths and migration only where ONS's published parts add up exactly to the change in population. ONS publishes the figures for Scotland rounded, and they do not add up in the years to ${listYears(scotlandYears)}, so there is no population change page for ${prose}.`}
+        </li>
+        <li>
+          <a href={csvPath} download>Download every year for {prose} (CSV)</a>, or see
+          {" "}<a href={PYRAMID_HUB_PATH}>the pyramid for England and Wales and every council</a>.
+        </li>
+      </ul>
+    </section>
+
+    <CiteThisPage citation={citation} csvPath={csvPath} placeName={`${name} age and sex`} />
+  </article>
+</BaseLayout>
+
+<style>
+  .pyramid-page { padding-block: var(--space-6, 1.5rem) var(--space-8, 3rem); }
+  .pyramid-header h1 { margin: 0 0 0.75rem; }
+  .pyramid-header .eyebrow { margin: 1rem 0 0.35rem; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); }
+  .pyramid-how { max-width: 46rem; color: var(--text-muted); }
+  .pyramid-notes { margin-top: 2rem; max-width: 46rem; }
+  .pyramid-notes h2 { font-size: 1.2rem; }
+  .pyramid-notes ul { padding-left: 1.2rem; }
+  .pyramid-notes li { margin: 0 0 0.5rem; }
+</style>

@@ -1,6 +1,14 @@
 import type { APIRoute } from "astro";
 import { csvResponse, SOURCES, toCsv } from "../../lib/place-downloads";
-import { PYRAMID_BASE_YEAR, PYRAMID_PUBLISHED_DAY, PYRAMID_SOURCE, PYRAMID_SOURCE_ID } from "../../lib/age-pyramid";
+import {
+  PYRAMID_BASE_YEAR,
+  PYRAMID_PUBLISHED_DAY,
+  PYRAMID_SOURCE,
+  PYRAMID_SOURCE_ID,
+  UK_PYRAMID_PUBLISHED_DAY,
+  UK_PYRAMID_SOURCE_DATA,
+  UK_PYRAMID_SOURCE_ID
+} from "../../lib/age-pyramid";
 import { CHANGE_BASE_YEAR, CHANGE_PUBLISHED_DAY, CHANGE_SOURCE, CHANGE_SOURCE_ID } from "../../lib/population-change";
 
 export const prerender = true;
@@ -36,5 +44,18 @@ const CHANGE_ROW = {
   note: `Components of population change (births, deaths, internal and international moves in and out, other changes) for each twelve months to 30 June from mid-${CHANGE_BASE_YEAR}. Used by the population change pages and their CSV files.`
 };
 
+/** The pyramids of the United Kingdom, Great Britain, Northern Ireland and Scotland read table MYEB4 of ONS's UK edition. */
+const UK_PYRAMID_ROW = {
+  id: UK_PYRAMID_SOURCE_ID,
+  publisher: UK_PYRAMID_SOURCE_DATA.publisher,
+  title: UK_PYRAMID_SOURCE_DATA.title,
+  table: "MYEB4",
+  edition: UK_PYRAMID_PUBLISHED_DAY ? `published ${UK_PYRAMID_PUBLISHED_DAY}` : "",
+  url: UK_PYRAMID_SOURCE_DATA.sourceUrl,
+  file: UK_PYRAMID_SOURCE_DATA.fileName,
+  sha256: UK_PYRAMID_SOURCE_DATA.fileSha256,
+  note: `Estimated usual resident population at 30 June by sex and single year of age, every year from mid-${PYRAMID_BASE_YEAR}, for the United Kingdom, Great Britain and its four countries. Used by the pyramid pages and CSV files for the United Kingdom, Great Britain, Northern Ireland and Scotland.`
+};
+
 export const GET: APIRoute = () =>
-  csvResponse(toCsv(COLUMNS, [...(SOURCES as unknown as Array<Record<string, string>>), PYRAMID_ROW, CHANGE_ROW]));
+  csvResponse(toCsv(COLUMNS, [...(SOURCES as unknown as Array<Record<string, string>>), PYRAMID_ROW, CHANGE_ROW, UK_PYRAMID_ROW]));
