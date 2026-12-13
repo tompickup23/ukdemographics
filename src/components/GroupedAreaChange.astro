@@ -1,0 +1,203 @@
+---
+/**
+ * The population change page of a combined authority (or combined county authority) or
+ * a ceremonial county: the exact sum of its whole councils (src/lib/grouped-areas.ts).
+ * Every figure is ONS table MYEB3 added up over the area's councils, never typed. The
+ * page says where its list of councils comes from, which other areas have the same
+ * councils, and, for a ceremonial county, which councils lie outside its county council
+ * area. Regions and county council areas keep PopulationChangeGroup.astro.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
+import PopulationChange from "./PopulationChange.astro";
+import MigrationFlows from "./MigrationFlows.astro";
+import ChangeNotes from "./PopulationChangeNotes.astro";
+import CiteThisPage from "./CiteThisPage.astro";
+import {
+  CHANGE_BASE_YEAR,
+  CHANGE_HUB_PATH,
+  CHANGE_LATEST_YEAR,
+  CHANGE_PUBLISHED_ISO,
+  CHANGE_SOURCE,
+  ENGLAND_AND_WALES,
+  changeCitation,
+  changeFor,
+  spanSentences,
+  yearSentences
+} from "../lib/population-change";
+import { FLOWS_HUB_PATH } from "../lib/migration-flows";
+import {
+  CEREMONIAL_INDEX_PATH,
+  CEREMONIAL_SOURCE,
+  COMBINED_INDEX_PATH,
+  COMBINED_SOURCE,
+  ceremonialEntries,
+  groupedTitle,
+  type GroupedArea
+} from "../lib/grouped-areas";
+import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../lib/site";
+
+interface Props { area: GroupedArea }
+const { area } = Astro.props;
+const change = area.change;
+const national = changeFor(ENGLAND_AND_WALES)!;
+const isCombined = area.kind === "combined-authority";
+const count = area.members.length;
+const words = (n: number) => (n === 1 ? "council" : "councils");
+const list = (items: string[]) => (items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
+const canonicalUrl = buildAbsoluteUrl(area.path);
+const indexPath = isCombined ? COMBINED_INDEX_PATH : CEREMONIAL_INDEX_PATH;
+const indexLabel = isCombined ? "Combined authorities" : "Ceremonial counties";
+const heading = isCombined ? `${area.name} ${area.kindWords}: population change` : `${area.name} ceremonial county: population change`;
+const pageTitle = groupedTitle(area);
+const description = `How the population of the ${area.label} changed each year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}: births, deaths, moves to and from the rest of the UK and international migration, as the sum of its ${count} councils. From ONS table ${CHANGE_SOURCE.table}.`;
+const citation = changeCitation({ title: pageTitle.replace(/ \| UK Demographics$/, ""), url: canonicalUrl });
+const trail = [{ label: "Places", href: "/places/" }, { label: indexLabel, href: indexPath }, { label: area.name }];
+// A ceremonial county shown on this page because it has the same councils (combined authority pages only).
+const ceremonialHere = isCombined ? ceremonialEntries().find((e) => e.shownOn.how === "combined-authority" && e.shownOn.path === area.path) ?? null : null;
+const ceremonialDiff = area.countyCouncil
+  ? { name: area.countyCouncil.name, path: area.countyCouncil.path, count: area.countyCouncil.count, extra: area.countyCouncil.extra }
+  : ceremonialHere
+    ? (() => {
+        const cc = ceremonialEntries().find((e) => e.code === ceremonialHere.code)!;
+        return { name: cc.name, path: cc.countyCouncilPath, count: cc.countyCouncilCount, extra: cc.extra };
+      })()
+    : null;
+const basis = area.basis ?? ceremonialHere?.basis ?? null;
+const otherNames = area.sameAs.map((s) => s.words);
+
+const structuredData: StructuredDataNode[] = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [{ label: "Home", href: "/" }, ...trail].map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.label, item: buildAbsoluteUrl(t.href ?? area.path) }))
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: `${area.name} ${area.kindWords}: components of population change, mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}`,
+    description,
+    url: canonicalUrl,
+    ...(isCombined ? { identifier: area.code } : {}),
+    isAccessibleForFree: true,
+    license: DATA_LICENCE_URL,
+    ...(CHANGE_PUBLISHED_ISO ? { dateModified: CHANGE_PUBLISHED_ISO } : {}),
+    temporalCoverage: `${CHANGE_BASE_YEAR}/${CHANGE_LATEST_YEAR}`,
+    spatialCoverage: { "@type": "AdministrativeArea", name: `${area.name} ${area.kindWords}`, ...(isCombined ? { identifier: area.code } : {}) },
+    variableMeasured: ["Births", "Deaths", "Net moves to and from the rest of the UK", "International migration in and out", "Other changes", "Usual resident population at 30 June"],
+    isBasedOn: CHANGE_SOURCE.landing,
+    includedInDataCatalog: { "@type": "DataCatalog", name: "UK Demographics data downloads", url: buildAbsoluteUrl("/data/") },
+    distribution: [{
+      "@type": "DataDownload",
+      name: `${area.name} ${area.kindWords}: components of population change by year`,
+      encodingFormat: "text/csv",
+      contentUrl: buildAbsoluteUrl(area.csvPath),
+      license: DATA_LICENCE_URL,
+      ...(CHANGE_PUBLISHED_ISO ? { dateModified: CHANGE_PUBLISHED_ISO } : {})
+    }],
+    creator: { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` }
+  }
+];
+---
+
+<BaseLayout title={pageTitle} description={description} structuredData={structuredData}>
+  <article class="change-page shell">
+    <Breadcrumbs items={trail} />
+
+    <header class="change-header">
+      <p class="eyebrow">Births, deaths and migration, mid-{CHANGE_BASE_YEAR} to mid-{CHANGE_LATEST_YEAR}</p>
+      <h1>{heading}</h1>
+      <p class="lede" data-change-answer>{yearSentences(change).join(" ")}</p>
+      <p class="change-sum" data-change-sum>
+        These figures are for the {area.label} as a whole: the ONS figures for its {count} councils, added together.
+      </p>
+    </header>
+
+    <section class="grouped-basis" aria-labelledby="grouped-basis-heading" data-grouped-basis>
+      <h2 id="grouped-basis-heading">Which councils, and why these</h2>
+      {isCombined ? (
+        <p data-grouped-source>
+          These are the {count} councils ONS lists for {area.name} in its {COMBINED_SOURCE.title}, so the list is as at
+          {" "}{COMBINED_SOURCE.edition}.
+          {area.legislation
+            ? <> The authority is a combined county authority, set up by <a href={area.legislation.url}>{area.legislation.title}</a>.</>
+            : " The authority is a combined authority."}
+          {" "}The figures for every year from mid-{CHANGE_BASE_YEAR} are for the area of these {count} councils, including any years before the authority was set up.
+        </p>
+      ) : (
+        <p data-grouped-source>
+          This grouping is this site's own, not an ONS geography. It follows the Lieutenancies Act 1997, whose table entry for
+          the county reads "{basis}". Source, held by hand: {CEREMONIAL_SOURCE.title}. As the site's area registry records it:
+          "{CEREMONIAL_SOURCE.note}"
+        </p>
+      )}
+      {otherNames.length > 0 && (
+        <p data-grouped-same>
+          The same {count} councils make up {list(otherNames)}, so this one page covers {otherNames.length === 1 ? "both" : "all of them"}.
+        </p>
+      )}
+      {isCombined && ceremonialHere && basis && (
+        <p data-grouped-ceremonial>
+          The ceremonial county is this site's own grouping, not an ONS geography. It follows the Lieutenancies Act 1997, whose table
+          entry for the county reads "{basis}". Source, held by hand: {CEREMONIAL_SOURCE.title}.
+        </p>
+      )}
+      {ceremonialDiff && (
+        <p data-grouped-difference>
+          {ceremonialDiff.path
+            ? <>The <a href={ceremonialDiff.path}>{ceremonialDiff.name} county council area</a></>
+            : <>The {ceremonialDiff.name} county council area</>}
+          {" "}is {ceremonialDiff.count} of these {count} councils. {ceremonialDiff.extra.length === 0
+            ? "There is no other council."
+            : `The other ${ceremonialDiff.extra.length} ${words(ceremonialDiff.extra.length)}, outside the county council area, ${ceremonialDiff.extra.length === 1 ? "is" : "are"} ${list(ceremonialDiff.extra.map((e) => e.name))}.`}
+        </p>
+      )}
+    </section>
+
+    <PopulationChange change={change} imageName={`${area.slug}-${area.kind}-population-change`} />
+
+    <section class="change-span" aria-labelledby="change-span-heading">
+      <h2 id="change-span-heading">Since mid-{CHANGE_BASE_YEAR}</h2>
+      <p data-change-span>{spanSentences(change).join(" ")}</p>
+    </section>
+
+    <MigrationFlows change={change} compare={national} comparators={[national]} imageName={`${area.slug}-${area.kind}`} />
+
+    <section class="change-members" aria-labelledby="change-members-heading">
+      <h2 id="change-members-heading">The {count} councils added together, A to Z</h2>
+      <ul>
+        {area.memberLinks.map((m) => <li><a href={m.href}>{m.name}</a></li>)}
+      </ul>
+    </section>
+
+    <ChangeNotes change={change} certainty={null}>
+      <li>
+        The {area.label} here is the sum of {count} whole councils, so every figure on this page is ONS's council figures added up.
+        ONS publishes no figure of its own for the area in the tables this site holds, and no confidence interval for the sum.
+      </li>
+      <li>
+        <a href={area.csvPath} download>Download every year for the {area.label} (CSV)</a>, or see{" "}
+        <a href={indexPath}>every {isCombined ? "combined authority" : "ceremonial county"}</a>,{" "}
+        <a href={FLOWS_HUB_PATH}>moves in and out of the UK by region</a> and{" "}
+        <a href={CHANGE_HUB_PATH}>population change for England and Wales and every council</a>.
+      </li>
+    </ChangeNotes>
+
+    <CiteThisPage citation={citation} csvPath={area.csvPath} placeName={`${area.name} ${area.kindWords} population change`} />
+  </article>
+</BaseLayout>
+
+<style>
+  .change-page { padding-block: var(--space-6, 1.5rem) var(--space-8, 3rem); }
+  .change-header h1 { margin: 0 0 0.75rem; }
+  .change-header .eyebrow { margin: 1rem 0 0.35rem; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); }
+  .change-header .lede, .change-sum { max-width: 46rem; }
+  .grouped-basis { margin-top: 1.5rem; max-width: 46rem; }
+  .grouped-basis h2, .change-span h2, .change-members h2 { font-size: 1.25rem; }
+  .change-span { margin-top: 2rem; max-width: 46rem; }
+  .change-members { margin-top: 2rem; }
+  .change-members ul { list-style: none; padding: 0; margin: 0; columns: 14rem; column-gap: 1.5rem; }
+  .change-members li { break-inside: avoid; }
+  .change-members a { display: inline-block; padding: 0.55rem 0; min-height: 44px; box-sizing: border-box; }
+</style>
