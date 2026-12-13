@@ -6,6 +6,7 @@
  */
 import { CARD_LICENCE_METADATA, CARD_LICENCE_URL, CARD_USAGE_TERMS } from "../src/lib/map/card-licence";
 import fs from "node:fs";
+import { pngXmpPackets } from "../src/lib/png-xmp";
 import { describe, expect, it } from "vitest";
 import { getPublicPlaceAreas, slugifyAreaName } from "../src/lib/site";
 import {
@@ -124,6 +125,14 @@ describe("card rights metadata", () => {
       expect(buf).toContain(CARD_LICENCE_URL);
       expect(buf).toContain(`<xmpRights:UsageTerms><rdf:Alt><rdf:li xml:lang="x-default">${CARD_USAGE_TERMS}</rdf:li></rdf:Alt></xmpRights:UsageTerms>`);
       expect(buf).not.toMatch(/Tom Pickup|DigitalSourceType/);
+    }
+  });
+
+  it("puts the packet in a PNG as one uncompressed iTXt chunk, the form the XMP specification names", async () => {
+    for (const spec of placeCardSpecs().filter((s) => s.format === "png")) {
+      const packets = pngXmpPackets(await buildCard(BURNLEY, spec));
+      expect(packets.map((p) => p.type), spec.name).toEqual(["iTXt"]);
+      expect(packets[0].xmp).toContain("<rdf:li>ukdemographics.co.uk</rdf:li>");
     }
   });
 });

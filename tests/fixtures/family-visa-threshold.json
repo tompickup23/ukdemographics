@@ -1,0 +1,963 @@
+{
+ "note": "Cells used by src/content/findings/family-visa-29k-lockout.md. Values copied from the workbooks named; nothing estimated. Workbooks are held outside git.",
+ "ashe": {
+  "publisher": "Office for National Statistics",
+  "title": "Annual Survey of Hours and Earnings 2024 provisional results, Table 8.7a Annual pay, gross (£), for all employee jobs, United Kingdom, 2024 (place of residence by region)",
+  "file": "PROV - Home Geography Table 8.7a   Annual pay - Gross 2024.xlsx",
+  "released": "2024-10-29",
+  "reference": "tax year ending 5 April 2024",
+  "sha256": "ffd3120805b20680d33b1894ccd2062ee229147452c1944dc257bf6dac7cec7c",
+  "columns": {
+   "median": "D (Median)",
+   "p30": "K (30th percentile)",
+   "p40": "L (40th percentile)",
+   "p60": "M (60th percentile)",
+   "p70": "N (70th percentile)"
+  },
+  "sheets": {
+   "All": {
+    "United Kingdom": {
+     "median": {
+      "cell": "D6",
+      "value": 31602
+     },
+     "p30": {
+      "cell": "K6",
+      "value": 23541
+     },
+     "p40": {
+      "cell": "L6",
+      "value": 27440
+     },
+     "p60": {
+      "cell": "M6",
+      "value": 36538
+     },
+     "p70": {
+      "cell": "N6",
+      "value": 42519
+     }
+    },
+    "North East": {
+     "median": {
+      "cell": "D10",
+      "value": 28526
+     },
+     "p30": {
+      "cell": "K10",
+      "value": 22000
+     },
+     "p40": {
+      "cell": "L10",
+      "value": 25215
+     },
+     "p60": {
+      "cell": "M10",
+      "value": 32348
+     },
+     "p70": {
+      "cell": "N10",
+      "value": 37428
+     }
+    },
+    "North West": {
+     "median": {
+      "cell": "D24",
+      "value": 30182
+     },
+     "p30": {
+      "cell": "K24",
+      "value": 23021
+     },
+     "p40": {
+      "cell": "L24",
+      "value": 26518
+     },
+     "p60": {
+      "cell": "M24",
+      "value": 34689
+     },
+     "p70": {
+      "cell": "N24",
+      "value": 40311
+     }
+    },
+    "Yorkshire and The Humber": {
+     "median": {
+      "cell": "D63",
+      "value": 29901
+     },
+     "p30": {
+      "cell": "K63",
+      "value": 22808
+     },
+     "p40": {
+      "cell": "L63",
+      "value": 26150
+     },
+     "p60": {
+      "cell": "M63",
+      "value": 34030
+     },
+     "p70": {
+      "cell": "N63",
+      "value": 39186
+     }
+    },
+    "East Midlands": {
+     "median": {
+      "cell": "D81",
+      "value": 29851
+     },
+     "p30": {
+      "cell": "K81",
+      "value": 22437
+     },
+     "p40": {
+      "cell": "L81",
+      "value": 26008
+     },
+     "p60": {
+      "cell": "M81",
+      "value": 33859
+     },
+     "p70": {
+      "cell": "N81",
+      "value": 39180
+     }
+    },
+    "West Midlands": {
+     "median": {
+      "cell": "D121",
+      "value": 29966
+     },
+     "p30": {
+      "cell": "K121",
+      "value": 22664
+     },
+     "p40": {
+      "cell": "L121",
+      "value": 26046
+     },
+     "p60": {
+      "cell": "M121",
+      "value": 34294
+     },
+     "p70": {
+      "cell": "N121",
+      "value": 39492
+     }
+    },
+    "East": {
+     "median": {
+      "cell": "D156",
+      "value": 32949
+     },
+     "p30": {
+      "cell": "K156",
+      "value": 24069
+     },
+     "p40": {
+      "cell": "L156",
+      "value": 28509
+     },
+     "p60": {
+      "cell": "M156",
+      "value": 38217
+     },
+     "p70": {
+      "cell": "N156",
+      "value": 44815
+     }
+    },
+    "London": {
+     "median": {
+      "cell": "D207",
+      "value": 38281
+     },
+     "p30": {
+      "cell": "K207",
+      "value": 27389
+     },
+     "p40": {
+      "cell": "L207",
+      "value": 32761
+     },
+     "p60": {
+      "cell": "M207",
+      "value": 44623
+     },
+     "p70": {
+      "cell": "N207",
+      "value": 52331
+     }
+    },
+    "South East": {
+     "median": {
+      "cell": "D243",
+      "value": 34058
+     },
+     "p30": {
+      "cell": "K243",
+      "value": 24824
+     },
+     "p40": {
+      "cell": "L243",
+      "value": 29216
+     },
+     "p60": {
+      "cell": "M243",
+      "value": 39773
+     },
+     "p70": {
+      "cell": "N243",
+      "value": 46302
+     }
+    },
+    "South West": {
+     "median": {
+      "cell": "D314",
+      "value": 30085
+     },
+     "p30": {
+      "cell": "K314",
+      "value": 22597
+     },
+     "p40": {
+      "cell": "L314",
+      "value": 26269
+     },
+     "p60": {
+      "cell": "M314",
+      "value": 34758
+     },
+     "p70": {
+      "cell": "N314",
+      "value": 39995
+     }
+    },
+    "Wales": {
+     "median": {
+      "cell": "D344",
+      "value": 29614
+     },
+     "p30": {
+      "cell": "K344",
+      "value": 22308
+     },
+     "p40": {
+      "cell": "L344",
+      "value": 25872
+     },
+     "p60": {
+      "cell": "M344",
+      "value": 33663
+     },
+     "p70": {
+      "cell": "N344",
+      "value": 38683
+     }
+    },
+    "Scotland": {
+     "median": {
+      "cell": "D367",
+      "value": 31891
+     },
+     "p30": {
+      "cell": "K367",
+      "value": 23896
+     },
+     "p40": {
+      "cell": "L367",
+      "value": 27858
+     },
+     "p60": {
+      "cell": "M367",
+      "value": 36731
+     },
+     "p70": {
+      "cell": "N367",
+      "value": 42452
+     }
+    },
+    "Northern Ireland": {
+     "median": {
+      "cell": "D400",
+      "value": 29005
+     },
+     "p30": {
+      "cell": "K400",
+      "value": 22138
+     },
+     "p40": {
+      "cell": "L400",
+      "value": 25642
+     },
+     "p60": {
+      "cell": "M400",
+      "value": 33352
+     },
+     "p70": {
+      "cell": "N400",
+      "value": 38571
+     }
+    }
+   },
+   "Male": {
+    "United Kingdom": {
+     "median": {
+      "cell": "D6",
+      "value": 37143
+     },
+     "p30": {
+      "cell": "K6",
+      "value": 28465
+     },
+     "p40": {
+      "cell": "L6",
+      "value": 32575
+     },
+     "p60": {
+      "cell": "M6",
+      "value": 42284
+     },
+     "p70": {
+      "cell": "N6",
+      "value": 48560
+     }
+    },
+    "North East": {
+     "median": {
+      "cell": "D10",
+      "value": 33134
+     },
+     "p30": {
+      "cell": "K10",
+      "value": 26192
+     },
+     "p40": {
+      "cell": "L10",
+      "value": 29427
+     },
+     "p60": {
+      "cell": "M10",
+      "value": 37514
+     },
+     "p70": {
+      "cell": "N10",
+      "value": 42832
+     }
+    },
+    "North West": {
+     "median": {
+      "cell": "D24",
+      "value": 35296
+     },
+     "p30": {
+      "cell": "K24",
+      "value": 27424
+     },
+     "p40": {
+      "cell": "L24",
+      "value": 31131
+     },
+     "p60": {
+      "cell": "M24",
+      "value": 40304
+     },
+     "p70": {
+      "cell": "N24",
+      "value": 46358
+     }
+    },
+    "Yorkshire and The Humber": {
+     "median": {
+      "cell": "D63",
+      "value": 35258
+     },
+     "p30": {
+      "cell": "K63",
+      "value": 27493
+     },
+     "p40": {
+      "cell": "L63",
+      "value": 31231
+     },
+     "p60": {
+      "cell": "M63",
+      "value": 39743
+     },
+     "p70": {
+      "cell": "N63",
+      "value": 45400
+     }
+    },
+    "East Midlands": {
+     "median": {
+      "cell": "D81",
+      "value": 35359
+     },
+     "p30": {
+      "cell": "K81",
+      "value": 27774
+     },
+     "p40": {
+      "cell": "L81",
+      "value": 31492
+     },
+     "p60": {
+      "cell": "M81",
+      "value": 40000
+     },
+     "p70": {
+      "cell": "N81",
+      "value": 45606
+     }
+    },
+    "West Midlands": {
+     "median": {
+      "cell": "D121",
+      "value": 34589
+     },
+     "p30": {
+      "cell": "K121",
+      "value": 27039
+     },
+     "p40": {
+      "cell": "L121",
+      "value": 30754
+     },
+     "p60": {
+      "cell": "M121",
+      "value": 39003
+     },
+     "p70": {
+      "cell": "N121",
+      "value": 44943
+     }
+    },
+    "East": {
+     "median": {
+      "cell": "D156",
+      "value": 39091
+     },
+     "p30": {
+      "cell": "K156",
+      "value": 30076
+     },
+     "p40": {
+      "cell": "L156",
+      "value": 34382
+     },
+     "p60": {
+      "cell": "M156",
+      "value": 44814
+     },
+     "p70": {
+      "cell": "N156",
+      "value": 51450
+     }
+    },
+    "London": {
+     "median": {
+      "cell": "D207",
+      "value": 43284
+     },
+     "p30": {
+      "cell": "K207",
+      "value": 32047
+     },
+     "p40": {
+      "cell": "L207",
+      "value": 37662
+     },
+     "p60": {
+      "cell": "M207",
+      "value": 50521
+     },
+     "p70": {
+      "cell": "N207",
+      "value": 60739
+     }
+    },
+    "South East": {
+     "median": {
+      "cell": "D243",
+      "value": 40936
+     },
+     "p30": {
+      "cell": "K243",
+      "value": 30723
+     },
+     "p40": {
+      "cell": "L243",
+      "value": 35720
+     },
+     "p60": {
+      "cell": "M243",
+      "value": 46758
+     },
+     "p70": {
+      "cell": "N243",
+      "value": 54021
+     }
+    },
+    "South West": {
+     "median": {
+      "cell": "D314",
+      "value": 36020
+     },
+     "p30": {
+      "cell": "K314",
+      "value": 27809
+     },
+     "p40": {
+      "cell": "L314",
+      "value": 31792
+     },
+     "p60": {
+      "cell": "M314",
+      "value": 40678
+     },
+     "p70": {
+      "cell": "N314",
+      "value": 46160
+     }
+    },
+    "Wales": {
+     "median": {
+      "cell": "D344",
+      "value": 34610
+     },
+     "p30": {
+      "cell": "K344",
+      "value": 26995
+     },
+     "p40": {
+      "cell": "L344",
+      "value": 30563
+     },
+     "p60": {
+      "cell": "M344",
+      "value": 38558
+     },
+     "p70": {
+      "cell": "N344",
+      "value": 43815
+     }
+    },
+    "Scotland": {
+     "median": {
+      "cell": "D367",
+      "value": 37292
+     },
+     "p30": {
+      "cell": "K367",
+      "value": 28500
+     },
+     "p40": {
+      "cell": "L367",
+      "value": 32834
+     },
+     "p60": {
+      "cell": "M367",
+      "value": 41932
+     },
+     "p70": {
+      "cell": "N367",
+      "value": 47615
+     }
+    },
+    "Northern Ireland": {
+     "median": {
+      "cell": "D400",
+      "value": 33309
+     },
+     "p30": {
+      "cell": "K400",
+      "value": 26250
+     },
+     "p40": {
+      "cell": "L400",
+      "value": 29411
+     },
+     "p60": {
+      "cell": "M400",
+      "value": 37881
+     },
+     "p70": {
+      "cell": "N400",
+      "value": 43162
+     }
+    }
+   },
+   "Female": {
+    "United Kingdom": {
+     "median": {
+      "cell": "D6",
+      "value": 26628
+     },
+     "p30": {
+      "cell": "K6",
+      "value": 18654
+     },
+     "p40": {
+      "cell": "L6",
+      "value": 23000
+     },
+     "p60": {
+      "cell": "M6",
+      "value": 30683
+     },
+     "p70": {
+      "cell": "N6",
+      "value": 35968
+     }
+    },
+    "North East": {
+     "median": {
+      "cell": "D10",
+      "value": 24364
+     },
+     "p30": {
+      "cell": "K10",
+      "value": 17343
+     },
+     "p40": {
+      "cell": "L10",
+      "value": 21200
+     },
+     "p60": {
+      "cell": "M10",
+      "value": 27547
+     },
+     "p70": {
+      "cell": "N10",
+      "value": 31482
+     }
+    },
+    "North West": {
+     "median": {
+      "cell": "D24",
+      "value": 25843
+     },
+     "p30": {
+      "cell": "K24",
+      "value": 18492
+     },
+     "p40": {
+      "cell": "L24",
+      "value": 22490
+     },
+     "p60": {
+      "cell": "M24",
+      "value": 29351
+     },
+     "p70": {
+      "cell": "N24",
+      "value": 34134
+     }
+    },
+    "Yorkshire and The Humber": {
+     "median": {
+      "cell": "D63",
+      "value": 25054
+     },
+     "p30": {
+      "cell": "K63",
+      "value": 17984
+     },
+     "p40": {
+      "cell": "L63",
+      "value": 21935
+     },
+     "p60": {
+      "cell": "M63",
+      "value": 28509
+     },
+     "p70": {
+      "cell": "N63",
+      "value": 32633
+     }
+    },
+    "East Midlands": {
+     "median": {
+      "cell": "D81",
+      "value": 24336
+     },
+     "p30": {
+      "cell": "K81",
+      "value": 16849
+     },
+     "p40": {
+      "cell": "L81",
+      "value": 21118
+     },
+     "p60": {
+      "cell": "M81",
+      "value": 27791
+     },
+     "p70": {
+      "cell": "N81",
+      "value": 31969
+     }
+    },
+    "West Midlands": {
+     "median": {
+      "cell": "D121",
+      "value": 24936
+     },
+     "p30": {
+      "cell": "K121",
+      "value": 17939
+     },
+     "p40": {
+      "cell": "L121",
+      "value": 21887
+     },
+     "p60": {
+      "cell": "M121",
+      "value": 29085
+     },
+     "p70": {
+      "cell": "N121",
+      "value": 33913
+     }
+    },
+    "East": {
+     "median": {
+      "cell": "D156",
+      "value": 27000
+     },
+     "p30": {
+      "cell": "K156",
+      "value": 18475
+     },
+     "p40": {
+      "cell": "L156",
+      "value": 22925
+     },
+     "p60": {
+      "cell": "M156",
+      "value": 31194
+     },
+     "p70": {
+      "cell": "N156",
+      "value": 36648
+     }
+    },
+    "London": {
+     "median": {
+      "cell": "D207",
+      "value": 33957
+     },
+     "p30": {
+      "cell": "K207",
+      "value": 23565
+     },
+     "p40": {
+      "cell": "L207",
+      "value": 28646
+     },
+     "p60": {
+      "cell": "M207",
+      "value": 39590
+     },
+     "p70": {
+      "cell": "N207",
+      "value": 46200
+     }
+    },
+    "South East": {
+     "median": {
+      "cell": "D243",
+      "value": 28000
+     },
+     "p30": {
+      "cell": "K243",
+      "value": 19684
+     },
+     "p40": {
+      "cell": "L243",
+      "value": 24108
+     },
+     "p60": {
+      "cell": "M243",
+      "value": 32355
+     },
+     "p70": {
+      "cell": "N243",
+      "value": 38055
+     }
+    },
+    "South West": {
+     "median": {
+      "cell": "D314",
+      "value": 24933
+     },
+     "p30": {
+      "cell": "K314",
+      "value": 16978
+     },
+     "p40": {
+      "cell": "L314",
+      "value": 21487
+     },
+     "p60": {
+      "cell": "M314",
+      "value": 28351
+     },
+     "p70": {
+      "cell": "N314",
+      "value": 32848
+     }
+    },
+    "Wales": {
+     "median": {
+      "cell": "D344",
+      "value": 24911
+     },
+     "p30": {
+      "cell": "K344",
+      "value": 17483
+     },
+     "p40": {
+      "cell": "L344",
+      "value": 21726
+     },
+     "p60": {
+      "cell": "M344",
+      "value": 28781
+     },
+     "p70": {
+      "cell": "N344",
+      "value": 33270
+     }
+    },
+    "Scotland": {
+     "median": {
+      "cell": "D367",
+      "value": 27901
+     },
+     "p30": {
+      "cell": "K367",
+      "value": 19759
+     },
+     "p40": {
+      "cell": "L367",
+      "value": 23957
+     },
+     "p60": {
+      "cell": "M367",
+      "value": 31824
+     },
+     "p70": {
+      "cell": "N367",
+      "value": 36944
+     }
+    },
+    "Northern Ireland": {
+     "median": {
+      "cell": "D400",
+      "value": 24807
+     },
+     "p30": {
+      "cell": "K400",
+      "value": 17043
+     },
+     "p40": {
+      "cell": "L400",
+      "value": 21328
+     },
+     "p60": {
+      "cell": "M400",
+      "value": 28665
+     },
+     "p70": {
+      "cell": "N400",
+      "value": 33683
+     }
+    }
+   },
+   "Full-Time": {
+    "United Kingdom": {
+     "median": {
+      "cell": "D6",
+      "value": 37430
+     },
+     "p30": {
+      "cell": "K6",
+      "value": 29731
+     },
+     "p40": {
+      "cell": "L6",
+      "value": 33276
+     },
+     "p60": {
+      "cell": "M6",
+      "value": 42148
+     },
+     "p70": {
+      "cell": "N6",
+      "value": 47898
+     }
+    }
+   }
+  }
+ },
+ "visas": {
+  "publisher": "Home Office",
+  "title": "Immigration system statistics, year ending June 2026: Entry clearance visas, applications and outcomes (entry-clearance-visa-outcomes-datasets-jun-2026.xlsx)",
+  "published": "2026-08-27",
+  "sha256": "5151f0bdce2f057a4a89e712f2234dceedddb9857f5d97820d48c693477fcdef",
+  "grants": {
+   "sheet": "Data_Vis_D02",
+   "filter": "Visa type = 'Family: Partner' (both subgroups), Applicant type = 'All', Case outcome = 'Issued', sum of Decisions by Year",
+   "by_year": {
+    "2019": 40317,
+    "2022": 36326,
+    "2023": 60648,
+    "2024": 55969,
+    "2025": 40383
+   }
+  },
+  "refusals": {
+   "sheet": "Data_Vis_D02",
+   "filter": "as grants, Case outcome = 'Refused'",
+   "by_year": {
+    "2023": 3147,
+    "2024": 3543,
+    "2025": 2883
+   }
+  },
+  "applications": {
+   "sheet": "Data_Vis_D01",
+   "filter": "Visa type = 'Family: Partner' (both subgroups), sum of Applications",
+   "by_year": {
+    "2023": 54410,
+    "2024": 56264,
+    "2025": 46143
+   },
+   "by_quarter": {
+    "2023 Q1": 13140,
+    "2023 Q2": 13652,
+    "2023 Q3": 13574,
+    "2023 Q4": 14044,
+    "2024 Q1": 21045,
+    "2024 Q2": 15408,
+    "2024 Q3": 9073,
+    "2024 Q4": 10738,
+    "2025 Q1": 10994,
+    "2025 Q2": 12186,
+    "2025 Q3": 11414,
+    "2025 Q4": 11549,
+    "2026 Q1": 11172,
+    "2026 Q2": 11715
+   }
+  },
+  "march_2026_edition_2025_grants": {
+   "value": 40614,
+   "source": "Home Office, visas summary tables year ending March 2026, Vis_01, row Family: Partner, column 2025"
+  }
+ }
+}

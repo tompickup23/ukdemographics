@@ -1,10 +1,11 @@
-import rawLookup from '../data/lookups/district-to-utla.json';
+import { countyCouncilAreas, countyCouncilOf } from './areas/registry';
 import rawCensus from '../data/live/county-census.json';
 import rawPopulation from '../data/live/population-estimates.json';
-const lookup = rawLookup.districts as Record<string, { countyCode: string; countyName: string }>;
 export const countyPath = (name: string) => `/places/counties/${name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'')}/`;
-export const publicCounties = [...new Map(Object.values(lookup).map(d => [d.countyCode, {code:d.countyCode,name:d.countyName}])).values()].sort((a,b)=>a.name.localeCompare(b.name));
-export const countyForDistrict = (code: string) => lookup[code] ?? null;
+/** The 21 county council areas, A to Z, from the area registry. */
+export const publicCounties = countyCouncilAreas().map(g => ({code:g.code,name:g.name})).sort((a,b)=>a.name.localeCompare(b.name));
+/** The county council area a district sits in, from the area registry; null for any other council. */
+export const countyForDistrict = (code: string) => countyCouncilOf(code);
 export interface CountyCounts { total: number; white_british: number; white_other: number; asian: number; black: number; mixed: number; other: number }
 export type CountyGroup = Exclude<keyof CountyCounts, 'total'>;
 export interface CountyRow { published: CountyCounts; districtSum: CountyCounts; difference: CountyCounts; exact: boolean; sourceRow: number }

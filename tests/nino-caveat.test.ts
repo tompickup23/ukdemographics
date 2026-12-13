@@ -107,7 +107,7 @@ describe("finding nino-24-year-arc", () => {
       expect(frontmatter, field).toMatch(new RegExp(`^${field}: "`, "m"));
     }
     expect(frontmatter).toMatch(/^category: migration$/m);
-    expect(frontmatter).toMatch(/^updated: "2026-12-12"$/m);
+    expect(frontmatter).toMatch(/^updated: "2026-12-13"$/m);
   });
 
   it("carries a dated correction and no longer claims the totals reconcile", () => {

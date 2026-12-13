@@ -1,0 +1,73 @@
+{
+  "note": "Only the cells and quoted figures used in src/content/findings/care-worker-collapse-2026.md. Checked 13 December 2026.",
+  "occ_d02": {
+    "publisher": "Home Office",
+    "document": "Immigration System Statistics, year ending June 2026: Sponsored work entry clearance visas by occupation and industry (SOC 2020)",
+    "file": "occupation-soc2020-visas-datasets-jun-2026.xlsx",
+    "published": "2026-08-27",
+    "sha256": "357fd52e051d454cfa2b6067d55ac93ff8a284af26d1c203f898f86d622f0823",
+    "sheet": "Data_Occ_D02",
+    "header_row": 4,
+    "filters": {
+      "Visa type subgroup (column F)": "Health and Care Worker",
+      "Occ. minor group (column J)": "613 - Caring Personal Services"
+    },
+    "measure": "Grants (column L), summed over all rows matching the filters in the period",
+    "counts": "Grants of entry clearance visas to main applicants applying from outside the UK, matched to a certificate of sponsorship (Notes 4 and 7)",
+    "notes_used": {
+      "1": "Data between Q1 2021 and Q3 2024 are modelled estimates",
+      "3": "Data from Q1 2026 onwards are provisional.",
+      "4": "Data relates to entry clearance visa applications from main applicants made outside the UK."
+    },
+    "annual": { "2021": 3413, "2022": 37031, "2023": 107772, "2024": 9534, "2025": 3161 },
+    "quarterly": {
+      "2023 Q3": 34513, "2023 Q4": 20391, "2024 Q1": 3432,
+      "2025 Q3": 304, "2025 Q4": 21, "2026 Q1": 9, "2026 Q2": 10
+    },
+    "year_to_june_2026": 344,
+    "unit_groups": {
+      "2025": { "6131": 212, "6132": 6, "6133": 126, "6134": 0, "6135": 2505, "6136": 312 },
+      "year_to_june_2026": { "6131": 44, "6132": 4, "6133": 57, "6134": 0, "6135": 228, "6136": 11 }
+    },
+    "row_ranges_note": "Matching rows lie in sheet rows 13 to 61535; quarter blocks e.g. 2023 Q4 rows 11829 to 11890 (13 rows), 2026 Q2 rows 59672 to 61535 (5 rows).",
+    "previous_edition": {
+      "file": "occupation-soc2020-visas-datasets-mar-2026.xlsx",
+      "published": "2026-05-21",
+      "sha256": "2b4b928d721b505daa0926f480051f5fccc35aea8899b3ddf99fa24ede342bba",
+      "annual": { "2023": 107772, "2024": 9539, "2025": 3172 },
+      "all_sponsored_routes_minor_group_613": { "2023": 108099, "2024": 9653, "2025": 3190, "2026 Q1": 11 },
+      "unit_group_6135_2026_Q1_all_routes": 2
+    }
+  },
+  "home_office_commentary": {
+    "ye_june_2026": { "title": "Why do people come to the UK? Work, year ending June 2026", "published": "2026-08-27", "section": "1.1 Worker visas", "quote": "fell by over 99% (107,772 to 344) in YE June 2026 when compared with the YE December 2023" },
+    "ye_september_2026": { "title": "Why do people come to the UK? Work, year ending September 2026", "published": "2026-11-26", "section": "1.1 Worker visas", "quote": "fell by over 99% (107,772 to 54) in YE September 2026 when compared with the YE December 2023", "value": 54 }
+  },
+  "rules": {
+    "HC 1019": { "presented": "2022-01-24", "in_force": "2022-02-15", "source": "Explanatory memorandum, paras 2.2 and 6.3", "pdf_sha256": "1368634c7a9a5ee8d0d9f044699a1ff9d1bbe7ec64dee9f8a6b0326d19689b1a" },
+    "HC 556": { "presented": "2024-02-19", "in_force": "2024-03-11", "announced": "2023-12-04", "source": "Statement, Implementation section (APP SW1 to SW5, APP SO1, APP SOL1 and SOL2 take effect on 11 March 2024); explanatory memorandum paras 5.12 to 5.14", "quote": "is registered with the Care Quality Commission (CQC) and is currently carrying on a regulated activity", "statement_pdf_sha256": "c3a3f2c7de2205bab9b3cc3de81753ca9e6d49693e33d1b6b7eea9a6332ce476", "em_pdf_sha256": "2e2caaa865665cd2edb8103227af07930e19d9de754c086a2b582e166f42eec6" },
+    "HC 997": { "presented": "2025-07-01", "in_force": "2025-07-22", "transition_end": "2028-07-22", "source": "Explanatory memorandum, paras 5.11, 5.12, 5.16 and 6.3", "quotes": ["entry clearance applications for Skilled Workers sponsored in these occupation codes", "for a transition period until 22 July 2028", "the Immigration Salary List or Temporary Shortage List"], "pdf_sha256": "a7b67a22c08be04e2afb30a57b67050d5f17d2c0d6386f0688ca85e0904dc2fc" }
+  },
+  "skills_for_care": {
+    "size_and_structure_2026": {
+      "title": "The size and structure of the adult social care sector and workforce in England, 2026 (data from 2025/26)",
+      "pdf_sha256": "f2159cdb2d1055a43e9de41d56ae22d7509f244c210adba692b6a5d3493c0477",
+      "international_recruits": { "2023/24": 105000, "2024/25": 50000, "2025/26": 30000, "page": 13 },
+      "health_and_care_visa_recruits_2025_26": { "value": 1500, "other_routes_pct": 95, "page": 14, "quote": "such as dependent, family and student visas" },
+      "posts_2025_26": { "total": "1.69 million", "filled": "1.59 million", "vacant": 96000, "page": 6 },
+      "vacancy_rate": { "2025/26": "6.2%", "2024/25": "7.0%", "2021/22": "10.4%", "lowest_since": "2015/16", "page": 9 },
+      "british_nationality_posts_fall": { "2025/26": 40000, "since_2020/21": 130000, "page": 14 },
+      "projection_2040": { "extra_posts": 410000, "pct": "24%", "page": 16, "quote": "'base case' projections" },
+      "domestic_recruitment_quote": { "quote": "remains challenging for the sector", "page": 17 }
+    },
+    "state_of_2026": {
+      "title": "The state of the adult social care sector and workforce in England, 2026",
+      "pdf_sha256": "82fcdeab5de1575f1bafa533a6ea5651c30727adac2147fe7e3e036464a3edad",
+      "median_care_worker_hourly_pay_march_2026": { "value": "£12.60", "nlw": "£12.21", "gap": "39p", "page": 115 },
+      "nlw_april_2026": { "value": "£12.71", "rise": "50p", "page": 116 },
+      "below_new_nlw": { "pct": "49%", "posts": 655000, "page": 115 },
+      "posts_filled_on_visa_march_2026": { "value": 150000, "page": 167 },
+      "large_proportion_quote": { "quote": "a large proportion of international recruits", "page": 170 }
+    }
+  }
+}

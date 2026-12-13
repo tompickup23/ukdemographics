@@ -60,6 +60,19 @@ export const BRAND_SOURCED = "Every figure sourced.";
 export const FONT_SERIF = "Source Serif 4";
 export const FONT_SANS = "Source Sans 3";
 
+/**
+ * The small uppercase line above the headline on the Open Graph cards. Held here so that
+ * tests/og-card-eyebrow.test.ts measures the same style the cards are drawn with: satori
+ * 0.33 to 0.49.0 dropped the letter-spacing after each space, which ran words together
+ * ("UK-PASSPORTVS").
+ */
+export const OG_EYEBROW_STYLE = {
+  fontSize: "14px",
+  color: COLORS.muted,
+  textTransform: "uppercase",
+  letterSpacing: "0.1em"
+} as const;
+
 const FONT_DIR = join(process.cwd(), "src", "assets", "fonts");
 
 /**

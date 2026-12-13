@@ -14,6 +14,7 @@ import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { buildAbsoluteUrl, slugifyAreaName } from "./site";
 import { FONT_SANS, RESVG_FONT_FILES, SITE_DOMAIN } from "./map/brand";
+import { pngWithXmp } from "./png-xmp";
 import {
   ENGLAND_AND_WALES,
   PYRAMID_BASE_YEAR,
@@ -48,7 +49,12 @@ export const PYRAMID_IMAGE_FRAME = {
 const F = PYRAMID_IMAGE_FRAME;
 export const PYRAMID_IMAGE_WIDTH = F.width * F.scale;
 export const PYRAMID_IMAGE_HEIGHT = (F.head + PYRAMID_GEOMETRY.height + F.foot) * F.scale;
-export const PYRAMID_IMAGE_PALETTE = 64;
+/**
+ * libvips quantises to 2 to the power of the PNG bit depth: this was 64, which sharp 0.34
+ * wrote as 16 colours and sharp 0.35 writes as up to 256. 256 states what is written; see
+ * CARD_PALETTE_COLOURS in src/lib/map/cards.ts.
+ */
+export const PYRAMID_IMAGE_PALETTE = 256;
 
 /** The measure, above the chart; the chart's own heading then gives the area and the year. */
 export const PYRAMID_IMAGE_MEASURE = "Population pyramid: residents by single year of age and sex";
@@ -125,7 +131,7 @@ export function pyramidImageXmp(code: string): string {
 }
 
 type ResvgModule = { renderAsync: (svg: string, opts: object) => Promise<{ asPng(): Uint8Array }> };
-type SharpModule = (input: Buffer) => { withXmp(xmp: string): { png(o: object): { toBuffer(): Promise<Buffer> } } };
+type SharpModule = (input: Buffer) => { png(o: object): { toBuffer(): Promise<Buffer> } };
 let resvg: ResvgModule | null = null;
 let sharp: SharpModule | null = null;
 
@@ -137,10 +143,10 @@ export async function buildPyramidImage(code: string): Promise<Buffer> {
     fitTo: { mode: "width", value: PYRAMID_IMAGE_WIDTH },
     font: { fontFiles: RESVG_FONT_FILES, loadSystemFonts: false, defaultFontFamily: FONT_SANS }
   });
-  return sharp(Buffer.from(rendered.asPng()))
-    .withXmp(pyramidImageXmp(code))
+  const png = await sharp(Buffer.from(rendered.asPng()))
     .png({ palette: true, colours: PYRAMID_IMAGE_PALETTE, dither: 0, compressionLevel: 9, effort: 7 })
     .toBuffer();
+  return pngWithXmp(png, pyramidImageXmp(code));
 }
 
 const pool = new Map<string, Promise<Buffer>>();
