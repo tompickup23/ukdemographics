@@ -1,6 +1,7 @@
 ---
 headline: "108,099 to 11: How Britain ended care-worker migration in three years"
 date: "2026-05-27"
+updated: "2026-12-13"
 category: social-care
 content_type: article
 stat_value: "108,099"
@@ -10,6 +11,8 @@ source_url: "https://www.gov.uk/government/statistics/immigration-system-statist
 source_label: "Home Office Immigration System Statistics, year ending March 2026"
 summary: "Care worker visa grants in SOC 6135 (Care workers and home carers) fell from 108,099 in 2023 to 11 in Q1 2026. Three sequential policy steps closed the route. The 22 July 2025 Labour ban on international recruitment of care and senior care workers was the kill shot. Skills for Care reports 111,000 vacancies on a 1.71 million workforce and a 470,000 expansion target by 2040."
 ---
+
+> **Under review, 13 December 2026.** A check of this piece against its sources on 13 December 2026 found figures and statements that do not match them. It is being rewritten from the published tables. Do not rely on the figures below until a dated correction replaces this note.
 
 **108,099 care workers entered the UK on the Health and Care visa in 2023. In the first quarter of 2026, the number was 11.**
 

@@ -1,6 +1,7 @@
 ---
 headline: "Britain's median wage is around £29,600. The family visa threshold is £29,000."
 date: "2026-05-27"
+updated: "2026-12-13"
 category: migration
 content_type: article
 stat_value: "-33%"
@@ -10,6 +11,8 @@ source_url: "https://www.gov.uk/government/statistics/immigration-system-statist
 source_label: "Home Office Vis_D02, year ending March 2026 release"
 summary: "Partner visa grants fell 33 percent from 2023 to 2025 after the April 2024 income threshold rise from £18,600 to £29,000. The Migration Advisory Committee's June 2025 review recommended Labour lower the threshold to £23,000 to £25,000. Labour retained £29,000. The threshold now sits at the UK median annual wage. By definition half the British working population is locked out of sponsoring a foreign spouse."
 ---
+
+> **Under review, 13 December 2026.** A check of this piece against its sources on 13 December 2026 found figures and statements that do not match them. It is being rewritten from the published tables. Do not rely on the figures below until a dated correction replaces this note.
 
 **In April 2024 the UK Conservative government raised the income threshold for sponsoring a foreign spouse from £18,600 to £29,000. The same government published a plan to raise it further to £38,700 by 2025. The Migration Advisory Committee told Labour to lower it to £23,000 to £25,000. Labour refused. The two years of data since the £29,000 threshold show what the policy delivers.**
 

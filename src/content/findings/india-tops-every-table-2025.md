@@ -1,6 +1,7 @@
 ---
 headline: "India tops every UK migration league table. The Free Trade Agreement officially changes nothing."
 date: "2026-05-27"
+updated: "2026-12-13"
 category: migration
 content_type: article
 stat_value: "129,772"
@@ -10,6 +11,8 @@ source_url: "https://www.gov.uk/government/statistics/immigration-system-statist
 source_label: "Home Office YE March 2026 + DWP Stat-Xplore"
 summary: "India is the top source of UK migration on every published measure. Work visas 15,982. Student visas 95,060. Citizenship grants 47,257 over 2024 to 2025. NINo registrations 129,772. Returns 10,388. The UK-India Free Trade Agreement signed 24 July 2025 locked in existing visa-mobility categories but created no new routes. The dominance is structural and pre-dates the FTA."
 ---
+
+> **Under review, 13 December 2026.** A check of this piece against its sources on 13 December 2026 found figures and statements that do not match them. It is being rewritten from the published tables. Do not rely on the figures below until a dated correction replaces this note.
 
 **India is the top source of UK migration on every measure published. The UK-India Free Trade Agreement, signed 24 July 2025, did not create any of this. The pattern was structural before the FTA and continues after it.**
 
