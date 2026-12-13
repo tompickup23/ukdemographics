@@ -166,7 +166,8 @@ const countries = Object.fromEntries(
   ["K04000001", "E92000001", "W92000004"].map((c) => [c, record(c)]).filter(([, r]) => r)
 );
 
-const countyCodes = [...new Set(Object.values(JSON.parse(readFileSync(path.resolve("src/data/lookups/district-to-utla.json"), "utf8")).districts).map(d => d.countyCode))].sort();
+// The county council areas (E10), from the area registry (src/lib/areas/registry.ts).
+const countyCodes = Object.values(JSON.parse(readFileSync(path.resolve("src/data/lookups/area-registry.json"), "utf8")).groups).filter(g => g.type === "county").map(g => g.code).sort();
 const counties = Object.fromEntries(countyCodes.map(code => {
   const row = record(code);
   if (!row) throw new Error(`county missing from MYE4: ${code}`);
