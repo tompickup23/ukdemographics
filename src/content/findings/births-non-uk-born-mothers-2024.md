@@ -1,7 +1,7 @@
 ---
 headline: "33.9% of England + Wales births in 2024 were to non-UK-born mothers"
 date: "2026-05-19"
-updated: "2026-10-12"
+updated: "2026-12-13"
 category: demographics
 stat_value: "24.1% → 33.9%"
 stat_label: "Non-UK-born mother share, 2008 → 2024"
@@ -10,6 +10,14 @@ source_url: "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsand
 source_label: "ONS Births by parents' country of birth, 2024 release"
 summary: "Births to non-UK-born mothers rose from 24.1% of the total in 2008 to 33.9% in 2024: an extra 9.8 percentage points in 16 years. The number of UK-born-mother births fell from 537,854 to 392,984. Ten local authorities were past 70% in 2024: eight London boroughs, Slough and Luton. Corrected 12 October 2026."
 ---
+
+> **Correction, 13 December 2026.** Three statements had no data behind them
+> and are removed. A heading said Burnley is where the share is "rising fastest
+> off a low base"; the site holds no series of council birth shares over time to
+> rank that on. The piece said the change is driven by UK-born fertility falling
+> and the share of women of childbearing age born outside the UK rising, and
+> that "neither is mean-reverting on current trajectory"; neither was measured.
+> The piece now gives the two changes in births that the table shows.
 
 > **Correction, 12 October 2026.** Several 2024 figures in this piece did not
 > match the ONS table it cites (Births by parents' country of birth, England and
@@ -50,7 +58,7 @@ The trajectory:
 
 Total births fell 16% over the period. Births to UK-born mothers fell from 537,854 to 392,984 (down 27%). Births to non-UK-born mothers rose from 170,834 to 201,660 (up 18%).
 
-The composition change is driven by two forces moving in the same direction: UK-born fertility falling and the share of women of childbearing age born outside the UK rising. Neither is mean-reverting on current trajectory.
+Births to UK-born mothers fell by 144,870 and births to non-UK-born mothers rose by 30,826 over the period.
 
 ### Where the share is already past 70%
 
@@ -69,7 +77,7 @@ ONS Table 6a, 2024 (per-LA). The top 10:
 | Slough | 2,404 | 70.6% |
 | Luton | 3,632 | 70.5% |
 
-### Where the share is rising fastest off a low base
+### Burnley: births against the resident population
 
 Burnley is the case study. Resident non-UK-born share at Census 2021: 12.7%. Birth share in 2024: **32.1%** (352 of 1,096 live births). The birth cohort is **2.5 times** more non-UK-born than the resident base.
 

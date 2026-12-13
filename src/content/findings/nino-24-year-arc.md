@@ -1,5 +1,5 @@
 ---
-headline: "24 years of NINo arrivals: 14.9 million adults, with one third in the post-2020 surge"
+headline: "24 years of NINo registrations to overseas nationals: 14.9 million summed by nationality, 22% of them in 2022 to 2025"
 date: "2026-05-19"
 updated: "2026-12-13"
 category: migration
@@ -22,6 +22,13 @@ summary: "DWP NINo data 2002 to 2025: 14.9 million adult arrivals registered for
 > said the post-2020 arrivals would be visible in primary schools "until ~2029"
 > and in secondary schools "until ~2034"; those years were not derived from any
 > data, so the point is removed.
+>
+> The headline said one third of the 24 years' registrations came "in the
+> post-2020 surge". On the site's summed totals, 2020 to 2025 holds **27.8%**
+> (4,158,860 of 14,942,983) and 2022 to 2025 **22.1%** (3,297,646); no run of
+> years after 2019 holds a third. The headline now gives the 22% that came in
+> 2022 to 2025. Both shares were worked out from the national yearly totals and
+> again from the sum of every council row in the same file.
 
 > **Correction, 3 December 2026.** The sources note said the historical totals
 > reconcile to the official DWP year-end releases within rounding. They do not.

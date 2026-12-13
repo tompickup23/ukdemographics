@@ -15,6 +15,14 @@ summary: "The NEWETHPOP cohort-component model, the most cited academic ethnic p
 > **Correction, 13 December 2026.** The within-2pp bucket gave **108 areas** as
 > **37%** of the 296 compared. 108 of 296 is **36%** (36.5% to one decimal place).
 > The count is unchanged.
+>
+> The piece named "the post-2021 visa surge" as a cause of NEWETHPOP's miss
+> against Census 2021. Census day was 21 March 2021, so nothing after it can
+> explain that miss; the phrase is removed. The claim that nobody else has
+> published this validation, and that this one is the first, could not be
+> checked and is replaced by a statement that the comparison is this site's own.
+> The authors of the two works discussed are now cited by surname and year in
+> the body rather than named in full.
 
 > **Correction, 7 September 2026.** One bucket of the accuracy distribution was
 > wrong. The over-10pp bucket is **20 areas, 7%** of the 296 compared, six areas
@@ -25,7 +33,7 @@ summary: "The NEWETHPOP cohort-component model, the most cited academic ethnic p
 
 **The UK diversified faster than the leading academic model predicted.**
 
-NEWETHPOP is the most cited ethnic population projection for UK local authorities. It was built by Rees, Norman, Wohland, Lomax and Clark at the University of Leeds, published via the UK Data Service in 2016 (ESRC grant ES/L013878/1). It projected ethnic composition from Census 2011 to 2061 using a bi-regional cohort-component model with age-specific fertility, mortality, and migration rates by ethnic group. Two scenarios were published: a Brexit variant (Leeds1) and an ONS-aligned variant (Leeds2). The full dataset (2 x 1GB) is freely available under CC BY 4.0.
+NEWETHPOP is the most cited ethnic population projection for UK local authorities. It was built at the University of Leeds and published via the UK Data Service in 2016 (ESRC grant ES/L013878/1). It projected ethnic composition from Census 2011 to 2061 using a bi-regional cohort-component model with age-specific fertility, mortality, and migration rates by ethnic group. Two scenarios were published: a Brexit variant (Leeds1) and an ONS-aligned variant (Leeds2). The full dataset (2 x 1GB) is freely available under CC BY 4.0.
 
 Census 2021 gave the answer. The Leeds2 (ONS-aligned) archive was downloaded, the Population2021 prediction was extracted for all local authorities, and compared against actual Census 2021 data from ONS TS021.
 
@@ -39,13 +47,13 @@ Census 2021 gave the answer. The Leeds2 (ONS-aligned) archive was downloaded, th
 - **Havering**: predicted 82.0%, actual 66.5%. Error +15.5pp.
 - **Bexley**: predicted 79.4%, actual 64.5%. Error +15.0pp.
 
-All five worst misses are in London and the Thames Gateway, areas where international migration accelerated beyond the model's assumptions. The model assumed EU and non-EU migration volumes based on pre-2016 patterns. Brexit, the post-2021 visa surge, and the expansion of student and skilled worker routes all changed the composition of migration in ways the 2011-calibrated model could not anticipate.
+All five worst misses are in London and the Thames Gateway, areas where international migration accelerated beyond the model's assumptions. The model assumed EU and non-EU migration volumes based on pre-2016 patterns. Migration between 2011 and Census day, 21 March 2021, differed from those patterns in ways the 2011-calibrated model could not anticipate. Nothing after Census day can explain a miss against Census 2021.
 
 **This is not the first time.** The Leeds team acknowledged that their original ETHPOP model (2001-based) had the same systematic bias when validated against Census 2011. NEWETHPOP was funded specifically to correct this. The correction was insufficient: the same directional error persisted, just smaller in magnitude.
 
 **Every projection in use today inherits this problem.**
 
-Every ethnic demographic projection for the UK, including Goodwin's CHSS report (2025) which projects White British minority by 2063, inherits assumptions from the same academic tradition. The gold-standard model underestimated diversity growth by an average of 4 percentage points over 10 years. Forward projections to 2050 or 2060 are likely understating the pace of demographic change.
+Every ethnic demographic projection for the UK, including a 2025 report for CHSS that projects a White British minority by 2063 (Goodwin, 2025), inherits assumptions from the same academic tradition. The gold-standard model underestimated diversity growth by an average of 4 percentage points over 10 years. Forward projections to 2050 or 2060 are likely understating the pace of demographic change.
 
 **This site's model, on a genuine forecast test.** Cohort change ratios fitted on Census 2001 to Census 2011 and projected one decade forward score MAE 1.56pp on the White British share across 285 areas, with a bias of +0.05pp. The fitting window never touches the target, so that is a real forecast error and is comparable with NEWETHPOP's 3.95pp above. **Withdrawn 13 August 2026:** an earlier version of this section reported a backcast score of 1.71pp against NEWETHPOP restricted to 269 areas, and treated it as the head-to-head. That backcast derived its cohort change ratios from the same 2011 and 2021 endpoints it was then tested against. Re-running it with the model's two internal guardrails removed reproduces Census 2021 to within 0.14pp, because the ratios are the 2021 population over the 2011 population applied back to 2011. The 1.71pp was measuring how far those guardrails pull a circular fit away from an answer it already contained, not predictive skill, so that comparison has been withdrawn and is replaced by the out-of-sample figure above.
 
@@ -55,6 +63,6 @@ Every ethnic demographic projection for the UK, including Goodwin's CHSS report 
 - Within 5pp: 208 areas (70%)
 - Over 10pp error: 20 areas (7%)
 
-**Nobody else has published this validation.** The NEWETHPOP dataset has been downloaded and cited by researchers worldwide, but no systematic comparison against Census 2021 actuals has been published. This finding is, to the author's knowledge, the first.
+**This site's comparison.** The validation above is this site's own, made from the published NEWETHPOP archive and ONS Census 2021 table TS021.
 
 **Data:** NEWETHPOP Leeds2 projection (DOI: 10.5255/UKDA-SN-852508) vs ONS Census 2021 TS021 via NOMIS API. Full validation data and error tables published at ukdemographics.co.uk. Methodology: Hamilton-Perry single-year-of-age model, 20 ethnic groups, Census 2011 DC2101EW (18 groups, observed) plus Census 2021 custom dataset (20 groups, direct), DfE School Census 2024/25 independent validation, James-Stein shrinkage, 1,000 Monte Carlo simulations. The full circularity discussion is on the methodology page.
