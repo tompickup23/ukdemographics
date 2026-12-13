@@ -11,9 +11,6 @@ import ninoNationality from "../src/data/live/nino-nationality-history.json";
 import ninoDashboard from "../src/data/live/nino-dashboard.json";
 import migrationEthnicity from "../src/data/live/migration-ethnicity.json";
 import countryOfBirth from "../src/data/live/country-of-birth.json";
-import educationVisas from "../src/data/live/education-visas.json";
-import citizenship from "../src/data/live/citizenship.json";
-import visaRoutes from "../src/data/live/visa-routes.json";
 import ninoHistorical from "../src/data/live/nino-historical.json";
 import grantRates from "../src/data/live/asylum-grant-rates.json";
 import { getAreasBelowWhiteBritishMajority } from "../src/lib/ethnic-projections";
@@ -546,21 +543,8 @@ describe("NINo finding: the year table and the nationality table", () => {
   });
 });
 
-describe("India finding: the figures the site holds", () => {
-  const text = prose(read("india-tops-every-table-2025"));
-  it("gives the student, citizenship and NINo figures from the files", () => {
-    const study = (educationVisas as any).top_nationalities_2025;
-    expect(study[0].nationality).toBe("India");
-    expect(text).toContain(`Indian nationals (${study[0].grants.toLocaleString("en-GB")}) and Chinese nationals (${study[1].grants.toLocaleString("en-GB")})`);
-    const cit = (citizenship as any).top_nationalities_recent_2y[0];
-    expect(cit.nationality).toBe("India");
-    expect(text).toContain(`| Citizenship grants 2024 to 2025 combined | ${cit.grants_2024_2025_combined.toLocaleString("en-GB")} | 1st |`);
-    const nino = (visaRoutes as any).bridge.find((b: any) => b.country === "India").ninoFlowRollingYear_UK;
-    expect(text).toContain(`| NINo registrations rolling year | ${nino.toLocaleString("en-GB")} | 1st |`);
-    const cob = (countryOfBirth as any).areas.E07000117;
-    expect(cob).toBeDefined();
-  });
-});
+// The India finding was rewritten from the Home Office workbooks on 13 December 2026.
+// Its figures are pinned in tests/finding-india.test.ts.
 
 describe("births finding: Burnley's Census share", () => {
   it("gives Burnley's 2021 non-UK-born share from the Census country of birth file", () => {
