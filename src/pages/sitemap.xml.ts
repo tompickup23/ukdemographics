@@ -8,6 +8,7 @@ import { PYRAMID_HUB_PATH, PYRAMID_PUBLISHED_ISO, UK_PYRAMID_PUBLISHED_ISO } fro
 import { CHANGE_HUB_PATH, CHANGE_PUBLISHED_ISO } from "../lib/population-change";
 import { DATASET_HUB_FILES, DATASET_HUB_PATHS } from "../lib/dataset-hub-paths";
 import { FLOWS_HUB_PATH } from "../lib/migration-flows";
+import { CEREMONIAL_INDEX_PATH, COMBINED_INDEX_PATH, isGroupedChangePath } from "../lib/grouped-areas";
 import councilPyramidPages from "../data/lookups/council-pyramid-pages.json";
 
 export const prerender = true;
@@ -93,19 +94,30 @@ export const GET: APIRoute = async () => {
     "src/lib/age-pyramid.ts",
     "src/data/live/age-pyramids-uk.json",
   ]));
+  // Population change pages are dated by what each one draws, so adding a kind of page
+  // (or a link on the hub) does not re-date pages whose output is unchanged. The council
+  // pages draw their region through change-areas.ts; the hub lists every kind.
   const changeDate = latest(CHANGE_PUBLISHED_ISO, lastCommitDate([
     "src/pages/places/[slug]/population-change.astro",
-    "src/pages/population-change/index.astro",
     "src/components/PopulationChange.astro",
     "src/components/PopulationChangeNotes.astro",
     "src/lib/population-change.ts",
     "src/data/live/population-change.json",
-    "src/pages/migration/by-region.astro",
     "src/components/MigrationFlows.astro",
-    "src/components/PopulationChangeGroup.astro",
     "src/lib/migration-flows.ts",
     "src/lib/change-areas.ts",
   ]));
+  const changeGroupDate = latest(changeDate, lastCommitDate(["src/components/PopulationChangeGroup.astro", "src/lib/change-group-title.ts"]));
+  const flowsHubDate = latest(changeDate, lastCommitDate(["src/pages/migration/by-region.astro"]));
+  const groupedDate = latest(changeDate, lastCommitDate([
+    "src/components/GroupedAreaChange.astro",
+    "src/lib/grouped-areas.ts",
+    "src/data/lookups/combined-county-authorities.json",
+    "src/data/lookups/area-registry.json",
+    "src/pages/places/combined-authorities",
+    "src/pages/places/ceremonial-counties",
+  ]));
+  const changeHubDate = latest(changeGroupDate, groupedDate, flowsHubDate, lastCommitDate(["src/pages/population-change/index.astro"]));
   // Hubs take the date of the newest page they list: the region pages list
   // place profiles and county pages, the counties index lists county pages,
   // /places/ lists place profiles and /constituencies/ lists constituencies.
@@ -118,12 +130,15 @@ export const GET: APIRoute = async () => {
   for (const path of paths) {
     const date = path in hubDate ? hubDate[path]
       : (UK_PYRAMID_PAGE_PATHS as readonly string[]).includes(path) ? ukPyramidDate
-      : path === FLOWS_HUB_PATH || /^\/places\/(regions|counties)\/[^/]+\/population-change\/$/.test(path) ? changeDate
+      : path === FLOWS_HUB_PATH ? flowsHubDate
+      : /^\/places\/(regions|counties)\/[^/]+\/population-change\/$/.test(path) ? changeGroupDate
+      : path === COMBINED_INDEX_PATH || path === CEREMONIAL_INDEX_PATH || isGroupedChangePath(path) ? groupedDate
       : path.startsWith("/places/counties/") ? countyDate
       : path.startsWith("/places/regions/") ? latest(regionDate, placeDate, countyDate)
       : path === PYRAMID_HUB_PATH ? pyramidHubDate
       : /^\/places\/[^/]+\/population-pyramid\/$/.test(path) ? councilPyramidDate
-      : path === CHANGE_HUB_PATH || /^\/places\/[^/]+\/population-change\/$/.test(path) ? changeDate
+      : path === CHANGE_HUB_PATH ? changeHubDate
+      : /^\/places\/[^/]+\/population-change\/$/.test(path) ? changeDate
       : (DATASET_HUB_PATHS as readonly string[]).includes(path) ? lastCommitDate(DATASET_HUB_FILES)
       : /^\/places\/[^/]+\/$/.test(path) ? placeDate
       : /^\/constituencies\/[^/]+\/$/.test(path) ? pconDate

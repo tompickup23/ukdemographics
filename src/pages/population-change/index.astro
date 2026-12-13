@@ -25,6 +25,7 @@ import {
   yearSentences
 } from "../../lib/population-change";
 import { changeCounties, changeRegions } from "../../lib/change-areas";
+import { CEREMONIAL_INDEX_PATH, COMBINED_INDEX_PATH, ceremonialCounties, combinedAuthorities } from "../../lib/grouped-areas";
 import { FLOWS_HUB_PATH } from "../../lib/migration-flows";
 import { PYRAMID_HUB_PATH } from "../../lib/age-pyramid";
 import { formatPlaceCount } from "../../lib/coverage";
@@ -91,7 +92,7 @@ const structuredData: StructuredDataNode[] = [
     <MigrationFlows change={national} compare={null} imageName="england-and-wales" headingLevel={3} />
 
     <section class="change-list change-groups" aria-labelledby="change-regions-heading">
-      <h2 id="change-regions-heading">Regions, Wales and county council areas</h2>
+      <h2 id="change-regions-heading">Regions, Wales, county council areas and other groups of councils</h2>
       <p class="change-how">
         Each of these is its councils added together, so the figures are ONS's own.
         Moves in and out of the UK are set side by side for every region on <a href={FLOWS_HUB_PATH}>moves in and out of the UK by region</a>.
@@ -107,6 +108,20 @@ const structuredData: StructuredDataNode[] = [
         <ul>
           {changeCounties().map((g) => <li><a href={g.path}>{g.name}</a></li>)}
         </ul>
+      </div>
+      <div class="change-letter">
+        <h3>Combined authorities, in ONS code order</h3>
+        <ul>
+          {combinedAuthorities().map((g) => <li><a href={g.path}>{g.name} {g.kindWords}</a></li>)}
+        </ul>
+        <p class="change-how"><a href={COMBINED_INDEX_PATH}>Every combined authority, with its councils</a></p>
+      </div>
+      <div class="change-letter">
+        <h3>Ceremonial counties, A to Z</h3>
+        <ul>
+          {ceremonialCounties().map((g) => <li><a href={g.path}>{g.name}</a></li>)}
+        </ul>
+        <p class="change-how"><a href={CEREMONIAL_INDEX_PATH}>Every ceremonial county, and where those with the same councils as another area are shown</a></p>
       </div>
     </section>
 
