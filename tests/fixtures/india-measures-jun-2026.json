@@ -1,0 +1,609 @@
+{
+  "compiled": "2026-12-13",
+  "workbooks": {
+    "vis": {
+      "document": "Immigration system statistics, year ending June 2026: Entry clearance visas, applications and outcomes, detailed datasets",
+      "file": "entry-clearance-visa-outcomes-datasets-jun-2026.xlsx",
+      "sha256": "5151f0bdce2f057a4a89e712f2234dceedddb9857f5d97820d48c693477fcdef"
+    },
+    "occ": {
+      "document": "Immigration system statistics, year ending June 2026: Entry clearance visas by occupation (SOC 2020), detailed datasets",
+      "file": "occupation-soc2020-visas-datasets-jun-2026.xlsx",
+      "sha256": "357fd52e051d454cfa2b6067d55ac93ff8a284af26d1c203f898f86d622f0823"
+    },
+    "exe": {
+      "document": "Immigration system statistics, year ending June 2026: Extensions, detailed datasets",
+      "file": "extensions-datasets-jun-2026.xlsx",
+      "sha256": "d03b18a69d1d62f30963ee2e7cfd764d5f58008bd38f0294afc1af7bae426fb7"
+    },
+    "se": {
+      "document": "Immigration system statistics, year ending June 2026: Settlement, detailed datasets",
+      "file": "settlement-datasets-jun-2026.xlsx",
+      "sha256": "d1fa431ff45d8a1ba4a6c5e028f7c20b693810579ec524d9e31f14d4bf2e2265"
+    },
+    "cit": {
+      "document": "Immigration system statistics, year ending June 2026: Citizenship, detailed datasets",
+      "file": "citizenship-datasets-jun-2026.xlsx",
+      "sha256": "25fe033bc2d1c65295ff65124c4fceafe1a4cbc52e463a681519ac7a8ed330b3"
+    },
+    "euss": {
+      "document": "Immigration system statistics, year ending June 2026: EU Settlement Scheme, detailed datasets",
+      "file": "eu-settlement-scheme-datasets-jun-2026.xlsx",
+      "sha256": "3985dfa671dcf7e3bf60e0e89aa350db3864baa3caeeb7a0f7fb8906e5bcfba4"
+    },
+    "asy": {
+      "document": "Immigration system statistics, year ending June 2026: Asylum claims and initial decisions, detailed datasets",
+      "file": "asylum-claims-datasets-jun-2026.xlsx",
+      "sha256": "10788dae8042fdb4f49ce4fc1447335a5cc868df48349969d66185bfda12e02f"
+    },
+    "ret": {
+      "document": "Immigration system statistics, year ending June 2026: Returns, detailed datasets",
+      "file": "returns-datasets-jun-2026.xlsx",
+      "sha256": "7c16d6e2a68ff4866562cde5e96a719013995ca45165c1ff3c547f795ab85e3f"
+    }
+  },
+  "measures": [
+    {
+      "id": "visitor",
+      "label": "Visitor visas issued",
+      "workbook": "vis",
+      "table": "Data_Vis_D02",
+      "filters": "Visa type group Visitor; Case outcome Issued",
+      "counts": "visas issued",
+      "period": "year ending 30 June 2026 (2025 Q3 to 2026 Q2)",
+      "india": 514398,
+      "rank": 1,
+      "top": [
+        {
+          "nationality": "India",
+          "value": 514398
+        },
+        {
+          "nationality": "China",
+          "value": 474039
+        },
+        {
+          "nationality": "Turkey",
+          "value": 244894
+        }
+      ],
+      "allNationalities": 2185158,
+      "corroboration": {
+        "source": "Home Office, How many people come to the UK each year?, year ending June 2026",
+        "quote": "Indian nationals accounted for the highest number of Visitor visas granted, with 514,398 issued in the YE June 2026"
+      }
+    },
+    {
+      "id": "skilledWorker",
+      "label": "Skilled Worker visas, main applicants",
+      "workbook": "vis",
+      "table": "Data_Vis_D02",
+      "filters": "Visa type subgroup Skilled Worker; Applicant type Main Applicant; Case outcome Issued",
+      "counts": "visas issued",
+      "period": "year ending 30 June 2026 (2025 Q3 to 2026 Q2)",
+      "india": 4440,
+      "rank": 1,
+      "top": [
+        {
+          "nationality": "India",
+          "value": 4440
+        },
+        {
+          "nationality": "United States",
+          "value": 3092
+        },
+        {
+          "nationality": "France",
+          "value": 1713
+        }
+      ],
+      "allNationalities": 26894,
+      "corroboration": {
+        "source": "Data_Occ_D02, same edition, Visa type subgroup Skilled Worker, grants",
+        "value": 4426
+      }
+    },
+    {
+      "id": "seniorSpecialist",
+      "label": "Senior or Specialist Worker visas, main applicants",
+      "workbook": "vis",
+      "table": "Data_Vis_D02",
+      "filters": "Visa type subgroup Senior or Specialist Worker (Global Business Mobility); Main Applicant; Issued",
+      "counts": "visas issued",
+      "period": "year ending 30 June 2026 (2025 Q3 to 2026 Q2)",
+      "india": 5159,
+      "rank": 1,
+      "top": [
+        {
+          "nationality": "India",
+          "value": 5159
+        },
+        {
+          "nationality": "Japan",
+          "value": 1144
+        },
+        {
+          "nationality": "United States",
+          "value": 690
+        }
+      ],
+      "allNationalities": 12493,
+      "corroboration": {
+        "source": "Data_Occ_D02, same edition, same subgroup, grants",
+        "value": 5157
+      }
+    },
+    {
+      "id": "healthCare",
+      "label": "Health and Care Worker visas, main applicants",
+      "workbook": "vis",
+      "table": "Data_Vis_D02",
+      "filters": "Visa type subgroup Health and Care Worker; Main Applicant; Issued",
+      "counts": "visas issued",
+      "period": "year ending 30 June 2026 (2025 Q3 to 2026 Q2)",
+      "india": 1576,
+      "rank": 1,
+      "top": [
+        {
+          "nationality": "India",
+          "value": 1576
+        },
+        {
+          "nationality": "Nigeria",
+          "value": 889
+        },
+        {
+          "nationality": "Pakistan",
+          "value": 740
+        }
+      ],
+      "allNationalities": 7228,
+      "corroboration": {
+        "source": "Data_Occ_D02, same edition, same subgroup, grants",
+        "value": 1554
+      }
+    },
+    {
+      "id": "sponsoredWork",
+      "label": "Sponsored work visas, all routes, main applicants",
+      "workbook": "occ",
+      "table": "Data_Occ_D02",
+      "filters": "all visa types in the table (sponsored work routes); grants",
+      "counts": "visas granted to main applicants with a recorded occupation",
+      "period": "year ending 30 June 2026 (2025 Q3 to 2026 Q2)",
+      "india": 13184,
+      "rank": 2,
+      "top": [
+        {
+          "nationality": "Kyrgyzstan",
+          "value": 14053
+        },
+        {
+          "nationality": "India",
+          "value": 13184
+        }
+      ],
+      "allNationalities": 106685,
+      "corroboration": {
+        "source": "Data_Vis_D02, Seasonal Worker main applicants issued, Kyrgyzstan",
+        "value": 14026
+      }
+    },
+    {
+      "id": "study",
+      "label": "Sponsored study visas, main applicants",
+      "workbook": "vis",
+      "table": "Data_Vis_D02",
+      "filters": "Visa type Sponsored study; Applicant type Main Applicant; Issued",
+      "counts": "visas issued",
+      "period": "year ending 30 June 2026 (2025 Q3 to 2026 Q2)",
+      "india": 82523,
+      "rank": 2,
+      "top": [
+        {
+          "nationality": "China",
+          "value": 86368
+        },
+        {
+          "nationality": "India",
+          "value": 82523
+        },
+        {
+          "nationality": "Nigeria",
+          "value": 26060
+        }
+      ],
+      "allNationalities": 365868,
+      "corroboration": {
+        "source": "Home Office, Why do people come to the UK? (3) To study, year ending June 2026",
+        "quote": "Figure 2 shows Chinese nationals were the most common nationality being granted Sponsored Study visas in the YE June 2026, with 86,368 visas issued to main applicants (24% of the total). These were closely followed by Indian students with 82,523 (23%) visas granted."
+      }
+    },
+    {
+      "id": "graduate",
+      "label": "Graduate route extensions of stay",
+      "workbook": "exe",
+      "table": "Data_Exe_D01",
+      "filters": "Category of leave subgroup Graduate; Case outcome Granted; main applicants and dependants",
+      "counts": "extensions granted",
+      "period": "year ending 30 June 2026 (2025 Q3 to 2026 Q2)",
+      "india": 64495,
+      "rank": 1,
+      "top": [
+        {
+          "nationality": "India",
+          "value": 64495
+        },
+        {
+          "nationality": "Pakistan",
+          "value": 22383
+        },
+        {
+          "nationality": "Nigeria",
+          "value": 20604
+        }
+      ],
+      "allNationalities": 157356,
+      "corroboration": {
+        "source": "Home Office, Why do people come to the UK? (3) To study, year ending June 2026",
+        "quote": "Indian (64,495), Pakistani (22,383) and Nigerian (20,604) nationals were granted the highest numbers of Graduate route extensions in the YE June 2026."
+      }
+    },
+    {
+      "id": "settlement",
+      "label": "Grants of settlement",
+      "workbook": "se",
+      "table": "Data_Se_D02",
+      "filters": "Outcome Grant; all categories",
+      "counts": "grants of settlement (indefinite leave), excluding the EU Settlement Scheme",
+      "period": "year ending 30 June 2026 (2025 Q3 to 2026 Q2)",
+      "india": 35384,
+      "rank": 1,
+      "top": [
+        {
+          "nationality": "India",
+          "value": 35384
+        },
+        {
+          "nationality": "Hong Kong",
+          "value": 22593
+        },
+        {
+          "nationality": "China",
+          "value": 21300
+        }
+      ],
+      "allNationalities": 199628,
+      "corroboration": {
+        "source": "Home Office, How many Indefinite Leave (Settlement and EUSS settled status) grants have been issued in the UK?, year ending June 2026",
+        "quote": "In the YE June 2026, Indian nationals remained the largest nationality group granted settlement, with grants (35,384) increasing by 51% compared with the previous year."
+      }
+    },
+    {
+      "id": "citizenship",
+      "label": "Grants of British citizenship",
+      "workbook": "cit",
+      "table": "Data_Cit_D02",
+      "filters": "all application types",
+      "counts": "grants of citizenship",
+      "period": "year ending 30 June 2026 (2025 Q3 to 2026 Q2)",
+      "india": 24851,
+      "rank": 1,
+      "top": [
+        {
+          "nationality": "India",
+          "value": 24851
+        },
+        {
+          "nationality": "Pakistan",
+          "value": 18489
+        },
+        {
+          "nationality": "Italy",
+          "value": 12698
+        }
+      ],
+      "allNationalities": 245520,
+      "corroboration": {
+        "source": "Home Office, How many citizenship grants have been issued in the UK?, year ending June 2026",
+        "quote": "Indian (24,851) and Pakistani (18,489) nationals were the two largest nationality groups granted British citizenship in the YE June 2026."
+      }
+    },
+    {
+      "id": "euss",
+      "label": "EU Settlement Scheme grants",
+      "workbook": "euss",
+      "table": "Data_EUSS_D02",
+      "filters": "Latest case outcome Settled or Pre-Settled",
+      "counts": "grants of status (decisions, not people)",
+      "period": "year ending 30 June 2026 (2025 Q3 to 2026 Q2)",
+      "india": 7387,
+      "rank": 9,
+      "top": [
+        {
+          "nationality": "Romania",
+          "value": 63677
+        },
+        {
+          "nationality": "Italy",
+          "value": 30410
+        },
+        {
+          "nationality": "Spain",
+          "value": 22241
+        },
+        {
+          "nationality": "Portugal",
+          "value": 20008
+        },
+        {
+          "nationality": "Poland",
+          "value": 19060
+        },
+        {
+          "nationality": "Bulgaria",
+          "value": 15605
+        },
+        {
+          "nationality": "France",
+          "value": 8610
+        },
+        {
+          "nationality": "Greece",
+          "value": 8164
+        },
+        {
+          "nationality": "India",
+          "value": 7387
+        }
+      ],
+      "allNationalities": 281668,
+      "corroboration": {
+        "source": "none for this period; same table, calendar 2025: India 7th with 10,131"
+      }
+    },
+    {
+      "id": "asylum",
+      "label": "Asylum claims",
+      "workbook": "asy",
+      "table": "Data_Asy_D01",
+      "filters": "main applicants and dependants",
+      "counts": "people claiming asylum",
+      "period": "year ending 30 June 2026 (2025 Q3 to 2026 Q2)",
+      "india": 4964,
+      "rank": 8,
+      "top": [
+        {
+          "nationality": "Pakistan",
+          "value": 8305
+        },
+        {
+          "nationality": "Eritrea",
+          "value": 6952
+        },
+        {
+          "nationality": "Iran",
+          "value": 6705
+        },
+        {
+          "nationality": "Sudan",
+          "value": 5992
+        },
+        {
+          "nationality": "Afghanistan",
+          "value": 5952
+        },
+        {
+          "nationality": "Bangladesh",
+          "value": 5769
+        },
+        {
+          "nationality": "Somalia",
+          "value": 4983
+        },
+        {
+          "nationality": "India",
+          "value": 4964
+        }
+      ],
+      "allNationalities": 85891,
+      "corroboration": {
+        "source": "Home Office, How many people claim asylum in the UK?, year ending June 2026",
+        "quote": "In the YE June 2026, 85,891 people claimed asylum in the UK, 21% fewer than in the previous year.",
+        "topSix": "These nationalities (Pakistan, Eritrea, Iran, Sudan, Afghanistan and Bangladesh) together represented almost half (46%) of claimants in the YE June 2026."
+      }
+    },
+    {
+      "id": "returns",
+      "label": "Returns from the UK, all types",
+      "workbook": "ret",
+      "table": "Data_Ret_D01",
+      "filters": "all return type groups (enforced, voluntary, refused entry at port and departed)",
+      "counts": "returns",
+      "period": "year ending 30 June 2026 (2025 Q3 to 2026 Q2)",
+      "india": 11383,
+      "rank": 1,
+      "top": [
+        {
+          "nationality": "India",
+          "value": 11383
+        },
+        {
+          "nationality": "Brazil",
+          "value": 7478
+        },
+        {
+          "nationality": "Romania",
+          "value": 6351
+        }
+      ],
+      "allNationalities": 59251,
+      "corroboration": {
+        "source": "Home Office, How many people are returned from the UK?, year ending June 2026",
+        "quote": "Together, voluntary returns of Indians (10,226), Brazilians (4,892) and Albanians (1,888) accounted for just over half (55%) of all voluntary returns in YE June 2026."
+      }
+    },
+    {
+      "id": "voluntaryReturns",
+      "label": "Voluntary returns",
+      "workbook": "ret",
+      "table": "Data_Ret_D01",
+      "filters": "Return type group Voluntary return",
+      "counts": "returns",
+      "period": "year ending 30 June 2026 (2025 Q3 to 2026 Q2)",
+      "india": 10226,
+      "rank": 1,
+      "top": [
+        {
+          "nationality": "India",
+          "value": 10226
+        },
+        {
+          "nationality": "Brazil",
+          "value": 4892
+        },
+        {
+          "nationality": "Albania",
+          "value": 1888
+        }
+      ],
+      "allNationalities": 30936,
+      "corroboration": {
+        "source": "as returns",
+        "quote": "In YE June 2026, there were 30,936 voluntary returns"
+      }
+    },
+    {
+      "id": "enforcedReturns",
+      "label": "Enforced returns",
+      "workbook": "ret",
+      "table": "Data_Ret_D01",
+      "filters": "Return type group Enforced return",
+      "counts": "returns",
+      "period": "year ending 30 June 2026 (2025 Q3 to 2026 Q2)",
+      "india": 633,
+      "rank": 4,
+      "top": [
+        {
+          "nationality": "Albania",
+          "value": 2013
+        },
+        {
+          "nationality": "Romania",
+          "value": 1521
+        },
+        {
+          "nationality": "Brazil",
+          "value": 667
+        },
+        {
+          "nationality": "India",
+          "value": 633
+        }
+      ],
+      "allNationalities": 9669,
+      "corroboration": {
+        "source": "Home Office, How many people are returned from the UK?, year ending June 2026",
+        "quote": "There were 9,669 enforced returns recorded in YE June 2026"
+      }
+    }
+  ],
+  "census2021": {
+    "geography": "England and Wales (Census 2021 does not cover Scotland or Northern Ireland in these tables)",
+    "ethnicGroup": {
+      "source": "ONS, Census 2021, ethnic group (19 categories, TS021), England and Wales, read from the ONS Census 2021 API (api.beta.ons.gov.uk, population type UR, dimension ethnic_group_tb_20b, area type nat) on 13 December 2026",
+      "counts": "usual residents",
+      "Indian": 1864318,
+      "Pakistani": 1587819,
+      "White British": 44355040,
+      "Other White": 3667997,
+      "rankIndian": 3,
+      "corroboration": {
+        "source": "GOV.UK Ethnicity facts and figures, Population of England and Wales, published 22 December 2022",
+        "Indian": 1864304,
+        "Pakistani": 1587822,
+        "quote": "5.5 million people (9.3%) were from Asian ethnic groups – 1.9 million of those identified with the Indian ethnic group (3.1%), and 1.6 million with the Pakistani ethnic group (2.7%)"
+      }
+    },
+    "countryOfBirth": {
+      "source": "ONS, Census 2021, TS012 Country of birth (detailed), local authority rows summed over 318 councils, file ts012_cob_la.csv held by the site (sha256 f21670315782c781df027e472e60d2e7eec44c4ab34a269d7e5b3ea323f7f2d3)",
+      "counts": "usual residents born in India",
+      "India": 920361,
+      "Poland": 743073,
+      "Pakistan": 623568,
+      "rank": 1,
+      "corroboration": {
+        "source": "ONS, International migration, England and Wales: Census 2021, released 2 November 2022",
+        "quote": "India remained the most common country of birth outside the UK in 2021 (920,000 people, 1.5% of all usual residents).",
+        "apiValue": 920361
+      }
+    },
+    "passports": {
+      "source": "ONS, Census 2021, passports held (52 categories), England and Wales, ONS Census 2021 API, dimension passports_all_52a, area type nat, 13 December 2026",
+      "counts": "passports held by usual residents; a person holding more than one passport is counted under each",
+      "India": 369224,
+      "Poland": 760146,
+      "Romania": 550298,
+      "rank": 3,
+      "rankNote": "among single countries; the table's 'Other EU countries' group (870,007) is not one country",
+      "corroboration": {
+        "source": "ONS, International migration, England and Wales: Census 2021, released 2 November 2022",
+        "quote": "Polish (760,000, 1.3%), Romanian (550,000, 0.9%) and Indian (369,000, 0.6%) were the three most common non-UK passports held by usual residents in England and Wales in 2021."
+      }
+    }
+  },
+  "dwpNino": {
+    "source": "DWP, National Insurance numbers allocated to adult overseas nationals to March 2026, section 1, published 21 May 2026",
+    "counts": "NINo registrations to adult overseas nationals (not a count of migration or residents)",
+    "period": "year ending March 2026",
+    "India": 120000,
+    "rank": 1,
+    "quote": "for the YE March 2026, the nationality with the highest number of registrations from non-EU nationals was India with 120,000, followed by Pakistan with 44,000 registrations",
+    "euTopQuote": "for the YE March 2026 the nationality with the highest number of registrations from EU nationals was Ireland with 12,000, followed by Romania with 6,700 registrations",
+    "notCountQuote": "The statistics are not a count of quarterly or annual migration or the number of adult nationals currently residing in the UK.",
+    "corroboration": {
+      "source": "DWP, to December 2025 edition, published 26 February 2026",
+      "quote": "for the YE December 2025, the nationality with the highest number of registrations from non-EU nationals was India with 130,000, followed by Pakistan with 56,000 registrations",
+      "siteSummed2025": 129772,
+      "siteNote": "sum of Stat-Xplore cells, which DWP perturbs; src/lib/nino-caveat.ts"
+    }
+  },
+  "fta": {
+    "explainer": {
+      "title": "UK-India Free Trade Agreement: Business Mobility explainer",
+      "publisher": "Department for Business and Trade",
+      "updated": "2026-07-15",
+      "url": "https://www.gov.uk/government/publications/uk-india-free-trade-agreement-business-mobility-explainer/uk-india-free-trade-agreement-business-mobility-explainer",
+      "quotes": [
+        "Nothing in the agreement affects the UK's right or ability to control our borders. It is not expected to have a long-term impact on net migration.",
+        "We have not created any new visa routes in this agreement. Nothing in this deal affects the UK's point-based immigration system. All visa routes that have been locked in through the agreement are only available for temporary stays, and none of the routes provide a path to permanent settlement.",
+        "The sectors that are eligible for this mobility category are in line with what the UK has agreed in other trade agreements, except for a limited collective quota (1,800 per year) for Indian chefs de cuisine, yoga teachers, and classical musicians.",
+        "Separately, we have also extended access to independent professionals – this means that self-employed Indian nationals can also deliver contracted services in the UK in the listed sectors for up to a year.",
+        "Any time spent living in the UK under commitments taken in a trade agreement, via the Global Business Mobility route, will contribute towards meeting the residence requirement for settlement in the UK.",
+        "The salary thresholds and sponsorship policy can also be updated by the Home Office at any time."
+      ]
+    },
+    "signing": {
+      "title": "PM meeting with Prime Minister Modi of India: 24 July 2025",
+      "publisher": "Prime Minister's Office, 10 Downing Street",
+      "published": "2025-07-24",
+      "url": "https://www.gov.uk/government/news/pm-meeting-with-prime-minister-modi-of-india-24-july-2025",
+      "quotes": [
+        "to Chequers today",
+        "which was signed today"
+      ]
+    },
+    "inForce": {
+      "title": "UK-India CETA: draft explanatory memorandum (page history)",
+      "url": "https://www.gov.uk/government/publications/uk-india-ceta-draft-explanatory-memorandum",
+      "quote": "Page updated to reflect that the agreement entered in to force on 15 July 2026.",
+      "treatySeries": "UK/India: Comprehensive Economic and Trade Agreement [TS No.30/2026]"
+    }
+  },
+  "hc997": {
+    "title": "Statement of changes to the Immigration Rules: HC 997, 1 July 2025",
+    "url": "https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-997-1-july-2025/statement-of-changes-to-the-immigration-rules-hc-997-1-july-2025-accessible-version",
+    "quote": "APP SW2. In row A of the table following SW 4.4, for “£38,700”, substitute “£41,700”.",
+    "implemented": "22 July 2025"
+  }
+}
