@@ -102,6 +102,25 @@
  *   node scripts/model/validate_out_of_sample.mjs --countries E,W --successors on \
  *     --actual data/model/base_single_year_2021_v81.json --cap-mode age-sex \
  *     --simulations 200 --json > /tmp/v81/oos-age-sex.json
+ *
+ * Ratio and difference variants, and band inputs (13 Dec 2026, register rows
+ * R658 and R659). Research only; none changes any output unless given.
+ *
+ *   --ratio-mode ccr|ccd|hauer   how each cohort is carried forward. ccr (default)
+ *                           is the published cohort change ratio, with its
+ *                           shrinkage, floor and ceiling. ccd adds the 2001 to 2011
+ *                           cohort change difference (persons) instead, unshrunk
+ *                           and uncapped, the result floored at zero. hauer uses
+ *                           the difference for a fitted group whose area total
+ *                           grew from 2001 to 2011 and the ratio for one that did
+ *                           not (Hauer, 2019). Children are made the same way in
+ *                           every mode, from child-woman ratios.
+ *   --ccr-weight W          0 to 1: each cohort cell is W times its ratio result
+ *                           plus (1 - W) times its difference result. Only with
+ *                           --ratio-mode ccr (the default); 1 is the default.
+ *   --band-inputs           adds to each area row what is known before the step:
+ *                           the six broad group shares and the persons in 2001 and
+ *                           2011, and the region code. Implies --extended.
  */
 import { readFileSync, existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -121,6 +140,7 @@ const flag = (name, fallback) => {
 const KNOWN = new Set([
   "json", "write", "countries", "successors", "actual", "site-input", "st101", "dc2101ew", "out",
   "extended", "cap-mode", "simulations", "seed",
+  "ratio-mode", "ccr-weight", "band-inputs",
 ]);
 for (const a of argv) {
   if (a.startsWith("--") && !KNOWN.has(a.slice(2))) {
@@ -159,7 +179,28 @@ if (!Number.isInteger(SIMULATIONS) || SIMULATIONS < 0 || !Number.isInteger(SEED)
   console.error("--simulations and --seed take whole numbers");
   process.exit(2);
 }
-const EXTENDED = argv.includes("--extended") || CAP_MODE !== "none" || SIMULATIONS > 0;
+// Ratio and difference variants (R659) and band inputs (R658), 13 Dec 2026.
+const RATIO_MODE = flag("ratio-mode", "ccr");
+if (!["ccr", "ccd", "hauer"].includes(RATIO_MODE)) {
+  console.error(`--ratio-mode: expected ccr, ccd or hauer, got "${RATIO_MODE}"`);
+  process.exit(2);
+}
+const CCR_WEIGHT = Number(flag("ccr-weight", "1"));
+if (!(CCR_WEIGHT >= 0 && CCR_WEIGHT <= 1)) {
+  console.error("--ccr-weight takes a number from 0 to 1");
+  process.exit(2);
+}
+if (CCR_WEIGHT !== 1 && RATIO_MODE !== "ccr") {
+  console.error("--ccr-weight goes with --ratio-mode ccr only");
+  process.exit(2);
+}
+const PURE_CCR = RATIO_MODE === "ccr" && CCR_WEIGHT === 1;
+if (!PURE_CCR && SIMULATIONS > 0) {
+  console.error("--simulations perturbs ratios only; run it without --ratio-mode or --ccr-weight");
+  process.exit(2);
+}
+const BAND_INPUTS = argv.includes("--band-inputs");
+const EXTENDED = argv.includes("--extended") || CAP_MODE !== "none" || SIMULATIONS > 0 || !PURE_CCR || BAND_INPUTS;
 
 for (const [p, label] of [[ST101, "Census 2001 ST101"], [DC2101EW, "Census 2011 DC2101EW"]]) {
   if (!existsSync(p)) {
@@ -486,7 +527,7 @@ const inputsCache = new Map();
 function areaInputs(code) {
   let c = inputsCache.get(code);
   if (c) return c;
-  c = { cwr: {}, women11: {}, g: {} };
+  c = { cwr: {}, women11: {}, g: {}, grew: {} };
   for (const g of FIT_GROUPS) {
     // Child-woman ratio from the 2011 Census, the fitting endpoint, exactly as the
     // forward model takes its CWR from its own latest Census.
@@ -496,15 +537,24 @@ function areaInputs(code) {
     c.cwr[g] = women > 5 ? children / women / 10 : 0.03;
     c.women11[g] = women;
     c.g[g] = {};
+    let tot01 = 0, tot11 = 0;
     for (const s of SEXES) {
       const p11 = new Float64Array(MAX_AGE + 1), ccr = new Float64Array(MAX_AGE + 1), cell01 = new Float64Array(MAX_AGE + 1);
+      const ccd = new Float64Array(MAX_AGE + 1);
       for (let a = 0; a <= MAX_AGE; a++) {
         p11[a] = get(c2011.pop, code, g, s, a);
         cell01[a] = get(c2001.pop, code, g, s, a);
-        if (a <= MAX_AGE - 10) ccr[a] = ccrFor(code, g, s, a);
+        tot01 += cell01[a]; tot11 += p11[a];
+        if (a <= MAX_AGE - 10) {
+          ccr[a] = ccrFor(code, g, s, a);
+          // Cohort change difference: persons gained by the cohort over the fitting
+          // decade, raw (R659).
+          ccd[a] = get(c2011.pop, code, g, s, a + 10) - cell01[a];
+        }
       }
-      c.g[g][s] = { p11, ccr, cell01 };
+      c.g[g][s] = { p11, ccr, cell01, ccd };
     }
+    c.grew[g] = tot11 > tot01;
   }
   inputsCache.set(code, c);
   return c;
@@ -526,14 +576,23 @@ function projectArea(code, randn) {
   for (const g of FIT_GROUPS) {
     next[g] = { M: {}, F: {} };
     for (const s of SEXES) {
-      const { p11, ccr: ccrs, cell01 } = inp.g[g][s];
+      const { p11, ccr: ccrs, cell01, ccd } = inp.g[g][s];
       for (let toAge = 10; toAge <= MAX_AGE; toAge++) {
         const fromAge = toAge - 10;
         let ccr = ccrs[fromAge];
         if (randn) {
           ccr = Math.max(0.01, ccr + randn() * (CCR_SIGMA_BASE + CCR_SIGMA_SMALL_POP / Math.sqrt(Math.max(cell01[fromAge], 1))));
         }
-        next[g][s][toAge] = p11[fromAge] * ccr;
+        if (PURE_CCR) {
+          next[g][s][toAge] = p11[fromAge] * ccr;
+        } else {
+          const byRatio = p11[fromAge] * ccr;
+          const byDiff = Math.max(0, p11[fromAge] + ccd[fromAge]);
+          next[g][s][toAge] =
+            RATIO_MODE === "ccd" ? byDiff
+            : RATIO_MODE === "hauer" ? (inp.grew[g] ? byDiff : byRatio)
+            : CCR_WEIGHT * byRatio + (1 - CCR_WEIGHT) * byDiff;
+        }
       }
       next[g][s][MAX_AGE] = (next[g][s][MAX_AGE] || 0) + p11[MAX_AGE] * 0.3;
     }
@@ -596,6 +655,30 @@ function authorityType(code) {
   return TYPES[code.slice(0, 3)] ?? "Other";
 }
 
+// What is known before the step, for the error bands (R658): broad group shares
+// (per cent) and persons in 2001 and 2011, and the region from the committed
+// ODI Leeds hexmap of 2025 districts, its codes read through the site's alias
+// file (Barnsley and Sheffield); null where a code is in neither.
+const REGION_OF = {};
+if (BAND_INPUTS) {
+  const alias = JSON.parse(readFileSync(path.resolve("src/data/lookups/area-code-aliases.json"), "utf8")).aliases;
+  const hexes = JSON.parse(readFileSync(path.resolve("data/geography/lad25-odi.hexjson"), "utf8")).hexes;
+  for (const [c, h] of Object.entries(hexes)) REGION_OF[alias[c] ?? c] = h.region;
+}
+function startOf(code) {
+  const side = (census) => {
+    const t = Object.fromEntries(SIMPLE.map((g) => [g, 0]));
+    let total = 0;
+    for (const g of FIT_GROUPS) for (const s of SEXES) for (let a = 0; a <= MAX_AGE; a++) {
+      const v = get(census.pop, code, g, s, a);
+      t[toBroad(g)] += v; total += v;
+    }
+    return { total: Math.round(total), share: Object.fromEntries(SIMPLE.map((g) => [g, total > 0 ? Math.round(t[g] / total * 1e4) / 100 : null])) };
+  };
+  const s01 = side(c2001), s11 = side(c2011);
+  return { region: REGION_OF[code] ?? null, total2001: s01.total, total2011: s11.total, share2001: s01.share, share2011: s11.share };
+}
+
 const results = [];
 for (const code of codes) {
   const next = projectArea(code, null);
@@ -619,6 +702,7 @@ for (const code of codes) {
     row.predictedCount = Object.fromEntries(SIMPLE.map((g) => [g, Math.round(totals[g])]));
     row.predictedTotal = Math.round(total);
   }
+  if (BAND_INPUTS) row.start = startOf(code);
   results.push(row);
 }
 
@@ -664,6 +748,7 @@ function extendedMeasures() {
     capMode: CAP_MODE,
     capControl: CAP_MODE === "none" ? null : "actual Census 2021 persons from the --actual base file",
     capCounts: CAP_MODE === "none" ? null : { ...capCounts },
+    ...(PURE_CCR ? {} : { ratioMode: RATIO_MODE, ccrWeight: CCR_WEIGHT }),
     byType: {},
   };
   const typeNames = [...new Set(results.map((r) => r.type))].sort();
