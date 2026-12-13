@@ -14,10 +14,13 @@
  * (Barnsley, Sheffield) are keyed in this site's data files by an earlier code; siteCode()
  * gives the code to look a council up by in those files.
  *
- * Pages read it through src/lib/site.ts (each council's region, country and county council
- * area) and src/lib/change-areas.ts (which councils make up each region, Wales and county
- * council area). It is also the base for grouped areas beyond those already published,
- * and for councils in Scotland and Northern Ireland.
+ * It is the only source of council geography in page code: src/lib/site.ts (each council's
+ * region and country), src/lib/change-areas.ts (which councils make up each region, Wales
+ * and county council area), and, through countyCouncilOf() below, src/lib/counties.ts,
+ * src/lib/area-hierarchy.ts (the upper-tier fallback for adult social care and SEND),
+ * src/lib/coverage.ts and the county maps in src/lib/map/geo.ts. It is also the base for
+ * grouped areas beyond those already published, and for councils in Scotland and
+ * Northern Ireland.
  */
 import raw from "../../data/lookups/area-registry.json";
 
@@ -140,6 +143,22 @@ export function groupsContaining(councilCode: string): AreaGroup[] {
 export function countriesOf(code: string): string[] {
   const found = new Set(membersOf(code).map((c) => registry.councils[c].country));
   return [...found].sort();
+}
+
+/** The county council areas (E10), in code order. */
+export const countyCouncilAreas = (): AreaGroup[] => groupsOfType("county");
+
+/**
+ * The county council area (E10) a council sits in: for a non-metropolitan district (E07)
+ * its county council, and null for every other council. Metropolitan counties and Inner
+ * and Outer London share the Council field but are not county council areas, so they give
+ * null here. Throws for a code the registry does not hold.
+ */
+export function countyCouncilOf(code: string): { countyCode: string; countyName: string } | null {
+  const council = getCouncil(code);
+  if (!council) throw new Error(`area registry: ${code} is not a council`);
+  const county = council.county ? getGroup(council.county) : null;
+  return county?.type === "county" ? { countyCode: county.code, countyName: county.name } : null;
 }
 
 export const registryCounts = registry.counts;

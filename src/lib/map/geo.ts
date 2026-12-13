@@ -14,7 +14,7 @@ import { join } from "node:path";
 import { canonicalAreaCode } from "../area-codes";
 import { buildPublicPlaceRegionSlug, getPublicPlaceAreas } from "../site";
 import rawProjections from "../../data/live/ethnic-projections.json";
-import rawCounties from "../../data/lookups/district-to-utla.json";
+import { countyCouncilAreas, siteMembersOf } from "../areas/registry";
 import rawCeremonial from "../../data/lookups/ceremonial-county-unitaries.json";
 
 export const BOUNDARY_FILE = "data/geography/lad26-uk-bsc.geojson";
@@ -226,14 +226,11 @@ export function focusFrame(code: string): Frame {
   };
 }
 
-const counties = (rawCounties as { districts: Record<string, { countyCode: string; countyName: string }> }).districts;
 const ceremonial = (rawCeremonial as { counties: Record<string, { unitaries: Array<{ code: string; name: string }> }> }).counties;
 
-/** The two-tier counties: county council code to name, from district-to-utla.json. */
+/** The two-tier counties: county council code to name, A to Z, from the area registry. */
 export function countyCodes(): Array<{ code: string; name: string }> {
-  const seen = new Map<string, string>();
-  for (const v of Object.values(counties)) seen.set(v.countyCode, v.countyName);
-  return [...seen].map(([code, name]) => ({ code, name })).sort((a, b) => a.name.localeCompare(b.name));
+  return countyCouncilAreas().map((g) => ({ code: g.code, name: g.name })).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /**
@@ -243,8 +240,8 @@ export function countyCodes(): Array<{ code: string; name: string }> {
  */
 export function countyFrame(countyCode: string): Frame {
   const name = countyCodes().find((c) => c.code === countyCode)?.name;
-  if (!name) throw new Error(`${countyCode} is not a county in district-to-utla.json`);
-  const core = Object.entries(counties).filter(([, v]) => v.countyCode === countyCode).map(([k]) => k).filter(isPlace).sort(byName);
+  if (!name) throw new Error(`${countyCode} is not a county council area in the area registry`);
+  const core = siteMembersOf(countyCode).filter(isPlace).sort(byName);
   const extras = (ceremonial[countyCode]?.unitaries ?? []).map((u) => u.code).filter(isPlace).sort(byName);
   const extraNames = joinNames(extras.map(areaName));
   return {
