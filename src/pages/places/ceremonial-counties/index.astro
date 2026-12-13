@@ -1,0 +1,64 @@
+---
+/**
+ * The ceremonial counties the area registry holds (those with a county council), A to Z,
+ * each linking to the one page that shows its councils: its own, a combined authority's
+ * with the same councils, or its county council area's (src/lib/grouped-areas.ts).
+ */
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import { buildAbsoluteUrl, buildHubStructuredData } from "../../../lib/site";
+import { CHANGE_BASE_YEAR, CHANGE_HUB_PATH, CHANGE_LATEST_YEAR } from "../../../lib/population-change";
+import { CEREMONIAL_INDEX_PATH, CEREMONIAL_SOURCE, COMBINED_INDEX_PATH, ceremonialEntries } from "../../../lib/grouped-areas";
+
+const entries = ceremonialEntries();
+const list = (items: string[]) => (items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
+const description = `Births, deaths and migration from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR} for ${entries.length} ceremonial counties of England, each the sum of its councils, and how each differs from its county council area.`;
+const structuredData = buildHubStructuredData({
+  canonicalUrl: buildAbsoluteUrl(CEREMONIAL_INDEX_PATH),
+  name: "Ceremonial counties",
+  description,
+  trail: [{ name: "Places", path: "/places/" }, { name: "Ceremonial counties", path: CEREMONIAL_INDEX_PATH }],
+  items: entries.map((e) => ({ name: e.name, path: e.shownOn.path }))
+});
+---
+<BaseLayout title="Ceremonial counties: population change by area | UK Demographics" description={description} structuredData={structuredData}>
+  <article class="shell grouped-index">
+    <Breadcrumbs items={[{ label: "Places", href: "/places/" }, { label: "Ceremonial counties" }]} />
+    <h1>Ceremonial counties</h1>
+    <p data-ceremonial-basis>
+      A ceremonial county here is this site's own grouping of whole councils, not an ONS geography. It follows the Lieutenancies Act 1997.
+      Source, held by hand: {CEREMONIAL_SOURCE.title}. As the site's area registry records it: "{CEREMONIAL_SOURCE.note}"
+    </p>
+    <p>
+      The {entries.length} below are the ceremonial counties that contain a county council area. Each is listed once, with the page that shows
+      its population change from mid-{CHANGE_BASE_YEAR} to mid-{CHANGE_LATEST_YEAR}: where it has exactly the same councils as its county
+      council area or as a combined authority, that page covers it, so no second page repeats the same figures. Ceremonial counties with no
+      county council are not shown yet.
+    </p>
+    <h2>A to Z</h2>
+    <ul class="grouped-list">
+      {entries.map((e) => (
+        <li>
+          <a href={e.shownOn.path}>{e.name}</a>
+          <span class="grouped-meta">
+            {" "}{e.memberCount} councils. {e.extra.length === 0
+              ? `The same councils as its county council area, so it is shown on the ${e.name} county council area page.`
+              : `The county council area is ${e.countyCouncilCount} of them; the ceremonial county adds ${list(e.extra.map((x) => x.name))}.${e.shownOn.how === "combined-authority" ? ` The same councils as ${e.shownOn.words}, shown on that page.` : ""}`}
+            {" "}The Act's table entry: "{e.basis}".
+          </span>
+        </li>
+      ))}
+    </ul>
+    <p>
+      See also <a href={COMBINED_INDEX_PATH}>combined authorities</a> and <a href={CHANGE_HUB_PATH}>population change for England and Wales, every region, county and council</a>.
+    </p>
+  </article>
+</BaseLayout>
+<style>
+  .grouped-index { padding-block: var(--space-6, 1.5rem) var(--space-8, 3rem); }
+  .grouped-index p { max-width: 70ch; }
+  .grouped-list { padding-left: 1.2rem; }
+  .grouped-list li { margin-block: 0.75rem; }
+  .grouped-list a { display: inline-block; min-height: 24px; }
+  .grouped-meta { color: var(--muted); }
+</style>

@@ -534,9 +534,7 @@ def main():
             "June 2021 use older methods and are NOT directly comparable to current "
             "figures. British emigration estimates for YE December 2024 moved "
             "from 77,000 (old IPS estimate) to 257,000 (new RAPID estimate), "
-            "a 180,000 upward revision driven by the methodology change. "
-            "Migration Observatory: the 2024 revision 'results from a change "
-            "of methodology, not a change in the underlying trend.'"
+            "a 180,000 upward revision driven by the methodology change."
         ),
         "caveats": [
             f"The {level} percent interval around the {latest['period_long']} net "
@@ -549,9 +547,11 @@ def main():
             "Provisional estimates are routinely revised; YE Dec 2024 was "
             "revised down by 100,000 (-23 percent) versus its initial estimate "
             "(ONS year ending December 2025 edition, Table 5).",
-            "The YE Mar 2023 peak figure (944,000) was itself revised upward "
-            "from previously published 906,000. Even historical reference "
-            "points are not stable across publications.",
+            "The peak moved when ONS revised its methods on 18 November 2025: "
+            "it is now 944,000 in the year ending March 2023, where the "
+            "previous peak was 906,000 in the year ending June 2023 (ONS, "
+            "Improving long-term international migration statistics, "
+            "November 2025, section 3).",
         ],
         "headline": headline,
         "time_series_by_nationality": by_nationality,

@@ -1,0 +1,26 @@
+{
+  "description": "Which of the areas in ONS's combined authority lookup (codes beginning E47) belong to a combined county authority rather than a combined authority. ONS lists both kinds together and names each area only by place, so the kind is held here by hand, one regulation per authority. Every other E47 area in the lookup is a combined authority. Checked by tests/grouped-areas.test.ts against the area registry.",
+  "held": "By hand from legislation.gov.uk, 13 December 2026.",
+  "authorities": {
+    "E47000013": {
+      "name": "East Midlands Combined County Authority",
+      "legislation": "The East Midlands Combined County Authority Regulations 2024 (SI 2024/232)",
+      "url": "https://www.legislation.gov.uk/uksi/2024/232/contents/made"
+    },
+    "E47000015": {
+      "name": "Devon and Torbay Combined County Authority",
+      "legislation": "The Devon and Torbay Combined County Authority Regulations 2025 (SI 2025/115)",
+      "url": "https://www.legislation.gov.uk/uksi/2025/115/contents/made"
+    },
+    "E47000017": {
+      "name": "Greater Lincolnshire Combined County Authority",
+      "legislation": "The Greater Lincolnshire Combined County Authority Regulations 2025 (SI 2025/117)",
+      "url": "https://www.legislation.gov.uk/uksi/2025/117/contents/made"
+    },
+    "E47000018": {
+      "name": "Lancashire Combined County Authority",
+      "legislation": "The Lancashire Combined County Authority Regulations 2025 (SI 2025/118)",
+      "url": "https://www.legislation.gov.uk/uksi/2025/118/contents/made"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+---
+/**
+ * Every combined authority and combined county authority in ONS's lookup, in ONS code
+ * order, each linking to its population change page (src/lib/grouped-areas.ts).
+ */
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import { buildAbsoluteUrl, buildHubStructuredData } from "../../../lib/site";
+import { CHANGE_BASE_YEAR, CHANGE_HUB_PATH, CHANGE_LATEST_YEAR, CHANGE_SOURCE } from "../../../lib/population-change";
+import { CEREMONIAL_INDEX_PATH, COMBINED_INDEX_PATH, COMBINED_SOURCE, combinedAuthorities } from "../../../lib/grouped-areas";
+
+const areas = combinedAuthorities();
+const ccaCount = areas.filter((a) => a.legislation).length;
+const description = `Births, deaths and migration from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR} for the ${areas.length} combined authority and combined county authority areas in England, each the sum of its councils.`;
+const structuredData = buildHubStructuredData({
+  canonicalUrl: buildAbsoluteUrl(COMBINED_INDEX_PATH),
+  name: "Combined authorities",
+  description,
+  trail: [{ name: "Places", path: "/places/" }, { name: "Combined authorities", path: COMBINED_INDEX_PATH }],
+  items: areas.map((a) => ({ name: `${a.name} ${a.kindWords}`, path: a.path })),
+  order: "unordered"
+});
+---
+<BaseLayout title="Combined authorities: population change by area | UK Demographics" description={description} structuredData={structuredData}>
+  <article class="shell grouped-index">
+    <Breadcrumbs items={[{ label: "Places", href: "/places/" }, { label: "Combined authorities" }]} />
+    <h1>Combined authorities</h1>
+    <p>
+      Population change from mid-{CHANGE_BASE_YEAR} to mid-{CHANGE_LATEST_YEAR} for each of the {areas.length} areas in ONS's
+      {" "}{COMBINED_SOURCE.title}: births, deaths, moves to and from the rest of the UK and international migration, each the
+      ONS figures for the area's councils added together (table {CHANGE_SOURCE.table}).
+    </p>
+    <p>
+      ONS lists combined authorities and combined county authorities together. {ccaCount} of these are combined county authorities,
+      named as such below from the regulations that set each one up. Membership is as ONS lists it in the {COMBINED_SOURCE.edition} edition,
+      and each area's figures for every year are for those councils, including years before the authority was set up.
+    </p>
+    <h2>In ONS code order</h2>
+    <ul class="grouped-list">
+      {areas.map((a) => (
+        <li>
+          <a href={a.path}>{a.name} {a.kindWords}</a>
+          <span class="grouped-meta">
+            {" "}{a.code}, {a.members.length} councils{a.sameAs.length > 0 ? `; the same councils as ${a.sameAs.map((s) => s.words).join(" and ")}` : ""}
+          </span>
+        </li>
+      ))}
+    </ul>
+    <p>
+      See also <a href={CEREMONIAL_INDEX_PATH}>ceremonial counties</a> and <a href={CHANGE_HUB_PATH}>population change for England and Wales, every region, county and council</a>.
+    </p>
+  </article>
+</BaseLayout>
+<style>
+  .grouped-index { padding-block: var(--space-6, 1.5rem) var(--space-8, 3rem); }
+  .grouped-index p { max-width: 70ch; }
+  .grouped-list { padding-left: 1.2rem; }
+  .grouped-list li { margin-block: 0.75rem; }
+  .grouped-list a { display: inline-block; min-height: 24px; }
+  .grouped-meta { color: var(--muted); }
+</style>
