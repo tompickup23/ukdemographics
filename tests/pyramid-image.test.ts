@@ -32,6 +32,7 @@ import {
   pyramidImageXmp
 } from "../src/lib/pyramid-image";
 import { GET as sitemapImages } from "../src/pages/sitemap-images.xml";
+import { pngXmpPackets } from "../src/lib/png-xmp";
 
 const require = createRequire(import.meta.url);
 const sharp = require("sharp");
@@ -124,6 +125,12 @@ describe("pyramid images", () => {
     expect(xmp).toContain("<photoshop:Credit>ukdemographics.co.uk</photoshop:Credit>");
     expect(xmp).not.toMatch(/Pickup|Tom\b/);
     expect(pyramidImageSvg(SAMPLES[0])).not.toMatch(/Pickup|Tom\b/);
+  });
+
+  it("carries its credit as one uncompressed XMP packet in an iTXt chunk", async () => {
+    const packets = pngXmpPackets(await buildPyramidImage(SAMPLES[0]));
+    expect(packets.map((p) => p.type)).toEqual(["iTXt"]);
+    expect(packets[0].xmp).toBe(pyramidImageXmp(SAMPLES[0]));
   });
 
   it("renders at the stated size, with both sexes' bars drawn in their own colours", async () => {

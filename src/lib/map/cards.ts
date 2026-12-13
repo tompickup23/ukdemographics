@@ -13,6 +13,7 @@
  * one, and a card whose focus council has no plate fails the build (I6).
  */
 import { CARD_LICENCE_URL, CARD_USAGE_TERMS } from "./card-licence";
+import { pngWithXmp } from "../png-xmp";
 import { createRequire } from "node:module";
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
@@ -25,8 +26,14 @@ import type { TemplateKey } from "./templates";
 
 const require = createRequire(join(process.cwd(), "package.json"));
 
-/** Palette size for the PNGs: 128 colours keeps text edges clean on the dark ground. */
-export const CARD_PALETTE_COLOURS = 128;
+/**
+ * Palette size for the PNGs. libvips quantises to 2 to the power of the PNG bit depth, so
+ * only 2, 4, 16 and 256 are real sizes. This said 128 until December 2026: sharp 0.34
+ * rounded the depth down and wrote 16 colours, which merged neighbouring map classes and
+ * set the ground one step off #0f1317; sharp 0.35.4 rounds it up ("Round palette bit
+ * depth up for png and gif colours") and writes up to 256. 256 states what is written.
+ */
+export const CARD_PALETTE_COLOURS = 256;
 export const CARD_WEBP_WIDTH = 720;
 export const CARD_WEBP_QUALITY = 80;
 
@@ -99,8 +106,8 @@ export function renderCard(code: string, indicator: IndicatorId, template: "og" 
 
 type ResvgModule = { renderAsync: (svg: string, opts: object) => Promise<{ asPng(): Uint8Array }> };
 type SharpModule = (input: Buffer) => {
+  png(o: object): { toBuffer(): Promise<Buffer> };
   withXmp(xmp: string): {
-    png(o: object): { toBuffer(): Promise<Buffer> };
     resize(w: number): { webp(o: object): { toBuffer(): Promise<Buffer> } };
   };
 };
@@ -155,7 +162,7 @@ export async function buildCard(code: string, spec: CardSpec): Promise<Buffer> {
   if (spec.format === "webp" || spec.template === "og") rasters.delete(`${code}/${spec.indicator}/${spec.template}`);
   const xmp = cardXmp(code, spec);
   return spec.format === "png"
-    ? sharp(raw).withXmp(xmp).png({ palette: true, colours: CARD_PALETTE_COLOURS, dither: 0, compressionLevel: 9, effort: 7 }).toBuffer()
+    ? pngWithXmp(await sharp(raw).png({ palette: true, colours: CARD_PALETTE_COLOURS, dither: 0, compressionLevel: 9, effort: 7 }).toBuffer(), xmp)
     : sharp(raw).withXmp(xmp).resize(CARD_WEBP_WIDTH).webp({ quality: CARD_WEBP_QUALITY, effort: 4 }).toBuffer();
 }
 

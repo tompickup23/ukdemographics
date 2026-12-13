@@ -29,6 +29,7 @@ import {
   FONT_SANS,
   FONT_SERIF,
   MARK_URI,
+  OG_EYEBROW_STYLE,
   SITE_DOMAIN,
   loadSatoriFont
 } from "../../lib/map/brand";
@@ -219,12 +220,7 @@ export const GET: APIRoute = async ({ props }) => {
                 {
                   type: "div",
                   props: {
-                    style: {
-                      fontSize: "14px",
-                      color: COLORS.muted,
-                      textTransform: "uppercase",
-                      letterSpacing: "0.1em"
-                    },
+                    style: { ...OG_EYEBROW_STYLE },
                     children: statLabel
                   }
                 },
