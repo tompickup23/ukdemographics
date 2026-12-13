@@ -13,11 +13,10 @@ import {
   PYRAMID_BASE_YEAR,
   PYRAMID_GEOMETRY,
   PYRAMID_LATEST_YEAR,
-  PYRAMID_SOURCE,
-  PYRAMID_SOURCE_LINE,
   changeWords,
   pyramidClientData,
   renderPyramidSvg,
+  sourceOf,
   summarise,
   yearIndex,
   type Pyramid
@@ -36,6 +35,7 @@ const base = PYRAMID_BASE_YEAR;
 const now = summarise(pyramid, year);
 const then = summarise(pyramid, base);
 const svg = renderPyramidSvg(pyramid, { year, compareYear: base });
+const source = sourceOf(pyramid);
 const i = yearIndex(pyramid, year);
 const n = (v: number) => v.toLocaleString("en-GB");
 const share = (v: number, total: number) => `${((v / total) * 100).toFixed(1)}%`;
@@ -80,7 +80,7 @@ const startAge = 30;
   <div class="ap-layout">
     <figure class="ap-figure">
       <div class="ap-plot" data-ap="plot" style={`aspect-ratio: ${PYRAMID_GEOMETRY.width} / ${PYRAMID_GEOMETRY.height}`} set:html={svg} />
-      <ChartActions source={PYRAMID_SOURCE_LINE} sourceUrl={PYRAMID_SOURCE.landing} imageHref={pyramidImagePath(pyramid.code)} />
+      <ChartActions source={source.line} sourceUrl={source.landing} imageHref={pyramidImagePath(pyramid.code)} />
     </figure>
 
     <div class="ap-panel">
@@ -118,7 +118,7 @@ const startAge = 30;
     <summary>Table: <span data-ap="t-caption-year">mid-{year}</span>, every single year of age</summary>
     <div class="ap-scroll">
       <table class="ap-table">
-        <caption>{pyramid.name}, <span data-ap="t-year">mid-{year}</span>. Source: {PYRAMID_SOURCE_LINE}.</caption>
+        <caption>{pyramid.name}, <span data-ap="t-year">mid-{year}</span>. Source: {source.line}.</caption>
         <thead><tr><th scope="col">Age</th><th scope="col">Males</th><th scope="col">Females</th><th scope="col">All</th></tr></thead>
         <tbody data-ap="t-body">
           {pyramid.M[i].map((m, age) => (

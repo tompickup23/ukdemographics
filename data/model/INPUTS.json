@@ -667,6 +667,25 @@
       ]
     },
     {
+      "id": "ons_mye_uk_timeseries",
+      "path": "data/raw/ons_mye_uk/myebtablesuk20112025.xlsx",
+      "store": "ukd",
+      "storePath": "raw/ons_mye_uk/myebtablesuk20112025.xlsx",
+      "sha256": "d9ff4766d114ace7a40c351ba697f4a875e9e80270d9f58185319a26791f2c53",
+      "bytes": 50208665,
+      "role": "raw",
+      "models": [],
+      "publisher": "Office for National Statistics",
+      "title": "Population estimates, detailed time series 2011 to 2025, United Kingdom, local authorities, sex and age (MYEB tables, release MYE25UK, published 1 October 2026)",
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatesforukenglandandwalesscotlandandnorthernireland/mid2011tomid2025/myebtablesuk20112025.xlsx",
+      "manifest": "data/raw/manifests/ons_mye_uk_timeseries.json",
+      "obtained": "scripts/fetch/fetch-projection-inputs.mjs --dataset ons_mye_uk_timeseries, 12 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-uk-observed.mjs"
+      ],
+      "note": "Not a model input. Read for the Scottish and Northern Irish councils and the country rows of the UK observed layer."
+    },
+    {
       "id": "ons_npp_2024_england_zip",
       "path": "data/raw/ons_npp_england/en1.zip",
       "store": "asylumstats",

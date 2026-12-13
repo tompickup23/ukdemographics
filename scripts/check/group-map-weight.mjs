@@ -4,7 +4,11 @@ for(const [type,expected,budget] of [['counties',21,40*1024],['regions',10,75*10
  const measured=[];
  for(const entry of fs.readdirSync(`dist/places/${type}`,{withFileTypes:true})){
   if(!entry.isDirectory())continue;
-  const html=fs.readFileSync(`dist/places/${type}/${entry.name}/index.html`,'utf8');
+  // Every directory here is a county or region page. One with pages below it but no page of
+  // its own is a 404 with live children: fail on it by name rather than skip it.
+  const file=`dist/places/${type}/${entry.name}/index.html`;
+  if(!fs.existsSync(file))throw new Error(`/places/${type}/${entry.name}/ has no page, but pages are built below it`);
+  const html=fs.readFileSync(file,'utf8');
   const block=html.match(/<section[^>]*data-group-maps[\s\S]*?<\/section>\s*<p/);
   if(!block)throw new Error(`${entry.name}: group maps missing`);
   const bytes=gzipSync(block[0]).length;

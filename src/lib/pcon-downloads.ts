@@ -7,7 +7,10 @@
  *   runner up, valid votes cast and every party's share drawn in the bar);
  *   Personal Independence Payment claimants, where DWP publishes a count;
  *   each local authority's share of the constituency's postcodes, for the
- *   authorities the page links.
+ *   authorities the page links;
+ *   for seats in England and Wales, the ONS mid-year population, median age and
+ *   the three age band shares the page's "Population and age" section shows
+ *   (register row R629). Scottish seats are not in that ONS release.
  *
  * The page's "Demographic snapshot, estimated" figures are left out on
  * purpose. They are the site's own weighted roll up of council figures, which
@@ -18,6 +21,7 @@ import rawPcon from "../data/live/pcon-dataset.json";
 import rawPip from "../data/live/pip-pcon.json";
 import { getGeneralElectionDate, getPipClaimantsForPcon, type PconEntry } from "./pcon-data";
 import { getPublicPlaceAreas } from "./site";
+import { PCON_POPULATION_REFERENCE_DATE, PCON_POPULATION_SOURCE, getPconPopulation } from "./pcon-population";
 
 export const PCON_CSV_COLUMNS = [
   "area_code", "area_name", "measure", "category", "period", "value", "unit", "source", "source_date"
@@ -45,7 +49,17 @@ export const PCON_SOURCES = {
   election: "2024 general election results by constituency, from UK Elections (ukelections.co.uk), joined in the UK Demographics constituency dataset",
   pip: "DWP Stat-Xplore, PIP Monthly (Personal Independence Payment claimants by Westminster Parliamentary Constituency 2024)",
   lookup: "ONS Open Geography Portal, Westminster Parliamentary Constituency to local authority lookup",
-} as const;
+  population: PCON_POPULATION_SOURCE
+    ? `ONS, ${PCON_POPULATION_SOURCE.title} (Nomis dataset ${PCON_POPULATION_SOURCE.datasetReference})`
+    : "ONS small area population estimates (Nomis dataset PESTOA2021)",
+};
+
+/** The sources a seat's CSV and citation draw on: the ONS population only where the seat has a figure. */
+export function pconSourcesFor(code: string): string[] {
+  return Object.entries(PCON_SOURCES)
+    .filter(([key]) => key !== "population" || getPconPopulation(code) !== null)
+    .map(([, source]) => source);
+}
 
 // getPublicPlaceAreas() reads the projections file from disk on each call; read it once.
 let placeNames: Map<string, string> | null = null;
@@ -83,10 +97,22 @@ export function pconCsvRows(pcon: PconEntry): PconCsvRow[] {
   for (const l of linked) {
     rows.push({ ...base, measure: "postcode_share_by_local_authority", category: `${l.ladCode} ${areas.get(l.ladCode)}`, period: built, value: pct1(l.postcodeShare), unit: "percent of constituency postcodes", source: PCON_SOURCES.lookup, source_date: built });
   }
+
+  // The ONS figures the page's "Population and age" section shows, at its precision.
+  const population = getPconPopulation(pcon.code);
+  if (population && PCON_POPULATION_SOURCE && PCON_POPULATION_REFERENCE_DATE) {
+    const ons = (measure: string, category: string, value: number, unit: string): PconCsvRow =>
+      ({ ...base, measure, category, period: PCON_POPULATION_REFERENCE_DATE!, value, unit, source: PCON_SOURCES.population, source_date: PCON_POPULATION_SOURCE!.published });
+    rows.push(ons("population", "usual residents, all ages", population.population, "people"));
+    rows.push(ons("median_age", "usual residents", Number(population.medianAge.toFixed(1)), "years"));
+    for (const [band, label] of [["0-17", "aged 0 to 17"], ["18-64", "aged 18 to 64"], ["65+", "aged 65 and over"]] as const) {
+      rows.push(ons("population_share_by_age", label, pct1(population.bands[band] / population.population), "percent of residents"));
+    }
+  }
   return rows;
 }
 
 /** The newest source date among the CSV's rows: the year the citation gives. */
 export function pconCsvLatestDate(): string {
-  return [pconDatasetBuilt(), pipFile.lastUpdated].sort().at(-1)!;
+  return [pconDatasetBuilt(), pipFile.lastUpdated, PCON_POPULATION_SOURCE?.published ?? ""].sort().at(-1)!;
 }

@@ -45,7 +45,12 @@ describe("dataset coverage: declarations", () => {
       return;
     }
     if (cover.level === "constituency") {
-      expect(cover.extent).toBe(GREAT_BRITAIN);
+      // Constituency files cover Great Britain, except a release that covers England
+      // and Wales only, which may carry no Scottish seat (S14 code).
+      expect([GREAT_BRITAIN, ENGLAND_AND_WALES]).toContain(cover.extent);
+      if (cover.extent === ENGLAND_AND_WALES) {
+        expect(fs.readFileSync(`${LIVE}/${name}.json`, "utf8")).not.toMatch(/"S14\d{6}"/);
+      }
       const allowed = new Set(siteMembersOf(GREAT_BRITAIN));
       for (const code of current) expect(allowed.has(code), code).toBe(true);
       return;
@@ -60,6 +65,10 @@ describe("dataset coverage: declarations", () => {
     expect(cover.councils).toBe(complete ? "all" : "partial");
     expect(cover.earlierCodes ?? 0, "records on earlier council codes").toBe(earlier);
     if (!complete) expect(cover.note, "a partial file says why").toBeTruthy();
+    if (cover.completeWithin) {
+      const within = new Set(cover.completeWithin.flatMap((c) => siteMembersOf(c)));
+      expect([...current].sort(), "completeWithin names exactly the councils held").toEqual([...within].sort());
+    }
   });
 });
 

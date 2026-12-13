@@ -25,6 +25,12 @@ export interface DatasetCoverage {
   count?: number;
   /** Records held on council codes that are no longer current. */
   earlierCodes?: number;
+  /**
+   * A partial file that holds every council of these areas and no other council, such as
+   * a file of the Scottish and Northern Irish councils only. canReport then refuses any
+   * area that is not wholly inside one of them.
+   */
+  completeWithin?: string[];
   note?: string;
 }
 
@@ -56,6 +62,11 @@ export function canReport(dataset: string, areaCode: string): Reportable {
     const extentName = getGroup(cover.extent)?.name ?? cover.extent;
     const areaName = getGroup(areaCode)?.name ?? areaCode;
     return { ok: false, reason: `${dataset} covers ${extentName} only, and ${areaName} reaches beyond it` };
+  }
+  if (cover.completeWithin && !cover.completeWithin.some((within) => isWithin(areaCode, within))) {
+    const areaName = getGroup(areaCode)?.name ?? areaCode;
+    const names = cover.completeWithin.map((c) => getGroup(c)?.name ?? c).join(" and ");
+    return { ok: false, reason: `${dataset} holds the councils of ${names} only, and ${areaName} is not wholly inside one of them` };
   }
   return { ok: true };
 }

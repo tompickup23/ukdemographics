@@ -5,6 +5,7 @@ import { formatPlaceCount } from "../lib/coverage";
 import rawProjections from "../data/live/ethnic-projections.json";
 import ninoDashboard from "../data/live/nino-dashboard.json";
 import ninoHistorical from "../data/live/nino-historical.json";
+import { DWP_NINO_BULLETIN, DWP_NINO_METHODOLOGY, ninoCaveatText } from "../lib/nino-caveat";
 import cob from "../data/live/country-of-birth.json";
 import cobChange from "../data/live/country-of-birth-change-2011-2021.json";
 import birthsByMother from "../data/live/births-by-mother-cob.json";
@@ -152,6 +153,7 @@ const crimePeriod = (crimeDashboard as any).period as string;
 
   <div id="cmp-results" class="cmp-results"></div>
   <p class="cmp-source">Population and median age rows: {MYE_SOURCE_LINE}. The Census 2021 row is the count on Census day, 21 March 2021.</p>
+  <p class="cmp-source nino-caveat">NINo rows: {ninoCaveatText("each council total")} The top nationality share is a share of that sum. Read the <a href={DWP_NINO_BULLETIN.url}>DWP bulletin</a> and the <a href={DWP_NINO_METHODOLOGY.url}>methodology note</a>.</p>
 
   <section class="cmp-section" aria-labelledby="cmp-safety-heading">
     <h2 id="cmp-safety-heading">Local services and safety</h2>

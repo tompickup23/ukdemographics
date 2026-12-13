@@ -108,6 +108,41 @@ What to read in the diff:
 - **Migrant journey.** Each report adds a cohort and a year for every earlier cohort, and figures for earlier years can change because the data is extracted from live systems (note 17). The transform checks its sums against the publisher's own pivot on the MJ_D01 sheet and stops if they differ.
 - **Migration flows.** Refresh `ons-ltim.json` first; see the `transform_ons_ltim.py` row in `CLAUDE.md`.
 
+## Constituency population: one browser download a year
+
+`src/data/live/pcon-population.json` holds the ONS estimate of population by single year of age and sex for each Westminster constituency in England and Wales (register row R629). It is not part of the weekly run and no script fetches it.
+
+Why not a fetch script. On 25 November 2024 ONS stopped releasing constituency estimates as workbooks on ons.gov.uk; the dataset page there says the latest estimates are on Nomis. The Nomis dataset is "Population estimates - small area" (reference PESTOA2021, `nomisweb.co.uk/datasets/pestoa2021`), and its only download routes are the query tool and the dataset interface. Nomis's robots.txt disallows both for all agents (read 27 November 2026). So no script in this repo requests the table. It comes from one query a year in the query tool, in a browser.
+
+Who makes the query is recorded with the file. On 27 November 2026 Tom chose to have the mid-2024 sample made in his own Chrome by Claude: one query, no sign-in, 105,800 cells, a CSV of 467 KB. That sample proved the reader and is not published or committed. The mid-2025 table was queried the same way on 12 December 2026 (one query, one download of 452,925 bytes, sha256 `73a7c7f8…4160e62`); the record is in `data/raw/manifests/ons_pcon_estimates.json`, and the raw file stays out of git.
+
+On the day of the release (mid-2025: 1 December 2026 at 9:30am, per the ONS release page):
+
+1. Check the ONS release page is published and copy its title and date.
+2. Open `nomisweb.co.uk/datasets/pestoa2021`, choose "Query data", then:
+   - Geography: set "Westminster Parliamentary Constituencies (July 2024)" to "All" (575 seats).
+   - Date: the new mid-year.
+   - Age: under "Individual ages and 5 year age bands", tick the third quick-select box, "Select all Individual age at this level (91 selections)". That is Age 0 to Age 89 and Aged 90+. "All Ages" may stay ticked.
+   - Sex: tick Male and Female, untick Total.
+   - Format / Layout: "Comma separated values (.csv)", columns Age, rows geography, round to nearest 0, and tick "Include area codes". Leave the page by its own button, not the side menu: on 12 December 2026 the tick was lost when the page was left through "Summary Of Selections", and the file came without codes. Before downloading, the page should say the query gives 105,800 cells (575 seats, 92 ages, two sexes).
+   - "Download Data", then the "Download data (.csv)" link.
+3. Record the file, then build:
+
+```sh
+node scripts/fetch/adopt-ons-pcon-estimates.mjs --adopt <file.csv> \
+  --reference-date 2025-06-30 --retrieved-at <iso time of the download> \
+  --retrieved-by "<who made the query, and how>"
+node scripts/build/build-pcon-population.mjs --published 2026-12-01 \
+  --release-title "<title copied from the ONS release page>" --release-url <the ONS release page>
+npm test
+```
+
+The reader (`scripts/lib/pcon-population.mjs`) takes the query tool's CSV: a block per sex, and in each a row per seat with its name, code, a figure for all ages and a column per age. When the file has no code column, each row is matched to its 2024 code by name from `pcon-dataset.json` (accents and case ignored), and the read stops unless every row matches exactly one seat; the build records this in `source.codesMatchedByName`. It also takes a long table (a row per seat, sex and age). If it stops it prints the first lines it found: adjust the reader, never the file.
+
+The build writes nothing unless all 575 seats have 91 ages for both sexes, each row's ages add to its own figure for all ages, and the seats in each country add exactly to that country's mid-year estimate in `population-estimates.json`. The last check held on the mid-2024 sample: its seats add to 58,620,101 for England and 3,186,581 for Wales, the mid-2024 estimates as ONS published them in July 2025 (held in `population-estimates.json` under `revisions`). If it fails on a new edition, find out why before publishing anything.
+
+Until the build has run the file says `"status": "awaiting"` and constituency pages are unchanged. Once it has, each English and Welsh constituency page shows the ONS figure in place of the snapshot estimated from council figures (Tom's decision, 27 November 2026). Scottish seats are not in the release. Ynys Môn (W07000112) is in the release and has had a page since PR 179 (merged 10 December 2026).
+
 ## Datasets that need a key
 
 The workflow sets no secrets and none of the steps below runs in it today. Adding a repository secret on its own changes nothing: a workflow step that reads it has to be added as well.

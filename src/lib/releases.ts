@@ -24,9 +24,39 @@ export const RELEASES_DESCRIPTION =
 const ENTRIES: ReleaseEntry[] = [
   {
     date: "2026-12-12",
+    title: "Population pyramids for the UK, Great Britain, Scotland and Northern Ireland",
+    summary: "Four new pages show the population of the United Kingdom, Great Britain, Scotland and Northern Ireland by single year of age and sex for every year from mid-2011 to mid-2025, from ONS's UK detailed time series (table MYEB4, published 1 October 2026), each with a CSV. The England and Wales figures in that edition match the England and Wales pyramids already on this site exactly, for every council, year, sex and age. Births, deaths and migration are not shown for Scotland, Great Britain or the UK: ONS's published parts for each differ by 100 from the change in population in the years to mid-2012, mid-2017 and mid-2020.",
+    sourceUrl: "https://ukdemographics.co.uk/population-pyramids/"
+  },
+  {
+    date: "2026-12-12",
+    title: "Constituency population and age at mid-2025, from ONS",
+    summary: "Each of the 575 constituency pages in England and Wales now shows the ONS estimate of the people usually living in the seat at 30 June 2025, with the median age and the shares aged 0 to 17, 18 to 64 and 65 and over, beside England and Wales. The figures replace the snapshot the site had estimated from council figures by postcode share. They are from ONS, Population estimates by output areas, electoral, health and other geographies, England and Wales: mid-2025, revised mid-2022 to mid-2024, published 1 December 2026, which ONS publishes for constituencies only on Nomis (dataset PESTOA2021) and classes as official statistics in development. The seats add exactly to the ONS mid-2025 estimates for England and for Wales. The 57 Scottish seats are outside the release and have no population figure; each of their pages now says why. Each constituency CSV now carries the same figures.",
+    sourceUrl: "https://ukdemographics.co.uk/constituencies/"
+  },
+  {
+    date: "2026-12-12",
+    title: "Correction: projected crossing years in the Blackburn and Birmingham findings",
+    summary: "The Blackburn finding gave single years for four Lancashire councils falling below half White British: Blackburn with Darwen 2027, Pendle around 2034, Preston around 2037 and Burnley around 2050. The Birmingham finding repeated Blackburn's 2027 and placed Birmingham's Muslim share passing half in the middle of the 2040s. The model projects 2031, 2041, 2051 and 2061 only, and those years had been read off a straight line drawn between them, which the place pages stopped doing in October 2026. Both findings now give the decade in which the projection first falls below or passes half: Blackburn with Darwen between 2021 and 2031, Pendle and Preston between 2031 and 2041, Burnley between 2041 and 2051, and Birmingham's Muslim share between 2041 and 2051. The Blackburn finding now also says that Burnley's 2051 projection, 49.2%, sits inside the model's own 95% band of 45.6% to 55.2%, and that the cohort-component model gives 55.8% for the same year. No projected share changes. Both findings carry a dated correction.",
+    sourceUrl: "https://ukdemographics.co.uk/findings/blackburn-minority-wb-2027/"
+  },
+  {
+    date: "2026-12-12",
     title: "State Pension paid abroad: every year since 1995/96, frozen and uprated, and by country",
     summary: "A new page shows the State Pension DWP paid to people whose address was outside Great Britain or not known: £5,670 million in 2025/26, against £990 million in 1995/96, in the money of each year. It splits each year into frozen pensions and pensions uprated as in the UK, quoting DWP's own definition, and lists every country of residence in 2025/26 in DWP's own order, with no ranking. DWP's 1998/99 figures do not add up (£557 million frozen and £625 million non frozen against a total of £1,184 million) and are shown as printed. All figures are from DWP's State Pension expenditure by country 2025 to 2026, Tables 1a and 2, in the Benefit expenditure and caseload tables 2026, updated 24 November 2026. The figures are money, not a count of people: DWP publishes the number of recipients by country only on Stat-Xplore.",
     sourceUrl: "https://ukdemographics.co.uk/migration/state-pension-paid-abroad/"
+  },
+  {
+    date: "2026-12-12",
+    title: "National Insurance number totals are sums of nationality counts, and a correction to the 24-year finding",
+    summary: "Every National Insurance number registration total on the site is a sum of DWP's Stat-Xplore counts by nationality. DWP alters each of those counts with random error to protect confidentiality, its methodology note says, so the sum is not DWP's own total: summed that way, the UK had 569,659 registrations in 2025, against the 610,000 DWP gives in National Insurance numbers allocated to adult overseas nationals to December 2025, published 26 February 2026. The national, compare and council pages now say so beside the figures. Each council page also shows a second 2025 count, from DWP's table by age and sex, which is a sum of fewer, larger counts and so differs: for Burnley 611 against 498. The page now says why, in DWP's words: the effect of its random error \"is minimised if the statistic required is found direct from a tabulation rather than from aggregating more finely classified data\" (DWP Stat-Xplore, Data Confidentiality). Correction: the finding on 24 years of registrations said its totals reconcile to DWP's year-end releases within rounding. They do not, and the finding now carries a dated correction. Its shares are marked as shares of the summed total, which would be lower on DWP's total. A second correction fixes four statements in the same finding that did not match the site's own data file. The 2002 to 2019 row said 10,372,055 registrations and 69.4% of the summed total; the yearly sums give 10,784,123 and 72.2%. The claim that 2025 sat at the 90th percentile of the years before 2020 is removed: the summed 2025 total is higher than 4 of those 18 years. The \"17-year mean of 580,000\" is removed, since no run of years in the series averages that. \"Half of the summed 2024 registrations went to 20 local authorities\" now reads: the 20 councils with the most took 199,520 of the 639,072 summed registrations, 31.2%, and it takes 44 councils to reach half. A claim that most of those 20 councils were also among the 20 with the fastest projected White British decline is removed, because the site's projections do not bear it out. Each figure was checked twice, from the site's yearly sums and from the held Stat-Xplore extracts summed cell by cell; DWP prints no calendar year totals for 2002 to 2019 to check them against.",
+    sourceUrl: "https://ukdemographics.co.uk/findings/nino-24-year-arc/"
+  },
+  {
+    date: "2026-12-12",
+    title: "Correction: an older correction note on the Birmingham finding",
+    summary: "The Birmingham finding's correction of 7 September 2026 still said, as if current, that the Muslim majority crossing \"is dated to the middle of the 2040s\". The correction of 12 December 2026 withdrew that dating, because the model projects 2031, 2041, 2051 and 2061 only; so the live page said both. The September note now records that it dated the crossing that way at the time and points to the December correction, which gives the decade, between 2041 and 2051. Its other content, including the Christian share comparison from Census 2021 table TS030, is unchanged. The check that holds findings to the model's projection years now reads correction notes too, and lets a withdrawn year stand only in a sentence that reports what was said.",
+    sourceUrl: "https://ukdemographics.co.uk/findings/birmingham-demographic-transformation/"
   },
   {
     date: "2026-12-10",

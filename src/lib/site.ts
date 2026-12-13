@@ -242,9 +242,21 @@ export function getIndexableSitePaths(): string[] {
     paths.add(`${buildPlacePath(area)}population-pyramid/`);
     paths.add(`${buildPlacePath(area)}population-change/`);
   }
+  // The UK observed layer, stage 1: pyramids for the United Kingdom, Great Britain,
+  // Northern Ireland and Scotland (ukPyramidPath in src/lib/age-pyramid.ts builds the same
+  // addresses; tests/uk-observed-pages.test.ts holds the two equal).
+  for (const path of UK_PYRAMID_PAGE_PATHS) paths.add(path);
 
   return [...paths].sort((a, b) => a.localeCompare(b));
 }
+
+/** The pages of the UK observed layer, stage 1, in ONS code order. */
+export const UK_PYRAMID_PAGE_PATHS = [
+  "/places/united-kingdom/population-pyramid/",
+  "/places/great-britain/population-pyramid/",
+  "/places/northern-ireland/population-pyramid/",
+  "/places/scotland/population-pyramid/"
+] as const;
 
 /** The licence the site's data is published under (/terms/ and /data/ say the same). */
 export const DATA_LICENCE_URL = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/";
@@ -390,6 +402,8 @@ interface ConstituencyStructuredDataOptions {
   description: string;
   snapshotDate: string | null;
   generalElectionYear: number | null;
+  /** True when the page carries the ONS estimate for the seat itself. */
+  officialPopulation?: boolean;
   /** The page's CSV (search plan action 8): only figures the page shows, with source and date columns. */
   csv?: { path: string; dateModified: string | null };
 }
@@ -437,13 +451,17 @@ export function buildConstituencyStructuredData(
       measurementTechnique: [
         ge != null ? `UK Parliament general election results, ${ge}` : "UK Parliament general election results",
         "DWP Stat-Xplore Personal Independence Payment claimant counts",
-        "Local authority Census 2021 profiles aggregated by postcode share and population"
+        options.officialPopulation
+          ? "ONS small area population estimates for parliamentary constituencies (Nomis dataset PESTOA2021)"
+          : "Local authority Census 2021 profiles aggregated by postcode share and population"
       ],
       spatialCoverage: { "@id": areaId },
       citation: [
         { "@type": "WebPage", name: "UK Parliament Members API", url: "https://members-api.parliament.uk/" },
         { "@type": "WebPage", name: "DWP Stat-Xplore", url: "https://stat-xplore.dwp.gov.uk/" },
-        { "@type": "CreativeWork", name: "ONS Census 2021", url: "https://www.ons.gov.uk/census" },
+        options.officialPopulation
+          ? { "@type": "Dataset", name: "ONS Population estimates, small area (PESTOA2021)", url: "https://www.nomisweb.co.uk/datasets/pestoa2021" }
+          : { "@type": "CreativeWork", name: "ONS Census 2021", url: "https://www.ons.gov.uk/census" },
         { "@type": "WebPage", name: "UK Demographics methodology and limitations", url: buildAbsoluteUrl("/methodology/") }
       ],
       creator: { "@id": `${SITE_URL}/#organization` },
@@ -453,13 +471,16 @@ export function buildConstituencyStructuredData(
         "Sitting MP",
         "General election vote shares",
         "PIP claimants",
-        "Ethnic composition (estimated from council figures)",
-        "Country of birth (estimated from council figures)"
+        ...(options.officialPopulation
+          ? ["Population by age and sex (ONS mid-year estimate)"]
+          : ["Ethnic composition (estimated from council figures)", "Country of birth (estimated from council figures)"])
       ],
       ...(options.csv ? {
         distribution: [{
           "@type": "DataDownload",
-          name: `${pcon.name}: general election result, PIP claimants and local authority postcode shares`,
+          name: options.officialPopulation
+            ? `${pcon.name}: general election result, PIP claimants, ONS population and age, and local authority postcode shares`
+            : `${pcon.name}: general election result, PIP claimants and local authority postcode shares`,
           encodingFormat: "text/csv",
           contentUrl: buildAbsoluteUrl(options.csv.path),
           license: DATA_LICENCE_URL,

@@ -21,12 +21,15 @@ import {
   PYRAMID_HUB_PATH,
   PYRAMID_INK,
   PYRAMID_LATEST_YEAR,
-  PYRAMID_SOURCE_LINE,
+  UK_PYRAMID_CODES,
   pyramidCodes,
   pyramidFor,
   pyramidOnsName,
   pyramidPath,
+  ukPyramidName,
+  ukPyramidPath,
   renderPyramidSvg,
+  sourceOf,
   summarise,
   textWidth
 } from "./age-pyramid";
@@ -51,17 +54,19 @@ export const PYRAMID_IMAGE_PALETTE = 64;
 export const PYRAMID_IMAGE_MEASURE = "Population pyramid: residents by single year of age and sex";
 export const PYRAMID_IMAGE_CREDIT = "Chart: UK Demographics";
 
-/** Every area with a pyramid image: England and Wales first, then each council. */
+/** Every area with a pyramid image: England and Wales first, then each council, then the UK layer areas. */
 export function pyramidImageCodes(): string[] {
-  return [ENGLAND_AND_WALES, ...pyramidCodes()];
+  return [ENGLAND_AND_WALES, ...pyramidCodes(), ...UK_PYRAMID_CODES];
 }
 
-const slugFor = (code: string) => (code === ENGLAND_AND_WALES ? "england-and-wales" : slugifyAreaName(pyramidOnsName(code)!));
+const slugFor = (code: string) =>
+  code === ENGLAND_AND_WALES ? "england-and-wales" : slugifyAreaName(ukPyramidName(code) ?? pyramidOnsName(code)!);
 
 export const pyramidImageFile = (code: string) => `${slugFor(code)}-population-pyramid-${PYRAMID_LATEST_YEAR}.png`;
 export const pyramidImagePath = (code: string) => `/media/pyramids/${pyramidImageFile(code)}`;
 /** The page the image belongs to, whose address is printed on it. */
-export const pyramidImagePage = (code: string) => (code === ENGLAND_AND_WALES ? PYRAMID_HUB_PATH : pyramidPath(pyramidOnsName(code)!));
+export const pyramidImagePage = (code: string) =>
+  code === ENGLAND_AND_WALES ? PYRAMID_HUB_PATH : ukPyramidName(code) ? ukPyramidPath(code) : pyramidPath(pyramidOnsName(code)!);
 
 /** Alt text and caption for the image sitemap, read from the same figures the chart draws. */
 export function pyramidImageText(code: string): { title: string; caption: string } {
@@ -70,7 +75,7 @@ export function pyramidImageText(code: string): { title: string; caption: string
   const count = (n: number) => n.toLocaleString("en-GB");
   return {
     title: `${p.name} population pyramid, mid-${PYRAMID_LATEST_YEAR}`,
-    caption: `Population of ${p.name} by single year of age and sex at mid-${PYRAMID_LATEST_YEAR}, males on the left and females on the right, with mid-${PYRAMID_BASE_YEAR} as an outline. ${count(now.population)} residents, median age ${now.medianAge.toFixed(1)}. Source: ${PYRAMID_SOURCE_LINE}.`
+    caption: `Population of ${p.prose ?? p.name} by single year of age and sex at mid-${PYRAMID_LATEST_YEAR}, males on the left and females on the right, with mid-${PYRAMID_BASE_YEAR} as an outline. ${count(now.population)} residents, median age ${now.medianAge.toFixed(1)}. Source: ${sourceOf(p).line}.`
   };
 }
 
@@ -108,7 +113,7 @@ export function pyramidImageSvg(code: string): string {
 /** Rights metadata carried in the file: the site as creator and credit, never a person. */
 export function pyramidImageXmp(code: string): string {
   const { title } = pyramidImageText(code);
-  const rights = `© ${SITE_DOMAIN}. Contains ONS data, Crown copyright, used under the Open Government Licence v3.0. Source: ${PYRAMID_SOURCE_LINE}.`;
+  const rights = `© ${SITE_DOMAIN}. Contains ONS data, Crown copyright, used under the Open Government Licence v3.0. Source: ${sourceOf(pyramidFor(code)!).line}.`;
   return `<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>` +
     `<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">` +
     `<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/">` +
