@@ -45,6 +45,7 @@ import { getVisaRouteMix, getVisaRoutesSource, getVisaRoutesCaveat, getVisaRoute
 import { getNinoHistorical, getNinoHistoricalYears, getNinoHistoricalNational, getNinoHistoricalSource, getNinoHistoricalCaveat } from "../../lib/nino-historical-data";
 import NinoHistoricalChart from "../../components/NinoHistoricalChart.astro";
 import { getNinoDemographic, getNinoDemographicNational, getNinoDemographicSource, getNinoDemographicCaveat } from "../../lib/nino-demographic-data";
+import { DWP_NINO_BULLETIN, DWP_NINO_METHODOLOGY, DWP_STATXPLORE_CONFIDENTIALITY, ninoCaveatText, ninoDemographicCaveatText, ninoTwoCountsText } from "../../lib/nino-caveat";
 import { getEconPassport, getEconPassportSource, getEconPassportCaveat, getEconPassportGroupsOrder } from "../../lib/econ-passport-data";
 import cobChange1121 from "../../data/live/country-of-birth-change-2011-2021.json";
 import pipPcon from "../../data/live/pip-pcon.json";
@@ -189,6 +190,19 @@ const ninoHistoricalNational = getNinoHistoricalNational();
 // Demographic profile of NINo arrivals (age × sex)
 const ninoDemog = getNinoDemographic(area.areaCode);
 const ninoDemogNational = getNinoDemographicNational();
+// Two counts of the same 2025 registrations can sit on this page: the sum of the table by
+// nationality (#nino, or the 2025 row of #nino-history where #nino is absent, as in Wales)
+// and the sum of the table by age and sex (#nino-demographic). Say why they differ.
+const ninoNationality2025 = (() => {
+  if (nino && nino.totalRollingYear > 0) return { n: nino.totalRollingYear, where: "under New arrivals" };
+  const i = ninoHistoricalYears.indexOf(DWP_NINO_BULLETIN.year);
+  const v = i >= 0 ? ninoHistorical?.totalByYear[i] : null;
+  return v != null && v > 0 ? { n: v, where: `for ${DWP_NINO_BULLETIN.year} under Arrivals over the last 24 years` } : null;
+})();
+const ninoTwoCounts =
+  ninoDemog && ninoDemog.rollingYearTotal > 0 && ninoNationality2025 && ninoNationality2025.n !== ninoDemog.rollingYearTotal
+    ? ninoTwoCountsText(area.areaName, ninoNationality2025.n, ninoDemog.rollingYearTotal, ninoNationality2025.where)
+    : null;
 
 // District-level school EAL
 const ealDistrict = (schoolEalDistrict as any).areas?.[area.areaCode];
@@ -1199,7 +1213,8 @@ const contentsGroups = SECTION_GROUPS
         </div>
         </details>
       )}
-      <p class="section-note">{getNinoSource()}. {getNinoCaveat()}</p>
+      <p class="section-note">{getNinoSource().replace(/\.?$/, ".")} {getNinoCaveat()}</p>
+      <p class="section-note nino-caveat">{ninoCaveatText(`${area.areaName}'s total`)} Read the <a href={DWP_NINO_BULLETIN.url}>DWP bulletin</a> and the <a href={DWP_NINO_METHODOLOGY.url}>methodology note</a>.</p>
       <SectionDates section="nino" />
     </section>
   )}
@@ -1228,6 +1243,7 @@ const contentsGroups = SECTION_GROUPS
         troughValue={ninoHistorical.troughValue}
       />
       <p class="section-note">{getNinoHistoricalSource()} {getNinoHistoricalCaveat()}</p>
+      <p class="section-note nino-caveat">{ninoCaveatText("Each yearly total here")} Read the <a href={DWP_NINO_BULLETIN.url}>DWP bulletin</a> and the <a href={DWP_NINO_METHODOLOGY.url}>methodology note</a>.</p>
       <SectionDates section="nino-history" />
     </section>
   )}
@@ -1297,6 +1313,11 @@ const contentsGroups = SECTION_GROUPS
       </div>
 
       <p class="section-note">{getNinoDemographicSource()} {getNinoDemographicCaveat()}</p>
+      <p class="section-note nino-caveat">
+        {ninoDemographicCaveatText("This total")}
+        {ninoTwoCounts && <> {ninoTwoCounts}</>}
+        {" "}Read <a href={DWP_STATXPLORE_CONFIDENTIALITY.url}>DWP's note on random error</a>.
+      </p>
       <SectionDates section="nino-demographic" />
     </section>
   )}
