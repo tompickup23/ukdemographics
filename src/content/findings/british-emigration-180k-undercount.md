@@ -1,6 +1,7 @@
 ---
 headline: "The methodology change that erased 180,000 British emigrants a year"
 date: "2026-05-27"
+updated: "2026-12-13"
 category: migration
 content_type: article
 stat_value: "+234%"
@@ -10,6 +11,8 @@ source_url: "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmi
 source_label: "ONS Long-term International Migration provisional, YE Dec 2025 (21 May 2026)"
 summary: "On 21 May 2026 ONS published the largest single revision to UK migration data in twenty years. British emigration for the year ending December 2024 was raised from 77,000 to 257,000. A 234 percent upward revision in one year, attributable entirely to the switch from the International Passenger Survey to the RAPID administrative dataset. Pre-2021 net migration figures used the lower IPS-based emigration estimates and are not directly comparable to current estimates."
 ---
+
+> **Under review, 13 December 2026.** A check of this piece against its sources on 13 December 2026 found figures and statements that do not match them. It is being rewritten from the published tables. Do not rely on the figures below until a dated correction replaces this note.
 
 **On 21 May 2026, ONS published the largest single revision to UK migration data in twenty years. British emigration for the year ending December 2024 was raised from 77,000 to 257,000. A 234 percent upward revision in one year.**
 

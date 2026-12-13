@@ -1,6 +1,7 @@
 ---
 headline: "Brexit was supposed to end EU migration. The EU Settlement Scheme has confirmed 7.3 million."
 date: "2026-05-27"
+updated: "2026-12-13"
 category: migration
 content_type: article
 stat_value: "7.32M"
@@ -10,6 +11,8 @@ source_url: "https://www.gov.uk/government/statistics/immigration-system-statist
 source_label: "Home Office EU Settlement Scheme detailed datasets, YE March 2026"
 summary: "The EU Settlement Scheme has issued 4,429,184 grants of settled status and 2,893,200 grants of pre-settled status since 2018, a combined 7.32 million confirmed-status grants. The scheme closed for new applications on 30 June 2021. Five years after closure, the Home Office is still issuing approximately 300,000 settled-status grants per year. The pre-Brexit estimate of the EU+ resident UK population was approximately half the eventual eligible cohort."
 ---
+
+> **Under review, 13 December 2026.** A check of this piece against its sources on 13 December 2026 found figures and statements that do not match them. It is being rewritten from the published tables. Do not rely on the figures below until a dated correction replaces this note.
 
 **The EU Settlement Scheme has issued 4,429,184 grants of settled status and 2,893,200 grants of pre-settled status since launching in 2018. The scheme closed for new applications on 30 June 2021. The Home Office is still issuing approximately 300,000 settled-status grants per year five years after closure. Brexit was supposed to end EU migration. The post-Brexit EU Settlement Scheme has confirmed permanent or near-permanent status for 7.32 million people.**
 
