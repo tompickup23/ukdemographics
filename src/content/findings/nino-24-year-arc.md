@@ -1,7 +1,7 @@
 ---
-headline: "24 years of NINo arrivals: 14.9 million adults, with one third in the post-2020 surge"
+headline: "24 years of NINo registrations to overseas nationals: 14.9 million summed by nationality, 22% of them in 2022 to 2025"
 date: "2026-05-19"
-updated: "2026-12-12"
+updated: "2026-12-13"
 category: migration
 stat_value: "1.07M in 2023"
 stat_label: "Peak annual NINo registrations from overseas"
@@ -10,6 +10,25 @@ source_url: "https://stat-xplore.dwp.gov.uk/webapi/jsf/dataCatalogueExplorer.xht
 source_label: "DWP Stat-Xplore, NINo registrations to adult overseas nationals"
 summary: "DWP NINo data 2002 to 2025: 14.9 million adult arrivals registered for a National Insurance number over 24 years. The post-2020 four-year window alone (2022 to 2025) accounts for 3.30M registrations, 22% of the summed total in 17% of the years. 2023 was the peak at 1,073,103. India led 2025 at 22.8% of the summed total. Corrected 3 December 2026: the totals are sums of nationality counts and fall short of DWP's own."
 ---
+
+> **Correction, 13 December 2026.** Three statements are removed or corrected.
+> The piece said three-quarters of the 14,942,983 summed registrations were "the
+> working-age adult inflow"; no figure in DWP's data or this site's files gives
+> that share for the 24 years, so the sentence is removed. It said Polish,
+> Romanian and Bulgarian registrations dominated 2014 to 2019; on the site's NINo
+> history file and again on the held Stat-Xplore extracts, Romania was first in
+> every one of those years and Poland second from 2014 to 2018, while Bulgaria was
+> fourth in 2017 and fifth in the other five years. The point on school cohorts
+> said the post-2020 arrivals would be visible in primary schools "until ~2029"
+> and in secondary schools "until ~2034"; those years were not derived from any
+> data, so the point is removed.
+>
+> The headline said one third of the 24 years' registrations came "in the
+> post-2020 surge". On the site's summed totals, 2020 to 2025 holds **27.8%**
+> (4,158,860 of 14,942,983) and 2022 to 2025 **22.1%** (3,297,646); no run of
+> years after 2019 holds a third. The headline now gives the 22% that came in
+> 2022 to 2025. Both shares were worked out from the national yearly totals and
+> again from the sum of every council row in the same file.
 
 > **Correction, 3 December 2026.** The sources note said the historical totals
 > reconcile to the official DWP year-end releases within rounding. They do not.
@@ -68,7 +87,7 @@ NINo (National Insurance number) is the entry-point document for any adult arriv
 | 2024 | 639,072 | Tightening |
 | 2025 | 569,659 | Continued tightening |
 
-Cumulative 2002 to 2025: **14,942,983** registrations. Three-quarters of that is the working-age adult inflow that drives every other downstream statistic in this site.
+Cumulative 2002 to 2025: **14,942,983** registrations.
 
 ### The post-2020 four-year window
 
@@ -94,17 +113,15 @@ DWP records nationality at point of registration. Top nationalities 2025:
 | China | 27,837 | 4.9% |
 | Nepal | 25,087 | 4.4% |
 
-The shape changed sharply across the EU exit and post-pandemic rebalance. Polish, Romanian and Bulgarian registrations dominated 2014 to 2019. Indian, Nigerian and Pakistani registrations dominate the 2022 to 2025 phase. Different routes (skilled work and the health-and-care visa) and different family-formation patterns.
+The shape changed sharply across the EU exit and post-pandemic rebalance. Romanian registrations were the largest in every year from 2014 to 2019, and Polish the second largest in every year from 2014 to 2018. Indian, Nigerian and Pakistani registrations dominate the 2022 to 2025 phase. Different routes (skilled work and the health-and-care visa) and different family-formation patterns.
 
 ### What it means
 
-Three things follow from the flow chart:
+Two things follow from the flow chart:
 
-1. **Local cohort impact compounds.** A 2022 adult arrival who has a child in 2024 enters the 2034 school cohort. The post-2020 surge will be visible in primary-school catchments until ~2029 and in secondary until ~2034.
+1. **The 569k in 2025 is a fall, not a low.** On the site's summed totals, 6 of the 24 years are lower: 2002, 2003, 2004 and 2012 before the pandemic, then 2020 and 2021. It is below the 24-year mean of 622,624. DWP's own total for 2025 is 610,000 (see the correction of 3 December above).
 
-2. **The 569k in 2025 is a fall, not a low.** On the site's summed totals, 6 of the 24 years are lower: 2002, 2003, 2004 and 2012 before the pandemic, then 2020 and 2021. It is below the 24-year mean of 622,624. DWP's own total for 2025 is 610,000 (see the correction of 3 December above).
-
-3. **Concentration matters more than the headline.** The 20 councils with the most registrations in 2024 took 199,520 of the 639,072 summed registrations, 31.2%. It takes 44 councils to reach half. A further 57,021 registrations were recorded as abroad and 10,587 with no known area.
+2. **Concentration matters more than the headline.** The 20 councils with the most registrations in 2024 took 199,520 of the 639,072 summed registrations, 31.2%. It takes 44 councils to reach half. A further 57,021 registrations were recorded as abroad and 10,587 with no known area.
 
 Per-LA breakdowns are on every place page (see the "New arrivals (NINo registrations)" section and the 24-year trajectory chart). National series is on `/national/`.
 
