@@ -162,3 +162,76 @@ export function pairedBootstrapMaeDiff(errA, errB, reps = 2000, seed = 1) {
 }
 
 export const mae = (errs) => errs.reduce((t, e) => t + Math.abs(e), 0) / errs.length;
+
+/* ------------------------------------------------------------------------- *
+ * London treatments (13 Dec 2026, check of PR 217). Opt-in research helpers
+ * used only by score_london_bands.mjs; nothing above changes.
+ *
+ * All work on scores read on the PR 217 scale (|past change| + offset). A
+ * bound that the finite sample rank rule cannot reach is Infinity, never the
+ * largest score, so a stratum of 14 cannot claim a 95 per cent band.
+ * ------------------------------------------------------------------------- */
+
+/** Conformal upper bound, Infinity when k = ceil((n + 1) level) exceeds n. */
+export function conformalUpperStrict(scores, level) {
+  const n = scores.length;
+  if (!n) return Infinity;
+  const k = ceilRank((n + 1) * level);
+  return k > n ? Infinity : kth(scores, k);
+}
+
+/** Signed conformal bounds, each side -Infinity or Infinity when its rank is out of reach. */
+export function signedBoundsStrict(errors, level) {
+  const n = errors.length;
+  const tail = (1 - level) / 2;
+  const kLo = floorRank((n + 1) * tail);
+  const kHi = ceilRank((n + 1) * (1 - tail));
+  return { lower: !n || kLo < 1 ? -Infinity : kth(errors, kLo), upper: !n || kHi > n ? Infinity : kth(errors, kHi) };
+}
+
+/**
+ * Bounds, in scale units, on predicted minus actual for an area in a stratum
+ * (London) with calibration scores `stratum` and the rest `rest`:
+ *   base        PR 217: one quantile over stratum and rest together
+ *   stratum     the stratum's own conformal quantile
+ *   multiplier  the rest's quantile times median(stratum) / median(rest)
+ *   shrink      w q_stratum + (1 - w) q_rest, w = n / (n + n0); an unreachable
+ *               stratum quantile is replaced by its largest score
+ *   asymmetric  signed conformal bounds within the stratum
+ * Each score is { abs, signed }. Returns { lower, upper } with the band
+ * [pred - upper * scale, pred - lower * scale].
+ */
+export function stratumBounds(treatment, stratum, rest, level, { n0 = 30 } = {}) {
+  const abs = (xs) => xs.map((x) => x.abs);
+  const sym = (q) => ({ lower: -q, upper: q });
+  if (treatment === "base") return sym(conformalUpperStrict([...abs(stratum), ...abs(rest)], level));
+  if (treatment === "stratum") return sym(conformalUpperStrict(abs(stratum), level));
+  if (treatment === "multiplier") {
+    const qR = conformalUpperStrict(abs(rest), level);
+    return sym(qR * (median(abs(stratum)) / median(abs(rest))));
+  }
+  if (treatment === "shrink") {
+    const n = stratum.length;
+    let qS = conformalUpperStrict(abs(stratum), level);
+    if (!Number.isFinite(qS)) qS = Math.max(...abs(stratum));
+    const w = n / (n + n0);
+    return sym(w * qS + (1 - w) * conformalUpperStrict(abs(rest), level));
+  }
+  if (treatment === "asymmetric") return signedBoundsStrict(stratum.map((x) => x.signed), level);
+  throw new Error(`stratumBounds: unknown treatment ${treatment}`);
+}
+
+/** Exact (Clopper-Pearson) two-sided interval for k successes in n, as percentages. */
+export function clopperPearson(k, n, conf = 0.95) {
+  if (!(n > 0) || k < 0 || k > n) throw new Error("clopperPearson: need 0 <= k <= n, n > 0");
+  const a = (1 - conf) / 2;
+  // Binomial upper tail P(X >= k | p) rises with p; find p by bisection.
+  const lnFact = (m) => { let t = 0; for (let i = 2; i <= m; i++) t += Math.log(i); return t; };
+  const lnC = (i) => lnFact(n) - lnFact(i) - lnFact(n - i);
+  const pmf = (i, p) => (p === 0 ? (i === 0 ? 1 : 0) : p === 1 ? (i === n ? 1 : 0) : Math.exp(lnC(i) + i * Math.log(p) + (n - i) * Math.log(1 - p)));
+  const tailGE = (kk, p) => { let t = 0; for (let i = kk; i <= n; i++) t += pmf(i, p); return t; };
+  const solve = (f, target) => { let lo = 0, hi = 1; for (let it = 0; it < 100; it++) { const mid = (lo + hi) / 2; if (f(mid) < target) lo = mid; else hi = mid; } return (lo + hi) / 2; };
+  const lower = k === 0 ? 0 : solve((p) => tailGE(k, p), a);
+  const upper = k === n ? 1 : solve((p) => tailGE(k + 1, p), 1 - a);
+  return { lower: lower * 100, upper: upper * 100 };
+}
