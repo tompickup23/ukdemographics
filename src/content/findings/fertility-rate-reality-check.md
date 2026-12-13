@@ -1,6 +1,7 @@
 ---
 headline: "White British fertility has fallen to 1.31. lower than any demographic model assumed"
 date: "2026-04-14"
+updated: "2026-12-13"
 category: demographics
 stat_value: "1.31"
 stat_label: "WBI TFR (ONS 2024)"
@@ -10,9 +11,15 @@ source_label: "ONS Linked Births 2024"
 summary: "ONS 2024 births data reveals White British fertility has fallen to an empirical TFR of approximately 1.31. well below the 1.55 assumed by academic models and the 1.71 implied by Census 2021 child-woman ratios. Pakistani fertility remains at 2.52. The fertility gap between ethnic groups is wider than any published model uses."
 ---
 
+> **Correction, 13 December 2026.** This piece said ONS Linked Births 2024 had
+> **567,460** births with ethnicity recorded. 567,460 is every live birth in
+> England in 2024 in ONS Table 8; the mother's ethnicity is not stated for 9,266
+> of them, so **558,194** have it recorded. The site's fertility file and the ONS
+> workbook give the same counts. No rate changes.
+
 **Every ethnic demographic model in use today overestimates White British fertility.**
 
-ONS Linked Births 2024. 567,460 births with ethnicity recorded. gives us the first opportunity to compute empirical fertility rates by ethnic group from recent official data. The results challenge the assumptions baked into every published projection.
+ONS Linked Births 2024. 567,460 live births in England, 558,194 of them with the mother's ethnicity stated, gives us the first opportunity to compute empirical fertility rates by ethnic group from recent official data. The results challenge the assumptions baked into every published projection.
 
 **White British TFR: 1.31.** Academic models use 1.55 (Coleman and Dubuc, 2010; Rees et al., 2012). Census 2021 child-woman ratios imply 1.71. The actual rate in 2024 is 1.31. below replacement (2.1) and below any assumption currently in use. 304,244 births to White British mothers from a female population aged 15-44 of approximately 6.97 million.
 

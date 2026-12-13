@@ -23,6 +23,12 @@ export const RELEASES_DESCRIPTION =
 
 const ENTRIES: ReleaseEntry[] = [
   {
+    date: "2026-12-13",
+    title: "Corrections to six findings after a check of every figure against the data",
+    summary: "Every checkable statement in the 21 findings was recomputed from the data file it comes from. Statements that did not match, and that a second source confirmed, are corrected, each with a dated note on the finding. Working and not working by passport: Burnley's UK-passport retired residents are 12,402, 53.2% of the inactive UK-passport population, not 16,297 and 70% (16,297 is every retired resident); residents looking after home or family are 36.2% of Middle East and Asian passport holders, not 23.4%; the table's last column now gives each group's share of its own inactive population (13.0%, 29.1%, 60.8% and 12.1%) in place of figures on two different bases; and the employment gap is 41 points, not 40. Roma and Gypsy or Irish Traveller: Gypsy or Irish Traveller has the highest Census child-woman ratio of any White group, not of any group. NINo registrations over 24 years: a three-quarters share with no source and two school years with no derivation are removed, and Romania and Poland, not Bulgaria, led 2014 to 2019. Fertility by deprivation: the deciles add up to 567,460 births, not 567,412. Fertility rates: 558,194 of the 567,460 births have the mother's ethnicity stated. NEWETHPOP: 108 of 296 areas is 36%, not 37%. Sources: ONS Census 2021 table RM021; ONS Births in England and Wales 2024, linked births, Table 8; DWP Stat-Xplore NINo registrations; the site's held data files. No headline or card figure changes.",
+    sourceUrl: "https://ukdemographics.co.uk/findings/"
+  },
+  {
     date: "2026-12-12",
     title: "Population pyramids for the UK, Great Britain, Scotland and Northern Ireland",
     summary: "Four new pages show the population of the United Kingdom, Great Britain, Scotland and Northern Ireland by single year of age and sex for every year from mid-2011 to mid-2025, from ONS's UK detailed time series (table MYEB4, published 1 October 2026), each with a CSV. The England and Wales figures in that edition match the England and Wales pyramids already on this site exactly, for every council, year, sex and age. Births, deaths and migration are not shown for Scotland, Great Britain or the UK: ONS's published parts for each differ by 100 from the change in population in the years to mid-2012, mid-2017 and mid-2020.",

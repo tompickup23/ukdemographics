@@ -1,7 +1,7 @@
 ---
 headline: "Academic ethnic projections over-predicted White British share in 95% of areas"
 date: "2026-04-11"
-updated: "2026-09-07"
+updated: "2026-12-13"
 model_version: "v8.0"
 category: demographics
 stat_value: "3.95pp"
@@ -11,6 +11,10 @@ source_url: "https://reshare.ukdataservice.ac.uk/852508/"
 source_label: "NEWETHPOP (University of Leeds)"
 summary: "The NEWETHPOP cohort-component model, the most cited academic ethnic projection for UK local authorities, over-predicted White British share in 282 of 296 areas when its 2021 projection is compared against actual Census 2021 results. Mean absolute error: 3.95 percentage points."
 ---
+
+> **Correction, 13 December 2026.** The within-2pp bucket gave **108 areas** as
+> **37%** of the 296 compared. 108 of 296 is **36%** (36.5% to one decimal place).
+> The count is unchanged.
 
 > **Correction, 7 September 2026.** One bucket of the accuracy distribution was
 > wrong. The over-10pp bucket is **20 areas, 7%** of the 296 compared, six areas
@@ -47,7 +51,7 @@ Every ethnic demographic projection for the UK, including Goodwin's CHSS report 
 
 **Accuracy distribution, NEWETHPOP, across 296 areas:**
 - Within 1pp: 48 areas (16%)
-- Within 2pp: 108 areas (37%)
+- Within 2pp: 108 areas (36%)
 - Within 5pp: 208 areas (70%)
 - Over 10pp error: 20 areas (7%)
 

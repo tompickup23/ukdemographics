@@ -1,7 +1,7 @@
 ---
 headline: "Roma and Gypsy/Traveller populations now separately tracked. concentrated in specific boroughs"
 date: "2026-04-14"
-updated: "2026-09-07"
+updated: "2026-12-13"
 model_version: "v8.0"
 category: demographics
 stat_value: "168,749"
@@ -11,6 +11,14 @@ source_url: "https://www.ons.gov.uk/datasets/create"
 source_label: "ONS Census 2021 Custom Dataset"
 summary: "Our model separates Roma and Gypsy or Irish Traveller from the White Other category for the first time. Census 2021 counts 100,981 Roma and 67,768 Gypsy or Irish Traveller across England and Wales. Roma are concentrated in London boroughs (Hammersmith 0.81%, Haringey 0.76%). Gypsy/Travellers are concentrated in rural LAs (Swale 0.61%, Maidstone 0.58%). These populations were previously invisible in demographic projections."
 ---
+
+> **Correction, 13 December 2026.** This piece said Gypsy or Irish Traveller has
+> the highest fertility implied by the Census child-woman ratio of any group. It
+> is the highest of any White group, but five groups are higher: White and Black
+> African and White and Asian (each about 4.6), Other Black (4.0), Other Mixed
+> (3.5) and White and Black Caribbean (3.2). Both the site's fertility file and a
+> recount from the Census 2021 table of ethnic group by single year of age and sex
+> give that order. The 2.56 and 1.33 are unchanged.
 
 > **Correction, 7 September 2026.** The two national counts published here since
 > April could not be derived from this site's projection data, because 49 of the
@@ -49,6 +57,6 @@ Census 2021 distinguishes White: Roma (100,981 people, 0.17%) from White: Gypsy 
 
 **The policy gap.** Local authorities have legal obligations to assess accommodation needs for Gypsy and Traveller communities (under the Housing Act 2004 and Planning Policy for Traveller Sites). Until now, no demographic projection has been available to inform these assessments. Our model provides the first projected trajectories for these groups.
 
-**CWR-implied fertility:** Gypsy/Traveller has the highest CWR-implied TFR of any group at approximately 2.56, well above the national average. Roma CWR-implied TFR: approximately 1.33. These rates drive different population growth trajectories despite both groups being small.
+**CWR-implied fertility:** Gypsy/Traveller has a CWR-implied TFR of approximately 2.56, the highest of any White group and well above the national average. Roma CWR-implied TFR: approximately 1.33. These rates drive different population growth trajectories despite both groups being small.
 
 **Methodology:** Hamilton-Perry v8.0 with 20 ethnic groups. Census 2021 direct observations. Roma separated from White Other (previously merged). Gypsy/Irish Traveller separated from White Other. The national counts are ONS Census 2021 TS021 for England and Wales, read from NOMIS NM_2041_1; the per-area shares are this site's Census 2021 custom dataset, which covers 269 of the 318 areas at 20-group detail and so produces no national total of its own. Small population sizes mean wider simulation intervals than for larger groups.

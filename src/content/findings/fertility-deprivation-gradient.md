@@ -1,6 +1,7 @@
 ---
 headline: "Women in the most deprived areas have 66% more births. Poverty drives fertility, not just ethnicity."
 date: "2026-04-14"
+updated: "2026-12-13"
 category: demographics
 stat_value: "1.66x"
 stat_label: "deprivation fertility ratio"
@@ -10,9 +11,15 @@ source_label: "ONS Linked Births 2024, Table 8"
 summary: "ONS 2024 births data by IMD deprivation decile: most deprived quintile accounts for 25.5% of births, least deprived just 15.4%. Deprivation-fertility ratio: 1.66x. Pakistani and Bangladeshi populations are concentrated in deprived areas. Part of the apparent ethnic fertility gap is poverty, not culture."
 ---
 
+> **Correction, 13 December 2026.** This piece said **567,412** births were broken
+> down by deprivation decile. The ten deciles in ONS Table 8 add up to **567,460**
+> live births in England in 2024, in the site's fertility file and in the ONS
+> workbook itself; 567,412 is the total after the 48 births with the mother's age
+> not stated are left out. The shares, 25.5% and 15.4%, are unchanged.
+
 **The standard line: ethnic minorities have more children. The data is more complicated.**
 
-ONS Linked Births 2024. 567,412 births broken down by Index of Multiple Deprivation decile.
+ONS Linked Births 2024. 567,460 births in England broken down by Index of Multiple Deprivation decile.
 
 Most deprived quintile (Deciles 1-2): 144,522 births. 25.5% of the total.
 
