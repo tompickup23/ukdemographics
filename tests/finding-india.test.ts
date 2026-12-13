@@ -23,7 +23,7 @@ const DASHES = /[–—]|&[mn]dash;|&#821[12];| - /;
 
 type Measure = (typeof fx.measures)[number];
 const byId = Object.fromEntries(fx.measures.map((m) => [m.id, m])) as Record<string, Measure>;
-const tableRow = (label: string) => prose.split("|").length && unquoted.split("\n").find((l) => l.startsWith(`| ${label} |`));
+const tableRow = (label: string): string | undefined => unquoted.split("\n").find((l) => l.startsWith(`| ${label} |`));
 
 /** Rows of the rank table that come from a Home Office workbook, by label. */
 const HO_ROWS: Array<[string, string]> = [
