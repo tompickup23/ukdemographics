@@ -1,0 +1,228 @@
+{
+  "document": "Immigration system statistics, year ending June 2026: EU Settlement Scheme detailed datasets",
+  "publisher": "Home Office",
+  "published": "2026-08-27",
+  "file": "eu-settlement-scheme-datasets-jun-2026.xlsx",
+  "sha256": "3985dfa671dcf7e3bf60e0e89aa350db3864baa3caeeb7a0f7fb8906e5bcfba4",
+  "period": "28 August 2018 to 30 June 2026",
+  "extracted": "10 July 2026",
+  "counts": "concluded applications by latest case outcome; each decision is recorded separately, so a person granted pre-settled and later settled status appears twice; automated grants of settled status are not in the table",
+  "EUSS_D02_pivot": {
+    "sheet": "EUSS_D02",
+    "columns": "B Settled, C Pre-Settled, D Refused, E Withdrawn or Void, F Invalid, G Grand Total",
+    "EU 27": {
+      "row": 10,
+      "settled": 4153921,
+      "preSettled": 2519886,
+      "refused": 736896,
+      "withdrawnOrVoid": 213888,
+      "invalid": 308623,
+      "total": 7933214
+    },
+    "Other EEA and Swiss": {
+      "row": 38,
+      "settled": 37862,
+      "preSettled": 33203,
+      "refused": 7898,
+      "withdrawnOrVoid": 2003,
+      "invalid": 1809,
+      "total": 82775
+    },
+    "Non-EEA": {
+      "row": 43,
+      "settled": 283790,
+      "preSettled": 342757,
+      "refused": 96335,
+      "withdrawnOrVoid": 37184,
+      "invalid": 59361,
+      "total": 819427
+    },
+    "Grand Total": {
+      "row": 222,
+      "settled": 4476552,
+      "preSettled": 2896344,
+      "refused": 841239,
+      "withdrawnOrVoid": 253462,
+      "invalid": 370070,
+      "total": 8837667
+    }
+  },
+  "Data_EUSS_D02_by_outcome_year": {
+    "sheet": "Data_EUSS_D02",
+    "method": "sum of 'Count of applications concluded' by 'Outcome year' and 'Latest case outcome'",
+    "years": {
+      "2018": {
+        "settled": 18541,
+        "preSettled": 7988,
+        "concluded": 26540
+      },
+      "2019": {
+        "settled": 1416291,
+        "preSettled": 997325,
+        "concluded": 2424191
+      },
+      "2020": {
+        "settled": 998008,
+        "preSettled": 943573,
+        "concluded": 2062252
+      },
+      "2021": {
+        "settled": 693875,
+        "preSettled": 558794,
+        "concluded": 1544016
+      },
+      "2022": {
+        "settled": 294377,
+        "preSettled": 200810,
+        "concluded": 804831
+      },
+      "2023": {
+        "settled": 317803,
+        "preSettled": 98333,
+        "concluded": 736094
+      },
+      "2024": {
+        "settled": 348067,
+        "preSettled": 47412,
+        "concluded": 591140
+      },
+      "2025": {
+        "settled": 268212,
+        "preSettled": 33827,
+        "concluded": 467982
+      },
+      "2026": {
+        "settled": 121378,
+        "preSettled": 8282,
+        "concluded": 180621
+      }
+    }
+  },
+  "Data_EUSS_D02_2025_grants_by_nationality_top10": {
+    "sheet": "Data_EUSS_D02",
+    "method": "Outcome year 2025, Latest case outcome Settled plus Pre-Settled, summed by Nationality",
+    "allGrants2025": 302039,
+    "rows": [
+      {
+        "nationality": "Romania",
+        "settled": 60594,
+        "preSettled": 7884,
+        "grants": 68478
+      },
+      {
+        "nationality": "Italy",
+        "settled": 28480,
+        "preSettled": 1297,
+        "grants": 29777
+      },
+      {
+        "nationality": "Poland",
+        "settled": 20477,
+        "preSettled": 1063,
+        "grants": 21540
+      },
+      {
+        "nationality": "Spain",
+        "settled": 19188,
+        "preSettled": 1445,
+        "grants": 20633
+      },
+      {
+        "nationality": "Portugal",
+        "settled": 18773,
+        "preSettled": 1511,
+        "grants": 20284
+      },
+      {
+        "nationality": "Bulgaria",
+        "settled": 15750,
+        "preSettled": 1923,
+        "grants": 17673
+      },
+      {
+        "nationality": "India",
+        "settled": 7879,
+        "preSettled": 2252,
+        "grants": 10131
+      },
+      {
+        "nationality": "Pakistan",
+        "settled": 7027,
+        "preSettled": 1962,
+        "grants": 8989
+      },
+      {
+        "nationality": "Greece",
+        "settled": 8074,
+        "preSettled": 371,
+        "grants": 8445
+      },
+      {
+        "nationality": "France",
+        "settled": 8035,
+        "preSettled": 347,
+        "grants": 8382
+      }
+    ]
+  },
+  "commentary": {
+    "june2026": {
+      "title": "How many Indefinite Leave (Settlement and EUSS settled status) grants have been issued in the UK?",
+      "release": "Immigration system statistics, year ending June 2026",
+      "published": "2026-08-27",
+      "url": "https://www.gov.uk/government/statistics/immigration-system-statistics-year-ending-june-2026/how-many-indefinite-leave-settlement-and-euss-settled-status-grants-have-been-issued-in-the-uk",
+      "quotes": {
+        "repeat": "The publication includes all EUSS decisions from 28 August 2018 to 30 June 2026, including those of repeat applications, as individuals move from pre-settled to settled status.",
+        "identifier": "Each decision is recorded separately, as casework systems do not contain a single identifier to track individuals across multiple applications.",
+        "who": "The EUSS enables EU, other European Economic Area (EEA) and Swiss citizens who were resident in the UK before the end of the post-EU exit transition period at 11pm on 31 December 2020, as well as their family members, to obtain permission to remain in the UK.",
+        "deadline": "The deadline for most people to apply to the EUSS was 30 June 2021, but certain family members can apply after that to join an EU, other EEA or Swiss citizen in the UK.",
+        "late": "In both cases, late applications may be accepted where there are reasonable grounds for the delay.",
+        "transitioned": "Figure 6 shows that an estimated 1.5 million individuals have transitioned from pre-settled to settled status since the scheme began.",
+        "heldPreSettled": "As of 30 June 2026, an estimated 1.2 million people held pre-settled status, though this figure does not necessarily reflect the current resident population, as some may have left the UK.",
+        "automated": "Provisional data on 115,770 automated grants of settled status up to 30 June 2026 is included in the topic narrative and charts but is not yet included in the published data tables.",
+        "notComparable": "Therefore, these figures are not directly comparable with UK resident population estimates, which do not reflect migration intentions.",
+        "repeatGrants": "In the YE June 2026, 214,038 settled status grants were issued to repeat applicants (individuals who have applied to the scheme more than once), a fall of 17% from the YE June 2025.",
+        "settledSince2018": "Since the scheme was launched in 2018, just under 4.6 million settled status grants have been issued.",
+        "preSettledRule": "Individuals who were resident in the UK by 31 December 2020 but had not yet lived here for 5 years are generally granted pre-settled status (leave to enter or remain).",
+        "outsideUK": "Applications may also be made by eligible individuals living outside the UK, and individuals may still hold EUSS status despite having left the UK.",
+        "mostApplicants": "While most applicants are EU, other EEA, or Swiss nationals, some non-EEA national family members are also included.",
+        "sinceDeadline": "Certain applications can be made beyond the 30 June 2021 deadline. Since that date, there have been over 1.5 million grants of settled status, predominantly issued to those holding pre-settled status.",
+        "closeFamily": "Close family members are eligible to apply to the EUSS as the relevant family member of an EU, other EEA, or Swiss citizen who was resident in the UK before the end of the transition period (and who generally holds EUSS status)",
+        "automationFrom2025": "From January 2025, some pre-settled status holders meeting relevant criteria may be granted settled status automatically, without submitting a further application."
+      }
+    },
+    "september2026": {
+      "release": "Immigration system statistics, year ending September 2026",
+      "published": "2026-11-26",
+      "url": "https://www.gov.uk/government/statistics/immigration-system-statistics-year-ending-september-2026/how-many-indefinite-leave-settlement-and-euss-settled-status-grants-have-been-issued-in-the-uk",
+      "quotes": {
+        "settledSince2018": "Since the scheme was launched in 2018, 4.6 million settled status grants have been issued.",
+        "heldPreSettled": "As of 30 September 2026, an estimated 1.2 million people held pre-settled status, though this figure does not necessarily reflect the current resident population, as some may have left the UK."
+      }
+    }
+  },
+  "corroboration": {
+    "march2026Edition": {
+      "file": "eu-settlement-scheme-datasets-mar-2026.xlsx",
+      "sha256": "3d0151faac909ca1ef9f70021884baabc6c5c2f0d067a1e8ba176c608fcd13fb",
+      "published": "2026-05-21",
+      "EUSS_D02_row219_GrandTotal": {
+        "settled": 4429184,
+        "preSettled": 2893200,
+        "refused": 834609,
+        "withdrawnOrVoid": 248909,
+        "invalid": 359860,
+        "total": 8765762
+      }
+    }
+  },
+  "userGuide": {
+    "title": "User guide to: Immigration system statistics",
+    "section": "13. EU Settlement Scheme, repeat applicants",
+    "updated": "2026-11-26",
+    "url": "https://www.gov.uk/government/publications/user-guide-to-home-office-immigration-statistics--9/user-guide-to-immigration-statistics",
+    "quotes": {
+      "repeatApplicants": "Repeat applicants: These are individuals making an application to the EUSS on more than one occasion. This can include those reapplying after a previous unsuccessful application or individuals who have been granted pre-settled status applying at a later stage for settled status. As these are separate applications with distinct outcomes, they are counted as multiple applications and outcomes in the statistics."
+    }
+  }
+}
