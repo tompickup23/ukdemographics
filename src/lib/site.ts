@@ -242,9 +242,21 @@ export function getIndexableSitePaths(): string[] {
     paths.add(`${buildPlacePath(area)}population-pyramid/`);
     paths.add(`${buildPlacePath(area)}population-change/`);
   }
+  // The UK observed layer, stage 1: pyramids for the United Kingdom, Great Britain,
+  // Northern Ireland and Scotland (ukPyramidPath in src/lib/age-pyramid.ts builds the same
+  // addresses; tests/uk-observed-pages.test.ts holds the two equal).
+  for (const path of UK_PYRAMID_PAGE_PATHS) paths.add(path);
 
   return [...paths].sort((a, b) => a.localeCompare(b));
 }
+
+/** The pages of the UK observed layer, stage 1, in ONS code order. */
+export const UK_PYRAMID_PAGE_PATHS = [
+  "/places/united-kingdom/population-pyramid/",
+  "/places/great-britain/population-pyramid/",
+  "/places/northern-ireland/population-pyramid/",
+  "/places/scotland/population-pyramid/"
+] as const;
 
 /** The licence the site's data is published under (/terms/ and /data/ say the same). */
 export const DATA_LICENCE_URL = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/";

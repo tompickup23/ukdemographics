@@ -65,6 +65,10 @@ describe("dataset coverage: declarations", () => {
     expect(cover.councils).toBe(complete ? "all" : "partial");
     expect(cover.earlierCodes ?? 0, "records on earlier council codes").toBe(earlier);
     if (!complete) expect(cover.note, "a partial file says why").toBeTruthy();
+    if (cover.completeWithin) {
+      const within = new Set(cover.completeWithin.flatMap((c) => siteMembersOf(c)));
+      expect([...current].sort(), "completeWithin names exactly the councils held").toEqual([...within].sort());
+    }
   });
 });
 

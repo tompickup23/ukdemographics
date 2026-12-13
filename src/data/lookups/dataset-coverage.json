@@ -8,6 +8,17 @@
    "councils": "all",
    "count": 318
   },
+  "age-pyramids-uk": {
+   "level": "council",
+   "extent": "K02000001",
+   "councils": "partial",
+   "count": 43,
+   "completeWithin": [
+    "S92000003",
+    "N92000002"
+   ],
+   "note": "The Scottish and Northern Irish councils only, with ONS's own rows for the UK, Great Britain, England and Wales and the four countries. The councils of England and Wales are in age-pyramids.json."
+  },
   "area-series": {
    "level": "council",
    "extent": "K02000001",
@@ -335,6 +346,11 @@
    "extent": "K04000001",
    "councils": "all",
    "count": 318
+  },
+  "population-change-uk": {
+   "level": "none",
+   "extent": null,
+   "note": "Country and union rows only (ONS table MYEB5), written where the parts add up; no council is keyed here."
   },
   "population-estimates": {
    "level": "council",

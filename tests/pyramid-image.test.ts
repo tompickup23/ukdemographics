@@ -13,7 +13,9 @@ import {
   pyramidOnsName,
   pyramidPath,
   renderPyramidSvg,
-  PYRAMID_BASE_YEAR
+  PYRAMID_BASE_YEAR,
+  UK_PYRAMID_CODES,
+  sourceOf
 } from "../src/lib/age-pyramid";
 import {
   PYRAMID_IMAGE_CREDIT,
@@ -44,7 +46,7 @@ const SAMPLES = ["Birmingham", "Isles of Scilly", "Bournemouth, Christchurch and
 describe("pyramid images", () => {
   it("one image for England and Wales and every council, each with its own file and page", () => {
     const codes = pyramidImageCodes();
-    expect(codes).toEqual([ENGLAND_AND_WALES, ...pyramidCodes()]);
+    expect(codes).toEqual([ENGLAND_AND_WALES, ...pyramidCodes(), ...UK_PYRAMID_CODES]);
     expect(new Set(codes.map(pyramidImagePath)).size).toBe(codes.length);
     for (const code of pyramidCodes()) {
       expect(pyramidImagePage(code)).toBe(pyramidPath(pyramidOnsName(code)!));
@@ -62,7 +64,7 @@ describe("pyramid images", () => {
       const { title, caption } = pyramidImageText(code);
       expect(block).toContain(`<image:title>${title.replace(/&/g, "&amp;")}</image:title>`);
       expect(caption).toContain(`mid-${PYRAMID_LATEST_YEAR}`);
-      expect(caption).toContain(PYRAMID_SOURCE.table);
+      expect(caption).toContain(sourceOf(pyramidFor(code)!).table);
     }
     // No ethnicity image is listed (maps plan decision P2).
     expect(xml).not.toMatch(/white-british|ethnic/i);
@@ -102,7 +104,7 @@ describe("pyramid images", () => {
       expect(lines[0]).toBe(PYRAMID_IMAGE_MEASURE);
       expect(all).toContain(`${p.name}, mid-${PYRAMID_LATEST_YEAR}`);
       expect(all).toContain(`Outline: mid-${PYRAMID_BASE_YEAR}`);
-      expect(all).toContain(`table ${PYRAMID_SOURCE.table}, published ${PYRAMID_PUBLISHED_DAY}.`);
+      expect(all).toContain(`table ${sourceOf(p).table}, published ${sourceOf(p).publishedDay}.`);
       expect(all).toContain(PYRAMID_IMAGE_CREDIT);
       expect(lines.at(-1)).toBe(`ukdemographics.co.uk${pyramidImagePage(code)}`);
       expect(DASHES.test(all), code).toBe(false);

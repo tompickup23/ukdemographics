@@ -101,7 +101,9 @@ export function readMyeb1(file, years) {
   const out = new Map();
   for (const r of rows) {
     if (!r[code]) continue;
-    const s = String(r[sex]).toLowerCase() === "m" ? "M" : String(r[sex]).toLowerCase() === "f" ? "F" : null;
+    // The England and Wales workbook codes sex "M" and "F"; the UK workbook spells it "Male" and "Female".
+    const sexLabel = String(r[sex]).trim().toLowerCase();
+    const s = sexLabel === "m" || sexLabel === "male" ? "M" : sexLabel === "f" || sexLabel === "female" ? "F" : null;
     if (!s) throw new Error(`MYEB1: unexpected sex "${r[sex]}"`);
     const ai = ageIndex(r[age]);
     if (ai === null) throw new Error(`MYEB1: unexpected age "${r[age]}"`);
