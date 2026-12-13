@@ -11,10 +11,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { canonicalAreaCode } from "../src/lib/area-codes";
 import { changeCounties, changeRegions, REGION_CODES } from "../src/lib/change-areas";
 import { countyForDistrict } from "../src/lib/counties";
+import { getParentUtla } from "../src/lib/area-hierarchy";
+import { countyCodes } from "../src/lib/map/geo";
 import { getPublicPlaceAreas, getPublicPlaceRegions, registryCountyOf, registryPlaceOf } from "../src/lib/site";
 
 const readJson = (p: string) => JSON.parse(fs.readFileSync(p, "utf8"));
 const projectionCodes = Object.keys(readJson("src/data/live/ethnic-projections.json").areas);
+const lookup = readJson("src/data/lookups/district-to-utla.json").districts as Record<string, { countyCode: string; countyName: string }>;
+const fromLookup = (code: string) => lookup[code] ?? null;
 
 const homeOffice = new Map<string, { regionName?: string; countryName?: string }>();
 for (const a of readJson("src/data/live/local-route-latest.json").areas) {
@@ -50,14 +54,36 @@ describe("pages read the area registry", () => {
 
   it("files every district in the county council area the lookup gives", () => {
     const mismatches: string[] = [];
-    for (const code of projectionCodes) {
-      const fromLookup = countyForDistrict(code);
-      const fromRegistry = registryCountyOf(code);
-      if ((fromLookup?.countyCode ?? null) !== (fromRegistry?.countyCode ?? null) || (fromLookup?.countyName ?? null) !== (fromRegistry?.countyName ?? null)) {
-        mismatches.push(`${code}: lookup ${fromLookup?.countyName ?? "none"}; registry ${fromRegistry?.countyName ?? "none"}`);
+    for (const code of new Set([...projectionCodes, ...Object.keys(lookup)])) {
+      const old = fromLookup(code);
+      for (const [label, fromRegistry] of [
+        ["site", registryCountyOf(code)],
+        ["counties", countyForDistrict(code)],
+        ["upper tier", code.startsWith("E07") ? getParentUtla(code) : old]
+      ] as const) {
+        if ((old?.countyCode ?? null) !== (fromRegistry?.countyCode ?? null) || (old?.countyName ?? null) !== (fromRegistry?.countyName ?? null)) {
+          mismatches.push(`${code} (${label}): lookup ${old?.countyName ?? "none"}; registry ${fromRegistry?.countyName ?? "none"}`);
+        }
       }
     }
     expect(mismatches).toEqual([]);
+  });
+
+  it("keeps the upper-tier rule: only a non-metropolitan district falls back to its county council", () => {
+    for (const code of projectionCodes) {
+      const parent = getParentUtla(code);
+      if (code.startsWith("E07")) expect(parent?.countyCode, code).toMatch(/^E10/);
+      else expect(parent, code).toBeNull();
+    }
+    // Metropolitan districts and London boroughs sit in a metropolitan county or London
+    // area in the registry, which is not a county council area: no fallback.
+    expect(getParentUtla("E08000025")).toBeNull();
+    expect(getParentUtla("E09000001")).toBeNull();
+  });
+
+  it("lists the same county council areas as the lookup", () => {
+    const old = [...new Map(Object.values(lookup).map((d) => [d.countyCode, d.countyName]))].map(([code, name]) => ({ code, name }));
+    expect(countyCodes()).toEqual(old.sort((a, b) => a.name.localeCompare(b.name)));
   });
 
   it("has no default region: a code the registry does not hold stops the build", () => {

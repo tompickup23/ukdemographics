@@ -227,7 +227,7 @@ describe("Blackburn finding against ethnic-projections.json", () => {
     const text = prose(read("blackburn-minority-wb-2027"));
     const [p, lo, hi, cc] = grab(
       text,
-      /The projection for 2051 is ([\d.]+)%, and the model's 95% band for that year runs from ([\d.]+)% to ([\d.]+)%\. The cohort-component model gives ([\d.]+)%/,
+      /The projection for 2051 is ([\d.]+)%, and the model's 95% band for that year runs from ([\d.]+)% to ([\d.]+)%\. A back-test of this method against Census 2021 found bands of this kind too narrow[^.]*\. The cohort-component model gives ([\d.]+)%/,
       "Burnley close call",
     );
     expect(p).toBe(b.projections["2051"].white_british.toFixed(1));
@@ -359,7 +359,7 @@ describe("projected crossings in every finding", () => {
   );
 
   // Years another publisher gives for its own projection are quoted as theirs.
-  const otherPublishers = [/CHSS report \(2025\) which projects White British minority by 2063/];
+  const otherPublishers = [/a 2025 report for CHSS that projects a White British minority by 2063 \(Goodwin, 2025\)/];
 
   it("names no single year between projection decades", () => {
     for (const f of files) {

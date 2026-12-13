@@ -38,7 +38,8 @@ describe("Bristol", () => {
     for (const s of ABOUT_ELSEWHERE) expect(got).not.toContain(s);
   });
   it("has no finding of its own, so nothing ranks as naming it", () => {
-    expect(relatedFindings(findings, ctx(BRISTOL)).every((r) => r.tier >= 3)).toBe(true);
+    // Tier 1 names the place; tier 2 (its region, the South West) is allowed.
+    expect(relatedFindings(findings, ctx(BRISTOL)).every((r) => r.tier >= 2)).toBe(true);
   });
 });
 

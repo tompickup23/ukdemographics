@@ -1,7 +1,7 @@
 ---
 headline: "86 local authorities projected minority White British by 2051"
 date: "2026-04-14"
-updated: "2026-10-12"
+updated: "2026-12-13"
 model_version: "v8.0"
 category: demographics
 stat_value: "86"
@@ -11,6 +11,11 @@ source_url: "https://www.ons.gov.uk/census"
 source_label: "Census 2021 + Hamilton-Perry v8.0 projection model"
 summary: "86 English local authorities are projected to have a White British population below 50% by 2051. 59 of those have a White British majority today. This is not a London story: Bolton, Pendle, Oldham, Thurrock and Broxbourne all cross the threshold. Recomputed 13 August 2026 on a model recalibrated against an out-of-sample test, replacing an earlier count of 109."
 ---
+
+> **Correction, 13 December 2026.** This piece called the White British
+> fertility figure of 1.31 a total fertility rate. It is a crude rate, this
+> site's calculation from ONS 2024 births and Census 2021 women aged 15 to 44,
+> and is now labelled so. The figure is unchanged.
 
 > **Correction, 12 October 2026.** This piece said the cohort-component model
 > gives **55.9%** White British by 2051 on the same weighting and the same 312
@@ -97,7 +102,7 @@ piece previously said they agreed to within half a point and called that a check
 on the recalibration; that agreement came from a cohort-component run with an
 error in it, and it does not hold on the corrected run.
 
-Three things drive it. Fertility: White British TFR 1.31, below replacement. Age
+Three things drive it. Fertility: White British crude fertility rate 1.31, below replacement. Age
 structure: the White British population is older, dying faster than it replaces
 itself. Migration: selective out-migration of White British to surrounding areas,
 combined with international in-migration to cities.

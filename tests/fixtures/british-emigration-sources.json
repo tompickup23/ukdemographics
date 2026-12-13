@@ -1,0 +1,98 @@
+{
+  "_about": "Figures in src/content/findings/british-emigration-180k-undercount.md that are not in src/data/live/ons-ltim.json: they come from an ONS article's chart data, an older edition of the LTIM dataset, or ONS text. Each entry names the document, edition, table or paragraph and, for a workbook, its sha256. Read by tests/finding-british-emigration.test.ts. Recorded 13 December 2026.",
+  "improving_nov2025_fig03": {
+    "publisher": "Office for National Statistics",
+    "document": "Improving long-term international migration statistics, updating our methods and estimates: November 2025",
+    "published": "2025-11-18",
+    "table": "Figure 3 data download, sheet \"British Nationals\", columns \"Estimates published in May 2025\" and \"Estimates published in November 2025\"",
+    "url": "https://www.ons.gov.uk/visualisations/dvc3412/fig03/datadownload.xlsx",
+    "sha256": "fa0f498fb40725a780b9cdc6ead0560bd4ccfa7a740823f4ee7008ad893e7a0a",
+    "british_emigration": {
+      "YE Jun 21": { "may2025": 135000, "nov2025": 262000 },
+      "YE Sep 21": { "may2025": 82000, "nov2025": 283000 },
+      "YE Dec 21": { "may2025": 76000, "nov2025": 233000 },
+      "YE Mar 22": { "may2025": 81000, "nov2025": 254000 },
+      "YE Jun 22": { "may2025": 89000, "nov2025": 240000 },
+      "YE Sep 22": { "may2025": 89000, "nov2025": 244000 },
+      "YE Dec 22": { "may2025": 92000, "nov2025": 247000 },
+      "YE Mar 23": { "may2025": 96000, "nov2025": 249000 },
+      "YE Jun 23": { "may2025": 93000, "nov2025": 252000 },
+      "YE Sep 23": { "may2025": 95000, "nov2025": 253000 },
+      "YE Dec 23": { "may2025": 98000, "nov2025": 255000 },
+      "YE Mar 24": { "may2025": 84000, "nov2025": 257000 },
+      "YE Jun 24": { "may2025": 79000, "nov2025": 257000 },
+      "YE Sep 24": { "may2025": 79000, "nov2025": 259000 },
+      "YE Dec 24": { "may2025": 77000, "nov2025": 257000 }
+    },
+    "british_net_migration": {
+      "YE Dec 21": { "may2025": 32000, "nov2025": -69000 },
+      "YE Dec 22": { "may2025": -4000, "nov2025": -81000 },
+      "YE Dec 23": { "may2025": -37000, "nov2025": -104000 },
+      "YE Dec 24": { "may2025": -17000, "nov2025": -114000 }
+    },
+    "british_immigration": {
+      "YE Dec 24": { "may2025": 60000, "nov2025": 143000 }
+    },
+    "pre_june_2021_unchanged": "Every period from YE Jun 12 to YE Mar 21 has the same value in both columns, for immigration, emigration and net migration."
+  },
+  "improving_nov2025_fig02": {
+    "publisher": "Office for National Statistics",
+    "document": "Improving long-term international migration statistics, updating our methods and estimates: November 2025",
+    "published": "2025-11-18",
+    "table": "Figure 2 data download, sheet \"All Nationalities\", net migration rows",
+    "url": "https://www.ons.gov.uk/visualisations/dvc3412/fig02/datadownload.xlsx",
+    "sha256": "6d51983cc89e5eb77b19be12cef95eed20c1280b5b8621821867deb0e103cb60",
+    "net_migration_all": {
+      "YE Mar 23": { "may2025": 894000, "nov2025": 944000 },
+      "YE Jun 23": { "may2025": 906000, "nov2025": 924000 },
+      "YE Dec 23": { "may2025": 860000, "nov2025": 848000 },
+      "YE Dec 24": { "may2025": 431000, "nov2025": 345000 }
+    }
+  },
+  "improving_nov2025_text": {
+    "document": "Improving long-term international migration statistics, updating our methods and estimates: November 2025",
+    "published": "2025-11-18",
+    "section_3_cumulative": "Our updated estimates of British nationals' immigration increased by 306,000 and emigration estimates increased by 650,000. Overall, this means net migration for British nationals has been revised down by 344,000 because of the new methods.",
+    "british_emigration_revision_4yr": 650000,
+    "british_net_revision_4yr": -344000,
+    "section_3_peak": "We now estimate net migration reached a peak of 944,000 in YE March 2023. This is higher than the previous peak, which we estimated to be 906,000 in YE June 2023."
+  },
+  "ltim_may2026_table5": {
+    "publisher": "Office for National Statistics",
+    "document": "Long-term international migration, provisional: year ending December 2025, accompanying dataset (ltim-ye-dec-2025-may2026publication.xlsx)",
+    "published": "2026-05-21",
+    "table": "Table 5 (sheet \"5\"), rows 10 to 12, period YE Dec 24",
+    "sha256": "254a57a0d1e30c40c42843290c6dcc8ccb935ad26ac9148ad2665846ff7e9147",
+    "YE Dec 24": {
+      "May 25": { "row": 10, "emigration_british": 77000, "immigration_british": 60000, "net_all": 431000, "net_british": -17000, "net_eu_plus": -96000, "net_non_eu_plus": 544000 },
+      "Nov 25": { "row": 11, "emigration_british": 257000, "immigration_british": 143000, "net_all": 345000, "net_british": -114000, "net_eu_plus": -69000, "net_non_eu_plus": 528000 },
+      "May 26": { "row": 12, "emigration_british": 257000, "immigration_british": 140000, "net_all": 331000, "net_british": -117000, "net_eu_plus": -63000, "net_non_eu_plus": 511000 }
+    },
+    "table1_C167_net_all_YE_Dec_24": 331000
+  },
+  "estimating_2012_to_2021": {
+    "publisher": "Office for National Statistics",
+    "document": "Estimating UK international migration: 2012 to 2021",
+    "published": "2023-11-23",
+    "table": "Table 1, British row, YE June 2012 to YE June 2021",
+    "british_emigration_previous": 1094000,
+    "british_emigration_updated": 1527000,
+    "british_emigration_difference": 434000,
+    "british_net_previous": -317000,
+    "british_net_updated": -787000,
+    "section_4_quote": "We do not have any evidence to suggest when they emigrated in the decade and, therefore, cannot provide a true trend of emigration patterns over the decade."
+  },
+  "emigration_explained_may2026": {
+    "document": "UK emigration explained: what we know about Brits moving abroad",
+    "published": "2026-05-21",
+    "quotes": [
+      "This does not mean 180,000 more Brits suddenly left the UK. We just now have a clearer idea of the true number that do emigrate each year.",
+      "We do not produce estimates on how many British nationals are living abroad or where they are."
+    ]
+  },
+  "migration_observatory_21may2026": {
+    "document": "Falls in net migration, small boat arrivals and asylum claims as just under one in five in the UK are foreign born",
+    "published": "2026-05-21",
+    "quote": "results largely from policy choices taken by the previous government"
+  }
+}
