@@ -32,6 +32,15 @@ summary: "Burnley Census 2021 RM021: 57% of UK-passport residents aged 16+ are i
 > between EU and Middle East / Asian passport holders, 75.9% against 35.3%, was
 > given as 40 percentage points; it is 41 to the nearest point. No headline
 > figure changes.
+>
+> Two further statements are removed. The piece said the gap between EU and
+> Middle East / Asian passport holders "shows up at similar magnitudes in every
+> Lancashire-type LA"; across Lancashire's 12 districts and two unitary councils
+> the gap in the share in work runs from 1.4 points in Blackpool to 40.6 in
+> Burnley, in the site's file and in the raw RM021 counts. It said the Census
+> "looking after family" code means "the female partner in a single-earner
+> household"; ONS's category is "Looking after home or family", with no
+> condition on sex or household, and the piece now says so.
 
 **Burnley Census 2021. 16+ residents. Economic activity status, by passport held.**
 
@@ -56,9 +65,9 @@ For **EU passport** holders the picture is sharply different: 75.9% in employmen
 
 ### Why this matters
 
-When commentary discusses "immigrant employment", the headline figure usually averages across all foreign-born groups. RM021 shows that average hides a 41-percentage-point gap between EU-passport (76% in work) and Middle East / Asian-passport (35% in work) populations. The gap is not a one-off Burnley artefact. It shows up at similar magnitudes in every Lancashire-type LA where the data is published.
+When commentary discusses "immigrant employment", the headline figure usually averages across all foreign-born groups. RM021 shows that average hides a 41-percentage-point gap between EU-passport (76% in work) and Middle East / Asian-passport (35% in work) populations.
 
-The "looking after family" code is, in Census methodology, the female partner in a single-earner household who is not seeking work. The line between cultural choice and economic constraint is not legible in the data and is not speculated on here. What is legible: this is the largest single use of working-age labour in the Middle East / Asian-passport Burnley population.
+The Census category is "Looking after home or family", for people not working or looking for work for that reason; it carries no condition on sex or household. The line between cultural choice and economic constraint is not legible in the data and is not speculated on here. What is legible: this is the largest single use of working-age labour in the Middle East / Asian-passport Burnley population.
 
 ### What to do with this
 
