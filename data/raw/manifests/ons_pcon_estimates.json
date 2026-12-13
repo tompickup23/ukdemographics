@@ -1,0 +1,37 @@
+{
+  "dataset": "ons_pcon_estimates",
+  "publisher": "Office for National Statistics",
+  "datasetName": "Population estimates - small area",
+  "datasetReference": "PESTOA2021",
+  "table": "2024 parliamentary constituencies, by single year of age and sex",
+  "release": "Population estimates by output areas, electoral, health and other geographies, England and Wales",
+  "cadence": "annual",
+  "landing": "https://www.nomisweb.co.uk/datasets/pestoa2021",
+  "route": "One query in the publisher's query tool, made in a browser. No script requests it: robots.txt disallows the query tool and the dataset interface to all agents. retrievedBy says who made the query and how.",
+  "current": {
+    "fileName": "16711351652119504.csv",
+    "fileSha256": "73a7c7f8d1eac7a191f3e12a8a703cb0552739487e40228177bdc47b74160e62",
+    "sizeBytes": 452925,
+    "referenceDate": "2025-06-30",
+    "retrievedAt": "2026-12-12T22:15:08Z",
+    "retrievedBy": "Retrieved by hand on 12 December 2026 through the Nomis query tool (Westminster Parliamentary Constituencies (July 2024), all 575; date 2025; All Ages and Age 0 to Aged 90+; Male and Female; CSV), in Tom Pickup's own Chrome, by Claude (Claude Code, Opus 5.5) on his instruction. One query and one download; no sign-in. The file came without the area code column."
+  },
+  "attempts": [
+    {
+      "attempted_at": "2026-12-12T22:16:32.225Z",
+      "outcome": "adopted_browser_download",
+      "retrieved_at": "2026-12-12T22:15:08Z",
+      "retrieved_by": "Retrieved by hand on 12 December 2026 through the Nomis query tool (Westminster Parliamentary Constituencies (July 2024), all 575; date 2025; All Ages and Age 0 to Aged 90+; Male and Female; CSV), in Tom Pickup's own Chrome, by Claude (Claude Code, Opus 5.5) on his instruction. One query and one download; no sign-in. The file came without the area code column.",
+      "reference_date": "2025-06-30",
+      "blob_sha256": "73a7c7f8d1eac7a191f3e12a8a703cb0552739487e40228177bdc47b74160e62",
+      "bytes": 452925,
+      "file_name": "16711351652119504.csv",
+      "layout": "wide",
+      "seats": 575,
+      "rows_matched_by_name": 1150,
+      "dates_in_file": [
+        "2025"
+      ]
+    }
+  ]
+}
