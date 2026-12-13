@@ -34,9 +34,11 @@ summary: "Birmingham's White British population fell from 53% (2011) to 43% (202
 > 29.9%: the 29.9 was the raw Census Muslim share, and the two were crossed. The
 > claim that the Muslim share had already overtaken the Christian one is
 > withdrawn, because it is false on either scaling, 31.8% against 36.2%
-> renormalised or 29.9% against 34.0% raw (Census 2021 TS030). The Muslim
-> majority crossing is dated to the **middle of the 2040s**, later than this
-> piece previously placed it, on 47.5% in 2041 and 53.5% in 2051. Arrivals from
+> renormalised or 29.9% against 34.0% raw (Census 2021 TS030). This correction
+> then dated the Muslim majority crossing to the middle of the 2040s, later than
+> the piece had placed it, on 47.5% in 2041 and 53.5% in 2051; the correction of
+> 12 December 2026 withdrew that dating, and the piece now gives the decade,
+> between 2041 and 2051. Arrivals from
 > outside the UK in the year before the Census are **1.2%** of the population,
 > not 2.3%.
 >
