@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { getAllPcons } from "./pcon-data";
-import { getCouncil, getGroup } from "./areas/registry";
+import { countyCouncilOf, getCouncil, getGroup } from "./areas/registry";
 import { formatPlaceCount } from "./coverage";
 import { schemaAlternateNames, placeSameAs, plainPlaceName } from "./place-names";
 import { citationSubjectOf } from "./citations";
@@ -149,8 +149,7 @@ export function registryPlaceOf(areaCode: string): { regionName: string; country
 export function registryCountyOf(areaCode: string): { countyCode: string; countyName: string } | null {
   const council = getCouncil(areaCode);
   if (!council) throw new Error(`site: ${areaCode} is not a council in the area registry`);
-  const county = council.county ? getGroup(council.county) : null;
-  return county?.type === "county" ? { countyCode: county.code, countyName: county.name } : null;
+  return countyCouncilOf(areaCode);
 }
 
 /**
