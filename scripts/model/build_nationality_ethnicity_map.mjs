@@ -197,7 +197,7 @@ const MANUAL_MAPPINGS = [
     primaryGroupPct: 55,
     ethnicDistribution: { other: 55, asian: 40, mixed: 5 },
     topLAs: [],
-    columnsUsed: ["MANUAL — Iraqi not separately identifiable in TS022. Distribution estimated from Arab ethnic category (TS021) and Iraqi country-of-birth (TS004) cross-tabulation."],
+    columnsUsed: ["MANUAL: Iraqi not separately identifiable in TS022. Distribution estimated from Arab ethnic category (TS021) and Iraqi country-of-birth (TS004) cross-tabulation."],
     isManual: true
   },
   {
@@ -207,7 +207,7 @@ const MANUAL_MAPPINGS = [
     primaryGroupPct: 55,
     ethnicDistribution: { other: 55, asian: 40, mixed: 5 },
     topLAs: [],
-    columnsUsed: ["MANUAL — Syrian not separately identifiable in TS022. Distribution estimated from Arab ethnic category and Syrian country-of-birth data."],
+    columnsUsed: ["MANUAL: Syrian not separately identifiable in TS022. Distribution estimated from Arab ethnic category and Syrian country-of-birth data."],
     isManual: true
   }
 ];
@@ -235,7 +235,7 @@ for (const m of mapping) {
 const siteOutput = {
   generatedAt: new Date().toISOString(),
   source: "Census 2021 TS022: Ethnic group (detailed) by lower tier local authority",
-  methodology: "Maps Home Office asylum nationality categories to Census 2021 ethnic groups using TS022's 294 detailed sub-categories. Distribution shows what % of each nationality's Census population falls into each broad ethnic group. This is self-identified ethnicity, not nationality of birth — e.g., 'Pakistani' includes UK-born British Pakistanis.",
+  methodology: "Maps Home Office asylum nationality categories to Census 2021 ethnic groups using TS022's 294 detailed sub-categories. Distribution shows what % of each nationality's Census population falls into each broad ethnic group. This is self-identified ethnicity, not nationality of birth (e.g., 'Pakistani' includes UK-born British Pakistanis).",
   caveat: "Census ethnicity is self-identified and includes UK-born descendants, not just recent migrants. The distribution is a proxy for mapping new asylum arrivals to their likely Census ethnic category.",
   nationalityCount: mapping.length,
   mapping
