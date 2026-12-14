@@ -29,6 +29,7 @@ import { getCouncil, getGroup, groupsOfType, registrySources, siteMembersOf, typ
 import { changeCounties } from "./change-areas";
 import { changeOnsName, changePath, sumChange, type Change } from "./population-change";
 import { slugifyAreaName } from "./site";
+import { AREA_TITLE_MAX, areaHeadline, areaTitle, type AreaHeadline } from "./area-headline";
 
 const DATASET = "population-change";
 
@@ -234,11 +235,21 @@ export const ceremonialCounties = (): GroupedArea[] => (cache ??= buildAll()).ce
 export const ceremonialEntries = (): CeremonialEntry[] => (cache ??= buildAll()).entries;
 export const groupedAreas = (): GroupedArea[] => [...combinedAuthorities(), ...ceremonialCounties()];
 
-/** The <title>: kind included where it fits in 85 characters with the site suffix, the name alone otherwise. */
-export function groupedTitle(area: Pick<GroupedArea, "name" | "kindWords">): string {
-  const full = `${area.name} ${area.kindWords} population change | UK Demographics`;
-  return full.length <= GROUPED_TITLE_MAX ? full : `${area.name} population change | UK Demographics`;
+/**
+ * The mid-year figure a grouped page leads with: the sum of ONS's estimates for its whole
+ * councils (population-estimates.json holds no ONS row for these areas), labelled as a sum.
+ */
+export function groupedHeadline(area: Pick<GroupedArea, "code" | "name" | "members">): AreaHeadline {
+  return areaHeadline(area.code, area.members, area.name);
 }
-export const GROUPED_TITLE_MAX = 85;
+
+/**
+ * The <title>: the plain name and the mid-year figure, then the kind where it fits in 85
+ * characters with the site suffix, the figure alone otherwise.
+ */
+export function groupedTitle(area: Pick<GroupedArea, "code" | "name" | "kindWords" | "members">, h: AreaHeadline = groupedHeadline(area)): string {
+  return areaTitle(area.name, h, [area.kindWords], `${area.name} population change: ${h.population.toLocaleString("en-GB")} at mid-${h.year}`);
+}
+export const GROUPED_TITLE_MAX = AREA_TITLE_MAX;
 
 export const isGroupedChangePath = (path: string) => /^\/places\/(combined-authorities|ceremonial-counties)\/[^/]+\/population-change\/$/.test(path);
