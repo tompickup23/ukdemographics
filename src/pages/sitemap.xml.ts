@@ -7,6 +7,8 @@ import { pconDatasetDate } from "../lib/search-listing";
 import { PYRAMID_HUB_PATH, PYRAMID_PUBLISHED_ISO, UK_PYRAMID_PUBLISHED_ISO } from "../lib/age-pyramid";
 import { CHANGE_HUB_PATH, CHANGE_PUBLISHED_ISO } from "../lib/population-change";
 import { DATASET_HUB_FILES, DATASET_HUB_PATHS } from "../lib/dataset-hub-paths";
+import { COUNCIL_LIST_FILES, COUNCIL_LIST_PATHS } from "../lib/council-list-paths";
+import { PUBLISHED_ISO as LIST_PUBLISHED_ISO } from "../lib/council-lists";
 import { FLOWS_HUB_PATH } from "../lib/migration-flows";
 import { CEREMONIAL_INDEX_PATH, COMBINED_INDEX_PATH, isGroupedChangePath } from "../lib/grouped-areas";
 import councilPyramidPages from "../data/lookups/council-pyramid-pages.json";
@@ -124,6 +126,9 @@ export const GET: APIRoute = async () => {
     "src/pages/places/combined-authorities",
     "src/pages/places/ceremonial-counties",
   ]));
+  // The council lists (one measure each) are dated by the ONS edition they read, or by the
+  // last commit to their own code and data if that is later.
+  const councilListDate = latest(LIST_PUBLISHED_ISO, lastCommitDate(COUNCIL_LIST_FILES));
   const changeHubDate = latest(changeGroupDate, groupedDate, flowsHubDate, lastCommitDate(["src/pages/population-change/index.astro"]));
   // Hubs take the date of the newest page they list: the region pages list
   // place profiles and county pages, the counties index lists county pages,
@@ -153,6 +158,7 @@ export const GET: APIRoute = async () => {
       : path === CHANGE_HUB_PATH ? changeHubDate
       : /^\/places\/[^/]+\/population-change\/$/.test(path) ? councilChangeDate
       : (DATASET_HUB_PATHS as readonly string[]).includes(path) ? lastCommitDate(DATASET_HUB_FILES)
+      : (COUNCIL_LIST_PATHS as readonly string[]).includes(path) ? councilListDate
       : /^\/places\/[^/]+\/$/.test(path) ? placeDate
       : /^\/constituencies\/[^/]+\/$/.test(path) ? pconDate
       : staticDate(path);
