@@ -57,7 +57,10 @@ test.describe("moves within the UK", () => {
     // No figure the section prints has a decimal point (the year to mid-2015 is held unrounded, but never shown).
     for (const { path: url } of PAGES) {
       await page.goto(url);
-      expect(await page.locator(".uk-moves").innerText(), url).not.toMatch(/\d\.\d/);
+      // The tables, the answer and the notes; the source line is left out, as it names the Open Government Licence v3.0.
+      const printed = await page.locator(".uk-moves table, .uk-moves [data-moves-answer], .uk-moves .um-notes p:not(.um-source)").allTextContents();
+      expect(printed.length, url).toBeGreaterThan(2);
+      expect(printed.join(" "), url).not.toMatch(/\d\.\d/);
     }
     // North Yorkshire was formed by merging councils: its two tables differ in the latest year, and the page says why.
     await page.goto(PAGES[2].path);
