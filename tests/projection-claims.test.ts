@@ -89,7 +89,11 @@ describe("projection figures ledger: shape", () => {
 describe("projection figures ledger: each quote is still in its file", () => {
   for (const c of claims) {
     it(`${c.id}: ${c.printed}`, () => {
-      expect(c.quote, "printed value is part of the quote").toContain(c.printed);
+      // A figure the page computes at build time is a {expression} in its template, not typed.
+      if (c.readAtBuild) {
+        expect(fs.existsSync(path.resolve(c.readAtBuild)), c.readAtBuild).toBe(true);
+        expect(c.quote, "a figure read at build time is an expression in the quote").toMatch(/\{[^}]+\}/);
+      } else expect(c.quote, "printed value is part of the quote").toContain(c.printed);
       const n = countOccurrences(text(c.file), c.quote);
       expect(n, `${c.file}: "${c.quote}" not found; update the ledger with the prose`).toBe(c.occurrences ?? 1);
     });
@@ -120,6 +124,69 @@ describe("projection figures ledger: each current figure recomputed from the mod
         unreproduced.map((c) => `  ${c.id} ${c.printed} (${c.file})`).join("\n"),
     );
   }
+});
+
+/**
+ * A candidate run can drop a field the live file always has: the forward model leaves a
+ * group out of a 20-group detail record when its projected count is zero, which gave
+ * NaN for arab-population-projections-05 against the v8.1 candidate. No claim may
+ * evaluate to NaN or Infinity: it gives a finite figure, none ("check by hand"), or an
+ * error the report prints.
+ */
+function finiteOrNone(m: ModelOutputs): string[] {
+  const bad: string[] = [];
+  for (const c of claims) {
+    if (!c.derivation || c.status === "historical") continue;
+    let v: number | null;
+    try {
+      v = derive(m, c.derivation);
+    } catch {
+      continue; // reported as an error by the candidate report, never as a figure
+    }
+    if (v != null && !Number.isFinite(v)) bad.push(`${c.id}: ${v}`);
+  }
+  return bad;
+}
+
+describe("projection figures ledger: no claim evaluates to NaN against a candidate", () => {
+  it("treats a group missing from a detail record as a share of 0", () => {
+    const sparse = structuredClone(projections) as any;
+    let i = 0;
+    for (const a of Object.values(sparse.areas) as any[]) {
+      if (!a.projections_detail) continue;
+      // Drop a different group from each area, in every year, as the model does when a count is zero.
+      const keys = Object.keys(a.projections_detail["2051"] ?? {});
+      if (!keys.length) continue;
+      const g = keys[i++ % keys.length];
+      for (const y of Object.keys(a.projections_detail)) delete a.projections_detail[y][g];
+      if (a.current?.groups_detail) delete a.current.groups_detail[g];
+    }
+    expect(i).toBeGreaterThan(0);
+    expect(finiteOrNone({ ...model, projections: sparse })).toEqual([]);
+    const arab = claims.find((c) => c.id === "arab-population-projections-05")!;
+    expect(Number.isFinite(derive({ ...model, projections: sparse }, arab.derivation!))).toBe(true);
+  });
+
+  it("refuses NaN from a rule rather than returning it", () => {
+    const broken = structuredClone(projections) as any;
+    for (const a of Object.values(broken.areas) as any[]) if (a.current) a.current.total_population = Number.NaN;
+    for (const c of claims) {
+      if (!c.derivation || c.status === "historical") continue;
+      let v: number | null = null;
+      try {
+        v = derive({ ...model, projections: broken }, c.derivation);
+      } catch {
+        continue;
+      }
+      expect(v == null || Number.isFinite(v), c.id).toBe(true);
+    }
+  });
+
+  const held = process.env.PROJECTION_CANDIDATE ?? "data/model/v81/live/ethnic-projections.json";
+  it.skipIf(!fs.existsSync(held))(`on the held candidate (${held}), when it is on disk`, () => {
+    const cand = JSON.parse(fs.readFileSync(held, "utf8"));
+    expect(finiteOrNone({ ...model, projections: cand })).toEqual([]);
+  });
 });
 
 describe("projection figures ledger: rules agree with the site's own", () => {

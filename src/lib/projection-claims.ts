@@ -47,6 +47,8 @@ export interface Claim {
   occurrences?: number;
   note?: string;
   got?: number | null;
+  /** The page computes this figure at build time from the file named here; the quote is its template text. */
+  readAtBuild?: string;
 }
 
 const PROJECTION_YEARS = [2031, 2041, 2051, 2061] as const;
@@ -86,6 +88,18 @@ const wb2021 = (a: any): number | null => readPath(a, ["current", "census_groups
 const isCurrentModel = (a: any) => a?.projections?.["2061"] != null;
 
 /** Areas with 20-group detail in 2021 and 2051, a current-model run and a publishable 2051. */
+/**
+ * One group's share from a 20-group detail record. The forward model writes a group
+ * only when its count is above zero (toDetail in scripts/model/run_hp_single_year.mjs),
+ * so a group missing from a record that exists is a share of 0, not an unknown.
+ * Merthyr Tydfil's and Torridge's Arab share in the v8.1 candidate is the first case.
+ */
+const detailShare = (detail: Record<string, number> | undefined, group: string): number => {
+  if (!detail || typeof detail !== "object") throw new Error(`no detail record for ${group}`);
+  const v = detail[group];
+  return typeof v === "number" ? v : 0;
+};
+
 const detailSet = (m: ModelOutputs) =>
   Object.values(m.projections.areas).filter(
     (a: any) =>
@@ -240,7 +254,7 @@ export const RULES: Record<string, Rule> = {
     let w = 0, pop = 0;
     for (const a of set as any[]) {
       const p = a.current.total_population;
-      const v = d.year === 2021 ? a.current.groups_detail[d.group as string] : a.projections_detail[String(d.year)][d.group as string];
+      const v = detailShare(d.year === 2021 ? a.current.groups_detail : a.projections_detail[String(d.year)], d.group as string);
       w += v * p; pop += p;
     }
     return pop > 0 ? w / pop : null;
@@ -254,8 +268,8 @@ export const RULES: Record<string, Rule> = {
     const k = Number(d.multiple);
     const h = (x: number) => Math.round(x * 100);
     return detailSet(m).filter((a: any) => {
-      const now = h(a.current.groups_detail[g]);
-      const then = h(a.projections_detail["2051"][g]);
+      const now = h(detailShare(a.current.groups_detail, g));
+      const then = h(detailShare(a.projections_detail["2051"], g));
       if (d.comparison === ">") return then > now * k;
       if (d.comparison === "==") return then === now * k;
       return then >= now * k;
@@ -299,6 +313,9 @@ export function derive(m: ModelOutputs, d: Derivation): number | null {
   const rule = RULES[d.rule];
   if (!rule) throw new Error(`unknown rule ${d.rule}`);
   const v = rule(m, d);
+  // A rule that meets a field it does not expect must say so, never hand back NaN or
+  // Infinity: the candidate report would print it as a moved figure.
+  if (v != null && !Number.isFinite(v)) throw new Error(`rule ${d.rule} gave ${v}`);
   // A sentence that states a negative figure as a positive one ("under-projects by 0.87pp").
   return v != null && d.negate === true ? -v : v;
 }
