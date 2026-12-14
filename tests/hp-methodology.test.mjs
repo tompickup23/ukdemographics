@@ -84,7 +84,7 @@ describe("composed methodology text", () => {
     expect(text).toContain("The bases of 2 authorities are estimates, not observations");
     expect(text).toContain("Ribble Valley (E07000124) and Isle of Anglesey (W06000001)");
     expect(text).toContain("Census 2021 RM032");
-    expect(text).toContain("4 authorities are direct observations, of which 1 April 2023 unitary is the sum of its 2022 districts: Somerset (E06000066)");
+    expect(text).toContain("4 authorities are direct observations, of which one April 2023 unitary is the sum of its 2022 districts: Somerset (E06000066)");
   });
 
   it("names the successor sums", () => {

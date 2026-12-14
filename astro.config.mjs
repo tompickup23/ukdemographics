@@ -29,7 +29,12 @@ export default defineConfig({
   // time, so with it off the component's import is dropped as dead code and its
   // script and CSS are not built at all.
   vite: {
-    define: { __SCENARIO_EXPLORER__: JSON.stringify(process.env.SCENARIO_EXPLORER === "1") },
+    define: {
+      __SCENARIO_EXPLORER__: JSON.stringify(process.env.SCENARIO_EXPLORER === "1"),
+      // The v8.1 methodology page (src/lib/model-evidence.ts), off until the
+      // publishing run. Off, its component is dropped as dead code.
+      __MODEL_V81__: JSON.stringify(process.env.MODEL_V81 === "1"),
+    },
   },
 
   redirects: {

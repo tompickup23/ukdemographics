@@ -1,0 +1,278 @@
+/**
+ * Projection ranges from model v8.1 (docs/product/ukd-v81-plan-2026-12-14.md, "Output
+ * contract"). Built from the errors of the 2011 to 2021 back-test, for the six broad
+ * groups, for 2031 and 2041 only. They replace the `stochastic` and `confidenceBand2051`
+ * displays, whose 95 per cent band held the 2021 outcome in about half of areas (R657).
+ *
+ * PROJECTION_RANGES=1 turns them on. Off by default, following MAPS_PROJECTIONS in
+ * src/lib/map/indicators.ts. With the flag off nothing here is read and every page
+ * builds as before: the flag only adds markup, so no define is needed to drop CSS or
+ * script (the ranges use the chart's own markup and the place page's existing classes).
+ *
+ * The data is read from ethnic-projections.json (`rangesMeta` at the top, `ranges` on
+ * each area). Until the publishing run writes those fields, PROJECTION_RANGES_DATA can
+ * name a file of the same shape (`{ rangesMeta, areas: { <code>: { ranges } } }`) to
+ * stand in for them, such as tests/fixtures/projection-ranges.json. It is read only when
+ * the flag is on. The central projections always come from ethnic-projections.json.
+ *
+ * A build with the flag on stops if the data breaks a contract rule: a London borough
+ * shown with a stated level would print a claim the back-test does not support.
+ */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import rawProjections from "../data/live/ethnic-projections.json";
+import { buildAbsoluteUrl } from "./site";
+
+export const RANGE_GROUPS = ["white_british", "white_other", "asian", "black", "mixed", "other"] as const;
+export const RANGE_YEARS = [2031, 2041] as const;
+export type RangeGroup = (typeof RANGE_GROUPS)[number];
+export type RangeYear = "2031" | "2041";
+export type Stratum = "rest" | "london";
+
+export interface RangeBounds {
+  low: number;
+  high: number;
+}
+
+export interface AreaRanges {
+  stratum: Stratum;
+  years: Partial<Record<RangeYear, Record<RangeGroup, RangeBounds>>>;
+}
+
+export interface StratumMeta {
+  level: number | null;
+  areas: number;
+  calibratedOn: string;
+}
+
+export interface RangesMeta {
+  method: string;
+  groups: RangeGroup[];
+  years: number[];
+  strata: { rest: StratumMeta; london: StratumMeta };
+  horizonRule: string;
+  shelfLife: string;
+  source: unknown;
+}
+
+export interface RangesFile {
+  rangesMeta?: RangesMeta;
+  areas: Record<string, { ranges?: AreaRanges }>;
+}
+
+type Central = Record<string, Partial<Record<RangeGroup, number>>>;
+
+const projections = rawProjections as unknown as {
+  modelVersion: string;
+  areas: Record<string, { areaName: string; projections?: Central; ranges?: AreaRanges }>;
+};
+
+/** PROJECTION_RANGES=1 turns the ranges on. Off by default. */
+export const projectionRangesEnabled = (): boolean => process.env.PROJECTION_RANGES === "1";
+
+/** London boroughs carry the London stratum, everything else the rest. E09 is the London borough code. */
+export const expectedStratum = (code: string): Stratum => (code.startsWith("E09") ? "london" : "rest");
+
+const DASHES = /[–—]| - /;
+const twoPlaces = (v: number) => Math.abs(Math.round(v * 100) / 100 - v) < 1e-9;
+const isPct = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+
+/** Every way the top-level `rangesMeta` breaks the contract. Empty when it keeps it. */
+export function validateRangesMeta(meta: unknown): string[] {
+  const errs: string[] = [];
+  const m = meta as Partial<RangesMeta> | null | undefined;
+  if (!m || typeof m !== "object") return ["rangesMeta is missing"];
+  if (typeof m.method !== "string" || !m.method) errs.push("rangesMeta.method is missing");
+  const groups = Array.isArray(m.groups) ? m.groups : [];
+  if (groups.length !== RANGE_GROUPS.length || RANGE_GROUPS.some((g) => !groups.includes(g)))
+    errs.push(`rangesMeta.groups must be the six groups ${RANGE_GROUPS.join(", ")}`);
+  const years = Array.isArray(m.years) ? m.years : [];
+  if (years.length !== 2 || years[0] !== 2031 || years[1] !== 2041) errs.push("rangesMeta.years must be [2031, 2041]");
+  const rest = m.strata?.rest;
+  const london = m.strata?.london;
+  if (!rest || !isPct(rest.level) || rest.level <= 0 || rest.level >= 100) errs.push("rangesMeta.strata.rest.level must be a level between 0 and 100");
+  if (!london || london.level !== null) errs.push("rangesMeta.strata.london.level must be null: no level is stated for London");
+  for (const [name, s] of [["rest", rest], ["london", london]] as const) {
+    if (s && !(Number.isInteger(s.areas) && s.areas > 0)) errs.push(`rangesMeta.strata.${name}.areas must be a count of areas`);
+    if (s && (typeof s.calibratedOn !== "string" || !s.calibratedOn)) errs.push(`rangesMeta.strata.${name}.calibratedOn is missing`);
+  }
+  for (const key of ["horizonRule", "shelfLife"] as const) {
+    const text = m[key];
+    if (typeof text !== "string" || !text.trim()) errs.push(`rangesMeta.${key} is missing`);
+    else if (DASHES.test(text)) errs.push(`rangesMeta.${key} carries a dash`);
+  }
+  if (m.source == null) errs.push("rangesMeta.source is missing");
+  return errs;
+}
+
+/**
+ * Every way one area's `ranges` breaks the contract, against that area's central
+ * projection: only 2031 and 2041, the six groups, two decimal places, 0 to 100,
+ * low <= central <= high, no range where there is no central figure, and the
+ * stratum that matches the area code.
+ */
+export function validateAreaRanges(code: string, ranges: unknown, central: Central | undefined): string[] {
+  const errs: string[] = [];
+  const r = ranges as Partial<AreaRanges> | null | undefined;
+  if (!r || typeof r !== "object") return [`${code}: ranges is not an object`];
+  if (r.stratum !== "rest" && r.stratum !== "london") errs.push(`${code}: stratum must be "rest" or "london"`);
+  else if (r.stratum !== expectedStratum(code)) errs.push(`${code}: stratum is "${r.stratum}", expected "${expectedStratum(code)}"`);
+  const years = r.years && typeof r.years === "object" ? Object.keys(r.years) : [];
+  if (years.length === 0) errs.push(`${code}: no years`);
+  for (const year of years) {
+    if (year !== "2031" && year !== "2041") {
+      errs.push(`${code}: ${year} is not 2031 or 2041`);
+      continue;
+    }
+    const groups = (r.years as Record<string, Record<string, RangeBounds>>)[year] ?? {};
+    const keys = Object.keys(groups);
+    if (keys.length !== RANGE_GROUPS.length || RANGE_GROUPS.some((g) => !keys.includes(g)))
+      errs.push(`${code} ${year}: must hold the six groups and no others`);
+    for (const g of RANGE_GROUPS) {
+      const b = groups[g];
+      if (!b) continue;
+      const c = central?.[year]?.[g];
+      if (!isPct(c)) {
+        errs.push(`${code} ${year} ${g}: a range with no central projection`);
+        continue;
+      }
+      for (const side of ["low", "high"] as const) {
+        const v = b[side];
+        if (!isPct(v)) errs.push(`${code} ${year} ${g}: ${side} is not a number`);
+        else {
+          if (!twoPlaces(v)) errs.push(`${code} ${year} ${g}: ${side} ${v} is not to two decimal places`);
+          if (v < 0 || v > 100) errs.push(`${code} ${year} ${g}: ${side} ${v} is outside 0 to 100`);
+        }
+      }
+      if (isPct(b.low) && isPct(b.high) && !(b.low <= c && c <= b.high))
+        errs.push(`${code} ${year} ${g}: low ${b.low}, central ${c}, high ${b.high} are out of order`);
+    }
+  }
+  return errs;
+}
+
+/** Every contract error across a whole file, checked against the central projections. */
+export function validateRangesFile(file: RangesFile, central: Record<string, Central | undefined>): string[] {
+  const errs = validateRangesMeta(file.rangesMeta);
+  for (const [code, area] of Object.entries(file.areas ?? {})) {
+    if (area?.ranges === undefined) continue;
+    if (!(code in central)) {
+      errs.push(`${code}: not an area of ethnic-projections.json`);
+      continue;
+    }
+    errs.push(...validateAreaRanges(code, area.ranges, central[code]));
+  }
+  return errs;
+}
+
+/** The file named by PROJECTION_RANGES_DATA, or ethnic-projections.json itself. */
+function rangesSource(): RangesFile {
+  const path = process.env.PROJECTION_RANGES_DATA;
+  if (path) return JSON.parse(readFileSync(resolve(path), "utf8")) as RangesFile;
+  return projections as unknown as RangesFile;
+}
+
+let cached: { meta: RangesMeta; areas: Record<string, AreaRanges> } | null | undefined;
+
+/**
+ * The checked ranges, or null when the flag is off. Throws, and so stops the build,
+ * when the flag is on and the data is missing or breaks a contract rule.
+ */
+export function projectionRanges(): { meta: RangesMeta; areas: Record<string, AreaRanges> } | null {
+  if (!projectionRangesEnabled()) return null;
+  if (cached !== undefined) return cached;
+  const file = rangesSource();
+  const central = Object.fromEntries(Object.entries(projections.areas).map(([code, a]) => [code, a.projections]));
+  const errs = validateRangesFile(file, central);
+  if (errs.length) {
+    const from = process.env.PROJECTION_RANGES_DATA ?? "src/data/live/ethnic-projections.json";
+    throw new Error(`PROJECTION_RANGES=1: ${from} breaks the ranges contract:\n${errs.slice(0, 20).join("\n")}`);
+  }
+  const areas: Record<string, AreaRanges> = {};
+  for (const [code, a] of Object.entries(file.areas)) if (a?.ranges) areas[code] = a.ranges;
+  cached = { meta: file.rangesMeta as RangesMeta, areas };
+  return cached;
+}
+
+/** Clears the cache so a test can change the environment. */
+export function resetProjectionRanges(): void {
+  cached = undefined;
+}
+
+export interface RangeWording {
+  /** Short name for the legend and the table rows. */
+  label: string;
+  /** What the range is, in one or two sentences, printed beside the chart. */
+  sentence: string;
+}
+
+/**
+ * The label and the sentence for a stratum. "rest" states the level the back-test
+ * supports; "london" states none and says why. Neither prints a figure the metadata
+ * does not hold, and the London wording never names a level.
+ */
+export function rangeWording(stratum: Stratum, meta: RangesMeta): RangeWording {
+  if (stratum === "london") {
+    const n = meta.strata.london.areas;
+    return {
+      label: "Range, no stated level",
+      sentence:
+        `The whiskers at 2031 and 2041 show how far this method missed when it projected 2021 from 2011 in the ${n} London boroughs. ` +
+        "It missed London by more than the rest of England and Wales, and on so few boroughs the back-test cannot support a stated chance that the outcome falls inside the range, so this page gives none. " +
+        "No range is drawn after 2041."
+    };
+  }
+  const level = meta.strata.rest.level as number;
+  return {
+    label: `${level} per cent range`,
+    sentence:
+      "The whiskers at 2031 and 2041 show how far this method missed when it projected 2021 from 2011. " +
+      `Ranges built the same way held the Census 2021 figure in ${level} per cent of areas in England and Wales outside London. ` +
+      "No range is drawn after 2041."
+  };
+}
+
+export interface PlaceRange {
+  stratum: Stratum;
+  wording: RangeWording;
+  horizonRule: string;
+  /** Low and high by year and group, for the years the place page shows. */
+  points: Array<{ year: number; group: RangeGroup; low: number; high: number }>;
+}
+
+/**
+ * The range for one area, ready for the place page, or null when the flag is off or
+ * the area has none. Years past `horizon` (the last year the page shows) are dropped.
+ */
+export function placeRange(code: string, horizon: number | null): PlaceRange | null {
+  const all = projectionRanges();
+  const r = all?.areas[code];
+  if (!all || !r) return null;
+  const points = RANGE_YEARS.filter((y) => horizon !== null && y <= horizon).flatMap((y) => {
+    const groups = r.years[String(y) as RangeYear];
+    return groups ? RANGE_GROUPS.map((g) => ({ year: y, group: g, low: groups[g].low, high: groups[g].high })) : [];
+  });
+  if (points.length === 0) return null;
+  return { stratum: r.stratum, wording: rangeWording(r.stratum, all.meta), horizonRule: all.meta.horizonRule, points };
+}
+
+/** The CSV source row for the ranges, written to sources.csv and /data/ only when the flag is on. */
+export function projectionRangesSource(meta: RangesMeta) {
+  const rest = meta.strata.rest;
+  const london = meta.strata.london;
+  return {
+    id: "ukd-projection-ranges",
+    publisher: "UK Demographics",
+    title: `Ethnic group projections, model ${projections.modelVersion.split("-")[0]}`,
+    table: "ranges",
+    edition: "",
+    url: buildAbsoluteUrl("/methodology/#uncertainty"),
+    file: "ethnic-projections.json",
+    sha256: "",
+    note:
+      `Projected share of residents in each of six groups for 2031 and 2041, with a low and a high from the errors of a back-test that projected 2021 from 2011 (${meta.method}). ` +
+      `Outside London the range held the Census 2021 figure in ${rest.level} per cent of areas (calibrated on ${rest.calibratedOn}). ` +
+      `London boroughs carry a range calibrated on the ${london.areas} ${london.calibratedOn} with no stated level: the back-test missed London by more and cannot support one. ` +
+      "Modelled figures, not observed ones."
+  };
+}

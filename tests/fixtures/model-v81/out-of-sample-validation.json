@@ -1,0 +1,868 @@
+{
+  "generatedAt": null,
+  "edition": "v8.1",
+  "variant": "shrinkage K=25",
+  "grouping": "detailed",
+  "settings": {
+    "CCR_CEILING": 1.65,
+    "CCR_FLOOR": 0.05,
+    "MIN_BASE": 5,
+    "USE_SHRINKAGE": true,
+    "SHRINK_K": 25
+  },
+  "design": "Fixture: eight councils from a back-test run, for tests only. Not a result.",
+  "areasScored": 8,
+  "summary": {
+    "white_british": {
+      "n": 8,
+      "mae": 1.318,
+      "bias": 0.663,
+      "rmse": 2.157,
+      "overPredict": 4,
+      "underPredict": 4,
+      "p10": -1.01,
+      "median": 0.45,
+      "p90": 5.75
+    },
+    "white_other": {
+      "n": 8,
+      "mae": 2.126,
+      "bias": -2.126,
+      "rmse": 3.252,
+      "overPredict": 0,
+      "underPredict": 8,
+      "p10": -7.53,
+      "median": -0.76,
+      "p90": -0.08
+    },
+    "asian": {
+      "n": 8,
+      "mae": 1.105,
+      "bias": 0.823,
+      "rmse": 1.335,
+      "overPredict": 7,
+      "underPredict": 1,
+      "p10": -1.13,
+      "median": 1.07,
+      "p90": 2.42
+    },
+    "black": {
+      "n": 8,
+      "mae": 0.669,
+      "bias": 0.606,
+      "rmse": 1.159,
+      "overPredict": 4,
+      "underPredict": 4,
+      "p10": -0.15,
+      "median": 0.23,
+      "p90": 2.5
+    },
+    "mixed": {
+      "n": 8,
+      "mae": 0.706,
+      "bias": 0.706,
+      "rmse": 0.825,
+      "overPredict": 8,
+      "underPredict": 0,
+      "p10": 0.16,
+      "median": 0.88,
+      "p90": 1.27
+    },
+    "other": {
+      "n": 8,
+      "mae": 0.761,
+      "bias": -0.671,
+      "rmse": 1.053,
+      "overPredict": 2,
+      "underPredict": 6,
+      "p10": -2.56,
+      "median": -0.39,
+      "p90": 0.22
+    }
+  },
+  "coverage": {
+    "countries": [
+      "E",
+      "W"
+    ],
+    "byCountry": {
+      "E": 6,
+      "W": 2
+    },
+    "successorsSummed": [
+      "E06000060"
+    ],
+    "successorGaps": [],
+    "estimatedActual": [
+      "E09000001",
+      "W06000001"
+    ],
+    "actual": "fixture"
+  },
+  "capMode": "age-sex",
+  "capControl": "actual Census 2021 persons from the --actual base file",
+  "types": [
+    "London borough",
+    "Metropolitan borough",
+    "Unitary authority",
+    "Shire district",
+    "Welsh authority"
+  ],
+  "byType": {
+    "London borough": {
+      "n": 2,
+      "white_british": {
+        "n": 2,
+        "mae": 3.38,
+        "bias": 2.37,
+        "rmse": 4.128,
+        "overPredict": 1,
+        "underPredict": 1,
+        "p10": -1.01,
+        "median": 5.75,
+        "p90": 5.75
+      },
+      "white_other": {
+        "n": 2,
+        "mae": 5.94,
+        "bias": -5.94,
+        "rmse": 6.149,
+        "overPredict": 0,
+        "underPredict": 2,
+        "p10": -7.53,
+        "median": -4.35,
+        "p90": -4.35
+      },
+      "asian": {
+        "n": 2,
+        "mae": 1.745,
+        "bias": 1.745,
+        "rmse": 1.871,
+        "overPredict": 2,
+        "underPredict": 0,
+        "p10": 1.07,
+        "median": 2.42,
+        "p90": 2.42
+      },
+      "black": {
+        "n": 2,
+        "mae": 2.29,
+        "bias": 2.29,
+        "rmse": 2.3,
+        "overPredict": 2,
+        "underPredict": 0,
+        "p10": 2.08,
+        "median": 2.5,
+        "p90": 2.5
+      },
+      "mixed": {
+        "n": 2,
+        "mae": 1.23,
+        "bias": 1.23,
+        "rmse": 1.231,
+        "overPredict": 2,
+        "underPredict": 0,
+        "p10": 1.19,
+        "median": 1.27,
+        "p90": 1.27
+      },
+      "other": {
+        "n": 2,
+        "mae": 1.69,
+        "bias": -1.69,
+        "rmse": 1.901,
+        "overPredict": 0,
+        "underPredict": 2,
+        "p10": -2.56,
+        "median": -0.82,
+        "p90": -0.82
+      }
+    },
+    "Metropolitan borough": {
+      "n": 1,
+      "white_british": {
+        "n": 1,
+        "mae": 1.07,
+        "bias": 1.07,
+        "rmse": 1.07,
+        "overPredict": 1,
+        "underPredict": 0,
+        "p10": 1.07,
+        "median": 1.07,
+        "p90": 1.07
+      },
+      "white_other": {
+        "n": 1,
+        "mae": 0.26,
+        "bias": -0.26,
+        "rmse": 0.26,
+        "overPredict": 0,
+        "underPredict": 1,
+        "p10": -0.26,
+        "median": -0.26,
+        "p90": -0.26
+      },
+      "asian": {
+        "n": 1,
+        "mae": 1.13,
+        "bias": -1.13,
+        "rmse": 1.13,
+        "overPredict": 0,
+        "underPredict": 1,
+        "p10": -1.13,
+        "median": -1.13,
+        "p90": -1.13
+      },
+      "black": {
+        "n": 1,
+        "mae": 0.23,
+        "bias": 0.23,
+        "rmse": 0.23,
+        "overPredict": 1,
+        "underPredict": 0,
+        "p10": 0.23,
+        "median": 0.23,
+        "p90": 0.23
+      },
+      "mixed": {
+        "n": 1,
+        "mae": 0.88,
+        "bias": 0.88,
+        "rmse": 0.88,
+        "overPredict": 1,
+        "underPredict": 0,
+        "p10": 0.88,
+        "median": 0.88,
+        "p90": 0.88
+      },
+      "other": {
+        "n": 1,
+        "mae": 0.79,
+        "bias": -0.79,
+        "rmse": 0.79,
+        "overPredict": 0,
+        "underPredict": 1,
+        "p10": -0.79,
+        "median": -0.79,
+        "p90": -0.79
+      }
+    },
+    "Unitary authority": {
+      "n": 2,
+      "white_british": {
+        "n": 2,
+        "mae": 0.325,
+        "bias": 0.325,
+        "rmse": 0.46,
+        "overPredict": 1,
+        "underPredict": 1,
+        "p10": 0,
+        "median": 0.65,
+        "p90": 0.65
+      },
+      "white_other": {
+        "n": 2,
+        "mae": 0.745,
+        "bias": -0.745,
+        "rmse": 0.972,
+        "overPredict": 0,
+        "underPredict": 2,
+        "p10": -1.37,
+        "median": -0.12,
+        "p90": -0.12
+      },
+      "asian": {
+        "n": 2,
+        "mae": 0.295,
+        "bias": 0.295,
+        "rmse": 0.324,
+        "overPredict": 2,
+        "underPredict": 0,
+        "p10": 0.16,
+        "median": 0.43,
+        "p90": 0.43
+      },
+      "black": {
+        "n": 2,
+        "mae": 0.22,
+        "bias": 0.07,
+        "rmse": 0.231,
+        "overPredict": 1,
+        "underPredict": 1,
+        "p10": -0.15,
+        "median": 0.29,
+        "p90": 0.29
+      },
+      "mixed": {
+        "n": 2,
+        "mae": 0.66,
+        "bias": 0.66,
+        "rmse": 0.793,
+        "overPredict": 2,
+        "underPredict": 0,
+        "p10": 0.22,
+        "median": 1.1,
+        "p90": 1.1
+      },
+      "other": {
+        "n": 2,
+        "mae": 0.605,
+        "bias": -0.605,
+        "rmse": 0.642,
+        "overPredict": 0,
+        "underPredict": 2,
+        "p10": -0.82,
+        "median": -0.39,
+        "p90": -0.39
+      }
+    },
+    "Shire district": {
+      "n": 1,
+      "white_british": {
+        "n": 1,
+        "mae": 0.45,
+        "bias": 0.45,
+        "rmse": 0.45,
+        "overPredict": 1,
+        "underPredict": 0,
+        "p10": 0.45,
+        "median": 0.45,
+        "p90": 0.45
+      },
+      "white_other": {
+        "n": 1,
+        "mae": 2.54,
+        "bias": -2.54,
+        "rmse": 2.54,
+        "overPredict": 0,
+        "underPredict": 1,
+        "p10": -2.54,
+        "median": -2.54,
+        "p90": -2.54
+      },
+      "asian": {
+        "n": 1,
+        "mae": 1.97,
+        "bias": 1.97,
+        "rmse": 1.97,
+        "overPredict": 1,
+        "underPredict": 0,
+        "p10": 1.97,
+        "median": 1.97,
+        "p90": 1.97
+      },
+      "black": {
+        "n": 1,
+        "mae": 0.02,
+        "bias": -0.02,
+        "rmse": 0.02,
+        "overPredict": 0,
+        "underPredict": 1,
+        "p10": -0.02,
+        "median": -0.02,
+        "p90": -0.02
+      },
+      "mixed": {
+        "n": 1,
+        "mae": 0.48,
+        "bias": 0.48,
+        "rmse": 0.48,
+        "overPredict": 1,
+        "underPredict": 0,
+        "p10": 0.48,
+        "median": 0.48,
+        "p90": 0.48
+      },
+      "other": {
+        "n": 1,
+        "mae": 0.35,
+        "bias": -0.35,
+        "rmse": 0.35,
+        "overPredict": 0,
+        "underPredict": 1,
+        "p10": -0.35,
+        "median": -0.35,
+        "p90": -0.35
+      }
+    },
+    "Welsh authority": {
+      "n": 2,
+      "white_british": {
+        "n": 2,
+        "mae": 0.805,
+        "bias": -0.805,
+        "rmse": 0.824,
+        "overPredict": 0,
+        "underPredict": 2,
+        "p10": -0.98,
+        "median": -0.63,
+        "p90": -0.63
+      },
+      "white_other": {
+        "n": 2,
+        "mae": 0.42,
+        "bias": -0.42,
+        "rmse": 0.54,
+        "overPredict": 0,
+        "underPredict": 2,
+        "p10": -0.76,
+        "median": -0.08,
+        "p90": -0.08
+      },
+      "asian": {
+        "n": 2,
+        "mae": 0.83,
+        "bias": 0.83,
+        "rmse": 0.969,
+        "overPredict": 2,
+        "underPredict": 0,
+        "p10": 0.33,
+        "median": 1.33,
+        "p90": 1.33
+      },
+      "black": {
+        "n": 2,
+        "mae": 0.04,
+        "bias": -0.04,
+        "rmse": 0.05,
+        "overPredict": 0,
+        "underPredict": 2,
+        "p10": -0.07,
+        "median": -0.01,
+        "p90": -0.01
+      },
+      "mixed": {
+        "n": 2,
+        "mae": 0.255,
+        "bias": 0.255,
+        "rmse": 0.272,
+        "overPredict": 2,
+        "underPredict": 0,
+        "p10": 0.16,
+        "median": 0.35,
+        "p90": 0.35
+      },
+      "other": {
+        "n": 2,
+        "mae": 0.18,
+        "bias": 0.18,
+        "rmse": 0.184,
+        "overPredict": 2,
+        "underPredict": 0,
+        "p10": 0.14,
+        "median": 0.22,
+        "p90": 0.22
+      }
+    }
+  },
+  "london": {
+    "n": 2,
+    "white_british": {
+      "n": 2,
+      "mae": 3.38,
+      "bias": 2.37,
+      "rmse": 4.128,
+      "overPredict": 1,
+      "underPredict": 1,
+      "p10": -1.01,
+      "median": 5.75,
+      "p90": 5.75
+    },
+    "white_other": {
+      "n": 2,
+      "mae": 5.94,
+      "bias": -5.94,
+      "rmse": 6.149,
+      "overPredict": 0,
+      "underPredict": 2,
+      "p10": -7.53,
+      "median": -4.35,
+      "p90": -4.35
+    },
+    "asian": {
+      "n": 2,
+      "mae": 1.745,
+      "bias": 1.745,
+      "rmse": 1.871,
+      "overPredict": 2,
+      "underPredict": 0,
+      "p10": 1.07,
+      "median": 2.42,
+      "p90": 2.42
+    },
+    "black": {
+      "n": 2,
+      "mae": 2.29,
+      "bias": 2.29,
+      "rmse": 2.3,
+      "overPredict": 2,
+      "underPredict": 0,
+      "p10": 2.08,
+      "median": 2.5,
+      "p90": 2.5
+    },
+    "mixed": {
+      "n": 2,
+      "mae": 1.23,
+      "bias": 1.23,
+      "rmse": 1.231,
+      "overPredict": 2,
+      "underPredict": 0,
+      "p10": 1.19,
+      "median": 1.27,
+      "p90": 1.27
+    },
+    "other": {
+      "n": 2,
+      "mae": 1.69,
+      "bias": -1.69,
+      "rmse": 1.901,
+      "overPredict": 0,
+      "underPredict": 2,
+      "p10": -2.56,
+      "median": -0.82,
+      "p90": -0.82
+    }
+  },
+  "outsideLondon": {
+    "n": 6,
+    "white_british": {
+      "n": 6,
+      "mae": 0.63,
+      "bias": 0.093,
+      "rmse": 0.722,
+      "overPredict": 3,
+      "underPredict": 3,
+      "p10": -0.98,
+      "median": 0.45,
+      "p90": 1.07
+    },
+    "white_other": {
+      "n": 6,
+      "mae": 0.855,
+      "bias": -0.855,
+      "rmse": 1.224,
+      "overPredict": 0,
+      "underPredict": 6,
+      "p10": -2.54,
+      "median": -0.26,
+      "p90": -0.08
+    },
+    "asian": {
+      "n": 6,
+      "mae": 0.892,
+      "bias": 0.515,
+      "rmse": 1.099,
+      "overPredict": 5,
+      "underPredict": 1,
+      "p10": -1.13,
+      "median": 0.43,
+      "p90": 1.97
+    },
+    "black": {
+      "n": 6,
+      "mae": 0.128,
+      "bias": 0.045,
+      "rmse": 0.166,
+      "overPredict": 2,
+      "underPredict": 4,
+      "p10": -0.15,
+      "median": -0.01,
+      "p90": 0.29
+    },
+    "mixed": {
+      "n": 6,
+      "mae": 0.532,
+      "bias": 0.532,
+      "rmse": 0.634,
+      "overPredict": 6,
+      "underPredict": 0,
+      "p10": 0.16,
+      "median": 0.48,
+      "p90": 1.1
+    },
+    "other": {
+      "n": 6,
+      "mae": 0.452,
+      "bias": -0.332,
+      "rmse": 0.523,
+      "overPredict": 2,
+      "underPredict": 4,
+      "p10": -0.82,
+      "median": -0.35,
+      "p90": 0.22
+    }
+  },
+  "dissimilarity": {
+    "white_british": {
+      "actual": 40.0,
+      "projected": 42.0,
+      "difference": 2.0
+    },
+    "white_other": {
+      "actual": 40.0,
+      "projected": 42.0,
+      "difference": 2.0
+    },
+    "asian": {
+      "actual": 40.0,
+      "projected": 42.0,
+      "difference": 2.0
+    },
+    "black": {
+      "actual": 40.0,
+      "projected": 42.0,
+      "difference": 2.0
+    },
+    "mixed": {
+      "actual": 40.0,
+      "projected": 42.0,
+      "difference": 2.0
+    },
+    "other": {
+      "actual": 40.0,
+      "projected": 39.5,
+      "difference": -0.5
+    }
+  },
+  "bandCheck": null,
+  "source": {
+    "script": "scripts/model/validate_out_of_sample.mjs, published by scripts/model/publish_out_of_sample.mjs",
+    "from": "tests/fixtures/model-v81/out-of-sample-raw.json",
+    "sha256": "fixture"
+  },
+  "areas": [
+    {
+      "code": "E06000001",
+      "areaName": "Hartlepool",
+      "type": "Unitary authority",
+      "predicted": {
+        "white_british": 95.04,
+        "white_other": 1.3,
+        "asian": 2.18,
+        "black": 0.33,
+        "mixed": 0.95,
+        "other": 0.2
+      },
+      "actual": {
+        "white_british": 95.04,
+        "white_other": 1.42,
+        "asian": 1.75,
+        "black": 0.48,
+        "mixed": 0.73,
+        "other": 0.59
+      },
+      "error": {
+        "white_british": 0,
+        "white_other": -0.12,
+        "asian": 0.43,
+        "black": -0.15,
+        "mixed": 0.22,
+        "other": -0.39
+      }
+    },
+    {
+      "code": "E06000060",
+      "areaName": "Buckinghamshire",
+      "type": "Unitary authority",
+      "predicted": {
+        "white_british": 73.24,
+        "white_other": 5.98,
+        "asian": 12.51,
+        "black": 2.87,
+        "mixed": 4.64,
+        "other": 0.76
+      },
+      "actual": {
+        "white_british": 72.59,
+        "white_other": 7.35,
+        "asian": 12.35,
+        "black": 2.58,
+        "mixed": 3.54,
+        "other": 1.58
+      },
+      "error": {
+        "white_british": 0.65,
+        "white_other": -1.37,
+        "asian": 0.16,
+        "black": 0.29,
+        "mixed": 1.1,
+        "other": -0.82
+      }
+    },
+    {
+      "code": "E07000117",
+      "areaName": "Burnley",
+      "type": "Shire district",
+      "predicted": {
+        "white_british": 78.35,
+        "white_other": 2.07,
+        "asian": 16.7,
+        "black": 0.33,
+        "mixed": 2.07,
+        "other": 0.48
+      },
+      "actual": {
+        "white_british": 77.9,
+        "white_other": 4.61,
+        "asian": 14.73,
+        "black": 0.35,
+        "mixed": 1.59,
+        "other": 0.83
+      },
+      "error": {
+        "white_british": 0.45,
+        "white_other": -2.54,
+        "asian": 1.97,
+        "black": -0.02,
+        "mixed": 0.48,
+        "other": -0.35
+      }
+    },
+    {
+      "code": "E08000009",
+      "areaName": "Trafford",
+      "type": "Metropolitan borough",
+      "predicted": {
+        "white_british": 73.19,
+        "white_other": 5.37,
+        "asian": 11.45,
+        "black": 3.68,
+        "mixed": 4.64,
+        "other": 1.67
+      },
+      "actual": {
+        "white_british": 72.12,
+        "white_other": 5.63,
+        "asian": 12.58,
+        "black": 3.45,
+        "mixed": 3.76,
+        "other": 2.46
+      },
+      "error": {
+        "white_british": 1.07,
+        "white_other": -0.26,
+        "asian": -1.13,
+        "black": 0.23,
+        "mixed": 0.88,
+        "other": -0.79
+      }
+    },
+    {
+      "code": "E09000001",
+      "areaName": "City of London",
+      "type": "London borough",
+      "predicted": {
+        "white_british": 48.28,
+        "white_other": 19.36,
+        "asian": 17.9,
+        "black": 4.79,
+        "mixed": 6.62,
+        "other": 3.05
+      },
+      "actual": {
+        "white_british": 42.53,
+        "white_other": 26.89,
+        "asian": 16.83,
+        "black": 2.71,
+        "mixed": 5.43,
+        "other": 5.61
+      },
+      "error": {
+        "white_british": 5.75,
+        "white_other": -7.53,
+        "asian": 1.07,
+        "black": 2.08,
+        "mixed": 1.19,
+        "other": -2.56
+      }
+    },
+    {
+      "code": "E09000030",
+      "areaName": "Tower Hamlets",
+      "type": "London borough",
+      "predicted": {
+        "white_british": 21.93,
+        "white_other": 12.11,
+        "asian": 46.84,
+        "black": 9.82,
+        "mixed": 6.24,
+        "other": 3.07
+      },
+      "actual": {
+        "white_british": 22.94,
+        "white_other": 16.46,
+        "asian": 44.42,
+        "black": 7.32,
+        "mixed": 4.97,
+        "other": 3.89
+      },
+      "error": {
+        "white_british": -1.01,
+        "white_other": -4.35,
+        "asian": 2.42,
+        "black": 2.5,
+        "mixed": 1.27,
+        "other": -0.82
+      }
+    },
+    {
+      "code": "W06000001",
+      "areaName": "Isle of Anglesey",
+      "type": "Welsh authority",
+      "predicted": {
+        "white_british": 95.67,
+        "white_other": 1.73,
+        "asian": 0.97,
+        "black": 0.14,
+        "mixed": 1.03,
+        "other": 0.45
+      },
+      "actual": {
+        "white_british": 96.3,
+        "white_other": 1.81,
+        "asian": 0.64,
+        "black": 0.15,
+        "mixed": 0.87,
+        "other": 0.23
+      },
+      "error": {
+        "white_british": -0.63,
+        "white_other": -0.08,
+        "asian": 0.33,
+        "black": -0.01,
+        "mixed": 0.16,
+        "other": 0.22
+      }
+    },
+    {
+      "code": "W06000015",
+      "areaName": "Cardiff",
+      "type": "Welsh authority",
+      "predicted": {
+        "white_british": 72.58,
+        "white_other": 4.88,
+        "asian": 10.98,
+        "black": 3.77,
+        "mixed": 4.35,
+        "other": 3.45
+      },
+      "actual": {
+        "white_british": 73.56,
+        "white_other": 5.64,
+        "asian": 9.65,
+        "black": 3.84,
+        "mixed": 4,
+        "other": 3.31
+      },
+      "error": {
+        "white_british": -0.98,
+        "white_other": -0.76,
+        "asian": 1.33,
+        "black": -0.07,
+        "mixed": 0.35,
+        "other": 0.14
+      }
+    }
+  ]
+}

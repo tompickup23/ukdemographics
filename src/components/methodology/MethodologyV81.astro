@@ -1,0 +1,195 @@
+---
+/**
+ * /methodology/ for model v8.1, built only with MODEL_V81=1 (src/lib/model-evidence.ts).
+ * Every model figure is read from the files the evidence reader returns: the projection
+ * file's methodology string (composed by scripts/model/lib/hp-methodology.mjs), the
+ * published back-test (scripts/model/publish_out_of_sample.mjs), the School Census check
+ * and the ranges metadata. The range wording is quoted from src/lib/projection-ranges.ts,
+ * never written again here, so the page and the place pages say the same thing.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import DistributionChart from "../DistributionChart.astro";
+import MigrationDataSources from "./MigrationDataSources.astro";
+import EvidenceStandard from "./EvidenceStandard.astro";
+import ltim from "../../data/live/ons-ltim.json";
+import { EVIDENCE_GROUPS, GROUP_LABELS, errorRows, fix2, signed2, type V81Evidence } from "../../lib/model-evidence";
+import { CONTROL_TOTAL_SOURCES, CENSUS_SOURCES } from "../../lib/model-v81-sources";
+import { rangeWording } from "../../lib/projection-ranges";
+
+interface Props { evidence: V81Evidence }
+const { evidence: ev } = Astro.props;
+const b = ev.backtest;
+const p = ev.parts;
+const meta = ev.rangesMeta;
+const rest = rangeWording("rest", meta);
+const london = rangeWording("london", meta);
+const num = (n: number) => n.toLocaleString("en-GB");
+
+const rows = errorRows(b.summary);
+const wbi = b.summary.white_british;
+const lon = b.london;
+const out = b.outsideLondon;
+const estimated = b.coverage.estimatedActual.length;
+const summed = b.coverage.successorsSummed.length;
+const moreConcentrated = EVIDENCE_GROUPS.filter((g) => b.dissimilarity[g].difference > 0);
+const band = b.bandCheck ?? null;
+const peak = (ltim as any).headline.peak;
+const school = ev.school;
+const wales = ev.counts.wales;
+---
+
+<BaseLayout title="Methodology" description={`How the UK Demographics projection model ${ev.version} works: Hamilton-Perry ratios for ${num(ev.counts.all)} councils, control totals, a back-test of every council and ranges built from its errors.`}>
+  <h1>Methodology</h1>
+
+  <section id="model">
+    <h2>Hamilton-Perry cohort change ratio model, {ev.version}</h2>
+    <p>UK Demographics projects the ethnic make-up of every council with the Hamilton-Perry method. It takes the change in each cohort between the 2011 and 2021 Censuses, by single year of age, sex and 20 ethnic groups, and carries that change forward a decade at a time. The projections run to 2061.</p>
+    <p><strong>Model {ev.version} covers all {num(ev.counts.all)} councils: {num(ev.counts.england)} in England and {num(wales)} in Wales.</strong> The previous model projected 269 of them itself and carried the other 49 from an earlier run that its code could not reproduce. Every council on this site now comes from one run of one model.</p>
+  </section>
+
+  <section id="data">
+    <h2>How each council's base is built</h2>
+    <p>{p.base2021}</p>
+    {p.estimated && <p>{p.estimated}</p>}
+    <p>{p.base2011}</p>
+    {p.successors && <p>{p.successors}</p>}
+    <p>{p.dimensions}</p>
+    <table class="method-table">
+      <caption>Census tables the bases and the back-test read</caption>
+      <thead><tr><th scope="col">Table</th><th scope="col">Publisher and title</th><th scope="col">Used for</th></tr></thead>
+      <tbody>
+        {CENSUS_SOURCES.map((s) => <tr><th scope="row">{s.edition}</th><td>{s.publisher}, <a href={s.url}>{s.title}</a></td><td>{s.use}</td></tr>)}
+      </tbody>
+    </table>
+  </section>
+
+  <section id="control-totals">
+    <h2>Control totals</h2>
+    <p>Each council's projected population is held to a control total by sex, single year of age and year. The control totals are UKD's own construction from published ONS and Welsh Government series. They are not an ONS or Welsh Government projection.</p>
+    {p.byYear && <p>{p.byYear}</p>}
+    {p.extension && <p>{p.extension}</p>}
+    <h3>Sources of the control totals</h3>
+    <ul class="source-list">
+      {CONTROL_TOTAL_SOURCES.map((s) => <li><strong>{s.publisher}, <a href={s.url}>{s.title}</a></strong>, edition {s.edition}, released {s.released}: {s.table}, file <code>{s.file}</code>. Used for {s.use}.</li>)}
+    </ul>
+  </section>
+
+  <section id="cap">
+    <h2>The age and sex cap</h2>
+    <p>{p.cap}</p>
+    <p>What this changes: the projected age structure of every council is the control totals', not the one the ratios produce. Because each age and sex cell is scaled by its own factor, a council's overall ethnic shares move too: where the control totals hold more people at an age than the ratios do, the ethnic mix at that age counts for more. The previous model scaled each council's total by one factor a year, which kept the ratios' age structure and moved only the level.</p>
+  </section>
+
+  <section id="validation">
+    <h2>The back-test: every council, 2001 and 2011 to 2021</h2>
+    <p><strong>The test fits on 2001 to 2011 and forecasts 2021.</strong> Cohort change ratios are built from the Census 2001 and Census 2011 populations, projected one decade forward with the same code and settings as the published model, and scored against Census 2021. The fitting window never touches the target, so the error is a real forecast error. Ratios are fitted at the 16 groups common to all three censuses and scored on the six broad groups, the only classification stable across all three.</p>
+    <p><strong>It scores all {num(b.areasScored)} councils</strong>, {num(b.coverage.byCountry.E ?? 0)} in England and {num(b.coverage.byCountry.W ?? 0)} in Wales. {summed} councils whose code changed after 2011 are scored on the summed counts of their 2011 districts on both sides. {estimated} councils are scored against an estimated 2021 base, because the Census table the model uses suppresses them. The step is capped to {b.capMode === "age-sex" ? "each council's actual Census 2021 population by sex and single year of age" : "each council's actual Census 2021 population"}, which is the best any cap can do, so these errors are the smallest a capped projection could carry, not the error a projection capped to a forecast carries.</p>
+    <p><strong>Result: MAE {fix2(wbi.mae)} points on the White British share, with a mean bias of {signed2(wbi.bias)} points.</strong> The previous model's test covered only English councils whose code had not changed. The ratio settings, which this model keeps, were chosen on that test: {p.ratios}</p>
+
+    <table class="method-table">
+      <caption>Back-test error by group, Census 2021 target, {num(b.areasScored)} councils, percentage points</caption>
+      <thead><tr><th scope="col">Group</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">RMSE</th></tr></thead>
+      <tbody>
+        {rows.map((r) => <tr><th scope="row">{r.label}</th><td>{r.mae}</td><td>{r.bias}</td><td>{r.rmse}</td></tr>)}
+      </tbody>
+    </table>
+
+    <DistributionChart
+      id="backtest-wbi-error"
+      title={`Back-test error on the White British share, ${num(b.areasScored)} councils`}
+      values={b.areas.map((a) => a.error.white_british)}
+      step={1}
+      axisLabel="Projected minus actual White British share, percentage points"
+      unit=" pts"
+      markers={[{ at: 0, label: "No error" }]}
+      source="UK Demographics back-test, model v8.1: ratios from Census 2001 (ST101) and Census 2011 (DC2101EW), scored against Census 2021"
+      note="Below zero, the model projected a lower White British share than the Census found."
+    />
+
+    <h3>By type of council</h3>
+    <table class="method-table">
+      <caption>White British back-test error by type of council, percentage points</caption>
+      <thead><tr><th scope="col">Type of council</th><th scope="col">Councils</th><th scope="col">MAE</th><th scope="col">Bias</th></tr></thead>
+      <tbody>
+        {b.types.map((t) => <tr><th scope="row">{t}</th><td>{b.byType[t].n}</td><td>{fix2(b.byType[t].white_british.mae)}</td><td>{signed2(b.byType[t].white_british.bias)}</td></tr>)}
+      </tbody>
+    </table>
+
+    <h3>London apart</h3>
+    <p>The error is not spread evenly. In the {lon.n} London boroughs the model projected a White British share {fix2(Math.abs(lon.white_british.bias))} points {lon.white_british.bias < 0 ? "too low" : "too high"} on average, against {signed2(out.white_british.bias)} points in the {num(out.n)} councils outside London. A single national figure hides both.</p>
+    <table class="method-table">
+      <caption>Back-test error, London boroughs and the rest of England and Wales, percentage points</caption>
+      <thead>
+        <tr><th scope="col" rowspan="2">Group</th><th scope="colgroup" colspan="2">London ({lon.n})</th><th scope="colgroup" colspan="2">Outside London ({num(out.n)})</th></tr>
+        <tr><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">MAE</th><th scope="col">Bias</th></tr>
+      </thead>
+      <tbody>
+        {EVIDENCE_GROUPS.map((g) => <tr><th scope="row">{GROUP_LABELS[g]}</th><td>{fix2(lon[g].mae)}</td><td>{signed2(lon[g].bias)}</td><td>{fix2(out[g].mae)}</td><td>{signed2(out[g].bias)}</td></tr>)}
+      </tbody>
+    </table>
+  </section>
+
+  <section id="uncertainty">
+    <h2>Ranges</h2>
+    <p>Place pages show a range for each of the six groups in 2031 and 2041, read from the errors of the back-test above. For each council and group the miss is divided by a scale known before the forecast: how far that group's share moved in the council in the decade before, plus the median such move. The range is a quantile of those scaled misses, taken with the conformal rule (the k-th smallest of n, with k the level times n plus one, rounded up), so that it would have held the outcome in the stated share of councils.</p>
+    <p><strong>Outside London</strong> the ranges are calibrated on the {num(meta.strata.rest.areas)} councils of {meta.strata.rest.calibratedOn}. {rest.sentence}</p>
+    <p><strong>In London</strong> the ranges are calibrated on the {meta.strata.london.areas} {meta.strata.london.calibratedOn} alone. {london.sentence}</p>
+    <p>{meta.horizonRule} {meta.shelfLife}</p>
+  </section>
+
+  <section id="correction">
+    <h2>Correction: the simulation bands</h2>
+    <p><strong>Until model {ev.version}, this page and every place page showed 80 and 95 per cent simulation intervals around each projection. They were wrong.</strong> They came from rerunning one model with a small fixed noise on its cohort change ratios, so they measured how far runs of the same model disagreed, not how far the model misses.{band ? ` Rerun on the back-test (${num(band.simulations)} runs per council), the band held the Census 2021 White British share in ${band.all.inside80} per cent of councils at 80 per cent and ${band.all.inside95} per cent at 95 per cent. A band that states a level has to hold the outcome that often.` : ""} The bands are withdrawn, and the ranges above, built from how far the method actually missed, replace them.</p>
+  </section>
+
+  <section id="adjustments">
+    <h2>Hand adjustments applied to the raw ratios</h2>
+    <ul>
+      <li><strong>Shrinkage toward the national ratio and a growth ceiling.</strong> Each local ratio is pulled toward the national ratio for its group, age and sex, weighted by the size of the 2011 cell it rests on, and no ratio may exceed {fix2(b.settings.CCR_CEILING)} a decade (K={b.settings.SHRINK_K}). Both settings were chosen on the back-test.</li>
+      {p.brexit && <li><strong>White Other after Brexit.</strong> {p.brexit} This is a judgement about migration after free movement ended, not an observation, and the back-test cannot referee it: it forecasts 2021, so the years after Brexit fall inside its target.</li>}
+      {p.school && <li><strong>School Census calibration.</strong> {p.school} This is why the School Census cannot also serve as an independent test of the model.</li>}
+    </ul>
+    <p>The first is set by evidence. The other two are judgements that the data held here cannot test.</p>
+    <p><strong>School Census check.</strong> DfE School Census data gives a check for ages 4 to 15: MAE {fix2(school.mae)} points across {school.areas} councils, and {fix2(school.byGroup.white_british.mae)} points on the White British share{school.worstGroup === "white_british" ? ", the worst of any group" : ""}. It is a consistency check, not a test, because the model uses the same School Census as a calibration input.</p>
+  </section>
+
+  <section id="two-models">
+    <h2>A second model</h2>
+    <p>Where 2051 is publishable, place pages also show the 2051 endpoint of a cohort-component projection, which models births, deaths and migration separately and moves each group's fertility halfway to the national rate by 2061. Hamilton-Perry is the central projection because it imposes no convergence and is the method the back-test measures. The gap between the two models is a measure of how much the answer depends on the method, which no range on this site includes.</p>
+  </section>
+
+  <MigrationDataSources />
+
+  <section id="reproducibility">
+    <h2>Reproducibility</h2>
+    <p>The whole model runs in one command, <code>npm run model:v81</code>: the bases, the control totals, the School Census check, the projection, the back-test and the ranges, each writing a record of its options and the sha256 of every input it read. The inputs are not distributed with this site: they sit outside version control, listed with their sha256 in <code>data/model/INPUTS.json</code>, so a fresh checkout cannot rerun the model. The code and the outputs are in the repository.</p>
+  </section>
+
+  <section id="limitations">
+    <h2>Known limitations</h2>
+    <ul>
+      <li>The ratios carry the 2011 to 2021 decade forward, migration included, and cannot separate migration from births and deaths. ONS's net migration estimate peaked at {num(peak.net_migration_all)} in the {peak.period_long}, after that decade, so the level of migration the ratios carry is not the level seen since.</li>
+      <li>The back-test is one ten-year step, so 2031 is the only year it measures. The 2041 ranges rest on the horizon rule stated above, and 2051 and 2061 carry no range.</li>
+      <li>The back-test caps each council to its actual 2021 population, which no projection knows in advance, so its errors, and the ranges built from them, are the least a projection could carry.</li>
+      <li>London's ranges carry no stated level: {meta.strata.london.areas} boroughs are too few for the back-test to support one.</li>
+      {moreConcentrated.length > 0 && <li>The method concentrates groups more than reality did. In the back-test the index of dissimilarity, how unevenly a group is spread across councils, came out higher than the Census found for {moreConcentrated.length === EVIDENCE_GROUPS.length ? "every group" : moreConcentrated.map((g) => GROUP_LABELS[g]).join(", ")}. The ranges measure how far each council's share missed, not this.</li>}
+      {estimated > 0 && <li>The 2021 bases of {estimated} councils are estimates fitted to Census totals, not observations, and the back-test scores them against those estimates.</li>}
+      <li>The School Census calibration and check use the {school.edition} School Census. A later edition is not incorporated.</li>
+      <li>Not peer-reviewed.</li>
+      <li>The 2021 Census was taken during the COVID-19 pandemic, which may distort the base for some groups and places.</li>
+    </ul>
+  </section>
+
+  <EvidenceStandard ranges />
+
+  <section id="references">
+    <h2>References</h2>
+    <ul>
+      <li>Hauer, M.E. (2019) "Population projections for U.S. counties by age, sex, and race controlled to shared socioeconomic pathway", <i>Scientific Data</i>, 6, 190005. Available at: <a href="https://doi.org/10.1038/sdata.2019.5">https://doi.org/10.1038/sdata.2019.5</a>.</li>
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .source-list code { overflow-wrap: anywhere; }
+</style>
