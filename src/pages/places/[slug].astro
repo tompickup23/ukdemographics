@@ -1,6 +1,7 @@
 ---
 import { taxSiteLineParts, taxSiteLinks } from "../../lib/tax-site-links";
-import { densityAnswerLines } from "../../lib/area-density";
+import { densityAnswerLines, getAreaDensity } from "../../lib/area-density";
+import { LIST_COUNCILS, councilListLinks } from "../../lib/council-lists";
 import { buildPublicPlaceRegionPath } from "../../lib/site";
 import { countyForDistrict, countyPath } from "../../lib/counties";
 import { CARD_LICENCE_METADATA } from "../../lib/map/card-licence";
@@ -510,6 +511,17 @@ const densityLines = densityAnswerLines(area.areaCode);
 // guards read (pyramidCodes() and changeCodes()), under the ONS name's slug.
 const placePyramid = pyramidFor(area.areaCode);
 const placeChange = changeFor(area.areaCode);
+// Links to the council lists (R632): every council in England and Wales A to Z on the
+// measure beside them, unfiltered, since the text says "every council". Each is listed only
+// where the box shows that figure for this council: density and median age come from the
+// MYE5 row (the facts list), whether or not the density card is drawn.
+const onCouncilLists = LIST_COUNCILS.some((c) => c.code === area.areaCode);
+const placeDensity = getAreaDensity(area.areaCode);
+const councilLists = onCouncilLists && placeMye
+  ? councilListLinks().filter((l) =>
+      l.key === "population" || l.key === "change"
+      || ((l.key === "density" || l.key === "medianAge") && placeDensity != null))
+  : [];
 const populationLinks = [
   ...(placePyramid ? [{
     href: pyramidPath(area.areaName),
@@ -736,6 +748,11 @@ const contentsGroups = SECTION_GROUPS
           <p class="place-answer-source">
             Source: {MYE_SOURCE_LINE}. Change since mid-{placeMye.baseYear} from the same series{placeMye.density != null ? "; density from table MYE5" : ""}.
           </p>
+          {councilLists.length > 0 && (
+            <ul class="place-answer-lists" aria-label="Every council in England and Wales on one measure">
+              {councilLists.map((l) => <li><a href={l.href}>{l.text}</a></li>)}
+            </ul>
+          )}
           {populationAnswer && (
             <section class="place-question" aria-labelledby="place-question-title">
               <h2 id="place-question-title" class="place-question-title">{populationAnswer.heading}</h2>
@@ -2014,6 +2031,10 @@ const contentsGroups = SECTION_GROUPS
   .place-answer-fact-source { font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; }
   .place-answer-links { margin: 0.6rem 0 0; font-size: 0.9rem; color: var(--muted); }
   .place-answer-source:has(+ .place-question) { margin-bottom: 0.6rem; }
+  .place-answer-source:has(+ .place-answer-lists) { margin-bottom: 0.4rem; }
+  .place-answer-lists { margin: 0 0 0.9rem; padding-left: 1.1rem; display: grid; gap: 0.15rem; font-size: 0.85rem; line-height: 1.5; }
+  .place-answer-lists a { display: inline-block; padding-block: 0.15rem; }
+  .place-answer-lists:has(+ .place-question) { margin-bottom: 0.6rem; }
   .place-question { margin: 0 0 0.9rem; }
   .place-question-title { margin: 0 0 0.3rem; font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; line-height: 1.3; color: var(--ink); }
   .place-question-text { margin: 0; font-size: 0.88rem; line-height: 1.55; color: var(--ink); }

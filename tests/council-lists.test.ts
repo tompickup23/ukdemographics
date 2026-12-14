@@ -9,13 +9,15 @@ import {
   LIST_COUNCILS,
   LIST_KEYS,
   LIST_REGIONS,
+  LIST_REGION_OPTIONS,
   LIST_YEAR,
   PUBLISHED_DAY,
   PUBLISHED_ISO,
-  changeFigures
+  changeFigures,
+  councilListLinks
 } from "../src/lib/council-lists";
 import { PLACE_COUNT } from "../src/lib/coverage";
-import { getIndexableSitePaths } from "../src/lib/site";
+import { buildPublicPlaceRegionPath, getIndexableSitePaths, getPublicPlaceRegions } from "../src/lib/site";
 import { buildSearchIndex, indexedPaths } from "../src/lib/site-search";
 import { fitDescription, DESCRIPTION_MAX } from "../src/lib/meta-description";
 import { siteMembersOf } from "../src/lib/areas/registry";
@@ -235,5 +237,57 @@ describe("the pages", () => {
     const markup = fs.readFileSync("src/components/CouncilListPage.astro", "utf8").split(/^---$/m).slice(2).join("---").replace(/<style>[\s\S]*<\/style>/, "");
     expect(DASHES.test(markup)).toBe(false);
     expect(RANKING_WORDS.test(markup.replace(/<script[\s\S]*<\/script>/, ""))).toBe(false);
+  });
+});
+
+describe("links to the lists from place, region and county pages", () => {
+  it("the region options match the filter and the region pages, so ?region=<slug> opens the right one", () => {
+    expect(LIST_REGION_OPTIONS.map((o) => o.name)).toEqual(LIST_REGIONS);
+    for (const o of LIST_REGION_OPTIONS) {
+      expect(registry.groups[o.code].name).toBe(o.name);
+      expect(o.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+    }
+    // Every region page (the English regions and Wales) has an option, and its slug is the page's.
+    const regionPages = getPublicPlaceRegions().map((r) => r.regionName);
+    expect(new Set(regionPages)).toEqual(new Set(LIST_REGIONS));
+    for (const o of LIST_REGION_OPTIONS) expect(buildPublicPlaceRegionPath(o.name)).toBe(`/places/regions/${o.slug}/`);
+    expect(new Set(LIST_REGION_OPTIONS.map((o) => o.slug)).size).toBe(LIST_REGION_OPTIONS.length);
+  });
+
+  it("without a region: one unfiltered link to each list, saying what the reader gets", () => {
+    const links = councilListLinks();
+    expect(links.map((l) => l.href)).toEqual(LIST_KEYS.map((k) => LISTS[k].path));
+    expect(links.map((l) => l.text)).toEqual([
+      "Population of every council, A to Z",
+      `Change since mid-${LIST_BASE_YEAR} for every council, A to Z`,
+      "People per square kilometre in every council, A to Z",
+      "Median age of every council, A to Z",
+    ]);
+  });
+
+  it("with a region: each list opened with the region filter set, and the region named", () => {
+    const nw = councilListLinks("North West");
+    expect(nw.map((l) => l.href)).toEqual(LIST_KEYS.map((k) => `${LISTS[k].path}?region=north-west`));
+    expect(nw[0].text).toBe("Population of every council in the North West, A to Z");
+    const wales = councilListLinks("Wales");
+    expect(wales.map((l) => l.href)).toEqual(LIST_KEYS.map((k) => `${LISTS[k].path}?region=wales`));
+    expect(wales[3].text).toBe("Median age of every council in Wales, A to Z");
+    expect(() => councilListLinks("Lancashire")).toThrow(/not a region/);
+  });
+
+  it("put no dash, loaded word or ranking word in any link text", () => {
+    for (const r of [undefined, ...LIST_REGIONS]) {
+      for (const l of councilListLinks(r)) {
+        expect(DASHES.test(l.text), l.text).toBe(false);
+        expect(LOADED_WORDS.test(l.text), l.text).toBe(false);
+        expect(RANKING_WORDS.test(l.text), l.text).toBe(false);
+      }
+    }
+  });
+
+  it("are drawn by the place, region and county templates", () => {
+    expect(fs.readFileSync("src/pages/places/[slug].astro", "utf8")).toContain("councilListLinks()");
+    expect(fs.readFileSync("src/pages/places/regions/[region].astro", "utf8")).toContain("councilListLinks(regionName)");
+    expect(fs.readFileSync("src/pages/places/counties/[county].astro", "utf8")).toContain("councilListLinks(region)");
   });
 });
