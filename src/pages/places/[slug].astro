@@ -82,6 +82,7 @@ import {
   modelProvenance,
 } from "../../lib/search-listing";
 import { consistentBandSeries } from "../../lib/projection-consistency";
+import { placeRange, projectionRangesEnabled } from "../../lib/projection-ranges";
 import { describeRank } from "../../lib/percentile";
 import { comparisonPhrase } from "../../lib/areas/dataset-coverage";
 import {
@@ -408,6 +409,10 @@ const publishableTimeline = (ethnicTimeline ?? []).filter(
   (t: any) => !t.isProjection || (projHorizon !== null && Number(t.year) <= projHorizon)
 );
 
+// Model v8.1 projection ranges, behind PROJECTION_RANGES=1 (src/lib/projection-ranges.ts):
+// 2031 and 2041 only, never past the area's horizon. Null with the flag off.
+const projRange = placeRange(area.areaCode, projHorizon);
+
 const ethChartLines = publishableTimeline.length > 0
   ? (Object.keys(GROUP_LABELS) as Array<keyof typeof GROUP_LABELS>)
       .filter((g) => Math.max(...publishableTimeline.map((t: any) => t.groups[g] ?? 0)) > 3)
@@ -415,6 +420,9 @@ const ethChartLines = publishableTimeline.length > 0
         label: GROUP_LABELS[g],
         color: GROUP_COLORS[g],
         points: publishableTimeline.map((t: any) => ({ year: Number(t.year), value: t.groups[g] ?? 0 })),
+        ...(projRange
+          ? { range: projRange.points.filter((p) => p.group === g).map(({ year, low, high }) => ({ year, low, high })) }
+          : {}),
       }))
   : [];
 
@@ -440,8 +448,10 @@ const ethConfidenceBandPoints = consistentBandSeries(
   ethConfidenceBandRaw.filter((b) => projHorizon !== null && b.year <= projHorizon),
   (year) => projData?.projections?.[String(year)]?.white_british ?? null
 );
+// With PROJECTION_RANGES=1 the stochastic band is not shown, whether or not the area
+// has a v8.1 range: it held the 2021 outcome in about half of areas (R657).
 const ethConfidenceBand =
-  ethConfidenceBandPoints.length > 0 ? ethConfidenceBandPoints : undefined;
+  ethConfidenceBandPoints.length > 0 && !projectionRangesEnabled() ? ethConfidenceBandPoints : undefined;
 
 const relChartLines = religionData
   ? (() => {
@@ -967,9 +977,14 @@ const contentsGroups = SECTION_GROUPS
           yLabel="%"
           height={260}
           source="Census 2011 and Census 2021 (ONS) observed; 2031 onward projected by the Hamilton-Perry model. See /methodology/ for the known limitations."
-          takeaway={`Line chart of ethnic group shares in ${area.areaName}. Census 2011 and 2021 observed, then projected to ${projHorizon ?? 2021}. White British is ${fmtPct(wbi2021)} at the 2021 Census${wbi2051 != null ? `, projected ${fmtPct(wbi2051)} for 2051` : ""}.`}
+          takeaway={`Line chart of ethnic group shares in ${area.areaName}. Census 2011 and 2021 observed, then projected to ${projHorizon ?? 2021}. White British is ${fmtPct(wbi2021)} at the 2021 Census${wbi2051 != null ? `, projected ${fmtPct(wbi2051)} for 2051` : ""}.${projRange ? ` Whiskers at ${[...new Set(projRange.points.map((p) => p.year))].join(" and ")} show the projection range; the table gives each low and high.` : ""}`}
+          rangeLabel={projRange?.wording.label}
         />
-      </div>
+      </div>{projRange && (
+        <p class="section-note projection-range-note" data-range-stratum={projRange.stratum}>
+          <strong>{projRange.wording.label}.</strong> {projRange.wording.sentence} {projRange.horizonRule}
+        </p>
+      )}
       {publishableTimeline.length > 0 && (
         <div class="chart-holder" style="margin-top: 1.25rem;">
           <EthnicityTimeline timeline={publishableTimeline as any} areaName={area.areaName} />

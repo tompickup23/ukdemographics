@@ -1,7 +1,8 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
-import { COLUMNS, SOURCES, placeCodes, placeCsvPath } from "../../lib/place-downloads";
+import { COLUMNS, SOURCES, placeColumns, placeCodes, placeCsvPath, type PlaceColumn } from "../../lib/place-downloads";
+import { projectionRanges, projectionRangesSource } from "../../lib/projection-ranges";
 import { SITE_URL, buildAbsoluteUrl } from "../../lib/site";
 import { formatPlaceCount } from "../../lib/coverage";
 import rawProjections from "../../data/live/ethnic-projections.json";
@@ -24,6 +25,29 @@ const COLUMN_NOTES: Record<(typeof COLUMNS)[number], string> = {
   source_id: "Key into sources.csv: publisher, table, edition, file and its SHA-256.",
   source_locator: "Sheet and row of the source workbook, the Census area code, or the 2011 districts summed for a council formed since."
 };
+
+// Model v8.1 projection ranges, only when PROJECTION_RANGES=1 (src/lib/projection-ranges.ts).
+// With the flag off the columns, notes and sources below are exactly as before.
+const ranges = projectionRanges();
+const columns = placeColumns();
+// The sentence that closes the lead. The whitespace is the built page's own, so the
+// default build is byte for byte what it was before the flag existed.
+const dataScope = ranges
+  ? "\nThese files hold observed figures, and the projected share of each group for 2031 and 2041 with the low and high of its range.\n"
+  : "\n    These files hold observed figures only. The projections on place pages are not included.\n";
+const rangeSources = ranges ? [projectionRangesSource(ranges.meta)] : [];
+const columnNotes: Record<PlaceColumn, string> = ranges
+  ? {
+      ...COLUMN_NOTES,
+      measure: `${COLUMN_NOTES.measure.replace(" or census_ethnic_group.", ", census_ethnic_group or projected_ethnic_group_share.")} projected_ethnic_group_share is modelled, not observed.`,
+      period: `${COLUMN_NOTES.period} For projected_ethnic_group_share, the projection year.`,
+      value: `${COLUMN_NOTES.value} For projected_ethnic_group_share, the model's central projection.`,
+      unit: COLUMN_NOTES.unit.replace("persons per square kilometre.", "persons per square kilometre, or per cent of residents."),
+      source_locator: `${COLUMN_NOTES.source_locator} For projected_ethnic_group_share, the stratum of the range and its level: rest with the stated level, or london with none.`,
+      low: "projected_ethnic_group_share only: the low end of the projection range for 2031 or 2041. Blank on every other row.",
+      high: "projected_ethnic_group_share only: the high end of the projection range for 2031 or 2041. Blank on every other row."
+    }
+  : (COLUMN_NOTES as Record<PlaceColumn, string>);
 
 const title = "Download the data";
 const description = `CSV downloads of ONS mid-year population estimates and Census ethnic group counts for ${formatPlaceCount()}, with sources, tables and file hashes.`;
@@ -66,9 +90,7 @@ const structuredData = [
   <h1>{title}</h1>
   <p class="desc">
     Published figures for {formatPlaceCount()}, one row per figure, in CSV. Every row names its source table, and
-    <a href="/data/sources.csv">sources.csv</a> gives the publisher, edition, file name and SHA-256 hash of each workbook.
-    These files hold observed figures only. The projections on place pages are not included.
-  </p>
+    <a href="/data/sources.csv">sources.csv</a> gives the publisher, edition, file name and SHA-256 hash of each workbook.{dataScope}</p>
 
   <section class="dl-section">
     <h2>Files</h2>
@@ -103,10 +125,10 @@ const structuredData = [
   <section class="dl-section">
     <h2>Columns</h2>
     <dl class="dl-columns">
-      {COLUMNS.map((c) => (
+      {columns.map((c) => (
         <div>
           <dt><code>{c}</code></dt>
-          <dd>{COLUMN_NOTES[c]}</dd>
+          <dd>{columnNotes[c]}</dd>
         </div>
       ))}
     </dl>
@@ -115,7 +137,7 @@ const structuredData = [
   <section class="dl-section">
     <h2>Sources</h2>
     <ul class="dl-sources">
-      {SOURCES.map((s) => (
+      {[...SOURCES, ...rangeSources].map((s) => (
         <li>
           <code>{s.id}</code>: {s.publisher}, {s.title}, table {s.table}{s.edition ? `, ${s.edition}` : ""}. {s.note}
           {" "}<a href={s.url} rel="noopener">Source</a>
