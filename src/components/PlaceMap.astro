@@ -13,7 +13,7 @@ import RaceBar from "./RaceBar.astro";
 import { areaName } from "../lib/map/geo";
 import { GROUPS, censusShares, placeMap, populationCount, summarySentences, yearLabel } from "../lib/map/place";
 import { cardPath, placeCardSpecs, placeSlug, renderCard } from "../lib/map/cards";
-import type { IndicatorId } from "../lib/map/indicators";
+import { PROJECTED_YEARS, type IndicatorId } from "../lib/map/indicators";
 
 interface Props {
   code: string;
@@ -48,6 +48,8 @@ const segments = (s: Record<string, number> | null) =>
   s ? GROUPS.map((g) => ({ label: g.label, pct: s[g.key] / 100, colour: g.colour })) : [];
 const barLabel = (n: string, y: number, s: Record<string, number> | null) =>
   s ? `${n}, Census ${y}: ${GROUPS.map((g) => `${g.label} ${s[g.key].toFixed(1)}%`).join(", ")}.` : `${n}, Census ${y}: no figure.`;
+// The projected years on the year control: the model's central projection, never a range.
+const projYears = eth.years.filter((y) => PROJECTED_YEARS.includes(y));
 const ethRows = pm.members.map((c) => {
   const s11 = censusShares(c, 2011), s21 = censusShares(c, 2021);
   const w11 = eth.ind.value(c, 2011), w21 = eth.ind.value(c, 2021);
@@ -59,6 +61,7 @@ const ethRows = pm.members.map((c) => {
     w11,
     w21,
     change: w11 != null && w21 != null ? w21 - w11 : null,
+    projected: projYears.map((y) => eth.ind.value(c, y)),
     census: [
       { y: 2011, s: s11, label: barLabel(areaName(c), 2011, s11), segs: segments(s11), cells: GROUPS.map((g) => (s11 ? pc(s11[g.key]) : "n/a")) },
       { y: 2021, s: s21, label: barLabel(areaName(c), 2021, s21), segs: segments(s21), cells: GROUPS.map((g) => (s21 ? pc(s21[g.key]) : "n/a")) }
@@ -66,6 +69,8 @@ const ethRows = pm.members.map((c) => {
   };
 });
 const ethNotes = eth.ind.notes(2021, pm.frame.members);
+const projNotes = projYears.length ? eth.ind.notes(projYears[0], pm.frame.members) : [];
+const projSource = projYears.length ? eth.ind.source(projYears[0]) : "";
 // The portrait share card for each measure (maps plan Stage 3, I20): a WebP on the page
 // and a plain link to the PNG, so the link works with no script. Built in the BUILD_OG=1 pass.
 const cards = Object.fromEntries(pm.measures.map((m) => {
@@ -135,13 +140,13 @@ const ethLabels = eth.years.map((y) => yearLabel(eth.ind, y));
         </div>
 
         <div class="pm-panel" role="tabpanel" id="pm-panel-e" data-m="e" aria-labelledby="pm-tab-e">
-          <h3>Ethnic groups in {name}, 2011 and 2021</h3>
+          <h3>Ethnic groups in {name}, 2011 and 2021{projYears.length > 0 && `, and projected to ${projYears[projYears.length - 1]}`}</h3>
           <div class="pm-year">
             <label for="pm-range-e">Year</label>
-            <input type="range" id="pm-range-e" data-m="e" min="0" max={eth.years.length - 1} step="1" value={eth.years.length - 1} data-years={eth.years.join(" ")} data-labels={ethLabels.join("|")} aria-valuetext={ethLabels[ethLabels.length - 1]} />
-            <output data-m="e" for="pm-range-e">{ethLabels[ethLabels.length - 1]}</output>
+            <input type="range" id="pm-range-e" data-m="e" min="0" max={eth.years.length - 1} step="1" value={eth.years.indexOf(eth.year)} data-years={eth.years.join(" ")} data-labels={ethLabels.join("|")} aria-valuetext={ethLabels[eth.years.indexOf(eth.year)]} />
+            <output data-m="e" for="pm-range-e">{ethLabels[eth.years.indexOf(eth.year)]}</output>
           </div>
-          <p class="pm-note">The map shows the White British share. The bars show all six groups, on one scale, for each council in 2011 and 2021.</p>
+          <p class="pm-note">The map shows the White British share{projYears.length > 0 && `, at the Censuses and as projected for ${projYears.join(" and ")}`}. The bars show all six groups, on one scale, for each council in 2011 and 2021.{projYears.length > 0 && " A projected year is the model's central projection, not a count; the range around it is in the ethnic composition section below, and no range is drawn on the map."}</p>
           <ul class="pm-legend" aria-label="Ethnic groups">
             {GROUPS.map((g) => (<li><span class="pm-swatch" style={`background:${g.colour}`}></span>{g.label}</li>))}
           </ul>
@@ -162,16 +167,16 @@ const ethLabels = eth.years.map((y) => yearLabel(eth.ind, y));
               </div>
             ))}
           </div>
-          <div class="pm-table-wrap">
+          <div class="pm-table-wrap pm-scroll" tabindex="0" role="region" aria-label="White British share, A to Z, table">
             <table class="pm-table">
               <caption>White British share of usual residents, A to Z. Census counts. Source: ONS Census 2011 table KS201EW and Census 2021 table TS021.{ethNotes.length > 0 && ` ${ethNotes.join(" ")}`}</caption>
-              <thead><tr><th scope="col">Council</th><th scope="col">2011</th><th scope="col">2021</th><th scope="col">Change</th></tr></thead>
+              <thead><tr><th scope="col">Council</th><th scope="col">2011</th><th scope="col">2021</th><th scope="col">Change</th>{projYears.map((y) => <th scope="col">{y} projection</th>)}</tr></thead>
               <tbody>
                 {ethRows.map((r) => (
-                  <tr class={r.code === code ? "pm-focus" : undefined}><th scope="row">{r.name}</th><td>{pc(r.w11)}</td><td>{pc(r.w21)}</td><td>{signed(r.change, " pts")}</td></tr>
+                  <tr class={r.code === code ? "pm-focus" : undefined}><th scope="row">{r.name}</th><td>{pc(r.w11)}</td><td>{pc(r.w21)}</td><td>{signed(r.change, " pts")}</td>{r.projected.map((v) => <td>{pc(v)}</td>)}</tr>
                 ))}
               </tbody>
-            </table>
+            </table>{projYears.length > 0 && <p class="pm-note">Projected columns: {projSource}. {projNotes.join(" ")}</p>}
           </div>
           <details class="pm-details">
             <summary>All six groups, 2011 and 2021</summary>

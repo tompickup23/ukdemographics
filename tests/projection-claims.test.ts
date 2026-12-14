@@ -164,7 +164,7 @@ describe("projection figures ledger: no claim evaluates to NaN against a candida
     }
     expect(i).toBeGreaterThan(0);
     expect(finiteOrNone({ ...model, projections: sparse })).toEqual([]);
-    const arab = claims.find((c) => c.id === "arab-population-projections-05")!;
+    const arab = claims.find((c) => c.id === "arab-population-projections-06")!;
     expect(Number.isFinite(derive({ ...model, projections: sparse }, arab.derivation!))).toBe(true);
   });
 
@@ -204,41 +204,36 @@ describe("projection figures ledger: rules agree with the site's own", () => {
 });
 
 describe("projection figures ledger: a moved figure is caught", () => {
-  it("fails the Birmingham 2051 claims, and only claims that read it, when the projection moves", () => {
+  it("fails the Birmingham 2051 claims, and only claims that read Birmingham or a national weighting, when the projection moves", () => {
     const moved = structuredClone(projections) as any;
     moved.areas.E08000025.projections["2051"].white_british = 12.3;
     const m: ModelOutputs = { ...model, projections: moved };
-    const failing = claims
-      .filter((c) => c.status === "current" && !supports(c, derive(m, c.derivation!)))
-      .map((c) => c.quote);
-    expect(failing).toContain("Hamilton-Perry projects 14.9% by 2051");
-    expect(failing).toContain("| 2051 | 14.9% |");
-    expect(failing).toContain('stat_value: "43% → 15%"');
-    // "under 15%" still holds at 12.3%.
-    expect(failing).not.toContain('headline: "Birmingham: 43% White British today, projected under 15% by 2051"');
-    // Birmingham also sits in the weighted current-run share and in the band-miss count.
-    expect([...new Set(failing)].sort()).toEqual(
-      [
-        "Hamilton-Perry projects 14.9% by 2051",
-        "| 2051 | 14.9% |",
-        'stat_value: "43% → 15%"',
-        "The Hamilton-Perry model projects 14.9% White British by 2051",
-        "across the 263 areas the current model produces 2051 is 54.3%",
-        "the published 2051 share of 56.3% falls to 54.3% across the 263 areas the current model actually produces",
-        "The projection falls outside its own band in 8% of area-years, down from 71%",
-        "45 of the 68 are under a quarter of a percentage point",
-        "68 area-years have a band that fails to contain its own estimate",
-        "those bands are withheld too, and the figure is the 8% described above",
-      ].sort(),
-    );
+    const failing = claims.filter((c) => c.status === "current" && !supports(c, derive(m, c.derivation!)));
+    const quotes = failing.map((c) => c.quote);
+    for (const q of [
+      'headline: "Birmingham: 43% White British today, projected 16% by 2051"',
+      'stat_value: "43% → 16%"',
+      "Hamilton-Perry model v8.1 projects 15.7% by 2051",
+      "| 2051 | 15.7% |",
+      "The Hamilton-Perry model projects 15.7% White British by 2051",
+      "The gap between them, 4.9 points, is how much the answer depends on the method",
+    ]) expect(quotes, q).toContain(q);
+    // Nothing else moves but Birmingham's own figures and the national weightings it sits in.
+    for (const c of failing) {
+      const d = c.derivation!;
+      const national = d.rule === "nationalWhiteBritish" || d.rule === "weightedCohortComponent2051";
+      expect(d.area === "E08000025" || national, c.id).toBe(true);
+    }
+    // The 2031 and 2041 figures do not read 2051.
+    expect(quotes).not.toContain("| 2031 | 33.1% |");
   });
 });
 
 describe("projection figures ledger: a field the candidate did not write is not compared", () => {
-  // A model run that stops before enrichment and the stochastic run keeps the live file's
-  // religion, cohort-component endpoint and bands. The v8.1 candidate of 14 December 2026
-  // did: Burnley's 95% band and cohort-component figure read as unchanged, and the
-  // band-miss count moved only because new projections met old bands.
+  // A model run that stops before enrichment keeps the live file's fields as they were,
+  // so a claim on them would compare the live run with itself. Religion and the
+  // cohort-component endpoint are rebuilt from inputs independent of the run and may
+  // legitimately come out identical (src/lib/projection-claims.ts, INDEPENDENT_FIELDS).
   const rerun = () => {
     const cand = structuredClone(projections) as any;
     for (const a of Object.values(cand.areas) as any[]) {
@@ -251,18 +246,22 @@ describe("projection figures ledger: a field the candidate did not write is not 
   };
   const byId = (id: string) => claims.find((c) => c.id === id)!;
 
-  it("names the field for claims that read religion, the bands or the cohort-component endpoint", () => {
+  it("does not report religion or the cohort-component endpoint as carried: their inputs are independent of the run", () => {
     const cand = rerun();
-    expect(carriedField(model, cand, byId("blackburn-minority-wb-2027-28").derivation!)).toBe("confidenceBand2051.ci95.0");
-    expect(carriedField(model, cand, byId("blackburn-minority-wb-2027-30").derivation!)).toBe("modelSpread2051.cohortComponent");
-    expect(carriedField(model, cand, byId("birmingham-demographic-transformation-12").derivation!)).toBe("religion.2051.Muslim");
-    expect(carriedField(model, cand, byId("birmingham-demographic-transformation-13").derivation!)).toBe("religion");
-    expect(carriedField(model, cand, byId("methodology-68").derivation!)).toBe("stochastic");
+    expect(carriedField(model, cand, claims.find((c) => c.quote === "The cohort-component model gives 55.8% for 2051.")!.derivation!)).toBeNull();
+    const religion = claims.find((c) => c.derivation?.rule === "religionCrossingDecade")!;
+    expect(carriedField(model, cand, religion.derivation!)).toBeNull();
+    expect(carriedField(model, cand, { rule: "areaValue", area: "E08000025", path: ["religion", "2051", "Muslim"] })).toBeNull();
+  });
+
+  it("names a field the candidate carried over unchanged", () => {
+    const cand = rerun();
+    expect(carriedField(model, cand, { rule: "areaValue", area: "E08000025", path: ["foreignBornPct2051"] })).toBe("foreignBornPct2051");
   });
 
   it("passes claims on fields the run rewrote, and Census fields", () => {
     const cand = rerun();
-    for (const id of ["blackburn-minority-wb-2027-27", "birmingham-demographic-transformation-03", "86-areas-minority-wbi-2051-01", "arab-population-projections-05"]) {
+    for (const id of ["blackburn-minority-wb-2027-31", "birmingham-demographic-transformation-03", "86-areas-minority-wbi-2051-01", "arab-population-projections-06"]) {
       expect(carriedField(model, cand, byId(id).derivation!), id).toBeNull();
     }
     expect(carriedField(model, cand, { rule: "areaValue", area: "E08000025", path: ["current", "census_groups|groups", "white_british"] })).toBeNull();
@@ -270,7 +269,7 @@ describe("projection figures ledger: a field the candidate did not write is not 
 
   it("passes a field once any area's value differs", () => {
     const cand = rerun();
-    (cand.projections.areas as any).E07000117.confidenceBand2051.ci95[0] = 40;
-    expect(carriedField(model, cand, byId("blackburn-minority-wb-2027-28").derivation!)).toBeNull();
+    (cand.projections.areas as any).E07000117.foreignBornPct2051 += 1;
+    expect(carriedField(model, cand, { rule: "areaValue", area: "E08000025", path: ["foreignBornPct2051"] })).toBeNull();
   });
 });

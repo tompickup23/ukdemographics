@@ -1,16 +1,25 @@
 ---
-headline: "86 local authorities projected minority White British by 2051"
+headline: "87 local authorities projected minority White British by 2051"
 date: "2026-04-14"
-updated: "2026-12-13"
-model_version: "v8.0"
+updated: "{{v81-publish-date}}"
+model_version: "v8.1"
 category: demographics
-stat_value: "86"
+stat_value: "87"
 stat_label: "Areas WBI <50% by 2051"
 verdict: alert
 source_url: "https://www.ons.gov.uk/census"
-source_label: "Census 2021 + Hamilton-Perry v8.0 projection model"
-summary: "86 English local authorities are projected to have a White British population below 50% by 2051. 59 of those have a White British majority today. This is not a London story: Bolton, Pendle, Oldham, Thurrock and Broxbourne all cross the threshold. Recomputed 13 August 2026 on a model recalibrated against an out-of-sample test, replacing an earlier count of 109."
+source_label: "Census 2021 + Hamilton-Perry v8.1 projection model"
+summary: "87 local authorities in England and Wales are projected below 50% White British by 2051 on model v8.1. 58 of those have a White British majority today."
 ---
+
+> **Correction, {{v81-publish-date}}.** Model v8.1 replaces model v8.0 and
+> projects every council in England and Wales from one run; until now 49
+> councils carried projections from an earlier run. The count is now **87**, not
+> 86, and **58** of them have a White British majority today, not 59. Five
+> councils join the count: Cardiff, West Northamptonshire, St Albans, Lambeth and
+> Islington. Four leave it: Burnley, Solihull, Medway and Epping Forest. The
+> table, the national figures and the model's test are re-derived from model
+> v8.1. The address of this page keeps the earlier count.
 
 > **Correction, 13 December 2026.** This piece called the White British
 > fertility figure of 1.31 a total fertility rate. It is a crude rate, this
@@ -50,35 +59,42 @@ summary: "86 English local authorities are projected to have a White British pop
 > **86**, and the currently-majority subset is **59**, not 76. See the
 > [methodology](/methodology/) for the test and the numbers.
 
-**86 councils. Minority White British by 2051.**
+**87 councils. Minority White British by 2051.**
 
-67 by 2041. 86 by 2051. These are not forecasts. They are Hamilton-Perry
-projections extrapolating Census 2011-to-2021 cohort change ratios forward,
-constrained by ONS population projections. On the out-of-sample test the model is
-close to unbiased, with a mean error of +0.05 percentage points on the White
-British share and a mean absolute error of 1.56pp on that one-decade forecast. Read the numbers
+64 by 2041. 87 by 2051. These are not forecasts. They are Hamilton-Perry
+projections extrapolating Census 2011-to-2021 cohort change ratios forward, held
+by age and sex to this site's control totals, built from ONS and Welsh Government
+estimates and projections. Projecting 2021 from 2011 with the same method, the
+model missed the White British share by 1.41 percentage points on average across
+all 318 councils, and projected it 0.24 points too high on average. That test held
+each council to its actual 2021 population, so it is a best case. Read the numbers
 with that error attached rather than as point estimates.
 
-Of the 86, **59 have a White British majority today.** They cross the threshold
+Of the 87, **58 have a White British majority today.** They cross the threshold
 within a generation.
 
 The ten fastest transformations among current-majority areas:
 
 | Area | WBI 2021 | WBI 2051 | Change |
 |------|---------|---------|--------|
-| Bolton | 68.8% | 26.9% | -41.9pp |
-| Havering | 66.5% | 24.8% | -41.7pp |
-| Pendle | 66.1% | 28.7% | -37.4pp |
-| Thurrock | 66.2% | 29.3% | -36.8pp |
-| Bexley | 64.5% | 28.5% | -36.0pp |
-| Broxbourne | 68.6% | 33.1% | -35.5pp |
-| Oldham | 65.2% | 29.9% | -35.3pp |
-| Sandwell | 52.1% | 17.8% | -34.3pp |
-| Dartford | 67.3% | 33.1% | -34.2pp |
-| Sutton | 57.3% | 24.2% | -33.1pp |
+| Havering | 66.5% | 26.5% | -40.0pp |
+| Bolton | 68.8% | 30.4% | -38.4pp |
+| Thurrock | 66.2% | 30.3% | -35.9pp |
+| Broxbourne | 68.6% | 34.1% | -34.5pp |
+| Bexley | 64.5% | 30.0% | -34.4pp |
+| Pendle | 66.1% | 31.8% | -34.3pp |
+| Sandwell | 52.1% | 19.1% | -33.0pp |
+| Oldham | 65.2% | 33.0% | -32.2pp |
+| Dartford | 67.3% | 35.1% | -32.2pp |
+| Sutton | 57.3% | 25.4% | -31.8pp |
 
-Bolton. 68.8% White British today. Projected 26.9% by 2051. That is a 42
-percentage point decline in 30 years.
+Three of the ten are London boroughs: Havering, Bexley and Sutton. In London the
+same test missed by more, 3.99 points on average across the 33 boroughs, and
+projected the White British share 2.71 points too low on average; outside London
+it missed by 1.11 points and projected the share 0.59 points too high.
+
+Bolton, the largest fall outside London. 68.8% White British today. Projected
+30.4% by 2051. That is a 38 percentage point decline in 30 years.
 
 This is not a London story. Bolton, Pendle, Oldham, Thurrock, Broxbourne,
 Sandwell, Dartford. Towns across England.
@@ -89,15 +105,14 @@ the threshold years ago.
 
 **The national picture.** England and Wales White British share: 74.4% (Census
 2021, ONS TS021). This site's own weighting gives the same 74.4% across all 318
-areas in the dataset, and **56.3% by 2051** across the 312 areas where 2051 is
-publishable, which is the figure the homepage carries. The 2051 share is not all
-one model: 49 of those areas carry projections from an earlier run the current
-code cannot reproduce, 15.4% of the weighted population, and across the 263 areas
-the current model produces 2051 is **54.3%**. The cohort-component model, which
-assumes ethnic fertility rates converge partway to the national mean, gives 54.7%
-on the same weighting and the same 312 areas.
+areas in the dataset, and **57.8% by 2051** across the 314 areas where 2051 is
+publishable, which is the figure the homepage carries. Every one of them now
+comes from one run of model v8.1; until {{v81-publish-date}} the figure blended
+that model with an earlier run for 49 councils. The cohort-component model, which
+assumes ethnic fertility rates converge partway to the national mean, gives 54.4%
+on the same weighting and the same 314 areas.
 
-The two models are 1.6 points apart on this weighting, 56.3% against 54.7%. This
+The two models are 3.4 points apart on this weighting, 57.8% against 54.4%. This
 piece previously said they agreed to within half a point and called that a check
 on the recalibration; that agreement came from a cohort-component run with an
 error in it, and it does not hold on the corrected run.
@@ -112,14 +127,17 @@ compound, and with the old growth ceiling of 5.0 a group could quintuple in a
 decade, which is 625 times over four steps. That produced projections that were
 arithmetic rather than demographic in 108 areas: Enfield's "Other" category
 reached 67% by 2051, Barnsley's White Other went from 4.3% to 45.3%. The ceiling
-selected on the out-of-sample test cuts that to six areas whose 2051 is still
-withheld: Barnet, Hackney, Lambeth, Enfield, Haringey and Islington. Those six do
-not appear in the 86.
+selected on the out-of-sample test cuts that to four areas whose 2051 is still
+withheld: Barnet, Enfield, Hackney and Haringey. Those four do not appear in the
+87.
 
 The data is on every place page on this site. Search your area.
 
 **Source:** Census 2021 custom dataset (20 ethnic groups, direct observations).
-Hamilton-Perry v8.0 single-year CCR model, Census 2011 DC2101EW base, SNPP
-2022-based envelope. Ratios shrunk toward the national ratio by cell size and
-capped at 1.65 growth per decade, both selected on an out-of-sample test fitting
-2001 to 2011 and forecasting 2021 (MAE 1.56pp, bias +0.05pp across 285 areas).
+Hamilton-Perry v8.1 single-year CCR model for all 318 councils in England and
+Wales, Census 2011 DC2101EW base, held by age and sex to this site's control
+totals from ONS and Welsh Government estimates and projections. Ratios shrunk
+toward the national ratio by cell size and capped at 1.65 growth per decade, both
+selected in August 2026 on an out-of-sample test of 285 English areas fitting 2001
+to 2011 and forecasting 2021 (MAE 1.56pp, bias +0.05pp). Model v8.1's own
+back-test, across all 318 councils: MAE 1.41pp, bias +0.24pp.

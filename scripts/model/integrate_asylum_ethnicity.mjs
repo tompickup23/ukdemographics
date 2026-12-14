@@ -129,7 +129,7 @@ for (const area of localRoute.areas) {
     estimatedAsylumEthnicMix: asylumEthnicMix,
     wbiDilutionPp: wbiDilution,
     groupImpact,
-    methodology: "National asylum nationality proportions applied to local asylum support count. Nationality mapped to Census ethnic groups via TS022. Indicative only — nationality×LA breakdown not published by Home Office."
+    methodology: "National asylum nationality proportions applied to local asylum support count. Nationality mapped to Census ethnic groups via TS022. Indicative only. Nationality×LA breakdown not published by Home Office."
   };
 
   updatedAreas++;

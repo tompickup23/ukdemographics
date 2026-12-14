@@ -9,9 +9,9 @@
  * bands, the six Census groups) are sums of published cells, and the sources
  * file says so.
  *
- * The one exception sits behind PROJECTION_RANGES=1 (src/lib/projection-ranges.ts): the
- * model's projected share for each group in 2031 and 2041 with its low and high, in two
- * extra columns that only those rows fill. With the flag off the files are as before.
+ * The one exception (src/lib/projection-ranges.ts): the model's projected share for each
+ * group in 2031 and 2041 with its low and high, in two extra columns that only those rows
+ * fill.
  */
 import rawProjections from "../data/live/ethnic-projections.json";
 import rawMye from "../data/live/population-estimates.json";
@@ -113,12 +113,12 @@ export const SOURCES: DownloadSource[] = [
 export const COLUMNS = ["area_code", "area_name", "measure", "category", "period", "value", "unit", "source_id", "source_locator"] as const;
 export type DownloadRow = Record<(typeof COLUMNS)[number], string | number>;
 
-/** The range columns, added only when PROJECTION_RANGES=1. */
+/** The range columns. */
 export const RANGE_COLUMNS = ["low", "high"] as const;
 export type PlaceColumn = (typeof COLUMNS)[number] | (typeof RANGE_COLUMNS)[number];
 
-/** The place CSV columns: COLUMNS, then low and high when PROJECTION_RANGES=1. */
-export const placeColumns = (): readonly PlaceColumn[] => (projectionRanges() ? [...COLUMNS, ...RANGE_COLUMNS] : COLUMNS);
+/** The place CSV columns: COLUMNS, then low and high. */
+export const placeColumns = (): readonly PlaceColumn[] => [...COLUMNS, ...RANGE_COLUMNS];
 
 /** 2011 councils summed into a council formed since, keyed by the new code. */
 const predecessors2011 = new Map(
@@ -186,11 +186,11 @@ export function placeRows(code: string): DownloadRow[] {
       push("census_ethnic_group", g.label, `Census ${side.year}`, side.groups_absolute[g.key], "persons", id, loc);
   }
 
-  // PROJECTION_RANGES=1 only. The locator names the stratum and the level stated for
-  // that year: a figure only for 2031 outside London, "none" for London and for 2041.
+  // The locator names the stratum and the level stated for that year: a figure only
+  // for 2031 outside London, "none" for London and for 2041.
   const ranges = projectionRanges();
-  const r = ranges?.areas[code];
-  if (ranges && r) {
+  const r = ranges.areas[code];
+  if (r) {
     const label = new Map(ETHNIC_PALETTE.map((g) => [g.key, g.label]));
     for (const year of ["2031", "2041"] as const) {
       const stated = statedLevel(ranges.meta, r.stratum, year);

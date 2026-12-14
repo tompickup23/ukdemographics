@@ -18,11 +18,11 @@ describe("v8.1 run: step order", () => {
     expect(ids(steps)).toEqual([
       "base", "control-totals", "copy-live", "school-validation",
       "forward", "sensitivity-3596", "det-raw", "total-cap", "zero-noise", "zero-noise-compare",
-      "projection-v2",
+      "backcast", "projection-v2",
       "religion-nativity", "methodology-fixes", "socioeconomic", "supplementary", "english-proficiency",
       "shift-share", "mixing", "nationality-map", "asylum-ethnicity", "schools-compare", "spatial-smoothing",
       "canonicalise", "reconcile", "scenarios",
-      "out-of-sample", "ranges", "backcast", "report",
+      "out-of-sample", "out-of-sample-uncapped", "band-check", "ranges", "report",
     ]);
   });
 
@@ -91,9 +91,19 @@ describe("v8.1 run: step order", () => {
     expect(o.stdout).toBe(v81Paths().outOfSample);
   });
 
+  it("runs the uncapped back-test and the withdrawn band's check from the same options", () => {
+    const u = steps.find((s) => s.id === "out-of-sample-uncapped");
+    expect(u.args.join(" ")).toContain(`--countries E,W --successors on --actual ${v81Paths().base} --cap-mode none --extended`);
+    expect(u.stdout).toBe(v81Paths().outOfSampleUncapped);
+    const b = steps.find((s) => s.id === "band-check");
+    expect(b.args.join(" ")).toContain("--cap-mode total --simulations 200 --seed 1");
+    expect(b.stdout).toBe(v81Paths().bandCheck);
+  });
+
   it("writes the ranges into the candidate from the back-test, after it and before the report", () => {
     const at = (id) => ids(steps).indexOf(id);
-    expect(at("ranges")).toBe(at("out-of-sample") + 1);
+    expect(at("ranges")).toBe(at("band-check") + 1);
+    expect(at("band-check")).toBe(at("out-of-sample") + 2);
     expect(at("ranges")).toBeLessThan(at("report"));
     const r = steps.find((s) => s.id === "ranges");
     expect(r.script).toBe("scripts/model/apply_error_bands.mjs");

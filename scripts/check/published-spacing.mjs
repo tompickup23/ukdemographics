@@ -24,6 +24,7 @@ const ALLOWED = new Set([
   'Leeds1', // NEWETHPOP scenario names, findings/newethpop-validation-2021
   'Leeds2',
   'Population2021', // NEWETHPOP column name, same finding
+  'sha256', // the hash named beside held inputs, methodology
 ]);
 
 function joinTags(run) {
@@ -53,7 +54,7 @@ export function visibleText(html) {
 const WORD_THEN_NUMBER = /(?<![\p{L}\p{N}_\-./~])\p{Lu}?\p{Ll}{2,}\d[\d.,]*/u;
 const NUMBER_THEN_WORD = /(?<![\p{L}\p{N}_\-./~])\d[\d.,]*(?!(?:st|nd|rd|th|s|am|pm|pp|px|km|bn|m|k)\b)\p{Ll}{2,}/u;
 const RUN_ON = new RegExp(`${WORD_THEN_NUMBER.source}|${NUMBER_THEN_WORD.source}`, 'gu');
-const URLISH = /[/~_]|^https?:|^www\.|\.(?:pdf|xlsx?|csv|ods|json|html?)\b/i;
+const URLISH = /[/~_]|^https?:|^www\.|\.(?:pdf|xlsx?|csv|ods|json|html?|zip)\b/i;
 
 export function findRunOns(text) {
   const hits = [];

@@ -34,10 +34,6 @@ export interface NativityData {
   foreignBornPct: number;
 }
 
-export interface StochasticBand {
-  wbi: { p2_5: number; p10: number; median: number; p90: number; p97_5: number };
-}
-
 export interface ShiftShareData {
   totalChangePp: number;
   nationalEffectPp: number;
@@ -61,8 +57,6 @@ export interface AreaEthnicProjection {
   // v6 additions
   religion?: Record<string, ReligionData>;
   nativity?: Record<string, NativityData>;
-  stochastic?: Record<string, StochasticBand>;
-  confidenceBand2051?: { median: number; ci80: [number, number]; ci95: [number, number] };
   shiftShare?: ShiftShareData;
   diversityIndex?: { entropy: number; diversityLevel: string; dissimilarity: number };
   // Written by scripts/model/sync_english_proficiency.mjs from the NOMIS
@@ -120,10 +114,6 @@ export function getReligionData(areaCode: string) {
 
 export function getNativityData(areaCode: string) {
   return data.areas[areaCode]?.nativity ?? null;
-}
-
-export function getStochasticData(areaCode: string) {
-  return data.areas[areaCode]?.stochastic ?? null;
 }
 
 export function getShiftShareData(areaCode: string) {

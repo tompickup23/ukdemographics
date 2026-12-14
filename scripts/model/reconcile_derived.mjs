@@ -51,6 +51,13 @@ const drift = { spread: [], band: [], uncovered: [] };
 // its presence is the coverage signal.
 const isModelCovered = (area) => Boolean(area.projections_detail);
 
+// Model v8.1 withdraws the simulation bands (stochastic, confidenceBand2051): they
+// measured how far runs of one model disagreed, not how far the model misses, and on
+// the back-test the 95 per cent band held the Census 2021 share in about half of
+// councils. The ranges written by apply_error_bands.mjs replace them. A v8.1 file
+// keeps no band in any area, including one carried from the site input.
+const bandsWithdrawn = String(data.modelVersion ?? "").startsWith("8.1");
+
 for (const [code, area] of Object.entries(areas)) {
   const hp2051 = area.projections?.["2051"]?.white_british;
   const ms = area.modelSpread2051;
@@ -70,6 +77,17 @@ for (const [code, area] of Object.entries(areas)) {
         }
         spreadFixed++;
       }
+    }
+  }
+
+  if (bandsWithdrawn) {
+    if (!checkOnly && (area.stochastic || area.confidenceBand2051)) {
+      delete area.stochastic;
+      delete area.confidenceBand2051;
+      bandsDropped++;
+    }
+    if (checkOnly && (area.stochastic || area.confidenceBand2051)) {
+      drift.band.push({ code, name: area.areaName, year: "any", point: "a withdrawn band", p10: "", p90: "" });
     }
   }
 
@@ -110,7 +128,7 @@ if (drift.spread.length > 5) console.log(`      ... and ${drift.spread.length - 
 if (!checkOnly) console.log(`  repointed at the live projection: ${spreadFixed}`);
 
 console.log(`\n  areas the current model does not project: ${drift.uncovered.length}`);
-if (!checkOnly) console.log(`  stochastic bands dropped from those areas: ${bandsDropped}`);
+if (!checkOnly) console.log(`  stochastic bands dropped${bandsWithdrawn ? " (model v8.1 withdraws them in every area)" : " from those areas"}: ${bandsDropped}`);
 console.log(`\n  stochastic bands not containing their own estimate: ${drift.band.length}`);
 for (const d of drift.band.slice(0, 5)) {
   console.log(`      ${d.name} ${d.year}: ${d.point}% vs ${d.p10}-${d.p90}%`);

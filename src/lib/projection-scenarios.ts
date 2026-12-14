@@ -1,8 +1,8 @@
 /**
  * Alternatives to the central projection from the same model and inputs, each changing
  * one setting (scripts/model/lib/projection-scenarios.mjs writes them into
- * live/projection-scenarios.json). Shown as one table on the v8.1 methodology page
- * (MODEL_V81=1, src/lib/model-evidence.ts): how far each alternative moves the central
+ * live/projection-scenarios.json). Shown as one table on the methodology page
+ * (src/lib/model-evidence.ts): how far each alternative moves the central
  * White British share across councils, as a distribution. No place page shows them: on
  * 14 December 2026 the place page explorer was withdrawn, because the alternatives barely
  * move the share in one council and a per-council chart of near-identical lines says less

@@ -54,6 +54,20 @@ const SHARE_TOLERANCE_PP = 0.05;
  */
 const MODEL_BASE_TOLERANCE_PP = 0.06;
 
+/**
+ * Sixteen model bases are not observations: the custom dataset suppresses them,
+ * so v8.1 fits their cells to RM032 and TS009 (the methodology names them). Their
+ * 2021 shares are the fitted base, not TS021. The Isles of Scilly, 2,055 people,
+ * is the one past 0.06pp: White British 93.81% in the fit against 93.72% in TS021,
+ * Other 0.78% against 0.88%, two people either way.
+ */
+const FITTED_BASES = new Set([
+  "E06000017", "E06000053", "E06000063", "E06000064", "E06000065", "E07000035",
+  "E07000042", "E07000046", "E07000047", "E07000124", "E07000133", "E07000198",
+  "E09000001", "W06000001", "W06000019", "W06000024",
+]);
+const FITTED_BASE_TOLERANCE_PP = 0.15;
+
 const MANIFEST_PATH = path.resolve("data/raw/manifests/census_ethnic_groups.json");
 
 function points(): Array<[string, string, CensusPoint]> {
@@ -128,7 +142,8 @@ describe("Census fields agree with themselves", () => {
     const failures: string[] = [];
     for (const [code, field, p] of points()) {
       if (!p.groups_absolute || !(p.total_population > 0)) continue;
-      const tolerance = field === "current" && areas[code].projections_detail ? MODEL_BASE_TOLERANCE_PP : SHARE_TOLERANCE_PP;
+      const modelled = field === "current" && areas[code].projections_detail;
+      const tolerance = !modelled ? SHARE_TOLERANCE_PP : FITTED_BASES.has(code) ? FITTED_BASE_TOLERANCE_PP : MODEL_BASE_TOLERANCE_PP;
       for (const g of GROUP_KEYS) {
         const fromCounts = ((p.groups_absolute[g] ?? 0) / p.total_population) * 100;
         const diff = fromCounts - (p.groups[g] ?? 0);

@@ -56,7 +56,8 @@ describe("published projections carry the calibrated model", () => {
   const meta = projections as any;
 
   it("records the model version the calibration belongs to", () => {
-    expect(meta.modelVersion).toBe("8.0-out-of-sample-calibrated");
+    expect(meta.modelVersion).toBe("8.1");
+    expect((oos as any).capMode).toBe("age-sex");
   });
 
   it("no longer advertises the withdrawn backcast comparison", () => {

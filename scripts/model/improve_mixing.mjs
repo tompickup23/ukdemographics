@@ -111,7 +111,7 @@ for (const [code, area] of Object.entries(existing.areas)) {
   // Muslim out-marriage is <5% — the intermarriage mechanism doesn't operate
   // for religiously-defined groups where endogamy is culturally enforced.
   // Mixing module applies to ETHNIC projections only.
-  area.kaufmannMixingNote = "Intermarriage acceleration applied to ethnic projections only. NOT applied to religion projections — Muslim out-marriage <5% (Census 2021 TS023). See Kaufmann (2018) Ch.12 on endogamy.";
+  area.kaufmannMixingNote = "Intermarriage acceleration applied to ethnic projections only. NOT applied to religion projections. Muslim out-marriage <5% (Census 2021 TS023). See Kaufmann (2018) Ch.12 on endogamy.";
 
   area.kaufmannMixing = {
     interEthnicPartnershipRate2021: rates[2021],
@@ -119,7 +119,7 @@ for (const [code, area] of Object.entries(existing.areas)) {
     projectedMixedPct: mixedProjection,
     methodology: "Kaufmann (2018) Whiteshift intermarriage acceleration model. Census 2021 TS023 inter-ethnic partnership rates + 1.3pp/decade acceleration.",
     insight: rates[2021] > 8
-      ? `High intermarriage area (${rates[2021]}%). Mixed population projected to grow significantly — the future here is mixed-race plurality, not ethnic minority majority.`
+      ? `High intermarriage area (${rates[2021]}%). Mixed population projected to grow significantly. The future here is mixed-race plurality, not ethnic minority majority.`
       : rates[2021] > 5
         ? `Moderate intermarriage (${rates[2021]}%). Mixed population growing steadily alongside ethnic minority growth.`
         : `Lower intermarriage area (${rates[2021]}%). Ethnic change primarily driven by migration rather than intermarriage.`

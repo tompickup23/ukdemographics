@@ -1,6 +1,6 @@
 ---
 /**
- * /methodology/ for model v8.1, built only with MODEL_V81=1 (src/lib/model-evidence.ts).
+ * /methodology/ for model v8.1 (src/lib/model-evidence.ts).
  * Every model figure is read from the files the evidence reader returns: the projection
  * file's methodology string (composed by scripts/model/lib/hp-methodology.mjs), the
  * published back-test (scripts/model/publish_out_of_sample.mjs), the School Census check
@@ -34,6 +34,7 @@ const estimated = b.coverage.estimatedActual.length;
 const summed = b.coverage.successorsSummed.length;
 const moreConcentrated = EVIDENCE_GROUPS.filter((g) => b.dissimilarity[g].difference > 0);
 const band = b.bandCheck ?? null;
+const ne = b.newethpopComparison ?? null;
 const peak = (ltim as any).headline.peak;
 const school = ev.school;
 const wales = ev.counts.wales;
@@ -87,6 +88,7 @@ const alt = ev.alternatives;
     <p><strong>The test fits on 2001 to 2011 and forecasts 2021.</strong> Cohort change ratios are built from the Census 2001 and Census 2011 populations, projected one decade forward with the same code and settings as the published model, and scored against Census 2021. The fitting window never touches the target, so the error is a real forecast error. Ratios are fitted at the 16 groups common to all three censuses and scored on the six broad groups, the only classification stable across all three.</p>
     <p><strong>It scores all {num(b.areasScored)} councils</strong>, {num(b.coverage.byCountry.E ?? 0)} in England and {num(b.coverage.byCountry.W ?? 0)} in Wales. {summed} councils whose code changed after 2011 are scored on the summed counts of their 2011 districts on both sides. {estimated} councils are scored against an estimated 2021 base, because the Census table the model uses suppresses them. The step is capped to {b.capMode === "age-sex" ? "each council's actual Census 2021 population by sex and single year of age" : "each council's actual Census 2021 population"}, which is the best any cap can do, so these errors are the smallest a capped projection could carry, not the error a projection capped to a forecast carries.</p>
     <p><strong>Result: MAE {fix2(wbi.mae)} points on the White British share, with a mean bias of {signed2(wbi.bias)} points.</strong> The previous model's test covered only English councils whose code had not changed. The ratio settings, which this model keeps, were chosen on that test: {p.ratios}</p>
+    {ne && <p><strong>Against NEWETHPOP.</strong> NEWETHPOP, the University of Leeds projection, did not know the 2021 population either, so the like-for-like comparison is the same back-test with no cap at all. Run that way on the {num(ne.areas)} councils NEWETHPOP's 2021 projection can be scored on, this model missed the White British share by {fix2(ne.model.mae)} points on average; NEWETHPOP missed the same councils by {fix2(ne.newethpop.mae)}. See <a href="/findings/newethpop-validation-2021/">the NEWETHPOP finding</a>.</p>}
 
     <table class="method-table">
       <caption>Back-test error by group, Census 2021 target, {num(b.areasScored)} councils, percentage points</caption>
@@ -141,7 +143,7 @@ const alt = ev.alternatives;
 
   <section id="correction">
     <h2>Correction: the simulation bands</h2>
-    <p><strong>Until model {ev.version}, this page and every place page showed 80 and 95 per cent simulation intervals around each projection. They were wrong.</strong> They came from rerunning one model with a small fixed noise on its cohort change ratios, so they measured how far runs of the same model disagreed, not how far the model misses.{band ? ` Rerun on the back-test (${num(band.simulations)} runs per council), the band held the Census 2021 White British share in ${band.all.inside80} per cent of councils at 80 per cent and ${band.all.inside95} per cent at 95 per cent. A band that states a level has to hold the outcome that often.` : ""} The bands are withdrawn, and the ranges above, built from how far the method actually missed, replace them.</p>
+    <p><strong>Until model {ev.version}, this page and every place page showed 80 and 95 per cent simulation intervals around each projection. They were wrong.</strong> They came from rerunning one model with a small fixed noise on its cohort change ratios, so they measured how far runs of the same model disagreed, not how far the model misses.{band ? ` Rerun on the back-test (${num(band.simulations)} runs per council, with the previous model's one cap a year on each council's total), the band held the Census 2021 White British share in ${Math.round(band.all.inside80)} per cent of the ${num(band.all.n)} councils at 80 per cent and ${Math.round(band.all.inside95)} per cent at 95 per cent. A band that states a level has to hold the outcome that often.` : ""} The bands are withdrawn, and the ranges above, built from how far the method actually missed, replace them.</p>
   </section>
 
   <section id="adjustments">
@@ -170,11 +172,19 @@ const alt = ev.alternatives;
     <table class="method-table">
       <caption>Alternative minus central projection, White British share of residents, percentage points</caption>
       <thead>
-        <tr><th scope="col" rowspan="2">Alternative</th><th scope="col" rowspan="2">Year</th><th scope="col" rowspan="2">Councils</th><th scope="col" rowspan="2">Median</th><th scope="col" rowspan="2">Middle half</th><th scope="colgroup" colspan={MOVE_BIN_LABELS.length}>Councils by size of move, points</th></tr>
-        <tr>{MOVE_BIN_LABELS.map((l) => <th scope="col">{l}</th>)}</tr>
+        <tr><th scope="col">Alternative</th><th scope="col">Year</th><th scope="col">Councils</th><th scope="col">Median</th><th scope="col">Middle half</th></tr>
       </thead>
       <tbody>
-        {alt.moves.map((m) => <tr><th scope="row">{m.label}</th><td>{m.year}</td><td>{num(m.councils)}</td><td>{signed2(m.median)}</td><td>{signed2(m.lowerQuartile)} to {signed2(m.upperQuartile)}</td>{m.counts.map((c) => <td>{num(c)}</td>)}</tr>)}
+        {alt.moves.map((m) => <tr><th scope="row">{m.label}</th><td>{m.year}</td><td>{num(m.councils)}</td><td>{signed2(m.median)}</td><td>{signed2(m.lowerQuartile)} to {signed2(m.upperQuartile)}</td></tr>)}
+      </tbody>
+    </table>
+    <table class="method-table">
+      <caption>Councils by size of move from the central projection, White British share, percentage points either way</caption>
+      <thead>
+        <tr><th scope="col">Alternative</th><th scope="col">Year</th>{MOVE_BIN_LABELS.map((l) => <th scope="col">{l}</th>)}</tr>
+      </thead>
+      <tbody>
+        {alt.moves.map((m) => <tr><th scope="row">{m.label}</th><td>{m.year}</td>{m.counts.map((c) => <td>{num(c)}</td>)}</tr>)}
       </tbody>
     </table>
   </section>
@@ -201,7 +211,7 @@ const alt = ev.alternatives;
     </ul>
   </section>
 
-  <EvidenceStandard ranges />
+  <EvidenceStandard />
 
   <section id="references">
     <h2>References</h2>
@@ -213,4 +223,12 @@ const alt = ev.alternatives;
 
 <style>
   .source-list code { overflow-wrap: anywhere; }
+  /* The alternatives tables have five and six columns; at phone width the shared
+     table padding and letter-spacing alone push them past the screen. */
+  @media (max-width: 480px) {
+    #alternatives .method-table th,
+    #alternatives .method-table td { padding: 0.55rem 0.35rem; }
+    #alternatives .method-table thead th { letter-spacing: 0.02em; font-size: 0.7rem; }
+    #alternatives .method-table tbody th[scope="row"] { font-size: 0.85rem; }
+  }
 </style>

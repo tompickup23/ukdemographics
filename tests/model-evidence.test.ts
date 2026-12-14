@@ -1,37 +1,33 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
   EVIDENCE_GROUPS,
   errorRows,
   fix2,
-  guardrails,
-  liveEvidence,
   methodologyParts,
-  modelV81Enabled,
-  resetV81Evidence,
+  readEvidence,
   schoolCheck,
   signed2,
-  simulationSettings,
   v81Evidence,
   validatePublishedBacktest,
   versionLabel,
   type OutOfSample,
 } from "../src/lib/model-evidence";
 import { CENSUS_SOURCES, CONTROL_TOTAL_SOURCES } from "../src/lib/model-v81-sources";
-import { V80_METHODOLOGY, V80_STOCHASTIC_SENTENCE } from "../scripts/model/lib/hp-methodology.mjs";
+import { V80_METHODOLOGY } from "../scripts/model/lib/hp-methodology.mjs";
 
 const FIXTURE = resolve("tests/fixtures/model-v81");
 const fixtureProjections = JSON.parse(readFileSync(`${FIXTURE}/live/ethnic-projections.json`, "utf8"));
 
-const ENV = ["MODEL_V81", "MODEL_V81_CANDIDATE", "PROJECTION_RANGES_DATA"] as const;
-const saved = Object.fromEntries(ENV.map((k) => [k, process.env[k]]));
-afterEach(() => {
-  for (const k of ENV) {
-    if (saved[k] === undefined) delete process.env[k];
-    else process.env[k] = saved[k];
-  }
-  resetV81Evidence();
+const fixtureJson = (f: string) => JSON.parse(readFileSync(`${FIXTURE}/${f}`, "utf8"));
+const liveRangesMeta = (v81Evidence().projections as { rangesMeta?: unknown }).rangesMeta;
+/** The fixture folder as evidence files, with the ranges metadata the fixture keeps apart. */
+const fixtureFiles = (rangesMeta: unknown = liveRangesMeta) => ({
+  projections: { ...fixtureProjections, rangesMeta },
+  backtest: fixtureJson("out-of-sample-validation.json"),
+  school: fixtureJson("live/school-validation.json"),
+  scenarios: fixtureJson("live/projection-scenarios.json"),
 });
 
 describe("formatting", () => {
@@ -50,61 +46,46 @@ describe("formatting", () => {
   });
 });
 
-describe("the v8.0 page's figures, read from the live files", () => {
-  const ev = liveEvidence();
+describe("the published v8.1 files", () => {
+  const ev = v81Evidence();
 
-  // The figures the page typed before it read them. If the data file changes, the
-  // page changes with it; this pins what the default build publishes today.
-  it("gives the out-of-sample table the page printed", () => {
-    expect(ev.rows.map((r) => [r.label, r.mae, r.bias, r.rmse])).toEqual([
-      ["White British", "1.56", "+0.05", "2.35"],
-      ["White Other", "1.04", "-0.87", "1.35"],
-      ["Asian", "0.80", "+0.45", "1.31"],
-      ["Black", "0.66", "+0.20", "1.32"],
-      ["Mixed", "0.69", "+0.68", "1.04"],
-      ["Other", "0.59", "-0.51", "0.86"],
-    ]);
+  // What the build publishes today. If the data files change, the page changes with them.
+  it("reads model v8.1 for every council in England and Wales", () => {
+    expect(ev.version).toBe("v8.1");
+    expect(ev.counts).toEqual({ all: 318, england: 296, wales: 22 });
+    expect(ev.backtest.areasScored).toBe(318);
+    expect(ev.backtest.london.n + ev.backtest.outsideLondon.n).toBe(318);
   });
 
-  it("gives the guardrail sentences their settings and headline", () => {
-    expect(ev.guardrails).toEqual({ ceiling: "1.65", shrinkK: "25", wbiMae: "1.56", wbiBias: "+0.05", areas: 285 });
+  it("gives the back-test table the page prints", () => {
+    const wb = errorRows(ev.backtest.summary)[0];
+    expect([wb.label, wb.mae, wb.bias]).toEqual(["White British", "1.41", "+0.24"]);
+    expect(fix2(ev.backtest.london.white_british.mae)).toBe("3.99");
+    expect(fix2(ev.backtest.outsideLondon.white_british.mae)).toBe("1.11");
   });
 
-  it("gives the School Census check", () => {
-    expect(ev.school.edition).toBe("2024/25");
-    expect(ev.school.areas).toBe(126);
-    expect(fix2(ev.school.mae)).toBe("2.36");
-    expect(fix2(ev.school.byGroup.white_british.mae)).toBe("6.20");
-    expect(ev.school.worstGroup).toBe("white_british");
+  it("gives the School Census check from the 2025/26 edition", () => {
+    expect(ev.school.edition).toBe("2025/26");
   });
 
-  it("gives the model version and the simulation settings", () => {
-    expect(ev.version).toBe("v8.0");
-    expect(ev.simulation).toEqual({ simulations: 1000, sigma: "0.02" });
+  it("carries the withdrawn band's check and the uncapped comparison with NEWETHPOP", () => {
+    expect(ev.backtest.bandCheck?.capMode).toBe("total");
+    expect(ev.backtest.newethpopComparison?.capMode).toBe("none");
+    expect(ev.backtest.newethpopComparison?.areas).toBe(296);
   });
 });
 
 describe("pure readers", () => {
   it("refuses a summary missing a group", () => {
-    const s = { ...liveEvidence().oos.summary } as Record<string, unknown>;
+    const s = { ...v81Evidence().backtest.summary } as Record<string, unknown>;
     delete s.mixed;
     expect(() => errorRows(s as OutOfSample["summary"])).toThrow(/mixed/);
-  });
-
-  it("refuses settings without the ceiling", () => {
-    const oos = { ...liveEvidence().oos, settings: { SHRINK_K: 25 } } as unknown as OutOfSample;
-    expect(() => guardrails(oos)).toThrow();
   });
 
   it("finds the worst school group and refuses a file without statistics", () => {
     const byGroup = Object.fromEntries(EVIDENCE_GROUPS.map((g) => [g, { mae: g === "black" ? 9 : 1 }]));
     expect(schoolCheck({ source: "DfE School Census 2025/26 (x.csv)", validationStats: { areaCount: 3, ageSpecificMAE: 2, byGroupAgeSpecific: byGroup } })).toMatchObject({ edition: "2025/26", worstGroup: "black" });
     expect(() => schoolCheck({})).toThrow();
-  });
-
-  it("finds no simulation settings in a string without them", () => {
-    expect(simulationSettings(V80_METHODOLOGY)).toBeNull();
-    expect(simulationSettings(V80_METHODOLOGY + V80_STOCHASTIC_SENTENCE)).toEqual({ simulations: 1000, sigma: "0.02" });
   });
 });
 
@@ -154,18 +135,9 @@ describe("the v8.1 sources list", () => {
   });
 });
 
-describe("the v8.1 edition behind MODEL_V81", () => {
-  it("is off by default", () => {
-    delete process.env.MODEL_V81;
-    expect(modelV81Enabled()).toBe(false);
-    expect(v81Evidence()).toBeNull();
-  });
-
-  it("reads a candidate folder", () => {
-    process.env.MODEL_V81 = "1";
-    process.env.MODEL_V81_CANDIDATE = FIXTURE;
-    process.env.PROJECTION_RANGES_DATA = "tests/fixtures/projection-ranges.json";
-    const ev = v81Evidence()!;
+describe("the evidence reader", () => {
+  it("reads a folder of v8.1 files", () => {
+    const ev = readEvidence(fixtureFiles());
     expect(ev.version).toBe("v8.1");
     expect(ev.counts).toEqual({ all: 8, england: 6, wales: 2 });
     expect(ev.backtest.london.n + ev.backtest.outsideLondon.n).toBe(8);
@@ -180,20 +152,16 @@ describe("the v8.1 edition behind MODEL_V81", () => {
   });
 
   it("stops the build without ranges metadata", () => {
-    process.env.MODEL_V81 = "1";
-    process.env.MODEL_V81_CANDIDATE = FIXTURE;
-    delete process.env.PROJECTION_RANGES_DATA;
-    expect(() => v81Evidence()).toThrow(/rangesMeta is missing/);
+    expect(() => readEvidence(fixtureFiles(null))).toThrow(/rangesMeta is missing/);
   });
 
-  it("stops the build on the v8.0 live files", () => {
-    process.env.MODEL_V81 = "1";
-    delete process.env.MODEL_V81_CANDIDATE;
-    expect(() => v81Evidence()).toThrow(/not 8\.1/);
+  it("stops the build on a file from model v8.0", () => {
+    const files = fixtureFiles();
+    expect(() => readEvidence({ ...files, projections: { ...(files.projections as object), modelVersion: "8.0-out-of-sample-calibrated" } })).toThrow(/not 8\.1/);
   });
 
-  it("refuses the v8.0 back-test as a v8.1 file", () => {
-    const errs = validatePublishedBacktest(liveEvidence().oos);
-    expect(errs.join("\n")).toMatch(/london is missing/);
+  it("refuses a back-test without the v8.1 breakdowns", () => {
+    const { london: _l, outsideLondon: _o, ...v80 } = v81Evidence().backtest;
+    expect(validatePublishedBacktest(v80).join("\n")).toMatch(/london is missing/);
   });
 });

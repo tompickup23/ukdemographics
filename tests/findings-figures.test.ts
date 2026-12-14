@@ -212,8 +212,10 @@ describe("Blackburn finding against ethnic-projections.json", () => {
     const bwd = crossingDecade(areas.E06000008);
     expect(bwd).not.toBeNull();
     expect(bwd).not.toBe("already");
-    const [from, to] = grab(text, /Projected below 50% between (\d{4}) and (\d{4})\. Pendle/, "Blackburn decade");
-    expect([Number(from), Number(to)]).toEqual([(bwd as any).from, (bwd as any).to]);
+    // Blackburn's decade starts at the Census year, so the piece says "by 2031".
+    const [to] = grab(text, /Blackburn\. [\d.]+% White British\. Projected below half by (\d{4})\./, "Blackburn decade");
+    expect((bwd as any).from).toBe(2021);
+    expect(Number(to)).toBe((bwd as any).to);
     for (const [name, code] of Object.entries(towns)) {
       expect(areas[code].areaName).toBe(name);
       const d = crossingDecade(areas[code]) as any;
@@ -222,17 +224,20 @@ describe("Blackburn finding against ethnic-projections.json", () => {
     }
   });
 
-  it("quotes Burnley's 2051 projection, band and cohort-component figure from the file", () => {
+  it("quotes Burnley's projections, its 2041 range and the cohort-component figure from the file", () => {
     const b = areas[towns.Burnley];
     const text = prose(read("blackburn-minority-wb-2027"));
-    const [p, lo, hi, cc] = grab(
+    const [p51, p61, p41, lo, hi, cc] = grab(
       text,
-      /The projection for 2051 is ([\d.]+)%, and the model's 95% band for that year runs from ([\d.]+)% to ([\d.]+)%\. A back-test of this method against Census 2021 found bands of this kind too narrow[^.]*\. The cohort-component model gives ([\d.]+)%/,
+      /The projection for 2051 is ([\d.]+)%, just above half, and ([\d.]+)% for 2061\. This site gives no range after 2041, because the back-test measured one decade\. For 2041 the projection is ([\d.]+)%, and its range of ([\d.]+)% to ([\d.]+)% assumes the error grows in a straight line with the years projected\. The cohort-component model gives ([\d.]+)%/,
       "Burnley close call",
     );
-    expect(p).toBe(b.projections["2051"].white_british.toFixed(1));
-    expect(Number(lo)).toBe(b.confidenceBand2051.ci95[0]);
-    expect(Number(hi)).toBe(b.confidenceBand2051.ci95[1]);
+    expect(p51).toBe(b.projections["2051"].white_british.toFixed(1));
+    expect(p61).toBe(b.projections["2061"].white_british.toFixed(1));
+    expect(p41).toBe(b.projections["2041"].white_british.toFixed(1));
+    const range = b.ranges.years["2041"].white_british;
+    expect(lo).toBe(range.low.toFixed(1));
+    expect(hi).toBe(range.high.toFixed(1));
     expect(Number(cc)).toBe(b.modelSpread2051.cohortComponent);
   });
 });

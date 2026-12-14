@@ -3,7 +3,7 @@ import { geoMercator } from 'd3-geo';
 import { getPublicPlaceAreas, slugifyAreaName } from '../site';
 import { canonicalAreaCode } from '../area-codes';
 import { ETHNIC_PALETTE, type EthnicGroupKey } from '../ethnic-palette';
-import { censusGroupShares, getIndicator, colourFor, SEQUENTIAL, DIVERGING, type Indicator } from './indicators';
+import { censusGroupShares, getIndicator, colourFor, projectedGroupShare, PROJECTED_YEARS, SEQUENTIAL, DIVERGING, type Indicator } from './indicators';
 import { loadCouncils } from './geo';
 import { svgPath } from './layout';
 
@@ -11,14 +11,17 @@ export const timelineAreas = getPublicPlaceAreas().sort((a,b) => a.areaName.loca
 export const POPULATION = getIndicator('population_change', { projections: false });
 export const GROUPS = ETHNIC_PALETTE;
 export const CENSUS_YEARS = [2011, 2021] as const;
+/** The web map draws the model's projected years for every group (src/lib/map/indicators.ts). */
+export const SHARE_YEARS = [...CENSUS_YEARS, ...PROJECTED_YEARS];
 export const STEP_MS = 1200;
 export function groupIndicator(group: EthnicGroupKey, change = false): Indicator {
-  const base = getIndicator('white_british_share', { projections: false });
+  const base = getIndicator('white_british_share', { projections: true });
   const label = GROUPS.find(g => g.key === group)!.label;
   const share = (code: string, year: number) => CENSUS_YEARS.includes(year as 2011 | 2021)
-    ? censusGroupShares(code, year as 2011 | 2021)?.[group] ?? null : null;
+    ? censusGroupShares(code, year as 2011 | 2021)?.[group] ?? null
+    : projectedGroupShare(code, year, group);
   return { ...base, id: `${group}_${change ? 'change' : 'share'}`, title: `${label} ${change ? 'change, 2011 to 2021' : 'share of residents'}`,
-    years: change ? [2021] : [...CENSUS_YEARS],
+    years: change ? [2021] : SHARE_YEARS,
     value: (code, year) => {
       const now = share(code, year), before = share(code, 2011);
       return now == null || (change && before == null) ? null : change ? now - before! : now;
@@ -42,7 +45,7 @@ export function frame(ind: Indicator, year: number) {
 export function populationFrames() { return POPULATION.years.map(year => frame(POPULATION, year)); }
 export function ethnicityFrames() {
   return Object.fromEntries(GROUPS.map(g => [g.key, {
-    years: CENSUS_YEARS.map(y => frame(groupIndicator(g.key), y)),
+    years: SHARE_YEARS.map(y => frame(groupIndicator(g.key), y)),
     change: frame(groupIndicator(g.key, true), 2021),
   }]));
 }

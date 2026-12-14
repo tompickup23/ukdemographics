@@ -28,7 +28,11 @@ import { readSnppTotals } from "./lib/snpp.mjs";
 
 const BASE_PATH = path.resolve("data/model/base_population_2021.json");
 const SNPP_PATH = path.resolve("data/raw/snpp/2022 SNPP Population persons.csv");
-const VALIDATION_PATH = path.resolve("src/data/live/model-validation.json");
+// --validation: the model-validation.json whose NEWETHPOP error is printed below as the
+// bias correction. Nothing in the output uses it (BIAS_PER_5YR_STEP is only logged), so
+// the figures do not depend on it. The v8.1 run passes its own file (step 7.2 runs first),
+// so the step reads the file the run publishes, not the one it replaces.
+const VALIDATION_PATH = pathFlag("--validation", "src/data/live/model-validation.json");
 const SITE_INPUT_PATH = pathFlag("--file", "src/data/live/ethnic-projections.json");
 // The published file by default. Set V2_OUTPUT to write a candidate elsewhere,
 // as run_hp_single_year.mjs does with HP_OUTPUT:

@@ -19,6 +19,9 @@ const wb = validation.summary.white_british;
 const mae = wb.mae.toFixed(2);
 const bias = `${wb.bias > 0 ? "+" : wb.bias < 0 ? "−" : ""}${Math.abs(wb.bias).toFixed(2)}`;
 const scored = validation.areasScored.toLocaleString("en-GB");
+// London's larger miss beside the national figure (owner decision, 14 December 2026).
+const londonMae = validation.london.white_british.mae.toFixed(2);
+const londonN = validation.london.white_british.n;
 const ISSUES_URL = "https://github.com/tompickup23/ukdemographics/issues";
 ---
 
@@ -65,7 +68,9 @@ const ISSUES_URL = "https://github.com/tompickup23/ukdemographics/issues";
         The model is scored before publication. Fitted on the 2001 and 2011 Censuses
         and run one decade forward, it missed the actual Census 2021 White British
         share by {mae} percentage points on average across {scored} local authorities,
-        with a bias of {bias} points. The <a href="/methodology/">methodology page</a> sets
+        with a bias of {bias} points, and by {londonMae} points in the {londonN} London
+        boroughs. That test held each council to its actual 2021 population, so it is a
+        best case. The <a href="/methodology/">methodology page</a> sets
         out the test, the settings it chose and what it does not establish.
       </p>
     </section>

@@ -223,7 +223,6 @@ describe("the prose quotes the figures the data gives", () => {
   const finding = read("src/content/findings/86-areas-minority-wbi-2051.md");
   const front = finding.split("---")[1];
   const body = prose(finding.split("---").slice(2).join("---"));
-  const methodology = prose(read("src/pages/methodology.astro"));
 
   it("frontmatter: stat, headline and summary carry the count and its split", () => {
     const { count, areaCodes } = below2051();
@@ -231,7 +230,7 @@ describe("the prose quotes the figures the data gives", () => {
     const [stat] = grab(front, /stat_value: "(\d+)"/, "stat_value");
     const [headline] = grab(front, /headline: "(\d+) local authorities projected minority/, "headline");
     const [summary, split] = grab(
-      front, /summary: "(\d+) English local authorities[^"]*?(\d+) of those have a White British majority today/,
+      front, /summary: "(\d+) local authorities in England and Wales[^"]*?(\d+) of those have a White British majority today/,
       "summary");
     expect(Number(stat), "stat_value").toBe(count);
     expect(Number(headline), "headline").toBe(count);
@@ -268,42 +267,16 @@ describe("the prose quotes the figures the data gives", () => {
     expect(wb51).toBe(pct1(n.wb2051));
     expect(Number(n51)).toBe(n.n2051);
 
-    const [legacy, legacyPct] = grab(
-      body, /(\d+) of those areas carry projections from an earlier run[^.]*?, (\d+\.\d)% of the weighted population/,
-      "legacy share");
-    expect(Number(legacy)).toBe(n.nLegacy);
-    expect(legacyPct).toBe(pct1(n.legacyPopPct));
-
-    const [nCur, wbCur] = grab(body, /across the (\d+) areas the current model produces 2051 is (\d+\.\d)%/, "current model");
-    expect(Number(nCur)).toBe(n.nCurrent);
-    expect(wbCur).toBe(pct1(n.wb2051Current));
+    // Model v8.1 projects every council from one run: no area carries an earlier run.
+    expect(n.nLegacy).toBe(0);
+    expect(body).toContain("Every one of them now comes from one run of model v8.1");
   });
 
-  it("methodology: the coverage paragraph matches the data", () => {
-    const n = national();
+  it("methodology: every council reaches 2061 from one run, so nothing is legacy output", () => {
+    // The v8.0 page said how many councils carried an earlier run and how far that
+    // moved the national share. Model v8.1 leaves none to report.
     const reaches2061 = Object.values(areas).filter((a) => a?.projections?.["2061"] != null).length;
-    const [projects, of] = grab(methodology, /projects (\d+) of the (\d+):/, "model coverage");
-    expect(Number(projects)).toBe(reaches2061);
-    expect(Number(of)).toBe(PLACE_COUNT);
-
-    const [remaining] = grab(methodology, /The remaining (\d+) carry projections from an earlier model run/, "remaining");
-    expect(Number(remaining)).toBe(n.nLegacy);
-    expect(Number(remaining)).toBe(PLACE_COUNT - reaches2061);
-
-    const [those, legacyPct, wb51, wbCur, nCur] = grab(
-      methodology,
-      /Those (\d+) are (\d+\.\d)% of the weighted population, and the published 2051 share of (\d+\.\d)% falls to (\d+\.\d)% across the (\d+) areas/,
-      "legacy share");
-    expect(Number(those)).toBe(n.nLegacy);
-    expect(legacyPct).toBe(pct1(n.legacyPopPct));
-    expect(wb51).toBe(pct1(n.wb2051));
-    expect(wbCur).toBe(pct1(n.wb2051Current));
-    expect(Number(nCur)).toBe(n.nCurrent);
-
-    const { count, areaCodes } = below2051();
-    const [legacyIn, ofCount] = grab(
-      methodology, /(\w+) of the (\d+) areas below 50% at 2051 are legacy output/, "legacy inside the count");
-    expect(num(legacyIn)).toBe(legacyAmong(areaCodes));
-    expect(Number(ofCount)).toBe(count);
+    expect(reaches2061).toBe(PLACE_COUNT);
+    expect(legacyAmong(below2051().areaCodes)).toBe(0);
   });
 });

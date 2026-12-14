@@ -3,6 +3,7 @@ if (root) {
   const el = id => document.getElementById(id);
   const years = JSON.parse(root.dataset.years);
   const groups = JSON.parse(root.dataset.groups);
+  const projected = [...root.querySelectorAll('[data-projected]')].map(b => b.dataset.census);
   const paths = [...root.querySelectorAll('[data-area]')];
   const hexes = paths.map(p => p.getAttribute('d'));
   const positions = paths.map(p => p.getAttribute('transform'));
@@ -34,7 +35,7 @@ if (root) {
       m: p.get('m') === 'ethnicity' ? 'ethnicity' : 'population',
       y: years.includes(year) ? year : 2025,
       g: groups.some(g => g.key === p.get('g')) ? p.get('g') : 'white_british',
-      c: ['2011', '2021', 'change'].includes(p.get('c')) ? p.get('c') : '2021',
+      c: ['2011', '2021', 'change', ...projected].includes(p.get('c')) ? p.get('c') : '2021',
       v: p.get('v') === 'geographic' ? 'geographic' : 'hex',
       a: Number.isInteger(area) && area >= 0 && area < rows.length ? area : 0,
     };
@@ -86,10 +87,11 @@ if (root) {
         p.querySelector('title').textContent = `${names[i]}: ${f.rows[i][0]}`;
         rows[i].querySelector('td').textContent = f.rows[i][0];
       });
-      const period = ethnicity ? state.c === 'change' ? '' : `: Census ${state.c}` : `: mid-${state.y}`;
+      const projection = ethnicity && f.kind === 'projection';
+      const period = ethnicity ? state.c === 'change' ? '' : projection ? `: ${state.c} projection` : `: Census ${state.c}` : `: mid-${state.y}`;
       el('map-heading').textContent = f.title + period;
       el('map-svg-title').textContent = f.title + period;
-      el('map-source').textContent = `Source: ${f.source}. ${ethnicity ? 'Census counts.' : 'Figures are ONS estimates.'}`;
+      el('map-source').textContent = `Source: ${f.source}. ${projection ? 'Projected shares, not counts. Ranges are on each place page.' : ethnicity ? 'Census counts.' : 'Figures are ONS estimates.'}`;
       el('table-caption').textContent = `${f.title}${period}. Source: ${f.source}.`;
       el('value-heading').textContent = ethnicity ? state.c === 'change' ? 'Change in percentage points' : 'Share of residents' : 'Change since 2011';
       el('population-controls').hidden = ethnicity;

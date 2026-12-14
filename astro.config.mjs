@@ -1,5 +1,7 @@
 import fs from "node:fs";
 import { defineConfig } from "astro/config";
+import { satteri } from "@astrojs/markdown-satteri";
+import { publishDatePlugin } from "./src/lib/markdown-publish-date.ts";
 
 // Natural place URLs that returned 404 (roadmap R360): /places/bristol/ for the
 // page built at /places/bristol-city-of/, and so on. The list and its source
@@ -24,14 +26,8 @@ export default defineConfig({
   // scripts/check/published-spacing.mjs fails the build checks if it returns.
   compressHTML: true,
 
-  // The v8.1 methodology page is off until the publishing run (src/lib/model-evidence.ts).
-  // The flag is written into the code at build time, so with it off the component's
-  // import is dropped as dead code and its CSS is not built at all.
-  vite: {
-    define: {
-      __MODEL_V81__: JSON.stringify(process.env.MODEL_V81 === "1"),
-    },
-  },
+  // Fills the model v8.1 publish date (src/lib/v81-publish.ts) into the findings' text.
+  markdown: { processor: satteri({ mdastPlugins: [publishDatePlugin] }) },
 
   redirects: {
     // The body of this finding was corrected to 86 on 13 August 2026, but the

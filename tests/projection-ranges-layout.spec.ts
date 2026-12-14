@@ -4,51 +4,42 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { disableMotion, stabilizePage } from "./layout-helpers";
 
-// Model v8.1 projection ranges on place pages (src/lib/projection-ranges.ts), behind
-// PROJECTION_RANGES=1. In CI the build has the flag off, so only the first test runs: no
-// place page carries any range markup. The rest run against a build with the flag on and
-// the fixture standing in for the data:
-//
-//   PROJECTION_RANGES=1 PROJECTION_RANGES_DATA=tests/fixtures/projection-ranges.json npm run build
-//   PROJECTION_RANGES=1 npx playwright test tests/projection-ranges-layout.spec.ts
-//
-// The fixture holds Tower Hamlets (London, no stated level), Burnley (outside London, 80
-// per cent) and leaves Pendle out (a projection, no range).
+// Model v8.1 projection ranges on place pages (src/lib/projection-ranges.ts), read from
+// the published ethnic-projections.json: Tower Hamlets (London, no stated level), Burnley
+// (outside London, 80 per cent at 2031) and Cardiff (a Welsh council, outside London).
 
-const ON = process.env.PROJECTION_RANGES === "1";
 const LONDON = "/places/tower-hamlets/";
 const REST = "/places/burnley/";
-const NONE = "/places/pendle/";
-const MARKERS = ["projection-range-note", "proj-ranges", "data-range-stratum"];
-// The stochastic band's fill in ProjectionChart.astro, and its legend.
+const WALES = "/places/cardiff/";
+// The withdrawn simulation band's fill in ProjectionChart.astro.
 const OLD_BAND = 'fill="rgba(129, 140, 248, 0.16)"';
 const overflow = (page: import("@playwright/test").Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-test("no place page carries a projection range with the flag off", async ({}, testInfo) => {
+test("every place page carries a range and none the withdrawn band", async ({}, testInfo) => {
   test.skip(!testInfo.project.name.startsWith("mobile"), "one sweep is enough");
-  test.skip(ON, "ranges switched on for this build");
   const dist = resolve("dist/places");
   expect(existsSync(dist)).toBe(true);
-  const hits: string[] = [];
+  const missing: string[] = [];
+  let pages = 0;
   for (const slug of readdirSync(dist)) {
     const file = join(dist, slug, "index.html");
     if (!existsSync(file)) continue;
     const html = readFileSync(file, "utf8");
-    for (const m of MARKERS) if (html.includes(m)) hits.push(`${slug}: ${m}`);
+    if (!html.includes('id="ethnic-composition"')) continue;
+    pages++;
+    if (!html.includes("projection-range-note")) missing.push(slug);
+    expect(html, slug).not.toContain(OLD_BAND);
   }
-  expect(hits).toEqual([]);
-  const csv = readFileSync(resolve("dist/data/places/burnley.csv"), "utf8");
-  expect(csv.split("\n")[0]).not.toContain(",low,high");
+  expect(pages).toBeGreaterThan(300);
+  expect(missing).toEqual([]);
 });
 
-test.describe("projection ranges, flag on", () => {
-  test.skip(!ON, "needs a build with PROJECTION_RANGES=1 and the fixture");
-
+test.describe("projection ranges", () => {
   test("draws whiskers, table rows and the sentence with no script", async ({ browser, baseURL }) => {
     const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
     const page = await context.newPage();
-    for (const [path, stratum] of [[LONDON, "london"], [REST, "rest"]] as const) {
+    for (const [path, stratum] of [[LONDON, "london"], [REST, "rest"], [WALES, "rest"]] as const) {
       await page.goto(path);
       const section = page.locator("#ethnic-composition");
       const html = await section.innerHTML();
@@ -79,15 +70,10 @@ test.describe("projection ranges, flag on", () => {
       }
       expect(labels.filter((l) => /low of range|high of range/.test(l))).toHaveLength(4);
     }
-    await page.goto(NONE);
-    const none = page.locator("#ethnic-composition");
-    await expect(none.locator(".projection-range-note")).toHaveCount(0);
-    await expect(none.locator("g.proj-ranges")).toHaveCount(0);
-    expect(await none.innerHTML()).not.toContain(OLD_BAND);
     await context.close();
   });
 
-  for (const path of [LONDON, REST, NONE]) {
+  for (const path of [LONDON, REST, WALES]) {
     for (const scheme of ["light", "dark"] as const) {
       test(`has no axe violations and no sideways scroll on ${path} (${scheme})`, async ({ page }) => {
         await stabilizePage(page);
@@ -105,11 +91,9 @@ test.describe("projection ranges, flag on", () => {
         const svg = page.locator("#ethnic-composition svg.proj-svg:visible").first();
         const box = (await svg.boundingBox())!;
         expect(box.width).toBeLessThanOrEqual((page.viewportSize()?.width ?? 0) + 1);
-        if (path !== NONE) {
-          const whisker = svg.locator("g.proj-ranges line").first();
-          const wb = (await whisker.boundingBox())!;
-          expect(wb.height).toBeGreaterThan(2);
-        }
+        const whisker = svg.locator("g.proj-ranges line").first();
+        const wb = (await whisker.boundingBox())!;
+        expect(wb.height).toBeGreaterThan(2);
       });
     }
   }
@@ -133,9 +117,8 @@ test.describe("projection ranges, flag on", () => {
       expect(l).toContain("stratum=london;level=none");
       expect(l).not.toContain("level=80");
     }
-    const pendle = await read("pendle");
-    expect(header(pendle).slice(-2)).toEqual(["low", "high"]);
-    expect(pendle.filter((l) => l.includes("projected_ethnic_group_share"))).toHaveLength(0);
+    const cardiff = (await read("cardiff")).filter((l) => l.includes(",projected_ethnic_group_share,"));
+    expect(cardiff).toHaveLength(12);
     const data = await (await request.get("/data/")).text();
     expect(data).toMatch(/<code[^>]*>low<\/code>/);
     expect(data).toContain("ukd-projection-ranges");

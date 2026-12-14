@@ -80,7 +80,7 @@ describe("86 areas: the table, the named areas and the model test", () => {
       expect(m[3], a.areaName).toBe(r(a.projections["2051"].white_british));
       expect(m[4], a.areaName).toBe(r(wb2021(a) - a.projections["2051"].white_british));
     }
-    const [now, then, fall] = grab(text, /Bolton\. ([\d.]+)% White British today\. Projected ([\d.]+)% by 2051\. That is a (\d+) percentage point decline/, "Bolton");
+    const [now, then, fall] = grab(text, /Bolton, the largest fall outside London\. ([\d.]+)% White British today\. Projected ([\d.]+)% by 2051\. That is a (\d+) percentage point decline/, "Bolton");
     const bolton = byName("Bolton");
     expect(now).toBe(r(wb2021(bolton)));
     expect(then).toBe(r(bolton.projections["2051"].white_british));
@@ -103,19 +103,19 @@ describe("86 areas: the table, the named areas and the model test", () => {
     }
   });
 
-  it("names the six areas whose 2051 is withheld", () => {
+  it("names the four areas whose 2051 is withheld", () => {
     const withheld = Object.values(areas)
       .filter((a) => a.projections?.["2051"]?.white_british != null && !((plausibleThrough(a) ?? 0) >= 2051))
       .map((a) => a.areaName)
       .sort();
-    const [list] = grab(text, /still withheld: ([A-Za-z, ]+)\. Those six/, "withheld");
+    const [list] = grab(text, /still withheld: ([A-Za-z, ]+)\. Those four/, "withheld");
     expect(list.replace(" and ", ", ").split(", ").sort()).toEqual(withheld);
   });
 
   it("quotes the out-of-sample test and the White British fertility rate from the files", () => {
     const s = (oos as any).summary.white_british;
-    for (const [mae, bias, count] of [
-      grab(text, /MAE ([\d.]+)pp, bias \+([\d.]+)pp across (\d+) areas/, "source line"),
+    for (const [count, mae, bias] of [
+      grab(text, /Model v8\.1's own back-test, across all (\d+) councils: MAE ([\d.]+)pp, bias \+([\d.]+)pp/, "source line"),
     ]) {
       expect(mae).toBe(r(s.mae, 2));
       expect(bias).toBe(r(s.bias, 2));
@@ -132,7 +132,7 @@ describe("Arab finding against the projection file", () => {
   const text = prose(read("arab-population-projections"));
   const current = getPublicPlaceAreas()
     .map((a) => a.areaCode)
-    .filter((c) => areas[c].current.groups_detail && areas[c].projections_detail?.["2051"] && areas[c].projections["2061"] != null && (plausibleThrough(areas[c]) ?? 0) >= 2051);
+    .filter((c) => typeof areas[c].current.groups_detail?.ARB === "number" && typeof areas[c].projections_detail?.["2051"]?.ARB === "number" && areas[c].projections["2061"] != null && (plausibleThrough(areas[c]) ?? 0) >= 2051);
 
   it("gives each area's 2021 and 2051 Arab share", () => {
     const bullets = [...text.matchAll(/- ([A-Z][A-Za-z ]+): ([\d.]+)% to ([\d.]+)%/g)];
@@ -162,8 +162,8 @@ describe("Arab finding against the projection file", () => {
     expect(from).toBe(r(w21 / pop));
     expect(to).toBe(r(w51 / pop));
     expect(Number(count)).toBe(current.length);
-    const [detail, held] = grab(text, /covers (\d+) of the (\d+) areas this site holds/, "coverage");
-    expect(Number(detail)).toBe(Object.values(areas).filter((a) => a.current.groups_detail).length);
+    const [held] = grab(text, /covers all (\d+) areas this site holds/, "coverage");
+    expect(Object.values(areas).filter((a) => a.current.groups_detail).length).toBe(Object.keys(areas).length);
     expect(Number(held)).toBe(Object.keys(areas).length);
   });
 
@@ -177,7 +177,10 @@ describe("Arab finding against the projection file", () => {
 
 describe("Roma and Gypsy or Irish Traveller finding", () => {
   const text = prose(read("roma-gypsy-tracking"));
-  const detail = Object.values(areas).filter((a) => a.current.groups_detail);
+  // The lists rank observed Census shares only: the 16 fitted bases are estimates, and
+  // the methodology string names them by code.
+  const fitted = new Set([...String((rawProjections as any).methodology).matchAll(/\(([EW]\d{8})\)/g)].map((m) => m[1]));
+  const detail = Object.entries(areas).filter(([c, a]) => a.current.groups_detail && !fitted.has(c)).map(([, a]) => a);
   const top = (key: string, k: number) => detail.slice().sort((a, b) => b.current.groups_detail[key] - a.current.groups_detail[key]).slice(0, k);
 
   it("lists the most concentrated areas in order with their shares", () => {
@@ -245,6 +248,7 @@ describe("Birmingham finding against the projection and Census files", () => {
     expect(Number(tfrW)).toBe((fertility as any).empiricalTFR.WBI);
     expect(Number(tfrP)).toBe((fertility as any).empiricalTFR.PAK);
     const [pupils, year] = grab(text, /White British pupils are ([\d.]+)% of the city's school roll in (\d{4}\/\d{2})/, "school");
+    expect(text).toContain(`DfE School Census ${year}`);
     expect(Number(pupils)).toBe(b.schoolEthnicity.groups["White British"]);
     expect(year).toBe(b.schoolEthnicity.year);
     const [arrived] = grab(text, /([\d.]+)% of the population had moved to it from outside the UK/, "arrivals");
@@ -387,10 +391,16 @@ describe("NEWETHPOP finding against newethpop-validation.json", () => {
       expect(m[4]).toBe(r(worst[i].errorWB));
     });
     const s = (oos as any).summary.white_british;
-    const [mae, count, bias] = grab(text, /score MAE ([\d.]+)pp on the White British share across (\d+) areas, with a bias of \+([\d.]+)pp/, "own model");
+    const [mae, count, bias] = grab(text, /the same test misses by ([\d.]+)pp across all (\d+) councils, with a bias of \+([\d.]+)pp/, "own model");
     expect(mae).toBe(r(s.mae, 2));
     expect(Number(count)).toBe((oos as any).areasScored);
     expect(bias).toBe(r(s.bias, 2));
+    // The like-for-like comparison runs the same method with no cap, on NEWETHPOP's areas.
+    const c = (oos as any).newethpopComparison;
+    const [um, un, nm] = grab(text, /by ([\d.]+) percentage points on average across the same (\d+) areas, against NEWETHPOP's ([\d.]+)pp/, "uncapped");
+    expect(um).toBe(r(c.model.mae, 2));
+    expect(Number(un)).toBe(c.areas);
+    expect(nm).toBe(r(c.newethpop.mae, 2));
   });
 });
 
@@ -587,10 +597,10 @@ describe("headlines and cards corrected on 13 December 2026", () => {
     expect(headline).not.toMatch(/one third/);
   });
 
-  it("Arab: 64 areas at least triple and 60 more than triple, on the two-decimal shares", () => {
+  it("Arab: areas at least tripling and more than tripling, on the two-decimal shares", () => {
     const current = getPublicPlaceAreas()
       .map((a) => a.areaCode)
-      .filter((c) => areas[c].current.groups_detail && areas[c].projections_detail?.["2051"] && areas[c].projections["2061"] != null && (plausibleThrough(areas[c]) ?? 0) >= 2051);
+      .filter((c) => typeof areas[c].current.groups_detail?.ARB === "number" && typeof areas[c].projections_detail?.["2051"]?.ARB === "number" && areas[c].projections["2061"] != null && (plausibleThrough(areas[c]) ?? 0) >= 2051);
     // Shares are held to two decimals; compare in hundredths so 0.07 x 3 is exactly 0.21.
     const h = (x: number) => Math.round(x * 100);
     const pairs = current.map((c) => [areas[c].areaName, h(areas[c].current.groups_detail.ARB), h(areas[c].projections_detail["2051"].ARB)] as const);
@@ -598,9 +608,9 @@ describe("headlines and cards corrected on 13 December 2026", () => {
     const exact = pairs.filter(([, a, b]) => b === 3 * a).map(([n]) => n);
     const text = prose(read("arab-population-projections"));
     expect(front("arab-population-projections", "headline")).toBe(`Arab share of the population projected to at least triple by 2051 in ${atLeast.length} of ${current.length} council areas`);
-    const [n64, n263, named, n60] = grab(text, /at least three times the 2021 share in (\d+) of those (\d+) areas, on the shares the projection file holds to two decimal places\. In four of them \(([^)]+)\) it is exactly three times; in the other (\d+) it is more/, "triple");
-    expect([Number(n64), Number(n263), Number(n60)]).toEqual([atLeast.length, current.length, atLeast.length - exact.length]);
-    expect(named.replace(" and ", ", ").split(", ").sort()).toEqual([...exact].sort());
+    const [n64, n263, nExact, n60] = grab(text, /at least three times the 2021 share in (\d+) of those (\d+) areas, on the shares the projection file holds to two decimal places\. In (\w+) of them it is exactly three times; in the other (\d+) it is more/, "triple");
+    const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+    expect([Number(n64), Number(n263), words.indexOf(nExact), Number(n60)]).toEqual([atLeast.length, current.length, exact.length, atLeast.length - exact.length]);
   });
 
   it("Arab: each grant rate from the grant rate file, none called 80% or more", () => {
@@ -676,7 +686,9 @@ describe("headlines and cards corrected on 13 December 2026", () => {
     expect(prose(read("newethpop-validation-2021"))).not.toMatch(/post-2021 visa surge|Nobody else has published|the first\./);
     const bl = prose(read("blackburn-minority-wb-2027"));
     expect(bl).not.toMatch(/Daneshouse|Stoneyholme/);
-    expect(bl).toContain("A back-test of this method against Census 2021 found bands of this kind too narrow");
+    // Model v8.1 withdraws the simulation bands; the 2041 range is labelled an assumption.
+    expect(bl).not.toMatch(/95% band for that year/);
+    expect(bl).toContain("assumes the error grows in a straight line with the years projected");
     const births = prose(read("births-non-uk-born-mothers-2024"));
     expect(births).not.toMatch(/mean-reverting|rising fastest/);
     const b = JSON.parse(fs.readFileSync(path.resolve("src/data/live/births-history-national.json"), "utf8"));

@@ -309,9 +309,9 @@ for (const [code, area] of Object.entries(projections.areas)) {
       secondaryWBIPct: Math.round(secWBI * 10) / 10,
       gapPp: Math.round((priWBI - secWBI) * 10) / 10,
       signal: priWBI < secWBI - 3
-        ? "Accelerating diversification — primary schools are significantly more diverse than secondary."
+        ? "Accelerating diversification: primary schools are significantly more diverse than secondary."
         : priWBI > secWBI + 3
-          ? "Slowing diversification — primary schools are less diverse than secondary."
+          ? "Slowing diversification: primary schools are less diverse than secondary."
           : "Stable demographic pipeline."
     };
   }
@@ -409,7 +409,7 @@ const output = {
 };
 if (BASE_POP !== DEFAULT_BASE) {
   // Recorded only for a non-default base, so the default output is unchanged.
-  output.base = { file: BASE_POP, source: basePop?.source ?? null, estimatedAreas: Object.keys(basePop?.estimatedAreas ?? {}) };
+  output.base = { file: path.relative(process.cwd(), BASE_POP), source: basePop?.source ?? null, estimatedAreas: Object.keys(basePop?.estimatedAreas ?? {}) };
 }
 
 writeFileSync(OUTPUT, JSON.stringify(output, null, 2), "utf8");

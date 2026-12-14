@@ -3,13 +3,13 @@
  * value drawn. Local only: the site's own cards are built in the BUILD_OG=1 pass by
  * src/pages/media/places/[slug]/[file].ts (Stage 3); this script sweeps every frame.
  *
- *   node scripts/media/build-cards.mjs [--out .cache/media/cards] [--png] [--sheet] [--only E07000117,...]
+ *   node scripts/media/build-cards.mjs [--out .cache/media/cards] [--png] [--sheet] [--projections] [--only E07000117,...]
  *
  * Without --png it renders SVG only and checks it, which is how the whole set is swept.
  * --png rasterises with resvg (the TTFs in src/assets/fonts) and --sheet writes a contact
- * sheet of the portrait population cards (with MAPS_PROJECTIONS=1, of the portrait White
- * British cards for the latest projected year; MODEL_CANDIDATE=<folder> draws a candidate
- * run). Exits 1 if any card fails QA.
+ * sheet of the portrait population cards (with --projections, of the portrait White
+ * British cards for the latest projected year, to check the projected frames, which the
+ * site does not ship). Exits 1 if any card fails QA.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -30,8 +30,9 @@ const { module: M } = await runnerImport("/src/lib/map/index.ts");
 const t0 = Date.now();
 const log = (...a) => console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}s]`, ...a);
 
-// Projected years only with MAPS_PROJECTIONS=1 (and MODEL_CANDIDATE to draw a candidate run).
-const PROJ = M.projectionsEnabled();
+// Projected years only with --projections: the share cards and clip frames the site ships
+// draw observed years only (src/lib/map/indicators.ts); this sweeps the projected frames too.
+const PROJ = process.argv.includes("--projections");
 const indicators = M.INDICATOR_IDS.map((id) => M.getIndicator(id, { projections: PROJ }));
 const png = (svg, W) =>
   new Resvg(svg, { fitTo: { mode: "width", value: W }, font: { fontFiles: M.RESVG_FONT_FILES, loadSystemFonts: false, defaultFontFamily: M.FONT_SANS } })
@@ -74,7 +75,7 @@ for (const frame of frames) {
 log(`${n} renders passed QA, ${failures.length} failed, ${frames.length} frames`);
 if (failures.length) console.log(failures.slice(0, 40).join("\n"));
 mkdirSync(OUT, { recursive: true });
-writeFileSync(join(OUT, "manifest.json"), JSON.stringify({ built: new Date().toISOString(), modelVersion: M.MODEL_VERSION, projections: PROJ, projectedFrom: PROJ ? { version: M.projectionSource().version, candidate: M.projectionSource().candidate } : null, assets: manifest }));
+writeFileSync(join(OUT, "manifest.json"), JSON.stringify({ built: new Date().toISOString(), modelVersion: M.MODEL_VERSION, projections: PROJ, projectedFrom: PROJ ? { version: M.projectionSource().version } : null, assets: manifest }));
 
 if (SHEET && sheet.length) {
   // Contact sheet: thumbnails 216 x 270, 12 to a row, A to Z.

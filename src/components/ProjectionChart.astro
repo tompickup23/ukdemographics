@@ -3,7 +3,7 @@ import { roundAxis } from "../lib/chart-axis";
 import { FONT_BOX, LABEL_MARGIN, baselineBelow, spreadLabels, textHeight, textWidth } from "../lib/chart-text";
 
 /**
- * Multi-line SVG projection chart with optional confidence band.
+ * Multi-line SVG projection chart, with whiskers for projection ranges.
  * Shows ethnic/religion/nativity composition trajectories over time.
  */
 interface LineData {
@@ -12,22 +12,14 @@ interface LineData {
   points: Array<{ year: number; value: number }>;
   /**
    * Projection range for this line (src/lib/projection-ranges.ts), drawn as a whisker at
-   * each year it covers and given as low and high rows in the table. Only set when
-   * PROJECTION_RANGES=1; with it unset the chart draws exactly as before.
+   * each year it covers and given as low and high rows in the table.
    */
   range?: Array<{ year: number; low: number; high: number }>;
-}
-
-interface BandPoint {
-  year: number;
-  low: number;
-  high: number;
 }
 
 interface Props {
   title: string;
   lines: LineData[];
-  confidenceBand?: BandPoint[];
   nowYear?: number;
   yLabel?: string;
   height?: number;
@@ -42,7 +34,6 @@ interface Props {
 const {
   title,
   lines,
-  confidenceBand,
   nowYear = 2021,
   yLabel = "%",
   height: chartHeight = 220,
@@ -75,9 +66,6 @@ const allValues = lines.flatMap(l => l.points.map(p => p.value));
 const rangeLines = lines.filter((l) => l.range && l.range.length > 0);
 const hasRanges = rangeLines.length > 0;
 for (const l of rangeLines) allValues.push(...l.range!.flatMap((b) => [b.low, b.high]));
-if (confidenceBand) {
-  allValues.push(...confidenceBand.map(b => b.low), ...confidenceBand.map(b => b.high));
-}
 const minYear = Math.min(...allYears);
 const maxYear = Math.max(...allYears);
 const yearRange = Math.max(maxYear - minYear, 1);
@@ -121,11 +109,6 @@ function geometry(L: Layout) {
   const y = (val: number) => pad.top + uh - ((val - axis.lo) / (axis.hi - axis.lo)) * uh;
   const linePath = (points: LineData["points"]) =>
     points.map((p, i) => `${i === 0 ? "M" : "L"} ${x(p.year).toFixed(1)} ${y(p.value).toFixed(1)}`).join(" ");
-  const bandPath = (band: BandPoint[]) => {
-    const upper = band.map(b => `${x(b.year).toFixed(1)} ${y(b.high).toFixed(1)}`);
-    const lower = [...band].reverse().map(b => `${x(b.year).toFixed(1)} ${y(b.low).toFixed(1)}`);
-    return `M ${upper.join(" L ")} L ${lower.join(" L ")} Z`;
-  };
 
   // The unit, "Census 2021" and "Illustrative" sit in the band above the plot, clear of
   // the top tick label (baseline at pad.top + 4). Year labels sit clear of the bottom one.
@@ -152,7 +135,7 @@ function geometry(L: Layout) {
   // the year so six of them stay apart on a 390 px screen.
   const whiskerStep = L.name === "narrow" ? 5 : 6;
   const whiskerX = (year: number, i: number) => x(year) + (i - (rangeLines.length - 1) / 2) * whiskerStep;
-  return { ...L, pad, uw, uh, x, y, linePath, bandPath, endLabelY, bandY, yearY, nowX, nowAnchor, whiskerX };
+  return { ...L, pad, uw, uh, x, y, linePath, endLabelY, bandY, yearY, nowX, nowAnchor, whiskerX };
 }
 const pictures = LAYOUTS.map(geometry);
 
@@ -194,11 +177,6 @@ const ariaLabel =
 
     <!-- Unit, above the tick labels -->
     <text x={g.pad.left - 5} y={g.bandY} text-anchor="end" class="proj-axis-label">{yLabel}</text>
-
-    <!-- Confidence band (shaded area) -->
-    {confidenceBand && confidenceBand.length > 0 && (
-      <path d={g.bandPath(confidenceBand)} fill="rgba(129, 140, 248, 0.16)" />
-    )}
 
     <!-- Now line -->
     <line x1={g.nowX} y1={g.pad.top} x2={g.nowX} y2={g.pad.top + g.uh}
@@ -281,7 +259,7 @@ const ariaLabel =
         {line.label}
       </span>
     ))}
-    {confidenceBand && <span class="proj-legend-item"><span class="proj-legend-swatch proj-legend-band"></span> 80% interval</span>}{hasRanges && (
+    {hasRanges && (
       <span class="proj-legend-item">
         <svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true" style="flex-shrink: 0; width: 10px; height: 14px; display: inline;">
           <line x1="5" y1="1" x2="5" y2="13" stroke="currentColor" stroke-width="2" />
@@ -361,7 +339,6 @@ const ariaLabel =
   .proj-legend { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
   .proj-legend-item { display: flex; align-items: center; gap: 0.3rem; font-size: 0.82rem; color: var(--muted); }
   .proj-legend-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
-  .proj-legend-band { background: rgba(129, 140, 248, 0.4); }
 
   /* Observed vs modelled key. Carries the same distinction as the line dashes,
      in words, because the dash pattern alone is not an accessible channel. */

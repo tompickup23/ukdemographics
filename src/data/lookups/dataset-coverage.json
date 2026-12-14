@@ -233,10 +233,10 @@
   },
   "model-validation": {
    "level": "council",
-   "extent": "E92000001",
+   "extent": "K04000001",
    "councils": "partial",
-   "count": 269,
-   "note": "The 269 areas the current model run projects."
+   "count": 301,
+   "note": "Model v8.1's backcast of 2011 from 2021 covers 301 of the 318 councils; the other 17 changed code after 2011 or were formed since, so they have no 2011 base on their own code."
   },
   "money-sent-abroad": {
    "level": "none",
@@ -306,10 +306,9 @@
   },
   "out-of-sample-validation": {
    "level": "council",
-   "extent": "E92000001",
-   "councils": "partial",
-   "count": 285,
-   "note": "English councils whose code did not change between 2001 and 2021."
+   "extent": "K04000001",
+   "councils": "all",
+   "count": 318
   },
   "payroll-by-nationality": {
    "level": "none",
@@ -358,6 +357,12 @@
    "councils": "all",
    "count": 318
   },
+  "projection-scenarios": {
+   "level": "council",
+   "extent": "K04000001",
+   "councils": "all",
+   "count": 318
+  },
   "scenario-summaries": {
    "level": "council",
    "extent": "E92000001",
@@ -394,10 +399,10 @@
   },
   "school-validation": {
    "level": "upper-tier",
-   "extent": "E92000001",
+   "extent": "K04000001",
    "councils": "partial",
-   "count": 126,
-   "note": "126 English upper-tier councils with a school census comparison."
+   "count": 142,
+   "note": "Upper-tier councils in England with a School Census comparison, and the councils whose 2021 base is fitted rather than observed."
   },
   "send-dashboard": {
    "level": "upper-tier",

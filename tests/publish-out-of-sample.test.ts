@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, copyFileSync, existsSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { GROUPS, TYPE_ORDER, buildPublished, coverageEntry, stats } from "../scripts/model/publish_out_of_sample.mjs";
+import { GROUPS, TYPE_ORDER, buildPublished, coverageEntry, newethpopComparison, stats } from "../scripts/model/publish_out_of_sample.mjs";
 import { validatePublishedBacktest } from "../src/lib/model-evidence";
 
 // tests/fixtures/model-v81/out-of-sample-raw.json: eight councils in the shape
@@ -16,7 +16,7 @@ const live = JSON.parse(readFileSync(resolve("src/data/live/out-of-sample-valida
 describe("publish_out_of_sample", () => {
   const out = buildPublished(raw(), { from: "fixture", sha256: "x" });
 
-  it("keeps every field of the v8.0 file", () => {
+  it("keeps every field of the published file", () => {
     for (const key of Object.keys(live)) expect(out, key).toHaveProperty(key);
     for (const key of Object.keys(live.areas[0])) expect(out.areas[0], key).toHaveProperty(key);
     expect(Object.keys(out.summary)).toEqual(GROUPS);
@@ -62,8 +62,9 @@ describe("publish_out_of_sample", () => {
     expect(() => buildPublished(mistyped)).toThrow();
   });
 
-  it("refuses the v8.0 test, which has no coverage or extended block", () => {
-    expect(() => buildPublished(live)).toThrow(/no coverage block/);
+  it("refuses a test with no coverage or extended block, as the v8.0 test had", () => {
+    const { coverage: _c, extended: _e, ...v80 } = raw();
+    expect(() => buildPublished(v80)).toThrow(/no coverage block/);
   });
 
   it("carries the v8.0 band rerun when given", () => {
@@ -93,5 +94,34 @@ describe("publish_out_of_sample", () => {
     const written = JSON.parse(readFileSync(join(dir, "out-of-sample-validation.json"), "utf8"));
     expect(written.source.sha256).toMatch(/^[0-9a-f]{64}$/);
     expect(written.areasScored).toBe(8);
+  });
+});
+
+describe("publish_out_of_sample: the comparison with NEWETHPOP", () => {
+  const uncapped = () => {
+    const r = raw();
+    r.extended = { ...r.extended, capMode: "none" };
+    return r;
+  };
+  const codes = raw().areas.slice(0, 3).map((a: { code: string }) => a.code);
+  const ne = {
+    summary: { meanAbsoluteErrorWB: 2 },
+    areas: Object.fromEntries(codes.map((c: string, i: number) => [c, { errorWB: [1, -2, 3][i] }])),
+  };
+
+  it("scores the uncapped run on NEWETHPOP's councils only, beside NEWETHPOP's own error", () => {
+    const out = newethpopComparison(uncapped(), ne);
+    const rows = raw().areas.filter((a: { code: string }) => codes.includes(a.code));
+    expect(out.areas).toBe(3);
+    expect(out.model.mae).toBe(stats(rows, "white_british")!.mae);
+    expect(out.newethpop.mae).toBe(2);
+    expect(out.newethpop.overPredict).toBe(2);
+    expect(out.capMode).toBe("none");
+  });
+
+  it("refuses a capped run, a council the run does not score, and a summary that does not recompute", () => {
+    expect(() => newethpopComparison(raw(), ne)).toThrow(/capped/);
+    expect(() => newethpopComparison(uncapped(), { ...ne, areas: { ...ne.areas, E99999999: { errorWB: 1 } } })).toThrow(/does not score/);
+    expect(() => newethpopComparison(uncapped(), { ...ne, summary: { meanAbsoluteErrorWB: 3 } })).toThrow(/recomputed/);
   });
 });

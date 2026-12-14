@@ -13,7 +13,7 @@
  * publish, the decade a share crosses half, the national weighted share), the rule here
  * calls it, so the ledger cannot apply a different rule from the page.
  */
-import { plausibleThrough, yearHasDiverged } from "./projection-plausibility";
+import { plausibleThrough } from "./projection-plausibility";
 import { crossingDecade } from "./crossing";
 import { nationalWhiteBritishAggregate, type NationalWhiteBritishAggregate } from "./national-share";
 
@@ -50,8 +50,6 @@ export interface Claim {
   /** The page computes this figure at build time from the file named here; the quote is its template text. */
   readAtBuild?: string;
 }
-
-const PROJECTION_YEARS = [2031, 2041, 2051, 2061] as const;
 
 /** Read a path in an object. A segment "a|b" takes the first of a or b that is present. */
 export function readPath(root: any, path: Array<string | number>): number | null {
@@ -100,10 +98,19 @@ const detailShare = (detail: Record<string, number> | undefined, group: string):
   return typeof v === "number" ? v : 0;
 };
 
-const detailSet = (m: ModelOutputs) =>
+/**
+ * Areas with 20-group detail and a publishable 2051. Given a group, only areas whose
+ * 2021 base and 2051 projection both hold a figure for it: a fitted base can lack a
+ * group (the Isles of Scilly has no Arab figure; Merthyr Tydfil and Torridge have one
+ * for 2021 but the model projects no Arab group there), and reading an absent figure
+ * as 0 would make 0 to 0 a tripling and 0.03 to 0 a fall.
+ */
+const detailSet = (m: ModelOutputs, group?: string) =>
   Object.values(m.projections.areas).filter(
     (a: any) =>
       a.current?.groups_detail &&
+      (group == null ||
+        (typeof a.current.groups_detail[group] === "number" && typeof a.projections_detail?.["2051"]?.[group] === "number")) &&
       a.projections_detail?.["2051"] &&
       isCurrentModel(a) &&
       (plausibleThrough(a) ?? 0) >= 2051,
@@ -141,24 +148,6 @@ function seriesCrossing(
 
 const end = (d: { from: number; to: number } | "already" | null, which: unknown) =>
   d && d !== "already" ? (which === "from" ? d.from : d.to) : null;
-
-/** Point estimate against its own 80% stochastic band, 2031 to 2051, as the integrity guard reads it. */
-function bandMisses(m: ModelOutputs) {
-  let pairs = 0;
-  const misses: number[] = [];
-  for (const a of Object.values(m.projections.areas) as any[]) {
-    for (const year of ["2031", "2041", "2051"]) {
-      const point = a.projections?.[year]?.white_british;
-      const band = a.stochastic?.[year]?.wbi;
-      if (point == null || !band) continue;
-      pairs++;
-      if (point < band.p10 || point > band.p90) {
-        misses.push(Math.min(Math.abs(point - band.p10), Math.abs(point - band.p90)));
-      }
-    }
-  }
-  return { pairs, misses };
-}
 
 type Rule = (m: ModelOutputs, d: Derivation) => number | null;
 
@@ -213,10 +202,6 @@ export const RULES: Record<string, Rule> = {
   countAreasWithProjection: (m, d) =>
     Object.values(m.projections.areas).filter((a: any) => a.projections?.[String(d.year)] != null).length,
 
-  /** Count of areas with a 2051 projection and no 2061 one: the earlier run the current code cannot reproduce. */
-  countLegacy: (m) =>
-    Object.values(m.projections.areas).filter((a: any) => a.projections?.["2051"] != null && !isCurrentModel(a)).length,
-
   /** Count of areas in the projection file. */
   countAreas: (m) => Object.keys(m.projections.areas).length,
 
@@ -249,7 +234,8 @@ export const RULES: Record<string, Rule> = {
 
   /** 20-group detail share weighted by 2021 population over the current-model areas publishable at 2051. */
   weightedDetailShare: (m, d) => {
-    const set = detailSet(m);
+    // With no group, the count is of every area with detail and a publishable 2051.
+    const set = detailSet(m, d.group as string | undefined);
     if (d.measure === "count") return set.length;
     let w = 0, pop = 0;
     for (const a of set as any[]) {
@@ -267,7 +253,7 @@ export const RULES: Record<string, Rule> = {
     const g = d.group as string;
     const k = Number(d.multiple);
     const h = (x: number) => Math.round(x * 100);
-    return detailSet(m).filter((a: any) => {
+    return detailSet(m, g).filter((a: any) => {
       const now = h(detailShare(a.current.groups_detail, g));
       const then = h(detailShare(a.projections_detail["2051"], g));
       if (d.comparison === ">") return then > now * k;
@@ -275,6 +261,9 @@ export const RULES: Record<string, Rule> = {
       return then >= now * k;
     }).length;
   },
+
+  /** A top-level field of the projection file, such as the stated level of a range in rangesMeta. */
+  projectionField: (m, d) => readPath(m.projections, d.path as string[]),
 
   /** A field of the out-of-sample validation file. */
   outOfSample: (m, d) => readPath(m.outOfSample, d.path as string[]),
@@ -288,25 +277,6 @@ export const RULES: Record<string, Rule> = {
     return hit ? Number(hit[1].replace(/,/g, "")) : null;
   },
 
-  /** Projected year-groups past the runaway test, counted as distinct area-years. */
-  runawayAreaYears: (m) => {
-    let n = 0;
-    for (const a of Object.values(m.projections.areas) as any[]) {
-      for (const y of PROJECTION_YEARS) {
-        const row = a.projections?.[String(y)];
-        if (row && yearHasDiverged(row, a.current?.groups)) n++;
-      }
-    }
-    return n;
-  },
-
-  /** Point estimates outside their own 80% band, 2031 to 2051. */
-  bandMisses: (m, d) => {
-    const { pairs, misses } = bandMisses(m);
-    if (d.measure === "pct") return pairs > 0 ? (100 * misses.length) / pairs : null;
-    if (d.measure === "under") return misses.filter((x) => x < Number(d.pp)).length;
-    return misses.length;
-  },
 };
 
 /** A path in an object, as readPath, but returning whatever is there, number or not. */
@@ -328,6 +298,20 @@ function readRaw(root: any, path: Array<string | number>): unknown {
 const OBSERVED_FIELDS = new Set(["areaName", "baseline", "current"]);
 
 /**
+ * Fields a model run rewrites from inputs that do not depend on the ethnic projection, so
+ * a correct run can leave them exactly as they were. `religion` is projected by
+ * project_religion_nativity.mjs from Census 2011 and 2021 religion tables (KS209, TS030)
+ * alone; on the v8.1 publishing run of 14 December 2026, stripping the field from every
+ * area and rerunning the step reproduced it exactly. `modelSpread2051.cohortComponent` is
+ * the second model's 2051 figure (run_projection_v2.mjs), built from its own base, migration
+ * rates and the SNPP; the bias correction it reads from model-validation.json is printed
+ * and never applied, so the figure does not move with the Hamilton-Perry run either, and it
+ * too reproduced exactly when stripped and rerun. Equality is not evidence that either step
+ * was skipped.
+ */
+const INDEPENDENT_FIELDS = ["religion", "modelSpread2051.cohortComponent"];
+
+/**
  * The area fields a rule reads, as paths. Only rules that read a field some later step of
  * a model run writes, or that a run may leave as it found it, are listed; the rest read
  * `projections` and `projections_detail`, which every run rewrites.
@@ -340,8 +324,6 @@ export function fieldsRead(d: Derivation): Array<Array<string | number>> {
       return [d.minuend as Array<string | number>, d.subtrahend as Array<string | number>];
     case "religionCrossingDecade":
       return [["religion"]];
-    case "bandMisses":
-      return [["stochastic"]];
     case "weightedCohortComponent2051":
       return [["modelSpread2051", "cohortComponent"]];
     default:
@@ -352,7 +334,7 @@ export function fieldsRead(d: Derivation): Array<Array<string | number>> {
 /**
  * Whether a claim reads a field the candidate carried over from the live file instead of
  * writing it. A model run that skips a later step (enrichment of religion and the second
- * model, the stochastic run) leaves those fields as they were, so the claim would read
+ * model) leaves those fields as they were, so the claim would read
  * the old run's figure beside the new run's projection and the report would call the
  * sentence unchanged, or changed for the wrong reason. Returns the path when the field
  * is identical in every area the candidate holds it for, otherwise null. Census fields
@@ -361,6 +343,8 @@ export function fieldsRead(d: Derivation): Array<Array<string | number>> {
 export function carriedField(current: ModelOutputs, candidate: ModelOutputs, d: Derivation): string | null {
   for (const p of fieldsRead(d)) {
     if (OBSERVED_FIELDS.has(String(p[0]).split("|")[0])) continue;
+    const joined = p.join(".");
+    if (INDEPENDENT_FIELDS.some((f) => joined === f || joined.startsWith(`${f}.`))) continue;
     let held = 0;
     let same = 0;
     for (const [code, a] of Object.entries(candidate.projections.areas)) {

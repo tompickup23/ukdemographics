@@ -6,21 +6,19 @@
  * year. Nothing is interpolated: annual indicators have a value for every year, census
  * indicators only for census years.
  *
- * Projected years (the UK Demographics model) are off unless MAPS_PROJECTIONS=1. Tom
- * decided on 13 October 2026 that projected maps wait until every council is on one
- * model run (v8.1); until then ethnicity maps show Census 2011 and 2021 only.
+ * Projected years (the UK Demographics model, 2031 and 2041, the years the ranges cover)
+ * are drawn only where a surface asks for them with { projections: true }. Tom decided on
+ * 13 October 2026 that projected maps wait until every council is on one model run; model
+ * v8.1 is that run. The web map (/maps/) and the place page map ask; the county and
+ * regional maps, the share cards and the clip frames do not. No range is drawn on a map.
  *
- * With the flag on, projected years come from the published ethnic-projections.json, or
- * from a candidate run's when MODEL_CANDIDATE names its folder (src/lib/model-candidate.ts).
  * A file from a model before 8.1 is the older run: every council shows "n/a, older model
- * run" (until 14 December 2026 this was keyed on the `stochastic` field, which v8.1 stops
- * publishing and the candidate carries over from 8.0 for 269 councils only). A council
- * with no central projection in an 8.1 file shows "no projection", and a year the place
+ * run". A council with no central projection shows "no projection", and a year the place
  * page withholds (src/lib/projection-plausibility.ts) is withheld here too.
  */
 import rawProjections from "../../data/live/ethnic-projections.json";
-import { candidateLiveFile, readJsonOnce } from "../model-candidate";
 import { plausibleThrough } from "../projection-plausibility";
+import { v81PublishDay } from "../v81-publish";
 import rawMye from "../../data/live/population-estimates.json";
 import rawCensusTotals from "../../../data/raw/manifests/census_ethnic_groups.json";
 
@@ -81,7 +79,6 @@ interface ModelArea {
   baseline: CensusSide;
   current: CensusSide;
   projections?: Record<string, Record<string, number>>;
-  stochastic?: Record<string, unknown>;
 }
 const model = rawProjections as unknown as { modelVersion: string; lastUpdated: string; areas: Record<string, ModelArea> };
 const mye = rawMye as unknown as {
@@ -117,26 +114,36 @@ export interface ProjectionSource {
   version: string;
   lastUpdated: string;
   areas: Record<string, ModelArea>;
-  /** True when read from a candidate folder, not the published file. */
-  candidate: boolean;
   /** True when the run is one a map draws (8.1 or later). */
   current: boolean;
 }
-let projSource: { key: string; src: ProjectionSource } | null = null;
-/** Where projected years are read from: the candidate named by MODEL_CANDIDATE, else the published file. */
+let projSource: ProjectionSource | null = null;
+/** The published projection file. */
 export function projectionSource(): ProjectionSource {
-  const file = candidateLiveFile("ethnic-projections.json");
-  const key = file ?? "published";
-  if (projSource?.key === key) return projSource.src;
-  const m = file ? readJsonOnce<typeof model>(file) : model;
-  const version = m.modelVersion.split("-")[0];
-  const src = { version, lastUpdated: m.lastUpdated, areas: m.areas, candidate: file != null, current: versionAtLeast(version, MAP_MODEL_FROM) };
-  projSource = { key, src };
-  return src;
+  if (projSource) return projSource;
+  const version = model.modelVersion.split("-")[0];
+  projSource = { version, lastUpdated: model.lastUpdated, areas: model.areas, current: versionAtLeast(version, MAP_MODEL_FROM) };
+  return projSource;
 }
 
-/** MAPS_PROJECTIONS=1 turns projected years on. Off by default. */
-export const projectionsEnabled = (): boolean => process.env.MAPS_PROJECTIONS === "1";
+/**
+ * Whether a projected year can be shown for a council: the run is one a map draws, the
+ * council has a central projection for the year, and the place page publishes the year.
+ */
+export function projectionStatus(code: string, y: number, group = "white_british"): Status {
+  const src = projectionSource();
+  if (!src.current) return "older_run";
+  const p = src.areas[code];
+  if (p?.projections?.[String(y)]?.[group] == null) return "no_projection";
+  const through = plausibleThrough(p as Parameters<typeof plausibleThrough>[0]);
+  return through != null && y <= through ? "ok" : "withheld";
+}
+
+/** A group's projected share for a council and year, or null where it is not shown. */
+export function projectedGroupShare(code: string, y: number, group: string): number | null {
+  if (projectionStatus(code, y, group) !== "ok") return null;
+  return projectionSource().areas[code].projections![String(y)][group];
+}
 
 // Formatting. U+2212 is the minus sign, not a dash.
 const MINUS = "−";
@@ -183,7 +190,7 @@ function projectedSource(): string {
   const src = projectionSource();
   // Model 8.0's wording is kept as published; 8.1 holds totals to the v8.1 control totals.
   const totals = src.current ? "totals held to ONS and Welsh Government projections" : "ONS SNPP 2022-based totals";
-  return `UK Demographics model ${src.version} (Hamilton-Perry, 2021 base, ${totals})${src.candidate ? ", candidate run" : `, updated ${src.lastUpdated}`}`;
+  return `UK Demographics model ${src.version} (Hamilton-Perry, 2021 base, ${totals}), run on ${v81PublishDay(String(src.lastUpdated).slice(0, 10))}`;
 }
 
 function whiteBritishShare(projections: boolean): Indicator {
@@ -194,12 +201,7 @@ function whiteBritishShare(projections: boolean): Indicator {
     if (y === 2011) return a.baseline?.year === 2011 ? "ok" : "formed_since";
     if (y === 2021) return a.current?.year === 2021 ? "ok" : "absent";
     if (!projections) return "absent";
-    const src = projectionSource();
-    if (!src.current) return "older_run";
-    const p = src.areas[code];
-    if (p?.projections?.[String(y)]?.white_british == null) return "no_projection";
-    const through = plausibleThrough(p as Parameters<typeof plausibleThrough>[0]);
-    return through != null && y <= through ? "ok" : "withheld";
+    return projectionStatus(code, y);
   };
   const value = (code: string, y: number): number | null => {
     if (status(code, y) !== "ok") return null;
@@ -250,7 +252,7 @@ function whiteBritishShare(projections: boolean): Indicator {
         out.push("n/a in 2011: councils formed since 2011 have no 2011 figure in this dataset.");
       if (isProjected(y)) {
         const src = projectionSource();
-        out.push(`${y} projection, model ${src.version}${src.candidate ? " candidate run, not published" : ""}. Not a count.`);
+        out.push(`${y} projection, model ${src.version}. Not a count. Ranges are on each place page; none is drawn on a map.`);
         if (codes.some((c) => status(c, y) === "older_run"))
           out.push(`n/a, older model run: projected maps start with model ${MAP_MODEL_FROM}.`);
         if (codes.some((c) => status(c, y) === "no_projection"))
@@ -303,7 +305,7 @@ export type IndicatorId = "white_british_share" | "population_change";
 export const INDICATOR_IDS: IndicatorId[] = ["population_change", "white_british_share"];
 
 export function getIndicator(id: IndicatorId, opts: { projections?: boolean } = {}): Indicator {
-  const projections = opts.projections ?? projectionsEnabled();
+  const projections = opts.projections ?? false;
   return id === "white_british_share" ? whiteBritishShare(projections) : populationChange();
 }
 

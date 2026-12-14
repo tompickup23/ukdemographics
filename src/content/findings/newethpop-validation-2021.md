@@ -1,8 +1,8 @@
 ---
 headline: "Academic ethnic projections over-predicted White British share in 95% of areas"
 date: "2026-04-11"
-updated: "2026-12-13"
-model_version: "v8.0"
+updated: "{{v81-publish-date}}"
+model_version: "v8.1"
 category: demographics
 stat_value: "3.95pp"
 stat_label: "NEWETHPOP MAE vs Census 2021 actuals (296 areas)"
@@ -11,6 +11,15 @@ source_url: "https://reshare.ukdataservice.ac.uk/852508/"
 source_label: "NEWETHPOP (University of Leeds)"
 summary: "The NEWETHPOP cohort-component model, the most cited academic ethnic projection for UK local authorities, over-predicted White British share in 282 of 296 areas when its 2021 projection is compared against actual Census 2021 results. Mean absolute error: 3.95 percentage points."
 ---
+
+> **Correction, {{v81-publish-date}}.** This piece compared NEWETHPOP's 3.95pp
+> with this site's model v8.0 on its own test, 1.56pp across 285 English areas.
+> Model v8.1 replaces model v8.0, and the comparison now runs on the same 296
+> areas NEWETHPOP is scored on, with no cap on population, as NEWETHPOP had none:
+> 1.50pp. The figure this site quotes for its model's accuracy, 1.41pp across all
+> 318 councils, holds each council to its actual 2021 population and is a best
+> case, so it is not set against NEWETHPOP's. The data line no longer mentions
+> simulations, which model v8.1 withdraws.
 
 > **Correction, 13 December 2026.** The within-2pp bucket gave **108 areas** as
 > **37%** of the 296 compared. 108 of 296 is **36%** (36.5% to one decimal place).
@@ -55,7 +64,7 @@ All five worst misses are in London and the Thames Gateway, areas where internat
 
 Every ethnic demographic projection for the UK, including a 2025 report for CHSS that projects a White British minority by 2063 (Goodwin, 2025), inherits assumptions from the same academic tradition. The gold-standard model underestimated diversity growth by an average of 4 percentage points over 10 years. Forward projections to 2050 or 2060 are likely understating the pace of demographic change.
 
-**This site's model, on a genuine forecast test.** Cohort change ratios fitted on Census 2001 to Census 2011 and projected one decade forward score MAE 1.56pp on the White British share across 285 areas, with a bias of +0.05pp. The fitting window never touches the target, so that is a real forecast error and is comparable with NEWETHPOP's 3.95pp above. **Withdrawn 13 August 2026:** an earlier version of this section reported a backcast score of 1.71pp against NEWETHPOP restricted to 269 areas, and treated it as the head-to-head. That backcast derived its cohort change ratios from the same 2011 and 2021 endpoints it was then tested against. Re-running it with the model's two internal guardrails removed reproduces Census 2021 to within 0.14pp, because the ratios are the 2021 population over the 2011 population applied back to 2011. The 1.71pp was measuring how far those guardrails pull a circular fit away from an answer it already contained, not predictive skill, so that comparison has been withdrawn and is replaced by the out-of-sample figure above.
+**This site's model, on the same test.** Cohort change ratios fitted on Census 2001 to Census 2011 and projected one decade forward, with no cap on population, because NEWETHPOP did not know the 2021 population either, miss the White British share by 1.50 percentage points on average across the same 296 areas, against NEWETHPOP's 3.95pp, and over-predict it in 178 of them, against NEWETHPOP's 282. The fitting window never touches the target. Model v8.1's ratio settings were chosen in August 2026 on a test of the same design across 285 English areas (MAE 1.56pp, bias +0.05pp), so the test is not wholly fresh for them. Held to each council's actual 2021 population by age and sex, which no projection knows in advance, the same test misses by 1.41pp across all 318 councils, with a bias of +0.24pp: that is a best case, and it is the figure this site quotes for the model's accuracy. **Withdrawn 13 August 2026:** an earlier version of this section reported a backcast score of 1.71pp against NEWETHPOP restricted to 269 areas, and treated it as the head-to-head. That backcast derived its cohort change ratios from the same 2011 and 2021 endpoints it was then tested against. Re-running it with the model's two internal guardrails removed reproduces Census 2021 to within 0.14pp, because the ratios are the 2021 population over the 2011 population applied back to 2011. The 1.71pp was measuring how far those guardrails pull a circular fit away from an answer it already contained, not predictive skill, so that comparison has been withdrawn and is replaced by the out-of-sample figure above.
 
 **Accuracy distribution, NEWETHPOP, across 296 areas:**
 - Within 1pp: 48 areas (16%)
@@ -65,4 +74,4 @@ Every ethnic demographic projection for the UK, including a 2025 report for CHSS
 
 **This site's comparison.** The validation above is this site's own, made from the published NEWETHPOP archive and ONS Census 2021 table TS021.
 
-**Data:** NEWETHPOP Leeds2 projection (DOI: 10.5255/UKDA-SN-852508) vs ONS Census 2021 TS021 via NOMIS API. Full validation data and error tables published at ukdemographics.co.uk. Methodology: Hamilton-Perry single-year-of-age model, 20 ethnic groups, Census 2011 DC2101EW (18 groups, observed) plus Census 2021 custom dataset (20 groups, direct), DfE School Census 2024/25 independent validation, James-Stein shrinkage, 1,000 Monte Carlo simulations. The full circularity discussion is on the methodology page.
+**Data:** NEWETHPOP Leeds2 projection (DOI: 10.5255/UKDA-SN-852508) vs ONS Census 2021 TS021 via NOMIS API. Full validation data and error tables published at ukdemographics.co.uk. Methodology: Hamilton-Perry single-year-of-age model v8.1, 20 ethnic groups, Census 2011 DC2101EW (18 groups, observed) plus Census 2021 custom dataset (20 groups, direct) and, for 16 councils the custom dataset suppresses, bases fitted to Census tables RM032 and TS009, DfE School Census 2025/26 calibration and check, shrinkage toward the national ratio, ranges from a back-test of 2021 projected from 2011. The full circularity discussion is on the methodology page.

@@ -1,15 +1,14 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
   RANGE_GROUPS,
+  checkedRanges,
   placeRange,
   projectionRanges,
-  projectionRangesEnabled,
   projectionRangesSource,
   statedLevel,
   rangeWording,
-  resetProjectionRanges,
   validateAreaRanges,
   validateRangesFile,
   validateRangesMeta,
@@ -17,80 +16,35 @@ import {
 } from "../src/lib/projection-ranges";
 import projections from "../src/data/live/ethnic-projections.json";
 
-// The v8.1 projection ranges (docs/product/ukd-v81-plan-2026-12-14.md, "Output contract").
-// The real data does not exist yet: tests/fixtures/projection-ranges.json stands in for it.
-// Its widths are invented and its central figures are the live ones, so when the publishing
-// run changes the central projection the fixture is regenerated or replaced by the real file.
-const FIXTURE = "tests/fixtures/projection-ranges.json";
-const fixture = () => JSON.parse(readFileSync(resolve(FIXTURE), "utf8")) as RangesFile;
+// The v8.1 projection ranges (docs/product/ukd-v81-plan-2026-12-14.md, "Output contract"),
+// as published in ethnic-projections.json by scripts/model/apply_error_bands.mjs.
+const fixture = () => structuredClone(projections) as unknown as RangesFile;
 const live = projections as unknown as { areas: Record<string, { projections?: Record<string, Record<string, number>> }> };
 const central = Object.fromEntries(Object.entries(live.areas).map(([c, a]) => [c, a.projections]));
 const LONDON = "E09000030";
 const REST = "E07000117";
-const NONE = "E07000122";
 
-const env = { flag: process.env.PROJECTION_RANGES, data: process.env.PROJECTION_RANGES_DATA };
-afterEach(() => {
-  for (const [k, v] of [["PROJECTION_RANGES", env.flag], ["PROJECTION_RANGES_DATA", env.data]] as const) {
-    if (v === undefined) delete process.env[k];
-    else process.env[k] = v;
-  }
-  resetProjectionRanges();
-});
-
-describe("projection ranges flag", () => {
-  it("is off unless PROJECTION_RANGES=1", () => {
-    delete process.env.PROJECTION_RANGES;
-    expect(projectionRangesEnabled()).toBe(false);
-    process.env.PROJECTION_RANGES = "true";
-    expect(projectionRangesEnabled()).toBe(false);
-    process.env.PROJECTION_RANGES = "1";
-    expect(projectionRangesEnabled()).toBe(true);
-  });
-
-  it("reads nothing with the flag off, even with a data file named", () => {
-    delete process.env.PROJECTION_RANGES;
-    process.env.PROJECTION_RANGES_DATA = "does/not/exist.json";
-    expect(projectionRanges()).toBeNull();
-    expect(placeRange(LONDON, 2061)).toBeNull();
-  });
-
-  it("stops when the flag is on and the live file has no ranges yet", () => {
-    process.env.PROJECTION_RANGES = "1";
-    delete process.env.PROJECTION_RANGES_DATA;
-    if ((projections as { rangesMeta?: unknown }).rangesMeta) return;
-    expect(() => projectionRanges()).toThrow(/rangesMeta is missing/);
-  });
-});
-
-describe("the fixture", () => {
-  it("keeps the contract against the live central projection", () => {
+describe("the published ranges", () => {
+  it("keep the contract against the central projection", () => {
     expect(validateRangesFile(fixture(), central)).toEqual([]);
   });
 
-  it("holds a London borough, a council outside London and a council with a projection but no ranges", () => {
-    const f = fixture();
-    expect(f.areas[LONDON].ranges!.stratum).toBe("london");
-    expect(f.areas[REST].ranges!.stratum).toBe("rest");
-    expect(f.areas[NONE]).toBeUndefined();
-    expect(live.areas[NONE].projections?.["2031"]).toBeDefined();
+  it("cover every council, London boroughs in the London stratum", () => {
+    const r = projectionRanges();
+    expect(Object.keys(r.areas).sort()).toEqual(Object.keys(live.areas).sort());
+    expect(r.areas[LONDON].stratum).toBe("london");
+    expect(r.areas[REST].stratum).toBe("rest");
+    for (const [code, a] of Object.entries(r.areas)) expect(a.stratum, code).toBe(code.startsWith("E09") ? "london" : "rest");
   });
 
-  it("is read through PROJECTION_RANGES_DATA when the flag is on", () => {
-    process.env.PROJECTION_RANGES = "1";
-    process.env.PROJECTION_RANGES_DATA = FIXTURE;
-    const r = projectionRanges()!;
-    expect(Object.keys(r.areas).sort()).toEqual([REST, LONDON]);
+  it("give the place page 2031 and 2041 and nothing later", () => {
     const london = placeRange(LONDON, 2061)!;
     expect(london.stratum).toBe("london");
     expect(london.points).toHaveLength(12);
     expect(new Set(london.points.map((p) => p.year))).toEqual(new Set([2031, 2041]));
-    expect(placeRange(NONE, 2061)).toBeNull();
   });
 
-  it("drops years past the page's horizon", () => {
-    process.env.PROJECTION_RANGES = "1";
-    process.env.PROJECTION_RANGES_DATA = FIXTURE;
+  it("drop years past the page's horizon", () => {
     expect(placeRange(REST, 2031)!.points.every((p) => p.year === 2031)).toBe(true);
     expect(placeRange(REST, 2021)).toBeNull();
     expect(placeRange(REST, null)).toBeNull();
@@ -205,10 +159,9 @@ describe("contract rules", () => {
       .toEqual([80, null, null, null]);
   });
 
-  it("stops the build when the named file breaks a rule", () => {
-    process.env.PROJECTION_RANGES = "1";
-    process.env.PROJECTION_RANGES_DATA = "tests/fixtures/projection-ranges-broken.json";
-    expect(() => projectionRanges()).toThrow(/breaks the ranges contract/);
+  it("stops the build when the file breaks a rule", () => {
+    const broken = JSON.parse(readFileSync(resolve("tests/fixtures/projection-ranges-broken.json"), "utf8")) as RangesFile;
+    expect(() => checkedRanges(broken, "the broken fixture")).toThrow(/breaks the ranges contract/);
   });
 });
 

@@ -57,6 +57,8 @@ export function v81Paths(outDir = "data/model/v81") {
     scenarios: o("live", "projection-scenarios.json"),
     zeroNoise: o("raw", "zero-noise.json"),
     outOfSample: o("raw", "out-of-sample.json"),
+    outOfSampleUncapped: o("raw", "out-of-sample-uncapped.json"),
+    bandCheck: o("raw", "band-check-total.json"),
     report: o("candidate-vs-v80.md"),
     runs: o("runs"),
   };
@@ -165,9 +167,15 @@ export function v81Steps({ outDir = "data/model/v81", withStochastic = false, si
 
   steps.push(
     {
+      id: "backcast", runOrder: "7.2", script: "scripts/model/validate_backcast.mjs",
+      args: ["--base", p.base, "--site-input", p.candidate, "--output", p.modelValidation],
+      reads: [p.base, p.candidate, DC2101EW, NEWETHPOP_2011, NEWETHPOP_2021], writes: [p.modelValidation],
+      note: "runs before step 3.3, which reads this file (it prints the NEWETHPOP error as a bias correction but does not apply it), so the second model reads the file the run publishes",
+    },
+    {
       id: "projection-v2", runOrder: "3.3", script: "scripts/model/run_projection_v2.mjs",
-      args: ["--file", p.candidate],
-      reads: [p.candidate, "data/model/base_population_2021.json", "data/model/net_migration_rates.json", "data/raw/snpp/2022 SNPP Population persons.csv", "src/data/live/model-validation.json"],
+      args: ["--file", p.candidate, "--validation", p.modelValidation],
+      reads: [p.candidate, "data/model/base_population_2021.json", "data/model/net_migration_rates.json", "data/raw/snpp/2022 SNPP Population persons.csv", p.modelValidation],
       writes: [p.candidate],
     },
     enrich("religion-nativity", "4.1", "project_religion_nativity.mjs", [CB("ks204_cob_2011.csv"), CB("ks209_religion_2011.csv"), CB("ts004_cob_2021.csv"), CB("ts030_religion_2021.csv")]),
@@ -211,15 +219,24 @@ export function v81Steps({ outDir = "data/model/v81", withStochastic = false, si
       writes: [p.outOfSample], stdout: p.outOfSample,
     },
     {
+      id: "out-of-sample-uncapped", runOrder: "7.1", script: "scripts/model/validate_out_of_sample.mjs",
+      args: ["--countries", "E,W", "--successors", "on", "--actual", p.base, "--cap-mode", "none", "--extended", "--site-input", p.candidate, "--json"],
+      reads: [p.base, p.candidate, "data/raw/census_2001_ethnicity_age/st101_ethnicity_sex_age_la.csv", DC2101EW],
+      writes: [p.outOfSampleUncapped], stdout: p.outOfSampleUncapped,
+      note: "the same back-test with no population cap: NEWETHPOP knew no 2021 population, so this is the like-for-like comparison with it, and its total population errors give the ranges' shelf-life sentence",
+    },
+    {
+      id: "band-check", runOrder: "7.1", script: "scripts/model/validate_out_of_sample.mjs",
+      args: ["--countries", "E,W", "--successors", "on", "--actual", p.base, "--cap-mode", "total", "--simulations", "200", "--seed", "1", "--site-input", p.candidate, "--json"],
+      reads: [p.base, p.candidate, "data/raw/census_2001_ethnicity_age/st101_ethnicity_sex_age_la.csv", DC2101EW],
+      writes: [p.bandCheck], stdout: p.bandCheck,
+      note: "the withdrawn v8.0 simulation band's noise rule rerun on the back-test, under model 8.0's one-factor cap: how often the band held the Census 2021 White British share",
+    },
+    {
       id: "ranges", runOrder: "R658", script: "scripts/model/apply_error_bands.mjs",
       args: ["--file", p.candidate, "--errors", p.outOfSample],
       reads: [p.candidate, p.outOfSample], writes: [p.candidate],
       note: "published ranges (rangesMeta and areas[code].ranges) from the back-test errors; docs/model/RANGES.md",
-    },
-    {
-      id: "backcast", runOrder: "7.2", script: "scripts/model/validate_backcast.mjs",
-      args: ["--base", p.base, "--site-input", p.candidate, "--output", p.modelValidation],
-      reads: [p.base, p.candidate, DC2101EW, NEWETHPOP_2011, NEWETHPOP_2021], writes: [p.modelValidation],
     },
     {
       id: "report", runOrder: "report", script: "scripts/model/report_v81_candidate.mjs",
