@@ -50,11 +50,13 @@ const current = {
   projections: live("ethnic-projections.json"),
   outOfSample: live("out-of-sample-validation.json"),
   schoolValidation: live("school-validation.json"),
+  newethpop: live("newethpop-validation.json"),
 };
 const candidate = {
   projections: readJson(candidatePath),
   outOfSample: opt("--out-of-sample") ? readJson(opt("--out-of-sample")) : current.outOfSample,
   schoolValidation: opt("--school") ? readJson(opt("--school")) : current.schoolValidation,
+  newethpop: current.newethpop,
 };
 
 const { claims } = readJson("src/data/lookups/projection-claims.json");
