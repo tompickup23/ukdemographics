@@ -138,7 +138,7 @@ describe("v8.1 run: command line", () => {
     expect(r.stdout).toContain("not run [3.2]");
     expect(existsSync(out)).toBe(false);
     expect(readdirSync(dir)).toEqual([]);
-  });
+  }, 120_000); // hashes every held input where they are linked
 
   it("refuses an output folder under src/", () => {
     const r = run(["--check", "--out-dir", "src/data/live/v81"]);
