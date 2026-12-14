@@ -239,6 +239,31 @@ describe("page figures", () => {
     }
   });
 
+  it("gives the page only whole numbers, for every council", () => {
+    // InternalMoves.astro prints groupRows, movesTotal, namedCouncils and the sums of
+    // groupRows for the latest year, and the gap note reads movesGap. None may carry a
+    // decimal, whatever the data holds for earlier years.
+    expect(Number.isInteger(MOVES_LATEST_YEAR)).toBe(true);
+    const bad: string[] = [];
+    for (const code of movesCodes()) {
+      const groups = groupRows(code);
+      const { named, rest, restCount } = namedCouncils(code);
+      const figures = [
+        ...[...groups, movesTotal(code), ...named, rest].flatMap((r) => [r.movesIn, r.movesOut, r.net]),
+        groups.reduce((t, r) => t + r.movesIn, 0),
+        groups.reduce((t, r) => t + r.movesOut, 0),
+        restCount,
+        named.length,
+        movesGap(code).movesIn,
+        movesGap(code).movesOut
+      ];
+      for (const v of figures) if (!Number.isInteger(v)) bad.push(`${code}: ${v}`);
+      const text = movesSentences(code).join(" ");
+      if (/\d\.\d/.test(text)) bad.push(`${code}: ${text}`);
+    }
+    expect(bad).toEqual([]);
+  }, 60_000);
+
   it("names the publisher, dataset, tables and date", () => {
     expect(MOVES_SOURCE_LINE).toBe("ONS, Internal migration in England and Wales, year ending June 2025, tables IM2025-T1 and IM2025-T2, published 29 July 2026");
   });
@@ -258,6 +283,22 @@ describe("CSV", () => {
     expect(councils).toHaveLength(councilRows(BURNLEY).length);
     expect(councils.find((r) => r.partner_code === PENDLE)).toMatchObject({ moves_in: 1391, moves_out: 1284, net: 107, source_table: "IM2025-T2" });
     expect(totals[0].source_table).toBe("IM2012-T1a");
+    // The year to mid-2015 keeps ONS's unrounded T1a figures (cells C and D of IM2015-T1a);
+    // the net is in minus out to four places, with no floating point noise.
+    expect(totals.find((r) => r.to_mid_year === 2015)).toMatchObject({ moves_in: 3711.0016, moves_out: 4005.0021, net: -294.0005, source_table: "IM2015-T1a" });
     for (const r of rows) expect(Object.keys(r)).toEqual([...MOVES_CSV_COLUMNS]);
   });
+
+  it("writes whole numbers everywhere but the mid-2015 total row, which has at most four decimal places", () => {
+    const bad: string[] = [];
+    for (const code of movesCodes()) {
+      for (const r of movesCsvRows(code)) {
+        const unrounded = r.to_mid_year === 2015 && r.partner_kind === "total";
+        for (const v of [r.moves_in, r.moves_out, r.net] as number[]) {
+          if (unrounded ? !/^-?\d+(\.\d{1,4})?$/.test(String(v)) : !Number.isInteger(v)) bad.push(`${code} ${r.to_mid_year} ${r.partner_kind}: ${v}`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  }, 60_000);
 });

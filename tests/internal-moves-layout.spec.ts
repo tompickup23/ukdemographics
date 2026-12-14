@@ -54,6 +54,11 @@ test.describe("moves within the UK", () => {
         await expect(cells.nth(1)).toHaveText(n(data.areas[codes[i]].latestIn[index.get(code)!]));
       }
     }
+    // No figure the section prints has a decimal point (the year to mid-2015 is held unrounded, but never shown).
+    for (const { path: url } of PAGES) {
+      await page.goto(url);
+      expect(await page.locator(".uk-moves").innerText(), url).not.toMatch(/\d\.\d/);
+    }
     // North Yorkshire was formed by merging councils: its two tables differ in the latest year, and the page says why.
     await page.goto(PAGES[2].path);
     await expect(page.locator(".uk-moves [data-moves-gap]")).toContainText("formed by merging councils");

@@ -104,11 +104,19 @@ const yearIndex = (year: number) => {
   return i;
 };
 
+/**
+ * In minus out to four decimal places. Every year but one is whole numbers; ONS published
+ * the year to mid-2015 of the back series (table IM2015-T1a) unrounded, to at most four
+ * decimal places (Burnley 3,711.0016 in), so a plain subtraction would leave floating
+ * point noise (-294.0005000000001) in the CSV. The page shows only the latest year.
+ */
+const netOf = (movesIn: number, movesOut: number) => Math.round((movesIn - movesOut) * 1e4) / 1e4;
+
 /** ONS's own moves in and out for a council in one year (table T1). */
 export function movesTotal(code: string, year = data.latestYear): MoveRow {
   const a = data.areas[code];
   const i = yearIndex(year);
-  return { code, label: "All moves within the UK", movesIn: a.in[i], movesOut: a.out[i], net: a.in[i] - a.out[i] };
+  return { code, label: "All moves within the UK", movesIn: a.in[i], movesOut: a.out[i], net: netOf(a.in[i], a.out[i]) };
 }
 
 /** Moves in from and out to each English region, Wales, Scotland and Northern Ireland, in ONS's order. */
