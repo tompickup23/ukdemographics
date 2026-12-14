@@ -96,7 +96,24 @@
       "title": "NEWETHPOP Population2021_LEEDS2.csv",
       "obtained": "Manual download",
       "usedBy": [
-        "validate_backcast.mjs"
+        "validate_backcast.mjs",
+        "validate-newethpop.mjs"
+      ]
+    },
+    {
+      "id": "census2021_ts021",
+      "path": "data/raw/census_ethnicity/census_2021_ethnicity.csv",
+      "store": "asylumstats",
+      "storePath": "raw/census_ethnicity/census_2021_ethnicity.csv",
+      "sha256": "4a834e018bc2522cb1935b5ed4213469de979022cc39c419427929f4206eefea",
+      "bytes": 594499,
+      "role": "raw",
+      "models": [],
+      "publisher": "Office for National Statistics",
+      "title": "Census 2021 TS021 Ethnic group, by local authority (April 2023 codes)",
+      "obtained": "scripts/fetch/fetch-census-ethnicity.mjs (run in April 2026; that script used the Nomis API, which this repo no longer calls). Hash also in data/raw/manifests/census_ethnic_groups.json",
+      "usedBy": [
+        "validate-newethpop.mjs"
       ]
     },
     {

@@ -25,6 +25,8 @@ export interface ModelOutputs {
   outOfSample?: any;
   /** src/data/live/school-validation.json (model step 2.1) */
   schoolValidation?: any;
+  /** src/data/live/newethpop-validation.json (scripts/validate-newethpop.mjs; not a model output) */
+  newethpop?: any;
 }
 
 export type Derivation = { rule: string } & Record<string, unknown>;
@@ -270,6 +272,9 @@ export const RULES: Record<string, Rule> = {
 
   /** A field of the School Census validation file. */
   schoolValidation: (m, d) => readPath(m.schoolValidation, d.path as string[]),
+
+  /** A field of the NEWETHPOP validation file (NEWETHPOP's 2021 projection against Census 2021). */
+  newethpop: (m, d) => readPath(m.newethpop, d.path as Array<string | number>),
 
   /** A number the model writes into the projection file's methodology string. */
   methodologyNumber: (m, d) => {

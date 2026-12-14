@@ -163,7 +163,10 @@ const relOf = (p) => path.relative(root, path.resolve(p));
 const hashText = (t) => createHash("sha256").update(t).digest("hex");
 let published = null;
 try {
-  const ne = newethpopComparison(JSON.parse(uncText), readJson(path.join(LIVE, "newethpop-validation.json")), { from: relOf(RAW.uncapped), sha256: hashText(uncText) });
+  const baseFile = path.join(DIR, "inputs", "base_single_year_2021_v81.json");
+  const baseText = readFileSync(baseFile, "utf8");
+  if (recordedHash(baseFile) && recordedHash(baseFile) !== hashText(baseText)) throw new Error(`${baseFile} has changed since the run read it`);
+  const ne = newethpopComparison(JSON.parse(uncText), readJson(path.join(LIVE, "newethpop-validation.json")), { from: relOf(RAW.uncapped), sha256: hashText(uncText), base: JSON.parse(baseText), baseSha256: hashText(baseText) });
   published = buildPublished(JSON.parse(rawText), { bandCheck: readJson(RAW.bandCheck), newethpop: ne, from: relOf(RAW.outOfSample), sha256: hashText(rawText) });
 } catch (e) {
   fail(`back-test: ${e.message}`);
