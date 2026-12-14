@@ -1,19 +1,20 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { PLACE_COUNT, PCON_COUNT } from "../lib/coverage";
+import { MYE_BASE_YEAR, MYE_LATEST_YEAR, MYE_SOURCE_LINE } from "../lib/population-headline";
 ---
 
 <BaseLayout
   title="Your area, postcode lookup"
-  description="Enter your postcode or area name to see demographic projections for your community. Ethnic composition, housing, schools, and more."
+  description="Enter a postcode or area name to find its council, with the latest ONS population estimate, the change since 2011 and the median age, and the full profile."
 >
   <section class="lookup-hero">
     <span class="lookup-eyebrow">Postcode, council, ward or constituency</span>
     <h1>Start with the postcode you know</h1>
     <p class="desc">
-      One box, four answers: the council that runs your services, the county above it
-      where there is one, the Westminster seat, and the projection for all of them.
-      Nothing is behind a login and nothing is estimated without saying so.
+      Type a postcode to find the council that runs your services, with its latest ONS
+      population estimate, the change since mid-{MYE_BASE_YEAR} and the median age, and links to its
+      full profile, population pyramid and population change pages. Nothing is behind a login.
     </p>
 
     <div class="search-box">
@@ -33,27 +34,41 @@ import { PLACE_COUNT, PCON_COUNT } from "../lib/coverage";
       <a href="/privacy/#postcode-lookup">Privacy details</a>.
     </p>
 
-    <div class="preview-card" id="preview-card" hidden>
-      <h2 id="preview-name"></h2>
-      <div class="preview-stats">
-        <div class="preview-stat">
-          <span class="preview-label">Population</span>
-          <span class="preview-value" id="preview-pop"></span>
-        </div>
-        <div class="preview-stat">
-          <span class="preview-label">White British 2021</span>
-          <span class="preview-value" id="preview-wbi-now"></span>
-        </div>
-        <div class="preview-stat">
-          <span class="preview-label">White British 2051 projected</span>
-          <span class="preview-value" id="preview-wbi-2051"></span>
-        </div>
-        <div class="preview-stat">
-          <span class="preview-label">Region</span>
-          <span class="preview-value" id="preview-region"></span>
-        </div>
+    <noscript>
+      <p class="ya-noscript">
+        The postcode lookup needs JavaScript. Without it, find your council in the
+        {" "}<a href="/places/">A to Z of councils</a> or your seat in the
+        {" "}<a href="/constituencies/">list of constituencies</a>.
+      </p>
+    </noscript>
+
+    <div class="preview-card" id="preview-card" hidden aria-live="polite">
+      <h2 class="preview-sentence" id="preview-sentence"></h2>
+      <div class="preview-body" id="preview-body">
+        <dl class="preview-stats">
+          <div class="preview-stat">
+            <dt class="preview-label">Population, mid-<span data-mye-year>{MYE_LATEST_YEAR}</span></dt>
+            <dd class="preview-value" id="preview-pop"></dd>
+          </div>
+          <div class="preview-stat">
+            <dt class="preview-label">Change since mid-{MYE_BASE_YEAR}</dt>
+            <dd class="preview-value" id="preview-change"></dd>
+            <dd class="preview-sub" id="preview-change-from"></dd>
+          </div>
+          <div class="preview-stat">
+            <dt class="preview-label">Median age, mid-<span data-mye-year>{MYE_LATEST_YEAR}</span></dt>
+            <dd class="preview-value" id="preview-age"></dd>
+          </div>
+        </dl>
+        <p class="preview-source">
+          Source: {MYE_SOURCE_LINE}. Change since mid-{MYE_BASE_YEAR} from the same series; median age from table MYE6.
+        </p>
+        <ul class="preview-links">
+          <li><a id="preview-link" href="/places/">Population and full profile</a></li>
+          <li id="preview-pyramid-item"><a id="preview-pyramid" href="/population-pyramids/">Population pyramid</a>: age and sex each year</li>
+          <li id="preview-change-item"><a id="preview-change-link" href="/population-change/">Population change</a>: births, deaths and migration each year</li>
+        </ul>
       </div>
-      <a class="cta-btn cta-btn--primary" id="preview-link" href="/places/">See the full demographic profile &rarr;</a>
     </div>
   </section>
 
@@ -132,45 +147,104 @@ import { PLACE_COUNT, PCON_COUNT } from "../lib/coverage";
 <script>
   import { loadAreaFinder } from "../scripts/search-index";
 
+  // The card under the box (December 2026): one sentence saying which council the postcode
+  // or name is in, then the ONS mid-year estimate, the change since mid-2011 and the
+  // median age the council's page leads with, and links to its three pages. Every figure
+  // comes from /area-finder.json (src/pages/area-finder.json.ts). No projected figure.
+  interface Mye { year: number; population: number; baseYear: number; basePopulation: number; change: number; changePct: number; medianAge: number | null }
+  interface FinderArea {
+    areaCode: string;
+    areaName: string;
+    plainName: string;
+    regionName: string;
+    mye: Mye | null;
+    placePath: string;
+    pyramidPath: string | null;
+    changePath: string | null;
+  }
+
   const input = document.getElementById("postcode-input") as HTMLInputElement;
   const results = document.getElementById("search-results")!;
   const previewCard = document.getElementById("preview-card")!;
+  const byId = (id: string) => document.getElementById(id);
 
-  let allAreas: any[] = [];
-
-  loadAreaFinder<any>()
-    .then(data => { allAreas = Array.isArray(data) ? data : data.areas ?? []; })
+  let allAreas: FinderArea[] = [];
+  const ready = loadAreaFinder<FinderArea[] | { areas: FinderArea[] }>()
+    .then((data) => { allAreas = Array.isArray(data) ? data : data.areas ?? []; })
     .catch(() => {});
 
   const postcodeRegex = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
   const partialRegex = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d/i;
   let timeout: ReturnType<typeof setTimeout> | null = null;
 
-  function slugify(name: string) {
-    return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+  const fmt = (n: number) => n.toLocaleString("en-GB");
+  const signed = (n: number, digits = 0) => `${n < 0 ? "\u2212" : "+"}${Math.abs(n).toLocaleString("en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+  /** "the North West", "the East Midlands", but "London", "Wales". */
+  const inRegion = (r: string) => (/^(North|South|East|West)\b/.test(r) ? `the ${r}` : r);
+  /** "AB1 2CD" from "ab12cd". */
+  const tidyPostcode = (q: string) => {
+    const c = q.replace(/\s+/g, "").toUpperCase();
+    return `${c.slice(0, -3)} ${c.slice(-3)}`;
+  };
+
+  function setText(id: string, text: string) {
+    const el = byId(id);
+    if (el) el.textContent = text;
+  }
+  function setLink(linkId: string, itemId: string | null, href: string | null) {
+    const a = byId(linkId) as HTMLAnchorElement | null;
+    const item = itemId ? byId(itemId) : null;
+    if (href && a) { a.href = href; if (item) item.hidden = false; }
+    else if (item) item.hidden = true;
   }
 
-  function showPreview(area: any) {
-    const name = document.getElementById("preview-name");
-    const pop = document.getElementById("preview-pop");
-    const wbiNow = document.getElementById("preview-wbi-now");
-    const wbi2051 = document.getElementById("preview-wbi-2051");
-    const region = document.getElementById("preview-region");
-    const link = document.getElementById("preview-link") as HTMLAnchorElement;
-
-    if (name) name.textContent = area.areaName;
-    if (pop) pop.textContent = area.population ? area.population.toLocaleString() : "n/a";
-    if (wbiNow) wbiNow.textContent = area.wbiNow ? `${area.wbiNow}%` : (area.wbiPct2021 ? `${area.wbiPct2021}%` : "n/a");
-    if (wbi2051) wbi2051.textContent = area.wbi2051 ? `${area.wbi2051}%` : "n/a";
-    if (region) region.textContent = area.regionName ?? "Unknown";
-    if (link) link.href = `/places/${slugify(area.areaName)}/`;
-
+  function showPreview(area: FinderArea, postcode: string | null) {
+    const where = `${area.plainName}, in ${inRegion(area.regionName)}`;
+    setText("preview-sentence", postcode ? `${postcode} is in ${where}.` : `${where}.`);
+    const body = byId("preview-body");
+    if (body) body.hidden = false;
+    const m = area.mye;
+    document.querySelectorAll("[data-mye-year]").forEach((el) => { if (m) el.textContent = String(m.year); });
+    setText("preview-pop", m ? fmt(m.population) : "not held");
+    setText("preview-change", m ? signed(m.change) : "not held");
+    setText("preview-change-from", m ? `${signed(m.changePct, 1)}%, from ${fmt(m.basePopulation)}` : "");
+    setText("preview-age", m?.medianAge != null ? m.medianAge.toFixed(1) : "not held");
+    setLink("preview-link", null, area.placePath);
+    setText("preview-link", `${area.plainName} population and full profile`);
+    setLink("preview-pyramid", "preview-pyramid-item", area.pyramidPath);
+    setLink("preview-change-link", "preview-change-item", area.changePath);
     previewCard.hidden = false;
+  }
+
+  /** A postcode in a council this site has no page for, such as one in Scotland. */
+  function showUnmatched(postcode: string, district: string) {
+    setText("preview-sentence", `${postcode} is in ${district}. This site has no council page for ${district}.`);
+    const body = byId("preview-body");
+    if (body) body.hidden = true;
+    previewCard.hidden = false;
+  }
+
+  function resultNote(text: string) {
+    results.replaceChildren();
+    const div = document.createElement("div");
+    div.className = "result-item result-item--note";
+    div.textContent = text;
+    results.appendChild(div);
+  }
+
+  function resultEntry(el: HTMLElement, title: string, sub: string) {
+    const strong = document.createElement("strong");
+    strong.textContent = title;
+    const span = document.createElement("span");
+    span.textContent = sub;
+    el.append(strong, span);
+    el.className = "result-item";
+    return el;
   }
 
   input?.addEventListener("input", () => {
     const q = input.value.trim();
-    results.innerHTML = "";
+    results.replaceChildren();
     previewCard.hidden = true;
 
     if (q.length < 2) { results.hidden = true; return; }
@@ -178,45 +252,41 @@ import { PLACE_COUNT, PCON_COUNT } from "../lib/coverage";
     // Postcode lookup
     if (postcodeRegex.test(q) || (partialRegex.test(q) && q.length >= 5)) {
       results.hidden = false;
-      results.innerHTML = '<div class="result-item" style="opacity:0.5">Looking up postcode...</div>';
+      resultNote("Looking up postcode...");
       if (timeout) clearTimeout(timeout);
       timeout = setTimeout(() => {
         const clean = q.replace(/\s+/g, "").toUpperCase();
-        fetch(`https://api.postcodes.io/postcodes/${clean}`)
-          .then(r => r.json())
-          .then(data => {
+        fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(clean)}`)
+          .then((r) => r.json())
+          .then(async (data) => {
             if (data.status === 200 && data.result) {
-              const district = data.result.admin_district;
-              const laCode = data.result.codes?.admin_district;
-              const matched = allAreas.find(a => a.areaCode === laCode);
-              results.innerHTML = "";
-              results.hidden = false;
-              const link = document.createElement("a");
-              link.href = `/places/${slugify(district)}/`;
-              link.className = "result-item";
-              link.innerHTML = `<strong>${q.toUpperCase()} &rarr; ${district}</strong><span>${matched?.regionName ?? ""} · View demographic projections</span>`;
-              link.addEventListener("click", (e) => { if (matched) { e.preventDefault(); showPreview(matched); }});
-              results.appendChild(link);
-              if (matched) showPreview(matched);
+              await ready;
+              const district: string = data.result.admin_district;
+              const laCode: string | undefined = data.result.codes?.admin_district;
+              const postcode: string = data.result.postcode ?? tidyPostcode(clean);
+              const matched = allAreas.find((a) => a.areaCode === laCode);
+              results.replaceChildren();
+              results.hidden = true;
+              if (matched) showPreview(matched, postcode);
+              else showUnmatched(postcode, district);
             } else {
-              results.innerHTML = '<div class="result-item" style="opacity:0.5">Postcode not found</div>';
+              resultNote("Postcode not found");
             }
           })
-          .catch(() => { results.innerHTML = '<div class="result-item" style="opacity:0.5">Could not look up postcode</div>'; });
+          .catch(() => { resultNote("Could not look up postcode"); });
       }, 300);
       return;
     }
 
     // Name search
-    const matches = allAreas.filter(a => a.areaName && a.areaName.toLowerCase().includes(q.toLowerCase())).slice(0, 8);
+    const ql = q.toLowerCase();
+    const matches = allAreas.filter((a) => a.areaName.toLowerCase().includes(ql) || a.plainName.toLowerCase().includes(ql)).slice(0, 8);
     if (!matches.length) { results.hidden = true; return; }
     results.hidden = false;
     for (const area of matches) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "result-item";
-      btn.innerHTML = `<strong>${area.areaName}</strong><span>${area.regionName ?? ""}</span>`;
-      btn.addEventListener("click", () => { input.value = area.areaName; results.hidden = true; showPreview(area); });
+      const btn = resultEntry(document.createElement("button"), area.plainName, area.regionName ?? "");
+      (btn as HTMLButtonElement).type = "button";
+      btn.addEventListener("click", () => { input.value = area.plainName; results.hidden = true; showPreview(area, null); });
       results.appendChild(btn);
     }
   });
@@ -251,13 +321,20 @@ import { PLACE_COUNT, PCON_COUNT } from "../lib/coverage";
   :global(.result-item strong) { font-size: 0.95rem; }
   :global(.result-item span) { font-size: 0.82rem; color: var(--muted); }
 
-  .preview-card { max-width: 560px; margin: 2rem auto 0; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1.5rem; text-align: left; }
-  .preview-card[hidden] { display: none; }
-  .preview-card h2 { font-family: var(--font-display); font-size: 1.4rem; font-weight: 600; margin: 0 0 1rem; color: var(--ink); }
-  .preview-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 1.25rem; }
+  .preview-card { max-width: 38rem; margin: 1.5rem 0 0; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1.25rem 1.5rem; text-align: left; }
+  .preview-card[hidden], .preview-body[hidden], .preview-links li[hidden] { display: none; }
+  .preview-sentence { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; line-height: 1.3; margin: 0 0 1rem; color: var(--ink); }
+  .preview-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin: 0 0 0.75rem; }
   .preview-stat { display: flex; flex-direction: column; }
+  .preview-stat dd { margin: 0; }
   .preview-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
   .preview-value { font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; color: var(--accent); }
+  .preview-sub { font-size: 0.8rem; color: var(--muted); }
+  .preview-source { margin: 0 0 0.9rem; font-size: 0.8rem; line-height: 1.5; color: var(--muted); }
+  .preview-links { margin: 0; padding-left: 1.1rem; font-size: 0.95rem; line-height: 1.6; }
+  .preview-links li:first-child a { font-weight: 600; }
+  .ya-noscript { margin: 0.8rem 0 0; font-size: 0.95rem; max-width: 58ch; }
+  :global(.result-item--note) { opacity: 0.7; cursor: default; }
 
   .browse-section { text-align: center; padding: 2rem 0; border-top: 1px solid var(--border); margin-top: 2rem; }
   .browse-section h2 { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; margin: 0 0 1rem; }

@@ -15,6 +15,7 @@ import { changeCounties } from '../../../lib/change-areas';
 import { CHANGE_BASE_YEAR } from '../../../lib/population-change';
 import { joinList } from '../../../lib/search-listing';
 import { fitDescription } from '../../../lib/meta-description';
+import { areaHeadline, areaTitle, headlineFigure } from '../../../lib/area-headline';
 export function getStaticPaths() { return publicCounties.map(c=>({params:{county:countyPath(c.name).split('/')[3]},props:{code:c.code}})); }
 const {code}=Astro.props;
 const county=countyRecords[code], frame=countyFrame(code), series=countyPopulation[code].series;
@@ -23,15 +24,19 @@ const n=(v:number)=>v.toLocaleString('en-GB');
 const signed=(v:number)=>`${v>0?'+':''}${n(v)}`;
 const difference=county.census['2021'].difference.total;
 const differenceText=difference===0?'The 2021 district resident total agrees exactly with the published county total.':`The 2021 district total is ${n(Math.abs(difference))} residents ${difference>0?'higher':'lower'} than the published county total. Both figures are retained as published.`;
-const title=`${county.name} county: population and census maps`;
+// Title and first sentence lead with the plain name and ONS's own mid-year row for the
+// county council area (src/lib/area-headline.ts), which must equal its districts' sum.
+const headline=areaHeadline(code,county.districts,`the ${county.name} county council area`,'districts');
+const title=areaTitle(county.name,headline,['county council area','county council']);
 const canonical=buildAbsoluteUrl(countyPath(county.name));
 // Lead (search action 13): the mid-year total this page already shows, which tests/county-data
 // checks is the exact sum of the districts, and the districts it adds up, A to Z. Where the
 // ceremonial county also holds unitary councils, frame.note names them as outside the total.
 const latestTotal=series[String(MYE_LATEST_YEAR)];
+if(latestTotal!==headline.population) throw new Error(`${code}: the county series (${latestTotal}) and the headline (${headline.population}) differ`);
 // Answer first (src/lib/meta-description.ts): the figure the page leads with.
 const description=fitDescription([
-  `The ${county.name} county council area had ${n(latestTotal)} residents at mid-${MYE_LATEST_YEAR}, the sum of its ${county.districts.length} districts' ONS estimates.`,
+  `${headlineFigure(county.name,headline)}, ${headline.basisWords} (${headline.sourceWords}).`,
   [`Census 2011 and 2021 ethnic groups, with district maps.`, `With district maps.`],
 ]);
 const structuredData=[{'@context':'https://schema.org','@type':'Dataset',name:title,description,url:canonical,creator:{'@type':'Organization',name:'Office for National Statistics'},spatialCoverage:{'@type':'Place',name:`${county.name} county council area`,identifier:code},temporalCoverage:'2011/2025',isBasedOn:[...countySources.map(s=>s.sourceUrl),countyPopulationSource.sourceUrl],license:'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/'},{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{name:'Home',item:buildAbsoluteUrl('/')},{name:'Places',item:buildAbsoluteUrl('/places/')},{name:region,item:buildAbsoluteUrl(buildPublicPlaceRegionPath(region))},{name:county.name,item:canonical}].map((item,i)=>({'@type':'ListItem',position:i+1,...item}))}];
@@ -43,7 +48,7 @@ const measures=[{key:'total' as const,label:'All residents'},...ETHNIC_PALETTE];
 <BaseLayout title={title} description={description} structuredData={structuredData}>
   <Breadcrumbs items={[{label:'Places',href:'/places/'},{label:region,href:buildPublicPlaceRegionPath(region)},{label:county.name}]} />
   <header><h1>{county.name}: population and ethnicity</h1>
-    <p class="county-lead">The {county.name} county council area had <strong>{n(latestTotal)}</strong> residents at mid-{MYE_LATEST_YEAR}, the sum of the ONS estimates for its {districtNames.length} district councils.</p>
+    <p class="county-lead"><strong>{county.name} population: {n(headline.population)}</strong> at mid-{headline.year}, {headline.basisWords} ({headline.sourceWords}). It is also the exact sum of the ONS estimates for its {districtNames.length} district councils.</p>
     <p>This page covers the area {county.name} County Council serves: {joinList(districtNames)}.</p>
     {frame.note&&<p class="scope-note">{frame.note}</p>}</header>
   <p>{countyPopulationSummary(code)} Source: <a href={countyPopulationSource.sourceUrl}>{MYE_SOURCE_LINE}</a>.</p>

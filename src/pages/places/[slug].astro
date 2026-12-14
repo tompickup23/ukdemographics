@@ -12,7 +12,8 @@ import { placeCitation } from "../../lib/cite";
 import SectionDates from "../../components/SectionDates.astro";
 import ShareButton from "../../components/ShareButton.astro";
 import StatCard from "../../components/StatCard.astro";
-import { placeEstimate, MYE_SOURCE_LINE, latestEstimateNote } from "../../lib/population-headline";
+import { placeEstimate, MYE_SOURCE_LINE } from "../../lib/population-headline";
+import { populationQuestion } from "../../lib/population-question";
 import { pyramidFor, pyramidPath, PYRAMID_BASE_YEAR, PYRAMID_LATEST_YEAR } from "../../lib/age-pyramid";
 import { changeFor, changePath } from "../../lib/population-change";
 import MiniMap from "../../components/MiniMap.astro";
@@ -463,6 +464,9 @@ const canonicalUrl = buildAbsoluteUrl(`/places/${slugifyAreaName(area.areaName)}
 // The ONS mid-year estimate leads the title and description (R357, December 2026),
 // as it leads the answer box (R359).
 const placeMye = placeEstimate(area.areaCode);
+// "What is the population of <place> in <year>?" (src/lib/population-question.ts): the
+// latest ONS figure and ONS's own words on the next one; no figure of the site's own (R634).
+const populationAnswer = placeMye ? populationQuestion(displayName, placeMye.population) : null;
 const firstArrivalIdx = ninoHistorical?.totalByYear.findIndex((v) => v != null) ?? -1;
 const placeListing = buildPlaceListing({
   areaName: displayName,
@@ -732,7 +736,12 @@ const contentsGroups = SECTION_GROUPS
           <p class="place-answer-source">
             Source: {MYE_SOURCE_LINE}. Change since mid-{placeMye.baseYear} from the same series{placeMye.density != null ? "; density from table MYE5" : ""}.
           </p>
-          <p class="place-answer-source place-answer-next">{latestEstimateNote()}</p>
+          {populationAnswer && (
+            <section class="place-question" aria-labelledby="place-question-title">
+              <h2 id="place-question-title" class="place-question-title">{populationAnswer.heading}</h2>
+              <p class="place-question-text">{populationAnswer.sentences.join(" ")}</p>
+            </section>
+          )}
         </div>
       )}
       <div class="place-answer-body">
@@ -2004,7 +2013,10 @@ const contentsGroups = SECTION_GROUPS
   .place-answer-facts + .place-answer-text { margin-top: 0.5rem; }
   .place-answer-fact-source { font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; }
   .place-answer-links { margin: 0.6rem 0 0; font-size: 0.9rem; color: var(--muted); }
-  .place-answer-source:has(+ .place-answer-next) { margin-bottom: 0.25rem; }
+  .place-answer-source:has(+ .place-question) { margin-bottom: 0.6rem; }
+  .place-question { margin: 0 0 0.9rem; }
+  .place-question-title { margin: 0 0 0.3rem; font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; line-height: 1.3; color: var(--ink); }
+  .place-question-text { margin: 0; font-size: 0.88rem; line-height: 1.55; color: var(--ink); }
   .place-population-links { margin: 0.9rem 0 0; padding-top: 0.75rem; border-top: 1px solid var(--border); }
   .place-population-links-title { margin: 0 0 0.35rem; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
   .place-population-links ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.3rem; font-size: 0.95rem; line-height: 1.55; color: var(--ink); }
