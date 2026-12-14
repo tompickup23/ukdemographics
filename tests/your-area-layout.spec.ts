@@ -47,7 +47,7 @@ test("a postcode gives the council, the mid-year figures and the three links, an
   const results = await new AxeBuilder({ page }).include("#preview-card").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(results.violations.map((v) => v.id)).toEqual([]);
   // Nothing wider than the screen, and no text under 12 px in the card.
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   const small = await card.evaluate((el) =>
     [...el.querySelectorAll<HTMLElement>("*")].filter((n) => n.childElementCount === 0 && n.textContent?.trim() && parseFloat(getComputedStyle(n).fontSize) < 12).map((n) => n.textContent)
   );
