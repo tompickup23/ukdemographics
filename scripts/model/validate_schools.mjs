@@ -409,7 +409,7 @@ const output = {
 };
 if (BASE_POP !== DEFAULT_BASE) {
   // Recorded only for a non-default base, so the default output is unchanged.
-  output.base = { file: BASE_POP, source: basePop?.source ?? null, estimatedAreas: Object.keys(basePop?.estimatedAreas ?? {}) };
+  output.base = { file: path.relative(process.cwd(), BASE_POP), source: basePop?.source ?? null, estimatedAreas: Object.keys(basePop?.estimatedAreas ?? {}) };
 }
 
 writeFileSync(OUTPUT, JSON.stringify(output, null, 2), "utf8");

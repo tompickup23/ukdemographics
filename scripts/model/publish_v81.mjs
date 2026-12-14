@@ -20,7 +20,9 @@
  *   - totals are within cell rounding of the control totals (the report step's count);
  *   - the ranges meet the contract (validateRangesFile in src/lib/projection-ranges.ts):
  *     2031 and 2041 only, low <= central <= high;
- *   - no area keeps the withdrawn simulation bands (stochastic, confidenceBand2051).
+ *   - no area keeps the withdrawn simulation bands (stochastic, confidenceBand2051);
+ *   - no published file names a path on the machine that made the run, or holds an
+ *     en or em dash.
  *
  * Writes docs/model/v81-publish-record.json: the commit, every input's sha256 from
  * the run records, and every published file's sha256.
@@ -43,6 +45,8 @@ const LIVE = "src/data/live";
 const GROUPS = ["white_british", "white_other", "asian", "black", "mixed", "other"];
 const YEARS = ["2031", "2041", "2051", "2061"];
 
+/** A path on the machine that made the run, which a published file must never carry. */
+const LOCAL_PATH = /"(?:\/Users\/|\/home\/|\/private\/|\/tmp\/|[A-Z]:\\\\)[^"]*"/;
 const sha = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 const errs = [];
@@ -81,6 +85,11 @@ for (const f of OUTPUTS) {
   const want = recordedHash(p);
   if (!want) fail(`${p}: no step of the run recorded writing it`);
   else if (want !== sha(p)) fail(`${p} has changed since the run wrote it`);
+  const text = readFileSync(p, "utf8");
+  const local = text.match(LOCAL_PATH);
+  if (local) fail(`${p} names a path on this machine: ${local[0]}`);
+  const dashes = (text.match(/[\u2013\u2014]/g) ?? []).length;
+  if (dashes) fail(`${p} holds ${dashes} en or em dashes`);
 }
 const RAW = {
   outOfSample: path.join(DIR, "raw", "out-of-sample.json"),
