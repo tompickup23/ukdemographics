@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import {gzipSync} from 'node:zlib';
-for(const [type,expected,budget] of [['counties',21,40*1024],['regions',10,75*1024]]){
+// Budgets raised from 40 and 75 KB in December 2026 (R851) for the projected-years map and
+// its table: one inline map holding 2031 and 2041 (South East +17 KB, Essex +10 KB gzipped).
+for(const [type,expected,budget] of [['counties',21,55*1024],['regions',10,95*1024]]){
  const measured=[];
  for(const entry of fs.readdirSync(`dist/places/${type}`,{withFileTypes:true})){
   if(!entry.isDirectory())continue;

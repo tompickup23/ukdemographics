@@ -15,6 +15,7 @@ import rawMye from "../../data/live/population-estimates.json";
 import rawProjections from "../../data/live/ethnic-projections.json";
 import { areaName, focusFrame, type Frame } from "./geo";
 import { getIndicator, latestYear, type Indicator, type IndicatorId } from "./indicators";
+import { projectionsOn } from "./projection-surfaces";
 import { renderStill, yearPhrase, type RenderResult } from "./render";
 import { ETHNIC_PALETTE } from "../ethnic-palette";
 
@@ -96,8 +97,9 @@ export function placeMap(code: string): PlaceMap {
   const frame = focusFrame(code);
   const measures = MEASURES.map((m) => {
     // The ethnic groups measure carries the model's projected years (2031 and 2041) on
-    // the year control, and opens on the 2021 Census, the latest observed year.
-    const ind = getIndicator(m.id, { projections: m.key === "e" });
+    // the year control where the place surface is on (projection-surfaces.ts), and opens
+    // on the 2021 Census, the latest observed year.
+    const ind = getIndicator(m.id, { projections: m.key === "e" && projectionsOn("place") });
     const year = m.key === "e" ? LAST_OBSERVED : latestYear(ind);
     const res = renderStill(frame, ind, "inline", year, { measure: m.key });
     return { key: m.key, tab: m.tab, ind, years: ind.years, year, res };

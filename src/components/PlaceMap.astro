@@ -12,7 +12,8 @@
 import RaceBar from "./RaceBar.astro";
 import { areaName } from "../lib/map/geo";
 import { GROUPS, censusShares, placeMap, populationCount, summarySentences, yearLabel } from "../lib/map/place";
-import { cardPath, placeCardSpecs, placeSlug, renderCard } from "../lib/map/cards";
+import { cardPath, isProjectedCard, placeCardSpecs, placeSlug, renderCard } from "../lib/map/cards";
+import { projectionSource } from "../lib/map/indicators";
 import { PROJECTED_YEARS, type IndicatorId } from "../lib/map/indicators";
 
 interface Props {
@@ -81,6 +82,12 @@ const cards = Object.fromEntries(pm.measures.map((m) => {
   const alt = `Share card: ${m.ind.title}, ${yearLabel(m.ind, png.year)}. ${name} ${focus.display}. Every council's figure is in the table above.`;
   const file = `${placeSlug(code)}-${png.name.replace(/-portrait$/, "")}.png`;
   return [m.key, { png: cardPath(code, png), webp: cardPath(code, webp), w: webp.width, h: webp.height, alt, year: png.year, file }];
+}));
+// Projected portrait cards (R851), where the cards surface is on and the map shows this council's figure.
+const projCards = placeCardSpecs(code).filter((c) => isProjectedCard(c) && c.format === "png").map((c) => ({
+  year: c.year,
+  png: cardPath(code, c),
+  file: `${placeSlug(code)}-${c.name.replace(/-portrait$/, "")}.png`
 }));
 const popLabels = pop.years.map((y) => yearLabel(pop.ind, y));
 const ethLabels = eth.years.map((y) => yearLabel(eth.ind, y));
@@ -199,6 +206,7 @@ const ethLabels = eth.years.map((y) => yearLabel(eth.ind, y));
             </picture>
             <figcaption><a href={cards.e.png} download={cards.e.file}>Download this card</a> (White British share, {cards.e.year}; PNG, 1080 by 1350 pixels)</figcaption>
           </figure>
+          {projCards.length > 0 && <p class="pm-note">Projected cards, model {projectionSource().version}, each the central projection and not a count: {projCards.map((c, i) => <>{i > 0 && " and "}<a href={c.png} download={c.file}>{c.year} projection</a></>)} (PNG, 1080 by 1350 pixels). The range around each figure is in the ethnic composition section below.</p>}
         </div>
       </div>
     </div>
