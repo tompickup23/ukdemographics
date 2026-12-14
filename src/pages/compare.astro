@@ -73,7 +73,6 @@ for (const a of areas) {
     wbi2021: (proj?.current?.census_groups ?? proj?.current?.groups)?.white_british ?? null,
     wbi2051: proj?.projections?.["2051"]?.white_british ?? null,
     foreignBornPct2021: proj?.foreignBornPct2021 ?? null,
-    foreignBornPct2051: proj?.foreignBornPct2051 ?? null,
     ninoLatest: nino?.totalRollingYear ?? null,
     ninoYoYPct: nino?.yearOnYearChangePct ?? null,
     ninoCumulative24y: ninoH?.cumulativeFlow_2002_2025 ?? null,
@@ -158,7 +157,7 @@ const crimePeriod = (crimeDashboard as any).period as string;
   <section class="cmp-section" aria-labelledby="cmp-safety-heading">
     <h2 id="cmp-safety-heading">Local services and safety</h2>
     <p class="cmp-section-note">
-      Police recorded crime per 1,000 residents, excluding fraud, {crimePeriod.toLowerCase()}, and the change on
+      Police recorded crime per 1,000 residents, excluding fraud, {crimePeriod.charAt(0).toLowerCase() + crimePeriod.slice(1)}, and the change on
       the year before. Shown on its own: recorded crime follows recording practice,
       policing and deprivation, and this page does not set it beside the population and
       migration measures above.
@@ -355,7 +354,6 @@ const crimePeriod = (crimeDashboard as any).period as string;
     appendRow(tbody, "White British 2021 (%)", pct(a.wbi2021), pct(b.wbi2021), deltaSpan(a.wbi2021, b.wbi2021, { suffix2: "pp" }));
     appendRow(tbody, "White British 2051 projected (%)", pct(a.wbi2051), pct(b.wbi2051), deltaSpan(a.wbi2051, b.wbi2051, { suffix2: "pp" }));
     appendRow(tbody, "Foreign-born 2021 (%)", pct(a.foreignBornPct2021), pct(b.foreignBornPct2021), deltaSpan(a.foreignBornPct2021, b.foreignBornPct2021, { suffix2: "pp" }));
-    appendRow(tbody, "Foreign-born 2051 projected (%)", pct(a.foreignBornPct2051), pct(b.foreignBornPct2051), deltaSpan(a.foreignBornPct2051, b.foreignBornPct2051, { suffix2: "pp" }));
     appendRow(tbody, "Non-UK-born 2011 (%)", pct(a.cobNonUkPct2011), pct(b.cobNonUkPct2011), deltaSpan(a.cobNonUkPct2011, b.cobNonUkPct2011, { suffix2: "pp" }));
     appendRow(tbody, "Non-UK-born 2021 (%)", pct(a.cobNonUkPct2021), pct(b.cobNonUkPct2021), deltaSpan(a.cobNonUkPct2021, b.cobNonUkPct2021, { suffix2: "pp" }));
     appendRow(tbody, "Non-UK-born change 2011→2021", num(a.cobNonUkChange), num(b.cobNonUkChange), deltaSpan(a.cobNonUkChange, b.cobNonUkChange, { decimals: 0 }));

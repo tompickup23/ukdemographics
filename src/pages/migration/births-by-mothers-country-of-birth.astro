@@ -5,6 +5,7 @@
  * src/data/live/births-by-mother-cob.json through src/lib/dataset-hubs.ts. Councils are
  * listed A to Z; none is ranked.
  */
+import { fitDescription } from "../../lib/meta-description";
 import DatasetHub from "../../components/DatasetHub.astro";
 import DistributionChart from "../../components/DistributionChart.astro";
 import MigrationNav from "../../components/MigrationNav.astro";
@@ -32,7 +33,10 @@ const jointRows = rows.filter((r) => r.joint);
 const ownRows = rows.filter((r) => r.births).length;
 const heading = "Births by mother's country of birth, by local authority";
 const title = `Births to mothers born outside the UK, by local authority, ${BIRTHS_YEAR} | UK Demographics`;
-const description = `Live births registered in ${BIRTHS_YEAR} in every local authority in England and Wales, split by whether the mother was born in the UK or outside it, with England and Wales. From ONS Table 6a, with a CSV of every figure.`;
+const description = fitDescription([
+  `Live births registered in ${BIRTHS_YEAR} in every local authority in England and Wales, by whether the mother was born in the UK or outside it.`,
+  `From ONS Table 6a.`,
+]);
 const url = buildAbsoluteUrl(BIRTHS_HUB_PATH);
 const citation = `UK Demographics (${BIRTHS_SOURCE.dateIso.slice(0, 4)}) Births by mother's country of birth, by local authority, ${BIRTHS_YEAR}. Data: ${sourceLine(BIRTHS_SOURCE)}. Available at: ${url} (Accessed: [date]).`;
 const values = birthsChartValues();

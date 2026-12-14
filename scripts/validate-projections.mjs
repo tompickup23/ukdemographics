@@ -10,7 +10,7 @@
  *   1. group shares sum to 100 in every projected year
  *   2. no group runs away from its 2021 base beyond a plausibility ceiling
  *   3. the published point estimate sits inside its own stochastic band
- *   4. scenarioRange2051.central agrees with the headline (Hamilton-Perry) model
+ *   4. (removed December 2026: scenarioRange2051 had no reader on the site)
  *   5. 2061 is present for the same areas as 2051
  *
  * Exit code 1 on any FAIL. Usage: node scripts/validate-projections.mjs [--json]
@@ -32,7 +32,7 @@ const RESIDUAL_GROUPS = ["other", "mixed", "white_other", "asian", "black"];
 const PROJ_YEARS = ["2031", "2041", "2051", "2061"];
 
 const failures = {
-  sum: [], runaway: [], band: [], central: [], coverage: [],
+  sum: [], runaway: [], band: [], coverage: [],
   spread: [], duplicate: [], religion: []
 };
 
@@ -81,21 +81,6 @@ for (const [code, a] of Object.entries(areas)) {
     }
   }
 
-  // methodology.astro states Hamilton-Perry is the central published projection.
-  // scenarioRange2051.central must therefore track the HP number, not the
-  // cohort-component alternative.
-  const sr = a.scenarioRange2051;
-  const ms = a.modelSpread2051;
-  if (sr?.central != null && ms?.hamiltonPerry != null) {
-    if (Math.abs(sr.central - ms.hamiltonPerry) > 0.5) {
-      failures.central.push({
-        code, name,
-        scenarioCentral: sr.central,
-        hamiltonPerry: ms.hamiltonPerry,
-        cohortComponent: ms.cohortComponent ?? null
-      });
-    }
-  }
 
   if (proj["2051"] && !proj["2061"]) {
     failures.coverage.push({ code, name });
@@ -104,6 +89,7 @@ for (const [code, a] of Object.entries(areas)) {
   // The Hamilton-Perry side of the two-model comparison is rendered next to the
   // trajectory chart and must be the same number the chart draws. These are
   // written by different scripts and drifted apart after the v8.0 recalibration.
+  const ms = a.modelSpread2051;
   const hp2051 = proj["2051"]?.white_british;
   if (hp2051 != null && ms && typeof ms.hamiltonPerry === "number") {
     if (Math.abs(ms.hamiltonPerry - hp2051) > 0.05) {
@@ -147,8 +133,6 @@ if (asJson) {
     f => `${f.name} ${f.year}: ${f.group} ${f.base2021}% (2021) -> ${f.projected}%`);
   report("Point estimate outside its own 80% stochastic band", failures.band,
     f => `${f.name} ${f.year}: ${f.point}% vs band ${f.p10}-${f.p90}% (misses by ${f.missPp}pp)`);
-  report("scenarioRange2051.central does not match the Hamilton-Perry headline", failures.central,
-    f => `${f.name}: central ${f.scenarioCentral}% vs HP ${f.hamiltonPerry}% (CC ${f.cohortComponent}%)`);
   report("2051 present but 2061 missing", failures.coverage, f => f.name);
   report("Two-model spread disagrees with the published projection", failures.spread,
     f => `${f.name}: stored ${f.stored}% vs live ${f.live}%`);

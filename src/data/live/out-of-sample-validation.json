@@ -701,17 +701,23 @@
     }
   },
   "newethpopComparison": {
-    "group": "white_british",
     "capMode": "none",
-    "areas": 296,
+    "areas": 316,
+    "councils": 318,
+    "measures": {
+      "model": "white_british",
+      "newethpop": "WBI: White British, White Irish and White Gypsy or Irish Traveller",
+      "same": false
+    },
     "model": {
-      "mae": 1.501,
-      "bias": 0.019,
-      "overPredict": 178
+      "mae": 1.464,
+      "bias": 0.015,
+      "overPredict": 189
     },
     "newethpop": {
-      "mae": 3.951,
-      "overPredict": 282,
+      "mae": 1.731,
+      "bias": 1.3,
+      "overPredict": 235,
       "source": "src/data/live/newethpop-validation.json"
     },
     "allCouncils": {
@@ -721,7 +727,9 @@
     },
     "source": {
       "from": "data/model/v81/raw/out-of-sample-uncapped.json",
-      "sha256": "f1fce1512a5b061183aafa870cbc213ff695f29e5c43612336dd4f330f74ef36"
+      "sha256": "f1fce1512a5b061183aafa870cbc213ff695f29e5c43612336dd4f330f74ef36",
+      "base": "2021 base base_single_year_2021_v81.json (20 groups summed to six)",
+      "baseSha256": "ecd524b6e837201fd9b65659cf99ac06c383830be65633d76b0293051caff9c4"
     }
   },
   "source": {

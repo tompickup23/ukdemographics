@@ -3138,10 +3138,10 @@
     {
       "id": "newethpop-validation-2021-01",
       "file": "src/content/findings/newethpop-validation-2021.md",
-      "quote": "miss the White British share by 1.50 percentage points on average across the same 296 areas, against NEWETHPOP's 3.95pp",
-      "printed": "1.50",
-      "value": 1.5,
-      "of": "v8.1 back-test with no cap, mean absolute error on the White British share, on the areas NEWETHPOP is scored on",
+      "quote": "miss the White British share by 1.46 percentage points on average across the same 316 areas, and over-predict it in 189 of them",
+      "printed": "1.46",
+      "value": 1.46,
+      "of": "v8.1 back-test with no cap, mean absolute error on the White British share, on the areas NEWETHPOP's file is scored on (a different measure from NEWETHPOP's WBI)",
       "source": "out-of-sample-validation",
       "derivation": {
         "rule": "outOfSample",
@@ -3158,10 +3158,10 @@
     {
       "id": "newethpop-validation-2021-02",
       "file": "src/content/findings/newethpop-validation-2021.md",
-      "quote": "miss the White British share by 1.50 percentage points on average across the same 296 areas, against NEWETHPOP's 3.95pp",
-      "printed": "296",
-      "value": 296,
-      "of": "areas in the like-for-like comparison with NEWETHPOP",
+      "quote": "miss the White British share by 1.46 percentage points on average across the same 316 areas, and over-predict it in 189 of them",
+      "printed": "316",
+      "value": 316,
+      "of": "areas in the comparison with NEWETHPOP: every council, with City of London and Westminster, and Cornwall and the Isles of Scilly, as one area each",
       "source": "out-of-sample-validation",
       "derivation": {
         "rule": "outOfSample",
@@ -3177,17 +3177,16 @@
     {
       "id": "newethpop-validation-2021-03",
       "file": "src/content/findings/newethpop-validation-2021.md",
-      "quote": "miss the White British share by 1.50 percentage points on average across the same 296 areas, against NEWETHPOP's 3.95pp",
-      "printed": "3.95pp",
-      "value": 3.95,
-      "of": "NEWETHPOP mean absolute error on those areas, recomputed in the comparison",
-      "source": "out-of-sample-validation",
+      "quote": "stat_value: \"1.73pp\"",
+      "printed": "1.73pp",
+      "value": 1.73,
+      "of": "NEWETHPOP mean absolute error on the WBI share (White British, White Irish and Gypsy or Irish Traveller), this site's computation",
+      "source": "newethpop-validation",
       "derivation": {
-        "rule": "outOfSample",
+        "rule": "newethpop",
         "path": [
-          "newethpopComparison",
-          "newethpop",
-          "mae"
+          "summary",
+          "meanAbsoluteErrorWBI"
         ]
       },
       "decimals": 2,
@@ -3197,9 +3196,9 @@
     {
       "id": "newethpop-validation-2021-04",
       "file": "src/content/findings/newethpop-validation-2021.md",
-      "quote": "over-predict it in 178 of them, against NEWETHPOP's 282",
-      "printed": "178",
-      "value": 178,
+      "quote": "miss the White British share by 1.46 percentage points on average across the same 316 areas, and over-predict it in 189 of them",
+      "printed": "189",
+      "value": 189,
       "of": "areas where the uncapped v8.1 back-test projected the White British share too high",
       "source": "out-of-sample-validation",
       "derivation": {
@@ -3217,21 +3216,317 @@
     {
       "id": "newethpop-validation-2021-05",
       "file": "src/content/findings/newethpop-validation-2021.md",
-      "quote": "over-predict it in 178 of them, against NEWETHPOP's 282",
-      "printed": "282",
-      "value": 282,
-      "of": "areas where NEWETHPOP projected the White British share too high, recomputed in the comparison",
-      "source": "out-of-sample-validation",
+      "quote": "over-predicted the White British and Irish share in 235 of 316 areas (74%)",
+      "printed": "235",
+      "value": 235,
+      "of": "areas where NEWETHPOP projected the WBI share too high",
+      "source": "newethpop-validation",
       "derivation": {
-        "rule": "outOfSample",
+        "rule": "newethpop",
         "path": [
-          "newethpopComparison",
-          "newethpop",
-          "overPredict"
+          "summary",
+          "overPredictCount"
         ]
       },
       "decimals": 0,
       "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "newethpop-validation-2021-16",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "over-predicted the White British and Irish share in 235 of 316 areas (74%)",
+      "printed": "316",
+      "value": 316,
+      "of": "areas NEWETHPOP is scored on",
+      "source": "newethpop-validation",
+      "derivation": {
+        "rule": "newethpop",
+        "path": [
+          "summary",
+          "unitsScored"
+        ]
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "newethpop-validation-2021-17",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "Mean absolute error: 1.73 percentage points. RMSE: 2.33pp.",
+      "printed": "1.73",
+      "value": 1.73,
+      "of": "NEWETHPOP mean absolute error on the WBI share",
+      "source": "newethpop-validation",
+      "derivation": {
+        "rule": "newethpop",
+        "path": [
+          "summary",
+          "meanAbsoluteErrorWBI"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "newethpop-validation-2021-18",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "Mean absolute error: 1.73 percentage points. RMSE: 2.33pp.",
+      "printed": "2.33pp",
+      "value": 2.33,
+      "of": "NEWETHPOP root mean squared error on the WBI share",
+      "source": "newethpop-validation",
+      "derivation": {
+        "rule": "newethpop",
+        "path": [
+          "summary",
+          "rmseWBI"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "newethpop-validation-2021-19",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "- Within 1pp: 134 areas (42%)",
+      "printed": "134",
+      "value": 134,
+      "of": "areas NEWETHPOP projected within 1 point of the Census WBI share",
+      "source": "newethpop-validation",
+      "derivation": {
+        "rule": "newethpop",
+        "path": [
+          "summary",
+          "within1pp"
+        ]
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "newethpop-validation-2021-20",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "- Within 2pp: 206 areas (65%)",
+      "printed": "206",
+      "value": 206,
+      "of": "areas NEWETHPOP projected within 2 points",
+      "source": "newethpop-validation",
+      "derivation": {
+        "rule": "newethpop",
+        "path": [
+          "summary",
+          "within2pp"
+        ]
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "newethpop-validation-2021-21",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "- Within 5pp: 305 areas (97%)",
+      "printed": "305",
+      "value": 305,
+      "of": "areas NEWETHPOP projected within 5 points",
+      "source": "newethpop-validation",
+      "derivation": {
+        "rule": "newethpop",
+        "path": [
+          "summary",
+          "within5pp"
+        ]
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "newethpop-validation-2021-22",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "- Over 10pp error: 0 areas (0%)",
+      "printed": "0",
+      "value": 0,
+      "of": "areas NEWETHPOP missed by more than 10 points",
+      "source": "newethpop-validation",
+      "derivation": {
+        "rule": "newethpop",
+        "path": [
+          "summary",
+          "over10pp"
+        ]
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "newethpop-validation-2021-23",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "overstated the White British and Irish share by an average of 1.3 percentage points",
+      "printed": "1.3",
+      "value": 1.3,
+      "of": "NEWETHPOP mean error (predicted minus actual) on the WBI share",
+      "source": "newethpop-validation",
+      "derivation": {
+        "rule": "newethpop",
+        "path": [
+          "summary",
+          "meanErrorWBI"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "newethpop-validation-2021-24",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "Havering: predicted 76.4% White British and Irish, actual 67.7%. Error +8.7pp.",
+      "printed": "8.7",
+      "value": 8.7,
+      "of": "NEWETHPOP's largest over-prediction of the WBI share, Havering",
+      "source": "newethpop-validation",
+      "derivation": {
+        "rule": "newethpop",
+        "path": [
+          "summary",
+          "largestOverPredictions",
+          0,
+          "error"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "newethpop-validation-2021-25",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "Dartford: predicted 76.8%, actual 68.2%. Error +8.5pp.",
+      "printed": "8.5",
+      "value": 8.5,
+      "of": "second largest, Dartford",
+      "source": "newethpop-validation",
+      "derivation": {
+        "rule": "newethpop",
+        "path": [
+          "summary",
+          "largestOverPredictions",
+          1,
+          "error"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "newethpop-validation-2021-26",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "Thurrock: predicted 74.8%, actual 67.0%. Error +7.8pp.",
+      "printed": "7.8",
+      "value": 7.8,
+      "of": "third largest, Thurrock",
+      "source": "newethpop-validation",
+      "derivation": {
+        "rule": "newethpop",
+        "path": [
+          "summary",
+          "largestOverPredictions",
+          2,
+          "error"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "newethpop-validation-2021-27",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "Pendle: predicted 73.6%, actual 66.6%. Error +7.0pp.",
+      "printed": "7.0",
+      "value": 7.0,
+      "of": "fourth largest, Pendle",
+      "source": "newethpop-validation",
+      "derivation": {
+        "rule": "newethpop",
+        "path": [
+          "summary",
+          "largestOverPredictions",
+          3,
+          "error"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "newethpop-validation-2021-28",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "Swindon: predicted 81.0%, actual 75.0%. Error +6.0pp.",
+      "printed": "6.0",
+      "value": 6.0,
+      "of": "fifth largest, Swindon",
+      "source": "newethpop-validation",
+      "derivation": {
+        "rule": "newethpop",
+        "path": [
+          "summary",
+          "largestOverPredictions",
+          4,
+          "error"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "newethpop-validation-2021-29",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "Waltham Forest: predicted 30.8%, actual 35.6%",
+      "printed": "30.8%",
+      "value": 30.8,
+      "of": "NEWETHPOP's projected WBI share in Waltham Forest, its largest under-prediction",
+      "source": "newethpop-validation",
+      "derivation": {
+        "rule": "newethpop",
+        "path": [
+          "summary",
+          "largestUnderPrediction",
+          "predicted"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "newethpop-validation-2021-30",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "Waltham Forest: predicted 30.8%, actual 35.6%",
+      "printed": "35.6%",
+      "value": 35.6,
+      "of": "Census 2021 WBI share in Waltham Forest",
+      "source": "newethpop-validation",
+      "derivation": {
+        "rule": "newethpop",
+        "path": [
+          "summary",
+          "largestUnderPrediction",
+          "actual"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
       "status": "current"
     },
     {

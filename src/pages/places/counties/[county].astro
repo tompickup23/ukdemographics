@@ -14,6 +14,7 @@ import { MYE_LATEST_YEAR, MYE_SOURCE_LINE } from '../../../lib/population-headli
 import { changeCounties } from '../../../lib/change-areas';
 import { CHANGE_BASE_YEAR } from '../../../lib/population-change';
 import { joinList } from '../../../lib/search-listing';
+import { fitDescription } from '../../../lib/meta-description';
 export function getStaticPaths() { return publicCounties.map(c=>({params:{county:countyPath(c.name).split('/')[3]},props:{code:c.code}})); }
 const {code}=Astro.props;
 const county=countyRecords[code], frame=countyFrame(code), series=countyPopulation[code].series;
@@ -23,13 +24,17 @@ const signed=(v:number)=>`${v>0?'+':''}${n(v)}`;
 const difference=county.census['2021'].difference.total;
 const differenceText=difference===0?'The 2021 district resident total agrees exactly with the published county total.':`The 2021 district total is ${n(Math.abs(difference))} residents ${difference>0?'higher':'lower'} than the published county total. Both figures are retained as published.`;
 const title=`${county.name} county: population and census maps`;
-const description=`Population estimates and Census 2011 and 2021 ethnic groups for the ${county.name} county council area, with district maps and source reconciliation.`;
 const canonical=buildAbsoluteUrl(countyPath(county.name));
-const structuredData=[{'@context':'https://schema.org','@type':'Dataset',name:title,description,url:canonical,creator:{'@type':'Organization',name:'Office for National Statistics'},spatialCoverage:{'@type':'Place',name:`${county.name} county council area`,identifier:code},temporalCoverage:'2011/2025',isBasedOn:[...countySources.map(s=>s.sourceUrl),countyPopulationSource.sourceUrl],license:'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/'},{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{name:'Home',item:buildAbsoluteUrl('/')},{name:'Places',item:buildAbsoluteUrl('/places/')},{name:region,item:buildAbsoluteUrl(buildPublicPlaceRegionPath(region))},{name:county.name,item:canonical}].map((item,i)=>({'@type':'ListItem',position:i+1,...item}))}];
 // Lead (search action 13): the mid-year total this page already shows, which tests/county-data
 // checks is the exact sum of the districts, and the districts it adds up, A to Z. Where the
 // ceremonial county also holds unitary councils, frame.note names them as outside the total.
 const latestTotal=series[String(MYE_LATEST_YEAR)];
+// Answer first (src/lib/meta-description.ts): the figure the page leads with.
+const description=fitDescription([
+  `The ${county.name} county council area had ${n(latestTotal)} residents at mid-${MYE_LATEST_YEAR}, the sum of its ${county.districts.length} districts' ONS estimates.`,
+  [`Census 2011 and 2021 ethnic groups, with district maps.`, `With district maps.`],
+]);
+const structuredData=[{'@context':'https://schema.org','@type':'Dataset',name:title,description,url:canonical,creator:{'@type':'Organization',name:'Office for National Statistics'},spatialCoverage:{'@type':'Place',name:`${county.name} county council area`,identifier:code},temporalCoverage:'2011/2025',isBasedOn:[...countySources.map(s=>s.sourceUrl),countyPopulationSource.sourceUrl],license:'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/'},{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{name:'Home',item:buildAbsoluteUrl('/')},{name:'Places',item:buildAbsoluteUrl('/places/')},{name:region,item:buildAbsoluteUrl(buildPublicPlaceRegionPath(region))},{name:county.name,item:canonical}].map((item,i)=>({'@type':'ListItem',position:i+1,...item}))}];
 const districtNames=frame.core.map(c=>{const a=getPublicPlaceAreas().find(p=>p.areaCode===c)!;return plainPlaceName(a.areaCode,a.areaName);});
 if(frame.core.length!==county.districts.length||frame.core.some(c=>!county.districts.includes(c))) throw new Error(`${code}: the map's districts differ from the county record's`);
 const changePage=changeCounties().find(g=>g.code===code)?.path??null;

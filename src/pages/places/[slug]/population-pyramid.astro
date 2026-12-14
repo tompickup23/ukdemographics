@@ -30,6 +30,7 @@ import {
   pyramidSentences,
   smallNumbersNote
 } from "../../../lib/age-pyramid";
+import { fitDescription } from "../../../lib/meta-description";
 import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, buildPlacePath, slugifyAreaName, type StructuredDataNode } from "../../../lib/site";
 
 export const getStaticPaths: GetStaticPaths = () =>
@@ -45,8 +46,12 @@ const canonicalUrl = buildAbsoluteUrl(pyramidPath(onsName));
 const span = `${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}`;
 const heading = `${name} population pyramid`;
 const pageTitle = `${name} population pyramid: age and sex, ${span} | UK Demographics`;
-const description = `The population of ${name} by single year of age and sex, for every year from mid-${PYRAMID_BASE_YEAR} to mid-${PYRAMID_LATEST_YEAR}. Step through the years and compare any two. From ONS mid-year estimates, table ${PYRAMID_SOURCE.table}.`;
 const sentences = pyramidSentences(pyramid);
+// Answer first: the sentence the page leads with, then what the page holds if it fits.
+const description = fitDescription([
+  sentences[0],
+  `Age and sex for every year from mid-${PYRAMID_BASE_YEAR}, from ONS table ${PYRAMID_SOURCE.table}.`,
+]);
 const smallNumbers = smallNumbersNote(pyramid);
 const citation = pyramidCitation({ title: pageTitle.replace(/ \| UK Demographics$/, ""), url: canonicalUrl });
 

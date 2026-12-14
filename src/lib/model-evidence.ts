@@ -84,12 +84,19 @@ export interface PublishedBacktest extends OutOfSample {
     all: { n: number; inside80: number; inside95: number; medianWidth80: number; medianWidth95: number };
     byType?: Record<string, { n: number; inside80: number; inside95: number }>;
   } | null;
-  /** The same back-test with no cap, on the councils NEWETHPOP scores (publish_out_of_sample.mjs --newethpop-check). */
+  /**
+   * The same back-test with no cap, on the areas NEWETHPOP's file is scored on
+   * (publish_out_of_sample.mjs --newethpop-check). Not the same measure: the model's
+   * error is on White British, NEWETHPOP's on its WBI group (White British, White Irish
+   * and White Gypsy or Irish Traveller).
+   */
   newethpopComparison?: {
     capMode: string;
     areas: number;
+    councils: number;
+    measures: { model: string; newethpop: string; same: boolean };
     model: { mae: number; bias: number; overPredict: number };
-    newethpop: { mae: number; overPredict: number; source: string };
+    newethpop: { mae: number; bias: number; overPredict: number; source: string };
     allCouncils: { n: number; mae: number; bias: number };
   } | null;
   source: { script: string; from: string; sha256: string; options?: unknown };

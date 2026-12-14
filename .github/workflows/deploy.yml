@@ -50,10 +50,13 @@ jobs:
       - run: node scripts/check/group-map-weight.mjs
       - run: node scripts/check/council-pyramid-revision.mjs
       - run: node scripts/check/search-index-coverage.mjs
+      - name: Meta descriptions on the built site (70 to 160 characters, none shared within a template)
+        run: npx vitest run tests/meta-descriptions.test.ts
       - run: node scripts/check/published-dashes.mjs
       - run: node scripts/check/published-spacing.mjs
       - run: node scripts/check/published-anonymity.mjs
       - run: node scripts/check/published-projection-levels.mjs
+      - run: node scripts/check/published-birthplace-religion.mjs
       - run: node scripts/check/sister-links.mjs
       - run: node scripts/check/tax-site-links.mjs
       - run: node scripts/check/place-cards.mjs

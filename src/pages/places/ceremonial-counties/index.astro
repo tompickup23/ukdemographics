@@ -4,6 +4,7 @@
  * each linking to the one page that shows its councils: its own, a combined authority's
  * with the same councils, or its county council area's (src/lib/grouped-areas.ts).
  */
+import { fitDescription } from "../../../lib/meta-description";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
 import { buildAbsoluteUrl, buildHubStructuredData } from "../../../lib/site";
@@ -12,7 +13,10 @@ import { CEREMONIAL_INDEX_PATH, CEREMONIAL_SOURCE, COMBINED_INDEX_PATH, ceremoni
 
 const entries = ceremonialEntries();
 const list = (items: string[]) => (items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
-const description = `Births, deaths and migration from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR} for ${entries.length} ceremonial counties of England, each the sum of its councils, and how each differs from its county council area.`;
+const description = fitDescription([
+  `Births, deaths and migration from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR} for ${entries.length} ceremonial counties of England, each the sum of its councils.`,
+  `How each differs from its county council area.`,
+]);
 const structuredData = buildHubStructuredData({
   canonicalUrl: buildAbsoluteUrl(CEREMONIAL_INDEX_PATH),
   name: "Ceremonial counties",

@@ -1,10 +1,12 @@
 ---
 import { roundAxis } from "../lib/chart-axis";
 import { FONT_BOX, LABEL_MARGIN, baselineBelow, spreadLabels, textHeight, textWidth } from "../lib/chart-text";
+import { FLOOR_NOTE, lowAtFloor, rangeLowCell, rangeText } from "../lib/range-floor";
 
 /**
  * Multi-line SVG projection chart, with whiskers for projection ranges.
- * Shows ethnic/religion/nativity composition trajectories over time.
+ * Shows ethnic group composition trajectories over time (religion and country of
+ * birth are no longer projected on the site, December 2026).
  */
 interface LineData {
   label: string;
@@ -151,6 +153,8 @@ function rangeAt(line: LineData, year: number) {
   return line.range?.find((b) => b.year === year) ?? null;
 }
 const rangeYears = new Set(rangeLines.flatMap((l) => l.range!.map((b) => b.year)));
+// A low cut at the 0% floor is worded as "up to" the high (src/lib/range-floor.ts).
+const anyAtFloor = rangeLines.some((l) => l.range!.some((b) => lowAtFloor(b.low)));
 
 const ariaLabel =
   takeaway ??
@@ -233,7 +237,7 @@ const ariaLabel =
           const mid = valueAt(line, b.year);
           return (
             <g>
-              <title>{`${line.label}, ${b.year}: ${b.low.toFixed(1)}% to ${b.high.toFixed(1)}%`}</title>
+              <title>{`${line.label}, ${b.year}: ${rangeText(b.low, b.high)}`}</title>
               <line x1={wx} y1={g.y(b.low)} x2={wx} y2={g.y(b.high)} stroke={line.color} stroke-width="2" />
               <line x1={wx - 2.5} y1={g.y(b.low)} x2={wx + 2.5} y2={g.y(b.low)} stroke={line.color} stroke-width="2" />
               <line x1={wx - 2.5} y1={g.y(b.high)} x2={wx + 2.5} y2={g.y(b.high)} stroke={line.color} stroke-width="2" />
@@ -305,7 +309,7 @@ const ariaLabel =
               <th scope="row">{yr} {side}<span class="proj-modelled"> of range</span></th>
               {lines.map((line) => {
                 const b = rangeAt(line, yr);
-                return <td>{b == null ? "" : `${b[side].toFixed(1)}%`}</td>;
+                return <td>{b == null ? "" : side === "low" ? rangeLowCell(b.low) : `${b.high.toFixed(1)}%`}</td>;
               })}
             </tr>
           ))}</>
@@ -313,6 +317,7 @@ const ariaLabel =
       </tbody>
     </table>
     </div>
+    {anyAtFloor && <p class="proj-floor-note">{FLOOR_NOTE}</p>}
   </details>
 
   {source && <figcaption class="proj-source">Source: {source}</figcaption>}
@@ -322,6 +327,7 @@ const ariaLabel =
   /* A figure keeps the browser's 40 px side margins unless told otherwise; on a 390 px
      screen they took the chart down to 254 px wide. */
   .projection-chart { margin: 0; }
+  .proj-floor-note { margin: 0.5rem 0 0; font-size: 0.75rem; color: var(--muted); line-height: 1.4; }
   .projection-chart svg { width: 100%; height: auto; display: block; }
   .projection-chart .proj-svg-narrow { display: none; }
   @media (max-width: 600px) {

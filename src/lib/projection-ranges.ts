@@ -18,6 +18,7 @@
  */
 import rawProjections from "../data/live/ethnic-projections.json";
 import { buildAbsoluteUrl } from "./site";
+import { CSV_FLOOR_MARK } from "./range-floor";
 
 export const RANGE_GROUPS = ["white_british", "white_other", "asian", "black", "mixed", "other"] as const;
 export const RANGE_YEARS = [2031, 2041] as const;
@@ -283,6 +284,7 @@ export function projectionRangesSource(meta: RangesMeta) {
       `Outside London the 2031 range held the Census 2021 figure in ${statedLevel(meta, "rest", 2031)} per cent of areas (calibrated on ${rest.calibratedOn}). ` +
       "The 2041 range is the same rule taken twice as far, an assumption with no stated level. " +
       `London boroughs carry a range calibrated on the ${london.areas} ${london.calibratedOn} with no stated level in either year: the back-test missed London by more and cannot support one. ` +
+      `Where low is 0 and source_locator carries ${CSV_FLOOR_MARK}, the range as worked out went below zero and is cut at 0: read it as up to the high figure. ` +
       "Modelled figures, not observed ones."
   };
 }
