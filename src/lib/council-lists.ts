@@ -246,7 +246,7 @@ const population: ListSpec = (() => {
       [`From ONS table MYE4, published ${PUBLISHED_DAY}, with a CSV.`, "From ONS table MYE4, with a CSV."]
     ],
     eyebrow: `ONS mid-year estimates, ${MID(LIST_YEAR)}`,
-    lead: `This page gives the estimated number of people usually living in each council area in England and Wales on 30 June ${LIST_YEAR}, from table MYE4 of the ${PUBLISHER}'s ${EDITION}, published ${PUBLISHED_DAY}. ${countsIntro}`,
+    lead: `This page gives the estimated number of people usually living in each council area in England and Wales on 30 June ${LIST_YEAR}, from table MYE4 of ${EDITION} (${PUBLISHER}), published ${PUBLISHED_DAY}. ${countsIntro}`,
     nationalSentence: `${EW}: ${fmt(ew)} people at ${MID(LIST_YEAR)} (England ${fmt(populationOf(ENGLAND))}, Wales ${fmt(populationOf(WALES))}), from ONS's own rows in table MYE4.`,
     source: MYE4,
     columns: [`Population, ${MID(LIST_YEAR)}`],
@@ -290,7 +290,7 @@ const change: ListSpec = (() => {
       [`From ONS table MYE4, with a CSV.`, "From ONS table MYE4."]
     ],
     eyebrow: `ONS mid-year estimates, ${MID(LIST_BASE_YEAR)} to ${MID(LIST_YEAR)}`,
-    lead: `This page gives how many more or fewer people lived in each council area in England and Wales at ${MID(LIST_YEAR)} than a year before and than at ${MID(LIST_BASE_YEAR)}, worked from the estimates in table MYE4 of the ${PUBLISHER}'s ${EDITION}, published ${PUBLISHED_DAY}. ${countsIntro}`,
+    lead: `This page gives how many more or fewer people lived in each council area in England and Wales at ${MID(LIST_YEAR)} than a year before and than at ${MID(LIST_BASE_YEAR)}, worked from the estimates in table MYE4 of ${EDITION} (${PUBLISHER}), published ${PUBLISHED_DAY}. ${countsIntro}`,
     nationalSentence: `${EW}: ${fmt(ew.now)} people at ${MID(LIST_YEAR)}, ${signed(ew.year)} (${signedPct(ew.yearPct)}) on ${MID(PREV_YEAR)} and ${signed(ew.span)} (${signedPct(ew.spanPct)}) on ${MID(LIST_BASE_YEAR)}, from ONS's own ${EW} row in table MYE4.`,
     source: MYE4,
     columns: [`Population, ${MID(LIST_YEAR)}`, `Change from ${MID(PREV_YEAR)}`, `Change from ${MID(LIST_BASE_YEAR)}`],
@@ -367,7 +367,7 @@ const densityList: ListSpec = (() => {
       [`From ONS table MYE5, with a CSV.`, "From ONS table MYE5."]
     ],
     eyebrow: `ONS mid-year estimates, ${MID(LIST_YEAR)}`,
-    lead: `This page gives the number of usual residents per square kilometre of land in each council area in England and Wales at ${MID(LIST_YEAR)}, from table MYE5 of the ${PUBLISHER}'s ${EDITION}, published ${PUBLISHED_DAY}. ${countsIntro}`,
+    lead: `This page gives the number of usual residents per square kilometre of land in each council area in England and Wales at ${MID(LIST_YEAR)}, from table MYE5 of ${EDITION} (${PUBLISHER}), published ${PUBLISHED_DAY}. ${countsIntro}`,
     nationalSentence: `${EW}: ${fmt(ew.densityPerSqKm)} people per square kilometre at ${MID(LIST_YEAR)} (England ${fmt(densityOf(ENGLAND))}, Wales ${fmt(densityOf(WALES))}), from ONS's own rows in table MYE5.`,
     source: MYE5,
     columns: ["People per sq km", "Land area, sq km", `Population, ${MID(LIST_YEAR)}`],
@@ -418,7 +418,7 @@ const medianAge: ListSpec = (() => {
       [`From ONS table MYE6, published ${PUBLISHED_DAY}, with a CSV.`, "From ONS table MYE6, with a CSV."]
     ],
     eyebrow: `ONS mid-year estimates, ${MID(LIST_YEAR)}`,
-    lead: `This page gives the median age of the people usually living in each council area in England and Wales at ${MID(LIST_YEAR)}: half are younger and half older. It is from table MYE6 of the ${PUBLISHER}'s ${EDITION}, published ${PUBLISHED_DAY}. ${countsIntro}`,
+    lead: `This page gives the median age of the people usually living in each council area in England and Wales at ${MID(LIST_YEAR)}: half are younger and half older. It is from table MYE6 of ${EDITION} (${PUBLISHER}), published ${PUBLISHED_DAY}. ${countsIntro}`,
     nationalSentence: `${EW}: a median age of ${ew.medianAge.toFixed(1)} at ${MID(LIST_YEAR)} (England ${medianAgeOf(ENGLAND).toFixed(1)}, Wales ${medianAgeOf(WALES).toFixed(1)}), from ONS's own rows in table MYE6.`,
     source: MYE6,
     columns: [`Median age, ${MID(LIST_YEAR)}, years`],
