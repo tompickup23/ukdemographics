@@ -22,9 +22,10 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { pathFlag } from "./lib/path-flag.mjs";
 
 const TS023_PATH = path.resolve("data/raw/census_base/ts023_multi_ethnic_2021.csv");
-const SITE_OUTPUT = path.resolve("src/data/live/ethnic-projections.json");
+const SITE_OUTPUT = pathFlag("--file", "src/data/live/ethnic-projections.json");
 
 function parseCsvLine(line) {
   const f = []; let c = ""; let q = false;

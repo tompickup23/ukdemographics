@@ -22,12 +22,13 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { pathFlag } from "./lib/path-flag.mjs";
 
 import { canonicalAreaCode } from "../lib/area-codes.mjs";
 
-const PROJECTIONS_PATH = path.resolve("src/data/live/ethnic-projections.json");
+const PROJECTIONS_PATH = pathFlag("--file", "src/data/live/ethnic-projections.json");
 const LOCAL_ROUTE_PATH = path.resolve("src/data/live/local-route-latest.json");
-const NAT_ETH_PATH = path.resolve("data/model/nationality_ethnicity_lookup.json");
+const NAT_ETH_PATH = pathFlag("--lookup", "data/model/nationality_ethnicity_lookup.json");
 const GRANT_RATES_PATH = path.resolve("src/data/live/grant-rates-nationality.json");
 
 const projections = JSON.parse(readFileSync(PROJECTIONS_PATH, "utf8"));

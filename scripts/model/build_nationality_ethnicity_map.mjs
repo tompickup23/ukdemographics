@@ -23,10 +23,11 @@
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
+import { pathFlag } from "./lib/path-flag.mjs";
 
 const TS022_PATH = path.resolve("data/raw/census_ethnicity_detail/census2021-ts022-ltla.csv");
-const OUTPUT_SITE = path.resolve("src/data/live/nationality-ethnicity-map.json");
-const OUTPUT_MODEL = path.resolve("data/model/nationality_ethnicity_lookup.json");
+const OUTPUT_SITE = pathFlag("--out-site", "src/data/live/nationality-ethnicity-map.json");
+const OUTPUT_MODEL = pathFlag("--out-model", "data/model/nationality_ethnicity_lookup.json");
 mkdirSync(path.resolve("data/model"), { recursive: true });
 
 console.log("Parsing TS022 detailed ethnicity...");

@@ -7,9 +7,10 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { pathFlag } from "./lib/path-flag.mjs";
 
-const DFE_CSV = "/tmp/data/spc_pupils_ethnicity_and_language.csv";
-const SITE_OUTPUT = path.resolve("src/data/live/ethnic-projections.json");
+const DFE_CSV = pathFlag("--dfe", "/tmp/data/spc_pupils_ethnicity_and_language.csv");
+const SITE_OUTPUT = pathFlag("--file", "src/data/live/ethnic-projections.json");
 const existing = JSON.parse(readFileSync(SITE_OUTPUT, "utf8"));
 
 // ============================================================

@@ -23,12 +23,13 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { pathFlag } from "./lib/path-flag.mjs";
 import { readSnppTotals } from "./lib/snpp.mjs";
 
 const BASE_PATH = path.resolve("data/model/base_population_2021.json");
 const SNPP_PATH = path.resolve("data/raw/snpp/2022 SNPP Population persons.csv");
 const VALIDATION_PATH = path.resolve("src/data/live/model-validation.json");
-const SITE_INPUT_PATH = path.resolve("src/data/live/ethnic-projections.json");
+const SITE_INPUT_PATH = pathFlag("--file", "src/data/live/ethnic-projections.json");
 // The published file by default. Set V2_OUTPUT to write a candidate elsewhere,
 // as run_hp_single_year.mjs does with HP_OUTPUT:
 //   V2_OUTPUT=/tmp/candidate.json node scripts/model/run_projection_v2.mjs
