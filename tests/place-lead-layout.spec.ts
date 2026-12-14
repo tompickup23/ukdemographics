@@ -47,6 +47,16 @@ for (const p of PLACES) {
     await expect(page.locator(".place-lead .mini-map")).toBeHidden();
   });
 
+  test(`${p.slug}: the question block asks about the build year and answers with ONS's figure`, async ({ page }) => {
+    await page.goto(`/places/${p.slug}/`, { waitUntil: "domcontentloaded" });
+    const year = new Date().getUTCFullYear();
+    const heading = page.locator("#place-question-title");
+    await expect(heading).toHaveText(new RegExp(`^What is the population of .+ in ${year}\\?$`));
+    const text = page.locator(".place-question-text");
+    await expect(text).toContainText(`${mye.areas[p.code].series[latest].toLocaleString("en-GB")} residents (ONS, table MYE4, published`);
+    await expect(text).toContainText(`does not make an estimate of its own for ${year}`);
+  });
+
   test(`${p.slug}: on a wide screen the estimate and the answer sit side by side`, async ({ page }, testInfo) => {
     test.skip(!testInfo.project.name.startsWith("desktop"), "desktop layout only");
     await stabilizePage(page);

@@ -219,7 +219,7 @@ describe("addresses, titles, words and order", () => {
   });
 
   it("keeps every title to 85 characters with the suffix, and no two alike", () => {
-    const titles = groupedAreas().map(groupedTitle);
+    const titles = groupedAreas().map((a) => groupedTitle(a));
     for (const t of titles) expect(t.length, t).toBeLessThanOrEqual(GROUPED_TITLE_MAX);
     expect(new Set(titles).size).toBe(titles.length);
   });
