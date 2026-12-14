@@ -65,6 +65,15 @@ describe("published-birthplace-religion check", () => {
   });
 });
 
+describe("JSON files", () => {
+  it("reads each string value on its own, so neighbouring entries do not combine", () => {
+    const index = JSON.stringify({ entries: [{ name: "Religion in Birmingham" }, { name: "Share by 2051", figure: "16%" }] });
+    expect(scan(fixture({ "search-index.json": index })).failures).toHaveLength(0);
+    const bad = JSON.stringify({ entries: [{ name: "Muslim share reaches 53.5% in 2051" }] });
+    expect(scan(fixture({ "search-index.json": bad })).failures).toHaveLength(1);
+  });
+});
+
 describe("page code", () => {
   it("never reads a projected year of country of birth or religion", () => {
     const files = [

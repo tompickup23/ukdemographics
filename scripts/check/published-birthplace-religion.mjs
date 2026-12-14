@@ -71,6 +71,20 @@ const blocks = (html) =>
 const jsonLd = (html) =>
   [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join(' ');
 
+/** Every string value in a JSON document; the raw text if it does not parse. */
+export function jsonStrings(raw) {
+  let doc;
+  try { doc = JSON.parse(raw); } catch { return [raw]; }
+  const out = [];
+  const visit = (v) => {
+    if (typeof v === 'string') out.push(v);
+    else if (Array.isArray(v)) v.forEach(visit);
+    else if (v && typeof v === 'object') Object.values(v).forEach(visit);
+  };
+  visit(doc);
+  return out;
+}
+
 /** The rule a clause breaks, or null. */
 export function breaks(clause) {
   const hits = [...clause.matchAll(TOPIC_G)];
@@ -114,7 +128,11 @@ export function scan(dist) {
       continue;
     } else if (/\.(xml|txt|json)$/.test(file)) {
       other++;
-      texts = clauses(fs.readFileSync(file, 'utf8'));
+      const raw = fs.readFileSync(file, 'utf8');
+      // A JSON file is read one string value at a time. Read as running text, a minified
+      // index is one long clause in which a year from one entry sits beside a topic word
+      // from the next (the search index names every finding and every page).
+      texts = file.endsWith('.json') ? jsonStrings(raw).flatMap(clauses) : clauses(raw);
     } else continue;
     for (const c of texts) {
       const rule = breaks(c);

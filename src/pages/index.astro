@@ -510,7 +510,7 @@ function findingColor(verdict: string): string {
 </BaseLayout>
 
 <script>
-  import { loadSearchIndex } from "../scripts/search-index";
+  import { loadAreaFinder } from "../scripts/search-index";
 
   const searchInput = document.getElementById("area-search") as HTMLInputElement | null;
   const resultsContainer = document.getElementById("area-results");
@@ -518,7 +518,7 @@ function findingColor(verdict: string): string {
   if (searchInput && resultsContainer) {
     let areas: Array<{ areaCode: string; areaName: string; regionName: string; wbiPct2021?: number; population?: number }> = [];
 
-    loadSearchIndex<any>()
+    loadAreaFinder<any>()
       .then((data) => {
         if (Array.isArray(data)) {
           areas = data;
@@ -650,7 +650,7 @@ function findingColor(verdict: string): string {
   if (futureInput && futureResults && futurePreview) {
     let futureAreas: any[] = [];
 
-    loadSearchIndex<any>()
+    loadAreaFinder<any>()
       .then((data) => {
         futureAreas = Array.isArray(data) ? data : data.areas ?? [];
       })

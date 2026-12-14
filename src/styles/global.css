@@ -502,6 +502,7 @@ textarea {
 }
 
 .search-launch {
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 0.8rem;
@@ -600,45 +601,119 @@ textarea {
   font-size: 1rem;
 }
 
+.site-search-meta p {
+  margin: 0;
+}
+
+/* Ink on the panel, not the accent pill: the accent on its wash fails contrast in dark mode. */
+.site-search-close {
+  min-height: 2.75rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The shortcut and arrow keys need a keyboard; a phone has none to speak of. */
+@media (max-width: 640px) {
+  .site-search-hint { display: none; }
+}
+
+.site-search-close:hover,
+.site-search-close:focus-visible {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+/* One row per page: name, type, one figure, and for an area its pyramid and change
+   pages as links beneath. A list, so the count is read out with the items. */
 .site-search-results {
   display: grid;
-  gap: 0.8rem;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   max-height: min(60vh, 42rem);
   overflow: auto;
+  border-top: 1px solid var(--border);
 }
 
 .site-search-result,
-.site-search-empty {
+.site-search-empty,
+.site-search-sources {
   display: grid;
-  gap: 0.45rem;
-  padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  background: var(--bg-subtle);
+  gap: 0.2rem;
+  padding: 0.7rem 0.2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.site-search-link {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
   text-decoration: none;
 }
 
-.site-search-result strong,
+.site-search-link strong,
 .site-search-empty strong {
   font-family: var(--font-display);
   font-size: 1.02rem;
   font-weight: 600;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
+  color: var(--accent);
 }
 
-.site-search-result p,
-.site-search-empty p {
+.site-search-type,
+.site-search-figure {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.site-search-figure {
+  color: var(--ink-soft);
+}
+
+.site-search-subs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0 0.5rem;
+  font-size: 0.875rem;
+}
+
+.site-search-subs a {
+  display: inline-block;
+  min-height: 1.5rem;
+  padding: 0.15rem 0;
+  color: var(--accent);
+}
+
+.site-search-empty p,
+.site-search-sources p {
   margin: 0;
   color: var(--muted);
-  line-height: 1.6;
+  font-size: 0.875rem;
+  line-height: 1.55;
 }
 
-.site-search-result:hover,
-.site-search-result:focus-visible {
-  border-color: var(--border-strong);
-  background:
-    var(--bg-subtle),
-    var(--text-faint);
+.site-search-link:hover,
+.site-search-link:focus-visible {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.site-search-link:focus-visible,
+.site-search-subs a:focus-visible,
+.site-search-empty a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* Command-palette motion + focus polish (2026-06) */
@@ -661,16 +736,6 @@ textarea {
   to   { opacity: 1; }
 }
 
-.site-search-result {
-  transition: border-color 160ms, background 160ms, transform 160ms, box-shadow 160ms;
-}
-
-.site-search-result:hover,
-.site-search-result:focus-visible {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(23, 27, 31, 0.09);
-}
-
 .site-search-form input:focus,
 .site-search-form input:focus-visible {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
@@ -681,8 +746,6 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   .site-search-panel,
   .site-search-backdrop { animation: none; }
-  .site-search-result:hover,
-  .site-search-result:focus-visible { transform: none; }
 }
 
 .banner {
