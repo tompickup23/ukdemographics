@@ -1,4 +1,5 @@
 ---
+import { fitDescription } from "../../lib/meta-description";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import MigrationNav from "../../components/MigrationNav.astro";
@@ -92,7 +93,10 @@ const ROWS = [{ key: "all", label: "All ages" }, ...AGE_BANDS] as const;
 
 const PATH = "/migration/arrivals-and-departures/";
 const heading = "Arrivals and departures";
-const description = `Long-term arrivals to and departures from the UK by age, sex and broad nationality group, ${latestLong}, from ONS Tables ${tableSpan}. ONS estimates as published, with no model added and no estimate of cost.`;
+const description = fitDescription([
+  `Long-term arrivals to and departures from the UK by age, sex and broad nationality group, ${latestLong}.`,
+  [`ONS Tables ${tableSpan} as published, with no model added.`, `From ONS Tables ${tableSpan}.`],
+]);
 // The Dataset node covers the ONS flows by age and sex (Tables 7a to 7d), the page's
 // main series; the other sources on the page are named in its Sources section.
 const flowSpan = [FLOW_PERIODS[0], latest].map((p) => yearEndingMonths(p)).filter((s): s is { start: string; end: string } => s !== null);

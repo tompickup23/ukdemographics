@@ -4,6 +4,7 @@ import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import ShareButton from "../../components/ShareButton.astro";
 import { getCollection, render } from "astro:content";
 import { buildAbsoluteUrl } from "../../lib/site";
+import { fitDescription } from "../../lib/meta-description";
 
 export async function getStaticPaths() {
   const findings = await getCollection("findings");
@@ -54,11 +55,14 @@ const updatedLabel = updated
     })
   : null;
 const modelVersion = finding.data.model_version;
+// No frontmatter field holds a short description, so the summary is cut at the last
+// sentence or clause end inside 160 characters (src/lib/meta-description.ts).
+const metaDescription = fitDescription([finding.data.summary]);
 ---
 
 <BaseLayout
   title={`${finding.data.headline} | UK Demographics`}
-  description={finding.data.summary}
+  description={metaDescription}
   image={ogImage}
   structuredData={[{
     "@context": "https://schema.org",
@@ -92,7 +96,7 @@ const modelVersion = finding.data.model_version;
       <ShareButton
         url={pageUrl}
         title={finding.data.headline}
-        text={`${finding.data.stat_value} - ${finding.data.headline}. Source: ${finding.data.source_label}. ${pageUrl}`}
+        text={`${finding.data.stat_value}: ${finding.data.headline}. Source: ${finding.data.source_label}. ${pageUrl}`}
         compact
       />
     </div>
@@ -116,14 +120,14 @@ const modelVersion = finding.data.model_version;
         <video controls preload="metadata" poster={finding.data.video_poster ?? `/cards/${findingSlug}_og.png`} style="width: 100%; max-width: 400px; border-radius: var(--radius-sm);">
           <source src={finding.data.video_url} type="video/mp4" />
         </video>
-        <p class="tiny" style="opacity: 0.5; margin-top: 0.5rem;">Short video summary - share on social media.</p>
+        <p class="tiny finding-share-note">Short video summary to share on social media.</p>
       </div>
     )}
 
     <!-- SHARE CARD -->
     <div class="finding-share-card">
       <img src={`/cards/${findingSlug}_square.png`} alt={finding.data.headline} width="540" height="540" loading="lazy" />
-      <p class="tiny" style="opacity: 0.5; margin-top: 0.5rem;">Share this finding - right-click to save the image.</p>
+      <p class="tiny finding-share-note">Share this finding: right-click the image, or press and hold on a phone, to save it.</p>
     </div>
 
     <!-- SHARE -->
@@ -265,6 +269,8 @@ const modelVersion = finding.data.model_version;
     padding-top: 1.5rem;
     border-top: 1px solid var(--border);
   }
+  /* Muted text at full strength: the 0.5 opacity this note had fell below 4.5:1 in both schemes (axe, 14 December 2026). */
+  .finding-share-note { margin-top: 0.5rem; }
   .finding-share-card img {
     width: 100%;
     max-width: 540px;

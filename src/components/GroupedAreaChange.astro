@@ -7,6 +7,7 @@
  * councils, and, for a ceremonial county, which councils lie outside its county council
  * area. Regions and county council areas keep PopulationChangeGroup.astro.
  */
+import { fitDescription } from "../lib/meta-description";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
 import PopulationChange from "./PopulationChange.astro";
@@ -50,7 +51,14 @@ const indexPath = isCombined ? COMBINED_INDEX_PATH : CEREMONIAL_INDEX_PATH;
 const indexLabel = isCombined ? "Combined authorities" : "Ceremonial counties";
 const heading = isCombined ? `${area.name} ${area.kindWords}: population change` : `${area.name} ceremonial county: population change`;
 const pageTitle = groupedTitle(area);
-const description = `How the population of the ${area.label} changed each year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}: births, deaths, moves to and from the rest of the UK and international migration, as the sum of its ${count} councils. From ONS table ${CHANGE_SOURCE.table}.`;
+// Answer first: the latest year's change, the sentence the page leads with.
+const description = fitDescription([
+  yearSentences(change)[0],
+  [
+    `Births, deaths, moves to and from the rest of the UK and international migration each year since mid-${CHANGE_BASE_YEAR}, from ONS table ${CHANGE_SOURCE.table}.`,
+    `Each year since mid-${CHANGE_BASE_YEAR}, from ONS table ${CHANGE_SOURCE.table}.`,
+  ],
+]);
 const citation = changeCitation({ title: pageTitle.replace(/ \| UK Demographics$/, ""), url: canonicalUrl });
 const trail = [{ label: "Places", href: "/places/" }, { label: indexLabel, href: indexPath }, { label: area.name }];
 // A ceremonial county shown on this page because it has the same councils (combined authority pages only).

@@ -6,6 +6,7 @@
  * order. Every figure is read at build time from src/data/live/fiscal-observed-lines.json
  * through src/lib/state-pension-abroad.ts.
  */
+import { fitDescription } from "../../lib/meta-description";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import CiteThisPage from "../../components/CiteThisPage.astro";
@@ -53,7 +54,10 @@ import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode }
 
 const heading = "State Pension paid abroad";
 const title = `State Pension paid to people living abroad, ${FIRST.period} to ${LATEST.period}`;
-const description = `How much State Pension DWP paid to people whose address was outside Great Britain or not known, each year from ${FIRST.period} to ${LATEST.period}: frozen and uprated pensions, and every country of residence in ${T2_PERIOD}, in DWP's own order. Money in £ million, not a count of people.`;
+const description = fitDescription([
+  `State Pension DWP paid to people with an address outside Great Britain or not known, each year from ${FIRST.period} to ${LATEST.period}, by country.`,
+  `Money, not a count of people.`,
+]);
 const url = buildAbsoluteUrl(SP_ABROAD_PATH);
 const updated = formatDay(UPDATED_ISO);
 const sourceLine = `${SP.publisher}, ${SP.document}, ${SP.file_title}, ${TABLE_1A.split(".")[0]} and ${TABLE_2.split(".")[0]}, updated ${updated}`;

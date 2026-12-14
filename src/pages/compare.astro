@@ -157,7 +157,7 @@ const crimePeriod = (crimeDashboard as any).period as string;
   <section class="cmp-section" aria-labelledby="cmp-safety-heading">
     <h2 id="cmp-safety-heading">Local services and safety</h2>
     <p class="cmp-section-note">
-      Police recorded crime per 1,000 residents, excluding fraud, {crimePeriod.toLowerCase()}, and the change on
+      Police recorded crime per 1,000 residents, excluding fraud, {crimePeriod.charAt(0).toLowerCase() + crimePeriod.slice(1)}, and the change on
       the year before. Shown on its own: recorded crime follows recording practice,
       policing and deprivation, and this page does not set it beside the population and
       migration measures above.

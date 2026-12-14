@@ -18,6 +18,7 @@ import rawProjections from "../data/live/ethnic-projections.json";
 import cobChange from "../data/live/country-of-birth-change-2011-2021.json";
 import rawPcon from "../data/live/pcon-dataset.json";
 import { plausibleThrough } from "./projection-plausibility";
+import { fitDescription } from "./meta-description";
 
 /** The furthest projection year a listing advertises. Later years exist but are not the headline horizon. */
 export const LISTING_HORIZON_YEAR = 2051;
@@ -393,7 +394,8 @@ export function pconDatasetDate(): string | null {
 
 export function buildConstituencyDescription(
   name: string,
-  has: { mp: boolean; pip: boolean; demographics: boolean; localAuthorities: boolean; populationLabel?: string | null }
+  has: { mp: boolean; pip: boolean; demographics: boolean; localAuthorities: boolean; populationLabel?: string | null },
+  figures: { population?: number | null; winner?: string | null; winnerSharePct?: number | null } = {}
 ): string {
   const ge = generalElectionYear();
   const parts = [
@@ -404,5 +406,16 @@ export function buildConstituencyDescription(
     has.populationLabel ? `population and age at ${has.populationLabel}` : has.demographics ? "a demographic snapshot" : "",
     has.localAuthorities ? "the local authorities it covers, with links to their full profiles" : "",
   ];
-  return `${name} constituency: ${joinList(parts)}. Sources include the UK Parliament, DWP and ONS.`;
+  // Answer first (src/lib/meta-description.ts): the ONS population of the seat where there
+  // is one, then the result, then what else the page holds if it fits in 160 characters.
+  const population = figures.population != null && has.populationLabel
+    ? `${name} constituency had ${figures.population.toLocaleString("en-GB")} residents at ${has.populationLabel}, ONS estimate.`
+    : null;
+  const result = figures.winner && figures.winnerSharePct != null && figures.winnerSharePct > 0 && ge != null
+    ? `${figures.winner} won ${population ? "it" : name} at the ${ge} general election with ${figures.winnerSharePct.toFixed(1)}% of the vote.`
+    : null;
+  const contents = `${name} constituency: ${joinList(parts.filter(Boolean))}. Sources include the UK Parliament, DWP and ONS.`;
+  const short = `Also the sitting MP, PIP claimants and the councils it covers.`;
+  if (!population && !result) return fitDescription([contents]);
+  return fitDescription([population ?? result, population ? result : null, has.mp && has.pip && has.localAuthorities ? short : null]);
 }

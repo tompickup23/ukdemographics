@@ -10,6 +10,7 @@ import { DATASET_HUB_FILES, DATASET_HUB_PATHS } from "../lib/dataset-hub-paths";
 import { FLOWS_HUB_PATH } from "../lib/migration-flows";
 import { CEREMONIAL_INDEX_PATH, COMBINED_INDEX_PATH, isGroupedChangePath } from "../lib/grouped-areas";
 import councilPyramidPages from "../data/lookups/council-pyramid-pages.json";
+import { staticPageSources } from "../lib/static-page-sources";
 
 export const prerender = true;
 
@@ -127,6 +128,12 @@ export const GET: APIRoute = async () => {
     "/places/counties/": countyDate,
     "/constituencies/": pconDate,
   };
+  // Hub and static pages: the last commit to the page's own file, the data files it
+  // reads and the modules that hold its words (src/lib/static-page-sources.ts).
+  const staticDate = (path: string) => {
+    const files = staticPageSources(path);
+    return files ? lastCommitDate(files) : null;
+  };
   for (const path of paths) {
     const date = path in hubDate ? hubDate[path]
       : (UK_PYRAMID_PAGE_PATHS as readonly string[]).includes(path) ? ukPyramidDate
@@ -142,7 +149,7 @@ export const GET: APIRoute = async () => {
       : (DATASET_HUB_PATHS as readonly string[]).includes(path) ? lastCommitDate(DATASET_HUB_FILES)
       : /^\/places\/[^/]+\/$/.test(path) ? placeDate
       : /^\/constituencies\/[^/]+\/$/.test(path) ? pconDate
-      : null;
+      : staticDate(path);
     if (date) lastmod.set(path, date);
   }
   const findings = await getCollection("findings");

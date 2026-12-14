@@ -5,6 +5,7 @@
  * docs/product/population-change-spec-2026-11-11.md). Coverage counts come from the
  * data, never typed. Councils are listed by name only: nothing here ranks areas.
  */
+import { fitDescription } from "../../lib/meta-description";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import PopulationChange from "../../components/PopulationChange.astro";
@@ -38,7 +39,10 @@ const councils = changeCodes()
 const letters = [...new Set(councils.map((c) => c.name[0].toUpperCase()))];
 const span = `${CHANGE_BASE_YEAR} to ${CHANGE_LATEST_YEAR}`;
 const pageTitle = `Population change: births, deaths and migration, ${span} | UK Demographics`;
-const description = `Births, deaths, moves within the UK and international migration for England and Wales and for ${formatPlaceCount()}, every year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}, adding up exactly to the ONS estimate. From ONS table ${CHANGE_SOURCE.table}.`;
+const description = fitDescription([
+  `Births, deaths, moves within the UK and international migration for ${formatPlaceCount()}, each year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}.`,
+  [`Adding up to the ONS estimate, from table ${CHANGE_SOURCE.table}.`, `From ONS table ${CHANGE_SOURCE.table}.`],
+]);
 
 const structuredData: StructuredDataNode[] = [
   {

@@ -5,6 +5,7 @@
  * Shared by the two routes under /places/regions/ and /places/counties/. Every figure
  * is ONS table MYEB3 added up over the area's councils, never typed.
  */
+import { fitDescription } from "../lib/meta-description";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
 import PopulationChange from "./PopulationChange.astro";
@@ -44,7 +45,14 @@ const members = group.members
 const canonicalUrl = buildAbsoluteUrl(group.path);
 const heading = `${group.name} population change`;
 const pageTitle = changeGroupTitle(group.name);
-const description = `How the population of ${proseName(change)} changed each year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}: births, deaths, moves to and from the rest of the UK and international migration, as the sum of its ${members.length} ${memberNoun}. From ONS table ${CHANGE_SOURCE.table}.`;
+// Answer first: the latest year's change, the sentence the page leads with.
+const description = fitDescription([
+  yearSentences(change)[0],
+  [
+    `Births, deaths, moves to and from the rest of the UK and international migration each year since mid-${CHANGE_BASE_YEAR}, from ONS table ${CHANGE_SOURCE.table}.`,
+    `Each year since mid-${CHANGE_BASE_YEAR}, from ONS table ${CHANGE_SOURCE.table}.`,
+  ],
+]);
 const citation = changeCitation({ title: pageTitle.replace(/ \| UK Demographics$/, ""), url: canonicalUrl });
 const trail = isCounty
   ? [{ label: "Places", href: "/places/" }, { label: "County council areas", href: "/places/counties/" }, { label: group.name, href: group.placePath }, { label: "Population change" }]

@@ -3,6 +3,7 @@
  * Every combined authority and combined county authority in ONS's lookup, in ONS code
  * order, each linking to its population change page (src/lib/grouped-areas.ts).
  */
+import { fitDescription } from "../../../lib/meta-description";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
 import { buildAbsoluteUrl, buildHubStructuredData } from "../../../lib/site";
@@ -11,7 +12,10 @@ import { CEREMONIAL_INDEX_PATH, COMBINED_INDEX_PATH, COMBINED_SOURCE, combinedAu
 
 const areas = combinedAuthorities();
 const ccaCount = areas.filter((a) => a.legislation).length;
-const description = `Births, deaths and migration from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR} for the ${areas.length} combined authority and combined county authority areas in England, each the sum of its councils.`;
+const description = fitDescription([
+  `Births, deaths and migration, mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}, for ${areas.length} combined authority and combined county authority areas in England.`,
+  `Each the sum of its councils.`,
+]);
 const structuredData = buildHubStructuredData({
   canonicalUrl: buildAbsoluteUrl(COMBINED_INDEX_PATH),
   name: "Combined authorities",
