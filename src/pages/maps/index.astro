@@ -3,6 +3,7 @@ import MapLayout from '../../layouts/MapLayout.astro';
 import { timelineAreas, POPULATION, GROUPS, frame, hexPaths, placeHref } from '../../lib/map/timeline';
 import { BOUNDARY_CREDIT } from '../../lib/map/geo';
 import { formatPlaceCount } from '../../lib/coverage';
+import { MODEL_VERSION, PROJECTED_YEARS } from '../../lib/map/indicators';
 const initial = frame(POPULATION, 2025);
 const paths = hexPaths();
 ---
@@ -27,10 +28,11 @@ const paths = hexPaths();
       </div>
       <div id="ethnicity-controls" hidden>
         <label>Ethnic group <select id="map-group">{GROUPS.map(g => <option value={g.key}>{g.label}</option>)}</select></label>
-        <div role="group" aria-label="Census year or change">
+        <div role="group" aria-label="Census year, change or projected year">
           <button data-census="2011" aria-pressed="false">2011</button>
           <button data-census="2021" aria-pressed="true">2021</button>
           <button data-census="change" aria-pressed="false">Change 2011 to 2021</button>
+          {PROJECTED_YEARS.map((y) => <button data-census={String(y)} data-projected aria-pressed="false">{y} projection</button>)}
         </div>
       </div>
     </div>
@@ -53,7 +55,7 @@ const paths = hexPaths();
         </aside>
       </div>
       <p id="map-status" role="status" aria-live="polite"></p>
-      <p>Census figures are available for 2011 and 2021 only. Population estimates step through held annual figures without interpolation.</p>
+      <p>Census figures are available for 2011 and 2021 only. Population estimates step through held annual figures without interpolation. The {PROJECTED_YEARS.join(" and ")} maps are the central projection of model {MODEL_VERSION}, not counts; each place page gives the range around it, and no range is drawn on a map. See <a href="/methodology/">the methodology</a>.</p>
       <h2>All councils, A to Z</h2>
       <p>The table shows the current map measure. Follow a council name for its full profile.</p>
       <table id="map-table">

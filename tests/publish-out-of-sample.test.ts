@@ -16,7 +16,7 @@ const live = JSON.parse(readFileSync(resolve("src/data/live/out-of-sample-valida
 describe("publish_out_of_sample", () => {
   const out = buildPublished(raw(), { from: "fixture", sha256: "x" });
 
-  it("keeps every field of the v8.0 file", () => {
+  it("keeps every field of the published file", () => {
     for (const key of Object.keys(live)) expect(out, key).toHaveProperty(key);
     for (const key of Object.keys(live.areas[0])) expect(out.areas[0], key).toHaveProperty(key);
     expect(Object.keys(out.summary)).toEqual(GROUPS);
@@ -62,8 +62,9 @@ describe("publish_out_of_sample", () => {
     expect(() => buildPublished(mistyped)).toThrow();
   });
 
-  it("refuses the v8.0 test, which has no coverage or extended block", () => {
-    expect(() => buildPublished(live)).toThrow(/no coverage block/);
+  it("refuses a test with no coverage or extended block, as the v8.0 test had", () => {
+    const { coverage: _c, extended: _e, ...v80 } = raw();
+    expect(() => buildPublished(v80)).toThrow(/no coverage block/);
   });
 
   it("carries the v8.0 band rerun when given", () => {

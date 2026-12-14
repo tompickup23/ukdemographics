@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { describe, it, expect } from 'vitest';
 import { timelineAreas, POPULATION, populationFrames, ethnicityFrames, compositions, hexPaths, geographicPaths, GROUPS, CENSUS_YEARS } from '../src/lib/map/timeline';
-import { censusGroupShares } from '../src/lib/map/indicators';
+import { censusGroupShares, projectedGroupShare, PROJECTED_YEARS } from '../src/lib/map/indicators';
 import { PLACE_COUNT } from '../src/lib/coverage';
 const model = JSON.parse(fs.readFileSync('src/data/live/ethnic-projections.json', 'utf8'));
 
@@ -30,10 +30,15 @@ describe('national map data', () => {
     expect(CENSUS_YEARS).toEqual([2011, 2021]);
     expect(timelineAreas.reduce((n,a) => n + model.areas[a.areaCode].baseline.total_population, 0)).toBe(56075912);
     for (const g of GROUPS) {
-      expect(frames[g.key].years.map(f => f.year)).toEqual([2011, 2021]);
+      expect(frames[g.key].years.map(f => f.year)).toEqual([2011, 2021, 2031, 2041]);
       timelineAreas.forEach((a,i) => {
         const shares = CENSUS_YEARS.map(y => censusGroupShares(a.areaCode,y)![g.key]);
         for (let y = 0; y < 2; y++) expect(frames[g.key].years[y].rows[i][0]).toBe(`${shares[y].toFixed(1)}%`);
+        PROJECTED_YEARS.forEach((y, k) => {
+          const v = projectedGroupShare(a.areaCode, y, g.key);
+          expect(v == null ? null : v).toBe(v == null ? null : model.areas[a.areaCode].projections[String(y)][g.key]);
+          expect(frames[g.key].years[2 + k].rows[i][0]).toBe(v == null ? 'n/a' : `${v.toFixed(1)}%`);
+        });
         const d = shares[1] - shares[0];
         expect(frames[g.key].change.rows[i][0]).toBe(`${d > 0 ? '+' : ''}${d.toFixed(1)} percentage points`);
         expect(bars[i].map(row => row[GROUPS.indexOf(g)])).toEqual(shares);

@@ -1,31 +1,18 @@
 /**
  * The model figures the methodology page quotes, read from the files that hold them
  * rather than typed into the page: the out-of-sample back-test
- * (out-of-sample-validation.json), the School Census check (school-validation.json) and
- * the projection file's `methodology`, `modelVersion` and, from v8.1, `rangesMeta`.
+ * (out-of-sample-validation.json), the School Census check (school-validation.json),
+ * the projection file's `methodology`, `modelVersion` and `rangesMeta`, and the
+ * same-model alternatives (projection-scenarios.json).
  *
- * Two editions:
- *
- * - The default build reads the live files through static imports, so the page it
- *   builds is the v8.0 page.
- * - MODEL_V81=1 builds the v8.1 page. Off by default: astro.config.mjs writes the flag into the code as
- *   __MODEL_V81__, so with it off the v8.1 component is dropped as dead code.
- *   MODEL_V81_CANDIDATE names a candidate folder (the output of `npm run model:v81`,
- *   for example data/model/v81): the projections come from `<folder>/live/`, the
- *   published back-test from `<folder>/out-of-sample-validation.json`, which
- *   scripts/model/publish_out_of_sample.mjs writes there by default. Without it the
- *   live files are read, which is what the publishing run does after `--publish`.
- *
- * A flag-on build stops when the files are not v8.1 files: a model version that is
- * not 8.1, a back-test without the v8.1 breakdowns, or ranges metadata that breaks the
- * contract in src/lib/projection-ranges.ts. Candidate figures are scratch until the
- * publishing run, so nothing here reaches the default build.
+ * The build stops when the files are not v8.1 files: a model version that is not 8.1,
+ * a back-test without the v8.1 breakdowns, ranges metadata that breaks the contract in
+ * src/lib/projection-ranges.ts, or alternatives whose central run is not the projection.
  */
-import { readFileSync, existsSync } from "node:fs";
-import { resolve, join } from "node:path";
 import liveOos from "../data/live/out-of-sample-validation.json";
 import liveSchool from "../data/live/school-validation.json";
 import liveProjections from "../data/live/ethnic-projections.json";
+import liveScenarios from "../data/live/projection-scenarios.json";
 import { validateRangesMeta, type RangesMeta } from "./projection-ranges";
 import { CENTRAL, alternativesMoves, validateScenariosFile, type AlternativeMoves, type ProjectionsFile, type ScenarioDef, type ScenariosFile } from "./projection-scenarios";
 
@@ -97,6 +84,14 @@ export interface PublishedBacktest extends OutOfSample {
     all: { n: number; inside80: number; inside95: number; medianWidth80: number; medianWidth95: number };
     byType?: Record<string, { n: number; inside80: number; inside95: number }>;
   } | null;
+  /** The same back-test with no cap, on the councils NEWETHPOP scores (publish_out_of_sample.mjs --newethpop-check). */
+  newethpopComparison?: {
+    capMode: string;
+    areas: number;
+    model: { mae: number; bias: number; overPredict: number };
+    newethpop: { mae: number; overPredict: number; source: string };
+    allCouncils: { n: number; mae: number; bias: number };
+  } | null;
   source: { script: string; from: string; sha256: string; options?: unknown };
 }
 
@@ -144,19 +139,6 @@ export function errorRows(summary: GroupSummary) {
   });
 }
 
-/** The ratio settings the back-test used, printed as the page prints them. */
-export function guardrails(oos: OutOfSample) {
-  const { CCR_CEILING, SHRINK_K } = oos.settings;
-  if (typeof CCR_CEILING !== "number" || typeof SHRINK_K !== "number") throw new Error("back-test settings lack the ceiling or K");
-  return {
-    ceiling: fix2(CCR_CEILING),
-    shrinkK: String(SHRINK_K),
-    wbiMae: fix2(oos.summary.white_british.mae),
-    wbiBias: signed2(oos.summary.white_british.bias),
-    areas: oos.areasScored,
-  };
-}
-
 function schoolEdition(recorded: string | undefined, source: string): string | null {
   const fromSource = source.match(/\b(\d{4}\/\d{2})\b/)?.[1] ?? null;
   if (recorded === undefined) return fromSource;
@@ -194,18 +176,6 @@ export function schoolCheck(raw: unknown): SchoolCheck {
     byGroup,
     worstGroup,
   };
-}
-
-/**
- * The simulation settings the v8.0 methodology string states: "1000 simulations" and
- * "CCR σ=0.02". Null when the string does not state them (a v8.1 run without the
- * stochastic step).
- */
-export function simulationSettings(methodology: string): { simulations: number; sigma: string } | null {
-  const sims = methodology.match(/\((\d+) simulations/);
-  const sigma = methodology.match(/σ=(\d+(?:\.\d+)?)/);
-  if (!sims || !sigma) return null;
-  return { simulations: Number(sims[1]), sigma: sigma[1] };
 }
 
 // ---------------------------------------------------------- methodology parts
@@ -252,35 +222,7 @@ export function methodologyParts(text: string): MethodologyParts {
   return parts;
 }
 
-// ------------------------------------------------------------------ editions
-
-/** The default edition: the live files, through static imports. */
-export function liveEvidence() {
-  const oos = liveOos as unknown as OutOfSample;
-  const projections = liveProjections as unknown as ProjectionsHead;
-  return {
-    oos,
-    rows: errorRows(oos.summary),
-    guardrails: guardrails(oos),
-    school: schoolCheck(liveSchool),
-    version: versionLabel(projections.modelVersion),
-    simulation: simulationSettings(projections.methodology),
-  };
-}
-
-/** MODEL_V81=1 builds the v8.1 page. Off by default. */
-export const modelV81Enabled = (): boolean => process.env.MODEL_V81 === "1";
-
-/** The candidate folder named by MODEL_V81_CANDIDATE, or null for the live files. */
-export const modelV81Folder = (): string | null => {
-  const dir = process.env.MODEL_V81_CANDIDATE;
-  return dir ? resolve(dir) : null;
-};
-
-const readJson = (file: string) => {
-  if (!existsSync(file)) throw new Error(`MODEL_V81=1: ${file} is missing`);
-  return JSON.parse(readFileSync(file, "utf8"));
-};
+// ------------------------------------------------------------------ evidence
 
 /** Every way a published back-test lacks what the v8.1 page reads. Empty when it is complete. */
 export function validatePublishedBacktest(b: unknown): string[] {
@@ -303,7 +245,6 @@ export function validatePublishedBacktest(b: unknown): string[] {
 }
 
 export interface V81Evidence {
-  folder: string | null;
   projections: ProjectionsHead;
   version: string;
   parts: MethodologyParts;
@@ -315,40 +256,41 @@ export interface V81Evidence {
   alternatives: { scenarios: ScenarioDef[]; moves: AlternativeMoves[] };
 }
 
-let cached: V81Evidence | null | undefined;
+/** The files the evidence is read from; the live files unless a test passes others. */
+export interface EvidenceFiles {
+  projections: unknown;
+  backtest: unknown;
+  school: unknown;
+  scenarios: unknown;
+}
+
+const LIVE_FILES: EvidenceFiles = { projections: liveProjections, backtest: liveOos, school: liveSchool, scenarios: liveScenarios };
+
+let cached: V81Evidence | undefined;
 
 /**
- * The v8.1 evidence, or null with the flag off. Throws, and so stops the build, when
- * the flag is on and a file is missing or is not a v8.1 file.
+ * The v8.1 evidence from the given files. Throws, and so stops the build, when a file is
+ * not a v8.1 file.
  */
-export function v81Evidence(): V81Evidence | null {
-  if (!modelV81Enabled()) return null;
-  if (cached !== undefined) return cached;
-  const folder = modelV81Folder();
-  const live = resolve("src/data/live");
-  const projections = readJson(folder ? join(folder, "live", "ethnic-projections.json") : join(live, "ethnic-projections.json")) as ProjectionsHead;
-  if (!String(projections.modelVersion).startsWith("8.1")) throw new Error(`MODEL_V81=1: the projection file is model ${projections.modelVersion}, not 8.1`);
-  const backtest = readJson(folder ? join(folder, "out-of-sample-validation.json") : join(live, "out-of-sample-validation.json")) as PublishedBacktest;
+export function readEvidence(files: EvidenceFiles): V81Evidence {
+  const projections = files.projections as ProjectionsHead;
+  if (!String(projections.modelVersion).startsWith("8.1")) throw new Error(`the projection file is model ${projections.modelVersion}, not 8.1`);
+  const backtest = files.backtest as PublishedBacktest;
   const errs = validatePublishedBacktest(backtest);
-  if (errs.length) throw new Error(`MODEL_V81=1: the published back-test is not a v8.1 file:\n${errs.join("\n")}`);
-  const school = schoolCheck(readJson(folder ? join(folder, "live", "school-validation.json") : join(live, "school-validation.json")));
-
-  // Ranges metadata: from the projection file, which the publishing run writes, or from
-  // the stand-in PROJECTION_RANGES_DATA names (src/lib/projection-ranges.ts) until then.
-  let rangesMeta = projections.rangesMeta;
-  if (!rangesMeta && process.env.PROJECTION_RANGES_DATA) rangesMeta = readJson(resolve(process.env.PROJECTION_RANGES_DATA)).rangesMeta;
+  if (errs.length) throw new Error(`the published back-test is not a v8.1 file:\n${errs.join("\n")}`);
+  const school = schoolCheck(files.school);
+  const rangesMeta = projections.rangesMeta;
   const metaErrs = validateRangesMeta(rangesMeta);
-  if (metaErrs.length) throw new Error(`MODEL_V81=1: ranges metadata breaks the contract:\n${metaErrs.join("\n")}`);
+  if (metaErrs.length) throw new Error(`ranges metadata breaks the contract:\n${metaErrs.join("\n")}`);
 
   // The alternatives from the same run (the scenarios step), checked against the central
   // projection they must equal exactly before any figure is drawn from them.
-  const scenarios = readJson(folder ? join(folder, "live", "projection-scenarios.json") : join(live, "projection-scenarios.json")) as ScenariosFile;
+  const scenarios = files.scenarios as ScenariosFile;
   const scenarioErrs = validateScenariosFile(scenarios, projections as unknown as ProjectionsFile);
-  if (scenarioErrs.length) throw new Error(`MODEL_V81=1: projection-scenarios.json does not match the projection:\n${scenarioErrs.slice(0, 10).join("\n")}`);
+  if (scenarioErrs.length) throw new Error(`projection-scenarios.json does not match the projection:\n${scenarioErrs.slice(0, 10).join("\n")}`);
 
   const codes = Object.keys(projections.areas ?? {});
-  cached = {
-    folder,
+  return {
     projections,
     version: versionLabel(projections.modelVersion),
     parts: methodologyParts(projections.methodology),
@@ -361,18 +303,10 @@ export function v81Evidence(): V81Evidence | null {
       moves: alternativesMoves(scenarios, projections as unknown as ProjectionsFile),
     },
   };
+}
+
+/** The evidence from the live files. */
+export function v81Evidence(): V81Evidence {
+  cached ??= readEvidence(LIVE_FILES);
   return cached;
-}
-
-/** Clears the cache so a test can change the environment. */
-export function resetV81Evidence(): void {
-  cached = undefined;
-}
-
-declare global {
-  /**
-   * Written in at build time by astro.config.mjs from MODEL_V81, so a build with the
-   * flag off drops the v8.1 methodology component as dead code.
-   */
-  const __MODEL_V81__: boolean;
 }

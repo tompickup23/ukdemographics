@@ -24,15 +24,6 @@ export default defineConfig({
   // scripts/check/published-spacing.mjs fails the build checks if it returns.
   compressHTML: true,
 
-  // The v8.1 methodology page is off until the publishing run (src/lib/model-evidence.ts).
-  // The flag is written into the code at build time, so with it off the component's
-  // import is dropped as dead code and its CSS is not built at all.
-  vite: {
-    define: {
-      __MODEL_V81__: JSON.stringify(process.env.MODEL_V81 === "1"),
-    },
-  },
-
   redirects: {
     // The body of this finding was corrected to 86 on 13 August 2026, but the
     // slug still said 109 and the slug is what gets shared, linked and indexed.

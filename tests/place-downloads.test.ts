@@ -17,12 +17,20 @@ describe("place CSV downloads", () => {
     expect(paths.size).toBe(PLACE_COUNT);
   });
 
-  it("names a known source on every row, and carries no projection or score", () => {
+  it("names a known source on every row, and carries no projection or score but the ranged one", () => {
     const ids = new Set(SOURCES.map((s) => s.id));
     for (const code of placeCodes()) {
       const rows = placeRows(code);
       expect(rows.length).toBeGreaterThan(20);
       for (const r of rows) {
+        if (r.measure === "projected_ethnic_group_share") {
+          // The one projection: 2031 and 2041 only, each with its range (src/lib/projection-ranges.ts).
+          expect(r.source_id).toBe("ukd-projection-ranges");
+          expect(["2031 projection", "2041 projection"]).toContain(r.period);
+          expect(Number(r.low)).toBeLessThanOrEqual(Number(r.value));
+          expect(Number(r.value)).toBeLessThanOrEqual(Number(r.high));
+          continue;
+        }
         expect(ids.has(String(r.source_id))).toBe(true);
         expect(Number.isFinite(Number(r.value))).toBe(true);
         expect(String(r.measure)).not.toMatch(/project|score|health_demand/i);

@@ -28,7 +28,7 @@ import {
   getEthnicProjection,
   getReligionData, getNativityData,
   getShiftShareData, getDiversityIndex,
-  getStochasticData, getEthnicCompositionTimeline,
+  getEthnicCompositionTimeline,
 } from "../../lib/ethnic-projections";
 import { shiftShareDriver } from "../../lib/shift-share-driver";
 import { getCrimeProfile, getCrimeRatePercentile, getCrimeSource, getCrimeCaveat } from "../../lib/crime-data";
@@ -79,8 +79,9 @@ import {
   profileUpdatedDate,
   modelProvenance,
 } from "../../lib/search-listing";
-import { consistentBandSeries } from "../../lib/projection-consistency";
-import { placeRange, projectionRangesEnabled } from "../../lib/projection-ranges";
+import { placeRange } from "../../lib/projection-ranges";
+import outOfSampleRaw from "../../data/live/out-of-sample-validation.json";
+import { fix2 } from "../../lib/model-evidence";
 import { describeRank } from "../../lib/percentile";
 import { comparisonPhrase } from "../../lib/areas/dataset-coverage";
 import {
@@ -336,21 +337,17 @@ if (payrollRegion?.byIndustry) {
 }
 
 // The two-model comparison needs a Hamilton-Perry projection to compare against.
-// The 49 areas the current forward model does not cover (no projections_detail)
-// carry projections from an earlier run, in 28 of them the cohort-component
-// model's own output, so the comparison would set a model against itself. Their
-// uncertainty bands were withheld for the same reason (reconcile_derived.mjs).
+// Since model v8.1 every area has one (projections_detail is the signal); until then
+// 49 areas carried projections from an earlier run and were left out here.
 const modelSpread = (projData?.projections_detail
   ? projData?.modelSpread2051
   : undefined) as { hamiltonPerry: number; cohortComponent: number; spreadPp: number } | undefined;
 
 const headlineStat = projData?.headlineStat;
 
-// The stored trend string carries a model-version tag that is wrong on both
-// counts for 49 of the 318 areas: it says "v2" when the published model is v7.0,
-// and "bias-corrected" when the backcast over-predicts the White British share in
-// 268 of 269 areas. Two different tags are in the data across the 318 areas, so
-// the provenance is inconsistent as well as inaccurate. Strip the parenthetical
+// The stored trend string ends in a model tag ("20-group HP, Census-direct,
+// SNPP-constrained") that no longer describes model v8.1, which is held to this
+// site's control totals by age and sex, not to the SNPP. Strip the parenthetical
 // and expand the "WBI" abbreviation; accurate provenance is the chart source line
 // and /methodology/, in one place, stated once.
 const heroTrendLabel = (headlineStat?.trend ?? "")
@@ -360,9 +357,9 @@ const heroTrendLabel = (headlineStat?.trend ?? "")
 const population = projData?.current?.total_population ?? area.population ?? 0;
 const wbi2021 = (projData?.current?.census_groups ?? projData?.current?.groups)?.white_british ?? area.wbiPct2021;
 // Withhold projection years where the model diverged rather than projected. See
-// src/lib/projection-plausibility.ts. 14 of 318 areas lose part of their horizon;
-// 304 are unaffected. A further 49 carry a short horizon in the data itself and
-// are not truncations. No figure changes, incoherent years are simply not shown.
+// src/lib/projection-plausibility.ts. On model v8.1, 14 of 318 areas lose part of
+// their horizon and 304 are unaffected. No figure changes, incoherent years are
+// simply not shown.
 const projHorizon = plausibleThrough(projData as any);
 const projTruncated = isTruncated(projData as any);
 
@@ -379,7 +376,6 @@ const wbi2051 = publishableValue(
 
 // Chart data builders
 const ethnicTimeline = getEthnicCompositionTimeline(area.areaCode);
-const stochasticData = getStochasticData(area.areaCode);
 
 // Line strokes per scheme from the site palette: --eth-line-<key> in global.css.
 const GROUP_COLORS: Record<string, string> = Object.fromEntries(
@@ -400,8 +396,8 @@ const publishableTimeline = (ethnicTimeline ?? []).filter(
   (t: any) => !t.isProjection || (projHorizon !== null && Number(t.year) <= projHorizon)
 );
 
-// Model v8.1 projection ranges, behind PROJECTION_RANGES=1 (src/lib/projection-ranges.ts):
-// 2031 and 2041 only, never past the area's horizon. Null with the flag off.
+// Model v8.1 projection ranges (src/lib/projection-ranges.ts): 2031 and 2041 only, never
+// past the area's horizon.
 const projRange = placeRange(area.areaCode, projHorizon);
 
 const ethChartLines = publishableTimeline.length > 0
@@ -417,32 +413,19 @@ const ethChartLines = publishableTimeline.length > 0
       }))
   : [];
 
-// The stochastic percentiles come from a separate Monte Carlo run
-// (run_stochastic_hp.mjs) to the deterministic projection drawn on the chart
-// (run_hp_single_year.mjs). When the two runs are out of step the band does not
-// contain the line it is supposed to describe: true for 71% of area-years here,
-// and Torridge drew a 2051 band of 88.2 to 91.4 around a line of 70.1.
-//
-// consistentBandSeries drops only the years that disagree, so a year whose band
-// is coherent keeps it. Shared verbatim with the sister site, which publishes
-// the same model run. Run `node scripts/validate-projections.mjs` for the count.
-const ethConfidenceBandRaw = stochasticData
-  ? [2031, 2041, 2051]
-      .filter((y) => (stochasticData as any)[y]?.wbi)
-      .map((y) => ({
-        year: y,
-        low: (stochasticData as any)[y].wbi.p10,
-        high: (stochasticData as any)[y].wbi.p90,
-      }))
-  : [];
-const ethConfidenceBandPoints = consistentBandSeries(
-  ethConfidenceBandRaw.filter((b) => projHorizon !== null && b.year <= projHorizon),
-  (year) => projData?.projections?.[String(year)]?.white_british ?? null
-);
-// With PROJECTION_RANGES=1 the stochastic band is not shown, whether or not the area
-// has a v8.1 range: it held the 2021 outcome in about half of areas (R657).
-const ethConfidenceBand =
-  ethConfidenceBandPoints.length > 0 && !projectionRangesEnabled() ? ethConfidenceBandPoints : undefined;
+// The back-test of model v8.1 (scripts/model/publish_out_of_sample.mjs): 2021 projected
+// from 2011 with the same method, every council held to its actual 2021 population.
+// Owner decision of 14 December 2026: the national figure may stand alone outside London;
+// a London borough's page gives London's own beside it.
+const backTest = outOfSampleRaw as unknown as {
+  areasScored: number;
+  summary: { white_british: { mae: number; bias: number } };
+  london: { n: number; white_british: { mae: number; bias: number } };
+};
+const isLondonBorough = area.areaCode.startsWith("E09");
+const btNational = backTest.summary.white_british;
+const btLondon = backTest.london.white_british;
+const btWay = (bias: number) => (bias > 0 ? "high" : "low");
 
 const relChartLines = religionData
   ? (() => {
@@ -655,7 +638,8 @@ const SECTION_GROUPS: Array<{ title: string; items: Array<{ id: string; label: s
 // thing a reader can picture; a percentage point change is not.
 //
 // Suppressed where the area starts within about two of the model's mean absolute errors
-// of the line (1.56pp on the one-decade test, so 53%). Below that the crossing year is carried by
+// of the line (1.56pp on the v8.0 one-decade test, so 53%; owner decision of 14 December
+// 2026 keeps it at 53 for model v8.1, whose back-test gives 1.41pp nationally). Below that the crossing year is carried by
 // the starting position rather than by the trend, and quoting a year would claim
 // precision the model does not have. Blackburn at 56.9% clears it; Sandwell at 52.1%
 // does not, and keeps the share based headline instead.
@@ -944,10 +928,12 @@ const contentsGroups = SECTION_GROUPS
     <section class="section" id="ethnic-composition">
       <h2>Ethnic composition trajectory</h2>
       <p class="section-desc">
-        Solid to 2021 is Census. Dashed after that is the model, which was scored
-        against Census 2021 before publication: a mean absolute error of 1.56 percentage
-        points on that one-decade forecast and a bias of +0.05 points, close to unbiased.
-        {ethConfidenceBand ? " The shaded band is the 80% interval for White British share." : ""}
+        Solid to 2021 is Census. Dashed after that is the model. Projecting 2021 from 2011
+        with the same method, it missed the White British share by {fix2(btNational.mae)} percentage
+        points on average across all {backTest.areasScored} councils in England and Wales, projecting it
+        {fix2(Math.abs(btNational.bias))} points too {btWay(btNational.bias)} on average{isLondonBorough
+          ? `, and by ${fix2(btLondon.mae)} points in the ${backTest.london.n} London boroughs, where it projected the share ${fix2(Math.abs(btLondon.bias))} points too ${btWay(btLondon.bias)} on average`
+          : ""}. That test held each council to its actual 2021 population, so it is a best case.
       </p>
       {projTruncated && (
         <p class="section-note projection-withheld">
@@ -963,7 +949,6 @@ const contentsGroups = SECTION_GROUPS
         <ProjectionChart
           title={`Ethnic composition, ${area.areaName}`}
           lines={ethChartLines}
-          confidenceBand={ethConfidenceBand}
           nowYear={2021}
           yLabel="%"
           height={260}
@@ -2201,8 +2186,6 @@ const contentsGroups = SECTION_GROUPS
   .model-card-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.4; }
   .model-compare-note { font-size: 0.85rem; color: var(--muted); line-height: 1.5; margin-top: 0.9rem; max-width: 700px; }
   .model-compare-note a { color: var(--accent); }
-
-  .scenario-wrap { margin-top: 1.75rem; }
 
   .nino-nat-table {
     margin-top: 1rem;

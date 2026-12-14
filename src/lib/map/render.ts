@@ -13,7 +13,7 @@
 import { BRAND_NAME, BRAND_SOURCED, BRAND_TAGLINE, COLORS, FONT_SANS, FONT_SERIF, SITE_DOMAIN, markRects } from "./brand";
 import { contrast, mix, oklabLightness } from "./colour";
 import { areaName, type Frame } from "./geo";
-import { KIND_TAG, censusGroupShares, colourFor, projectionsEnabled, type Indicator, type Kind, type Status } from "./indicators";
+import { KIND_TAG, censusGroupShares, colourFor, type Indicator, type Kind, type Status } from "./indicators";
 import { ETHNIC_PALETTE, INK } from "../ethnic-palette";
 import { INLINE_PAD, buildLayout, footerLines, plateMetrics, plateRefText, showsComposition, tagSize, type Box, type Layout } from "./layout";
 import { esc, measure, wrap } from "./text";
@@ -556,9 +556,6 @@ export function qa(res: RenderResult): string[] {
   }
   for (let i = 0; i < plates.length; i++) for (let j = i + 1; j < plates.length; j++)
     if (boxesOverlap(plates[i], plates[j])) errs.push(`plates overlap: ${areaName(plates[i].code)} and ${areaName(plates[j].code)}`);
-  for (const d of res.drawn) {
-    if (d.kind === "projection" && !projectionsEnabled()) errs.push(`projected year ${d.year} drawn with MAPS_PROJECTIONS off`);
-  }
   // A projected frame says it is a projection, names the model version and the year.
   const said = res.texts.map((t) => t.content).join(" ");
   for (const y of new Set(res.drawn.filter((d) => d.kind === "projection").map((d) => d.year))) {

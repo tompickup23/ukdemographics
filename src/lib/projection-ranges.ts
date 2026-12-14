@@ -4,27 +4,18 @@
  * groups, for 2031 and 2041 only. They replace the `stochastic` and `confidenceBand2051`
  * displays, whose 95 per cent band held the 2021 outcome in about half of areas (R657).
  *
- * PROJECTION_RANGES=1 turns them on. Off by default, following MAPS_PROJECTIONS in
- * src/lib/map/indicators.ts. With the flag off nothing here is read and every page
- * builds as before: the flag only adds markup, so no define is needed to drop CSS or
- * script (the ranges use the chart's own markup and the place page's existing classes).
+ * Live since model v8.1 was published. The data is read from ethnic-projections.json
+ * (`rangesMeta` at the top, `ranges` on each area), written by
+ * scripts/model/apply_error_bands.mjs in `npm run model:v81`.
  *
- * The data is read from ethnic-projections.json (`rangesMeta` at the top, `ranges` on
- * each area). Until the publishing run writes those fields, PROJECTION_RANGES_DATA can
- * name a file of the same shape (`{ rangesMeta, areas: { <code>: { ranges } } }`) to
- * stand in for them, such as tests/fixtures/projection-ranges.json. It is read only when
- * the flag is on. The central projections always come from ethnic-projections.json.
- *
- * A build with the flag on stops if the data breaks a contract rule: a London borough
- * shown with a stated level would print a claim the back-test does not support.
+ * The build stops if the data breaks a contract rule: a London borough shown with a
+ * stated level would print a claim the back-test does not support.
  *
  * Levels are per year (rangesMeta.yearLevels). The back-test measured one ten-year step,
  * so only 2031 outside London carries a stated level; 2041 is the same rule taken twice
  * as far, an assumption with level null in every stratum. Read a level only through
  * statedLevel(): nothing here prints "80 per cent" beside 2041.
  */
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import rawProjections from "../data/live/ethnic-projections.json";
 import { buildAbsoluteUrl } from "./site";
 
@@ -86,9 +77,6 @@ const projections = rawProjections as unknown as {
   modelVersion: string;
   areas: Record<string, { areaName: string; projections?: Central; ranges?: AreaRanges }>;
 };
-
-/** PROJECTION_RANGES=1 turns the ranges on. Off by default. */
-export const projectionRangesEnabled = (): boolean => process.env.PROJECTION_RANGES === "1";
 
 /** London boroughs carry the London stratum, everything else the rest. E09 is the London borough code. */
 export const expectedStratum = (code: string): Stratum => (code.startsWith("E09") ? "london" : "rest");
@@ -198,38 +186,25 @@ export function validateRangesFile(file: RangesFile, central: Record<string, Cen
   return errs;
 }
 
-/** The file named by PROJECTION_RANGES_DATA, or ethnic-projections.json itself. */
-function rangesSource(): RangesFile {
-  const path = process.env.PROJECTION_RANGES_DATA;
-  if (path) return JSON.parse(readFileSync(resolve(path), "utf8")) as RangesFile;
-  return projections as unknown as RangesFile;
-}
-
-let cached: { meta: RangesMeta; areas: Record<string, AreaRanges> } | null | undefined;
+let cached: { meta: RangesMeta; areas: Record<string, AreaRanges> } | undefined;
 
 /**
- * The checked ranges, or null when the flag is off. Throws, and so stops the build,
- * when the flag is on and the data is missing or breaks a contract rule.
+ * The checked ranges from a projection file (by default ethnic-projections.json). Throws,
+ * and so stops the build, when the data is missing or breaks a contract rule.
  */
-export function projectionRanges(): { meta: RangesMeta; areas: Record<string, AreaRanges> } | null {
-  if (!projectionRangesEnabled()) return null;
-  if (cached !== undefined) return cached;
-  const file = rangesSource();
+export function checkedRanges(file: RangesFile, from = "src/data/live/ethnic-projections.json"): { meta: RangesMeta; areas: Record<string, AreaRanges> } {
   const central = Object.fromEntries(Object.entries(projections.areas).map(([code, a]) => [code, a.projections]));
   const errs = validateRangesFile(file, central);
-  if (errs.length) {
-    const from = process.env.PROJECTION_RANGES_DATA ?? "src/data/live/ethnic-projections.json";
-    throw new Error(`PROJECTION_RANGES=1: ${from} breaks the ranges contract:\n${errs.slice(0, 20).join("\n")}`);
-  }
+  if (errs.length) throw new Error(`${from} breaks the ranges contract:\n${errs.slice(0, 20).join("\n")}`);
   const areas: Record<string, AreaRanges> = {};
   for (const [code, a] of Object.entries(file.areas)) if (a?.ranges) areas[code] = a.ranges;
-  cached = { meta: file.rangesMeta as RangesMeta, areas };
-  return cached;
+  return { meta: file.rangesMeta as RangesMeta, areas };
 }
 
-/** Clears the cache so a test can change the environment. */
-export function resetProjectionRanges(): void {
-  cached = undefined;
+/** The checked ranges of the published projection file. */
+export function projectionRanges(): { meta: RangesMeta; areas: Record<string, AreaRanges> } {
+  cached ??= checkedRanges(projections as unknown as RangesFile);
+  return cached;
 }
 
 export interface RangeWording {
@@ -276,13 +251,12 @@ export interface PlaceRange {
 }
 
 /**
- * The range for one area, ready for the place page, or null when the flag is off or
- * the area has none. Years past `horizon` (the last year the page shows) are dropped.
+ * The range for one area, ready for the place page, or null when the area has none. Years past `horizon` (the last year the page shows) are dropped.
  */
 export function placeRange(code: string, horizon: number | null): PlaceRange | null {
   const all = projectionRanges();
-  const r = all?.areas[code];
-  if (!all || !r) return null;
+  const r = all.areas[code];
+  if (!r) return null;
   const points = RANGE_YEARS.filter((y) => horizon !== null && y <= horizon).flatMap((y) => {
     const groups = r.years[String(y) as RangeYear];
     return groups ? RANGE_GROUPS.map((g) => ({ year: y, group: g, low: groups[g].low, high: groups[g].high })) : [];
@@ -291,7 +265,7 @@ export function placeRange(code: string, horizon: number | null): PlaceRange | n
   return { stratum: r.stratum, wording: rangeWording(r.stratum, all.meta), horizonRule: all.meta.horizonRule, points };
 }
 
-/** The CSV source row for the ranges, written to sources.csv and /data/ only when the flag is on. */
+/** The CSV source row for the ranges, written to sources.csv and /data/. */
 export function projectionRangesSource(meta: RangesMeta) {
   const rest = meta.strata.rest;
   const london = meta.strata.london;

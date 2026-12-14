@@ -70,14 +70,6 @@ const groupSummary = (rows) => ({ n: rows.length, ...Object.fromEntries(GROUPS.m
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
- * The published file from the raw test. Throws when the raw file is not the extended
- * v8.1 test or the recomputed figures differ from the validator's.
- *
- * @param {any} raw
- * @param {{ bandCheck?: any, from?: string, sha256?: string }} [options]
- * @returns {any}
- */
-/**
  * The like-for-like comparison with NEWETHPOP. Throws unless the uncapped run is the
  * same test with no cap and scores every council NEWETHPOP's file scores.
  *
@@ -111,6 +103,14 @@ export function newethpopComparison(uncapped, newethpop, { from = "", sha256 = "
   };
 }
 
+/**
+ * The published file from the raw test. Throws when the raw file is not the extended
+ * v8.1 test or the recomputed figures differ from the validator's.
+ *
+ * @param {any} raw
+ * @param {{ bandCheck?: any, newethpop?: any, from?: string, sha256?: string }} [options]
+ * @returns {any}
+ */
 export function buildPublished(raw, { bandCheck = null, newethpop = null, from = "", sha256 = "" } = {}) {
   const errs = [];
   if (!Array.isArray(raw?.areas) || raw.areas.length === 0) throw new Error("no area rows");
