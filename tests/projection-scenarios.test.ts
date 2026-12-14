@@ -2,11 +2,9 @@
  * The alternatives to the central projection (src/lib/projection-scenarios.ts) and the step that writes
  * it (scripts/model/lib/projection-scenarios.mjs). The rule: in every council and year the
  * central scenario equals the central projection exactly. Checked on a synthetic fixture
- * here, so it runs in CI; and on a candidate run where one is on disk (MODEL_CANDIDATE, or
- * data/model/v81 by default), which CI does not have.
+ * here, and on the published files in src/data/live.
  */
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   SCENARIO_DEFS,
@@ -182,13 +180,10 @@ describe("projection scenarios: the methodology table", () => {
   });
 });
 
-describe("projection scenarios: the candidate", () => {
-  // The real candidate, where one is on disk (not in CI).
-  const dir = path.resolve(process.env.MODEL_CANDIDATE ?? "data/model/v81");
-  const have = existsSync(path.join(dir, "live", "projection-scenarios.json"));
-  it.skipIf(!have)("on the candidate run: central equals the central projection in every council and year", () => {
-    const file = JSON.parse(readFileSync(path.join(dir, "live", "projection-scenarios.json"), "utf8"));
-    const proj = JSON.parse(readFileSync(path.join(dir, "live", "ethnic-projections.json"), "utf8"));
+describe("projection scenarios: the published files", () => {
+  it("central equals the central projection in every council and year", () => {
+    const file = JSON.parse(readFileSync("src/data/live/projection-scenarios.json", "utf8"));
+    const proj = JSON.parse(readFileSync("src/data/live/ethnic-projections.json", "utf8"));
     expect(centralMismatches(file, proj)).toEqual([]);
     expect(validateScenariosFile(file, proj)).toEqual([]);
     const projected = Object.values(proj.areas as Record<string, { projections?: unknown }>).filter((a) => a.projections).length;
