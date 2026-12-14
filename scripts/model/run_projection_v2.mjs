@@ -391,11 +391,11 @@ for (const code of areaCodes) {
   const d = central[code]; if (!d || !existing.areas[code]) continue;
   const area = existing.areas[code];
 
-  // Add CC v2 scenario range (without overwriting HP projections)
   const wb51_cc = d[2051]?.pct?.WBI ?? 0;
-  const hd = allProjections["constant__high_migration"]?.[code]?.[2051]?.pct?.WBI ?? wb51_cc;
-  const ld = allProjections["full_convergence__low_migration"]?.[code]?.[2051]?.pct?.WBI ?? wb51_cc;
-  area.scenarioRange2051 = { central: Math.round(wb51_cc*10)/10, highDiversity: Math.round(hd*10)/10, lowDiversity: Math.round(ld*10)/10 };
+  // scenarioRange2051 is no longer written (December 2026): no page read it, and its
+  // only reader (summariseModelSpread's centralMismatch) fed nothing on the site. The
+  // copy in the published file goes at the next publish.
+  delete area.scenarioRange2051;
 
   // Add CC v2 projection as model comparison (for ensemble/methodology, not primary display).
   // v2 owns only the cohort-component side. The Hamilton-Perry side belongs to the

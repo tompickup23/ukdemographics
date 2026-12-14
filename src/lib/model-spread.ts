@@ -13,7 +13,6 @@
 type SpreadArea = {
   projections_detail?: unknown;
   modelSpread2051?: { hamiltonPerry?: number; cohortComponent?: number; spreadPp?: number };
-  scenarioRange2051?: { central?: number };
 };
 
 export type ModelSpreadSummary = {
@@ -30,12 +29,6 @@ export type ModelSpreadSummary = {
   ccHigher: number;
   /** Areas where cohort-component projects a lower one. */
   ccLower: number;
-  /**
-   * Areas, of all in the file, whose scenarioRange2051.central differs from the
-   * Hamilton-Perry figure by more than 0.5pp (the rule in
-   * scripts/validate-projections.mjs).
-   */
-  centralMismatch: number;
 };
 
 function median(values: number[]): number {
@@ -54,11 +47,6 @@ export function summariseModelSpread(areas: Record<string, SpreadArea>, threshol
         typeof m?.hamiltonPerry === "number" && typeof m?.cohortComponent === "number" && typeof m?.spreadPp === "number",
     );
   const spreads = rows.map((m) => m.spreadPp);
-  const centralMismatch = Object.values(areas).filter((a) => {
-    const c = a.scenarioRange2051?.central;
-    const hp = a.modelSpread2051?.hamiltonPerry;
-    return typeof c === "number" && typeof hp === "number" && Math.abs(c - hp) > 0.5;
-  }).length;
   return {
     compared: rows.length,
     medianPp: median(spreads),
@@ -67,6 +55,5 @@ export function summariseModelSpread(areas: Record<string, SpreadArea>, threshol
     threshold,
     ccHigher: rows.filter((m) => m.cohortComponent > m.hamiltonPerry).length,
     ccLower: rows.filter((m) => m.cohortComponent < m.hamiltonPerry).length,
-    centralMismatch,
   };
 }

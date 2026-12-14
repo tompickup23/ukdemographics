@@ -53,6 +53,7 @@ jobs:
       - run: node scripts/check/published-spacing.mjs
       - run: node scripts/check/published-anonymity.mjs
       - run: node scripts/check/published-projection-levels.mjs
+      - run: node scripts/check/published-birthplace-religion.mjs
       - run: node scripts/check/sister-links.mjs
       - run: node scripts/check/tax-site-links.mjs
       - run: node scripts/check/place-cards.mjs
