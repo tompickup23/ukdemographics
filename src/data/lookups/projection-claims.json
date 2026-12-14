@@ -2618,6 +2618,35 @@
       "status": "current"
     },
     {
+      "id": "newethpop-validation-2021-07",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "a backcast score of 1.71pp against NEWETHPOP restricted to 269 areas",
+      "printed": "269",
+      "value": 269,
+      "of": "areas in the withdrawn backcast comparison",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "historical",
+      "note": "The withdrawn backcast of 13 August 2026; reported as such."
+    },
+    {
+      "id": "roma-gypsy-tracking-01",
+      "file": "src/content/findings/roma-gypsy-tracking.md",
+      "quote": "which covers 269 of the 318 areas at 20-group detail",
+      "printed": "269",
+      "value": 269,
+      "of": "count of areas with 20-group detail, written by the forward model",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countAreasWithDetail"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
       "id": "index-01",
       "file": "src/pages/index.astro",
       "quote": "1.56pp average error, +0.05pp bias, 285 areas",
@@ -2770,6 +2799,22 @@
       "status": "current"
     },
     {
+      "id": "index-09",
+      "file": "src/pages/index.astro",
+      "quote": "1,000 Monte Carlo simulations. Every ratio traced to Census observations.",
+      "printed": "1,000",
+      "value": 1000,
+      "of": "number of simulations in the stochastic run",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "methodologyNumber",
+        "pattern": "\\((\\d+) simulations"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
       "id": "slug-01",
       "file": "src/pages/places/[slug].astro",
       "quote": "a mean absolute error of 1.56 percentage points on that one-decade forecast and a bias of +0.05 points",
@@ -2808,6 +2853,34 @@
       "decimals": 2,
       "tolerance": 0.005,
       "status": "current"
+    },
+    {
+      "id": "methodology-v81-01",
+      "file": "src/components/methodology/MethodologyV81.astro",
+      "quote": "The previous model projected 269 of them itself and carried the other 49 from an earlier run",
+      "printed": "269",
+      "value": 269,
+      "of": "areas model v8.0 projected itself",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "historical",
+      "note": "Model v8.0 as published until model v8.1; the v8.1 page reports it as the previous model. Built only with MODEL_V81=1."
+    },
+    {
+      "id": "methodology-v81-02",
+      "file": "src/components/methodology/MethodologyV81.astro",
+      "quote": "The previous model projected 269 of them itself and carried the other 49 from an earlier run",
+      "printed": "49",
+      "value": 49,
+      "of": "areas model v8.0 carried from an earlier run",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "historical",
+      "note": "Model v8.0 as published until model v8.1; the v8.1 page reports it as the previous model. Built only with MODEL_V81=1."
     },
     {
       "id": "methodology-01",

@@ -309,6 +309,72 @@ export const RULES: Record<string, Rule> = {
   },
 };
 
+/** A path in an object, as readPath, but returning whatever is there, number or not. */
+function readRaw(root: any, path: Array<string | number>): unknown {
+  let node = root;
+  for (const seg of path) {
+    if (node == null) return undefined;
+    if (typeof seg === "string" && seg.includes("|")) {
+      const hit = seg.split("|").find((s) => node[s] != null);
+      node = hit == null ? undefined : node[hit];
+    } else {
+      node = node[seg as any];
+    }
+  }
+  return node;
+}
+
+/** Area fields that record the Census rather than a projection, so two runs share them. */
+const OBSERVED_FIELDS = new Set(["areaName", "baseline", "current"]);
+
+/**
+ * The area fields a rule reads, as paths. Only rules that read a field some later step of
+ * a model run writes, or that a run may leave as it found it, are listed; the rest read
+ * `projections` and `projections_detail`, which every run rewrites.
+ */
+export function fieldsRead(d: Derivation): Array<Array<string | number>> {
+  switch (d.rule) {
+    case "areaValue":
+      return [d.path as Array<string | number>];
+    case "areaDifference":
+      return [d.minuend as Array<string | number>, d.subtrahend as Array<string | number>];
+    case "religionCrossingDecade":
+      return [["religion"]];
+    case "bandMisses":
+      return [["stochastic"]];
+    case "weightedCohortComponent2051":
+      return [["modelSpread2051", "cohortComponent"]];
+    default:
+      return [];
+  }
+}
+
+/**
+ * Whether a claim reads a field the candidate carried over from the live file instead of
+ * writing it. A model run that skips a later step (enrichment of religion and the second
+ * model, the stochastic run) leaves those fields as they were, so the claim would read
+ * the old run's figure beside the new run's projection and the report would call the
+ * sentence unchanged, or changed for the wrong reason. Returns the path when the field
+ * is identical in every area the candidate holds it for, otherwise null. Census fields
+ * are exempt: they are the same in two runs because the Census is.
+ */
+export function carriedField(current: ModelOutputs, candidate: ModelOutputs, d: Derivation): string | null {
+  for (const p of fieldsRead(d)) {
+    if (OBSERVED_FIELDS.has(String(p[0]).split("|")[0])) continue;
+    let held = 0;
+    let same = 0;
+    for (const [code, a] of Object.entries(candidate.projections.areas)) {
+      const now = readRaw(a, p);
+      if (now === undefined) continue;
+      held++;
+      const was = readRaw(current.projections.areas[code], p);
+      if (was !== undefined && JSON.stringify(was) === JSON.stringify(now)) same++;
+    }
+    if (held > 0 && same === held) return p.join(".");
+  }
+  return null;
+}
+
 export function derive(m: ModelOutputs, d: Derivation): number | null {
   const rule = RULES[d.rule];
   if (!rule) throw new Error(`unknown rule ${d.rule}`);

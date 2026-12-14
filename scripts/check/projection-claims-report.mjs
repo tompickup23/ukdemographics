@@ -19,6 +19,10 @@
  * candidate too. Exit code 0 when no current sentence needs to change, 1 when at least
  * one does, 2 on bad arguments. Historical figures (the release diary, superseded runs)
  * never change and are listed as such; unreproduced figures need checking by hand.
+ * A figure whose rule reads a field the candidate carried over unchanged from the live
+ * file (religion, the cohort-component endpoint, the stochastic bands: steps a model run
+ * may not have reached) is listed as "check by hand", with the field, because comparing
+ * it would compare the live run with itself.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -76,7 +80,14 @@ const rows = claims.map((c) => {
   const next = attempt(candidate, c.derivation);
   row.live = show(now.value, c.decimals);
   row.candidate = next.error ? `error: ${next.error}` : show(next.value, c.decimals);
-  if (next.value == null) row.change = "check by hand";
+  // A field the candidate did not write (religion, the second model, the stochastic
+  // bands) holds the live run's figure: comparing it says nothing about the candidate.
+  const carried = rules.carriedField(current, candidate, c.derivation);
+  if (carried) {
+    row.candidate = "carried";
+    row.carried = carried;
+    row.change = "check by hand";
+  } else if (next.value == null) row.change = "check by hand";
   else row.change = rules.supports(c, next.value) ? "no" : "yes";
   if (c.status === "unreproduced" && row.change === "no") row.change = "check by hand";
   return row;
@@ -103,7 +114,8 @@ if (args.includes("--json")) {
       file = r.file;
       console.log(`\n${file}`);
     }
-    const quote = r.quote.length > 90 ? `${r.quote.slice(0, 87)}...` : r.quote;
+    const full = r.carried ? `[${r.carried} not rewritten] ${r.quote}` : r.quote;
+    const quote = full.length > 90 ? `${full.slice(0, 87)}...` : full;
     console.log(cols.map(([k, w]) => cell(k === "quote" ? quote : r[k], w)).join(" "));
   }
   const tally = (s) => rows.filter((r) => r.change === s).length;
