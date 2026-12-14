@@ -1,17 +1,12 @@
 import { loadSearchIndex } from "./search-index";
+import { figureText, prepare, search, typeText, type Hit, type Prepared, type SearchIndex } from "../lib/search-match";
 
-interface SiteSearchEntry {
-  href: string;
-  title: string;
-  kind: "page" | "region" | "place";
-  kicker: string;
-  description: string;
-  priority: number;
-  searchText: string;
-}
+/** Results drawn at once. The status line says how many matched in all. */
+const SHOWN = 25;
 
-function normalise(value: string): string {
-  return value.trim().toLowerCase();
+interface Loaded {
+  index: SearchIndex;
+  prepared: Prepared[];
 }
 
 function escapeHtml(value: string): string {
@@ -27,69 +22,55 @@ function formatHint(): string {
   return navigator.userAgent.toLowerCase().includes("mac") ? "Cmd+K" : "Ctrl+K";
 }
 
-function scoreEntry(entry: SiteSearchEntry, query: string): number {
-  const normalizedQuery = normalise(query);
-  const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
+let loading: Promise<Loaded> | null = null;
 
-  if (tokens.length === 0) {
-    return entry.priority;
-  }
-
-  const title = normalise(entry.title);
-  const kicker = normalise(entry.kicker);
-  const description = normalise(entry.description);
-  const haystack = `${title} ${kicker} ${description} ${entry.searchText}`;
-
-  if (!tokens.every((token) => haystack.includes(token))) {
-    return -1;
-  }
-
-  let score = entry.priority;
-
-  if (title.startsWith(normalizedQuery)) {
-    score += 160;
-  } else if (title.includes(normalizedQuery)) {
-    score += 110;
-  }
-
-  if (kicker.includes(normalizedQuery)) {
-    score += 40;
-  }
-
-  for (const token of tokens) {
-    if (title.startsWith(token)) {
-      score += 28;
-    } else if (title.includes(token)) {
-      score += 16;
-    }
-
-    if (entry.searchText.includes(token)) {
-      score += 8;
-    }
-  }
-
-  if (entry.kind === "page") {
-    score += 14;
-  } else if (entry.kind === "region") {
-    score += 8;
-  }
-
-  return score;
-}
-
-let entriesPromise: Promise<SiteSearchEntry[]> | null = null;
-
-function loadEntries(): Promise<SiteSearchEntry[]> {
-  if (!entriesPromise) {
-    // Sort a copy: the parsed index is shared with the other readers on the page.
-    entriesPromise = loadSearchIndex<SiteSearchEntry[]>()
-      .then((entries) => [...entries].sort((left, right) => right.priority - left.priority || left.title.localeCompare(right.title)));
-    entriesPromise.catch(() => {
-      entriesPromise = null;
+function load(): Promise<Loaded> {
+  if (!loading) {
+    loading = loadSearchIndex<SearchIndex>().then((index) => {
+      if (index?.version !== 2) throw new Error("Search index is not version 2");
+      return { index, prepared: prepare(index) };
+    });
+    loading.catch(() => {
+      loading = null;
     });
   }
+  return loading;
+}
 
-  return entriesPromise;
+/** The start list: the entries named in index.start, in that order. */
+function startHits(loaded: Loaded): Hit[] {
+  const byPath = new Map(loaded.index.entries.map((e) => [e.path, e]));
+  return loaded.index.start.flatMap((path) => {
+    const entry = byPath.get(path);
+    return entry ? [{ entry, path, quality: 0, rank: 0, title: entry.name }] : [];
+  });
+}
+
+function renderHit(index: SearchIndex, hit: Hit): string {
+  const figure = figureText(index, hit.entry);
+  const subs = hit.sub ? [] : hit.entry.sub ?? [];
+  const subLinks = subs
+    .map((key) => {
+      const sub = index.subs[key];
+      const label = `${hit.entry.name} ${sub.label.toLowerCase()}`;
+      return `<a href="${escapeHtml(hit.entry.path + sub.suffix)}" aria-label="${escapeHtml(label)}">${escapeHtml(sub.label)}</a>`;
+    })
+    .join("");
+  return `
+    <li class="site-search-result">
+      <a class="site-search-link" href="${escapeHtml(hit.path)}">
+        <strong>${escapeHtml(hit.title)}</strong>
+        <span class="site-search-type">${escapeHtml(typeText(index, hit.entry, hit.sub))}</span>
+        ${figure ? `<span class="site-search-figure">${escapeHtml(figure)}</span>` : ""}
+      </a>
+      ${subLinks ? `<p class="site-search-subs">${subLinks}</p>` : ""}
+    </li>`;
+}
+
+function sourceNote(index: SearchIndex, hits: Hit[]): string {
+  const keys = [...new Set(hits.flatMap((h) => (h.entry.pop ? [h.entry.pop[1]] : [])))];
+  const lines = keys.map((k) => index.sources[k]?.line).filter(Boolean) as string[];
+  return lines.length ? `<li class="site-search-sources"><p>Source of the figures. ${lines.map(escapeHtml).join(" ")}</p></li>` : "";
 }
 
 export function initSiteSearch(): void {
@@ -112,17 +93,25 @@ export function initSiteSearch(): void {
   }
 
   const rootElement = root;
+  const panelElement = panel;
   const inputElement = input;
   const statusElement = status;
   const resultsElement = results;
   let lastFocusedElement: HTMLElement | null = null;
+  let renderToken = 0;
   hint && (hint.textContent = formatHint());
+
+  // Without script the search link goes to the council list; with it, the link opens this dialog.
+  for (const button of openButtons) {
+    if (button instanceof HTMLAnchorElement) button.setAttribute("role", "button");
+  }
 
   function setOpen(nextOpen: boolean): void {
     rootElement.hidden = !nextOpen;
     rootElement.toggleAttribute("inert", !nextOpen);
     rootElement.setAttribute("aria-hidden", nextOpen ? "false" : "true");
     document.body.classList.toggle("site-search-open", nextOpen);
+    for (const button of openButtons) button.setAttribute("aria-expanded", nextOpen ? "true" : "false");
 
     if (nextOpen) {
       lastFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -138,65 +127,58 @@ export function initSiteSearch(): void {
     lastFocusedElement?.focus();
   }
 
-  function renderEntry(entry: SiteSearchEntry): string {
-    const kindLabel = entry.kind === "page" ? "Page" : entry.kind === "region" ? "Region" : "Place";
-    const kindTone = entry.kind === "page" ? "accent" : entry.kind === "region" ? "warm" : "teal";
-
-    return `
-      <a class="site-search-result" href="${escapeHtml(entry.href)}">
-        <div class="chip-row">
-          <span class="chip ${kindTone}">${kindLabel}</span>
-          <span class="chip">${escapeHtml(entry.kicker)}</span>
-        </div>
-        <strong>${escapeHtml(entry.title)}</strong>
-        <p>${escapeHtml(entry.description)}</p>
-        <span class="tiny">${escapeHtml(entry.href)}</span>
-      </a>
-    `;
-  }
-
   async function renderResults(query: string): Promise<void> {
-    statusElement.textContent = "Loading search index...";
+    const token = ++renderToken;
+    if (!loading) statusElement.textContent = "Loading the search index";
 
     try {
-      const entries = await loadEntries();
-      const trimmedQuery = query.trim();
-      const ranked = entries
-        .map((entry) => ({ entry, score: scoreEntry(entry, trimmedQuery) }))
-        .filter((item) => item.score >= 0)
-        .sort((left, right) => right.score - left.score || left.entry.title.localeCompare(right.entry.title))
-        .slice(0, trimmedQuery ? 10 : 8)
-        .map((item) => item.entry);
+      const loaded = await load();
+      if (token !== renderToken) return;
+      const trimmed = query.trim();
 
-      if (ranked.length === 0) {
-        statusElement.textContent = `No matches for "${trimmedQuery}"`;
-        resultsElement.innerHTML = `
-          <article class="site-search-empty">
-            <strong>No matching pages, regions, or places</strong>
-            <p>Try a region, local authority, area code, or topic like routes or sources.</p>
-          </article>
-        `;
+      if (!trimmed) {
+        const hits = startHits(loaded);
+        statusElement.textContent = "Type a council, constituency, region, county or topic";
+        resultsElement.innerHTML = hits.map((h) => renderHit(loaded.index, h)).join("");
         return;
       }
 
-      statusElement.textContent = trimmedQuery
-        ? `${ranked.length} search result${ranked.length === 1 ? "" : "s"}`
-        : "Popular pages, regions, and place profiles";
-      resultsElement.innerHTML = ranked.map(renderEntry).join("");
+      const hits = search(loaded.index, loaded.prepared, trimmed);
+      if (hits.length === 0) {
+        statusElement.textContent = `No results for ${trimmed}`;
+        resultsElement.innerHTML = `
+          <li class="site-search-empty">
+            <strong>Nothing matches ${escapeHtml(trimmed)}</strong>
+            <p>Try the name of a council, constituency, region or county, an area code, or a topic such as migration or births. <a href="/places/">All councils A to Z</a></p>
+          </li>`;
+        return;
+      }
+
+      const shown = hits.slice(0, SHOWN);
+      statusElement.textContent =
+        hits.length > shown.length
+          ? `${hits.length} results, first ${shown.length} shown`
+          : `${hits.length} result${hits.length === 1 ? "" : "s"}`;
+      resultsElement.innerHTML = shown.map((h) => renderHit(loaded.index, h)).join("") + sourceNote(loaded.index, shown);
     } catch (error) {
       console.error(error);
-      statusElement.textContent = "Search is temporarily unavailable";
+      if (token !== renderToken) return;
+      statusElement.textContent = "Search is not available just now";
       resultsElement.innerHTML = `
-        <article class="site-search-empty">
-          <strong>Search index unavailable</strong>
-          <p>The rest of the site still works, but the search index could not be loaded.</p>
-        </article>
-      `;
+        <li class="site-search-empty">
+          <strong>The search index did not load</strong>
+          <p>The rest of the site still works. <a href="/places/">All councils A to Z</a></p>
+        </li>`;
     }
   }
 
+  const resultLinks = () => Array.from(resultsElement.querySelectorAll<HTMLAnchorElement>("a"));
+
   for (const button of openButtons) {
-    button.addEventListener("click", () => setOpen(true));
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      setOpen(true);
+    });
   }
 
   for (const button of closeButtons) {
@@ -206,12 +188,12 @@ export function initSiteSearch(): void {
   root.addEventListener("click", (event) => {
     const target = event.target;
 
-    if (!(target instanceof HTMLElement)) {
+    if (!(target instanceof Element)) {
       return;
     }
 
     if (target.closest("[data-site-search-panel]")) {
-      if (target.closest(".site-search-result")) {
+      if (target.closest("[data-site-search-results] a")) {
         setOpen(false);
       }
       return;
@@ -224,8 +206,6 @@ export function initSiteSearch(): void {
     setOpen(false);
   });
 
-  panel.addEventListener("click", (event) => event.stopPropagation());
-
   inputElement.addEventListener("input", () => {
     void renderResults(inputElement.value);
   });
@@ -233,10 +213,41 @@ export function initSiteSearch(): void {
   inputElement.form?.addEventListener("submit", async (event) => {
     event.preventDefault();
     await renderResults(inputElement.value);
-    const firstResult = resultsElement.querySelector<HTMLAnchorElement>(".site-search-result");
+    const first = resultsElement.querySelector<HTMLAnchorElement>(".site-search-link");
 
-    if (firstResult) {
-      window.location.href = firstResult.href;
+    if (first) {
+      window.location.href = first.href;
+    }
+  });
+
+  // Arrow keys move between the input and the result links; Tab stays inside the dialog.
+  panelElement.addEventListener("keydown", (event) => {
+    const active = document.activeElement;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      const links = resultLinks();
+      if (links.length === 0) return;
+      const at = active instanceof HTMLAnchorElement ? links.indexOf(active) : -1;
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        links[Math.min(at + 1, links.length - 1)].focus();
+      } else if (at >= 0) {
+        event.preventDefault();
+        if (at === 0) inputElement.focus();
+        else links[at - 1].focus();
+      }
+      return;
+    }
+    if (event.key === "Tab") {
+      const focusable = Array.from(panelElement.querySelectorAll<HTMLElement>("a[href], button, input"));
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
     }
   });
 
@@ -262,11 +273,11 @@ export function initSiteSearch(): void {
 
   if ("requestIdleCallback" in window) {
     window.requestIdleCallback(() => {
-      void loadEntries();
+      void load();
     });
   } else {
     globalThis.setTimeout(() => {
-      void loadEntries();
+      void load();
     }, 1500);
   }
 

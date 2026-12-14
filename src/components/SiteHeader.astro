@@ -114,16 +114,18 @@ function isActiveGroup(group: NavGroup): boolean {
       ))}
     </nav>
 
-    <button
+    <!-- A link, so that without script it leads to the council list; the search script opens the dialog instead. -->
+    <a
       class="search-launch"
-      type="button"
+      href="/places/"
       data-site-search-open
       aria-haspopup="dialog"
       aria-controls="site-search-panel"
+      aria-expanded="false"
     >
       <span>Search</span>
-      <span class="search-shortcut">/</span>
-    </button>
+      <span class="search-shortcut" aria-hidden="true">/</span>
+    </a>
 
     <button class="mobile-menu-btn" type="button" data-mobile-menu-toggle aria-label="Open menu" aria-expanded="false">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -218,7 +220,7 @@ function isActiveGroup(group: NavGroup): boolean {
   });
 </script>
 
-<!-- Site search (existing) -->
+<!-- Site search: every council, area, constituency and page (src/lib/site-search.ts) -->
 <div class="site-search-shell" data-site-search hidden inert aria-hidden="true">
   <div class="site-search-backdrop" data-site-search-close></div>
   <section
@@ -230,33 +232,31 @@ function isActiveGroup(group: NavGroup): boolean {
     aria-labelledby="site-search-title"
   >
     <div class="site-search-head">
-      <div>
-        <span class="tiny">Search the publication</span>
-        <p id="site-search-title" class="site-search-title">Pages, regions, and place profiles</p>
-      </div>
-      <button class="source-pill" type="button" data-site-search-close>Close</button>
+      <p id="site-search-title" class="site-search-title">Search the site</p>
+      <button class="site-search-close" type="button" data-site-search-close>Close</button>
     </div>
 
     <form class="site-search-form" role="search">
       <label class="filter-field">
-        <span class="tiny">Search</span>
+        <span class="tiny">Council, constituency, area or topic</span>
         <input
           type="search"
           name="site_search"
-          placeholder="Try Birmingham, Burnley, North West, or an area code"
+          placeholder="Burnley, Ynys Môn, Lancashire, births"
           autocomplete="off"
           spellcheck="false"
+          aria-describedby="site-search-status"
           data-site-search-input
         />
       </label>
     </form>
 
     <div class="site-search-meta">
-      <span class="tiny" data-site-search-status>Loading search index...</span>
-      <span class="tiny">Shortcut: <span data-site-search-hint>Ctrl+K</span></span>
+      <p class="tiny" id="site-search-status" role="status" aria-live="polite" data-site-search-status>Loading the search index</p>
+      <p class="tiny site-search-hint">Shortcut: <span data-site-search-hint>Ctrl+K</span>. Arrow keys move through the results.</p>
     </div>
 
-    <div class="site-search-results" data-site-search-results></div>
+    <ul class="site-search-results" data-site-search-results></ul>
   </section>
 
   <script>

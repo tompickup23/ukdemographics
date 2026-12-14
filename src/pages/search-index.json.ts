@@ -1,29 +1,20 @@
 import type { APIRoute } from "astro";
-import { getPublicSearchEntries } from "../lib/site-search";
 import { getCollection } from "astro:content";
+import { buildSearchIndex } from "../lib/site-search";
 
 export const prerender = true;
 
+// The site search index (src/lib/site-search.ts builds it, src/lib/search-match.ts reads it).
 export const GET: APIRoute = async () => {
-  const entries = getPublicSearchEntries();
-
-  // Add findings to search index
-  const findings = await getCollection("findings");
-  const findingEntries = findings.map((f) => ({
-    href: `/findings/${f.id.replace(/\.md$/, "")}/`,
+  const findings = (await getCollection("findings")).map((f) => ({
+    path: `/findings/${f.id.replace(/\.md$/, "")}/`,
     title: f.data.headline,
-    kind: "finding" as const,
-    kicker: f.data.category,
-    description: f.data.summary,
-    priority: 80,
-    searchText: `${f.data.headline} ${f.data.summary} ${f.data.category} ${f.data.stat_value} finding research analysis`.toLowerCase()
+    category: f.data.category,
   }));
-
-  return new Response(JSON.stringify([...entries, ...findingEntries]), {
+  return new Response(JSON.stringify(buildSearchIndex(findings)), {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "public, max-age=3600"
     }
   });
 };
-

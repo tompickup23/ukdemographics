@@ -28,6 +28,7 @@ export const SPECULATION_EXCLUDE = [
   "/robots.txt",
   "/llms.txt",
   "/search-index.json",
+  "/area-finder.json",
   "/place-boundaries.json",
 ];
 

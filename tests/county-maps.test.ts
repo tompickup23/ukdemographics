@@ -3,7 +3,7 @@ import {countyCodes,countyFrame,regionSlugs,regionFrame} from '../src/lib/map/ge
 import {getIndicator} from '../src/lib/map/indicators';
 import {renderStill,qa} from '../src/lib/map/render';
 import {getIndexableSitePaths} from '../src/lib/site';
-import {getPublicSearchEntries} from '../src/lib/site-search';
+import {buildSearchIndex} from '../src/lib/site-search';
 import {countyPath} from '../src/lib/counties';
 describe('county and region maps',()=>{
   it('rejects clipped text on wide maps',()=>{
@@ -29,7 +29,7 @@ describe('county and region maps',()=>{
     }
     for(const c of countyCodes()){
       expect(getIndexableSitePaths()).toContain(countyPath(c.name));
-      expect(getPublicSearchEntries().some(e=>e.href===countyPath(c.name))).toBe(true);
+      expect(buildSearchIndex().entries.some(e=>e.path===countyPath(c.name))).toBe(true);
     }
   },120000);
 });

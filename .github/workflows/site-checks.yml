@@ -37,6 +37,7 @@ jobs:
       - run: node scripts/check/national-map-weight.mjs
       - run: node scripts/check/group-map-weight.mjs
       - run: node scripts/check/council-pyramid-revision.mjs
+      - run: node scripts/check/search-index-coverage.mjs
       - run: node scripts/check/published-dashes.mjs
       - run: node scripts/check/published-spacing.mjs
       - run: node scripts/check/published-anonymity.mjs

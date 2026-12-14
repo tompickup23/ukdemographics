@@ -1,26 +1,32 @@
-// One request for /search-index.json per page load. The site search, the homepage
-// area finders and the postcode page all read the same file; each used to fetch it,
-// so the homepage asked for it three times. The promise is held on globalThis, not in
-// module scope, because Astro may bundle this module into more than one script chunk,
-// and a module level variable would then exist once per chunk.
+// One request per file per page load. The site search reads /search-index.json; the
+// homepage area finders and the postcode page read /area-finder.json. The promises are
+// held on globalThis, not in module scope, because Astro may bundle this module into
+// more than one script chunk, and a module level variable would then exist once per chunk.
 
-const KEY = "__ukdSearchIndex";
+type Holder = Record<string, Promise<unknown> | undefined>;
 
-type Holder = { [KEY]?: Promise<unknown> };
-
-export function loadSearchIndex<T = unknown>(): Promise<T> {
-  const holder = globalThis as Holder;
-  if (!holder[KEY]) {
-    holder[KEY] = fetch("/search-index.json").then((response) => {
+function loadOnce<T>(key: string, url: string): Promise<T> {
+  const holder = globalThis as unknown as Holder;
+  if (!holder[key]) {
+    const request = fetch(url).then((response) => {
       if (!response.ok) {
-        throw new Error(`Search index request failed with ${response.status}`);
+        throw new Error(`${url} request failed with ${response.status}`);
       }
       return response.json();
     });
+    holder[key] = request;
     // A failed request may be retried by the next caller rather than cached for the page.
-    holder[KEY].catch(() => {
-      delete holder[KEY];
+    request.catch(() => {
+      delete holder[key];
     });
   }
-  return holder[KEY] as Promise<T>;
+  return holder[key] as Promise<T>;
+}
+
+export function loadSearchIndex<T = unknown>(): Promise<T> {
+  return loadOnce<T>("__ukdSearchIndex", "/search-index.json");
+}
+
+export function loadAreaFinder<T = unknown>(): Promise<T> {
+  return loadOnce<T>("__ukdAreaFinder", "/area-finder.json");
 }

@@ -1,334 +1,249 @@
-import { publicCounties, countyPath } from "./counties";
-import { getPublicPlaceAreas, getPublicPlaceRegions, buildPublicPlaceRegionPath, slugifyAreaName } from "./site";
-import { formatPconCount } from "./coverage";
-import { getEthnicProjection } from "./ethnic-projections";
+/**
+ * The site search index, /search-index.json (audit of 14 December 2026, D2 and D3).
+ *
+ * Every entry comes from the list the pages themselves are built from, so a new page of
+ * a kind already here is indexed without an edit: councils from getPublicPlaceAreas(),
+ * regions and county council areas from change-areas.ts, combined authorities and
+ * ceremonial counties from grouped-areas.ts, the four UK pyramid pages from
+ * age-pyramid.ts, constituencies from pcon-data.ts and findings from the collection the
+ * route passes in. A council's pyramid and population change pages, and a region's or
+ * county's population change page, are held under the area as sub pages rather than as
+ * entries of their own; the search shows them as links under the area, and as results of
+ * their own when the query names them ("burnley pyramid"). tests/search-index.test.ts
+ * fails on any indexable path this index does not reach, and
+ * scripts/check/search-index-coverage.mjs does the same against the built sitemap.
+ *
+ * Each area carries one population figure, read through the module its own page leads
+ * with: placeEstimate() for a council (the place page lead), coveredSeries() for a region,
+ * county or grouped area (the sum of its councils, as the region pages show it), the
+ * UK pyramid's latest year for the four UK pages, and the ONS constituency estimate for
+ * a constituency where the page shows one. No Census 2021 count and no ethnic group share
+ * is indexed.
+ */
+import rawRegistry from "../data/lookups/area-registry.json";
+import { countyPath } from "./counties";
+import { changeCounties, changeRegions } from "./change-areas";
+import { CEREMONIAL_INDEX_PATH, COMBINED_INDEX_PATH, ceremonialEntries, groupedAreas } from "./grouped-areas";
+import { pyramidFor, summarise, UK_PYRAMID_CODES, UK_PYRAMID_SOURCE, ukPyramidName, ukPyramidPath } from "./age-pyramid";
+import { getAllPcons } from "./pcon-data";
+import { getPconPopulation, PCON_POPULATION_LABEL, PCON_POPULATION_PUBLISHED_DAY, PCON_POPULATION_SOURCE } from "./pcon-population";
+import { coveredSeries, MYE_LATEST_YEAR, MYE_SOURCE_LINE, placeEstimate } from "./population-headline";
+import { plainPlaceName, schemaAlternateNames } from "./place-names";
+import { buildPlacePath, getPublicPlaceAreas } from "./site";
+import { BIRTHS_HUB_PATH, TENURE_HUB_PATH } from "./dataset-hub-paths";
+import type { SearchEntry, SearchIndex, SearchSource, SearchSub } from "./search-match";
 
-export interface SiteSearchEntry {
-  href: string;
-  title: string;
-  kind: "page" | "region" | "place";
-  kicker: string;
-  description: string;
-  priority: number;
-  areaCode?: string;
-  areaName?: string;
-  regionName?: string;
-  population?: number;
-  wbiPct2021?: number;
-  wbiNow?: number | null;
-  wbi2051?: number | null;
-  searchText: string;
-}
+export const SEARCH_INDEX_PATH = "/search-index.json";
 
-const STATIC_PAGE_ENTRIES: SiteSearchEntry[] = [
-  {
-    href: "/maps/", title: "Population and census maps", kind: "page", kicker: "Maps",
-    description: "Population change since 2011 by year and census ethnic groups with an A to Z table.",
-    priority: 117, searchText: "maps timeline population census ethnic groups hex geography"
-  },
-  {
-    href: "/",
-    title: "Home",
-    kind: "page",
-    kicker: "Overview",
-    description: "National demographic projections, area search, and key findings.",
-    priority: 120,
-    searchText: "home overview national projections demographic ethnic composition"
-  },
-  {
-    href: "/places/",
-    title: "Places",
-    kind: "page",
-    kicker: "Area directory",
-    description: "Browse all local authorities with demographic projections to 2061.",
-    priority: 119,
-    searchText: "places areas local authorities directory browse regions"
-  },
-  {
-    href: "/national/",
-    title: "National",
-    kind: "page",
-    kicker: "National outlook",
-    description: "England and Wales demographic projections, UK-wide NINo arc, and areas listed A to Z.",
-    priority: 116,
-    searchText: "national england wales uk projections white british ethnic change nino births"
-  },
-  {
-    href: "/population-pyramids/",
-    title: "Population pyramids",
-    kind: "page",
-    kicker: "Age and sex",
-    description: "Population by single year of age and sex for England and Wales and for each council, every year from the ONS mid-year estimates.",
-    priority: 114,
-    searchText: "population pyramid age sex single year of age median age older younger ageing mid-year estimates myeb1"
-  },
-  {
-    href: "/population-change/",
-    title: "Population change",
-    kind: "page",
-    kicker: "Components of change",
-    description: "Births, deaths, moves within the UK and international migration for England and Wales and for each council, every year, adding up to the ONS estimate.",
-    priority: 114,
-    searchText: "population change components births deaths natural change internal migration international migration growth mid-year estimates myeb3"
-  },
-  {
-    href: "/data/",
-    title: "Download the data",
-    kind: "page",
-    kicker: "Data downloads",
-    description: "CSV downloads for each place, for every council on one page and for the UK tables, with sources and file hashes.",
-    priority: 113,
-    searchText: "data download csv files open data spreadsheet export places pyramids population change sources"
-  },
-  {
-    href: "/migration/",
-    title: "Net migration",
-    kind: "page",
-    kicker: "Migration",
-    description: "ONS long-term international migration: net migration by nationality, the revision interval, the revisions tracker, and how ONS, Home Office and DWP figures differ.",
-    priority: 113,
-    searchText: "net migration immigration emigration ons ltim long-term international migration nationality revisions home office dwp"
-  },
-  {
-    href: "/migration/births-by-mothers-country-of-birth/",
-    title: "Births by mother's country of birth",
-    kind: "page",
-    kicker: "Migration",
-    description: "Live births in every local authority in England and Wales, split by whether the mother was born in the UK or outside it, from ONS Table 6a.",
-    priority: 110,
-    searchText: "births mother country of birth born outside uk non-uk born mothers foreign born ons table 6a local authority"
-  },
-  {
-    href: "/migration/arrivals-and-departures/",
-    title: "Arrivals and departures",
-    kind: "page",
-    kicker: "Migration",
-    description: "Who came to live in the UK and who left, by age, sex and broad nationality group, with stay rates and PAYE by route, and Universal Credit by DWP immigration status.",
-    priority: 112,
-    searchText: "arrivals departures immigration emigration migration flows age sex british eu non-eu visa route paye income tax universal credit migrant journey settlement"
-  },
-  {
-    href: "/migration/by-region/",
-    title: "International migration by region",
-    kind: "page",
-    kicker: "Migration",
-    description: "Moves in from outside the UK and moves out of the UK for each region of England, Wales, county council area and council, as counts and for every 1,000 residents.",
-    priority: 111,
-    searchText: "international migration region county council moves in out emigration immigration per 1000 residents mid-year estimates wales england"
-  },
-  {
-    href: "/migration/money-sent-abroad/",
-    title: "Money sent abroad",
-    kind: "page",
-    kicker: "Migration",
-    description: "Money sent from the UK to other countries and received back: the ONS household total, what Pakistan and EU countries record receiving from the UK, and State Pension paid abroad.",
-    priority: 110,
-    searchText: "remittances money sent abroad personal transfers pakistan state bank eu eurostat romania poland state pension abroad balance of payments pink book"
-  },
-  {
-    href: "/migration/state-pension-paid-abroad/",
-    title: "State Pension paid abroad",
-    kind: "page",
-    kicker: "Migration",
-    description: "State Pension DWP paid to people whose address was outside Great Britain or not known, each year: frozen and uprated pensions, and every country of residence in DWP's own order. Money, not a count of people.",
-    priority: 110,
-    searchText: "state pension abroad overseas frozen pension uprated non frozen pensioners living abroad expat retire abroad dwp expenditure by country australia canada spain"
-  },
-  {
-    href: "/migration/fiscal-estimates/",
-    title: "What immigration costs or contributes: UK estimates",
-    kind: "page",
-    kicker: "Migration",
-    description: "Every UK estimate of the net fiscal effect of immigrants for a single year or span, read from the documents, each beside the same study's figure for the UK-born, with OBR scenarios, HMRC tax by nationality and asylum spending kept separate.",
-    priority: 110,
-    searchText: "fiscal cost contribution immigration immigrants tax spending net fiscal effect dustmann frattini ippr migration watch home office obr hmrc asylum history estimates"
-  },
-  {
-    href: "/compare/",
-    title: "Compare",
-    kind: "page",
-    kicker: "Area comparison",
-    description: "Compare demographic projections across multiple areas side-by-side.",
-    priority: 111,
-    searchText: "compare areas side by side demographic projections"
-  },
-  {
-    href: "/releases/",
-    title: "Releases",
-    kind: "page",
-    kicker: "Update diary",
-    description: "Release log tracking data updates and model improvements.",
-    priority: 110,
-    searchText: "releases update diary freshness chronology"
-  },
-  {
-    href: "/sources/",
-    title: "Sources",
-    kind: "page",
-    kicker: "Source ledger",
-    description: "Data sources: Census, ONS, DfE, NHS Digital.",
-    priority: 108,
-    searchText: "sources ons census dfe nhs data"
-  },
-  {
-    href: "/methodology/",
-    title: "Methodology",
-    kind: "page",
-    kicker: "Model methodology",
-    description: "Hamilton-Perry CCR model, validation, limitations.",
-    priority: 109,
-    searchText: "methodology hamilton perry model validation census ccr"
-  },
-  {
-    href: "/constituencies/",
-    title: "Constituencies",
-    kind: "page",
-    kicker: "Westminster seats",
-    description: `Per-constituency demographic and political profile for ${formatPconCount("UK seats")}.`,
-    priority: 115,
-    searchText: "constituencies westminster parliamentary seats mp ge2024 election"
-  },
-  {
-    href: "/findings/",
-    title: "Research",
-    kind: "page",
-    kicker: "Research findings",
-    description: "Research notes on demographic change, ethnic composition, and service demand.",
-    priority: 114,
-    searchText: "findings research notes investigations demographic change"
-  },
-  {
-    href: "/housing/",
-    title: "Housing pressure",
-    kind: "page",
-    kicker: "Housing demand",
-    description: "Social rent change and housing pressure by local authority.",
-    priority: 107,
-    searchText: "housing pressure social rent demand allocation"
-  },
-  {
-    href: "/schools/",
-    title: "Schools",
-    kind: "page",
-    kicker: "School demand",
-    description: "Pupil ethnic composition and school demand by local authority.",
-    priority: 107,
-    searchText: "schools pupils ethnic composition demand dfe primary secondary"
-  },
-  {
-    href: "/pressure/",
-    title: "Demographic change and service exposure",
-    kind: "page",
-    kicker: "Exposure index",
-    description: "Composite exposure score from ethnic change, asylum support, school, language and foreign-born components, with the full formula.",
-    priority: 106,
-    searchText: "exposure pressure service demand index composite methodology formula asylum eal language"
-  },
-  {
-    href: "/your-area/",
-    title: "Your area",
-    kind: "page",
-    kicker: "Postcode lookup",
-    description: "Look up your local authority and constituency from a UK postcode.",
-    priority: 113,
-    searchText: "your area postcode lookup local authority constituency"
-  },
-  {
-    href: "/glossary/",
-    title: "Glossary",
-    kind: "page",
-    kicker: "Term definitions",
-    description: "Definitions of model terms, indicators, and demographic categories.",
-    priority: 101,
-    searchText: "glossary definitions terms indicators demographic categories"
-  },
-  {
-    href: "/accessibility/",
-    title: "Accessibility",
-    kind: "page",
-    kicker: "Accessibility statement",
-    description: "Accessibility statement for the UK Demographics site.",
-    priority: 90,
-    searchText: "accessibility statement wcag standards"
-  },
-  {
-    href: "/privacy/",
-    title: "Privacy Policy",
-    kind: "page",
-    kicker: "Privacy policy",
-    description: "Privacy policy and data handling for the UK Demographics site.",
-    priority: 90,
-    searchText: "privacy policy data handling gdpr"
-  },
-  {
-    href: "/terms/",
-    title: "Terms of Use",
-    kind: "page",
-    kicker: "Terms of use",
-    description: "Terms of use for the UK Demographics site and data.",
-    priority: 90,
-    searchText: "terms of use legal licence"
-  }
+/** Type words, in the order that settles a tie between pages of the same name. */
+export const SEARCH_TYPES: Record<string, string> = {
+  council: "Council",
+  county: "County council area",
+  region: "Region",
+  country: "Country",
+  "combined-authority": "Combined authority",
+  "combined-county-authority": "Combined county authority",
+  "ceremonial-county": "Ceremonial county",
+  "uk-pyramid": "Population pyramid",
+  constituency: "Constituency",
+  section: "Section",
+  dashboard: "Dashboard",
+  dataset: "Dataset",
+  migration: "Migration",
+  guide: "Method and sources",
+  about: "About the site",
+  finding: "Finding",
+};
+
+export const SEARCH_SUBS: Record<string, SearchSub> = {
+  pyramid: { suffix: "population-pyramid/", label: "Population pyramid", keywords: ["pyramid", "pyramids", "age", "ages"] },
+  change: { suffix: "population-change/", label: "Population change", keywords: ["change", "births", "deaths", "components"] },
+};
+
+interface StaticPage { path: string; name: string; type: string; words?: string }
+
+/**
+ * Pages that are not areas or findings, with the name their own heading gives. Every
+ * fixed path in the sitemap must be here: tests/search-index.test.ts lists any that is not.
+ */
+export const STATIC_PAGES: StaticPage[] = [
+  { path: "/", name: "UK Demographics home", type: "section", words: "home overview" },
+  { path: "/places/", name: "Council profiles", type: "section", words: "places local authorities councils a to z directory" },
+  { path: "/places/counties/", name: "County council areas", type: "section", words: "counties county profiles" },
+  { path: COMBINED_INDEX_PATH, name: "Combined authorities", type: "section", words: "combined county authorities mayoral" },
+  { path: CEREMONIAL_INDEX_PATH, name: "Ceremonial counties", type: "section", words: "lieutenancy counties" },
+  { path: "/constituencies/", name: "Constituencies", type: "section", words: "westminster parliament seats mp election" },
+  { path: "/findings/", name: "Findings", type: "section", words: "research articles analysis" },
+  { path: "/population-pyramids/", name: "Population pyramids", type: "section", words: "age sex single year median age" },
+  { path: "/population-change/", name: "Population change", type: "section", words: "births deaths migration components" },
+  { path: "/national/", name: "National picture", type: "dashboard", words: "england wales uk national insurance numbers births" },
+  { path: "/regional/", name: "Regions", type: "dashboard", words: "regional english regions wales" },
+  { path: "/maps/", name: "Maps", type: "dashboard", words: "map population change census" },
+  { path: "/compare/", name: "Compare councils", type: "dashboard", words: "compare side by side" },
+  { path: "/your-area/", name: "Your area: postcode lookup", type: "dashboard", words: "postcode lookup local authority constituency" },
+  { path: "/pressure/", name: "Service pressure", type: "dashboard", words: "exposure index services" },
+  { path: "/schools/", name: "Schools", type: "dashboard", words: "pupils school census dfe" },
+  { path: "/housing/", name: "Housing", type: "dashboard", words: "social housing rent demand" },
+  { path: TENURE_HUB_PATH, name: "Housing tenure by ethnic group", type: "dataset", words: "home ownership renting census rm134" },
+  { path: BIRTHS_HUB_PATH, name: "Births by mother's country of birth", type: "dataset", words: "births mothers born outside uk table 6a" },
+  { path: "/migration/", name: "Net migration", type: "migration", words: "immigration emigration ltim revisions" },
+  { path: "/migration/arrivals-and-departures/", name: "Arrivals and departures", type: "migration", words: "immigration emigration visa universal credit" },
+  { path: "/migration/by-region/", name: "International migration by region", type: "migration", words: "moves in out regions counties" },
+  { path: "/migration/money-sent-abroad/", name: "Money sent abroad", type: "migration", words: "remittances transfers" },
+  { path: "/migration/state-pension-paid-abroad/", name: "State Pension paid abroad", type: "migration", words: "pensions overseas frozen" },
+  { path: "/migration/fiscal-estimates/", name: "What immigration costs or contributes: UK estimates", type: "migration", words: "fiscal tax spending" },
+  { path: "/data/", name: "Data downloads", type: "guide", words: "download csv files spreadsheet" },
+  { path: "/methodology/", name: "Methodology", type: "guide", words: "projection model method hamilton perry" },
+  { path: "/sources/", name: "Sources", type: "guide", words: "ons census dwp dfe" },
+  { path: "/releases/", name: "Releases", type: "guide", words: "updates changes corrections" },
+  { path: "/glossary/", name: "Glossary", type: "guide", words: "terms definitions" },
+  { path: "/about/", name: "About", type: "about", words: "about project" },
+  { path: "/accessibility/", name: "Accessibility statement", type: "about" },
+  { path: "/privacy/", name: "Privacy", type: "about", words: "privacy policy cookies" },
+  { path: "/terms/", name: "Terms", type: "about", words: "terms of use licence" },
 ];
 
-export function getPublicSearchEntries(): SiteSearchEntry[] {
-  const countyEntries: SiteSearchEntry[] = publicCounties.map(c=>({href:countyPath(c.name),title:`${c.name} county council area`,kind:'region',kicker:'County',description:'Population estimates and census ethnic groups, with district maps and source reconciliation.',priority:112,searchText:`${c.name} county population census districts`.toLowerCase()}));
-  const placeEntries = getPublicPlaceAreas().map((area) => {
-    const ep = getEthnicProjection(area.areaCode);
-    const wbiNow = (ep?.current?.census_groups ?? ep?.current?.groups)?.white_british ?? area.wbiPct2021 ?? null;
-    const wbi2051 = ep?.projections?.["2051"]?.white_british ?? null;
-    return {
-      href: `/places/${slugifyAreaName(area.areaName)}/`,
-      title: area.areaName,
-      kind: "place" as const,
-      kicker: `${area.regionName} | ${area.countryName}`,
-      description: `Population ${(area.population ?? 0).toLocaleString()}, WBI ${wbiNow?.toFixed(1) ?? "?"}% (2021)`,
-      priority: 99,
-      areaCode: area.areaCode,
-      areaName: area.areaName,
-      regionName: area.regionName,
-      population: area.population,
-      wbiPct2021: area.wbiPct2021,
-      wbiNow,
-      wbi2051,
-      searchText: [
-        area.areaName,
-        area.areaCode,
-        area.regionName,
-        area.countryName,
-        "place",
-        "local authority",
-        "demographic",
-        "projections"
-      ]
-        .join(" ")
-        .toLowerCase()
+/** Shown before anything is typed, in this order. */
+export const START_PATHS = ["/places/", "/constituencies/", "/population-pyramids/", "/population-change/", "/migration/", "/findings/", "/data/", "/methodology/"];
+
+export interface FindingInput { path: string; title: string; category: string }
+
+const CATEGORY_WORDS: Record<string, string> = { "social-care": "Social care", send: "SEND" };
+const categoryWords = (c: string) => CATEGORY_WORDS[c] ?? c[0].toUpperCase() + c.slice(1);
+
+/** The registry codes that stand for a site code: Barnsley and Sheffield since their April 2026 codes. */
+function codeAliases(): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const c of Object.values((rawRegistry as unknown as { councils: Record<string, { code: string; siteCode?: string }> }).councils)) {
+    if (c.siteCode && c.siteCode !== c.code) out.set(c.siteCode, [...(out.get(c.siteCode) ?? []), c.code]);
+  }
+  return out;
+}
+
+/** The population of an area larger than a council, as the sum of its councils' latest estimates. */
+function summed(members: string[]): [number, string] {
+  const s = coveredSeries(members);
+  if (s.latest.year !== MYE_LATEST_YEAR) throw new Error(`site-search: summed series ends at mid-${s.latest.year}`);
+  return [s.latest.population, "mye-sum"];
+}
+
+export function searchSources(): Record<string, SearchSource> {
+  const sources: Record<string, SearchSource> = {
+    mye: { label: `mid-${MYE_LATEST_YEAR}`, publisher: "ONS", line: `Councils: ${MYE_SOURCE_LINE}.` },
+    "mye-sum": {
+      label: `mid-${MYE_LATEST_YEAR}`,
+      publisher: "ONS",
+      line: `Regions, counties and other groups of councils: the sum of their councils' figures in the ${MYE_SOURCE_LINE}.`,
+    },
+  };
+  const ukYears = pyramidFor(UK_PYRAMID_CODES[0])!.years;
+  sources.uk = { label: `mid-${ukYears[ukYears.length - 1]}`, publisher: "ONS", line: `The UK and its countries: ${UK_PYRAMID_SOURCE.line}.` };
+  if (PCON_POPULATION_SOURCE && PCON_POPULATION_LABEL) {
+    const s = PCON_POPULATION_SOURCE;
+    sources.pcon = {
+      label: PCON_POPULATION_LABEL,
+      publisher: "ONS",
+      line: `Constituencies in England and Wales: ${s.publisher}, ${s.title}, dataset ${s.datasetReference} on Nomis${PCON_POPULATION_PUBLISHED_DAY ? `, published ${PCON_POPULATION_PUBLISHED_DAY}` : ""}. ONS publishes no constituency estimate for Scotland.`,
     };
-  });
+  }
+  return sources;
+}
 
-  const regionEntries = getPublicPlaceRegions().map((region) => ({
-    href: buildPublicPlaceRegionPath(region.regionName),
-    title: region.regionName,
-    kind: "region" as const,
-    kicker: `${region.countryName} region`,
-    description: `${region.publicPlaceCount} local authorities in ${region.regionName}.`,
-    priority: 112,
-    searchText: [
-      region.regionName,
-      region.countryName,
-      "region",
-      "regional"
-    ]
-      .join(" ")
-      .toLowerCase()
-  }));
+export function buildSearchIndex(findings: readonly FindingInput[] = []): SearchIndex {
+  const entries: SearchEntry[] = [];
+  const add = (e: SearchEntry) => {
+    entries.push(e);
+    return e;
+  };
 
-  const kindOrder: Record<SiteSearchEntry["kind"], number> = { page: 0, region: 1, place: 2 };
+  for (const page of STATIC_PAGES) add({ path: page.path, name: page.name, type: page.type, ...(page.words ? { words: page.words } : {}) });
 
-  return [...STATIC_PAGE_ENTRIES, ...countyEntries, ...regionEntries, ...placeEntries].sort((left, right) => {
-    if (left.kind !== right.kind) {
-      return kindOrder[left.kind] - kindOrder[right.kind];
-    }
-    return right.priority - left.priority || left.title.localeCompare(right.title);
-  });
+  const aliases = codeAliases();
+  const councilIndex = new Map<string, number>();
+  for (const area of getPublicPlaceAreas()) {
+    const plain = plainPlaceName(area.areaCode, area.areaName);
+    const alt = [...new Set([...(plain !== area.areaName ? [area.areaName] : []), ...schemaAlternateNames(area.areaCode)])].filter((n) => n !== plain);
+    const estimate = placeEstimate(area.areaCode);
+    const codes = [area.areaCode, ...(aliases.get(area.areaCode) ?? [])];
+    for (const code of codes) councilIndex.set(code, entries.length);
+    add({
+      path: buildPlacePath(area),
+      name: plain,
+      type: "council",
+      where: area.regionName,
+      ...(alt.length ? { alt } : {}),
+      codes,
+      sub: ["pyramid", "change"],
+      ...(estimate ? { pop: [estimate.population, "mye"] as [number, string] } : {}),
+    });
+  }
+
+  for (const r of changeRegions()) {
+    const isCountry = r.name === "Wales";
+    add({ path: r.placePath, name: r.name, type: isCountry ? "country" : "region", codes: [r.code], sub: ["change"], pop: summed(r.members) });
+  }
+
+  for (const c of changeCounties()) {
+    if (c.placePath !== countyPath(c.name)) throw new Error(`site-search: ${c.name} county path differs`);
+    add({ path: c.placePath, name: c.name, type: "county", codes: [c.code], sub: ["change"], pop: summed(c.members) });
+  }
+
+  for (const g of groupedAreas()) {
+    const type = g.kind === "ceremonial-county" ? "ceremonial-county" : g.kindWords === "combined county authority" ? "combined-county-authority" : "combined-authority";
+    const alt = [g.label, ...g.sameAs.map((s) => s.words.replace(/^the /, ""))];
+    add({ path: g.path, name: g.name, type, where: "population change", alt, codes: [g.code], pop: summed(g.members) });
+  }
+
+  // A ceremonial county with no page of its own is found on the page that shows it.
+  for (const c of ceremonialEntries()) {
+    if (c.shownOn.how === "own") continue;
+    const host = entries.find((e) => e.path === c.shownOn.path || (e.sub?.includes("change") && `${e.path}${SEARCH_SUBS.change.suffix}` === c.shownOn.path));
+    if (!host) throw new Error(`site-search: no entry shows the ceremonial county of ${c.name} (${c.shownOn.path})`);
+    host.alt = [...new Set([...(host.alt ?? []), `ceremonial county of ${c.name}`])];
+    host.codes = [...(host.codes ?? []), c.code];
+  }
+
+  for (const code of UK_PYRAMID_CODES) {
+    const p = pyramidFor(code)!;
+    const latest = summarise(p, p.years[p.years.length - 1]);
+    add({ path: ukPyramidPath(code), name: ukPyramidName(code)!, type: "uk-pyramid", codes: [code], pop: [latest.population, "uk"] });
+  }
+
+  for (const pcon of getAllPcons()) {
+    const population = getPconPopulation(pcon.code);
+    const councils = [...new Set(pcon.constituentLas.map((l) => councilIndex.get(l.ladCode)).filter((i): i is number => i != null))];
+    add({
+      path: `/constituencies/${pcon.slug}/`,
+      name: pcon.name,
+      type: "constituency",
+      where: pcon.country,
+      codes: [pcon.code],
+      ...(councils.length ? { councils } : {}),
+      ...(population && PCON_POPULATION_LABEL ? { pop: [population.population, "pcon"] as [number, string] } : {}),
+    });
+  }
+
+  for (const f of findings) add({ path: f.path, name: f.title, type: "finding", where: categoryWords(f.category) });
+
+  const seen = new Set<string>();
+  for (const e of entries) {
+    if (seen.has(e.path)) throw new Error(`site-search: ${e.path} is indexed twice`);
+    seen.add(e.path);
+  }
+  for (const path of START_PATHS) if (!seen.has(path)) throw new Error(`site-search: start page ${path} is not indexed`);
+
+  const types = { ...SEARCH_TYPES };
+  for (const e of entries) if (!types[e.type]) throw new Error(`site-search: no words for type ${e.type}`);
+
+  return { version: 2, types, sources: searchSources(), subs: SEARCH_SUBS, start: START_PATHS, entries };
+}
+
+/** Every address the index reaches: entries and the pages under them. */
+export function indexedPaths(index: SearchIndex): Set<string> {
+  const out = new Set<string>();
+  for (const e of index.entries) {
+    out.add(e.path);
+    for (const s of e.sub ?? []) out.add(`${e.path}${index.subs[s].suffix}`);
+  }
+  return out;
 }
