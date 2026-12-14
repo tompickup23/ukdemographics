@@ -1,22 +1,26 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import MigrationDataSources from "../components/methodology/MigrationDataSources.astro";
+import EvidenceStandard from "../components/methodology/EvidenceStandard.astro";
 import rawProjections from "../data/live/ethnic-projections.json";
 import { summariseModelSpread } from "../lib/model-spread";
-import ltim from "../data/live/ons-ltim.json";
-import { formatDay } from "../lib/section-dates";
 import { projectionRanges, rangeWording } from "../lib/projection-ranges";
+import { liveEvidence, v81Evidence } from "../lib/model-evidence";
+
+// Model v8.1 builds a different page, behind MODEL_V81=1 (src/lib/model-evidence.ts).
+// Off, the component's import is dropped as dead code and this page is the v8.0 page.
+const v81 = __MODEL_V81__ ? v81Evidence() : null;
+const MethodologyV81 = __MODEL_V81__ && v81
+  ? (await import("../components/methodology/MethodologyV81.astro")).default
+  : null;
+
+// The model figures this page quotes, read from the files that hold them.
+const ev = liveEvidence();
+const g = ev.guardrails;
 
 // Every figure about the two-model spread is read from the projection file.
 const spread = summariseModelSpread((rawProjections as any).areas);
 const pp = (n: number) => n.toFixed(1);
-
-// The ONS net migration line is read from the same file as /migration/.
-const ltimLatest = (ltim as any).headline.latest;
-const ltimPeak = (ltim as any).headline.peak;
-const ltimNet = ltimLatest.uncertainty.net_migration;
-const ltimLevel: number = (ltim as any).uncertainty.level_percent;
-const ltimLabel = (label: string) => label.replace(/(\d{2})$/, "20$1");
-const num = (n: number) => n.toLocaleString("en-GB");
 
 // Model v8.1 projection ranges, behind PROJECTION_RANGES=1 (src/lib/projection-ranges.ts).
 // With the flag on, the simulation interval paragraphs give way to the range wording; the
@@ -26,14 +30,14 @@ const restWording = ranges ? rangeWording("rest", ranges.meta) : null;
 const londonWording = ranges ? rangeWording("london", ranges.meta) : null;
 ---
 
-<BaseLayout title="Methodology" description="How the UK Demographics projection model works. Hamilton-Perry CCR methodology, Census-direct data, validation against NEWETHPOP.">
+{MethodologyV81 && v81 ? <MethodologyV81 evidence={v81} /> : <BaseLayout title="Methodology" description="How the UK Demographics projection model works. Hamilton-Perry CCR methodology, Census-direct data, validation against NEWETHPOP.">
   <h1>Methodology</h1>
 
   <section id="model">
     <h2>Hamilton-Perry cohort change ratio model</h2>
     <p>UK Demographics uses the Hamilton-Perry (HP) method to project ethnic composition at local authority level. The HP method computes cohort change ratios (CCRs) from two Census observations (2011 and 2021), then applies these ratios forward to project future populations by age, sex, and ethnic group.</p>
     <p>The model works in 20 ethnic groups, single year of age from 0 to 90 (with 90 as a closing group), and both sexes. Projections extend to 2061, with 2051 as the primary horizon and 2061 as illustrative.</p>
-    <p><strong>Coverage, stated precisely.</strong> The dataset holds 318 distinct local authorities. 22 of them are Welsh, so "English local authorities", as earlier versions of this page put it, was wrong. The Hamilton-Perry model itself projects <strong>269</strong> of the 318: it needs an area to appear in both the 2011 and the 2021 Census under one code, which excludes any authority created after 2011. Welsh authorities are excluded too, but by a filter in the model's base build that keeps only English codes, not by the Census tables: the 2011 table the model uses holds all 22 Welsh authorities and the 2021 table holds 19 of them. Earlier versions of this page said the 2011 extract was England-only; that was wrong (corrected 12 October 2026). The remaining 49 carry projections from an earlier model run that the current code cannot reproduce, and their uncertainty bands have been removed rather than left describing a model that did not produce them. <strong>They are not a rounding error in the national figures.</strong> Those 49 are 15.4% of the weighted population, and the published 2051 share of 56.3% falls to 54.3% across the 263 areas the current model actually produces. Three of the 86 areas below 50% at 2051 are legacy output. Until they are regenerated, read any national figure on this site as a blend of two model runs rather than as v8.0 output, and read a place page for one of these 49 the same way.</p>
+    <p><strong>Coverage, stated precisely.</strong> The dataset holds 318 distinct local authorities. 22 of them are Welsh, so "English local authorities", as earlier versions of this page put it, was wrong. The Hamilton-Perry model itself projects <strong>269</strong> of the 318: it needs an area to appear in both the 2011 and the 2021 Census under one code, which excludes any authority created after 2011. Welsh authorities are excluded too, but by a filter in the model's base build that keeps only English codes, not by the Census tables: the 2011 table the model uses holds all 22 Welsh authorities and the 2021 table holds 19 of them. Earlier versions of this page said the 2011 extract was England-only; that was wrong (corrected 12 October 2026). The remaining 49 carry projections from an earlier model run that the current code cannot reproduce, and their uncertainty bands have been removed rather than left describing a model that did not produce them. <strong>They are not a rounding error in the national figures.</strong> Those 49 are 15.4% of the weighted population, and the published 2051 share of 56.3% falls to 54.3% across the 263 areas the current model actually produces. Three of the 86 areas below 50% at 2051 are legacy output. Until they are regenerated, read any national figure on this site as a blend of two model runs rather than as {ev.version} output, and read a place page for one of these 49 the same way.</p>
   </section>
 
   <section id="data">
@@ -42,46 +46,32 @@ const londonWording = ranges ? rangeWording("london", ranges.meta) : null;
       <li><strong>Census 2021:</strong> ONS custom dataset, single year of age by ethnic group by sex, 292 LAs (direct observations, no IPF dependency)</li>
       <li><strong>Census 2011:</strong> 18-group age-sex-ethnicity dataset via NOMIS API</li>
       <li><strong>ONS SNPP 2022:</strong> Subnational Population Projections used as total population envelope constraint</li>
-      <li><strong>DfE School Census 2024/25:</strong> Independent validation, 10 years of ethnic composition data by school and LA</li>
+      <li><strong>DfE School Census {ev.school.edition}:</strong> Independent validation, 10 years of ethnic composition data by school and LA</li>
       <li><strong>ONS Births Table 8:</strong> Age-specific fertility rates by ethnicity and IMD decile</li>
     </ul>
   </section>
 
-  <section id="migration-data">
-    <h2>Migration data sources (YE March 2026)</h2>
-    <p>For migration-specific surfaces, UK Demographics tracks the Home Office Immigration Statistics quarterly release and the ONS Long-Term International Migration provisional estimates. The Home Office figures below are from its release of 21 May 2026; the ONS figures are from its release of {formatDay((ltim as any).release_date)}.</p>
-    <ul>
-      <li><strong>ONS LTIM {ltimLabel(ltimLatest.label)}:</strong> Net migration {num(ltimLatest.net_migration_all)} ({ltimLevel} percent revision interval {num(ltimNet.lower)} to {num(ltimNet.upper)}). Peak {num(ltimPeak.net_migration_all)} {ltimLabel(ltimPeak.label)}. Methodology shifted from International Passenger Survey (IPS) to RAPID + HOBID admin data from YE June 2021 onwards, so pre-2021 estimates are NOT directly comparable. See the <a href="/migration/">net migration page</a> for the full revisions tracker and the LTIM vs Home Office vs DWP NINo triangulation.</li>
-      <li><strong>Home Office YE Mar 2026:</strong> 778,625 non-visit visas granted (study 412,825, work 252,775, family 62,470, other 50,555). Skilled Worker visas 111,000 (-76 percent from YE Dec 2023 peak), driven by the Health and Care Worker route collapse (Caring Personal Service grants fell from 108,000 to 1,400). 94,000 asylum claims (-12 percent YoY), 128,000 decisions (+32 percent), grant rate 39 percent (down from 49 percent). Backlog 49,000 (-55 percent). 39,000 returns (+7 percent). 23,000 entered detention.</li>
-      <li><strong>EU Settlement Scheme:</strong> 371,000 settled-status grants in YE Mar 2026, up 12 percent. Not counted as immigration in LTIM because it confirms status for people already in the UK.</li>
-    </ul>
-    <p>Caveats: ONS LTIM provisional figures are routinely revised. YE December 2024 was revised down by 100,000 (-23 percent) versus its initial estimate, almost entirely because of methodology change rather than underlying trend. Visa overstayers without asylum claims are assumed emigrated under the current method; irregular migrants who do not claim asylum are not counted at all. See the <a href="/migration/">net migration page</a> for the full discussion.</p>
-  </section>
+  <MigrationDataSources />
 
   <section id="validation">
     <h2>Validation</h2>
 
-    <p><strong>The primary test fits on 2001 to 2011 and forecasts 2021.</strong> Cohort change ratios are built from the Census 2001 and Census 2011 populations, projected one full decade forward, and scored against the actual Census 2021. The fitting window never touches the target, so what comes out is a real forecast error. It is also the exact analogue of what the published model does, which is fit on 2011 to 2021 and project to 2031 and beyond, so the error it reports is the error the published projections carry. 285 local authorities have an unchanged code across all three censuses and carry a Census 2021 observation; they are the scored set. Ratios are fitted at the 16 groups common to all three censuses and scored on the six broad groups, which are the only ones stable from 2001 through 2021.</p>
+    <p><strong>The primary test fits on 2001 to 2011 and forecasts 2021.</strong> Cohort change ratios are built from the Census 2001 and Census 2011 populations, projected one full decade forward, and scored against the actual Census 2021. The fitting window never touches the target, so what comes out is a real forecast error. It is also the exact analogue of what the published model does, which is fit on 2011 to 2021 and project to 2031 and beyond, so the error it reports is the error the published projections carry. {g.areas} local authorities have an unchanged code across all three censuses and carry a Census 2021 observation; they are the scored set. Ratios are fitted at the 16 groups common to all three censuses and scored on the six broad groups, which are the only ones stable from 2001 through 2021.</p>
 
-    <p><strong>Result on the current settings: MAE 1.56pp on the White British share, with a mean bias of +0.05pp.</strong> The forecast is close to unbiased, which matters more than the MAE because bias compounds across projection steps and noise does not.</p>
-    <p><strong>Two details that change the number, so they are stated rather than buried.</strong> First, the ratios in this test are fitted at 16 ethnic groups, the finest classification common to 2001, 2011 and 2021. An earlier version fitted at six broad groups and reported 1.53pp with a bias of +0.03pp. Six groups is a coarser model than the 20 this site publishes, and the shrinkage constant is a cell count rather than a proportion, so a setting selected on the coarse fit shrinks the fine model considerably harder. Refitting at 16 groups moved the unbiased ceiling from 1.60 to 1.65 and the honest error from 1.53pp to 1.56pp. Second, the settings were selected on this same 285-area set. A split-half check, selecting the ceiling on half the areas and scoring on the other half, put the optimism from that at 0.02pp, which is small because the optimum is a wide plateau rather than a spike.</p>
+    <p><strong>Result on the current settings: MAE {g.wbiMae}pp on the White British share, with a mean bias of {g.wbiBias}pp.</strong> The forecast is close to unbiased, which matters more than the MAE because bias compounds across projection steps and noise does not.</p>
+    <p><strong>Two details that change the number, so they are stated rather than buried.</strong> First, the ratios in this test are fitted at 16 ethnic groups, the finest classification common to 2001, 2011 and 2021. An earlier version fitted at six broad groups and reported 1.53pp with a bias of +0.03pp. Six groups is a coarser model than the 20 this site publishes, and the shrinkage constant is a cell count rather than a proportion, so a setting selected on the coarse fit shrinks the fine model considerably harder. Refitting at 16 groups moved the unbiased ceiling from 1.60 to {g.ceiling} and the honest error from 1.53pp to {g.wbiMae}pp. Second, the settings were selected on this same {g.areas}-area set. A split-half check, selecting the ceiling on half the areas and scoring on the other half, put the optimism from that at 0.02pp, which is small because the optimum is a wide plateau rather than a spike.</p>
 
     <table class="method-table">
-      <caption>Out-of-sample forecast error, Census 2021 target, 285 areas</caption>
+      <caption>Out-of-sample forecast error, Census 2021 target, {g.areas} areas</caption>
       <thead><tr><th scope="col">Group</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">RMSE</th></tr></thead>
       <tbody>
-        <tr><th scope="row">White British</th><td>1.56</td><td>+0.05</td><td>2.35</td></tr>
-        <tr><th scope="row">White Other</th><td>1.04</td><td>-0.87</td><td>1.35</td></tr>
-        <tr><th scope="row">Asian</th><td>0.80</td><td>+0.45</td><td>1.31</td></tr>
-        <tr><th scope="row">Black</th><td>0.66</td><td>+0.20</td><td>1.32</td></tr>
-        <tr><th scope="row">Mixed</th><td>0.69</td><td>+0.68</td><td>1.04</td></tr>
-        <tr><th scope="row">Other</th><td>0.59</td><td>-0.51</td><td>0.86</td></tr>
+        {ev.rows.map((r) => <tr><th scope="row">{r.label}</th><td>{r.mae}</td><td>{r.bias}</td><td>{r.rmse}</td></tr>)}
       </tbody>
     </table>
 
-    <p><strong>This test reversed what we previously told readers.</strong> An earlier version of this page reported a backcast score of 1.71pp and a bias of +1.70pp, and concluded that the model over-predicted the White British share and therefore understated the pace of change. Both the number and the direction were wrong. The backcast fitted its ratios on the same two Censuses it was tested against, so with the guardrails removed it reproduced the target to 0.14pp by construction: it was measuring how far the model's own guardrails pulled a circular fit away from an answer it already contained, not predictive skill. On the genuine out-of-sample test the previous settings scored MAE 2.82pp with a bias of <strong>-2.13pp</strong>, under-predicting White British in 192 of 285 areas. The model was projecting change <strong>too fast</strong>, not too slow.</p>
+    <p><strong>This test reversed what we previously told readers.</strong> An earlier version of this page reported a backcast score of 1.71pp and a bias of +1.70pp, and concluded that the model over-predicted the White British share and therefore understated the pace of change. Both the number and the direction were wrong. The backcast fitted its ratios on the same two Censuses it was tested against, so with the guardrails removed it reproduced the target to 0.14pp by construction: it was measuring how far the model's own guardrails pulled a circular fit away from an answer it already contained, not predictive skill. On the genuine out-of-sample test the previous settings scored MAE 2.82pp with a bias of <strong>-2.13pp</strong>, under-predicting White British in 192 of {g.areas} areas. The model was projecting change <strong>too fast</strong>, not too slow.</p>
 
-    <p><strong>The guardrails were the problem, and they were chosen on this evidence.</strong> Two rules bound each ratio. The old pair, a ceiling of 5.0 and a freeze to no-change for any cell whose 2011 base held five people or fewer, is what produced both the bias and the runaway long-horizon projections: a ceiling of 5.0 lets a group quintuple in a decade, which is 625 times over four steps. The current settings shrink each local ratio toward the national ratio for its group, age and sex in proportion to how much data it rests on, and cap growth at 1.65 per decade.</p>
+    <p><strong>The guardrails were the problem, and they were chosen on this evidence.</strong> Two rules bound each ratio. The old pair, a ceiling of 5.0 and a freeze to no-change for any cell whose 2011 base held five people or fewer, is what produced both the bias and the runaway long-horizon projections: a ceiling of 5.0 lets a group quintuple in a decade, which is 625 times over four steps. The current settings shrink each local ratio toward the national ratio for its group, age and sex in proportion to how much data it rests on, and cap growth at {g.ceiling} per decade.</p>
 
     <table class="method-table">
       <caption>Out-of-sample White British error by guardrail setting</caption>
@@ -91,17 +81,17 @@ const londonWording = ranges ? rangeWording("london", ranges.meta) : null;
         <tr><th scope="row">Ceiling 3.0, no freeze</th><td>2.61</td><td>-2.35</td></tr>
         <tr><th scope="row">Ceiling 2.0, no freeze</th><td>1.69</td><td>-0.96</td></tr>
         <tr><th scope="row">Shrinkage K=25, ceiling 1.60</th><td>1.58</td><td>+0.19</td></tr>
-        <tr><th scope="row">Shrinkage K=25, ceiling 1.65 (current)</th><td>1.56</td><td>+0.05</td></tr>
+        <tr><th scope="row">Shrinkage K={g.shrinkK}, ceiling {g.ceiling} (current)</th><td>{g.wbiMae}</td><td>{g.wbiBias}</td></tr>
         <tr><th scope="row">Shrinkage K=25, ceiling 1.80</th><td>1.55</td><td>-0.33</td></tr>
       </tbody>
     </table>
 
-    <p>The optimum is a plateau rather than a knife edge: every ceiling between 1.6 and 2.0 scores within about a tenth of a percentage point. 1.65 was chosen as the point where the forecast is unbiased, not the point that minimises MAE by a hundredth.</p>
+    <p>The optimum is a plateau rather than a knife edge: every ceiling between 1.6 and 2.0 scores within about a tenth of a percentage point. {g.ceiling} was chosen as the point where the forecast is unbiased, not the point that minimises MAE by a hundredth.</p>
     <p><strong>The largest thing this validation does not establish is the horizon.</strong> It tests a single ten-year step, which is what the model's first step does. The published 2051 figure runs that step three times and 2061 runs it four, and no data available here can test whether a calibration chosen on one step still holds over four. A growth ceiling is a per-step correction; applying the same one at every step assumes the tendency it corrects for does not itself change with distance. That assumption is untested. Read 2031 as the best-evidenced year on this site, 2051 as materially more uncertain than its error bar suggests, and 2061 as illustrative.</p>
 
-    <p><strong>Comparison with NEWETHPOP.</strong> NEWETHPOP (Rees, Wohland et al., University of Leeds) projected 2021 from a 2011 base and scored MAE <strong>3.95pp</strong> on the White British share across 296 areas, over-predicting in 282 of them. That is a genuine out-of-sample forecast error and is comparable with the 1.56pp above, which is also out-of-sample. The previously published head-to-head, which set NEWETHPOP against this model's circular backcast and claimed a 33% win, was not comparable and has been withdrawn.</p>
+    <p><strong>Comparison with NEWETHPOP.</strong> NEWETHPOP (Rees, Wohland et al., University of Leeds) projected 2021 from a 2011 base and scored MAE <strong>3.95pp</strong> on the White British share across 296 areas, over-predicting in 282 of them. That is a genuine out-of-sample forecast error and is comparable with the {g.wbiMae}pp above, which is also out-of-sample. The previously published head-to-head, which set NEWETHPOP against this model's circular backcast and claimed a 33% win, was not comparable and has been withdrawn.</p>
 
-    <p><strong>School Census check, and why it is not independent.</strong> DfE School Census data gives a check for ages 4-15: MAE <strong>2.36pp</strong> across <strong>126</strong> areas. That headline averages all six groups and flatters the one this site reports on; White British specifically is <strong>6.20pp</strong>, the worst of any group. It is also not out-of-sample, because the forward model consumes the school census as a calibration input for ages 0 to 5. Treat it as a consistency check, not a test.</p>
+    <p><strong>School Census check, and why it is not independent.</strong> DfE School Census data gives a check for ages 4-15: MAE <strong>{ev.school.mae.toFixed(2)}pp</strong> across <strong>{ev.school.areas}</strong> areas. That headline averages all six groups and flatters the one this site reports on; White British specifically is <strong>{ev.school.byGroup.white_british.mae.toFixed(2)}pp</strong>{ev.school.worstGroup === "white_british" ? ", the worst of any group." : "."} It is also not out-of-sample, because the forward model consumes the school census as a calibration input for ages 0 to 5. Treat it as a consistency check, not a test.</p>
   </section>
 
   <section id="two-models">
@@ -114,7 +104,7 @@ const londonWording = ranges ? rangeWording("london", ranges.meta) : null;
     </ul>
     <p>CC has explicit fertility convergence and HP does not, but that is not the only difference between them, and the direction of the gap varies by area: CC projects a higher White British share than HP by 2051 in {spread.ccHigher} of the {spread.compared} areas compared and a lower one in {spread.ccLower}. The two-model spread for an area is the most honest single-number measure of structural model uncertainty: bigger than the HP-internal Monte Carlo simulation band, because it captures disagreement between methods rather than noise within one method.</p>
     <p>Across the {spread.compared} local authorities the current Hamilton-Perry model projects, the median 2051 spread is {pp(spread.medianPp)} percentage points and the largest is {pp(spread.maxPp)}; {spread.above} areas have a spread above {spread.threshold}. The other areas carry projections from an earlier model run (see coverage above), so their place pages do not show the comparison. These figures were corrected on 12 October 2026: the cohort-component run had read its population envelope twice over, and the page gave the median as approximately 8 points.</p>
-    <p>HP is treated as central because it requires fewer assumptions (it does not impose convergence) and validates better than NEWETHPOP, an established cohort-component model trained on the same Census data, on the only test that is genuinely out-of-sample for both: MAE 1.56pp across 285 areas against NEWETHPOP's 3.95pp across 296. See the validation section above, including what that test does not establish about the horizon.</p>
+    <p>HP is treated as central because it requires fewer assumptions (it does not impose convergence) and validates better than NEWETHPOP, an established cohort-component model trained on the same Census data, on the only test that is genuinely out-of-sample for both: MAE {g.wbiMae}pp across {g.areas} areas against NEWETHPOP's 3.95pp across 296. See the validation section above, including what that test does not establish about the horizon.</p>
   </section>
 
   <section id="uncertainty">
@@ -125,7 +115,7 @@ const londonWording = ranges ? rangeWording("london", ranges.meta) : null;
       </>
     ) : (
       <>
-      <p>1,000 Monte Carlo simulations with stochastic perturbation (sigma = 0.02) generate 80% and 95% <strong>simulation intervals</strong> for all projections. They are intervals within the Hamilton-Perry method, not confidence intervals about the future: they perturb cohort change ratios and nothing else, so they carry no migration policy, no shock, no fertility convergence, no change in ethnic self-identification and no model-form error. The scale of what they leave out is measurable on this site. The independent cohort-component model differs from Hamilton-Perry by a median {pp(spread.medianPp)} percentage points at 2051 and by up to {pp(spread.maxPp)}, which is far outside any band drawn here. Read a narrow band as agreement among runs of one model, not as precision.</p>
+      <p>{ev.simulation!.simulations.toLocaleString("en-GB")} Monte Carlo simulations with stochastic perturbation (sigma = {ev.simulation!.sigma}) generate 80% and 95% <strong>simulation intervals</strong> for all projections. They are intervals within the Hamilton-Perry method, not confidence intervals about the future: they perturb cohort change ratios and nothing else, so they carry no migration policy, no shock, no fertility convergence, no change in ethnic self-identification and no model-form error. The scale of what they leave out is measurable on this site. The independent cohort-component model differs from Hamilton-Perry by a median {pp(spread.medianPp)} percentage points at 2051 and by up to {pp(spread.maxPp)}, which is far outside any band drawn here. Read a narrow band as agreement among runs of one model, not as precision.</p>
       <p><strong>The bands and the projections are produced by two separate jobs, and keeping them in step has taken work.</strong> They were not two runs of one model: the stochastic script carried its own copy of the ratio construction, its own shrinkage constant, and its own handling of the population envelope beyond 2047. The published estimate used to fall outside its own 80% band in 71% of area-years. Both scripts now read the same settings and treat the envelope the same way. They were also built on different 2011 Census populations, which is the largest reason the bands disagreed: cohort change ratios are the 2021 population over the 2011 population, so a different 2011 base is a different model. Both now load that base from one shared module. The projection falls outside its own band in 8% of area-years, down from 71%, and those cases are small: 45 of the 68 are under a quarter of a percentage point.</p>
       <p>Where a band does not contain the projection it is drawn around, the band is not shown. That is a display guard, not a repair, and it means an absent band on a place page indicates the two runs disagree for that area rather than that uncertainty is unknown.</p>
       </>
@@ -137,7 +127,7 @@ const londonWording = ranges ? rangeWording("london", ranges.meta) : null;
     <p>The projection is not a pure extrapolation. Three adjustments sit on top of the observed cohort change ratios:</p>
     <ul>
       <li><strong>Shrinkage toward the national ratio.</strong> Each local ratio is pulled toward the national ratio for its group, age and sex, weighted by the size of the 2011 cell it rests on. A cell holding thousands of people keeps its own ratio; a cell holding two borrows the national one. This replaced an older rule that froze any cell of five people or fewer at no change, which held thin minority populations flat while the majority moved.</li>
-      <li><strong>A growth ceiling of 1.65 per decade.</strong> Selected on the out-of-sample test above. The previous ceiling of 5.0 permitted a group to quintuple in a decade and was the direct cause of the runaway long-horizon projections.</li>
+      <li><strong>A growth ceiling of {g.ceiling} per decade.</strong> Selected on the out-of-sample test above. The previous ceiling of 5.0 permitted a group to quintuple in a decade and was the direct cause of the runaway long-horizon projections.</li>
       <li><strong>Brexit White Other damp.</strong> White Other growth above 1.0 is cut by 15% at ages 10 to 34. This is a judgement about EU migration after free movement ended, not an observation, and it is the one adjustment the out-of-sample test cannot referee: that test forecasts 2021, so the post-Brexit period sits inside its target window rather than beyond it. Its effect is not small. Removing it would raise the projected White Other share in 2051 by 0.42 percentage points on average and up to 1.48, and lower White British by 0.26 on average and up to 1.23. It is kept because the end of free movement is a real discontinuity that cohort change ratios drawn from 2011 to 2021 cannot see. But it is a hand adjustment that moves the headline figure on this site in one direction, and it pushes the same way as an error the method already makes: on the out-of-sample test the undamped model under-projects White Other by 0.87pp. Run the model with <code>BREXIT_DAMP=0</code> to see the difference.</li>
       <li><strong>DfE School Census calibration.</strong> Ratios for ages 0 to 5 are nudged toward the observed school-census ethnic mix, damped to 20% of the implied correction. This is why the school census cannot also serve as an independent validation of the model.</li>
     </ul>
@@ -158,20 +148,11 @@ const londonWording = ranges ? rangeWording("london", ranges.meta) : null;
       <li><strong>Long-horizon divergence, largely fixed at source.</strong> With the old ceiling of 5.0 the ratios compounded without any effective bound and produced projections that were arithmetic rather than demographic: 177 area-years put a group above a quarter of the population and at least three times its 2021 share, Enfield's Other category reaching 67% by 2051 and 82% by 2061, and Barnsley's White Other going from 4.3% to 45.3%. The ceiling selected on the out-of-sample test cuts that to a handful of area-years. Those remaining years are still withheld rather than published, and a place page truncates at the last year the model was projecting rather than diverging. The guard is a backstop now, not the main defence.</li>
       {!ranges && <li>Per-group simulation intervals are not computed; the stochastic run covers the White British share only.</li>}
       <li>2061 is projected for 269 of 318 areas. National 2061 aggregates cover that subset only.</li>
-      <li>No out-of-sample validation beyond DfE school data, and that validation uses the 2024/25 school census. The 2025/26 release is now available and has not yet been incorporated.</li>
+      <li>No out-of-sample validation beyond DfE school data, and that validation uses the {ev.school.edition} school census. The 2025/26 release is now available and has not yet been incorporated.</li>
       <li>Not peer-reviewed (submission to Demographic Research planned).</li>
       <li>COVID period (2020-21) may distort the 2021 Census baseline for some groups and areas.</li>
     </ul>
   </section>
 
-  <section id="evidence">
-    <h2>Evidence standard</h2>
-    <p>All figures on this site are categorised by evidence quality:</p>
-    <ul>
-      <li><strong>Official:</strong> Published ONS, Census, DfE, or parliamentary data with stable provenance.</li>
-      <li><strong>Derived:</strong> Computed from official sources using documented methods (e.g., CCRs from two Census observations).</li>
-      <li><strong>Modelled:</strong> Output of the projection model. Inherently uncertain, always shown with simulation intervals where available.</li>
-      <li><strong>Estimated:</strong> Best available approximation where no direct data exists. Always flagged.</li>
-    </ul>
-  </section>
-</BaseLayout>
+  <EvidenceStandard />
+</BaseLayout>}

@@ -143,12 +143,12 @@ export function methodologyText(c) {
     const observed = projected.length - estimated.length;
     parts.push(
       `Census 2021 base from the ONS custom dataset (single year of age by 20 ethnic groups by sex): ${observed} authorities are direct observations` +
-        (summed.length ? `, of which ${summed.length} April 2023 ${summed.length === 1 ? "unitary is the sum" : "unitaries are the sums"} of ${summed.length === 1 ? "its" : "their"} 2022 districts: ${list(named(summed, names))}` : "") +
+        (summed.length ? `, of which ${summed.length === 1 ? "one" : summed.length} April 2023 ${summed.length === 1 ? "unitary is the sum" : "unitaries are the sums"} of ${summed.length === 1 ? "its" : "their"} 2022 districts: ${list(named(summed, names))}` : "") +
         ".",
     );
     if (estimated.length) {
       parts.push(
-        `The bases of ${estimated.length} authorities are estimates, not observations: the custom dataset suppresses them (ONS disclosure control) or suppresses one of the 2022 districts they replaced, so their cells are fitted by iterative proportional fitting to Census 2021 RM032 (ethnic group by age band by sex) and TS009 (single year of age by sex), seeded with the observed English or Welsh single-year profile. They are ${list(named(estimated, names))}.`,
+        `The bases of ${estimated.length} authorities are estimates, not observations: the custom dataset suppresses them (ONS disclosure control) or suppresses one of the 2022 districts they replaced, so their cells are fitted by iterative proportional fitting to Census 2021 RM032 (ethnic group by sex by age, in age bands) and TS009 (sex by single year of age), seeded with the observed English or Welsh single-year profile. They are ${list(named(estimated, names))}.`,
       );
     }
   }
