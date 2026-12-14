@@ -187,6 +187,12 @@ export function v81Steps({ outDir = "data/model/v81", withStochastic = false, si
       writes: [p.outOfSample], stdout: p.outOfSample,
     },
     {
+      id: "ranges", runOrder: "R658", script: "scripts/model/apply_error_bands.mjs",
+      args: ["--file", p.candidate, "--errors", p.outOfSample],
+      reads: [p.candidate, p.outOfSample], writes: [p.candidate],
+      note: "published ranges (rangesMeta and areas[code].ranges) from the back-test errors; docs/model/RANGES.md",
+    },
+    {
       id: "backcast", runOrder: "7.2", script: "scripts/model/validate_backcast.mjs",
       args: ["--base", p.base, "--site-input", p.candidate, "--output", p.modelValidation],
       reads: [p.base, p.candidate, DC2101EW, NEWETHPOP_2011, NEWETHPOP_2021], writes: [p.modelValidation],

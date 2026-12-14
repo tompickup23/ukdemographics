@@ -232,6 +232,72 @@ if (empty.length) {
   p();
 }
 
+// ---- Ranges (apply_error_bands.mjs) ----
+p("## Ranges");
+p();
+p("**Scratch, as the rest of this report.** These ranges are the rehearsal's, built on the candidate's central figures. No width, count or council below may be quoted or used in a finding; the publishing run rebuilds them.");
+p();
+const rm = cand.rangesMeta;
+if (!rm) {
+  p("The candidate carries no ranges: the ranges step (`scripts/model/apply_error_bands.mjs`) has not run.");
+  p();
+} else {
+  const rangeCodes = candCodes.filter((c) => cand.areas[c].ranges);
+  p(`Method \`${rm.method}\`; ${rangeCodes.length} councils with ranges (${rm.strata.rest.areas} rest at a stated ${rm.strata.rest.level} per cent, ${rm.strata.london.areas} London with no stated level); years ${rm.years.join(" and ")}. Councils with no central projection, so no range: ${rm.source?.areasWithoutCentral?.length ?? 0}. Bounds clipped at 0 or 100: ${rm.source?.clippedBounds ?? 0}.`);
+  p();
+  p("Calibration (every back-test area of the stratum) and coverage of the Census 2021 share by bands built the same way, at 80 per cent, covered of scored:");
+  p();
+  p("| Group | Rest q | Rest, leave one region out | Rest, leave one area out | London q | London, leave one borough out | Inner calibrates outer | Outer calibrates inner |");
+  p("|---|---:|---:|---:|---:|---:|---:|---:|");
+  const cov = (x) => (x ? `${x.covered} / ${x.n} (${x.pct})` : "");
+  for (const g of GROUPS) {
+    const er = rm.evidence?.rest?.[g] ?? {};
+    const el = rm.evidence?.london?.[g] ?? {};
+    p(`| ${LABEL[g]} | ${rm.calibration?.rest?.[g]?.q ?? ""} | ${cov(er.leaveOneRegionOut)} | ${cov(er.leaveOneAreaOut)} | ${rm.calibration?.london?.[g]?.q ?? ""} | ${cov(el.leaveOneBoroughOut)} | ${cov(el.innerCalibratesOuter)} | ${cov(el.outerCalibratesInner)} |`);
+  }
+  p();
+  p("Half-width is half of high minus low, in percentage points (after clipping at 0 or 100, so a clipped range counts at its clipped width).");
+  p();
+  p("| Group | Year | Stratum | Councils | Median half-width | Largest half-width | Council with the largest |");
+  p("|---|---|---|---:|---:|---:|---|");
+  for (const g of GROUPS) {
+    for (const y of ["2031", "2041"]) {
+      for (const st of ["rest", "london"]) {
+        const hw = rangeCodes
+          .filter((c) => cand.areas[c].ranges.stratum === st)
+          .map((c) => { const b = cand.areas[c].ranges.years[y][g]; return { c, h: (b.high - b.low) / 2 }; })
+          .sort((a, b) => a.h - b.h);
+        if (!hw.length) continue;
+        const top = hw[hw.length - 1];
+        p(`| ${LABEL[g]} | ${y} | ${st === "rest" ? "Rest" : "London"} | ${hw.length} | ${f2(quantile(hw.map((x) => x.h), 0.5))} | ${f2(top.h)} | ${name(top.c)} |`);
+      }
+    }
+  }
+  p();
+  const clippedBy = {};
+  for (const c of rangeCodes) for (const y of ["2031", "2041"]) for (const g of GROUPS) {
+    const b = cand.areas[c].ranges.years[y][g];
+    if (b.low === 0) clippedBy[`${LABEL[g]} ${y} low at 0`] = (clippedBy[`${LABEL[g]} ${y} low at 0`] ?? 0) + 1;
+    if (b.high === 100) clippedBy[`${LABEL[g]} ${y} high at 100`] = (clippedBy[`${LABEL[g]} ${y} high at 100`] ?? 0) + 1;
+  }
+  p(`Bounds at 0 or 100, by group, year and side: ${Object.entries(clippedBy).map(([k, v]) => `${k} ${v}`).join("; ") || "none"}.`);
+  p();
+  const straddle = rangeCodes
+    .map((c) => ({ c, b: cand.areas[c].ranges.years["2041"].white_british, central: share(cand, c, "2041", "white_british"), st: cand.areas[c].ranges.stratum }))
+    .filter((x) => x.b.low < 50 && x.b.high > 50)
+    .sort((a, b) => a.central - b.central);
+  p(`### Councils whose 2041 White British range straddles 50 per cent (${straddle.length})`);
+  p();
+  p("Low below 50 and high above 50. Sorted by the central figure.");
+  p();
+  if (straddle.length) {
+    p("| Council | Code | Stratum | Low | Central | High | Central crossing in v8.1 candidate |");
+    p("|---|---|---|---:|---:|---:|---|");
+    for (const x of straddle) p(`| ${name(x.c)} | ${x.c} | ${x.st === "rest" ? "Rest" : "London"} | ${f2(x.b.low)} | ${f2(x.central)} | ${f2(x.b.high)} | ${crossing(cand, x.c) ?? "none by 2061"} |`);
+    p();
+  }
+}
+
 // Stale fields the candidate still carries from v8.0.
 const staleStoch = candCodes.filter((c) => cand.areas[c].stochastic).length;
 p(`- \`stochastic\` and \`confidenceBand2051\`: the candidate carries v8.0's for ${staleStoch} councils (the other ${candCodes.length - staleStoch} have none), because the hour-long stochastic run is not part of this command. They are drawn around v8.0's projection, not the candidate's, and the plan stops showing them once ranges are live.`);

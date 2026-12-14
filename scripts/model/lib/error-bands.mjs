@@ -235,3 +235,94 @@ export function clopperPearson(k, n, conf = 0.95) {
   const upper = k === n ? 1 : solve((p) => tailGE(k + 1, p), 1 - a);
   return { lower: lower * 100, upper: upper * 100 };
 }
+
+/* ------------------------------------------------------------------------- *
+ * Published ranges (14 Dec 2026, apply_error_bands.mjs). The production step
+ * for the method PRs 217 and 222 recommended: conformal on |error| / scale,
+ * London its own stratum, the rest calibrated without London, half-width
+ * grown in proportion to the horizon. Nothing above changes.
+ *
+ * Calibration rows are validate_out_of_sample.mjs rows made with --band-inputs:
+ * { code, predicted, actual, error, start: { region, share2001, share2011 } }.
+ * ------------------------------------------------------------------------- */
+
+/** ONS statistical Inner London (Census output definition), 14 with the City. */
+export const INNER_LONDON = new Set([
+  "E09000001", "E09000007", "E09000012", "E09000013", "E09000014", "E09000019", "E09000020",
+  "E09000022", "E09000023", "E09000025", "E09000028", "E09000030", "E09000032", "E09000033",
+]);
+
+/** Change in a group's share over the back-test's fitting decade, 2001 to 2011. */
+export const pastChange2001to2011 = (row, g) => Math.abs(row.start.share2011[g] - row.start.share2001[g]);
+
+/**
+ * Conformal calibration for one group in one stratum: the offset is the median
+ * 2001 to 2011 change of the calibration rows, each score is |error| over
+ * (that row's change + offset), and q is the strict conformal quantile at
+ * `level`. Throws when the rank is out of reach (q would be unbounded), so a
+ * published range never rests on a quantile the sample cannot give.
+ */
+export function calibrateConformal(rows, g, level) {
+  if (!rows.length) throw new Error(`calibrateConformal: no rows for ${g}`);
+  const offset = median(rows.map((r) => pastChange2001to2011(r, g)));
+  if (!(offset > 0)) throw new Error(`calibrateConformal: offset for ${g} is ${offset}; the scale would be zero for an area whose share stood still`);
+  const scores = rows.map((r) => Math.abs(r.error[g]) / (pastChange2001to2011(r, g) + offset));
+  const q = conformalUpperStrict(scores, level);
+  if (!Number.isFinite(q)) throw new Error(`calibrateConformal: ${rows.length} rows cannot give a ${level} quantile for ${g}`);
+  return { n: rows.length, offset, q, k: ceilRank((rows.length + 1) * level) };
+}
+
+/**
+ * Coverage of conformal bands calibrated on `cal` and scored on `test`, on the
+ * back-test's own scale: covered when the actual 2021 share lies in
+ * predicted +/- q x (2001 to 2011 change + offset). An unreachable quantile is
+ * reported as `unbounded` (every test row is then counted covered).
+ */
+export function conformalCoverage(cal, test, g, level) {
+  const offset = median(cal.map((r) => pastChange2001to2011(r, g)));
+  const q = conformalUpperStrict(cal.map((r) => Math.abs(r.error[g]) / (pastChange2001to2011(r, g) + offset)), level);
+  let covered = 0;
+  for (const t of test) {
+    const half = q * (pastChange2001to2011(t, g) + offset);
+    if (Math.abs(t.predicted[g] - t.actual[g]) <= half) covered++;
+  }
+  return { covered, n: test.length, unbounded: !Number.isFinite(q) };
+}
+
+/** Sum covered and n over folds (each fold calibrated on its own `cal`). */
+export function pooledFoldCoverage(foldList, g, level) {
+  let covered = 0, n = 0, unbounded = 0;
+  for (const { cal, test } of foldList) {
+    const c = conformalCoverage(cal, test, g, level);
+    covered += c.covered; n += c.n; if (c.unbounded) unbounded++;
+  }
+  return { covered, n, pct: n ? (covered / n) * 100 : null, unboundedFolds: unbounded };
+}
+
+const roundTo2 = (x) => Number(x.toFixed(2));
+/** Round down to two decimal places (outward for a low bound). */
+export const floor2 = (x) => roundTo2(Math.floor(x * 100 + 1e-7) / 100);
+/** Round up to two decimal places (outward for a high bound). */
+export const ceil2 = (x) => roundTo2(Math.ceil(x * 100 - 1e-7) / 100);
+
+/**
+ * The published range about a central share: central +/- half, clipped to
+ * [0, 100], each bound rounded outward to two decimal places so rounding never
+ * narrows the range. Because the range is symmetric about the central value
+ * before clipping, low <= central <= high holds whenever the central value is
+ * a share in [0, 100] to two places; anything else throws (it would mean a bad
+ * central figure or a negative half-width, never something to repair quietly).
+ * Clipping leaves the range one-sided at 0 or 100; it is reported, not undone.
+ */
+export function rangeAround(central, half) {
+  if (!(typeof central === "number" && Number.isFinite(central) && central >= 0 && central <= 100)) {
+    throw new Error(`rangeAround: central ${central} is not a share in 0 to 100`);
+  }
+  if (!(typeof half === "number" && Number.isFinite(half) && half >= 0)) throw new Error(`rangeAround: half-width ${half} is not a non-negative number`);
+  const rawLow = central - half;
+  const rawHigh = central + half;
+  const low = floor2(Math.max(0, rawLow));
+  const high = ceil2(Math.min(100, rawHigh));
+  if (!(low <= central && central <= high)) throw new Error(`rangeAround: low ${low}, central ${central}, high ${high} out of order`);
+  return { low, high, clippedLow: rawLow < 0, clippedHigh: rawHigh > 100 };
+}
