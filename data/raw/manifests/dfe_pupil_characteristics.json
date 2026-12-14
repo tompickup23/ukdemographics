@@ -3,7 +3,7 @@
   "publisher": "Department for Education",
   "cadence": "annual (June), with in-place updates",
   "landing": "https://explore-education-statistics.service.gov.uk/find-statistics/school-pupils-and-their-characteristics",
-  "note": "The academic year and census date are read from the files' time_period column by the transforms, not from this manifest. The ethnicity and language file is stored with the academic year in its name so that the model's calibration input (the unsuffixed file read by validate_schools.mjs) is never overwritten.",
+  "note": "The academic year and census date are read from the files' time_period column by the transforms, not from this manifest. The ethnicity and language file is stored with the academic year in its name, so no edition is ever overwritten; the model reads the edition named in data/model/INPUTS.json (editions.schoolCensus).",
   "release": {
     "publication": "Schools, pupils and their characteristics",
     "title": "Academic year 2025/26",

@@ -9,7 +9,7 @@
  * - 2011 base: PRIMARY: Census 2011 DC2101EW (18 groups, 21 age bands, interpolated to single-year)
  *              FALLBACK: NEWETHPOP Population2011_LEEDS2.csv (12 groups, split to 20 using 2021 proportions)
  * - SNPP envelope: ONS 2022-based Z1
- * - DfE calibration: School Census 2024/25 for young-cohort CCR adjustment
+ * - DfE calibration: School Census (v8.0: 2024/25; v8.1: the edition in INPUTS.json) for young-cohort CCR adjustment
  *
  * 20 groups: WBI WIR WGT WRO WHO MWA MWF MWC MOM IND PAK BAN CHI OAS BAF BCA OBL ARB OOT
  *
@@ -197,7 +197,8 @@ if (OPTS.schoolCalibration) {
 }
 
 // Calibration approach:
-// The school census gives observed ethnic composition of ages 4-15 in 2024/25.
+// The school census gives observed ethnic composition of ages 4-15 in the edition read
+// (2024/25 for v8.0; the comments below use that year).
 // Our Census 2021 base gives ethnic composition of ages 4-15 in 2021.
 // Children aged 4-15 in 2024/25 were aged 1-12 in 2021.
 // If school data shows more Asian children than our Census base predicted,

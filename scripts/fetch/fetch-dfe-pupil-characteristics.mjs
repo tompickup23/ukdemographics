@@ -17,11 +17,19 @@
  * Files are stored under names that carry the academic year:
  *   data/raw/dfe_schools/spc_pupils_ethnicity_and_language_<yyyy-yy>.csv
  *   data/raw/dfe_schools_per_school/spc_school_level_underlying_data_<yyyy>.csv
- * This matters. The model's calibration (scripts/model/validate_schools.mjs, feeding
- * school-validation.json and run_hp_single_year.mjs) reads the unsuffixed
- * `spc_pupils_ethnicity_and_language.csv`. Writing over that file would change the next
- * model run's input without anyone deciding to. The display transforms resolve the
- * suffixed files by stem through scripts/lib/newest_release.{py,mjs}.
+ * This matters. A file is never written over, so a model run's input changes only when
+ * someone decides it should. The v8.0 calibration read the unsuffixed 2024/25 file
+ * `spc_pupils_ethnicity_and_language.csv`. The v8.1 run (steps 2.1 and 4.10) reads the
+ * edition named in data/model/INPUTS.json, editions.schoolCensus, checked by sha256. The
+ * display transforms resolve the suffixed files by stem through
+ * scripts/lib/newest_release.{py,mjs}.
+ *
+ * To move the model to a new edition after a release: run this script, move the new
+ * ethnicity and language file into the ukd store (~/ukdemographics/data/raw/dfe_schools/,
+ * beside the old ones), add an input for it to data/model/INPUTS.json with the sha256
+ * and bytes this script records in data/raw/manifests/dfe_pupil_characteristics.json,
+ * its "edition" and "timePeriod", and point
+ * editions.schoolCensus at it. tests/school-census-edition.test.mjs checks they agree.
  *
  * Not in the weekly refresh: the two files are about 80 MB together and change once a
  * year (June), with in-place updates through the summer. Run by hand after a release:
@@ -243,7 +251,7 @@ function writeManifest() {
     publisher: "Department for Education",
     cadence: "annual (June), with in-place updates",
     landing: PUBLICATION,
-    note: "The academic year and census date are read from the files' time_period column by the transforms, not from this manifest. The ethnicity and language file is stored with the academic year in its name so that the model's calibration input (the unsuffixed file read by validate_schools.mjs) is never overwritten.",
+    note: "The academic year and census date are read from the files' time_period column by the transforms, not from this manifest. The ethnicity and language file is stored with the academic year in its name, so no edition is ever overwritten; the model reads the edition named in data/model/INPUTS.json (editions.schoolCensus).",
     release,
     current,
     attempts

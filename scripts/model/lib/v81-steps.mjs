@@ -17,6 +17,8 @@
  *   stdout    a file the step's standard output is written to, if any
  */
 import path from "node:path";
+import { loadManifest } from "./inputs.mjs";
+import { declaredSchoolCensus } from "./school-census.mjs";
 
 export const V81_FORWARD_OPTIONS = Object.freeze({
   countries2011: "E,W",
@@ -64,7 +66,12 @@ const LIVE = "src/data/live/ethnic-projections.json";
 const DC2101EW = "data/raw/census_2011_ethnicity_age/dc2101ew_ethnicity_sex_age_la.csv";
 const NEWETHPOP_2011 = "data/raw/newethpop/extracted/2DataArchive/OutputData/Population/Population2011_LEEDS2.csv";
 const NEWETHPOP_2021 = "data/raw/newethpop/extracted/2DataArchive/OutputData/Population/Population2021_LEEDS2.csv";
-const DFE = "data/raw/dfe_schools/spc_pupils_ethnicity_and_language.csv";
+// The School Census edition is declared once, in data/model/INPUTS.json
+// (editions.schoolCensus). Steps 2.1 and 4.10 get its path and its edition; a file of
+// another edition stops them, and run_v81.mjs checks its sha256 before any step runs.
+const SCHOOL_CENSUS = declaredSchoolCensus(loadManifest(path.resolve(import.meta.dirname, "../../../data/model/INPUTS.json")));
+const DFE = SCHOOL_CENSUS.path;
+export const SCHOOL_CENSUS_EDITION = SCHOOL_CENSUS.edition;
 const CB = (f) => `data/raw/census_base/${f}`;
 
 /**
@@ -111,7 +118,7 @@ export function v81Steps({ outDir = "data/model/v81", withStochastic = false, si
     },
     {
       id: "school-validation", runOrder: "2.1", script: "scripts/model/validate_schools.mjs",
-      args: ["--base", p.base, "--dfe", DFE, "--projections", LIVE, "--output", p.schoolValidation],
+      args: ["--base", p.base, "--dfe", DFE, "--edition", SCHOOL_CENSUS.edition, "--projections", LIVE, "--output", p.schoolValidation],
       reads: [p.base, DFE, LIVE], writes: [p.schoolValidation],
     },
     {
@@ -180,7 +187,7 @@ export function v81Steps({ outDir = "data/model/v81", withStochastic = false, si
     },
     enrich("asylum-ethnicity", "4.9", "integrate_asylum_ethnicity.mjs",
       [p.nationalityLookup, "src/data/live/grant-rates-nationality.json", "src/data/live/local-route-latest.json"], ["--lookup", p.nationalityLookup]),
-    enrich("schools-compare", "4.10", "integrate_schools_compare.mjs", [DFE], ["--dfe", DFE]),
+    enrich("schools-compare", "4.10", "integrate_schools_compare.mjs", [DFE], ["--dfe", DFE, "--edition", SCHOOL_CENSUS.edition]),
     enrich("spatial-smoothing", "4.11", "apply_spatial_smoothing.mjs", ["data/model/region_groups.json"]),
     {
       id: "canonicalise", runOrder: "5.1", script: "scripts/model/canonicalise_area_codes.mjs",

@@ -14,10 +14,10 @@ const ETHNICITIES = ["White - White British", "Asian - Pakistani", "Black - Blac
 
 function fixture() {
   const dir = mkdtempSync(path.join(os.tmpdir(), "ukd-schools-"));
-  const dfe = ["time_period,a,geographic_level,b,c,d,e,f,g,new_la_code,phase_type_grouping,ethnicity,language,headcount"];
+  const dfe = ["time_period,time_identifier,geographic_level,country_code,country_name,region_name,region_code,old_la_code,la_name,new_la_code,phase_type_grouping,ethnicity_minor,language,headcount,percent_of_pupils"];
   for (const code of ["E06000008", "E06000063"]) {
     for (const [i, eth] of ETHNICITIES.entries()) {
-      dfe.push(`202425,x,Local authority,x,x,x,x,x,x,${code},Total,${eth},Total,${[800, 300, 100][i]}`);
+      dfe.push(`202425,x,Local authority,x,x,x,x,x,x,${code},Total,${eth},Total,${[800, 300, 100][i]},0`);
     }
   }
   writeFileSync(path.join(dir, "dfe.csv"), dfe.join("\n"));
