@@ -9,7 +9,7 @@ stat_label: "Areas WBI <50% by 2051"
 verdict: alert
 source_url: "https://www.ons.gov.uk/census"
 source_label: "Census 2021 + Hamilton-Perry v8.1 projection model"
-summary: "87 local authorities in England and Wales are projected to have a White British population below 50% by 2051. 58 of those have a White British majority today. This is not a London story: Bolton, Pendle, Oldham, Thurrock and Broxbourne all cross the threshold. Recomputed 13 August 2026 on a model recalibrated against an out-of-sample test, replacing an earlier count of 109."
+summary: "87 local authorities in England and Wales are projected below 50% White British by 2051 on model v8.1. 58 of those have a White British majority today."
 ---
 
 > **Correction, {{v81-publish-date}}.** Model v8.1 replaces model v8.0 and
