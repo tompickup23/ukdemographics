@@ -118,11 +118,10 @@ test.describe("contents list without script", () => {
   }
 });
 
-// The scenario explorer is off until model v8.1 (src/lib/scenario-explorer.ts). A build
-// without SCENARIO_EXPLORER=1 must carry no explorer markup, data or script on any place page.
+// The scenario explorer was withdrawn from place pages on 14 December 2026; the alternatives
+// are one table on the v8.1 methodology page. No place page may carry its markup or script.
 test("no place page carries the scenario explorer", async ({ page }, testInfo) => {
   test.skip(!testInfo.project.name.startsWith("mobile"), "one sweep is enough");
-  test.skip(process.env.SCENARIO_EXPLORER === "1", "explorer switched on for this build");
   const dist = resolve("dist/places");
   expect(existsSync(dist)).toBe(true);
   const hits: string[] = [];

@@ -2,7 +2,6 @@
  * MODEL_CANDIDATE names a model candidate folder (the output of `npm run model:v81`,
  * default data/model/v81, git-ignored), so a build can draw flagged features from a
  * candidate run before it is published. It is read only where a feature flag is on:
- * the scenario explorer (SCENARIO_EXPLORER=1, src/lib/projection-scenarios.ts) and
  * projected map years (MAPS_PROJECTIONS=1, src/lib/map/indicators.ts). A default build
  * never reads it.
  *

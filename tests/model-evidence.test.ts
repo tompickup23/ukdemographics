@@ -171,6 +171,12 @@ describe("the v8.1 edition behind MODEL_V81", () => {
     expect(ev.backtest.london.n + ev.backtest.outsideLondon.n).toBe(8);
     expect(ev.rangesMeta.strata.london.level).toBeNull();
     expect(ev.parts.estimated).toMatch(/^The bases of 16 authorities are estimates/);
+    // The alternatives table: two alternatives, ONS 3596 in the English council only.
+    expect(ev.alternatives.scenarios.map((x) => x.id)).toEqual(["england-3596", "total-cap"]);
+    expect(ev.alternatives.moves.map((m) => `${m.id} ${m.year} ${m.councils}`)).toEqual([
+      "england-3596 2031 1", "england-3596 2041 1", "total-cap 2031 2", "total-cap 2041 2",
+    ]);
+    expect(ev.alternatives.moves.find((m) => m.id === "total-cap" && m.year === 2041)!.median).toBe(-0.8);
   });
 
   it("stops the build without ranges metadata", () => {

@@ -1,6 +1,6 @@
 /**
  * Alternatives to the central projection that come from the same model and inputs,
- * for the place page explorer (src/components/ProjectionAlternatives.astro).
+ * for the table of alternatives on the v8.1 methodology page (src/lib/projection-scenarios.ts).
  *
  * Each alternative changes one setting of the forward model (scripts/model/run_hp_single_year.mjs)
  * and nothing else: the same 2021 and 2011 bases, the same cohort change ratios, the

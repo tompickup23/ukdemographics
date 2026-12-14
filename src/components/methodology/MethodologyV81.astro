@@ -15,6 +15,7 @@ import ltim from "../../data/live/ons-ltim.json";
 import { EVIDENCE_GROUPS, GROUP_LABELS, errorRows, fix2, signed2, type V81Evidence } from "../../lib/model-evidence";
 import { CONTROL_TOTAL_SOURCES, CENSUS_SOURCES } from "../../lib/model-v81-sources";
 import { rangeWording } from "../../lib/projection-ranges";
+import { MOVE_BIN_LABELS } from "../../lib/projection-scenarios";
 
 interface Props { evidence: V81Evidence }
 const { evidence: ev } = Astro.props;
@@ -36,6 +37,7 @@ const band = b.bandCheck ?? null;
 const peak = (ltim as any).headline.peak;
 const school = ev.school;
 const wales = ev.counts.wales;
+const alt = ev.alternatives;
 ---
 
 <BaseLayout title="Methodology" description={`How the UK Demographics projection model ${ev.version} works: Hamilton-Perry ratios for ${num(ev.counts.all)} councils, control totals, a back-test of every council and ranges built from its errors.`}>
@@ -156,6 +158,25 @@ const wales = ev.counts.wales;
   <section id="two-models">
     <h2>A second model</h2>
     <p>Where 2051 is publishable, place pages also show the 2051 endpoint of a cohort-component projection, which models births, deaths and migration separately and moves each group's fertility halfway to the national rate by 2061. Hamilton-Perry is the central projection because it imposes no convergence and is the method the back-test measures. The gap between the two models is a measure of how much the answer depends on the method, which no range on this site includes.</p>
+  </section>
+
+  <section id="alternatives">
+    <h2>The same model with one setting changed</h2>
+    <p>The model run also writes {alt.scenarios.length === 1 ? "one alternative" : `${alt.scenarios.length} alternatives`} to the central projection, each changing one setting and nothing else: the same Census bases, the same cohort change ratios, the same adjustments. None sets migration or births on its own; the model carries both inside its ratios and its control totals.</p>
+    <ul>
+      {alt.scenarios.map((s) => <li><strong>{s.label}.</strong> {s.differs}</li>)}
+    </ul>
+    <p>The table gives how far each alternative moves the White British share away from the central projection, across councils rather than for any one council. A council counts in a year only where its place page shows the central projection for that year.</p>
+    <table class="method-table">
+      <caption>Alternative minus central projection, White British share of residents, percentage points</caption>
+      <thead>
+        <tr><th scope="col" rowspan="2">Alternative</th><th scope="col" rowspan="2">Year</th><th scope="col" rowspan="2">Councils</th><th scope="col" rowspan="2">Median</th><th scope="col" rowspan="2">Middle half</th><th scope="colgroup" colspan={MOVE_BIN_LABELS.length}>Councils by size of move, points</th></tr>
+        <tr>{MOVE_BIN_LABELS.map((l) => <th scope="col">{l}</th>)}</tr>
+      </thead>
+      <tbody>
+        {alt.moves.map((m) => <tr><th scope="row">{m.label}</th><td>{m.year}</td><td>{num(m.councils)}</td><td>{signed2(m.median)}</td><td>{signed2(m.lowerQuartile)} to {signed2(m.upperQuartile)}</td>{m.counts.map((c) => <td>{num(c)}</td>)}</tr>)}
+      </tbody>
+    </table>
   </section>
 
   <MigrationDataSources />

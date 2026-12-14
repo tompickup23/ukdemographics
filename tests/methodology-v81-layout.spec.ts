@@ -18,7 +18,7 @@ import { disableMotion, stabilizePage } from "./layout-helpers";
 const ON = process.env.MODEL_V81 === "1";
 const PATH = "/methodology/";
 const STALE = "No out-of-sample validation beyond DfE school data";
-const V81_SECTIONS = ["model", "data", "control-totals", "cap", "validation", "uncertainty", "correction", "adjustments", "migration-data", "reproducibility", "limitations", "evidence", "references"];
+const V81_SECTIONS = ["model", "data", "control-totals", "cap", "validation", "uncertainty", "correction", "adjustments", "alternatives", "migration-data", "reproducibility", "limitations", "evidence", "references"];
 const overflow = (page: import("@playwright/test").Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 

@@ -1,5 +1,5 @@
 /**
- * The scenario explorer's data (src/lib/projection-scenarios.ts) and the step that writes
+ * The alternatives to the central projection (src/lib/projection-scenarios.ts) and the step that writes
  * it (scripts/model/lib/projection-scenarios.mjs). The rule: in every council and year the
  * central scenario equals the central projection exactly. Checked on a synthetic fixture
  * here, so it runs in CI; and on a candidate run where one is on disk (MODEL_CANDIDATE, or
@@ -7,7 +7,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   SCENARIO_DEFS,
   buildScenarios,
@@ -16,9 +16,9 @@ import {
   sixGroupShares as sixGroupSharesJs,
 } from "../scripts/model/lib/projection-scenarios.mjs";
 import {
-  alternativesFor,
+  MOVE_BIN_LABELS,
+  alternativesMoves,
   centralMismatches,
-  loadScenarios,
   validateScenariosFile,
   type ProjectionsFile,
   type ScenariosFile,
@@ -149,49 +149,40 @@ describe("projection scenarios: the consistency rule", () => {
   });
 });
 
-describe("projection scenarios: the page view", () => {
-  const src = () => ({ file: build(), projections: candidate, fromCandidate: true });
-
-  it("gives the White British share and population of every run, as held", () => {
-    const v = alternativesFor("E06000001", src())!;
-    expect(v.years).toEqual([2031, 2041, 2051, 2061]);
-    expect(v.lines.map((l) => l.id)).toEqual(["central", "england-3596", "total-cap"]);
-    expect(v.lines[0].values).toEqual(["2031", "2041", "2051", "2061"].map((y) => candidate.areas.E06000001.projections![y].white_british));
-    expect(v.lines[1].totals[0]).toBe(sensitivity.areas.E06000001["2031"].total);
-    expect(v.notCovered).toEqual([]);
-    expect(v.extensionFrom).toBe(2051);
+describe("projection scenarios: the methodology table", () => {
+  it("gives each alternative's move in the White British share, alternative minus central", () => {
+    const file = build();
+    const rows = alternativesMoves(file, candidate);
+    // ONS 3596 is English only: one council. One adjustment per council covers both.
+    expect(rows.map((r) => `${r.id} ${r.year} ${r.councils}`)).toEqual([
+      "england-3596 2031 1", "england-3596 2041 1", "england-3596 2051 1", "england-3596 2061 1",
+      "total-cap 2031 2", "total-cap 2041 2", "total-cap 2051 2", "total-cap 2061 2",
+    ]);
+    const r = rows.find((x) => x.id === "england-3596" && x.year === 2031)!;
+    const want = file.areas.E06000001["england-3596"]["2031"].shares.white_british - file.areas.E06000001.central["2031"].shares.white_british;
+    expect(r.median).toBe(Math.round(want * 100) / 100);
+    expect(r.lowerQuartile).toBe(r.median);
+    expect(r.counts.reduce((t, n) => t + n, 0)).toBe(r.councils);
+    expect(r.counts).toHaveLength(MOVE_BIN_LABELS.length);
   });
 
-  it("leaves the ONS 3596 line out in Wales and says so", () => {
-    const v = alternativesFor("W06000015", src())!;
-    expect(v.lines.map((l) => l.id)).toEqual(["central", "total-cap"]);
-    expect(v.notCovered).toEqual(["England at the national rate (ONS 3596)"]);
-  });
-
-  it("stops at the year the place page stops its central projection", () => {
-    const s = src();
+  it("bins the size of the move whichever way it goes, and drops a council past its published years", () => {
+    const file = structuredClone(build());
     const cand = structuredClone(candidate);
-    // A group running away by 2051 (projection-plausibility.ts): 2051 and 2061 are withheld.
+    file.areas.E06000001["total-cap"]["2031"].shares.white_british = file.areas.E06000001.central["2031"].shares.white_british - 2.5;
+    file.areas.W06000015["total-cap"]["2031"].shares.white_british = file.areas.W06000015.central["2031"].shares.white_british + 0.7;
+    const rows = alternativesMoves(file, cand);
+    expect(rows.find((x) => x.id === "total-cap" && x.year === 2031)!.counts).toEqual([0, 1, 0, 1]);
+    // A group running away by 2051 (projection-plausibility.ts): the council leaves 2051 and 2061.
     cand.areas.E06000001.projections!["2051"] = { ...cand.areas.E06000001.projections!["2051"], other: 40 };
-    const file = structuredClone(s.file);
     file.areas.E06000001.central["2051"].shares.other = 40;
-    expect(alternativesFor("E06000001", { file, projections: cand, fromCandidate: true })!.years).toEqual([2031, 2041]);
-  });
-
-  it("has no view for a council with no central projection", () => {
-    expect(alternativesFor("E06000099", src())).toBeNull();
+    const later = alternativesMoves(file, cand);
+    expect(later.find((x) => x.id === "total-cap" && x.year === 2051)!.councils).toBe(1);
+    expect(later.some((x) => x.id === "england-3596" && x.year === 2051)).toBe(false);
   });
 });
 
-describe("projection scenarios: the reader", () => {
-  const was = process.env.MODEL_CANDIDATE;
-  afterEach(() => { if (was === undefined) delete process.env.MODEL_CANDIDATE; else process.env.MODEL_CANDIDATE = was; });
-
-  it("refuses a candidate folder that does not hold the file", () => {
-    process.env.MODEL_CANDIDATE = "data/model/no-such-candidate";
-    expect(() => loadScenarios()).toThrow(/no-such-candidate.*not found/);
-  });
-
+describe("projection scenarios: the candidate", () => {
   // The real candidate, where one is on disk (not in CI).
   const dir = path.resolve(process.env.MODEL_CANDIDATE ?? "data/model/v81");
   const have = existsSync(path.join(dir, "live", "projection-scenarios.json"));

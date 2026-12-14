@@ -8,8 +8,7 @@
  *
  * - The default build reads the live files through static imports, so the page it
  *   builds is the v8.0 page.
- * - MODEL_V81=1 builds the v8.1 page. Off by default, following SCENARIO_EXPLORER
- *   (src/lib/scenario-explorer.ts): astro.config.mjs writes the flag into the code as
+ * - MODEL_V81=1 builds the v8.1 page. Off by default: astro.config.mjs writes the flag into the code as
  *   __MODEL_V81__, so with it off the v8.1 component is dropped as dead code.
  *   MODEL_V81_CANDIDATE names a candidate folder (the output of `npm run model:v81`,
  *   for example data/model/v81): the projections come from `<folder>/live/`, the
@@ -28,6 +27,7 @@ import liveOos from "../data/live/out-of-sample-validation.json";
 import liveSchool from "../data/live/school-validation.json";
 import liveProjections from "../data/live/ethnic-projections.json";
 import { validateRangesMeta, type RangesMeta } from "./projection-ranges";
+import { CENTRAL, alternativesMoves, validateScenariosFile, type AlternativeMoves, type ProjectionsFile, type ScenarioDef, type ScenariosFile } from "./projection-scenarios";
 
 export const EVIDENCE_GROUPS = ["white_british", "white_other", "asian", "black", "mixed", "other"] as const;
 export type EvidenceGroup = (typeof EVIDENCE_GROUPS)[number];
@@ -298,6 +298,8 @@ export interface V81Evidence {
   backtest: PublishedBacktest;
   school: SchoolCheck;
   rangesMeta: RangesMeta;
+  /** How far each same-model alternative moves the central White British share, across councils. */
+  alternatives: { scenarios: ScenarioDef[]; moves: AlternativeMoves[] };
 }
 
 let cached: V81Evidence | null | undefined;
@@ -325,6 +327,12 @@ export function v81Evidence(): V81Evidence | null {
   const metaErrs = validateRangesMeta(rangesMeta);
   if (metaErrs.length) throw new Error(`MODEL_V81=1: ranges metadata breaks the contract:\n${metaErrs.join("\n")}`);
 
+  // The alternatives from the same run (the scenarios step), checked against the central
+  // projection they must equal exactly before any figure is drawn from them.
+  const scenarios = readJson(folder ? join(folder, "live", "projection-scenarios.json") : join(live, "projection-scenarios.json")) as ScenariosFile;
+  const scenarioErrs = validateScenariosFile(scenarios, projections as unknown as ProjectionsFile);
+  if (scenarioErrs.length) throw new Error(`MODEL_V81=1: projection-scenarios.json does not match the projection:\n${scenarioErrs.slice(0, 10).join("\n")}`);
+
   const codes = Object.keys(projections.areas ?? {});
   cached = {
     folder,
@@ -335,6 +343,10 @@ export function v81Evidence(): V81Evidence | null {
     backtest,
     school,
     rangesMeta: rangesMeta as RangesMeta,
+    alternatives: {
+      scenarios: scenarios.scenarios.filter((s) => s.id !== CENTRAL),
+      moves: alternativesMoves(scenarios, projections as unknown as ProjectionsFile),
+    },
   };
   return cached;
 }
