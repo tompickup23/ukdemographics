@@ -26,16 +26,21 @@ interface Props {
   markers?: Marker[];
   source: string;
   note?: string;
+  /**
+   * Width of the viewBox. 480 by default; 360 keeps the 13-unit text at 12 px or more on
+   * a 390 px phone, for pages whose rule is 12 px (the council lists, R632).
+   */
+  width?: number;
 }
 
 const {
   id, title, values, step, axisLabel, unit = "", noun = "councils",
-  min, max, bands = [], markers = [], source, note,
+  min, max, bands = [], markers = [], source, note, width = 480,
 } = Astro.props;
 
 const { bins, n } = binValues(values, step, { min, max });
 
-const W = 480, H = 260, L = 34, R = 12, T = bands.length ? 40 : 28, B = 50;
+const W = width, H = 260, L = 34, R = 12, T = bands.length ? 40 : 28, B = 50;
 const lo = bins[0]?.from ?? 0;
 const hi = bins[bins.length - 1]?.to ?? 1;
 const top = Math.max(1, ...bins.map((b) => b.count));
@@ -50,7 +55,7 @@ const barW = (W - L - R) / Math.max(1, bins.length);
 
 // Label every k-th edge so that range labels never run into each other.
 const edges = [lo, ...bins.map((b) => b.to)];
-const every = Math.max(1, Math.ceil(edges.length / 8));
+const every = Math.max(1, Math.ceil(edges.length / Math.round((8 * W) / 480)));
 const edgeLabels = edges.filter((e, i) =>
   i === edges.length - 1 || (i % every === 0 && x(hi) - x(e) >= 50));
 
@@ -61,7 +66,7 @@ const aria = `Histogram: ${n.toLocaleString("en-GB")} ${noun} by ${axisLabel.toL
   `The largest group is ${top.toLocaleString("en-GB")} ${noun}. The table below the chart gives every count.`;
 ---
 
-<figure class="dist-chart" aria-labelledby={`${id}-title`}>
+<figure class="dist-chart" aria-labelledby={`${id}-title`} style={W === 480 ? undefined : `max-width: ${Math.round((600 * W) / 480)}px`}>
   <figcaption id={`${id}-title`} class="dist-title">{title}</figcaption>
   <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria}>
     {bands.map((band, i) => {
