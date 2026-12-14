@@ -1,0 +1,201 @@
+---
+/**
+ * One council list page (register row R632): every council in England and Wales for one
+ * measure, A to Z by name, from src/lib/council-lists.ts. The table is complete with no
+ * script; a small inline script adds a region filter and a name filter, which hide rows
+ * and never reorder them. Nothing on the page orders councils by a value (R631 working
+ * decision, 14 December 2026) and there is no sort control.
+ */
+import DatasetHub from "./DatasetHub.astro";
+import DistributionChart from "./DistributionChart.astro";
+import { fitDescription } from "../lib/meta-description";
+import { LISTS, LIST_COUNCILS, LIST_KEYS, LIST_REGIONS, PUBLISHED_ISO, SOURCE_URL, LIST_YEAR, LIST_BASE_YEAR, type ListKey } from "../lib/council-lists";
+import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../lib/site";
+
+interface Props { list: ListKey }
+const spec = LISTS[Astro.props.list];
+const url = buildAbsoluteUrl(spec.path);
+const description = fitDescription(spec.descriptionParts);
+const citation = `UK Demographics (${PUBLISHED_ISO.slice(0, 4)}) ${spec.heading}. Data: ${spec.source}. Available at: ${url} (Accessed: [date]).`;
+const others = LIST_KEYS.filter((k) => k !== spec.key).map((k) => LISTS[k]);
+const temporal = spec.key === "change" ? `${LIST_BASE_YEAR}-06-30/${LIST_YEAR}-06-30` : `${LIST_YEAR}-06-30`;
+
+const crumbs = [
+  { "@type": "ListItem", position: 1, name: "Home", item: buildAbsoluteUrl("/") },
+  ...(spec.section ? [{ "@type": "ListItem", position: 2, name: spec.section.label, item: buildAbsoluteUrl(spec.section.href) }] : []),
+];
+crumbs.push({ "@type": "ListItem", position: crumbs.length + 1, name: spec.heading, item: url });
+
+const structuredData: StructuredDataNode[] = [
+  { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: crumbs },
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: spec.datasetName,
+    description,
+    url,
+    isAccessibleForFree: true,
+    license: DATA_LICENCE_URL,
+    dateModified: PUBLISHED_ISO,
+    temporalCoverage: temporal,
+    spatialCoverage: { "@type": "Place", name: "England and Wales" },
+    variableMeasured: spec.variableMeasured,
+    isBasedOn: SOURCE_URL,
+    includedInDataCatalog: { "@type": "DataCatalog", name: "UK Demographics data downloads", url: buildAbsoluteUrl("/data/") },
+    distribution: [{
+      "@type": "DataDownload",
+      name: spec.datasetName,
+      encodingFormat: "text/csv",
+      contentUrl: buildAbsoluteUrl(spec.csvPath),
+      license: DATA_LICENCE_URL,
+      dateModified: PUBLISHED_ISO
+    }],
+    creator: { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` }
+  }
+];
+---
+
+<DatasetHub
+  title={`${spec.title} | UK Demographics`}
+  description={description}
+  heading={spec.heading}
+  eyebrow={spec.eyebrow}
+  section={spec.section}
+  answer={[spec.lead]}
+  citation={citation}
+  csvPath={spec.csvPath}
+  csvLabel={spec.heading.toLowerCase()}
+  publisher="ONS"
+  structuredData={structuredData}
+>
+  <h2>How councils compare</h2>
+  <DistributionChart
+    id={`${spec.key}-distribution`}
+    title={spec.chart.title}
+    values={spec.chart.values}
+    step={spec.chart.step}
+    min={spec.chart.min}
+    axisLabel={spec.chart.axisLabel}
+    unit={spec.chart.unit}
+    noun="councils"
+    markers={spec.chart.marker ? [spec.chart.marker] : []}
+    source={spec.source}
+    note={spec.chart.note}
+    width={360}
+  />
+
+  <h2 id="every-council">Every council, A to Z</h2>
+  <p class="cl-national" data-national>{spec.nationalSentence}</p>
+  <p class="ds-intro">
+    Each council's name opens its profile{spec.key === "change" ? ", and the line beneath it opens its births, deaths and migration for every year" : ""}.
+    The CSV holds every figure in the table with its source{spec.key === "change" ? ", and the parts of the latest year's change" : ""}.
+  </p>
+
+  <form class="cl-filter" data-cl-filter hidden>
+    <div class="cl-field">
+      <label for={`${spec.key}-region`}>Region</label>
+      <select id={`${spec.key}-region`} data-cl-region>
+        <option value="">All regions and Wales</option>
+        {LIST_REGIONS.map((r) => <option value={r}>{r}</option>)}
+      </select>
+    </div>
+    <div class="cl-field">
+      <label for={`${spec.key}-name`}>Council name</label>
+      <input id={`${spec.key}-name`} type="search" autocomplete="off" data-cl-name />
+    </div>
+    <p class="cl-status" role="status" aria-live="polite" data-cl-status></p>
+  </form>
+
+  <div class="ds-scroll" tabindex="0" role="region" aria-label={`${spec.heading}, table`}>
+    <table class="ds-table cl-table" data-cl-table>
+      <caption>{spec.heading}, every council A to Z. {spec.source}.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Local authority</th>
+          <th scope="col" class="cl-region-col">Region</th>
+          {spec.columns.map((c) => <th scope="col">{c}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {LIST_COUNCILS.map((c) => (
+          <tr data-region={c.region} data-name={c.name.toLowerCase()} data-code={c.code}>
+            <th scope="row">
+              <span class="cl-links">
+                <a class="cl-name" href={c.href}>{c.name}</a>
+                {spec.key === "change" && (
+                  <a class="cl-sub" href={c.changeHref}>Births, deaths and migration<span class="cl-hidden"> in {c.name}</span></a>
+                )}
+              </span>
+            </th>
+            <td class="cl-region-col">{c.region}</td>
+            {spec.cells(c.code).map((cell) => (
+              <td>{cell.text}{cell.sub && <span class="ds-pair">{cell.sub}</span>}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>What these figures count</h2>
+  <ul class="ds-notes">
+    {spec.notes.map((n) => <li>{n}</li>)}
+    <li>Source: <a href={SOURCE_URL} rel="noopener">{spec.source}</a>.</li>
+  </ul>
+
+  <h2>Other measures for every council</h2>
+  <ul class="ds-notes">
+    {others.map((o) => <li><a href={o.path}>{o.heading}</a></li>)}
+    <li><a href="/places/">Council profiles, A to Z</a></li>
+  </ul>
+</DatasetHub>
+
+<script is:inline>
+  (function () {
+    var form = document.querySelector("[data-cl-filter]");
+    var table = document.querySelector("[data-cl-table]");
+    if (!form || !table) return;
+    var region = form.querySelector("[data-cl-region]");
+    var name = form.querySelector("[data-cl-name]");
+    var status = form.querySelector("[data-cl-status]");
+    var rows = table.querySelectorAll("tbody tr");
+    form.hidden = false;
+    form.addEventListener("submit", function (e) { e.preventDefault(); });
+    function apply() {
+      var r = region.value;
+      var typed = name.value.trim().toLowerCase();
+      var shown = 0;
+      for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        var ok = (!r || row.getAttribute("data-region") === r) && (!typed || row.getAttribute("data-name").indexOf(typed) !== -1);
+        row.hidden = !ok;
+        if (ok) shown++;
+      }
+      status.textContent = r || typed
+        ? "Showing " + shown + " of " + rows.length + " councils, A to Z." + (shown === 0 ? " No council matches: clear the name or choose another region." : "")
+        : "";
+    }
+    region.addEventListener("change", apply);
+    name.addEventListener("input", apply);
+    apply();
+  })();
+</script>
+
+<style>
+  .cl-national { max-width: 46rem; font-weight: 600; }
+  .cl-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem; margin: 1rem 0 0.5rem; padding: 0.9rem 1rem; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius); }
+  .cl-filter[hidden] { display: none; }
+  .cl-field { display: flex; flex-direction: column; gap: 0.3rem; flex: 1 1 13rem; min-width: 0; }
+  .cl-field label { font-weight: 600; font-size: 0.9rem; }
+  .cl-field select, .cl-field input { min-height: 44px; padding: 0.3rem 0.6rem; font: inherit; color: var(--text); background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
+  .cl-field :is(select, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .cl-status { flex-basis: 100%; margin: 0; font-size: 0.9rem; color: var(--text-muted); }
+  .cl-status:empty { display: none; }
+  .cl-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+  .cl-links a { display: inline-flex; align-items: center; min-height: 24px; }
+  .cl-table .cl-sub { font-size: 0.78rem; }
+  .cl-table td.cl-region-col, .cl-table th.cl-region-col { text-align: left; white-space: normal; color: var(--text-muted); min-width: 7rem; }
+  .cl-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .cl-table tr[hidden] { display: none; }
+</style>
