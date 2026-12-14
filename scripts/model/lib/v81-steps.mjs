@@ -53,6 +53,7 @@ export function v81Paths(outDir = "data/model/v81") {
     detRaw: o("raw", "det-raw.json"),
     zeroNoise: o("raw", "zero-noise.json"),
     outOfSample: o("raw", "out-of-sample.json"),
+    report: o("candidate-vs-v80.md"),
     runs: o("runs"),
   };
 }
@@ -114,7 +115,7 @@ export function v81Steps({ outDir = "data/model/v81", withStochastic = false, si
     {
       id: "forward", runOrder: "3.1", script: "scripts/model/run_hp_single_year.mjs",
       args: [...forward(p.controlTotals), "--model-version", V81_FORWARD_OPTIONS.modelVersion, "--site-input", LIVE, "--output", p.candidate],
-      reads: [...forwardReads, LIVE], writes: [p.candidate], scriptRecord: `${p.candidate}.run.json`,
+      reads: [...forwardReads, LIVE], writes: [p.candidate, `${p.candidate}.run.json`], scriptRecord: `${p.candidate}.run.json`,
     },
     {
       id: "sensitivity-3596", runOrder: "V81 7", script: "scripts/model/run_hp_single_year.mjs",
@@ -189,6 +190,12 @@ export function v81Steps({ outDir = "data/model/v81", withStochastic = false, si
       id: "backcast", runOrder: "7.2", script: "scripts/model/validate_backcast.mjs",
       args: ["--base", p.base, "--site-input", p.candidate, "--output", p.modelValidation],
       reads: [p.base, p.candidate, DC2101EW, NEWETHPOP_2011, NEWETHPOP_2021], writes: [p.modelValidation],
+    },
+    {
+      id: "report", runOrder: "report", script: "scripts/model/report_v81_candidate.mjs",
+      args: ["--live", LIVE, "--candidate", p.candidate, "--det-raw", p.detRaw, "--control-totals", p.controlTotals, "--out", p.report],
+      reads: [LIVE, p.candidate, `${p.candidate}.run.json`, p.detRaw, p.controlTotals], writes: [p.report],
+      note: "difference report against the live v8.0 file; scratch, not for publication",
     },
   );
   return steps;

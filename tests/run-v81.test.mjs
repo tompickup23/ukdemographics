@@ -22,7 +22,7 @@ describe("v8.1 run: step order", () => {
       "religion-nativity", "methodology-fixes", "socioeconomic", "supplementary", "english-proficiency",
       "shift-share", "mixing", "nationality-map", "asylum-ethnicity", "schools-compare", "spatial-smoothing",
       "canonicalise", "reconcile",
-      "out-of-sample", "backcast",
+      "out-of-sample", "backcast", "report",
     ]);
   });
 
