@@ -183,7 +183,7 @@ export function applyErrorBands(projections, backtest, { source = {} } = {}) {
     };
   }
   evidence.note =
-    "Coverage of the actual Census 2021 share by bands built the same way on the back-test scale. The published quantile uses every area of its stratum; these splits hold areas out to show how it does on areas it was not fitted on. London leave one borough out holds close to 80 per cent by construction; the inner and outer splits are the test.";
+    "Coverage of the actual Census 2021 share by bands built the same way on the back-test scale. The published quantile uses every area of its stratum; these splits hold areas out to show how it does on areas it was not fitted on. inSamplePublishedWidth scores the same back-test errors against the published 2031 width, which is never narrower than the back-test band. London leave one borough out holds close to 80 per cent by construction; the inner and outer splits are the test.";
   evidence.restRegions = restRegions;
 
   // ---- Scale ----
@@ -250,7 +250,19 @@ export function applyErrorBands(projections, backtest, { source = {} } = {}) {
         backTestAbsErrorP80: r2(p80),
         areasBelowBackTestBand: halves.filter((h, i) => h + 1e-12 < btHalves[i]).length,
       };
+      // Coverage on the tested decade at the published 2031 width: the back-test's
+      // error against q x the published scale. Never below inSample, because the
+      // published scale is never below the back-test scale.
+      const coveredPublished = s.filter((r, i) => Math.abs(r.predicted[g] - r.actual[g]) <= halves[i]).length;
+      evidence[name][g].inSamplePublishedWidth = cell({ covered: coveredPublished, n: s.length });
+      if (coveredPublished < evidence[name][g].inSample.covered) refuse(`${name} ${g}: the published width covers fewer back-test areas than the back-test band`);
     }
+  }
+  // The stated level: in sample, the band as calibrated covers at least that share of
+  // the areas outside London, in every group.
+  for (const g of GROUPS) {
+    const c = evidence.rest[g].inSample;
+    if (c.covered < LEVEL * c.n) refuse(`rest ${g}: the calibrated band covers ${c.covered} of ${c.n} back-test areas, below the stated ${LEVEL * 100} per cent`);
   }
 
   for (const s of Object.values(calibration)) for (const g of GROUPS) { delete s[g]._q; delete s[g]._bt; delete s[g]._pub; }

@@ -283,13 +283,28 @@ describe("apply_error_bands on a synthetic back-test", () => {
     expect(checked).toBe(54 * 6);
   });
 
+  it("covers at least the stated level of back-test areas outside London in sample, and the published width covers no fewer", () => {
+    const ev = doc.rangesMeta.evidence;
+    for (const g of GROUPS) {
+      expect(ev.rest[g].inSample.covered, g).toBeGreaterThanOrEqual(0.8 * ev.rest[g].inSample.n);
+      expect(ev.rest[g].leaveOneRegionOut.n, g).toBe(ev.rest[g].inSample.n);
+      for (const s of ["rest", "london"]) {
+        expect(ev[s][g].inSamplePublishedWidth.n, `${s} ${g}`).toBe(ev[s][g].inSample.n);
+        expect(ev[s][g].inSamplePublishedWidth.covered, `${s} ${g}`).toBeGreaterThanOrEqual(ev[s][g].inSample.covered);
+      }
+    }
+  });
+
   it("scales Other on the back-test decade only, and every other group on the larger of the two", () => {
     for (const s of ["rest", "london"]) {
       for (const g of GROUPS) expect(doc.rangesMeta.calibration[s][g].scale).toBe(g === "other" ? "back-test" : "larger");
     }
     // Moving Other's 2021 share moves its 2011 to 2021 change: Other's ranges must not follow.
     const moved = clone(bt);
-    for (const r of moved.areas) r.actual.other = Math.round((r.actual.other + 5) * 100) / 100;
+    for (const r of moved.areas) {
+      r.actual.other = Math.round((r.actual.other + 5) * 100) / 100;
+      r.predicted.other = Math.round((r.predicted.other + 5) * 100) / 100; // error unchanged
+    }
     const again = applyErrorBands(proj, moved).doc;
     for (const code of Object.keys(doc.areas)) {
       expect(again.areas[code].ranges.years["2031"].other).toEqual(doc.areas[code].ranges.years["2031"].other);
@@ -462,6 +477,15 @@ describe.skipIf(!held)("apply_error_bands on the held v8.1 candidate", () => {
   it("makes no 2031 range narrower than the back-test band for its area, in any stratum or group", () => {
     for (const s of ["rest", "london"]) for (const g of GROUPS) {
       expect(doc.rangesMeta.calibration[s][g].check2031.areasBelowBackTestBand, `${s} ${g}`).toBe(0);
+    }
+  });
+
+  it("covers at least 80 per cent of back-test areas outside London in sample for every group, and reports leave one region out beside it", () => {
+    for (const g of GROUPS) {
+      const ev = doc.rangesMeta.evidence.rest[g];
+      expect(ev.inSample.pct, g).toBeGreaterThanOrEqual(80);
+      expect(ev.inSamplePublishedWidth.covered, g).toBeGreaterThanOrEqual(ev.inSample.covered);
+      expect(ev.leaveOneRegionOut.n, g).toBe(285);
     }
   });
 
