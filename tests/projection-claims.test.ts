@@ -5,6 +5,7 @@ import ledger from "../src/data/lookups/projection-claims.json";
 import projections from "../src/data/live/ethnic-projections.json";
 import outOfSample from "../src/data/live/out-of-sample-validation.json";
 import schoolValidation from "../src/data/live/school-validation.json";
+import newethpop from "../src/data/live/newethpop-validation.json";
 import {
   RULES,
   carriedField,
@@ -42,6 +43,7 @@ const model: ModelOutputs = {
   projections: projections as any,
   outOfSample,
   schoolValidation,
+  newethpop,
 };
 const claims = (ledger as { claims: Claim[] }).claims;
 const texts = new Map<string, string>();
@@ -58,7 +60,7 @@ describe("projection figures ledger: shape", () => {
       ids.add(c.id);
       expect(fs.existsSync(path.resolve(c.file)), c.file).toBe(true);
       expect(["current", "historical", "unreproduced"]).toContain(c.status);
-      expect(["ethnic-projections", "out-of-sample-validation", "school-validation"]).toContain(c.source);
+      expect(["ethnic-projections", "out-of-sample-validation", "school-validation", "newethpop-validation"]).toContain(c.source);
     }
   });
 

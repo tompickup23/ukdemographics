@@ -20,6 +20,7 @@ import { ETHNIC_PALETTE } from "./ethnic-palette";
 import { getAreaDensity } from "./area-density";
 import { slugifyAreaName } from "./site";
 import { RANGE_GROUPS, projectionRanges, statedLevel } from "./projection-ranges";
+import { CSV_FLOOR_MARK, lowAtFloor } from "./range-floor";
 
 interface CensusSide {
   year: number;
@@ -209,7 +210,7 @@ export function placeRows(code: string): DownloadRow[] {
           value: central,
           unit: "per cent of residents",
           source_id: "ukd-projection-ranges",
-          source_locator: `stratum=${r.stratum};level=${level}`,
+          source_locator: `stratum=${r.stratum};level=${level}${lowAtFloor(groups[g].low) ? `;${CSV_FLOOR_MARK}` : ""}`,
           low: groups[g].low,
           high: groups[g].high
         } as DownloadRow);

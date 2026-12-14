@@ -1,202 +1,307 @@
+#!/usr/bin/env node
 /**
- * NEWETHPOP Validation: Compare 2021 predictions against Census 2021 actuals.
+ * NEWETHPOP against Census 2021: how far the University of Leeds projection's 2021
+ * year missed the share of each council's population in its WBI group.
  *
- * NEWETHPOP CSV format: row_id, LAD.name, LAD.code, ETH.group, M0..M100p, F0..F100p
- * Each row = one LA × ethnic group, with population by single year of age and sex.
- * ETH.group codes: WBI, WIR, WHO, MIX, IND, PAK, BAN, CHI, OAS, BCA, BAF, OTH
+ * This is this site's own computation from NEWETHPOP's published file. NEWETHPOP did
+ * not publish an error against Census 2021.
+ *
+ * Inputs (held outside git, found through data/model/INPUTS.json and checked by sha256):
+ *   newethpop_population_2021  NEWETHPOP, Population2021_LEEDS2.csv (UK Data Service
+ *                              ReShare 852508): one row per area and ethnic group, persons
+ *                              by sex and single year of age, on 2011 council codes.
+ *   census2021_ts021           ONS Census 2021 table TS021, ethnic group, by council
+ *                              (April 2023 codes), counts of usual residents.
+ *
+ * The group. NEWETHPOP's own ethnic group document (NewETHPOPEthnicgroups.docx, deposited
+ * with ReShare 852508) defines WBI as "White: British, Irish, Gypsy, Irish Traveller" and
+ * maps it to the 2011 England and Wales categories White: English/Welsh/Scottish/Northern
+ * Irish/British, White: Irish and White: Gypsy or Irish Traveller. So WBI is scored against
+ * the Census 2021 count of those three categories together, never against White British
+ * alone. The share's denominator is the sum of all twelve NEWETHPOP groups.
+ *
+ * The areas. Every council with a profile on this site (ethnic-projections.json) is
+ * matched to NEWETHPOP's file:
+ *   direct     the council's code is in NEWETHPOP's file;
+ *   recoded    the council's code was reissued after 2011 with a small boundary change,
+ *              so NEWETHPOP holds it under its 2011 code (scripts/model/geography/
+ *              lad11-successors.json, the model's own lookup);
+ *   merged     the council was formed after 2011 from whole districts: NEWETHPOP's
+ *              predecessor districts are summed (the same lookup, with the April 2023
+ *              changes from src/data/lookups/lad22-to-lad23.json);
+ *   pair       NEWETHPOP projects two councils as one area (City of London with
+ *              Westminster, Cornwall with the Isles of Scilly): the pair is scored once,
+ *              against the two councils' summed Census figures.
+ * The script stops if any council cannot be matched, if any NEWETHPOP group code is not
+ * one of the twelve, if an area lacks a group, or if any group sums to zero.
+ *
+ *   node scripts/validate-newethpop.mjs [--out <file>]
+ *
+ * Writes src/data/live/newethpop-validation.json by default.
  */
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { parseCsv } from "./lib/csv-parser.mjs";
+import { heldPath, loadManifest } from "./model/lib/inputs.mjs";
+import { successors2011 } from "./model/lib/geography.mjs";
 
-const NEWETHPOP_CSV = path.resolve("data/raw/newethpop/extracted/2DataArchive/OutputData/Population/Population2021_LEEDS2.csv");
-const CENSUS_PATH = path.resolve("src/data/live/ethnic-projections.json");
-const OUTPUT_PATH = path.resolve("src/data/live/newethpop-validation.json");
+/** NEWETHPOP's twelve groups, as its ethnic group document lists them. */
+export const NEWETHPOP_GROUPS = ["WBI", "WHO", "MIX", "IND", "PAK", "BAN", "CHI", "OAS", "BLA", "BLC", "OBL", "OTH"];
 
-// Map NEWETHPOP 12 groups to our 6 simplified groups
-const GROUP_MAP = {
-  WBI: "white_british",
-  WIR: "white_other",
-  WHO: "white_other",
-  MIX: "mixed",
-  IND: "asian",
-  PAK: "asian",
-  BAN: "asian",
-  CHI: "asian",
-  OAS: "asian",
-  BCA: "black",
-  BAF: "black",
-  OTH: "other"
+/** The Census 2021 TS021 categories NEWETHPOP's WBI corresponds to. */
+export const TS021 = {
+  total: "Total: All usual residents",
+  whiteBritish: "White: English, Welsh, Scottish, Northern Irish or British",
+  whiteIrish: "White: Irish",
+  gypsyIrishTraveller: "White: Gypsy or Irish Traveller",
 };
 
-if (!existsSync(NEWETHPOP_CSV)) {
-  console.error(`Not found: ${NEWETHPOP_CSV}`);
-  process.exit(1);
+export const GROUP_DEFINITION = {
+  newethpopGroup: "WBI",
+  definition: "White: British, Irish, Gypsy, Irish Traveller",
+  census2021Categories: [TS021.whiteBritish, TS021.whiteIrish, TS021.gypsyIrishTraveller],
+  source:
+    "NEWETHPOP, NewETHPOPEthnicgroups.docx (University of Leeds, UK Data Service ReShare 852508), the document's one table, \"NewETHPOP ethnic groups and how they relate to 2011 ethnic census classifications\", row WBI",
+  denominator: "the sum of all twelve NEWETHPOP groups: " + NEWETHPOP_GROUPS.join(", "),
+};
+
+export const AREA_RULE =
+  "Every council with a profile on this site, matched to NEWETHPOP's file on 2011 codes. Direct: the code is in the file. Recoded: the council's code was reissued after 2011 with a small boundary change, and it is read under its 2011 code (scripts/model/geography/lad11-successors.json). Merged: a council formed after 2011 from whole districts is scored on the sum of NEWETHPOP's predecessor districts. Pair: NEWETHPOP projects City of London with Westminster and Cornwall with the Isles of Scilly as one area each, and each pair is scored once against the two councils' summed Census 2021 counts. Each unit counts once in every summary figure.";
+
+const sumAges = (row, ageColumns) => {
+  let t = 0;
+  for (const c of ageColumns) {
+    const v = row[c] === "" ? NaN : Number(row[c]);
+    if (!Number.isFinite(v)) throw new Error(`NEWETHPOP: ${row["LAD.code"]} ${row["ETH.group"]} column ${c} is not a number: ${row[c]}`);
+    t += v;
+  }
+  return t;
+};
+
+/**
+ * NEWETHPOP's file as a map from its area code (which may join two codes with "+") to
+ * the name and the persons in each of the twelve groups. Throws on an unknown group, an
+ * area without all twelve groups, a repeated group, or a group that sums to zero.
+ */
+export function readNewethpop(text) {
+  const rows = parseCsv(text);
+  if (!rows.length) throw new Error("NEWETHPOP: the file has no rows");
+  const header = Object.keys(rows[0]);
+  for (const col of ["LAD.name", "LAD.code", "ETH.group"]) {
+    if (!header.includes(col)) throw new Error(`NEWETHPOP: no ${col} column`);
+  }
+  const ageColumns = header.filter((h) => /^[MF]\d+p?$/.test(h));
+  if (ageColumns.length !== 202) throw new Error(`NEWETHPOP: expected 202 sex and age columns, found ${ageColumns.length}`);
+  const areas = new Map();
+  const totals = Object.fromEntries(NEWETHPOP_GROUPS.map((g) => [g, 0]));
+  for (const row of rows) {
+    const code = row["LAD.code"];
+    const g = row["ETH.group"];
+    if (!code) throw new Error("NEWETHPOP: a row has no area code");
+    if (!NEWETHPOP_GROUPS.includes(g)) throw new Error(`NEWETHPOP: group code ${g} (area ${code}) is not one of ${NEWETHPOP_GROUPS.join(", ")}`);
+    if (!areas.has(code)) areas.set(code, { name: row["LAD.name"], groups: {} });
+    const a = areas.get(code);
+    if (a.name !== row["LAD.name"]) throw new Error(`NEWETHPOP: ${code} is named both ${a.name} and ${row["LAD.name"]}`);
+    if (g in a.groups) throw new Error(`NEWETHPOP: ${code} has group ${g} twice`);
+    a.groups[g] = sumAges(row, ageColumns);
+    totals[g] += a.groups[g];
+  }
+  for (const [code, a] of areas) {
+    const missing = NEWETHPOP_GROUPS.filter((g) => !(g in a.groups));
+    if (missing.length) throw new Error(`NEWETHPOP: ${code} lacks ${missing.join(", ")}`);
+  }
+  const zero = NEWETHPOP_GROUPS.filter((g) => !(totals[g] > 0));
+  if (zero.length) throw new Error(`NEWETHPOP: group ${zero.join(", ")} sums to zero across the file`);
+  return areas;
 }
 
-// Parse NEWETHPOP CSV
-console.log("Parsing NEWETHPOP Population2021_LEEDS2.csv...");
-const text = readFileSync(NEWETHPOP_CSV, "utf8");
-const lines = text.split("\n").filter((l) => l.trim());
-const header = lines[0].split(",").map((h) => h.replace(/"/g, "").trim());
-
-// Find column indices
-const codeIdx = header.indexOf("LAD.code");
-const nameIdx = header.indexOf("LAD.name");
-const ethIdx = header.indexOf("ETH.group");
-
-// Aggregate total population by area code and simplified ethnic group
-const areas = new Map();
-
-for (let i = 1; i < lines.length; i++) {
-  const cols = lines[i].split(",").map((c) => c.replace(/"/g, "").trim());
-  const rawCode = cols[codeIdx];
-  const ethGroup = cols[ethIdx];
-  const simplified = GROUP_MAP[ethGroup];
-
-  if (!rawCode || !simplified) continue;
-
-  // Handle merged area codes like "E09000001+E09000033"
-  const areaCodes = rawCode.split("+");
-
-  // Sum all age columns (M0..M100p and F0..F100p)
-  let totalPop = 0;
-  for (let j = ethIdx + 1; j < cols.length; j++) {
-    const val = parseFloat(cols[j]);
-    if (!isNaN(val)) totalPop += val;
+/** TS021 counts by council: total and the three categories WBI corresponds to. */
+export function readTs021(text) {
+  const out = new Map();
+  const wanted = new Map(Object.entries(TS021).map(([k, v]) => [v, k]));
+  for (const row of parseCsv(text)) {
+    const key = wanted.get(row.C2021_ETH_20_NAME);
+    if (!key) continue;
+    const code = row.GEOGRAPHY_CODE;
+    if (!out.has(code)) out.set(code, { name: row.GEOGRAPHY_NAME });
+    const v = Number(row.OBS_VALUE);
+    if (!Number.isInteger(v)) throw new Error(`TS021: ${code} ${row.C2021_ETH_20_NAME} is not a count`);
+    out.get(code)[key] = v;
   }
+  for (const [code, c] of out) {
+    for (const k of Object.keys(TS021)) if (c[k] == null) throw new Error(`TS021: ${code} has no ${TS021[k]}`);
+  }
+  return out;
+}
 
-  // Distribute equally among merged codes (rough but reasonable)
-  const popPerCode = totalPop / areaCodes.length;
+const sumGroups = (list) => {
+  const g = Object.fromEntries(NEWETHPOP_GROUPS.map((k) => [k, 0]));
+  for (const a of list) for (const k of NEWETHPOP_GROUPS) g[k] += a.groups[k];
+  return g;
+};
 
-  for (const areaCode of areaCodes) {
-    if (!areas.has(areaCode)) {
-      areas.set(areaCode, {
-        name: cols[nameIdx],
-        total: 0,
-        white_british: 0,
-        white_other: 0,
-        asian: 0,
-        black: 0,
-        mixed: 0,
-        other: 0
-      });
+/**
+ * Units to score: every council in `councils` once, joined to NEWETHPOP's areas by the
+ * rules in AREA_RULE. Throws when a council cannot be matched or a NEWETHPOP area would
+ * be used twice.
+ *
+ * @param {Map<string, {name:string, groups:Record<string,number>}>} nep
+ * @param {Record<string,string>} councils code -> name
+ * @param {Record<string,string[]>} successors current code -> 2011 codes
+ */
+export function buildUnits(nep, councils, successors) {
+  const pairOf = new Map();
+  for (const code of nep.keys()) {
+    if (code.includes("+")) for (const part of code.split("+")) pairOf.set(part, code);
+  }
+  const used = new Map();
+  const units = [];
+  const done = new Set();
+  const use = (nepCode, council) => {
+    if (used.has(nepCode) && used.get(nepCode) !== council) {
+      throw new Error(`NEWETHPOP area ${nepCode} would be scored for both ${used.get(nepCode)} and ${council}`);
     }
-    const area = areas.get(areaCode);
-    area.total += popPerCode;
-    area[simplified] += popPerCode;
+    used.set(nepCode, council);
+  };
+  for (const code of Object.keys(councils).sort()) {
+    if (done.has(code)) continue;
+    if (nep.has(code)) {
+      use(code, code);
+      units.push({ id: code, join: "direct", members: [code], newethpopCodes: [code] });
+    } else if (pairOf.has(code)) {
+      const nepCode = pairOf.get(code);
+      const members = nepCode.split("+");
+      const absent = members.filter((m) => !(m in councils));
+      if (absent.length) throw new Error(`NEWETHPOP pair ${nepCode}: ${absent.join(", ")} has no profile on this site`);
+      use(nepCode, nepCode);
+      units.push({ id: nepCode, join: "pair", members, newethpopCodes: [nepCode] });
+      for (const m of members) done.add(m);
+    } else if (successors[code]) {
+      const preds = successors[code];
+      const absent = preds.filter((p) => !nep.has(p));
+      if (absent.length) throw new Error(`${code} ${councils[code]}: NEWETHPOP has no ${absent.join(", ")}`);
+      for (const p of preds) use(p, code);
+      units.push({ id: code, join: preds.length === 1 ? "recoded" : "merged", members: [code], newethpopCodes: [...preds] });
+    } else {
+      throw new Error(`${code} ${councils[code]}: not in NEWETHPOP's file, in no NEWETHPOP pair and in no successor lookup`);
+    }
+    done.add(code);
   }
+  return units;
 }
 
-console.log(`  ${areas.size} areas parsed from NEWETHPOP`);
+const r3 = (n) => Math.round(n * 1000) / 1000;
 
-// Load Census 2021 actuals
-const census = JSON.parse(readFileSync(CENSUS_PATH, "utf8"));
-console.log(`  ${Object.keys(census.areas).length} areas in Census 2021 data`);
-
-// Compare
-const validation = {
-  source: "NEWETHPOP Leeds2 (ONS-aligned, 2011-based) vs Census 2021 actuals (ONS TS021)",
-  generatedAt: new Date().toISOString(),
-  methodology: "NEWETHPOP projected ethnic populations from 2011 Census base using cohort-component model. Census 2021 provides actual ethnic composition 10 years later. Error = predicted% - actual%.",
-  summary: {},
-  areas: {}
-};
-
-let totalAbsErrorWB = 0;
-let totalAbsErrorAsian = 0;
-let totalSquaredErrorWB = 0;
-let overPredictWBCount = 0;
-let comparedCount = 0;
-let worstOver = { code: "", error: -Infinity };
-let worstUnder = { code: "", error: Infinity };
-
-for (const [areaCode, censusArea] of Object.entries(census.areas)) {
-  const pred = areas.get(areaCode);
-  if (!pred || pred.total < 100) continue;
-
-  const actualPct = censusArea.current.groups;
-  const predPct = {
-    white_british: (pred.white_british / pred.total) * 100,
-    white_other: (pred.white_other / pred.total) * 100,
-    asian: (pred.asian / pred.total) * 100,
-    black: (pred.black / pred.total) * 100,
-    mixed: (pred.mixed / pred.total) * 100,
-    other: (pred.other / pred.total) * 100
+/** Score every unit and summarise. Census counts by council come from `ts021`. */
+export function score(units, nep, ts021, councils) {
+  const rows = units.map((u) => {
+    const g = sumGroups(u.newethpopCodes.map((c) => nep.get(c)));
+    const predictedTotal = NEWETHPOP_GROUPS.reduce((t, k) => t + g[k], 0);
+    const census = { total: 0, whiteBritish: 0, whiteIrish: 0, gypsyIrishTraveller: 0 };
+    for (const m of u.members) {
+      const c = ts021.get(m);
+      if (!c) throw new Error(`TS021 has no ${m} ${councils[m]}`);
+      for (const k of Object.keys(census)) census[k] += c[k];
+    }
+    const actualWBI = census.whiteBritish + census.whiteIrish + census.gypsyIrishTraveller;
+    const predictedWBIPct = (g.WBI / predictedTotal) * 100;
+    const actualWBIPct = (actualWBI / census.total) * 100;
+    const error = predictedWBIPct - actualWBIPct;
+    return {
+      id: u.id,
+      areaName: u.members.map((m) => councils[m]).join(" with "),
+      join: u.join,
+      members: u.members,
+      newethpopCodes: u.newethpopCodes,
+      newethpopNames: u.newethpopCodes.map((c) => nep.get(c).name),
+      predictedWBI: r3(predictedWBIPct),
+      actualWBI: r3(actualWBIPct),
+      errorWBI: r3(error),
+      error,
+      predictedTotal: Math.round(predictedTotal),
+      predictedGroups: Object.fromEntries(NEWETHPOP_GROUPS.map((k) => [k, Math.round(g[k])])),
+      census2021: census,
+    };
+  });
+  const n = rows.length;
+  const abs = rows.map((r) => Math.abs(r.error));
+  const within = (t) => abs.filter((e) => e <= t).length;
+  const byError = [...rows].sort((a, b) => b.error - a.error);
+  const pick = (r) => ({ id: r.id, areaName: r.areaName, predicted: r.predictedWBI, actual: r.actualWBI, error: r.errorWBI });
+  const summary = {
+    unitsScored: n,
+    councilsCovered: rows.reduce((t, r) => t + r.members.length, 0),
+    byJoin: Object.fromEntries(["direct", "recoded", "merged", "pair"].map((j) => [j, rows.filter((r) => r.join === j).length])),
+    meanAbsoluteErrorWBI: r3(abs.reduce((t, e) => t + e, 0) / n),
+    meanErrorWBI: r3(rows.reduce((t, r) => t + r.error, 0) / n),
+    rmseWBI: r3(Math.sqrt(rows.reduce((t, r) => t + r.error * r.error, 0) / n)),
+    overPredictCount: rows.filter((r) => r.error > 0).length,
+    underPredictCount: rows.filter((r) => r.error < 0).length,
+    within1pp: within(1),
+    within2pp: within(2),
+    within5pp: within(5),
+    over10pp: abs.filter((e) => e > 10).length,
+    largestOverPredictions: byError.slice(0, 5).map(pick),
+    largestUnderPrediction: pick(byError[byError.length - 1]),
   };
+  return { summary, rows: rows.map(({ error, ...rest }) => rest) };
+}
 
-  const errorWB = predPct.white_british - actualPct.white_british;
-  const errorAsian = predPct.asian - actualPct.asian;
-  const absErrorWB = Math.abs(errorWB);
+function sha256(buf) {
+  return createHash("sha256").update(buf).digest("hex");
+}
 
-  totalAbsErrorWB += absErrorWB;
-  totalAbsErrorAsian += Math.abs(errorAsian);
-  totalSquaredErrorWB += errorWB * errorWB;
-  comparedCount++;
+/** Read a held input named in data/model/INPUTS.json, refusing changed bytes. */
+function readInput(manifest, id) {
+  const input = manifest.inputs.find((i) => i.id === id);
+  if (!input) throw new Error(`data/model/INPUTS.json has no input ${id}`);
+  const file = existsSync(path.resolve(input.path)) ? path.resolve(input.path) : heldPath(manifest, input);
+  if (!existsSync(file)) throw new Error(`${id}: neither ${input.path} nor ${file} exists`);
+  const buf = readFileSync(file);
+  const got = sha256(buf);
+  if (got !== input.sha256) throw new Error(`${id}: sha256 ${got} is not the ${input.sha256} INPUTS.json pins`);
+  return { text: buf.toString("utf8"), input };
+}
 
-  if (errorWB > 0) overPredictWBCount++;
-  if (errorWB > worstOver.error) worstOver = { code: areaCode, name: censusArea.areaName, error: errorWB, predicted: predPct.white_british, actual: actualPct.white_british };
-  if (errorWB < worstUnder.error) worstUnder = { code: areaCode, name: censusArea.areaName, error: errorWB, predicted: predPct.white_british, actual: actualPct.white_british };
-
-  validation.areas[areaCode] = {
-    areaName: censusArea.areaName,
-    predictedWB: r(predPct.white_british),
-    actualWB: r(actualPct.white_british),
-    errorWB: r(errorWB),
-    absErrorWB: r(absErrorWB),
-    predictedAsian: r(predPct.asian),
-    actualAsian: r(actualPct.asian),
-    errorAsian: r(errorAsian),
-    predictedBlack: r(predPct.black),
-    actualBlack: r(actualPct.black),
-    predictedTotal: Math.round(pred.total),
-    actualTotal: censusArea.current.total_population
+function main(argv) {
+  const outIdx = argv.indexOf("--out");
+  const out = path.resolve(outIdx >= 0 ? argv[outIdx + 1] : "src/data/live/newethpop-validation.json");
+  const manifest = loadManifest();
+  const nepIn = readInput(manifest, "newethpop_population_2021");
+  const tsIn = readInput(manifest, "census2021_ts021");
+  const nep = readNewethpop(nepIn.text);
+  const ts021 = readTs021(tsIn.text);
+  const projections = JSON.parse(readFileSync(path.resolve("src/data/live/ethnic-projections.json"), "utf8"));
+  const councils = Object.fromEntries(Object.entries(projections.areas).map(([c, a]) => [c, a.areaName]));
+  for (const c of Object.keys(councils)) {
+    if (!ts021.has(c)) throw new Error(`TS021 has no ${c} ${councils[c]}`);
+    const wb = projections.areas[c].current?.groups_absolute?.white_british;
+    if (wb != null && wb !== ts021.get(c).whiteBritish) {
+      throw new Error(`${c}: TS021 White British ${ts021.get(c).whiteBritish} differs from ethnic-projections.json ${wb}`);
+    }
+  }
+  const units = buildUnits(nep, councils, successors2011());
+  const { summary, rows } = score(units, nep, ts021, councils);
+  if (summary.councilsCovered !== Object.keys(councils).length) {
+    throw new Error(`scored ${summary.councilsCovered} councils, but ${Object.keys(councils).length} have a profile`);
+  }
+  const doc = {
+    source:
+      "This site's own computation: NEWETHPOP's 2021 projection (University of Leeds, LEEDS2 variant, UK Data Service ReShare 852508) against ONS Census 2021 table TS021. NEWETHPOP did not publish an error against Census 2021.",
+    generated: new Date().toISOString().slice(0, 10),
+    script: "scripts/validate-newethpop.mjs",
+    inputs: [nepIn.input, tsIn.input].map((i) => ({ id: i.id, title: i.title, publisher: i.publisher, path: i.path, sha256: i.sha256 })),
+    groupDefinition: GROUP_DEFINITION,
+    areaRule: AREA_RULE,
+    measure:
+      "Error = NEWETHPOP's projected WBI share of its 2021 population minus the Census 2021 share of usual residents who are White British, White Irish or White Gypsy or Irish Traveller, in percentage points. Positive means NEWETHPOP projected the share too high.",
+    summary,
+    units: Object.fromEntries(rows.map((r) => [r.id, r])),
   };
+  writeFileSync(out, JSON.stringify(doc, null, 2) + "\n", "utf8");
+  console.log(`Wrote ${out}: ${summary.unitsScored} units covering ${summary.councilsCovered} councils`);
+  console.log(JSON.stringify(summary, null, 2));
 }
 
-function r(n) { return Math.round(n * 100) / 100; }
-
-validation.summary = {
-  areasCompared: comparedCount,
-  meanAbsoluteErrorWB: r(totalAbsErrorWB / comparedCount),
-  meanAbsoluteErrorAsian: r(totalAbsErrorAsian / comparedCount),
-  rmseWB: r(Math.sqrt(totalSquaredErrorWB / comparedCount)),
-  biasDirection: overPredictWBCount > comparedCount / 2
-    ? `Over-predicted WB in ${overPredictWBCount}/${comparedCount} areas (model underestimated diversity growth)`
-    : `Under-predicted WB in ${comparedCount - overPredictWBCount}/${comparedCount} areas (model overestimated diversity growth)`,
-  overPredictWBCount,
-  underPredictWBCount: comparedCount - overPredictWBCount,
-  worstOverPrediction: worstOver.code ? { ...worstOver, error: r(worstOver.error), predicted: r(worstOver.predicted), actual: r(worstOver.actual) } : null,
-  worstUnderPrediction: worstUnder.code ? { ...worstUnder, error: r(worstUnder.error), predicted: r(worstUnder.predicted), actual: r(worstUnder.actual) } : null
-};
-
-console.log("\n=== NEWETHPOP VALIDATION RESULTS ===");
-console.log(`Areas compared: ${comparedCount}`);
-console.log(`Mean Absolute Error (WB%): ${validation.summary.meanAbsoluteErrorWB}pp`);
-console.log(`Mean Absolute Error (Asian%): ${validation.summary.meanAbsoluteErrorAsian}pp`);
-console.log(`RMSE (WB%): ${validation.summary.rmseWB}pp`);
-console.log(`Bias: ${validation.summary.biasDirection}`);
-if (worstOver.code) console.log(`Worst WB over-prediction: ${worstOver.name} (pred ${r(worstOver.predicted)}%, actual ${r(worstOver.actual)}%, error +${r(worstOver.error)}pp)`);
-if (worstUnder.code) console.log(`Worst WB under-prediction: ${worstUnder.name} (pred ${r(worstUnder.predicted)}%, actual ${r(worstUnder.actual)}%, error ${r(worstUnder.error)}pp)`);
-
-// Top 10 worst predictions
-const ranked = Object.entries(validation.areas)
-  .sort((a, b) => b[1].absErrorWB - a[1].absErrorWB)
-  .slice(0, 15);
-
-console.log("\nTop 15 worst WB% predictions:");
-for (const [code, area] of ranked) {
-  console.log(`  ${area.areaName}: predicted ${area.predictedWB}%, actual ${area.actualWB}%, error ${area.errorWB > 0 ? "+" : ""}${area.errorWB}pp`);
-}
-
-// Accuracy distribution
-const errors = Object.values(validation.areas).map((a) => a.absErrorWB);
-const within1pp = errors.filter((e) => e <= 1).length;
-const within2pp = errors.filter((e) => e <= 2).length;
-const within5pp = errors.filter((e) => e <= 5).length;
-console.log(`\nAccuracy distribution:`);
-console.log(`  Within 1pp: ${within1pp}/${comparedCount} (${r(within1pp/comparedCount*100)}%)`);
-console.log(`  Within 2pp: ${within2pp}/${comparedCount} (${r(within2pp/comparedCount*100)}%)`);
-console.log(`  Within 5pp: ${within5pp}/${comparedCount} (${r(within5pp/comparedCount*100)}%)`);
-
-writeFileSync(OUTPUT_PATH, JSON.stringify(validation, null, 2), "utf8");
-console.log(`\nWritten ${OUTPUT_PATH}`);
+if (import.meta.url === `file://${process.argv[1]}`) main(process.argv.slice(2));

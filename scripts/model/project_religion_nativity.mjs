@@ -1,14 +1,28 @@
 /**
- * Religion and Nativity Projections using Hamilton-Perry CCRs.
+ * Religion and country of birth trend extrapolations. NOT a projection from the
+ * ethnic model, and not shown on the site.
  *
- * Same methodology as ethnic projections:
- * CCR(religion, LA) = Pop(religion, LA, 2021) / Pop(religion, LA, 2011)
- * Project forward in 10-year steps.
+ * What it does: for each council it takes the ratio of each group's Census 2021
+ * count to its Census 2011 count (religion: KS209 and TS030, shrunk towards the
+ * national ratio and capped at 0.1 to 3.0; country of birth: KS204 and TS004,
+ * UK-born capped at 0.8 to 1.2 and foreign-born at 0.8 to 2.0) and multiplies the
+ * 2021 count by that same ratio three times for 2031, 2041 and 2051. There are no
+ * ages, no births or deaths, and nothing is read from the ethnic projection.
  *
- * Religion categories: No religion, Christian, Buddhist, Hindu, Jewish, Muslim, Sikh, Other
- * Nativity categories: UK-born, Europe, Africa, Middle East & Asia, Americas, Other
+ * Why it is not published (December 2026): the result cannot be squared with the
+ * ethnic model. In 226 of 307 councils the 2051 foreign-born share plus the model
+ * v8.1 2051 White British share exceeds 100% (Chichester 47.2 plus 82.8). Place
+ * pages show the observed Census 2011 and 2021 figures only, and
+ * tests/no-birthplace-religion-projection.test.ts fails a built page or CSV that
+ * shows a 2031, 2041 or 2051 country of birth or religion figure. The fields are
+ * still written to ethnic-projections.json (religion, muslimPct2051, nativity,
+ * foreignBornPct2021, foreignBornPct2051) because the figures ledger re-derives a
+ * finding sentence from `religion`, and because later steps build on them
+ * (impactProjections.housingDemand, and through it the exposure index in
+ * generate_national_dashboards.mjs). Rebuilding them properly from the cohort run
+ * is the owner's call.
  *
- * Output: Extends ethnic-projections.json with religion + nativity fields
+ * Output: extends ethnic-projections.json with religion + nativity fields.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -231,9 +245,8 @@ for (const [code, area] of Object.entries(existing.areas)) {
   }
 }
 
-// Deliberately does NOT set modelVersion. This script projects religion and
-// nativity FROM the ethnic projections; it is a consumer of the model, not the
-// model. It previously stamped "5.1-single-year-hp-religion-nativity" over
+// Deliberately does NOT set modelVersion. This script extrapolates religion and
+// country of birth from its own Census ratios; it is not part of the model. It previously stamped "5.1-single-year-hp-religion-nativity" over
 // whatever run_hp_single_year.mjs had written, so the published file reported a
 // model version three releases behind the projections it actually contained, and
 // the version stamp could silently depend on which script happened to run last.

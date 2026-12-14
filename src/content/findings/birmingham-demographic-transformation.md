@@ -88,7 +88,7 @@ Four things drive this.
 
 **Fertility.** White British crude fertility rate nationally: 1.31 children per woman, computed from ONS 2024 births by ethnicity against Census 2021 women aged 15 to 44. Pakistani: 2.52. Birmingham's Pakistani population is 17.0%. That fertility gap compounds every year. Every cohort is less White British than the last.
 
-**Age structure.** Birmingham's White British population skews older. The younger cohorts are already majority non-White-British. White British pupils are 24.0% of the city's school roll in 2025/26, against 42.9% of the population. The demographic wave is already in the system.
+**Age structure.** Birmingham's White British population skews older. The younger cohorts are already majority non-White-British. White British pupils are 24.0% of the city's pupils whose ethnicity is recorded in 2025/26, against 42.9% of the population. The demographic wave is already in the system.
 
 **White flight.** Birmingham gained 71,877 residents between the two Censuses and lost 79,006 White British ones, from 570,217 to 491,211. Every other broad group grew. Census 2021 origin-destination data is not in this site's dataset, so this piece names no destination.
 

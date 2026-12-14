@@ -60,9 +60,12 @@ const COMPONENTS = [
   },
   {
     key: 'housingPressure',
-    name: 'Foreign-born growth',
-    input: 'Change in foreign-born share, 2021 to 2051',
-    source: 'ONS Census 2021 TS004 and Census 2011 KS204 country of birth via NOMIS, projected by the Hamilton-Perry method',
+    name: 'Foreign-born trend carried forward',
+    input: 'Change in the foreign-born share, 2021 to 2051, from each council\'s 2011 to 2021 change in foreign-born residents carried forward at the same rate to 2051',
+    // Corrected December 2026: this input is not from the Hamilton-Perry model. It is
+    // the trend extrapolation in scripts/model/project_religion_nativity.mjs, which the
+    // place pages no longer show. Whether the index keeps it is the owner's decision.
+    source: 'ONS Census 2011 KS204 and Census 2021 TS004 country of birth. Each council\'s ratio of foreign-born residents in 2021 to 2011 (capped at 2.0) and of UK-born residents (capped between 0.8 and 1.2) is applied three more times, to 2051. It is a trend carried forward, not a Hamilton-Perry projection and not linked to the ethnic model, and the site does not publish the share it produces',
     multiplier: '0.5',
     capAt: 'A change of 40pp',
   },
@@ -89,7 +92,7 @@ const CUTOFFS = [
   description={`Demographic change and service exposure scoring for ${totalAreas} local authorities, with the full formula and its limits. ${high.length} areas score in the high exposure band.`}
 >
   <h1>Demographic change and service exposure index</h1>
-  <p class="desc">A composite score from 0 to 100 built from five capped components: White British share change, asylum support rate, EAL demand growth, non-English main language, and foreign-born growth. It measures exposure to demographic change. It does not measure service cost, service capacity, or observed demand.</p>
+  <p class="desc">A composite score from 0 to 100 built from five capped components: White British share change, asylum support rate, EAL demand growth, non-English main language, and the foreign-born trend carried forward. It measures exposure to demographic change. It does not measure service cost, service capacity, or observed demand.</p>
 
   <div class="stat-card-row">
     <StatCard value={high.length.toString()} label="High exposure" accent="var(--coral)" />
@@ -185,7 +188,7 @@ const CUTOFFS = [
     <li><strong>Two of the five components are levels, not changes.</strong> The asylum support rate and the non-English main language share are both stocks: what an area holds now, measured once. The other three are changes over time. An area with a large settled population whose main language is not English scores on that component whether or not anything there is changing, and the two kinds of measure are added together as though they were the same kind.</li>
     <li><strong>The index has not been validated against observed service demand.</strong> No comparison has been made against NHS interpreter spend, school place pressure, waiting lists, adult social care caseloads, or any other measure of what services actually deliver. The score has never been tested against an outcome.</li>
     <li><strong>It measures exposure, not cost or capacity.</strong> A high score means the area is projected to see fast demographic change on these five measures. It does not follow that services there cost more, are under more strain, or are failing. Demographic change is not shown here to cause service pressure, and this page does not claim that it does.</li>
-    <li><strong>The components use different time horizons.</strong> White British share change runs 2021 to 2041, foreign-born change runs 2021 to 2051, the non-English main language share is a Census 2021 observation, and the asylum and school inputs are later single snapshots. They are summed as though they were comparable.</li>
+    <li><strong>The components use different time horizons.</strong> White British share change runs 2021 to 2041, the foreign-born trend is the 2011 to 2021 change carried forward to 2051, the non-English main language share is a Census 2021 observation, and the asylum and school inputs are later single snapshots. They are summed as though they were comparable.</li>
     <li><strong>Direction is discarded.</strong> The White British share component uses the absolute change, so an area where the share rises scores the same as one where it falls by the same amount.</li>
   </ul>
 

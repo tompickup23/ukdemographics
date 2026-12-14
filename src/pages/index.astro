@@ -59,14 +59,9 @@ const areasBelow50by2061 = below2061.count;
 // exclude areas for reasons of its own, but it is not what fixed this.
 const publicAreaCodes = new Set(publicAreas.map((a) => a.areaCode));
 const allAreaCodes = Object.keys(projData.areas).filter((c) => publicAreaCodes.has(c));
-const muslimMajority2051 = allAreaCodes.filter(code => {
-  const mp = projData.areas[code]?.muslimPct2051;
-  return mp && mp > 50;
-}).length;
-const foreignBornMajority2051 = allAreaCodes.filter(code => {
-  const fb = projData.areas[code]?.nativity?.["2051"]?.foreignBornPct;
-  return fb && fb > 50;
-}).length;
+// No religion or country of birth projection is shown here (December 2026): the
+// series in ethnic-projections.json compound each council's 2011 to 2021 ratio and
+// are not part of the ethnic model. tests/no-birthplace-religion-projection.test.ts.
 
 // National population-weighted White British shares for the projected years, on the
 // two rules set out in src/lib/national-share.ts: each year divides by the population
@@ -362,11 +357,6 @@ function findingColor(verdict: string): string {
         <span class="impact-label">of {below2051.covered} areas below 50% White British by 2051</span>
         <span class="impact-context">{areasBelow50by2061} of the {below2061.covered} areas the model reaches by 2061. Click any area for its 2011 to 2061 trajectory.</span>
       </div>
-      <div class="impact-item">
-        <span class="impact-number">{foreignBornMajority2051}</span>
-        <span class="impact-label">areas projected foreign-born majority by 2051</span>
-        <span class="impact-context">{muslimMajority2051} projected Muslim majority by 2051.</span>
-      </div>
     </div>
     <p class="impact-source">Population: ONS mid-year estimates. Ethnicity: Census 2011 and 2021 observed. 2051 and 2061 projected by Hamilton-Perry CCR model v{modelVersion} for all {fmtInt(totalAreas)} councils. Projecting 2021 from 2011 with the same method and scoring it against Census 2021, the model missed the White British share by {fix2(btAll.mae)} percentage points on average across {backTest.areasScored} councils, with a bias of {signed2(btAll.bias)} points, and by {fix2(btLondon.mae)} points in the {btLondon.n} London boroughs. That test held each council to its actual 2021 population, so it is a best case. Areas where the model diverged are withheld. <a href="/methodology/">Full methodology &rarr;</a></p>
   </section>
@@ -393,16 +383,6 @@ function findingColor(verdict: string): string {
           value={areasBelow50by2061.toString()}
           label={`areas WBI under 50% by 2061, of ${below2061.covered} projected`}
           accent="var(--accent-3)"
-        />
-        <StatCard
-          value={muslimMajority2051.toString()}
-          label="areas projected Muslim majority by 2051"
-          accent="var(--accent-3)"
-        />
-        <StatCard
-          value={foreignBornMajority2051.toString()}
-          label="areas projected foreign-born majority by 2051"
-          accent="var(--accent)"
         />
       </div>
 
@@ -447,7 +427,7 @@ function findingColor(verdict: string): string {
       <span class="chip accent" style="margin-bottom: 0.5rem;">Explore the data</span>
       <h2 class="section-title">What does your area look like in 2051?</h2>
       <p class="section-desc" style="max-width: 600px;">
-        {fmtInt(totalAreas)} local authority profiles. Demographic projections to 2061, religion, nativity, shift-share analysis, school data, economic profiles.
+        {fmtInt(totalAreas)} local authority profiles. Ethnic group projections to 2061, religion and country of birth from the Census, shift-share analysis, school data, economic profiles.
       </p>
       <div class="future-search">
         <input

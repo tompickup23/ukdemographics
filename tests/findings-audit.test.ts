@@ -247,7 +247,7 @@ describe("Birmingham finding against the projection and Census files", () => {
     const [tfrW, tfrP] = [grab(text, /fertility rate nationally: ([\d.]+) children/, "WBI TFR")[0], grab(text, /Pakistani: ([\d.]+)\. Birmingham/, "PAK TFR")[0]];
     expect(Number(tfrW)).toBe((fertility as any).empiricalTFR.WBI);
     expect(Number(tfrP)).toBe((fertility as any).empiricalTFR.PAK);
-    const [pupils, year] = grab(text, /White British pupils are ([\d.]+)% of the city's school roll in (\d{4}\/\d{2})/, "school");
+    const [pupils, year] = grab(text, /White British pupils are ([\d.]+)% of the city's pupils whose ethnicity is recorded in (\d{4}\/\d{2})/, "school");
     expect(text).toContain(`DfE School Census ${year}`);
     expect(Number(pupils)).toBe(b.schoolEthnicity.groups["White British"]);
     expect(year).toBe(b.schoolEthnicity.year);
@@ -357,17 +357,24 @@ describe("fertility findings against fertility-rates.json", () => {
 describe("NEWETHPOP finding against newethpop-validation.json", () => {
   const raw = read("newethpop-validation-2021");
   const text = prose(raw);
-  const errs = Object.values((newethpop as any).areas).map((a: any) => a.errorWB as number);
+  const units = Object.values((newethpop as any).units) as any[];
+  const errs = units.map((a) => a.errorWBI as number);
   const within = (k: number) => errs.filter((e) => Math.abs(e) <= k).length;
 
   it("gives the summary measures and the accuracy distribution", () => {
-    const [over, of, share] = grab(text, /over-predicted White British population share in (\d+) of (\d+) areas \((\d+)%\)/, "over");
+    const [over, of, share] = grab(text, /over-predicted the White British and Irish share in (\d+) of (\d+) areas \((\d+)%\)/, "over");
     expect(Number(over)).toBe(errs.filter((e) => e > 0).length);
     expect(Number(of)).toBe(errs.length);
     expect(share).toBe(pct(Number(over), errs.length, 0));
+    expect(raw).toContain(`in ${share}% of areas"`);
+    expect(raw).toContain(`in ${over} of the ${of} areas it covers`);
     const [mae, rmse] = grab(text, /Mean absolute error: ([\d.]+) percentage points\. RMSE: ([\d.]+)pp/, "MAE");
     expect(mae).toBe(r(errs.reduce((s, e) => s + Math.abs(e), 0) / errs.length, 2));
+    expect(raw).toContain(`stat_value: "${mae}pp"`);
+    expect(raw).toContain(`Census 2021 (${errs.length} areas)"`);
     expect(rmse).toBe(r(Math.sqrt(errs.reduce((s, e) => s + e * e, 0) / errs.length), 2));
+    const [w1] = grab(text, /(\d+)% of areas were accurate to within 1 percentage point/, "within 1 lead");
+    expect(w1).toBe(pct(within(1), errs.length, 0));
     for (const [k, re] of [[1, /Within 1pp: (\d+) areas \((\d+)%\)/], [2, /Within 2pp: (\d+) areas \((\d+)%\)/], [5, /Within 5pp: (\d+) areas \((\d+)%\)/]] as const) {
       const [count, p] = grab(text, re, `within ${k}`);
       expect(Number(count)).toBe(within(k));
@@ -376,31 +383,49 @@ describe("NEWETHPOP finding against newethpop-validation.json", () => {
     const [o10, p10] = grab(text, /Over 10pp error: (\d+) areas \((\d+)%\)/, "over 10");
     expect(Number(o10)).toBe(errs.filter((e) => Math.abs(e) > 10).length);
     expect(p10).toBe(pct(Number(o10), errs.length, 0));
-    const [avg] = grab(text, /by an average of (\d+) percentage points/, "bias");
-    expect(avg).toBe(r(errs.reduce((s, e) => s + e, 0) / errs.length, 0));
+    const [avg] = grab(text, /White British and Irish share by an average of ([\d.]+) percentage points/, "bias");
+    expect(avg).toBe(r(errs.reduce((s, e) => s + e, 0) / errs.length, 1));
+    // Every council with a profile is in exactly one unit.
+    const members = units.flatMap((u) => u.members);
+    expect(new Set(members).size).toBe(members.length);
+    expect(members.sort()).toEqual(Object.keys(areas).sort());
+    expect(grab(text, /That makes (\d+) areas covering all (\d+) councils/, "units").map(Number)).toEqual([units.length, members.length]);
   });
 
-  it("lists the five worst misses in order", () => {
-    const worst = Object.values((newethpop as any).areas).sort((a: any, b: any) => b.errorWB - a.errorWB).slice(0, 5) as any[];
-    const rows = [...text.matchAll(/- ([A-Z][A-Za-z& ]+): predicted ([\d.]+)%(?: WBI)?, actual ([\d.]+)%\. Error \+([\d.]+)pp/g)];
+  it("lists the five largest over-predictions in order, and the largest the other way", () => {
+    const sorted = [...units].sort((a, b) => b.errorWBI - a.errorWBI);
+    const rows = [...text.matchAll(/- ([A-Z][A-Za-z& ]+): predicted ([\d.]+)%(?: White British and Irish)?, actual ([\d.]+)%\. Error \+([\d.]+)pp/g)];
     expect(rows.length).toBe(5);
     rows.forEach((m, i) => {
-      expect(m[1].replace("&", "and")).toBe(worst[i].areaName);
-      expect(m[2]).toBe(r(worst[i].predictedWB));
-      expect(m[3]).toBe(r(worst[i].actualWB));
-      expect(m[4]).toBe(r(worst[i].errorWB));
+      expect(m[1].replace("&", "and")).toBe(sorted[i].areaName);
+      expect(m[2]).toBe(r(sorted[i].predictedWBI));
+      expect(m[3]).toBe(r(sorted[i].actualWBI));
+      expect(m[4]).toBe(r(sorted[i].errorWBI));
     });
+    const last = sorted[sorted.length - 1];
+    const [name, p, a] = grab(text, /The largest miss the other way was ([A-Za-z ]+): predicted ([\d.]+)%, actual ([\d.]+)%/, "under");
+    expect([name, p, a]).toEqual([last.areaName, r(last.predictedWBI), r(last.actualWBI)]);
     const s = (oos as any).summary.white_british;
     const [mae, count, bias] = grab(text, /the same test misses by ([\d.]+)pp across all (\d+) councils, with a bias of \+([\d.]+)pp/, "own model");
     expect(mae).toBe(r(s.mae, 2));
     expect(Number(count)).toBe((oos as any).areasScored);
     expect(bias).toBe(r(s.bias, 2));
-    // The like-for-like comparison runs the same method with no cap, on NEWETHPOP's areas.
+    // The comparison runs the same method with no cap, on NEWETHPOP's areas, on a different measure.
     const c = (oos as any).newethpopComparison;
-    const [um, un, nm] = grab(text, /by ([\d.]+) percentage points on average across the same (\d+) areas, against NEWETHPOP's ([\d.]+)pp/, "uncapped");
+    expect(c.measures.same).toBe(false);
+    const [um, un, uo] = grab(text, /miss the White British share by ([\d.]+) percentage points on average across the same (\d+) areas, and over-predict it in (\d+) of them/, "uncapped");
     expect(um).toBe(r(c.model.mae, 2));
     expect(Number(un)).toBe(c.areas);
-    expect(nm).toBe(r(c.newethpop.mae, 2));
+    expect(Number(uo)).toBe(c.model.overPredict);
+    expect(r(c.newethpop.mae, 2)).toBe(r((newethpop as any).summary.meanAbsoluteErrorWBI, 2));
+    expect(text).toContain("That is not the same measure as NEWETHPOP's");
+  });
+
+  it("names the group definition and says the error is this site's own", () => {
+    expect((newethpop as any).groupDefinition.definition).toBe("White: British, Irish, Gypsy, Irish Traveller");
+    expect(text).toContain(`"${(newethpop as any).groupDefinition.definition}"`);
+    expect(text).toContain("this site's own computation");
+    expect(text).not.toMatch(/NOMIS API/i);
   });
 });
 

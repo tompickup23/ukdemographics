@@ -26,7 +26,7 @@ import ShiftShareChart from "../../components/ShiftShareChart.astro";
 import { crossingDecade, decadePhrase } from "../../lib/crossing";
 import {
   getEthnicProjection,
-  getReligionData, getNativityData,
+  getReligionData,
   getShiftShareData, getDiversityIndex,
   getEthnicCompositionTimeline,
 } from "../../lib/ethnic-projections";
@@ -120,7 +120,6 @@ const ukPlacesUrl = ukPlacesRecord ? `https://ukplaces.co.uk/places/${ukPlacesRe
 // Demographic data
 const ethnicProjection = getEthnicProjection(area.areaCode);
 const religionData = getReligionData(area.areaCode);
-const nativityData = getNativityData(area.areaCode);
 const shiftShareData = getShiftShareData(area.areaCode);
 const diversityIndex = getDiversityIndex(area.areaCode);
 
@@ -427,49 +426,34 @@ const btNational = backTest.summary.white_british;
 const btLondon = backTest.london.white_british;
 const btWay = (bias: number) => (bias > 0 ? "high" : "low");
 
-const relChartLines = religionData
-  ? (() => {
-      const groups = [
-        { key: "Christian", color: "#7dd3fc", label: "Christian" },
-        { key: "No religion", color: "#6b7280", label: "No religion" },
-        { key: "Muslim", color: "var(--warning)", label: "Muslim" },
-        { key: "Hindu", color: "#a78bfa", label: "Hindu" },
-        { key: "Sikh", color: "var(--positive)", label: "Sikh" },
-      ];
-      // Derived from the same projection, so it inherits the same horizon.
-      const years = [2021, 2031, 2041, 2051].filter(
-        (y) => (religionData as any)[y] && (y === 2021 || (projHorizon !== null && y <= projHorizon))
-      );
-      return groups
-        .filter((g) => years.some((y) => ((religionData as any)[y]?.[g.key] ?? 0) > 3))
-        .map((g) => ({
-          label: g.label,
-          color: g.color,
-          points: years.map((y) => ({ year: y, value: (religionData as any)[y]?.[g.key] ?? 0 })),
-        }));
-    })()
+// Religion and country of birth show the two censuses only (December 2026). The
+// 2031 to 2051 series in ethnic-projections.json (religion, nativity, muslimPct2051,
+// foreignBornPct2051) come from scripts/model/project_religion_nativity.mjs, which
+// compounds each council's 2011 to 2021 ratio three times with no ages, births or
+// deaths and no link to the ethnic model. In 226 of 307 councils its 2051 foreign-born
+// share plus the model's 2051 White British share exceeds 100%. Nothing on this page
+// reads a projected year of either; tests/no-birthplace-religion-projection.test.ts
+// fails a built page or CSV that shows one.
+const RELIGION_ORDER = ["Christian", "No religion", "Muslim", "Hindu", "Sikh", "Jewish", "Buddhist", "Other religion"];
+const religion2021 = (religionData as any)?.["2021"] as Record<string, number> | undefined;
+const religionRows = religion2021
+  ? RELIGION_ORDER.filter((g) => typeof religion2021[g] === "number").map((g) => ({ label: g, pct: religion2021[g] }))
   : [];
-
-const natChartLines = nativityData
-  ? (() => {
-      // Derived from the same projection, so it inherits the same horizon.
-      const years = [2021, 2031, 2041, 2051].filter(
-        (y) => (nativityData as any)[y] && (y === 2021 || (projHorizon !== null && y <= projHorizon))
-      );
-      return [
-        {
-          label: "UK-born",
-          color: "var(--accent)",
-          points: years.map((y) => ({ year: y, value: (nativityData as any)[y].ukBornPct })),
-        },
-        {
-          label: "Foreign-born",
-          color: "var(--warning)",
-          points: years.map((y) => ({ year: y, value: (nativityData as any)[y].foreignBornPct })),
-        },
-      ];
-    })()
-  : [];
+// Country of birth: Census 2011 (KS204EW) and Census 2021 (TS012), from the same
+// file as the "How this place changed" section below. Councils whose code changed
+// between the censuses are not in that file and have no section, as before.
+const birthplaceObserved = cobChange && cobChange.population2011 > 0 && cobChange.byGroup?.UK
+  ? {
+      uk2011: cobChange.byGroup.UK.pctOfPop2011 as number,
+      uk2021: cobChange.byGroup.UK.pctOfPop2021 as number,
+      non2011: cobChange.nonUkBornPct2011 as number,
+      non2021: cobChange.nonUkBornPct2021 as number,
+    }
+  : null;
+const ppChange = (a: number, b: number) => {
+  const d = Math.round((b - a) * 10) / 10;
+  return d === 0 ? "no change" : `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(1)}pp`;
+};
 
 const canonicalUrl = buildAbsoluteUrl(`/places/${slugifyAreaName(area.areaName)}/`);
 // Search listing: every place page uses the format that won the October 2026
@@ -484,8 +468,8 @@ const placeListing = buildPlaceListing({
   areaName: displayName,
   censusYear: censusYear(),
   projectionTo: ethnicProjection && ethChartLines.length > 0 ? listingHorizon(area.areaCode) : null,
-  hasReligion: !!religionData,
-  hasCountryOfBirth: !!nativityData,
+  hasReligion: religionRows.length > 0,
+  hasCountryOfBirth: !!birthplaceObserved,
   arrivalsSince: firstArrivalIdx >= 0 ? ninoHistoricalYears[firstArrivalIdx] ?? null : null,
   hasHousing: !!(hmo || ctSpd || housing?.dataAvailable),
   hasSchools: !!(school?.dataAvailable || (ealDistrict && ealDistrict.totalPupils > 0)),
@@ -667,8 +651,8 @@ const renderedSections = new Set(Object.entries({
   "ethnic-composition": !!(ethnicProjection && ethChartLines.length > 0),
   "shift-share": !!(shiftShareData && typeof shiftShareData.totalChangePp === "number" && typeof shiftShareData.nationalEffectPp === "number" && typeof shiftShareData.structuralEffectPp === "number" && typeof shiftShareData.localEffectPp === "number"),
   "diversity": !!diversityIndex,
-  "religion": !!religionData,
-  "nativity": !!nativityData,
+  "religion": religionRows.length > 0,
+  "nativity": !!birthplaceObserved,
   "english": !!(censusEnglish || language?.dataAvailable),
   "pressure": !!pressure,
   "nino": !!(nino && nino.totalRollingYear > 0),
@@ -1035,72 +1019,57 @@ const contentsGroups = SECTION_GROUPS
     </section>
   )}
 
-  <!-- Religion -->
-  {religionData && (
+  <!-- Religion: Census 2021 only -->
+  {religionRows.length > 0 && (
     <section class="section" id="religion">
       <h2>Religion</h2>
-      <p class="section-desc">Census 2021 religious composition with projections to 2051.</p>
-      {relChartLines.length > 0 ? (
-        <div class="chart-holder">
-          <ProjectionChart
-            title="Religious composition trajectory"
-            lines={relChartLines}
-            nowYear={2021}
-            yLabel="%"
-            source="Census 2021 (ONS) observed; later years projected from the Hamilton-Perry ethnic projection."
-          />
-        </div>
-      ) : (
-        <div class="data-grid">
-          {Object.entries(religionData).filter(([k]) => k !== "source").slice(0, 8).map(([religion, pct]) => (
-            <div class="data-item">
-              <span class="data-label">{religion.replace(/_/g, " ")}</span>
-              <span class="data-value">{typeof pct === "number" ? `${(pct as number).toFixed(1)}%` : String(pct)}</span>
-            </div>
-          ))}
-        </div>
-      )}
-      {projData?.muslimPct2051 != null && wbi2051 != null && (
-        <p class="section-note">Muslim population projected: {projData.muslimPct2051.toFixed(1)}% by 2051</p>
-      )}
-      <SectionDates section="religion" omit={[!(relChartLines.length > 0 || (projData?.muslimPct2051 != null && wbi2051 != null)) && "ukd-projection"]} />
+      <p class="section-desc">Religion at Census 2021, as a share of the residents who answered the question. The question was voluntary. This site does not project religion.</p>
+      <div class="data-grid">
+        {religionRows.map((r) => (
+          <div class="data-item">
+            <span class="data-label">{r.label} (2021)</span>
+            <span class="data-value">{fmtPct(r.pct)}</span>
+          </div>
+        ))}
+      </div>
+      <p class="section-note">Source: ONS Census 2021, TS030 Religion. Shares leave out residents who did not answer.</p>
+      <SectionDates section="religion" />
     </section>
   )}
 
-  <!-- Nativity -->
-  {nativityData && (
+  <!-- Country of birth: Census 2011 and Census 2021 -->
+  {birthplaceObserved && (
     <section class="section" id="nativity">
       <h2>Country of birth</h2>
-      <p class="section-desc">UK-born vs foreign-born share, with projection to 2051.</p>
-      {natChartLines.length > 0 ? (
-        <div class="chart-holder">
-          <ProjectionChart
-            title="Nativity trajectory"
-            lines={natChartLines}
-            nowYear={2021}
-            yLabel="%"
-            source="Census 2021 country of birth (ONS) observed; later years projected from the Hamilton-Perry ethnic projection."
-          />
+      <p class="section-desc">Residents born in the UK and born outside it, at the 2011 and 2021 Censuses. This site does not project country of birth.</p>
+      <div class="data-grid">
+        <div class="data-item">
+          <span class="data-label">UK-born (2011)</span>
+          <span class="data-value">{fmtPct(birthplaceObserved.uk2011)}</span>
         </div>
-      ) : (
-        <div class="data-grid">
-          <div class="data-item">
-            <span class="data-label">UK-born (2021)</span>
-            <span class="data-value">{fmtPct(100 - (projData?.foreignBornPct2021 ?? 0))}</span>
-          </div>
-          <div class="data-item">
-            <span class="data-label">Foreign-born (2021)</span>
-            <span class="data-value">{fmtPct(projData?.foreignBornPct2021)}</span>
-          </div>
-          {projData?.foreignBornPct2051 != null && wbi2051 != null && (
-            <div class="data-item">
-              <span class="data-label">Foreign-born (2051 projected)</span>
-              <span class="data-value">{fmtPct(projData.foreignBornPct2051)}</span>
-            </div>
-          )}
+        <div class="data-item">
+          <span class="data-label">UK-born (2021)</span>
+          <span class="data-value">{fmtPct(birthplaceObserved.uk2021)}</span>
         </div>
-      )}
-      <SectionDates section="nativity" omit={[!(natChartLines.length > 0 || (projData?.foreignBornPct2051 != null && wbi2051 != null)) && "ukd-projection"]} />
+        <div class="data-item">
+          <span class="data-label">UK-born, change</span>
+          <span class="data-value">{ppChange(birthplaceObserved.uk2011, birthplaceObserved.uk2021)}</span>
+        </div>
+        <div class="data-item">
+          <span class="data-label">Born outside the UK (2011)</span>
+          <span class="data-value">{fmtPct(birthplaceObserved.non2011)}</span>
+        </div>
+        <div class="data-item">
+          <span class="data-label">Born outside the UK (2021)</span>
+          <span class="data-value">{fmtPct(birthplaceObserved.non2021)}</span>
+        </div>
+        <div class="data-item">
+          <span class="data-label">Born outside the UK, change</span>
+          <span class="data-value">{ppChange(birthplaceObserved.non2011, birthplaceObserved.non2021)}</span>
+        </div>
+      </div>
+      <p class="section-note">Source: ONS Census 2011, KS204EW Country of birth, and Census 2021, TS012 Country of birth (detailed). Change in percentage points. Counts by group are in <a href="#cob-change">how {area.areaName} changed, 2011 to 2021</a>.</p>
+      <SectionDates section="nativity" />
     </section>
   )}
 
@@ -1140,7 +1109,7 @@ const contentsGroups = SECTION_GROUPS
   {pressure && (
     <section class="section" id="pressure">
       <h2>Demographic change and service exposure</h2>
-      <p class="section-desc">A composite score from five capped components. It measures exposure to demographic change, not service cost or capacity, and it has not been validated against observed service demand. See <a href="/pressure/">how the score is built</a>.</p>
+      <p class="section-desc">A composite score from five capped components. It measures exposure to demographic change, not service cost or capacity, and it has not been validated against observed service demand. The foreign-born component is each council's 2011 to 2021 change in foreign-born residents carried forward at the same rate to 2051, not a model projection. See <a href="/pressure/">how the score is built</a>.</p>
       <div class="pressure-banner" style={`border-left: 4px solid ${pressure.serviceDemandPressureScore >= 70 ? 'var(--coral)' : pressure.serviceDemandPressureScore >= 45 ? 'var(--accent-3)' : 'var(--accent-2)'}`}>
         <span class="pressure-score">{pressure.serviceDemandPressureScore}/100</span>
         <span class="pressure-category">{exposureLabel(pressure.category)}</span>
@@ -1151,7 +1120,7 @@ const contentsGroups = SECTION_GROUPS
         <div class="data-item"><span class="data-label">Asylum</span><span class="data-value">{pressure.components?.asylumConcentration}/20</span></div>
         <div class="data-item"><span class="data-label">School</span><span class="data-value">{pressure.components?.schoolPressure}/20</span></div>
         <div class="data-item"><span class="data-label">Language</span><span class="data-value">{pressure.components?.languagePressure}/20</span></div>
-        <div class="data-item"><span class="data-label">Housing</span><span class="data-value">{pressure.components?.housingPressure}/20</span></div>
+        <div class="data-item"><span class="data-label">Foreign-born trend</span><span class="data-value">{pressure.components?.housingPressure}/20</span></div>
       </div>
       <SectionDates section="pressure" />
     </section>
@@ -1885,13 +1854,8 @@ const contentsGroups = SECTION_GROUPS
               </>
             )}
           </div>
-          {housing.housingImplication && (
-            <p class="data-flag">
-              <span class="data-flag-label">Data flag</span>
-              <span class="data-flag-text">{housing.housingImplication}</span>
-              <span class="data-flag-note">A threshold on one projected variable, not a housing-need assessment.</span>
-            </p>
-          )}
+          {/* The housing data flag was a threshold on the 2021 to 2051 foreign-born
+              projection, which this site no longer shows (December 2026). */}
         </details>
       )}
       <SectionDates section="housing" omit={[
