@@ -7,6 +7,7 @@ import outOfSample from "../src/data/live/out-of-sample-validation.json";
 import schoolValidation from "../src/data/live/school-validation.json";
 import {
   RULES,
+  carriedField,
   countOccurrences,
   derive,
   roundHalfUp,
@@ -230,5 +231,46 @@ describe("projection figures ledger: a moved figure is caught", () => {
         "those bands are withheld too, and the figure is the 8% described above",
       ].sort(),
     );
+  });
+});
+
+describe("projection figures ledger: a field the candidate did not write is not compared", () => {
+  // A model run that stops before enrichment and the stochastic run keeps the live file's
+  // religion, cohort-component endpoint and bands. The v8.1 candidate of 14 December 2026
+  // did: Burnley's 95% band and cohort-component figure read as unchanged, and the
+  // band-miss count moved only because new projections met old bands.
+  const rerun = () => {
+    const cand = structuredClone(projections) as any;
+    for (const a of Object.values(cand.areas) as any[]) {
+      for (const y of Object.keys(a.projections ?? {})) {
+        if (a.projections[y]?.white_british != null) a.projections[y].white_british += 0.5;
+      }
+      if (a.modelSpread2051?.hamiltonPerry != null) a.modelSpread2051.hamiltonPerry += 0.5;
+    }
+    return { ...model, projections: cand } as ModelOutputs;
+  };
+  const byId = (id: string) => claims.find((c) => c.id === id)!;
+
+  it("names the field for claims that read religion, the bands or the cohort-component endpoint", () => {
+    const cand = rerun();
+    expect(carriedField(model, cand, byId("blackburn-minority-wb-2027-28").derivation!)).toBe("confidenceBand2051.ci95.0");
+    expect(carriedField(model, cand, byId("blackburn-minority-wb-2027-30").derivation!)).toBe("modelSpread2051.cohortComponent");
+    expect(carriedField(model, cand, byId("birmingham-demographic-transformation-12").derivation!)).toBe("religion.2051.Muslim");
+    expect(carriedField(model, cand, byId("birmingham-demographic-transformation-13").derivation!)).toBe("religion");
+    expect(carriedField(model, cand, byId("methodology-68").derivation!)).toBe("stochastic");
+  });
+
+  it("passes claims on fields the run rewrote, and Census fields", () => {
+    const cand = rerun();
+    for (const id of ["blackburn-minority-wb-2027-27", "birmingham-demographic-transformation-03", "86-areas-minority-wbi-2051-01", "arab-population-projections-05"]) {
+      expect(carriedField(model, cand, byId(id).derivation!), id).toBeNull();
+    }
+    expect(carriedField(model, cand, { rule: "areaValue", area: "E08000025", path: ["current", "census_groups|groups", "white_british"] })).toBeNull();
+  });
+
+  it("passes a field once any area's value differs", () => {
+    const cand = rerun();
+    (cand.projections.areas as any).E07000117.confidenceBand2051.ci95[0] = 40;
+    expect(carriedField(model, cand, byId("blackburn-minority-wb-2027-28").derivation!)).toBeNull();
   });
 });
