@@ -28,7 +28,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { stratumBounds, conformalUpperStrict, clopperPearson, median, clampBand } from "./lib/error-bands.mjs";
+import { stratumBounds, conformalUpperStrict, clopperPearson, median, clampBand, INNER_LONDON } from "./lib/error-bands.mjs";
 
 const argv = process.argv.slice(2);
 const flag = (n, d) => { const i = argv.indexOf(`--${n}`); return i < 0 ? d : argv[i + 1]; };
@@ -39,11 +39,8 @@ export const GROUPS = ["white_british", "white_other", "asian", "black", "mixed"
 export const LEVELS = [0.8, 0.95];
 export const TREATMENTS = ["base", "stratum", "multiplier", "shrink", "asymmetric"];
 export const LONDON = "E12000007";
-// ONS statistical Inner London (Census output definition), 14 with the City.
-export const INNER_LONDON = new Set([
-  "E09000001", "E09000007", "E09000012", "E09000013", "E09000014", "E09000019", "E09000020",
-  "E09000022", "E09000023", "E09000025", "E09000028", "E09000030", "E09000032", "E09000033",
-]);
+// ONS statistical Inner London, now held in lib/error-bands.mjs for apply_error_bands.mjs too.
+export { INNER_LONDON };
 
 const doc = JSON.parse(readFileSync(ERRORS, "utf8"));
 const rows = doc.areas;

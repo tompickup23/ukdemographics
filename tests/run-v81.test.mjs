@@ -22,7 +22,7 @@ describe("v8.1 run: step order", () => {
       "religion-nativity", "methodology-fixes", "socioeconomic", "supplementary", "english-proficiency",
       "shift-share", "mixing", "nationality-map", "asylum-ethnicity", "schools-compare", "spatial-smoothing",
       "canonicalise", "reconcile",
-      "out-of-sample", "backcast", "report",
+      "out-of-sample", "ranges", "backcast", "report",
     ]);
   });
 
@@ -72,6 +72,17 @@ describe("v8.1 run: step order", () => {
     expect(o.args.join(" ")).toContain(`--countries E,W --successors on --actual ${v81Paths().base} --cap-mode age-sex --extended --band-inputs`);
     expect(o.args).toContain("--json");
     expect(o.stdout).toBe(v81Paths().outOfSample);
+  });
+
+  it("writes the ranges into the candidate from the back-test, after it and before the report", () => {
+    const at = (id) => ids(steps).indexOf(id);
+    expect(at("ranges")).toBe(at("out-of-sample") + 1);
+    expect(at("ranges")).toBeLessThan(at("report"));
+    const r = steps.find((s) => s.id === "ranges");
+    expect(r.script).toBe("scripts/model/apply_error_bands.mjs");
+    expect(r.args).toEqual(["--file", v81Paths().candidate, "--errors", v81Paths().outOfSample]);
+    expect(r.args).not.toContain("--publish");
+    expect(r.writes).toEqual([v81Paths().candidate]);
   });
 
   it("writes nothing under src/ and only into the output folder", () => {
