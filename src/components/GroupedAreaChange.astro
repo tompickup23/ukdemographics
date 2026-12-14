@@ -33,9 +33,11 @@ import {
   COMBINED_INDEX_PATH,
   COMBINED_SOURCE,
   ceremonialEntries,
+  groupedHeadline,
   groupedTitle,
   type GroupedArea
 } from "../lib/grouped-areas";
+import { headlineSentence } from "../lib/area-headline";
 import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../lib/site";
 
 interface Props { area: GroupedArea }
@@ -50,8 +52,13 @@ const canonicalUrl = buildAbsoluteUrl(area.path);
 const indexPath = isCombined ? COMBINED_INDEX_PATH : CEREMONIAL_INDEX_PATH;
 const indexLabel = isCombined ? "Combined authorities" : "Ceremonial counties";
 const heading = isCombined ? `${area.name} ${area.kindWords}: population change` : `${area.name} ceremonial county: population change`;
-const pageTitle = groupedTitle(area);
-// Answer first: the latest year's change, the sentence the page leads with.
+// The first sentence and the title lead with the plain name and the mid-year figure: the
+// sum of ONS's estimates for the area's councils, labelled as a sum (src/lib/area-headline.ts).
+const headline = groupedHeadline(area);
+const headlineLead = headlineSentence(area.name, headline);
+const pageTitle = groupedTitle(area, headline);
+// The change sentence leads the description, as before: it already ends on the mid-year
+// figure, and leading with the headline would repeat the area page's own description.
 const description = fitDescription([
   yearSentences(change)[0],
   [
@@ -116,7 +123,7 @@ const structuredData: StructuredDataNode[] = [
     <header class="change-header">
       <p class="eyebrow">Births, deaths and migration, mid-{CHANGE_BASE_YEAR} to mid-{CHANGE_LATEST_YEAR}</p>
       <h1>{heading}</h1>
-      <p class="lede" data-change-answer>{yearSentences(change).join(" ")}</p>
+      <p class="lede" data-change-answer>{headlineLead} {yearSentences(change).join(" ")}</p>
       <p class="change-sum" data-change-sum>
         These figures are for the {area.label} as a whole: the ONS figures for its {count} councils, added together.
       </p>

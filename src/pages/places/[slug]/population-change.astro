@@ -9,6 +9,7 @@
 import { fitDescription } from "../../../lib/meta-description";
 import type { GetStaticPaths } from "astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { plainPlaceName } from "../../../lib/place-names";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
 import PopulationChange from "../../../components/PopulationChange.astro";
 import MigrationFlows from "../../../components/MigrationFlows.astro";
@@ -44,12 +45,15 @@ const { code } = Astro.props as { code: string };
 const change = changeFor(code)!;
 const onsName = changeOnsName(code)!;
 const name = change.name;
+// The plain name ("Bristol" for "Bristol, City of") in the title, H1, breadcrumb and the
+// link back to the place page, as on the place page itself (R360); body text keeps ONS's.
+const plainName = plainPlaceName(code, onsName);
 const placePath = buildPlacePath({ areaCode: code, areaName: onsName });
 const csvPath = changeCsvPath(onsName);
 const canonicalUrl = buildAbsoluteUrl(changePath(onsName));
 const span = `${CHANGE_BASE_YEAR} to ${CHANGE_LATEST_YEAR}`;
-const heading = `${name} population change`;
-const pageTitle = `${name} population change: births, deaths and migration, ${span} | UK Demographics`;
+const heading = `${plainName} population change`;
+const pageTitle = `${plainName} population change: births, deaths and migration, ${span} | UK Demographics`;
 // Answer first: the latest year's change, the sentence the page leads with.
 const description = fitDescription([
   yearSentences(change)[0],
@@ -70,7 +74,7 @@ const structuredData: StructuredDataNode[] = [
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: buildAbsoluteUrl("/") },
       { "@type": "ListItem", position: 2, name: "Places", item: buildAbsoluteUrl("/places/") },
-      { "@type": "ListItem", position: 3, name, item: buildAbsoluteUrl(placePath) },
+      { "@type": "ListItem", position: 3, name: plainName, item: buildAbsoluteUrl(placePath) },
       { "@type": "ListItem", position: 4, name: "Population change", item: canonicalUrl }
     ]
   },
@@ -107,7 +111,7 @@ const structuredData: StructuredDataNode[] = [
   <article class="change-page shell">
     <Breadcrumbs items={[
       { label: "Places", href: "/places/" },
-      { label: name, href: placePath },
+      { label: plainName, href: placePath },
       { label: "Population change" }
     ]} />
 
@@ -115,6 +119,9 @@ const structuredData: StructuredDataNode[] = [
       <p class="eyebrow">Births, deaths and migration, mid-{CHANGE_BASE_YEAR} to mid-{CHANGE_LATEST_YEAR}</p>
       <h1>{heading}</h1>
       <p class="lede" data-change-answer>{yearSentences(change).join(" ")}</p>
+      <p class="sub-place-link" data-place-link>
+        The latest estimate, the Census and the rest of the profile: <a href={placePath}>{plainName} population</a>.
+      </p>
     </header>
 
     <PopulationChange change={change} imageName={`${slugifyAreaName(onsName)}-population-change`} />
@@ -146,6 +153,7 @@ const structuredData: StructuredDataNode[] = [
 </BaseLayout>
 
 <style>
+  .sub-place-link { margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--muted); }
   .change-page { padding-block: var(--space-6, 1.5rem) var(--space-8, 3rem); }
   .change-header h1 { margin: 0 0 0.75rem; }
   .change-header .eyebrow { margin: 1rem 0 0.35rem; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); }
