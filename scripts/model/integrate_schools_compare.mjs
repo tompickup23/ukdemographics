@@ -78,7 +78,7 @@ for (const [code, area] of Object.entries(existing.areas)) {
   const popWBI = area.current?.groups?.white_british || 0;
   area.schoolEthnicity.wbiGap = Math.round((popWBI - schoolWBI) * 10) / 10;
   area.schoolEthnicity.insight = schoolWBI < popWBI - 5
-    ? `Schools are ${Math.round(popWBI - schoolWBI)}pp more diverse than the general population — schools show the future.`
+    ? `Schools are ${Math.round(popWBI - schoolWBI)}pp more diverse than the general population (schools show the future).`
     : `School and population ethnic composition are closely aligned.`;
 
   schoolCount++;

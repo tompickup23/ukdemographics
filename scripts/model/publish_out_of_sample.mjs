@@ -20,7 +20,13 @@
  * outside London add up to every area.
  *
  *   node scripts/model/publish_out_of_sample.mjs [--from <raw out-of-sample.json>]
- *        [--band-check <validator output with --simulations>] [--out <file>] [--publish]
+ *        [--band-check <validator output with --simulations>]
+ *        [--newethpop-check <validator output with --cap-mode none>] [--out <file>] [--publish]
+ *
+ * --newethpop-check adds the like-for-like comparison with NEWETHPOP: the same
+ * back-test with no population cap (NEWETHPOP knew no 2021 population either),
+ * scored on the councils src/data/live/newethpop-validation.json scores, beside
+ * NEWETHPOP's own error on those councils.
  *
  * Writes <candidate folder>/out-of-sample-validation.json by default (the folder two
  * levels above --from, so data/model/v81/), and src/data/live/out-of-sample-validation.json
@@ -71,7 +77,41 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
  * @param {{ bandCheck?: any, from?: string, sha256?: string }} [options]
  * @returns {any}
  */
-export function buildPublished(raw, { bandCheck = null, from = "", sha256 = "" } = {}) {
+/**
+ * The like-for-like comparison with NEWETHPOP. Throws unless the uncapped run is the
+ * same test with no cap and scores every council NEWETHPOP's file scores.
+ *
+ * @param {any} uncapped validator output with --cap-mode none
+ * @param {any} newethpop src/data/live/newethpop-validation.json
+ */
+export function newethpopComparison(uncapped, newethpop, { from = "", sha256 = "" } = {}) {
+  const mode = uncapped?.extended?.capMode ?? "none";
+  if (mode !== "none") throw new Error(`--newethpop-check: the run is capped (${mode}); the comparison needs --cap-mode none`);
+  const codes = Object.keys(newethpop?.areas ?? {});
+  if (!codes.length) throw new Error("--newethpop-check: newethpop-validation.json has no areas");
+  const byCode = new Map(uncapped.areas.map((r) => [r.code, r]));
+  const missing = codes.filter((c) => !byCode.has(c));
+  if (missing.length) throw new Error(`--newethpop-check: the uncapped run does not score ${missing.join(", ")}`);
+  const rows = codes.map((c) => byCode.get(c));
+  const model = stats(rows, "white_british");
+  const ne = codes.map((c) => newethpop.areas[c].errorWB);
+  if (ne.some((e) => typeof e !== "number")) throw new Error("--newethpop-check: a NEWETHPOP area has no errorWB");
+  const neMae = ne.reduce((t, e) => t + Math.abs(e), 0) / ne.length;
+  if (Math.abs(+neMae.toFixed(2) - newethpop.summary.meanAbsoluteErrorWB) > 0.005) {
+    throw new Error(`--newethpop-check: NEWETHPOP's MAE recomputed as ${neMae.toFixed(3)}, its file says ${newethpop.summary.meanAbsoluteErrorWB}`);
+  }
+  return {
+    group: "white_british",
+    capMode: "none",
+    areas: rows.length,
+    model: { mae: model.mae, bias: model.bias, overPredict: model.overPredict },
+    newethpop: { mae: +neMae.toFixed(3), overPredict: ne.filter((e) => e > 0).length, source: "src/data/live/newethpop-validation.json" },
+    allCouncils: { n: uncapped.areas.length, mae: uncapped.summary.white_british.mae, bias: uncapped.summary.white_british.bias },
+    source: { from, sha256 },
+  };
+}
+
+export function buildPublished(raw, { bandCheck = null, newethpop = null, from = "", sha256 = "" } = {}) {
   const errs = [];
   if (!Array.isArray(raw?.areas) || raw.areas.length === 0) throw new Error("no area rows");
   if (!raw.coverage) errs.push("no coverage block: run the validator with --countries E,W --successors on");
@@ -139,6 +179,7 @@ export function buildPublished(raw, { bandCheck = null, from = "", sha256 = "" }
     outsideLondon,
     dissimilarity: raw.extended.dissimilarity,
     bandCheck: band,
+    newethpopComparison: newethpop,
     source: {
       script: "scripts/model/validate_out_of_sample.mjs, published by scripts/model/publish_out_of_sample.mjs",
       from,
@@ -182,13 +223,24 @@ function main(argv) {
   const raw = JSON.parse(text);
   const bandFile = flag("band-check", null);
   const bandCheck = bandFile ? JSON.parse(readFileSync(path.resolve(bandFile), "utf8")) : null;
-  const rel = path.relative(process.cwd(), from);
-  const published = buildPublished(raw, { bandCheck, from: rel.startsWith("..") ? path.basename(from) : rel, sha256: createHash("sha256").update(text).digest("hex") });
+  const relOf = (f) => {
+    const r = path.relative(process.cwd(), f);
+    return r.startsWith("..") ? path.basename(f) : r;
+  };
+  const hash = (t) => createHash("sha256").update(t).digest("hex");
+  const neFile = flag("newethpop-check", null);
+  let newethpop = null;
+  if (neFile) {
+    const t = readFileSync(path.resolve(neFile), "utf8");
+    const ne = JSON.parse(readFileSync(path.resolve("src/data/live/newethpop-validation.json"), "utf8"));
+    newethpop = newethpopComparison(JSON.parse(t), ne, { from: relOf(path.resolve(neFile)), sha256: hash(t) });
+  }
+  const published = buildPublished(raw, { bandCheck, newethpop, from: relOf(from), sha256: hash(text) });
   const out = argv.includes("--publish")
     ? path.resolve("src/data/live/out-of-sample-validation.json")
     : path.resolve(flag("out", path.join(path.dirname(path.dirname(from)), "out-of-sample-validation.json")));
   writeFileSync(out, JSON.stringify(published, null, 2) + "\n", "utf8");
-  console.error(`Wrote ${out}: ${published.areasScored} councils, ${published.types.length} authority types${published.bandCheck ? ", with the band check" : ", no band check"}`);
+  console.error(`Wrote ${out}: ${published.areasScored} councils, ${published.types.length} authority types${published.bandCheck ? ", with the band check" : ", no band check"}${published.newethpopComparison ? ", with the NEWETHPOP comparison" : ""}`);
   console.error(`dataset-coverage.json "out-of-sample-validation": ${JSON.stringify(coverageEntry(published))}`);
 }
 

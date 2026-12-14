@@ -78,10 +78,10 @@ for (const [code, area] of Object.entries(existing.areas)) {
       changePpPerDecade: Math.round(ukBornDeclinePpPerDecade * 10) / 10,
       primaryDriver: driver,
       fertilityConvergenceRelevance: driver === "natural increase"
-        ? "HIGH — UK-born majority means generational fertility convergence will slow ethnic change faster than CCRs imply post-2040"
+        ? "HIGH. UK-born majority means generational fertility convergence will slow ethnic change faster than CCRs imply post-2040"
         : driver === "balanced"
-          ? "MODERATE — mixed UK-born/foreign-born, convergence partially applies"
-          : "LOW — immigration-driven change, convergence has less impact on trajectory"
+          ? "MODERATE. Mixed UK-born/foreign-born, convergence partially applies"
+          : "LOW. Immigration-driven change, convergence has less impact on trajectory"
     };
     nativityCount++;
   }
@@ -125,7 +125,7 @@ for (const [code, area] of Object.entries(existing.areas)) {
   if (STUDENT_HEAVY_LAS.has(code)) {
     area.covidCaveat = {
       flag: true,
-      reason: "University-heavy LA. Census 2021 taken during COVID lockdown (March 2021) — student populations may have been absent or at non-term-time addresses. CCRs for ages 18-24 may be distorted.",
+      reason: "University-heavy LA. Census 2021 taken during COVID lockdown (March 2021); student populations may have been absent or at non-term-time addresses. CCRs for ages 18-24 may be distorted.",
       confidenceWidening: 1.5 // multiply CI width by 1.5
     };
     studentFlagCount++;
@@ -156,7 +156,7 @@ existing.knownLimitations = [
   {
     id: "emigration_gap",
     severity: "moderate",
-    description: "693K people emigrated from the UK in YE June 2025. ONS does not publish emigration by ethnic group — only by nationality. Model uses net migration implicitly via CCRs but cannot distinguish immigration from emigration dynamics.",
+    description: "693K people emigrated from the UK in YE June 2025. ONS does not publish emigration by ethnic group, only by nationality. Model uses net migration implicitly via CCRs but cannot distinguish immigration from emigration dynamics.",
     status: "No fix possible without ethnic emigration data. CCRs capture net effect only.",
     reference: "ONS Long-Term International Migration estimates"
   },
@@ -170,7 +170,7 @@ existing.knownLimitations = [
   {
     id: "covid_census",
     severity: "moderate",
-    description: "Census 2021 taken during third COVID lockdown (21 March 2021). Internal migration patterns disrupted. International students absent from term-time addresses. University-heavy LAs flagged with widened confidence intervals.",
+    description: "Census 2021 taken during third COVID lockdown (21 March 2021). Internal migration patterns disrupted. International students absent from term-time addresses. University-heavy LAs are flagged.",
     status: "Partially mitigated: student-heavy LAs flagged (covidCaveat=true). Cannot fully correct without non-COVID reference data.",
     reference: "ONS Census 2021 General Report, Chapter on COVID-19 adjustments"
   }

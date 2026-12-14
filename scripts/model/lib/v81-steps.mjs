@@ -57,6 +57,8 @@ export function v81Paths(outDir = "data/model/v81") {
     scenarios: o("live", "projection-scenarios.json"),
     zeroNoise: o("raw", "zero-noise.json"),
     outOfSample: o("raw", "out-of-sample.json"),
+    outOfSampleUncapped: o("raw", "out-of-sample-uncapped.json"),
+    bandCheck: o("raw", "band-check-total.json"),
     report: o("candidate-vs-v80.md"),
     runs: o("runs"),
   };
@@ -209,6 +211,20 @@ export function v81Steps({ outDir = "data/model/v81", withStochastic = false, si
       args: ["--countries", "E,W", "--successors", "on", "--actual", p.base, "--cap-mode", "age-sex", "--extended", "--band-inputs", "--site-input", p.candidate, "--json"],
       reads: [p.base, p.candidate, "data/raw/census_2001_ethnicity_age/st101_ethnicity_sex_age_la.csv", DC2101EW],
       writes: [p.outOfSample], stdout: p.outOfSample,
+    },
+    {
+      id: "out-of-sample-uncapped", runOrder: "7.1", script: "scripts/model/validate_out_of_sample.mjs",
+      args: ["--countries", "E,W", "--successors", "on", "--actual", p.base, "--cap-mode", "none", "--extended", "--site-input", p.candidate, "--json"],
+      reads: [p.base, p.candidate, "data/raw/census_2001_ethnicity_age/st101_ethnicity_sex_age_la.csv", DC2101EW],
+      writes: [p.outOfSampleUncapped], stdout: p.outOfSampleUncapped,
+      note: "the same back-test with no population cap: NEWETHPOP knew no 2021 population, so this is the like-for-like comparison with it, and its total population errors give the ranges' shelf-life sentence",
+    },
+    {
+      id: "band-check", runOrder: "7.1", script: "scripts/model/validate_out_of_sample.mjs",
+      args: ["--countries", "E,W", "--successors", "on", "--actual", p.base, "--cap-mode", "total", "--simulations", "200", "--seed", "1", "--site-input", p.candidate, "--json"],
+      reads: [p.base, p.candidate, "data/raw/census_2001_ethnicity_age/st101_ethnicity_sex_age_la.csv", DC2101EW],
+      writes: [p.bandCheck], stdout: p.bandCheck,
+      note: "the withdrawn v8.0 simulation band's noise rule rerun on the back-test, under model 8.0's one-factor cap: how often the band held the Census 2021 White British share",
     },
     {
       id: "ranges", runOrder: "R658", script: "scripts/model/apply_error_bands.mjs",
