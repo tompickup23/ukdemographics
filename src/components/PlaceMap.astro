@@ -48,6 +48,8 @@ const segments = (s: Record<string, number> | null) =>
   s ? GROUPS.map((g) => ({ label: g.label, pct: s[g.key] / 100, colour: g.colour })) : [];
 const barLabel = (n: string, y: number, s: Record<string, number> | null) =>
   s ? `${n}, Census ${y}: ${GROUPS.map((g) => `${g.label} ${s[g.key].toFixed(1)}%`).join(", ")}.` : `${n}, Census ${y}: no figure.`;
+// The projected years on the year control: the model's central projection, never a range.
+const projYears = eth.years.filter((y) => PROJECTED_YEARS.includes(y));
 const ethRows = pm.members.map((c) => {
   const s11 = censusShares(c, 2011), s21 = censusShares(c, 2021);
   const w11 = eth.ind.value(c, 2011), w21 = eth.ind.value(c, 2021);
@@ -67,8 +69,6 @@ const ethRows = pm.members.map((c) => {
   };
 });
 const ethNotes = eth.ind.notes(2021, pm.frame.members);
-// The projected years on the year control: the model's central projection, never a range.
-const projYears = eth.years.filter((y) => PROJECTED_YEARS.includes(y));
 const projNotes = projYears.length ? eth.ind.notes(projYears[0], pm.frame.members) : [];
 const projSource = projYears.length ? eth.ind.source(projYears[0]) : "";
 // The portrait share card for each measure (maps plan Stage 3, I20): a WebP on the page

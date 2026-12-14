@@ -18,6 +18,7 @@
  */
 import rawProjections from "../../data/live/ethnic-projections.json";
 import { plausibleThrough } from "../projection-plausibility";
+import { v81PublishDay } from "../v81-publish";
 import rawMye from "../../data/live/population-estimates.json";
 import rawCensusTotals from "../../../data/raw/manifests/census_ethnic_groups.json";
 
@@ -189,7 +190,7 @@ function projectedSource(): string {
   const src = projectionSource();
   // Model 8.0's wording is kept as published; 8.1 holds totals to the v8.1 control totals.
   const totals = src.current ? "totals held to ONS and Welsh Government projections" : "ONS SNPP 2022-based totals";
-  return `UK Demographics model ${src.version} (Hamilton-Perry, 2021 base, ${totals}), updated ${src.lastUpdated}`;
+  return `UK Demographics model ${src.version} (Hamilton-Perry, 2021 base, ${totals}), run on ${v81PublishDay(String(src.lastUpdated).slice(0, 10))}`;
 }
 
 function whiteBritishShare(projections: boolean): Indicator {

@@ -172,11 +172,19 @@ const alt = ev.alternatives;
     <table class="method-table">
       <caption>Alternative minus central projection, White British share of residents, percentage points</caption>
       <thead>
-        <tr><th scope="col" rowspan="2">Alternative</th><th scope="col" rowspan="2">Year</th><th scope="col" rowspan="2">Councils</th><th scope="col" rowspan="2">Median</th><th scope="col" rowspan="2">Middle half</th><th scope="colgroup" colspan={MOVE_BIN_LABELS.length}>Councils by size of move, points</th></tr>
-        <tr>{MOVE_BIN_LABELS.map((l) => <th scope="col">{l}</th>)}</tr>
+        <tr><th scope="col">Alternative</th><th scope="col">Year</th><th scope="col">Councils</th><th scope="col">Median</th><th scope="col">Middle half</th></tr>
       </thead>
       <tbody>
-        {alt.moves.map((m) => <tr><th scope="row">{m.label}</th><td>{m.year}</td><td>{num(m.councils)}</td><td>{signed2(m.median)}</td><td>{signed2(m.lowerQuartile)} to {signed2(m.upperQuartile)}</td>{m.counts.map((c) => <td>{num(c)}</td>)}</tr>)}
+        {alt.moves.map((m) => <tr><th scope="row">{m.label}</th><td>{m.year}</td><td>{num(m.councils)}</td><td>{signed2(m.median)}</td><td>{signed2(m.lowerQuartile)} to {signed2(m.upperQuartile)}</td></tr>)}
+      </tbody>
+    </table>
+    <table class="method-table">
+      <caption>Councils by size of move from the central projection, White British share, percentage points either way</caption>
+      <thead>
+        <tr><th scope="col">Alternative</th><th scope="col">Year</th>{MOVE_BIN_LABELS.map((l) => <th scope="col">{l}</th>)}</tr>
+      </thead>
+      <tbody>
+        {alt.moves.map((m) => <tr><th scope="row">{m.label}</th><td>{m.year}</td>{m.counts.map((c) => <td>{num(c)}</td>)}</tr>)}
       </tbody>
     </table>
   </section>
@@ -203,7 +211,7 @@ const alt = ev.alternatives;
     </ul>
   </section>
 
-  <EvidenceStandard ranges />
+  <EvidenceStandard />
 
   <section id="references">
     <h2>References</h2>
@@ -215,4 +223,12 @@ const alt = ev.alternatives;
 
 <style>
   .source-list code { overflow-wrap: anywhere; }
+  /* The alternatives tables have five and six columns; at phone width the shared
+     table padding and letter-spacing alone push them past the screen. */
+  @media (max-width: 480px) {
+    #alternatives .method-table th,
+    #alternatives .method-table td { padding: 0.55rem 0.35rem; }
+    #alternatives .method-table thead th { letter-spacing: 0.02em; font-size: 0.7rem; }
+    #alternatives .method-table tbody th[scope="row"] { font-size: 0.85rem; }
+  }
 </style>

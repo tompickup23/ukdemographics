@@ -1,5 +1,7 @@
 import fs from "node:fs";
 import { defineConfig } from "astro/config";
+import { satteri } from "@astrojs/markdown-satteri";
+import { publishDatePlugin } from "./src/lib/markdown-publish-date.ts";
 
 // Natural place URLs that returned 404 (roadmap R360): /places/bristol/ for the
 // page built at /places/bristol-city-of/, and so on. The list and its source
@@ -23,6 +25,9 @@ export default defineConfig({
   // Astro 6 behaviour: whitespace is collapsed, never removed between words.
   // scripts/check/published-spacing.mjs fails the build checks if it returns.
   compressHTML: true,
+
+  // Fills the model v8.1 publish date (src/lib/v81-publish.ts) into the findings' text.
+  markdown: { processor: satteri({ mdastPlugins: [publishDatePlugin] }) },
 
   redirects: {
     // The body of this finding was corrected to 86 on 13 August 2026, but the

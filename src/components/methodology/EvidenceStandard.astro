@@ -1,9 +1,8 @@
 ---
 /**
- * The evidence standard section of /methodology/, shared by the v8.0 and v8.1 pages.
- * `ranges` (v8.1) names the back-test ranges in place of the withdrawn simulation intervals.
+ * The evidence standard section of /methodology/. Modelled figures carry the back-test
+ * ranges, which replaced the withdrawn simulation intervals with model v8.1.
  */
-const { ranges = false } = Astro.props as { ranges?: boolean };
 ---
 
 <section id="evidence">
@@ -12,7 +11,7 @@ const { ranges = false } = Astro.props as { ranges?: boolean };
   <ul>
     <li><strong>Official:</strong> Published ONS, Census, DfE, or parliamentary data with stable provenance.</li>
     <li><strong>Derived:</strong> Computed from official sources using documented methods (e.g., CCRs from two Census observations).</li>
-    <li><strong>Modelled:</strong> Output of the projection model. Inherently uncertain, {ranges ? "shown with a range from the back-test where one is published." : "always shown with simulation intervals where available."}</li>
+    <li><strong>Modelled:</strong> Output of the projection model. Inherently uncertain, shown with a range from the back-test where one is published.</li>
     <li><strong>Estimated:</strong> Best available approximation where no direct data exists. Always flagged.</li>
   </ul>
 </section>

@@ -1,5 +1,6 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
+import { V81_PUBLISH_DATE, V81_PUBLISH_TOKEN } from "./lib/v81-publish";
 
 const findings = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/findings" }),
@@ -10,7 +11,11 @@ const findings = defineCollection({
     // 86-areas-minority-wbi-2051.md carried this from 13 August 2026 and Astro
     // stripped it silently, because an undeclared key is dropped rather than
     // rejected: the correction notice was in the body and nowhere in the metadata.
-    updated: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "updated must be an ISO date, YYYY-MM-DD").optional(),
+    // The token for the v8.1 publish date (src/lib/v81-publish.ts) reads as that date.
+    updated: z.preprocess(
+      (v) => (v === V81_PUBLISH_TOKEN ? V81_PUBLISH_DATE : v),
+      z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "updated must be an ISO date, YYYY-MM-DD").optional(),
+    ),
     // Which build of the projection model the figures in this piece were checked
     // against, e.g. "v8.0". Only set it once the numbers have been re-verified.
     model_version: z.string().optional(),

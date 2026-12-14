@@ -1,8 +1,8 @@
 ---
 headline: "Roma and Gypsy/Traveller populations now separately tracked. concentrated in specific boroughs"
 date: "2026-04-14"
-updated: "2026-12-13"
-model_version: "v8.0"
+updated: "{{v81-publish-date}}"
+model_version: "v8.1"
 category: demographics
 stat_value: "168,749"
 stat_label: "Roma + Gypsy/Traveller, England and Wales"
@@ -11,6 +11,13 @@ source_url: "https://www.ons.gov.uk/datasets/create"
 source_label: "ONS Census 2021 Custom Dataset"
 summary: "This site's model projects Roma and Gypsy or Irish Traveller separately from the White Other category. Census 2021 counts 100,981 Roma and 67,768 Gypsy or Irish Traveller across England and Wales. Roma are concentrated in London boroughs (Hammersmith 0.81%, Haringey 0.76%). Gypsy/Travellers are concentrated in rural LAs (Swale 0.61%, Maidstone 0.58%)."
 ---
+
+> **Correction, {{v81-publish-date}}.** Model v8.1 replaces model v8.0. The
+> methodology note said the custom dataset covers 269 of the 318 areas at 20-group
+> detail and that small groups carry wide simulation intervals. Model v8.1 holds
+> 20-group detail for all 318, 16 of them on bases fitted to other Census tables,
+> and withdraws the simulation intervals. No share in the lists changes; the lists
+> leave out the fitted bases, whose shares are estimates.
 
 > **Correction, 13 December 2026.** This piece said Gypsy or Irish Traveller has
 > the highest fertility implied by the Census child-woman ratio of any group. It
@@ -64,4 +71,4 @@ Census 2021 distinguishes White: Roma (100,981 people, 0.17%) from White: Gypsy 
 
 **CWR-implied fertility:** Gypsy/Traveller has a CWR-implied TFR of approximately 2.56, the highest of any White group and well above the national average. Roma CWR-implied TFR: approximately 1.33. These rates drive different population growth trajectories despite both groups being small.
 
-**Methodology:** Hamilton-Perry v8.0 with 20 ethnic groups. Census 2021 direct observations. Roma separated from White Other (previously merged). Gypsy/Irish Traveller separated from White Other. The national counts are ONS Census 2021 TS021 for England and Wales, read from NOMIS NM_2041_1; the per-area shares are this site's Census 2021 custom dataset, which covers 269 of the 318 areas at 20-group detail and so produces no national total of its own. Small population sizes mean wider simulation intervals than for larger groups.
+**Methodology:** Hamilton-Perry v8.1 with 20 ethnic groups. Census 2021 direct observations, and for 16 councils the custom dataset suppresses, bases fitted to Census tables RM032 and TS009. Roma separated from White Other (previously merged). Gypsy/Irish Traveller separated from White Other. The national counts are ONS Census 2021 TS021 for England and Wales, read from NOMIS NM_2041_1; the per-area shares are this site's Census 2021 custom dataset, with 20-group detail for all 318 areas. The lists above leave out the 16 fitted bases, whose shares are estimates rather than counts. Small populations mean a projected share can move a long way on a few people.

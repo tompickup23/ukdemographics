@@ -49,10 +49,10 @@ test.describe("methodology, model v8.1", () => {
 
   test("never states a level for London", async ({ page }) => {
     await page.goto(PATH);
-    const london = page.locator("#uncertainty p", { hasText: "In London" });
+    const london = page.locator("#uncertainty p", { hasText: /^In London/ });
     await expect(london).toHaveCount(1);
     expect(await london.innerText()).not.toMatch(/\d+ per cent/);
-    const rest = await page.locator("#uncertainty p", { hasText: "Outside London" }).innerText();
+    const rest = await page.locator("#uncertainty p", { hasText: /^Outside London/ }).innerText();
     expect(rest).toMatch(/held the Census 2021 figure in \d+ per cent of areas/);
   });
 

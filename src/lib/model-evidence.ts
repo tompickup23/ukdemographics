@@ -200,7 +200,6 @@ export const METHODOLOGY_OPENINGS: Array<[string, RegExp]> = [
   ["ratios", /Cohort change ratios /],
   ["brexit", /(?:Brexit adjustment to White Other|No Brexit adjustment)/],
   ["school", /(?:School Census calibration|No School Census calibration)/],
-  ["stochastic", /Monte Carlo stochastic projection \(/],
 ];
 
 export type MethodologyParts = Partial<Record<string, string>> & { intro: string };

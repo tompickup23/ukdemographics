@@ -27,8 +27,9 @@ describe("place CSV downloads", () => {
           // The one projection: 2031 and 2041 only, each with its range (src/lib/projection-ranges.ts).
           expect(r.source_id).toBe("ukd-projection-ranges");
           expect(["2031 projection", "2041 projection"]).toContain(r.period);
-          expect(Number(r.low)).toBeLessThanOrEqual(Number(r.value));
-          expect(Number(r.value)).toBeLessThanOrEqual(Number(r.high));
+          const { low, high } = r as typeof r & { low: number; high: number };
+          expect(Number(low)).toBeLessThanOrEqual(Number(r.value));
+          expect(Number(r.value)).toBeLessThanOrEqual(Number(high));
           continue;
         }
         expect(ids.has(String(r.source_id))).toBe(true);
