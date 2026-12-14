@@ -167,9 +167,15 @@ export function v81Steps({ outDir = "data/model/v81", withStochastic = false, si
 
   steps.push(
     {
+      id: "backcast", runOrder: "7.2", script: "scripts/model/validate_backcast.mjs",
+      args: ["--base", p.base, "--site-input", p.candidate, "--output", p.modelValidation],
+      reads: [p.base, p.candidate, DC2101EW, NEWETHPOP_2011, NEWETHPOP_2021], writes: [p.modelValidation],
+      note: "runs before step 3.3, which takes its bias correction from this file's NEWETHPOP error, so the second model reads the file the run publishes",
+    },
+    {
       id: "projection-v2", runOrder: "3.3", script: "scripts/model/run_projection_v2.mjs",
-      args: ["--file", p.candidate],
-      reads: [p.candidate, "data/model/base_population_2021.json", "data/model/net_migration_rates.json", "data/raw/snpp/2022 SNPP Population persons.csv", "src/data/live/model-validation.json"],
+      args: ["--file", p.candidate, "--validation", p.modelValidation],
+      reads: [p.candidate, "data/model/base_population_2021.json", "data/model/net_migration_rates.json", "data/raw/snpp/2022 SNPP Population persons.csv", p.modelValidation],
       writes: [p.candidate],
     },
     enrich("religion-nativity", "4.1", "project_religion_nativity.mjs", [CB("ks204_cob_2011.csv"), CB("ks209_religion_2011.csv"), CB("ts004_cob_2021.csv"), CB("ts030_religion_2021.csv")]),
@@ -231,11 +237,6 @@ export function v81Steps({ outDir = "data/model/v81", withStochastic = false, si
       args: ["--file", p.candidate, "--errors", p.outOfSample],
       reads: [p.candidate, p.outOfSample], writes: [p.candidate],
       note: "published ranges (rangesMeta and areas[code].ranges) from the back-test errors; docs/model/RANGES.md",
-    },
-    {
-      id: "backcast", runOrder: "7.2", script: "scripts/model/validate_backcast.mjs",
-      args: ["--base", p.base, "--site-input", p.candidate, "--output", p.modelValidation],
-      reads: [p.base, p.candidate, DC2101EW, NEWETHPOP_2011, NEWETHPOP_2021], writes: [p.modelValidation],
     },
     {
       id: "report", runOrder: "report", script: "scripts/model/report_v81_candidate.mjs",

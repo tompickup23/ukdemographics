@@ -328,6 +328,16 @@ function readRaw(root: any, path: Array<string | number>): unknown {
 const OBSERVED_FIELDS = new Set(["areaName", "baseline", "current"]);
 
 /**
+ * Fields a model run rewrites from inputs that do not depend on the ethnic projection, so
+ * a correct run can leave them exactly as they were. `religion` is projected by
+ * project_religion_nativity.mjs from Census 2011 and 2021 religion tables (KS209, TS030)
+ * alone; on the v8.1 publishing run of 14 December 2026, stripping the field from every
+ * area and rerunning the step reproduced it exactly. Equality is not evidence that the
+ * step was skipped.
+ */
+const INDEPENDENT_FIELDS = new Set(["religion"]);
+
+/**
  * The area fields a rule reads, as paths. Only rules that read a field some later step of
  * a model run writes, or that a run may leave as it found it, are listed; the rest read
  * `projections` and `projections_detail`, which every run rewrites.
@@ -361,6 +371,7 @@ export function fieldsRead(d: Derivation): Array<Array<string | number>> {
 export function carriedField(current: ModelOutputs, candidate: ModelOutputs, d: Derivation): string | null {
   for (const p of fieldsRead(d)) {
     if (OBSERVED_FIELDS.has(String(p[0]).split("|")[0])) continue;
+    if (INDEPENDENT_FIELDS.has(String(p[0]))) continue;
     let held = 0;
     let same = 0;
     for (const [code, a] of Object.entries(candidate.projections.areas)) {

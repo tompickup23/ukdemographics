@@ -18,11 +18,11 @@ describe("v8.1 run: step order", () => {
     expect(ids(steps)).toEqual([
       "base", "control-totals", "copy-live", "school-validation",
       "forward", "sensitivity-3596", "det-raw", "total-cap", "zero-noise", "zero-noise-compare",
-      "projection-v2",
+      "backcast", "projection-v2",
       "religion-nativity", "methodology-fixes", "socioeconomic", "supplementary", "english-proficiency",
       "shift-share", "mixing", "nationality-map", "asylum-ethnicity", "schools-compare", "spatial-smoothing",
       "canonicalise", "reconcile", "scenarios",
-      "out-of-sample", "out-of-sample-uncapped", "band-check", "ranges", "backcast", "report",
+      "out-of-sample", "out-of-sample-uncapped", "band-check", "ranges", "report",
     ]);
   });
 
