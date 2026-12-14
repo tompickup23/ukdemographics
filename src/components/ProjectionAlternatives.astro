@@ -1,0 +1,122 @@
+---
+/**
+ * The scenario explorer on place pages, rebuilt for model v8.1: the central projection
+ * beside runs of the same model with one setting changed (src/lib/projection-scenarios.ts).
+ * No fertility or migration grid: the model has no such assumptions to vary, so a control
+ * that offered them would imply choices it does not make.
+ *
+ * Everything is drawn at build time, with no script: the chart twice (wide, and narrow
+ * for phones so its text stays at least 9 px on a 390 px screen) and a table of every
+ * value beneath. Only built with SCENARIO_EXPLORER=1 (src/lib/scenario-explorer.ts).
+ */
+import { ALT_LAYOUTS, alternativesDrawing, alternativesLabel, strokeAttrs, type AlternativesView } from "../lib/projection-scenarios";
+
+interface Props {
+  view: AlternativesView;
+  areaName: string;
+}
+const { view, areaName } = Astro.props;
+const label = alternativesLabel(view, areaName);
+const pct = (v: number) => `${v.toFixed(1)}%`;
+const count = (v: number) => v.toLocaleString("en-GB");
+const notRun = view.lines.length < 3 && view.areaCode.startsWith("W")
+  ? `${view.notCovered.join(" and ")} changes English councils only, so ${areaName} has no line for it.`
+  : view.notCovered.length ? `${view.notCovered.join(" and ")}: not run for ${areaName}.` : null;
+---
+<div class="scenario-section" data-area={view.areaCode}>
+  <h3>The same model with one setting changed</h3>
+  {view.fromCandidate && (
+    <p class="scenario-candidate"><strong>Model {view.modelVersion} candidate run, not published.</strong> For checking only: the rest of this page shows the published model.</p>
+  )}
+  <p class="scenario-lead">
+    Each line reruns the central projection for {areaName} with one setting changed and nothing else: the same Census bases,
+    the same cohort change ratios, the same adjustments. None sets migration or births on its own; the model carries both
+    inside its 2011 to 2021 cohort change ratios and its control totals.
+  </p>
+  <ul class="scenario-key">
+    {view.lines.map((l) => (
+      <li data-scenario={l.id}>
+        <svg class="scenario-swatch" viewBox="0 0 28 10" width="28" height="10" aria-hidden="true" set:html={`<line x1="1" y1="5" x2="27" y2="5" ${strokeAttrs(l.id)} />`} />
+        <span><strong>{l.label}</strong>{l.differs ? `. ${l.differs}` : ". The projection published on this site."}</span>
+      </li>
+    ))}
+  </ul>
+  <div class="scenario-chart-area">
+    <p class="scenario-chart-label">White British share of residents, {view.years[0]} to {view.years[view.years.length - 1]}</p>
+    {ALT_LAYOUTS.map((L) => (
+      <svg class={`scenario-chart scenario-chart-${L.name}`} data-layout={L.name}
+           viewBox={`0 0 ${L.width} ${L.height}`} role="img" aria-label={label}
+           set:html={alternativesDrawing(view, L)} />
+    ))}
+  </div>
+  <table class="scenario-table">
+    <caption>White British share of residents under each run</caption>
+    <thead>
+      <tr><th scope="col">Run</th>{view.years.map((y) => <th scope="col">{y}</th>)}</tr>
+    </thead>
+    <tbody>
+      {view.lines.map((l) => (
+        <tr data-scenario={l.id}><th scope="row">{l.label}</th>{l.values.map((v) => <td>{pct(v)}</td>)}</tr>
+      ))}
+    </tbody>
+  </table>
+  <details class="scenario-more">
+    <summary>Population under each run</summary>
+    <table class="scenario-table scenario-table-count">
+      <caption>Projected residents, all groups</caption>
+      <thead>
+        <tr><th scope="col">Run</th>{view.years.map((y) => <th scope="col">{y}</th>)}</tr>
+      </thead>
+      <tbody>
+        {view.lines.map((l) => (
+          <tr data-scenario={l.id}><th scope="row">{l.label}</th>{l.totals.map((v) => <td>{count(v)}</td>)}</tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+  <ul class="scenario-notes">
+    {notRun && <li>{notRun}</li>}
+    {view.extensionFrom != null && (
+      <li>From {view.extensionFrom}, the control totals behind these lines extend the published series in a straight line, an assumption of this site rather than a published projection.</li>
+    )}
+    <li>Projections, not counts. UK Demographics model {view.modelVersion}, Hamilton-Perry, 2021 base. See the <a href="/methodology/">methodology</a>.</li>
+  </ul>
+</div>
+
+<style>
+  .scenario-section { margin-top: 2rem; }
+  .scenario-section h3 { font-size: 1.15rem; margin-bottom: 0.5rem; }
+  .scenario-candidate {
+    font-size: 0.9rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--status-warn-border);
+    background: var(--status-warn-bg);
+    border-radius: var(--radius-sm);
+    margin-bottom: 0.75rem;
+  }
+  .scenario-lead { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.75rem; }
+  .scenario-key { list-style: none; padding: 0; margin: 0 0 0.75rem; display: grid; gap: 0.5rem; }
+  .scenario-key li { display: grid; grid-template-columns: 28px 1fr; gap: 0.5rem; align-items: start; font-size: 0.9rem; }
+  .scenario-swatch { margin-top: 0.45em; }
+  .scenario-chart-label { font-size: 0.85rem; color: var(--muted); margin: 0 0 0.3rem; }
+  .scenario-chart { width: 100%; height: auto; display: block; }
+  .scenario-chart-narrow { display: none; }
+  @media (max-width: 600px) {
+    .scenario-chart-wide { display: none; }
+    .scenario-chart-narrow { display: block; }
+  }
+  .scenario-table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  .scenario-table caption { text-align: left; color: var(--muted); padding-bottom: 0.3rem; }
+  .scenario-table th, .scenario-table td { padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--border); }
+  .scenario-table thead th { text-align: right; font-weight: 600; }
+  .scenario-table thead th:first-child, .scenario-table tbody th { text-align: left; }
+  .scenario-table tbody th { font-weight: 500; }
+  .scenario-table td { text-align: right; white-space: nowrap; }
+  .scenario-more { margin-top: 0.75rem; }
+  .scenario-more summary { cursor: pointer; font-size: 0.9rem; }
+  .scenario-notes { color: var(--muted); font-size: 0.85rem; padding-left: 1.1rem; margin-top: 0.75rem; }
+  @media (max-width: 600px) {
+    .scenario-table { font-size: 0.78rem; }
+    .scenario-table th, .scenario-table td { padding: 0.3rem 0.2rem; }
+  }
+</style>

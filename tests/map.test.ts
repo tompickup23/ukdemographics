@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { gzipSync } from "node:zlib";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { PLACE_COUNT } from "../src/lib/coverage";
 import {
@@ -12,6 +14,7 @@ import {
   RANKING_WORDS,
   MARK_SHADE,
   MARK_SVG,
+  KIND_TAG,
   PROJECTED_YEARS,
   SEQUENTIAL,
   TEMPLATE_KEYS,
@@ -29,6 +32,7 @@ import {
   neighbourIndex,
   oklabLightness,
   placeCodes,
+  projectionSource,
   qa,
   regionFrame,
   regionSlugs,
@@ -154,16 +158,20 @@ describe("map indicators", () => {
     expect(svg).not.toContain("PROJECTION");
   });
 
-  it("renders councils on the older model run as n/a when projections are on", () => {
+  it("draws no projected value from a model before 8.1, whatever its stochastic field holds", () => {
     process.env.MAPS_PROJECTIONS = "1";
+    delete process.env.MODEL_CANDIDATE;
+    expect(projections.modelVersion.startsWith("8.0")).toBe(true);
     const ind = getIndicator("white_british_share");
-    expect(ind.years).toEqual([2011, 2021, ...PROJECTED_YEARS]);
+    expect(ind.years).toEqual([2011, 2021, 2031, 2041]);
     const res = renderStill(countyFrame(LANCASHIRE), ind, "portrait", 2031);
-    const ribble = res.drawn.find((d) => d.name === "Ribble Valley")!;
-    expect(projections.areas[ribble.code].stochastic?.["2031"]).toBeUndefined();
-    expect(ribble.status).toBe("older_run");
-    expect(ribble.display).toBe("n/a");
-    expect(res.drawn.find((d) => d.code === BURNLEY)!.display).toBe(`${projections.areas[BURNLEY].projections["2031"].white_british.toFixed(1)}%`);
+    // Burnley has a stochastic band in the 8.0 file and Ribble Valley does not: both are the older run.
+    expect(projections.areas[BURNLEY].stochastic?.["2031"]).toBeDefined();
+    for (const d of res.drawn) {
+      expect(d.status, d.name).toBe("older_run");
+      expect(d.display).toBe("n/a");
+    }
+    expect(res.svg).toContain("older model run: projected maps start with model 8.1.");
     expect(qa(res)).toEqual([]);
   });
 
@@ -347,5 +355,137 @@ describe("map renderer", () => {
       if (errs.length) failures.push(`${areaName(code)} ${ind.id} ${tk}: ${errs[0]}`);
     }
     expect(failures).toEqual([]);
+  });
+});
+
+// ---- Projected years from a candidate run (MAPS_PROJECTIONS=1, MODEL_CANDIDATE=<folder>) ----
+// A fixture candidate built from the published file, so the gates run in CI: version 8.1,
+// one council with no central projection, and the stochastic field left as the 8.0 file has
+// it (so the marker is shown not to read it).
+describe("map renderer, projected years from a candidate", () => {
+  const PENDLE = "E07000122", RIBBLE = "E07000124";
+  let dir = "";
+  let cand: any;
+  const saved = { p: process.env.MAPS_PROJECTIONS, c: process.env.MODEL_CANDIDATE };
+  beforeAll(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "ukd-map-candidate-"));
+    fs.mkdirSync(path.join(dir, "live"));
+    const doc = structuredClone(projections);
+    doc.modelVersion = "8.1";
+    delete doc.areas[PENDLE].projections;
+    fs.writeFileSync(path.join(dir, "live", "ethnic-projections.json"), JSON.stringify(doc));
+    process.env.MAPS_PROJECTIONS = "1";
+    process.env.MODEL_CANDIDATE = dir;
+    // Re-read from disk, as the other gates do, so the check does not trust the module's reading.
+    cand = readJson(path.join(dir, "live", "ethnic-projections.json"));
+  });
+  afterAll(() => {
+    for (const [k, v] of [["MAPS_PROJECTIONS", saved.p], ["MODEL_CANDIDATE", saved.c]] as const) {
+      if (v === undefined) delete process.env[k]; else process.env[k] = v;
+    }
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  const wbP = () => getIndicator("white_british_share", { projections: true });
+  let projSamples: RenderResult[] | null = null;
+  const getProjSamples = () => (projSamples ??= sampleFrames().flatMap((frame) =>
+    TEMPLATE_KEYS.flatMap((tk) => (tk === "inline" ? [2041] : PROJECTED_YEARS).map((y) => renderStill(frame, wbP(), tk, y)))));
+
+  /** The display of a projected value, from the candidate file on disk and the page's own cut-off. */
+  function expectedProjected(code: string, year: number): string {
+    const a = cand.areas[code];
+    const v = a?.projections?.[String(year)]?.white_british;
+    if (v == null) return "n/a";
+    // A year the place page withholds is withheld on the map (src/lib/projection-plausibility.ts).
+    const runaway = (y: number) => Object.entries(a.projections[String(y)] as Record<string, number>)
+      .some(([g, t]) => g !== "white_british" && g !== "white_other" && t >= 25 && (!(a.current.groups[g] > 0) || t >= 3 * a.current.groups[g]));
+    for (const y of [2031, 2041, 2051, 2061]) if (y <= year && a.projections[String(y)] && runaway(y)) return "n/a";
+    return `${v.toFixed(1)}%`;
+  }
+
+  it("reads the candidate, names its version, and shows only 2031 and 2041", () => {
+    const src = projectionSource();
+    expect(src).toMatchObject({ version: "8.1", candidate: true, current: true });
+    expect(PROJECTED_YEARS).toEqual([2031, 2041]);
+    expect(wbP().years).toEqual([2011, 2021, 2031, 2041]);
+    expect(KIND_TAG.projection).toBe("PROJECTION · MODEL 8.1");
+  });
+
+  it("marks only a council with no central projection, never by the stochastic field", () => {
+    const res = renderStill(countyFrame(LANCASHIRE), wbP(), "portrait", 2031);
+    const by = (code: string) => res.drawn.find((d) => d.code === code)!;
+    expect(cand.areas[RIBBLE].stochastic).toBeUndefined();
+    expect(by(RIBBLE).status).toBe("ok");
+    expect(by(PENDLE).status).toBe("no_projection");
+    expect(by(PENDLE).display).toBe("n/a");
+    expect(res.svg).toContain("n/a, no projection");
+    expect(res.drawn.filter((d) => d.status === "older_run")).toEqual([]);
+  });
+
+  it("passes every QA gate on every projected frame", () => {
+    for (const res of getProjSamples()) expect(qa(res), `${res.layout.frame.id}/${res.layout.tk}`).toEqual([]);
+  }, 30000);
+
+  it("states on each projected frame that it is a projection, the model version and the year", () => {
+    for (const res of getProjSamples()) {
+      const said = res.texts.map((t) => t.content).join(" ");
+      for (const y of new Set(res.drawn.map((d) => d.year))) {
+        expect(said).toContain("PROJECTION · MODEL 8.1");
+        const yearStated = said.includes(`${y} projection`) || res.texts.some((t) => t.content === String(y));
+        expect(yearStated, `${res.layout.frame.id}/${res.layout.tk} ${y}`).toBe(true);
+      }
+      expect(res.alt).toMatch(/projection/);
+    }
+  });
+
+  it("draws every projected value exactly as the candidate file holds it", () => {
+    for (const res of getProjSamples()) {
+      for (const d of res.drawn) expect(d.display, `${d.name} ${d.year}`).toBe(expectedProjected(d.code, d.year));
+      for (const t of res.texts.filter((x) => x.role === "value")) expect(res.drawn.map((d) => d.display)).toContain(t.content);
+    }
+  });
+
+  it("uses the same fixed classes in projected years as in Census years", () => {
+    const frame = countyFrame(LANCASHIRE);
+    const legendFills = (svg: string) => [...svg.matchAll(/<rect [^>]*height="20" rx="3" fill="(#[0-9a-f]{6})"/g)].map((m) => m[1]);
+    const ind = wbP();
+    const census = legendFills(renderStill(frame, ind, "portrait", 2021).svg);
+    for (const y of PROJECTED_YEARS) {
+      const r = renderStill(frame, ind, "portrait", y);
+      expect(legendFills(r.svg)).toEqual(census);
+      for (const d of r.drawn) if (d.value != null) expect(r.fills[d.code]).toBe(colourFor(ind, d.value));
+    }
+  });
+
+  it("meets WCAG contrast, puts no dash and no ranking word in any projected frame", () => {
+    for (const res of getProjSamples()) {
+      for (const t of res.texts) {
+        const large = t.size >= 24 || (t.size >= 18.66 && t.weight >= 600);
+        expect(contrast(t.fill, t.bg), `"${t.content}"`).toBeGreaterThanOrEqual(large ? 3 : 4.5);
+        expect(RANKING_WORDS.test(t.content) || LOADED_WORDS.test(t.content), t.content).toBe(false);
+      }
+      const text = [...res.svg.matchAll(/>([^<>]+)</g)].map((m) => m[1]).join("\n");
+      expect(DASHES.test(text)).toBe(false);
+      expect(DASHES.test(res.alt)).toBe(false);
+    }
+  });
+
+  // The real candidate, where one is on disk (not in CI): every council has 2031 and 2041.
+  const real = path.resolve("data/model/v81/live/ethnic-projections.json");
+  it.skipIf(!fs.existsSync(real))("on the v8.1 candidate run, draws 2031 and 2041 for every council", { timeout: 240_000 }, () => {
+    process.env.MODEL_CANDIDATE = path.dirname(path.dirname(real));
+    try {
+      const file = readJson(real);
+      const ind = wbP();
+      const failures: string[] = [];
+      for (const code of placeCodes()) for (const y of PROJECTED_YEARS) {
+        if (ind.status(code, y) !== "ok") { failures.push(`${code} ${y}: ${ind.status(code, y)}`); continue; }
+        if (ind.value(code, y) !== file.areas[code].projections[String(y)].white_british) failures.push(`${code} ${y}: value`);
+      }
+      expect(failures).toEqual([]);
+      for (const code of [BURNLEY, "E09000030", "W06000015"]) for (const tk of TEMPLATE_KEYS) expect(qa(renderStill(focusFrame(code), ind, tk, 2041))).toEqual([]);
+    } finally {
+      process.env.MODEL_CANDIDATE = dir;
+    }
   });
 });

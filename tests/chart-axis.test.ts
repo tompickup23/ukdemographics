@@ -1,12 +1,12 @@
 /**
  * Round ticks and the scenario chart (I033, R627). A tick label names the value at
- * its own gridline; the scenario chart is drawn at build time with its end label
- * inside the picture, and draws the values it is given and nothing else.
+ * its own gridline; the scenario chart (ProjectionAlternatives.astro) is drawn at build
+ * time with its end label inside the picture, and draws the values it is given and nothing else.
  */
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import { roundAxis, roundStep } from "../src/lib/chart-axis";
-import { SCENARIO_LAYOUTS, scenarioCaption, scenarioDrawing, type ScenarioData } from "../src/lib/scenario-chart";
+import { ALT_LAYOUTS, alternativesDrawing, alternativesLabel, type AlternativesView } from "../src/lib/projection-scenarios";
 
 describe("round axis", () => {
   it("steps in 1, 2 or 5 times a power of ten", () => {
@@ -34,11 +34,14 @@ describe("round axis", () => {
   });
 });
 
-const data: ScenarioData = {
-  half_convergence__principal: { "2031": { wbiPct: 60.4, total: 1 }, "2041": { wbiPct: 52.3, total: 1 }, "2051": { wbiPct: 45.1, total: 1 }, "2061": { wbiPct: 39.2, total: 1 } },
-  constant__high_migration: { "2031": { wbiPct: 58.0, total: 1 }, "2041": { wbiPct: 47.5, total: 1 }, "2051": { wbiPct: 38.0, total: 1 }, "2061": { wbiPct: 30.6, total: 1 } }
+const view: AlternativesView = {
+  areaCode: "E00000001", modelVersion: "8.1", fromCandidate: false, years: [2031, 2041, 2051, 2061], notCovered: [], extensionFrom: 2051,
+  lines: [
+    { id: "central", label: "Central projection", differs: null, values: [60.4, 52.3, 45.1, 39.2], totals: [1, 1, 1, 1] },
+    { id: "england-3596", label: "England at the national rate (ONS 3596)", differs: "x", values: [60.9, 53.0, 46.2, 40.1], totals: [1, 1, 1, 1] },
+    { id: "total-cap", label: "One adjustment per council", differs: "y", values: [59.8, 51.1, 43.9, 37.6], totals: [1, 1, 1, 1] }
+  ]
 };
-const central = "half_convergence__principal";
 
 function texts(markup: string) {
   return [...markup.matchAll(/<text class="(sc-[a-z]+)" x="([\d.]+)" y="([\d.]+)"[^>]*font-size:([\d.]+)px[^>]*>([^<]+)<\/text>/g)].map((m) => ({
@@ -47,35 +50,41 @@ function texts(markup: string) {
 }
 
 describe("scenario chart", () => {
-  for (const L of SCENARIO_LAYOUTS) {
-    for (const scenario of Object.keys(data)) {
-      it(`${L.name}, ${scenario}: draws every year and the last value, inside the picture`, () => {
-        const d = scenarioDrawing(data, central, scenario, L);
-        const t = texts(d.markup);
-        expect(t.filter((x) => x.cls === "sc-year").map((x) => x.text)).toEqual(["2031", "2041", "2051", "2061"]);
-        const end = t.find((x) => x.cls === "sc-end")!;
-        expect(end.text).toBe(`${data[scenario]["2061"].wbiPct.toFixed(1)}%`);
-        // A glyph is at most 0.62 of the font size wide in the display face.
-        expect(end.x + end.text.length * end.size * 0.62).toBeLessThanOrEqual(L.width);
-        expect(end.y - end.size).toBeGreaterThanOrEqual(0);
-        expect(end.y).toBeLessThanOrEqual(L.height);
-        const ticks = t.filter((x) => x.cls === "sc-tick").map((x) => Number(x.text));
-        expect(ticks.length).toBeGreaterThanOrEqual(3);
-        expect(ticks).toEqual(d.ticks);
-        for (const x of t) expect(x.size).toBeGreaterThanOrEqual(10.5);
-      });
-    }
+  for (const L of ALT_LAYOUTS) {
+    it(`${L.name}: draws every year, every run and the central end value, inside the picture`, () => {
+      const markup = alternativesDrawing(view, L);
+      const t = texts(markup);
+      expect(t.filter((x) => x.cls === "sc-year").map((x) => x.text)).toEqual(["2031", "2041", "2051", "2061"]);
+      const end = t.find((x) => x.cls === "sc-end")!;
+      expect(end.text).toBe("39.2%");
+      // A glyph is at most 0.62 of the font size wide in the display face.
+      expect(end.x + end.text.length * end.size * 0.62).toBeLessThanOrEqual(L.width);
+      expect(end.y - end.size).toBeGreaterThanOrEqual(0);
+      expect(end.y).toBeLessThanOrEqual(L.height);
+      const ticks = t.filter((x) => x.cls === "sc-tick").map((x) => Number(x.text));
+      expect(ticks.length).toBeGreaterThanOrEqual(3);
+      expect(Math.min(...ticks)).toBeLessThanOrEqual(37.6);
+      expect(Math.max(...ticks)).toBeGreaterThanOrEqual(60.9);
+      for (const x of t) expect(x.size).toBeGreaterThanOrEqual(10.5);
+      // One line per run, central drawn last (on top), each told apart by its dash.
+      const lines = [...markup.matchAll(/<path class="sc-line" data-scenario="([a-z0-9-]+)"[^>]*\/>/g)];
+      expect(lines.map((m) => m[1])).toEqual(["england-3596", "total-cap", "central"]);
+      expect(new Set(lines.map((m) => /stroke-dasharray="([^"]+)"/.exec(m[0])?.[1] ?? "solid")).size).toBe(3);
+    });
   }
 
-  it("names the scenario on show", () => {
-    expect(scenarioCaption(central, central, 39.2, 2061)).toBe("Central scenario: WBI 39.2% by 2061");
-    expect(scenarioCaption(central, "constant__high_migration", 30.6, 2061)).toBe("constant fertility, high migration: WBI 30.6% by 2061");
+  it("names every run and its last value in the chart's accessible name", () => {
+    expect(alternativesLabel(view, "Testshire")).toBe(
+      "Line chart of White British share in Testshire, 2031 to 2061, under 3 runs of the same model. In 2061: Central projection 39.2%; England at the national rate (ONS 3596) 40.1%; One adjustment per council 37.6%."
+    );
   });
 
-  it("is drawn at build time, so it is there with scripts off", () => {
-    const src = fs.readFileSync("src/components/ScenarioSelector.astro", "utf8");
-    expect(src).toContain("set:html={d.markup}");
+  it("is drawn at build time with no script, and has a table of every value", () => {
+    const src = fs.readFileSync("src/components/ProjectionAlternatives.astro", "utf8");
+    expect(src).toContain("set:html={alternativesDrawing(view, L)}");
+    expect(src).not.toMatch(/<script/);
     expect(src).not.toContain("define:vars");
+    expect(src).toMatch(/<table class="scenario-table">[\s\S]*l\.values\.map/);
   });
 });
 

@@ -136,7 +136,7 @@ test("no place page carries the scenario explorer", async ({ page }, testInfo) =
   }
   expect(pages).toBeGreaterThan(300);
   expect(hits).toEqual([]);
-  expect(readdirSync(resolve("dist/_astro")).filter((f) => /ScenarioSelector/.test(f))).toEqual([]);
+  expect(readdirSync(resolve("dist/_astro")).filter((f) => /ScenarioSelector|ProjectionAlternatives/.test(f))).toEqual([]);
   await page.goto("/places/burnley/");
   await expect(page.locator(".scenario-section")).toHaveCount(0);
 });
