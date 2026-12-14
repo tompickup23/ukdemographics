@@ -4,6 +4,9 @@ import Breadcrumbs from "../components/Breadcrumbs.astro";
 import DataFreshness from "../components/DataFreshness.astro";
 import StatCard from "../components/StatCard.astro";
 import RaceBar from "../components/RaceBar.astro";
+import NationalSeriesChart from "../components/NationalSeriesChart.astro";
+import { birthsCounts, birthsSeries, compact, ninoSeries } from "../lib/national-charts";
+import { fitDescription } from "../lib/meta-description";
 import { getAreasBelowWhiteBritishMajority } from "../lib/ethnic-projections";
 import rawProjections from "../data/live/ethnic-projections.json";
 import { buildAbsoluteUrl, getPublicPlaceAreas, slugifyAreaName, type StructuredDataNode } from "../lib/site";
@@ -59,45 +62,15 @@ const ninoTotalCumulative = ninoTotals.reduce((s, v) => s + (v ?? 0), 0);
 // --- Births by mother's country of birth ---
 const bh = birthsHistory as any;
 const bhYears: number[] = bh.years ?? [];
-const bhTotal: number[] = bh.totalBirths ?? [];
-const bhNonUk: number[] = bh.nonUkBornMother ?? [];
 const bhNonUkPct: number[] = bh.nonUkBornMotherPct ?? [];
 const bhLatestIdx = bhYears.length - 1;
 const bhLatestPct = bhNonUkPct[bhLatestIdx];
 const bhFirstPct = bhNonUkPct[0];
 
-// --- Inline chart helpers ---
-const chartW = 720;
-const chartH = 220;
-const pad = { top: 18, right: 16, bottom: 28, left: 50 };
-const innerW = chartW - pad.left - pad.right;
-const innerH = chartH - pad.top - pad.bottom;
-
-function ninoX(i: number) {
-  return pad.left + (i / Math.max(ninoYears.length - 1, 1)) * innerW;
-}
-const ninoMax = Math.max(...ninoTotals, 1);
-function ninoY(v: number) {
-  return pad.top + innerH - (v / ninoMax) * innerH;
-}
-const ninoAreaPath = (() => {
-  const top = ninoTotals.map((v, i) => `${i === 0 ? "M" : "L"}${ninoX(i)},${ninoY(v)}`).join(" ");
-  return `${top} L${ninoX(ninoTotals.length - 1)},${pad.top + innerH} L${ninoX(0)},${pad.top + innerH} Z`;
-})();
-const ninoLinePath = ninoTotals
-  .map((v, i) => `${i === 0 ? "M" : "L"}${ninoX(i)},${ninoY(v)}`)
-  .join(" ");
-
-function bhX(i: number) {
-  return pad.left + (i / Math.max(bhYears.length - 1, 1)) * innerW;
-}
-const bhPctMax = Math.max(...bhNonUkPct.map((v) => v ?? 0), 1);
-function bhY(v: number) {
-  return pad.top + innerH - (v / bhPctMax) * innerH;
-}
-const bhPctPath = bhNonUkPct
-  .map((v, i) => `${i === 0 ? "M" : "L"}${bhX(i)},${bhY(v ?? 0)}`)
-  .join(" ");
+// --- The two time series charts (src/lib/national-charts.ts) ---
+const ninoChart = ninoSeries();
+const birthsChart = birthsSeries();
+const fmtWholeN = (n: number) => n.toLocaleString("en-GB");
 
 // --- UK provisional estimate (ONS, one figure for the whole UK) ---
 // The sentence is written for either direction so that a year in which the
@@ -116,11 +89,16 @@ const ukMigrationText =
 // The parts are shown as adding up only when they do.
 const ukPartsAddUp = UK_COMPONENTS_SUM === UK_ESTIMATE_CHANGE;
 
-function fmtCompact(n: number) {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(0)}k`;
-  return String(n);
-}
+const fmtCompact = compact;
+
+// Answer first: the latest official UK figure the page gives (src/lib/meta-description.ts).
+const nationalDescription = fitDescription([
+  `${formatWhole(UK_ESTIMATE.population)} people lived in the UK at ${UK_ESTIMATE_DAY}, a provisional ONS estimate.`,
+  [
+    `With NINo registrations from overseas since ${ninoYears[0]} and births to mothers born abroad since ${bhYears[0]}.`,
+    `With NINo registrations from overseas and births by mother's country of birth.`,
+  ],
+]);
 
 const structuredData: StructuredDataNode[] = [
   {
@@ -137,11 +115,11 @@ const structuredData: StructuredDataNode[] = [
 <BaseLayout
   title="National demographic outlook"
   structuredData={structuredData}
-  description={`${shifts2051.count} of ${shifts2051.covered} local authorities projected White British under 50% by 2051. Hamilton-Perry model, out-of-sample tested against Census 2021.`}
+  description={nationalDescription}
 >
   <Breadcrumbs items={[{ label: "National" }]} />
   <h1>National demographic outlook</h1>
-  <p class="desc">Projections for England and Wales from Census 2021 to 2061. Anchored to two national time series that do not share the same footprint: 24 years of UK-wide National Insurance number (NINo) registrations from overseas, and 17 years of England and Wales births by mother's country of birth. Every section heading below carries the geography its source actually covers.</p>
+  <p class="desc">Projections for England and Wales from Census 2021 to 2061. Anchored to two national time series that do not share the same footprint: {ninoYears.length} years of UK-wide National Insurance number (NINo) registrations from overseas, and {bhYears.length} years of England and Wales births by mother's country of birth. Every section heading below carries the geography its source actually covers.</p>
 
   <DataFreshness updated={projData.lastUpdated ?? "2026-04-14"} source="Census 2021, ONS SNPP, DWP NINo, ONS births by parents' COB" sourceUrl="https://www.ons.gov.uk/census" />
 
@@ -224,55 +202,31 @@ const structuredData: StructuredDataNode[] = [
   </section>
 
   <section class="chart-section">
-    <h2>NINo registrations from overseas: 24-year arc <span class="scope-tag">United Kingdom</span></h2>
-    <p class="section-desc">Adult arrivals from overseas registering for a National Insurance number, all four UK countries, calendar years 2002-2025. {fmtCompact(ninoTotalCumulative)} adults over the 24-year period.</p>
-    <svg viewBox={`0 0 ${chartW} ${chartH}`} class="chart" role="img" aria-label="NINo registrations by year 2002-2025">
-      <path d={ninoAreaPath} fill="var(--accent-glow)" />
-      <path d={ninoLinePath} fill="none" stroke="var(--accent)" stroke-width="2" />
-      {/* peak + latest markers */}
-      {ninoPeak.i >= 0 && (
-        <>
-          <circle cx={ninoX(ninoPeak.i)} cy={ninoY(ninoPeak.v)} r="4" fill="var(--coral)" />
-          <text x={ninoX(ninoPeak.i)} y={ninoY(ninoPeak.v) - 8} text-anchor="middle" class="chart-anno coral">Peak {ninoYears[ninoPeak.i]}: {fmtCompact(ninoPeak.v)}</text>
-        </>
-      )}
-      {ninoLatestIdx >= 0 && (
-        <>
-          <circle cx={ninoX(ninoLatestIdx)} cy={ninoY(ninoLatest)} r="4" fill="var(--accent)" />
-          <text x={ninoX(ninoLatestIdx) - 6} y={ninoY(ninoLatest) - 8} text-anchor="end" class="chart-anno">{ninoYears[ninoLatestIdx]}: {fmtCompact(ninoLatest)}</text>
-        </>
-      )}
-      {/* x-axis */}
-      <line x1={pad.left} y1={pad.top + innerH} x2={pad.left + innerW} y2={pad.top + innerH} stroke="var(--border-strong)" stroke-width="1" />
-      <text x={pad.left} y={chartH - 8} class="chart-tick">{ninoYears[0]}</text>
-      <text x={pad.left + innerW} y={chartH - 8} text-anchor="end" class="chart-tick">{ninoYears[ninoYears.length - 1]}</text>
-      {/* y-axis label */}
-      <text x={pad.left - 8} y={pad.top + 4} text-anchor="end" class="chart-tick">{fmtCompact(ninoMax)}</text>
-      <text x={pad.left - 8} y={pad.top + innerH} text-anchor="end" class="chart-tick">0</text>
-    </svg>
+    <h2>NINo registrations from overseas, {ninoYears[0]} to {ninoYears[ninoLatestIdx]} <span class="scope-tag">United Kingdom</span></h2>
+    <p class="section-desc">Adult arrivals from overseas registering for a National Insurance number, all four UK countries, calendar years {ninoYears[0]} to {ninoYears[ninoLatestIdx]}. {fmtCompact(ninoTotalCumulative)} registrations over the {ninoYears.length} years.</p>
+    <NationalSeriesChart
+      series={ninoChart}
+      colour="var(--accent)"
+      label={`Line chart: NINo registrations to adult overseas nationals, UK, ${ninoYears[0]} to ${ninoYears[ninoLatestIdx]}. Highest in ${ninoYears[ninoPeak.i]} at ${fmtWholeN(ninoPeak.v)}; ${fmtWholeN(ninoLatest)} in ${ninoYears[ninoLatestIdx]}.`}
+      caption={`NINo registrations to adult overseas nationals, United Kingdom, by calendar year, ${ninoYears[0]} to ${ninoYears[ninoLatestIdx]}`}
+    />
     <p class="section-note">Source: DWP Stat-Xplore, NINo registrations to adult overseas nationals entering the UK. The series covers 296 English, 22 Welsh, 32 Scottish and all 11 Northern Ireland local authority districts, plus registrations recorded as unknown or abroad. Counts are first-time registrations and so are a flow, not a stock. The 2020 trough reflects the pandemic-era visa freeze; the 2021 to 2022 surge is overwhelmingly post-Brexit non-EU work and student route arrivals.</p>
     <p class="section-note nino-caveat">{ninoCaveatText("Each yearly total here")} Read the <a href={DWP_NINO_BULLETIN.url}>DWP bulletin</a> and the <a href={DWP_NINO_METHODOLOGY.url}>methodology note</a>.</p>
   </section>
 
   <section class="chart-section">
     <h2>Births to non-UK-born mothers, {bhYears[0]} to {bhYears[bhLatestIdx]} <span class="scope-tag">England and Wales</span></h2>
-    <p class="section-desc">{bhFirstPct?.toFixed(1)}% of England + Wales births in {bhYears[0]} were to mothers born outside the UK. That share is <strong>{bhLatestPct?.toFixed(1)}%</strong> in {bhYears[bhLatestIdx]}.</p>
-    <svg viewBox={`0 0 ${chartW} ${chartH}`} class="chart" role="img" aria-label={`Births to non-UK-born mothers, percentage of total, ${bhYears[0]} to ${bhYears[bhLatestIdx]}`}>
-      <path d={bhPctPath} fill="none" stroke="var(--coral)" stroke-width="2.5" />
-      {bhNonUkPct.map((v, i) =>
-        v != null && (i === 0 || i === bhLatestIdx || v === Math.max(...bhNonUkPct)) ? (
-          <>
-            <circle cx={bhX(i)} cy={bhY(v)} r="3.5" fill="var(--coral)" />
-            <text x={bhX(i)} y={bhY(v) - 8} text-anchor={i === 0 ? "start" : "middle"} class="chart-anno coral">{v.toFixed(1)}%</text>
-          </>
-        ) : null
-      )}
-      <line x1={pad.left} y1={pad.top + innerH} x2={pad.left + innerW} y2={pad.top + innerH} stroke="var(--border-strong)" stroke-width="1" />
-      <text x={pad.left} y={chartH - 8} class="chart-tick">{bhYears[0]}</text>
-      <text x={pad.left + innerW} y={chartH - 8} text-anchor="end" class="chart-tick">{bhYears[bhLatestIdx]}</text>
-      <text x={pad.left - 8} y={pad.top + 4} text-anchor="end" class="chart-tick">{bhPctMax.toFixed(0)}%</text>
-      <text x={pad.left - 8} y={pad.top + innerH} text-anchor="end" class="chart-tick">0%</text>
-    </svg>
+    <p class="section-desc">{bhFirstPct?.toFixed(1)}% of England and Wales births in {bhYears[0]} were to mothers born outside the UK. That share is <strong>{bhLatestPct?.toFixed(1)}%</strong> in {bhYears[bhLatestIdx]}.</p>
+    <NationalSeriesChart
+      series={birthsChart}
+      colour="var(--coral)"
+      label={`Line chart: share of live births in England and Wales to mothers born outside the UK, ${bhYears[0]} to ${bhYears[bhLatestIdx]}, from ${bhFirstPct?.toFixed(1)}% to ${bhLatestPct?.toFixed(1)}%.`}
+      caption={`Live births to mothers born outside the UK, England and Wales, ${bhYears[0]} to ${bhYears[bhLatestIdx]}`}
+      extra={[
+        { heading: "Births to non-UK-born mothers", values: birthsCounts.nonUk.map(fmtWholeN) },
+        { heading: "All live births", values: birthsCounts.total.map(fmtWholeN) },
+      ]}
+    />
     <p class="section-note">Source: {bh.source} England and Wales figure only; local authority figures for {bhYears[bhLatestIdx]} come from Table 6a of the same edition.</p>
   </section>
 
@@ -329,10 +283,6 @@ const structuredData: StructuredDataNode[] = [
     vertical-align: middle;
     white-space: nowrap;
   }
-  .chart { width: 100%; max-width: 720px; height: auto; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px; }
-  .chart-anno { font-family: var(--font-display); font-size: 11px; font-weight: 600; fill: var(--ink); }
-  .chart-anno.coral { fill: var(--coral); }
-  .chart-tick { font-family: var(--font-display); font-size: 10.5px; fill: var(--muted); }
 
   .table-section { margin-top: 2.5rem; }
   .table-section h2 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; margin: 0 0 0.75rem; }

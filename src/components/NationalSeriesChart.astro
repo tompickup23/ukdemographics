@@ -1,0 +1,88 @@
+---
+/**
+ * A /national/ time series chart (src/lib/national-charts.ts): a wide picture for
+ * screens over 640 px and a narrow one for phones, each with an accessible name, and a
+ * table twin with every value as published.
+ */
+import { LAYOUTS, drawSeries, type Series } from "../lib/national-charts";
+
+interface Props {
+  series: Series;
+  /** The accessible name: what the chart shows and what it says. */
+  label: string;
+  caption: string;
+  colour: string;
+  /** Extra table columns, already formatted, one value per year. */
+  extra?: Array<{ heading: string; values: string[] }>;
+}
+
+const { series, label, caption, colour, extra = [] } = Astro.props as Props;
+const pictures = LAYOUTS.map((L) => drawSeries(series, L));
+---
+
+<figure class="nat-chart" style={`--nat-line: ${colour};`}>
+  {pictures.map((g) => (
+    <svg class={`nat-svg nat-svg-${g.layout.name}`} viewBox={`0 0 ${g.layout.width} ${g.layout.height}`} role="img" aria-label={label} style={`--nat-text: ${g.layout.text}px;`}>
+      {g.yTicks.map((t) => (
+        <line x1={g.plot.x0} x2={g.plot.x1} y1={t.y} y2={t.y} class={t.value === g.axis.lo ? "nat-baseline" : "nat-grid"} />
+      ))}
+      {g.areaPath && <path d={g.areaPath} class="nat-area" />}
+      <path d={g.linePath} class="nat-line" />
+      {g.yTicks.map((t) => (
+        <text x={t.label.x} y={t.label.y} text-anchor={t.label.anchor} class="nat-tick">{t.label.text}</text>
+      ))}
+      {g.xTicks.map((t) => (
+        <text x={t.x} y={t.y} text-anchor={t.anchor} class="nat-tick">{t.text}</text>
+      ))}
+      {g.markers.map((m) => (
+        <>
+          <circle cx={m.x} cy={m.y} r="4" class="nat-dot" />
+          <text x={m.label.x} y={m.label.y} text-anchor={m.label.anchor} class="nat-value">{m.label.text}</text>
+        </>
+      ))}
+    </svg>
+  ))}
+  <details class="nat-table">
+    <summary>Show the figures</summary>
+    <table>
+      <caption>{caption}</caption>
+      <thead>
+        <tr><th scope="col">Year</th><th scope="col">{series.valueHeading}</th>{extra.map((c) => <th scope="col">{c.heading}</th>)}</tr>
+      </thead>
+      <tbody>
+        {series.years.map((year, i) => (
+          <tr data-year={year} data-value={series.values[i]}>
+            <th scope="row">{year}</th>
+            <td>{series.formatExact(series.values[i])}</td>
+            {extra.map((c) => <td>{c.values[i]}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+</figure>
+
+<style>
+  .nat-chart { margin: 0.75rem 0 0; max-width: 720px; }
+  .nat-svg { display: block; width: 100%; height: auto; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  .nat-svg-narrow { display: none; }
+  @media (max-width: 640px) {
+    .nat-svg-wide { display: none; }
+    .nat-svg-narrow { display: block; }
+  }
+  .nat-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 5; }
+  .nat-baseline { stroke: var(--border-strong); stroke-width: 1; }
+  .nat-area { fill: color-mix(in srgb, var(--nat-line) 14%, transparent); }
+  .nat-line { fill: none; stroke: var(--nat-line); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .nat-dot { fill: var(--nat-line); stroke: var(--panel); stroke-width: 1.5; }
+  .nat-tick { font-family: var(--font-display); font-size: var(--nat-text); fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .nat-value { font-family: var(--font-display); font-size: var(--nat-text); font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; }
+  .nat-table { margin-top: 0.6rem; font-size: 0.82rem; }
+  .nat-table summary { cursor: pointer; color: var(--muted); padding: 0.2rem 0; }
+  .nat-table table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+  .nat-table caption { text-align: left; color: var(--muted); padding-bottom: 0.3rem; }
+  .nat-table th, .nat-table td { padding: 0.28rem 0.5rem; text-align: right; border-bottom: 1px solid var(--border); }
+  .nat-table th { font-weight: 600; }
+  .nat-table tbody th, .nat-table thead th:first-child { text-align: left; }
+  .nat-table td { font-variant-numeric: tabular-nums; }
+</style>

@@ -9,6 +9,7 @@
  * of their ONS codes and nothing is ordered by a value. The payroll table is HM
  * Revenue and Customs's own regional table, in the order its file gives.
  */
+import { fitDescription } from "../../lib/meta-description";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import MigrationNav from "../../components/MigrationNav.astro";
@@ -45,7 +46,10 @@ const l = latestFlow(national);
 const councilFlows = changeCodes().map((code) => latestFlow(changeFor(code)!));
 const span = `${CHANGE_BASE_YEAR} to ${CHANGE_LATEST_YEAR}`;
 const pageTitle = `International migration by region: moves in and out, ${span} | UK Demographics`;
-const description = `Moves in from outside the UK and moves out of the UK for every English region and Wales, every year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}, as counts and for every 1,000 residents, with a page for each region, county council area and council. From ONS table ${CHANGE_SOURCE.table}.`;
+const description = fitDescription([
+  `Moves in from outside the UK and out of the UK for every English region and Wales, each year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}.`,
+  [`As counts and per 1,000 residents, from ONS table ${CHANGE_SOURCE.table}.`, `From ONS table ${CHANGE_SOURCE.table}.`],
+]);
 
 interface PayrollRegion {
   latestSnapshotDate: string;

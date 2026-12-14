@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { SITE_URL } from "../lib/site";
+import rawProjections from "../data/live/ethnic-projections.json";
 import { formatPconCount, formatPlaceCount } from "../lib/coverage";
 import { CITATIONS } from "../lib/citations";
 import { PYRAMID_BASE_YEAR, PYRAMID_LATEST_YEAR } from "../lib/age-pyramid";
@@ -13,6 +14,13 @@ export const prerender = true;
  * A plain-text map of the site for language-model crawlers (llmstxt.org format).
  * Whether any answer engine reads it is unproven; it costs one small file.
  */
+// The model version and run date, as the projection file states them.
+const projectionFile = rawProjections as unknown as { modelVersion?: string; lastUpdated?: string; areas: Record<string, { projections?: Record<string, unknown> }> };
+const lastYear = Math.max(...Object.values(projectionFile.areas).flatMap((a) => Object.keys(a.projections ?? {}).map(Number)));
+const modelLine = projectionFile.modelVersion
+  ? `Projections come from the site's Hamilton-Perry model, version ${projectionFile.modelVersion}${projectionFile.lastUpdated ? ` (run ${projectionFile.lastUpdated})` : ""}, projecting to ${lastYear}; the methodology page states its method, inputs and limits.`
+  : `Projections come from the site's Hamilton-Perry model, projecting to ${lastYear}; the methodology page states its method, inputs and limits.`;
+
 export const GET: APIRoute = async () => {
   const findings = (await getCollection("findings"))
     .sort((a, b) => a.id.localeCompare(b.id))
@@ -24,7 +32,7 @@ export const GET: APIRoute = async () => {
 
 > Population data for local authorities in England and Wales and for UK parliamentary constituencies: ONS mid-year estimates, Census 2011 and 2021 counts, and the site's own ethnic composition projections, each figure with its published source.
 
-Observed figures (ONS, DfE, DWP, Home Office, DHSC) and projections are labelled separately on every page. Projections come from the site's Hamilton-Perry model; the methodology page states its method, inputs and limits.
+Observed figures (ONS, DfE, DWP, Home Office, DHSC) and projections are labelled separately on every page. ${modelLine}
 
 ## Main sections
 
@@ -35,7 +43,7 @@ Observed figures (ONS, DfE, DWP, Home Office, DHSC) and projections are labelled
 - [Population pyramids](${SITE_URL}/population-pyramids/): population by single year of age and sex for each place, every year from mid-${PYRAMID_BASE_YEAR} to mid-${PYRAMID_LATEST_YEAR}
 - [Population change](${SITE_URL}/population-change/): births, deaths, moves within the UK and international migration for each place, every year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}, adding up to the ONS estimate
 - [International migration by region](${SITE_URL}/migration/by-region/): moves in from outside the UK and moves out of the UK for each region of England, Wales, county council area and council, every year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}, as counts and for every 1,000 residents
-- [National](${SITE_URL}/national/): England and Wales series
+- [National](${SITE_URL}/national/): the latest ONS population estimate for the UK, NINo registrations from overseas for the UK and births by mother's country of birth for England and Wales
 - [Arrivals and departures](${SITE_URL}/migration/arrivals-and-departures/): who came to live in the UK and who left, by age, sex and broad nationality group, with stay rates and PAYE by visa route and Universal Credit by immigration status
 - [Money sent abroad](${SITE_URL}/migration/money-sent-abroad/): transfers paid abroad and received by UK households (ONS), remittances received in Pakistan from the UK (State Bank of Pakistan) and in EU countries (Eurostat), and State Pension paid abroad (DWP), each in its own currency
 - [State Pension paid abroad](${SITE_URL}/migration/state-pension-paid-abroad/): DWP State Pension paid to people whose address was outside Great Britain or not known, each year from 1995/96, frozen and non frozen pensions, and every country of residence for the latest year in DWP's own order; money, not a count of people

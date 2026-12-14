@@ -6,6 +6,7 @@
  * population-estimates.json, never typed. Place pages do not link here before the
  * search read on or after 5 December 2026.
  */
+import { fitDescription } from "../../../lib/meta-description";
 import type { GetStaticPaths } from "astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
@@ -48,7 +49,14 @@ const canonicalUrl = buildAbsoluteUrl(changePath(onsName));
 const span = `${CHANGE_BASE_YEAR} to ${CHANGE_LATEST_YEAR}`;
 const heading = `${name} population change`;
 const pageTitle = `${name} population change: births, deaths and migration, ${span} | UK Demographics`;
-const description = `How the population of ${name} changed each year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}: births, deaths, moves within the UK and international migration, adding up exactly to the ONS estimate. From ONS table ${CHANGE_SOURCE.table}.`;
+// Answer first: the latest year's change, the sentence the page leads with.
+const description = fitDescription([
+  yearSentences(change)[0],
+  [
+    `Births, deaths, moves within the UK and international migration each year since mid-${CHANGE_BASE_YEAR}, from ONS table ${CHANGE_SOURCE.table}.`,
+    `Each year since mid-${CHANGE_BASE_YEAR}, from ONS table ${CHANGE_SOURCE.table}.`,
+  ],
+]);
 const citation = changeCitation({ title: pageTitle.replace(/ \| UK Demographics$/, ""), url: canonicalUrl });
 const certainty = certaintyFor(code);
 const region = regionOfCouncil(code)!;

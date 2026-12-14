@@ -1,4 +1,5 @@
 ---
+import { fitDescription } from "../../../lib/meta-description";
 import GroupMaps from "../../../components/GroupMaps.astro";
 import NeighbourLinks from "../../../components/NeighbourLinks.astro";
 import { regionFrame } from "../../../lib/map/geo";
@@ -43,6 +44,14 @@ const regionSeries = coveredSeries(regionAreas.map((a) => a.areaCode));
 const regionChangePage = changeRegions().find((g) => g.name === regionName)?.path ?? null;
 const regionProse = withArticle(regionName);
 const regionLeadName = regionProse.charAt(0).toUpperCase() + regionProse.slice(1);
+// Answer first (src/lib/meta-description.ts): the figure the page leads with.
+const regionDescription = fitDescription([
+  `${regionLeadName} had ${regionSeries.latest.population.toLocaleString("en-GB")} residents at mid-${regionSeries.latest.year}, the sum of the ONS estimates for its ${regionSeries.areas} councils.`,
+  [
+    `Each council with its Census ethnic groups and projections${horizons.length ? ` to ${Math.max(...horizons)}` : ""}.`,
+    `Each council with a full profile.`,
+  ],
+]);
 const isEnglishRegion = regionAreas.every((a) => a.areaCode.startsWith("E"));
 
 // ItemList: the county pages, then the place profiles, in the order listed below.
@@ -51,7 +60,7 @@ const regionCounties = counties.publicCounties.filter((c) => counties.countyReco
 const structuredData = buildHubStructuredData({
   canonicalUrl: buildAbsoluteUrl(buildPublicPlaceRegionPath(regionName)),
   name: regionListing.title,
-  description: regionListing.description,
+  description: regionDescription,
   trail: [{ name: "Places", path: "/places/" }, { name: regionName, path: buildPublicPlaceRegionPath(regionName) }],
   items: [
     ...regionCounties.map((c) => ({ name: c.name, path: counties.countyPath(c.name) })),
@@ -62,7 +71,7 @@ const structuredData = buildHubStructuredData({
 
 <BaseLayout
   title={regionListing.title}
-  description={regionListing.description}
+  description={regionDescription}
   structuredData={structuredData}
 >
   <Breadcrumbs items={[

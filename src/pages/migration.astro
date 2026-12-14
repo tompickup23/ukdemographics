@@ -1,4 +1,5 @@
 ---
+import { fitDescription } from "../lib/meta-description";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import StatCard from "../components/StatCard.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
@@ -31,7 +32,10 @@ const fallFromPeak = Math.round((1 - latest.net_migration_all / peak.net_migrati
 const tsAll = data.time_series_by_nationality.all;
 
 const PATH = MIGRATION_SECTION.href;
-const description = `Long-term international migration estimates, ${latest.period_long}. Net migration by nationality, the revision interval, the revisions tracker, and the gap between ONS, Home Office and DWP figures.`;
+const description = fitDescription([
+  `Long-term international migration to and from the UK, ${latest.period_long}, with net migration by nationality.`,
+  [`The revisions, and the gap between ONS, Home Office and DWP figures.`, `With the revisions.`],
+]);
 // The span of the series on the page, read from its first and last period labels.
 const seriesSpan = [tsAll[0], tsAll[tsAll.length - 1]].map((r: any) => yearEndingMonths(r.period)).filter((s): s is { start: string; end: string } => s !== null);
 const structuredData: StructuredDataNode[] = [

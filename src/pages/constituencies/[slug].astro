@@ -113,6 +113,10 @@ const pageDescription = buildConstituencyDescription(pcon.name, {
   demographics: !!demog,
   populationLabel: population ? PCON_POPULATION_LABEL : null,
   localAuthorities: constituentLasWithPages.length > 0,
+}, {
+  population: population?.population ?? null,
+  winner: pcon.ge2024.winner,
+  winnerSharePct: pcon.ge2024.winnerSharePct,
 });
 const canonicalUrl = buildAbsoluteUrl(`/constituencies/${pcon.slug}/`);
 const structuredData = buildConstituencyStructuredData(pcon, {

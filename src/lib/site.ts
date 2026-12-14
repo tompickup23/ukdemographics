@@ -188,6 +188,24 @@ export function getPublicPlaceAreas(): DemographicAreaSummary[] {
   return areas;
 }
 
+let projectionYearsCache: Record<string, number> | null = null;
+
+/**
+ * The last year ethnic-projections.json projects for an area, read from the file (the
+ * Dataset node's temporalCoverage ends there). Null when the area has no projection.
+ */
+export function lastProjectedYear(areaCode: string): number | null {
+  if (!projectionYearsCache) {
+    const raw = JSON.parse(fs.readFileSync(path.resolve("src/data/live/ethnic-projections.json"), "utf8"));
+    projectionYearsCache = {};
+    for (const [code, a] of Object.entries(raw.areas ?? {})) {
+      const years = Object.keys((a as { projections?: Record<string, unknown> }).projections ?? {}).map(Number).filter(Number.isFinite);
+      if (years.length) projectionYearsCache[code] = Math.max(...years);
+    }
+  }
+  return projectionYearsCache[areaCode] ?? null;
+}
+
 export function getPublicPlaceRegions(): Array<{ regionName: string; countryName: string; publicPlaceCount: number }> {
   const regionMap = new Map<string, { regionName: string; countryName: string; publicPlaceCount: number }>();
 
@@ -359,7 +377,7 @@ export function buildPlaceStructuredData(
           ...(options.csv.dateModified ? { dateModified: options.csv.dateModified } : {})
         }]
       } : {}),
-      temporalCoverage: "2021/2051",
+      ...(lastProjectedYear(area.areaCode) != null ? { temporalCoverage: `2021/${lastProjectedYear(area.areaCode)}` } : {}),
       measurementTechnique: [
         "ONS Census 2021 observations",
         "Hamilton-Perry cohort change ratio projection model"

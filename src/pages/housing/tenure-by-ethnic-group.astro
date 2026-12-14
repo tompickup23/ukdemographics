@@ -6,6 +6,7 @@
  * src/lib/dataset-hubs.ts. The one worked figure, a share owning, sits beside both of
  * its inputs. Councils are listed A to Z; none is ranked.
  */
+import { fitDescription } from "../../lib/meta-description";
 import DatasetHub from "../../components/DatasetHub.astro";
 import DistributionChart from "../../components/DistributionChart.astro";
 import {
@@ -26,7 +27,10 @@ const rows = tenureRows();
 const formed = rows.filter((r) => !r.area);
 const heading = "Home ownership and renting by ethnic group, by local authority";
 const title = "Home ownership and renting by ethnic group, by local authority, Census 2021 | UK Demographics";
-const description = "Households that own or rent their home in every local authority in England and Wales, by the ethnic group of the household reference person, from Census 2021 table RM134, with a CSV of every figure.";
+const description = fitDescription([
+  "Households that own or rent their home in every local authority in England and Wales, by ethnic group of the household reference person.",
+  "From Census 2021 table RM134.",
+]);
 const url = buildAbsoluteUrl(TENURE_HUB_PATH);
 const citation = `UK Demographics (${TENURE_SOURCE.dateIso.slice(0, 4)}) Home ownership and renting by ethnic group, by local authority, Census 2021. Data: ${sourceLine(TENURE_SOURCE)}. Available at: ${url} (Accessed: [date]).`;
 const columns = [{ key: "Total", short: "All households" }, ...TENURE_GROUPS];

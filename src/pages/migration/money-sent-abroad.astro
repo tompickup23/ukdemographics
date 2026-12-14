@@ -1,4 +1,5 @@
 ---
+import { fitDescription } from "../../lib/meta-description";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import MigrationNav from "../../components/MigrationNav.astro";
@@ -50,7 +51,10 @@ const es2 = esEu27.filter((v) => v.value !== null).reverse();
 
 const PATH = "/migration/money-sent-abroad/";
 const heading = "Money sent abroad";
-const description = `Money sent from the UK to other countries: the ONS total for UK households, ${firstOns} to ${onsLatest.year}, what Pakistan's central bank and EU countries record receiving from the UK, and State Pension paid abroad. Each series in its own currency, with no conversion or estimate added.`;
+const description = fitDescription([
+  `Money sent from the UK to other countries: the ONS total for UK households, ${firstOns} to ${onsLatest.year}, and State Pension paid abroad.`,
+  `Each in its own currency.`,
+]);
 // Four series, each over its own years: ONS and Eurostat calendar years, the State Bank's
 // July to June years and DWP's April to March years. The span is the earliest start to the
 // latest end. No licence is given: the State Bank and Eurostat series are not published
