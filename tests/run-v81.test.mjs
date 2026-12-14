@@ -17,11 +17,11 @@ describe("v8.1 run: step order", () => {
   it("runs RUN_ORDER.md in order", () => {
     expect(ids(steps)).toEqual([
       "base", "control-totals", "copy-live", "school-validation",
-      "forward", "sensitivity-3596", "det-raw", "zero-noise", "zero-noise-compare",
+      "forward", "sensitivity-3596", "det-raw", "total-cap", "zero-noise", "zero-noise-compare",
       "projection-v2",
       "religion-nativity", "methodology-fixes", "socioeconomic", "supplementary", "english-proficiency",
       "shift-share", "mixing", "nationality-map", "asylum-ethnicity", "schools-compare", "spatial-smoothing",
-      "canonicalise", "reconcile",
+      "canonicalise", "reconcile", "scenarios",
       "out-of-sample", "ranges", "backcast", "report",
     ]);
   });
@@ -65,6 +65,23 @@ describe("v8.1 run: step order", () => {
     const s = steps.find((x) => x.id === "sensitivity-3596").args.join(" ");
     expect(s).toContain(`--control-totals ${v81Paths().controlTotals3596}`);
     expect(s).toContain("--format raw");
+  });
+
+  it("runs the explorer's alternatives from the same model, after reconcile", () => {
+    const t = steps.find((s) => s.id === "total-cap").args.join(" ");
+    expect(t).toContain("--cap-mode total");
+    expect(t).toContain(`--control-totals ${v81Paths().controlTotals}`);
+    expect(t).toContain(`--output ${v81Paths().totalCap}`);
+    const f = steps.find((s) => s.id === "forward").args;
+    // Everything but the cap mode and the output format is the forward model's.
+    const strip = (a) => a.join(" ").replace(/--cap-mode \S+/, "").replace(/ --(model-version|site-input|output|format) \S+/g, "");
+    expect(strip(steps.find((s) => s.id === "total-cap").args)).toBe(strip(f));
+    const at = (id) => ids(steps).indexOf(id);
+    expect(at("scenarios")).toBe(at("reconcile") + 1);
+    const sc = steps.find((s) => s.id === "scenarios");
+    expect(sc.writes).toEqual([v81Paths().scenarios]);
+    expect(sc.args).not.toContain("--publish");
+    for (const r of [v81Paths().candidate, v81Paths().detRaw, v81Paths().sensitivity, v81Paths().totalCap]) expect(sc.reads).toContain(r);
   });
 
   it("runs the extended out-of-sample test as the plan specifies", () => {

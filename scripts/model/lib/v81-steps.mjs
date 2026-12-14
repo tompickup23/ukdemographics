@@ -51,6 +51,8 @@ export function v81Paths(outDir = "data/model/v81") {
     nationalityLookup: o("model", "nationality_ethnicity_lookup.json"),
     sensitivity: o("raw", "sensitivity-3596.json"),
     detRaw: o("raw", "det-raw.json"),
+    totalCap: o("raw", "total-cap.json"),
+    scenarios: o("live", "projection-scenarios.json"),
     zeroNoise: o("raw", "zero-noise.json"),
     outOfSample: o("raw", "out-of-sample.json"),
     report: o("candidate-vs-v80.md"),
@@ -73,12 +75,12 @@ const CB = (f) => `data/raw/census_base/${f}`;
  */
 export function v81Steps({ outDir = "data/model/v81", withStochastic = false, simulations } = {}) {
   const p = v81Paths(outDir);
-  const forward = (controlTotals) => [
+  const forward = (controlTotals, capMode = V81_FORWARD_OPTIONS.capMode) => [
     "--base", p.base,
     "--countries-2011", V81_FORWARD_OPTIONS.countries2011,
     "--successors-2011", V81_FORWARD_OPTIONS.successors2011,
     "--control-totals", controlTotals,
-    "--cap-mode", V81_FORWARD_OPTIONS.capMode,
+    "--cap-mode", capMode,
     "--school-validation", p.schoolValidation,
   ];
   const forwardReads = [p.base, p.controlTotals, p.schoolValidation, DC2101EW, NEWETHPOP_2011];
@@ -127,6 +129,12 @@ export function v81Steps({ outDir = "data/model/v81", withStochastic = false, si
       id: "det-raw", runOrder: "V81 9", script: "scripts/model/run_hp_single_year.mjs",
       args: [...forward(p.controlTotals), "--format", "raw", "--output", p.detRaw],
       reads: forwardReads, writes: [p.detRaw], scriptRecord: `${p.detRaw}.run.json`,
+    },
+    {
+      id: "total-cap", runOrder: "scenarios", script: "scripts/model/run_hp_single_year.mjs",
+      args: [...forward(p.controlTotals, "total"), "--format", "raw", "--output", p.totalCap],
+      reads: forwardReads, writes: [p.totalCap], scriptRecord: `${p.totalCap}.run.json`,
+      note: "the central run with one cap factor per council and year (model 8.0's cap), for the explorer",
     },
     {
       id: "zero-noise", runOrder: "V81 9", script: "scripts/model/run_stochastic_hp.mjs",
@@ -180,6 +188,15 @@ export function v81Steps({ outDir = "data/model/v81", withStochastic = false, si
       reads: [p.candidate, p.schoolValidation, p.language, p.nationalityMap], writes: [p.candidate, p.schoolValidation, p.language, p.nationalityMap],
     },
     enrich("reconcile", "5.2", "reconcile_derived.mjs", []),
+    {
+      id: "scenarios", runOrder: "scenarios", script: "scripts/model/build_projection_scenarios.mjs",
+      args: [
+        "--candidate", p.candidate, "--det-raw", p.detRaw, "--sensitivity", p.sensitivity, "--total-cap", p.totalCap,
+        "--control-totals", p.controlTotals, "--control-totals-3596", p.controlTotals3596, "--out", p.scenarios,
+      ],
+      reads: [p.candidate, p.detRaw, p.sensitivity, p.totalCap, p.controlTotals, p.controlTotals3596], writes: [p.scenarios],
+      note: "alternatives from the same model for the explorer; refuses to write unless central equals the central projection",
+    },
     {
       id: "out-of-sample", runOrder: "7.1", script: "scripts/model/validate_out_of_sample.mjs",
       args: ["--countries", "E,W", "--successors", "on", "--actual", p.base, "--cap-mode", "age-sex", "--extended", "--band-inputs", "--site-input", p.candidate, "--json"],

@@ -3,11 +3,11 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { scenarioExplorerEnabled } from "../src/lib/scenario-explorer";
 
-// The scenario explorer reads a retired April 2026 cohort-component run that differs from
-// the published Hamilton-Perry projection by more than 5 points in 228 of 296 places
-// (11 December 2026). It stays off place pages until model v8.1, unless a build sets
-// SCENARIO_EXPLORER=1. tests/place-lead-layout.spec.ts sweeps the built pages in CI.
-const MARKERS = ["scenario-section", "Scenario explorer", "scenario-chart", "data-scenario"];
+// The scenario explorer stays off place pages until model v8.1 is published, unless a
+// build sets SCENARIO_EXPLORER=1 (src/lib/scenario-explorer.ts). Its data and the
+// consistency rule are tested in tests/projection-scenarios.test.ts.
+// tests/place-lead-layout.spec.ts sweeps the built pages in CI.
+const MARKERS = ["scenario-section", "Scenario explorer", "scenario-chart", "data-scenario", "The same model with one setting changed"];
 
 describe("scenario explorer flag", () => {
   it("is off unless SCENARIO_EXPLORER=1", () => {
@@ -27,13 +27,13 @@ describe("scenario explorer flag", () => {
 
   it("the place page reads the scenario data only through the flag", () => {
     const src = readFileSync(resolve("src/pages/places/[slug].astro"), "utf8");
-    const reads = src.split("\n").filter((l) => /scenarioSummaries\b/.test(l) && !/^import /.test(l.trim()));
-    expect(reads.length).toBeGreaterThan(0);
-    for (const line of reads.filter((l) => /\.areas\b/.test(l))) expect(line).toContain("scenarioExplorerEnabled()");
-    expect(src).toMatch(/\{ScenarioSelector && areaScenarios && centralScenario && \(/);
-    expect(src).not.toMatch(/^import ScenarioSelector/m);
-    // The import sits behind the build time constant, so a default build drops it as dead code.
-    expect(src).toMatch(/const ScenarioSelector = __SCENARIO_EXPLORER__ && scenarioExplorerEnabled\(\)/);
+    // The retired April 2026 file is no longer read anywhere on the page.
+    expect(src).not.toContain("scenario-summaries");
+    expect(src).not.toMatch(/^import .*(ProjectionAlternatives|projection-scenarios)/m);
+    // The component and its reader sit behind the build time constant, so a default build drops both.
+    expect(src).toMatch(/const ScenarioSelector = __SCENARIO_EXPLORER__ && scenarioExplorerEnabled\(\)\s*\? \(await import\("..\/..\/components\/ProjectionAlternatives.astro"\)\)/);
+    expect(src).toMatch(/const scenarioView = ScenarioSelector\s*\? \(await import\("..\/..\/lib\/projection-scenarios"\)\)\.alternativesFor\(area\.areaCode\)/);
+    expect(src).toMatch(/\{ScenarioSelector && scenarioView && \(/);
     const config = readFileSync(resolve("astro.config.mjs"), "utf8");
     expect(config).toContain('__SCENARIO_EXPLORER__: JSON.stringify(process.env.SCENARIO_EXPLORER === "1")');
   });
@@ -49,6 +49,6 @@ describe("scenario explorer flag", () => {
       for (const m of MARKERS) if (html.includes(m)) hits.push(`${slug}: ${m}`);
     }
     expect(hits).toEqual([]);
-  expect(readdirSync(resolve("dist/_astro")).filter((f) => /ScenarioSelector/.test(f))).toEqual([]);
+  expect(readdirSync(resolve("dist/_astro")).filter((f) => /ScenarioSelector|ProjectionAlternatives/.test(f))).toEqual([]);
   });
 });

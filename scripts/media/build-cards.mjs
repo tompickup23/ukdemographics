@@ -7,7 +7,9 @@
  *
  * Without --png it renders SVG only and checks it, which is how the whole set is swept.
  * --png rasterises with resvg (the TTFs in src/assets/fonts) and --sheet writes a contact
- * sheet of the portrait population cards. Exits 1 if any card fails QA.
+ * sheet of the portrait population cards (with MAPS_PROJECTIONS=1, of the portrait White
+ * British cards for the latest projected year; MODEL_CANDIDATE=<folder> draws a candidate
+ * run). Exits 1 if any card fails QA.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -28,7 +30,9 @@ const { module: M } = await runnerImport("/src/lib/map/index.ts");
 const t0 = Date.now();
 const log = (...a) => console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}s]`, ...a);
 
-const indicators = M.INDICATOR_IDS.map((id) => M.getIndicator(id, { projections: false }));
+// Projected years only with MAPS_PROJECTIONS=1 (and MODEL_CANDIDATE to draw a candidate run).
+const PROJ = M.projectionsEnabled();
+const indicators = M.INDICATOR_IDS.map((id) => M.getIndicator(id, { projections: PROJ }));
 const png = (svg, W) =>
   new Resvg(svg, { fitTo: { mode: "width", value: W }, font: { fontFiles: M.RESVG_FONT_FILES, loadSystemFonts: false, defaultFontFamily: M.FONT_SANS } })
     .render().asPng();
@@ -58,7 +62,8 @@ for (const frame of frames) {
           mkdirSync(dir, { recursive: true });
           const buf = png(res.svg, tk === "inline" ? 1200 : res.layout.W);
           writeFileSync(join(dir, `${tk}-${year}.png`), buf);
-          if (SHEET && tk === "portrait" && frame.type === "focus" && ind.id === "population_change") sheet.push({ name: frame.name, buf });
+          // The sheet: portrait population cards, or with projections on, the latest projected year.
+          if (SHEET && tk === "portrait" && frame.type === "focus" && ind.id === (PROJ ? "white_british_share" : "population_change")) sheet.push({ name: frame.name, buf });
         }
       } catch (e) {
         failures.push(`${label}: ${String(e.message).split("\n").slice(0, 4).join(" | ")}`);
@@ -69,7 +74,7 @@ for (const frame of frames) {
 log(`${n} renders passed QA, ${failures.length} failed, ${frames.length} frames`);
 if (failures.length) console.log(failures.slice(0, 40).join("\n"));
 mkdirSync(OUT, { recursive: true });
-writeFileSync(join(OUT, "manifest.json"), JSON.stringify({ built: new Date().toISOString(), modelVersion: M.MODEL_VERSION, projections: M.projectionsEnabled(), assets: manifest }));
+writeFileSync(join(OUT, "manifest.json"), JSON.stringify({ built: new Date().toISOString(), modelVersion: M.MODEL_VERSION, projections: PROJ, projectedFrom: PROJ ? { version: M.projectionSource().version, candidate: M.projectionSource().candidate } : null, assets: manifest }));
 
 if (SHEET && sheet.length) {
   // Contact sheet: thumbnails 216 x 270, 12 to a row, A to Z.
@@ -78,7 +83,7 @@ if (SHEET && sheet.length) {
   const tiles = await Promise.all(sheet.map(async (s, i) => ({
     input: await sharp(s.buf).resize(tw, th).png().toBuffer(), left: (i % cols) * tw, top: Math.floor(i / cols) * th
   })));
-  const file = join(OUT, "contact-sheet-population-portrait.png");
+  const file = join(OUT, PROJ ? `contact-sheet-white-british-portrait-${M.PROJECTED_YEARS.at(-1)}.png` : "contact-sheet-population-portrait.png");
   await sharp({ create: { width: cols * tw, height: rows * th, channels: 3, background: "#0f1317" } }).composite(tiles).png().toFile(file);
   log("contact sheet", file, `${sheet.length} cards`);
 }

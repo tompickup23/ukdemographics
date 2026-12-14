@@ -110,7 +110,9 @@ test.describe("place page charts at 390 px", () => {
     await expect(chart).toHaveCount(1);
     expect(await chart.locator("path").count()).toBeGreaterThan(0);
     await expect(chart.locator("text.sc-end")).toHaveText(/^\d+(\.\d)?%$/);
-    await expect(page.locator(".scenario-chart-label")).toContainText("Central scenario");
+    await expect(page.locator(".scenario-table").first().locator("tbody tr").first().locator("td").last()).toHaveText(
+      (await chart.locator("text.sc-end").textContent())!.trim()
+    );
     await context.close();
   });
 

@@ -8,10 +8,19 @@
  *
  * Projected years (the UK Demographics model) are off unless MAPS_PROJECTIONS=1. Tom
  * decided on 13 October 2026 that projected maps wait until every council is on one
- * model run (v8.1); until then ethnicity maps show Census 2011 and 2021 only, and with
- * the flag on, councils still on the older run show "n/a, older model run".
+ * model run (v8.1); until then ethnicity maps show Census 2011 and 2021 only.
+ *
+ * With the flag on, projected years come from the published ethnic-projections.json, or
+ * from a candidate run's when MODEL_CANDIDATE names its folder (src/lib/model-candidate.ts).
+ * A file from a model before 8.1 is the older run: every council shows "n/a, older model
+ * run" (until 14 December 2026 this was keyed on the `stochastic` field, which v8.1 stops
+ * publishing and the candidate carries over from 8.0 for 269 councils only). A council
+ * with no central projection in an 8.1 file shows "no projection", and a year the place
+ * page withholds (src/lib/projection-plausibility.ts) is withheld here too.
  */
 import rawProjections from "../../data/live/ethnic-projections.json";
+import { candidateLiveFile, readJsonOnce } from "../model-candidate";
+import { plausibleThrough } from "../projection-plausibility";
 import rawMye from "../../data/live/population-estimates.json";
 import rawCensusTotals from "../../../data/raw/manifests/census_ethnic_groups.json";
 
@@ -19,9 +28,11 @@ export type Kind = "census" | "estimate" | "projection";
 /**
  * ok: a value is shown. absent: the source has no value for this council and year.
  * formed_since: a council formed after 2011 with no 2011 figure in any held file.
- * older_run: a projected year for a council still on the older model run.
+ * older_run: a projected year from a model before 8.1.
+ * no_projection: a projected year for a council the model run did not project.
+ * withheld: a projected year the place page does not publish (a group's share ran away).
  */
-export type Status = "ok" | "absent" | "formed_since" | "older_run";
+export type Status = "ok" | "absent" | "formed_since" | "older_run" | "no_projection" | "withheld";
 
 export interface Scale {
   /** Class boundaries, ascending. A value v takes the colour after every break it is at or above. */
@@ -91,7 +102,38 @@ const summed2011 = new Set(censusTotals.resolution.baseline2011.predecessors.map
 export const isSummed2011 = (code: string): boolean => summed2011.has(code);
 
 export const MODEL_VERSION = model.modelVersion.split("-")[0];
-export const PROJECTED_YEARS = [2031, 2041, 2051];
+/** The projected years a map shows: the same years the ranges cover (2031 and 2041). */
+export const PROJECTED_YEARS = [2031, 2041];
+/** The first model version whose projections a map draws. */
+export const MAP_MODEL_FROM = "8.1";
+
+const versionAtLeast = (v: string, min: string): boolean => {
+  const [a, b] = v.split("-")[0].split(".").map(Number), [c, d] = min.split(".").map(Number);
+  return a > c || (a === c && (b || 0) >= (d || 0));
+};
+
+export interface ProjectionSource {
+  /** The model version, e.g. "8.1". */
+  version: string;
+  lastUpdated: string;
+  areas: Record<string, ModelArea>;
+  /** True when read from a candidate folder, not the published file. */
+  candidate: boolean;
+  /** True when the run is one a map draws (8.1 or later). */
+  current: boolean;
+}
+let projSource: { key: string; src: ProjectionSource } | null = null;
+/** Where projected years are read from: the candidate named by MODEL_CANDIDATE, else the published file. */
+export function projectionSource(): ProjectionSource {
+  const file = candidateLiveFile("ethnic-projections.json");
+  const key = file ?? "published";
+  if (projSource?.key === key) return projSource.src;
+  const m = file ? readJsonOnce<typeof model>(file) : model;
+  const version = m.modelVersion.split("-")[0];
+  const src = { version, lastUpdated: m.lastUpdated, areas: m.areas, candidate: file != null, current: versionAtLeast(version, MAP_MODEL_FROM) };
+  projSource = { key, src };
+  return src;
+}
 
 /** MAPS_PROJECTIONS=1 turns projected years on. Off by default. */
 export const projectionsEnabled = (): boolean => process.env.MAPS_PROJECTIONS === "1";
@@ -136,6 +178,14 @@ function ewShare(year: number): number | null {
   return t ? (t.groups.white_british / t.total) * 100 : null;
 }
 
+/** The source line for a projected year, from the run it is drawn from. */
+function projectedSource(): string {
+  const src = projectionSource();
+  // Model 8.0's wording is kept as published; 8.1 holds totals to the v8.1 control totals.
+  const totals = src.current ? "totals held to ONS and Welsh Government projections" : "ONS SNPP 2022-based totals";
+  return `UK Demographics model ${src.version} (Hamilton-Perry, 2021 base, ${totals})${src.candidate ? ", candidate run" : `, updated ${src.lastUpdated}`}`;
+}
+
 function whiteBritishShare(projections: boolean): Indicator {
   const isProjected = (y: number) => y > 2021;
   const status = (code: string, y: number): Status => {
@@ -144,15 +194,19 @@ function whiteBritishShare(projections: boolean): Indicator {
     if (y === 2011) return a.baseline?.year === 2011 ? "ok" : "formed_since";
     if (y === 2021) return a.current?.year === 2021 ? "ok" : "absent";
     if (!projections) return "absent";
-    if (!a.stochastic?.[String(y)]) return "older_run";
-    return a.projections?.[String(y)]?.white_british != null ? "ok" : "absent";
+    const src = projectionSource();
+    if (!src.current) return "older_run";
+    const p = src.areas[code];
+    if (p?.projections?.[String(y)]?.white_british == null) return "no_projection";
+    const through = plausibleThrough(p as Parameters<typeof plausibleThrough>[0]);
+    return through != null && y <= through ? "ok" : "withheld";
   };
   const value = (code: string, y: number): number | null => {
     if (status(code, y) !== "ok") return null;
     const a = model.areas[code];
     if (y === 2011) return a.baseline.groups.white_british;
     if (y === 2021) return a.current.census_groups.white_british; // TS021 as published, not the model base
-    return a.projections![String(y)].white_british;
+    return projectionSource().areas[code].projections![String(y)].white_british;
   };
   return {
     id: "white_british_share",
@@ -172,7 +226,7 @@ function whiteBritishShare(projections: boolean): Indicator {
       if (d === 0) return "no change from 2011";
       return `${d < 0 ? "fell" : "rose"} ${Math.abs(d).toFixed(1)} points from 2011`;
     },
-    statusText: { formed_since: "no 2011 figure", older_run: "older model run" },
+    statusText: { formed_since: "no 2011 figure", older_run: "older model run", no_projection: "no projection", withheld: "not published" },
     scale: {
       breaks: [40, 50, 60, 70, 80, 90],
       colours: SEQUENTIAL,
@@ -186,7 +240,7 @@ function whiteBritishShare(projections: boolean): Indicator {
     source: (y) =>
       y === 2011 ? "ONS Census 2011, table KS201EW"
         : y === 2021 ? "ONS Census 2021, table TS021; change from Census 2011, table KS201EW"
-          : `UK Demographics model ${MODEL_VERSION} (Hamilton-Perry, 2021 base, ONS SNPP 2022-based totals), updated ${model.lastUpdated}`,
+          : projectedSource(),
     notes: (y, codes) => {
       const out: string[] = [];
       const summed = codes.filter(isSummed2011).map((c) => model.areas[c].areaName).sort();
@@ -194,9 +248,16 @@ function whiteBritishShare(projections: boolean): Indicator {
         out.push(`2011 ${summed.length > 1 ? "figures" : "figure"} summed from the 2011 districts now in ${summed.length > 1 ? "each council" : "the council"}: ${summed.join("; ")}.`);
       if (y === 2011 && codes.some((c) => status(c, 2011) === "formed_since"))
         out.push("n/a in 2011: councils formed since 2011 have no 2011 figure in this dataset.");
-      if (isProjected(y)) out.push("Projection, not a count.");
-      if (isProjected(y) && codes.some((c) => status(c, y) === "older_run"))
-        out.push(`n/a, older model run: councils not yet on model ${MODEL_VERSION}.`);
+      if (isProjected(y)) {
+        const src = projectionSource();
+        out.push(`${y} projection, model ${src.version}${src.candidate ? " candidate run, not published" : ""}. Not a count.`);
+        if (codes.some((c) => status(c, y) === "older_run"))
+          out.push(`n/a, older model run: projected maps start with model ${MAP_MODEL_FROM}.`);
+        if (codes.some((c) => status(c, y) === "no_projection"))
+          out.push(`n/a, no projection: the model run did not project ${codes.filter((c) => status(c, y) === "no_projection").length > 1 ? "these councils" : "this council"}.`);
+        if (codes.some((c) => status(c, y) === "withheld"))
+          out.push("n/a, not published: a group's projected share runs away by this year, so the place page stops before it.");
+      }
       return out;
     },
     motion: { hold: 1.1, tween: 0.7, labels: "fade" },
@@ -249,7 +310,8 @@ export function getIndicator(id: IndicatorId, opts: { projections?: boolean } = 
 export const KIND_TAG: Record<Kind, string> = {
   census: "CENSUS · OBSERVED",
   estimate: "ONS ESTIMATE",
-  projection: `PROJECTION · MODEL ${MODEL_VERSION}`
+  // Read when drawn, so it names the run the projected values come from.
+  get projection() { return `PROJECTION · MODEL ${projectionSource().version}`; }
 };
 
 /** The fill for a value: fixed classes, the same in every year. */
