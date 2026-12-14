@@ -170,7 +170,7 @@ export function v81Steps({ outDir = "data/model/v81", withStochastic = false, si
       id: "backcast", runOrder: "7.2", script: "scripts/model/validate_backcast.mjs",
       args: ["--base", p.base, "--site-input", p.candidate, "--output", p.modelValidation],
       reads: [p.base, p.candidate, DC2101EW, NEWETHPOP_2011, NEWETHPOP_2021], writes: [p.modelValidation],
-      note: "runs before step 3.3, which takes its bias correction from this file's NEWETHPOP error, so the second model reads the file the run publishes",
+      note: "runs before step 3.3, which reads this file (it prints the NEWETHPOP error as a bias correction but does not apply it), so the second model reads the file the run publishes",
     },
     {
       id: "projection-v2", runOrder: "3.3", script: "scripts/model/run_projection_v2.mjs",
