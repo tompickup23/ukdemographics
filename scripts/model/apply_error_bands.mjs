@@ -19,13 +19,24 @@
  *     area's 2001 to 2011 change in share plus the stratum's median change. All
  *     areas of the stratum calibrate the published q; the leave-one-out coverage is
  *     reported in rangesMeta.evidence, never used as the quantile.
- *   - A published range is central +/- q x scale x (years since 2021) / 10, where
- *     the scale is the area's 2011 to 2021 change in share plus the stratum's median
- *     2011 to 2021 change (the production analogue of the back-test scale). 2031 and
- *     2041 only. The horizon rule is an assumption (rangesMeta.horizonRule).
+ *   - A published range is central +/- q x scale x (years since 2021) / 10. The
+ *     scale is the larger of two: the back-test scale (the area's 2001 to 2011
+ *     change plus the stratum median of it) and the same measure a decade on (its
+ *     2011 to 2021 change plus the stratum median of that). Taking the larger means
+ *     no published range is narrower than the band the back-test tested for that
+ *     area, where change has since slowed. The Other group (Arab and any other
+ *     ethnic group) takes the back-test scale only: its 2011 to 2021 change is
+ *     several times its 2001 to 2011 change across councils, and on that scale its
+ *     ranges ran about four times wider than its back-test errors
+ *     (rangesMeta.otherGroupNote). Whether the 2021 Census classification explains
+ *     the jump is not tested here. 2031 and 2041 only.
  *   - Clipped to 0 and 100, rounded outward to two decimal places.
- *   - London carries level null: its 80 per cent quantile is read from 33 boroughs
- *     and did not hold across inner and outer London (PR 222), so no level is stated.
+ *   - Only 2031, ten years on, is the horizon the back-test measured, so only 2031
+ *     outside London carries a stated level (rangesMeta.yearLevels). 2041 is the same
+ *     rule taken twice as far, an assumption (rangesMeta.horizonRule) with level null
+ *     in every stratum. London carries level null in both years: its 80 per cent
+ *     quantile is read from 33 boroughs and did not hold across inner and outer
+ *     London (PR 222), so no level is stated.
  *
  * Refuses (exit 2): --file under src/ without --publish, or through a symlink; a
  * back-test that is not the age-sex capped pure ratio run with --band-inputs; an
@@ -52,11 +63,27 @@ export const LEVEL = 0.8;
 export const LONDON_REGION = "E12000007";
 export const METHOD = "conformal-backtest-2011-2021";
 
-/** One sentence each, from PR 217 (horizon table and shelf-life figures, confirmed in PR 222). */
+/** Only the year the back-test measured carries a stated level. */
+export const CALIBRATED_YEAR = 2031;
+
+/** One sentence each. */
 export const HORIZON_RULE =
-  "The range for each year is assumed to widen in proportion to the years since 2021, so the 2041 range is twice as wide as the 2031 range, because the back-test measured one ten-year step only and cannot show how error grows beyond it.";
+  "The range for each year is assumed to widen in proportion to the years since 2021, so the 2041 range is twice as wide as the 2031 range and carries no stated level, because the back-test measured one ten-year step only and cannot show how error grows beyond it.";
+/**
+ * What the back-test measured about total population, and what it does not say about
+ * the share ranges. The two figures are the 80th percentile of the absolute
+ * percentage error in each council's total population, ten years on, in the
+ * back-test run with no population cap (validate_out_of_sample.mjs --cap-mode none
+ * --extended; PR 217, build_error_bands.mjs shelfLife.totals): 6.10 outside London
+ * (285 councils) and 13.36 in London (33), re-read from that run on 14 December 2026.
+ * PR 217 extended them in a straight line to 16 and 7.5 years; that extension is not
+ * repeated here, because it concerns the population count, not the shares.
+ */
 export const SHELF_LIFE =
-  "On the back-test, projections made this way kept 80 per cent of areas within 10 per cent of their total population for about 16 years from the base outside London and about 7.5 years in London, so these ranges describe the projections up to about 2037 outside London and about 2028 in London and should be rebuilt from new evidence before then.";
+  "The back-test also projected total population with no cap, and ten years on 80 per cent of councils were within 6.1 per cent of their Census 2021 total outside London and within 13.4 per cent in London, which describes the population count rather than the ethnic shares these ranges are built from, so it sets no date by which the ranges lapse; the shares were measured at ten years only, which is why only the 2031 range outside London carries a stated level.";
+
+/** The groups scaled on the back-test decade only (see otherGroupNote). */
+export const BACKTEST_SCALE_ONLY = new Set(["other"]);
 
 const isLondonCode = (code) => code.startsWith("E09");
 const r4 = (x) => Math.round(x * 1e4) / 1e4;
@@ -66,8 +93,18 @@ const r1 = (x) => (x == null ? null : Math.round(x * 10) / 10);
 class Refusal extends Error {}
 const refuse = (msg) => { throw new Refusal(msg); };
 
-/** Production scale offset: the stratum's median 2011 to 2021 change in share. */
+/** The 2011 to 2021 change in share. */
 const publishedChange = (row, g) => Math.abs(row.actual[g] - row.start.share2011[g]);
+/** The 2001 to 2011 change in share: the back-test scale. */
+const backTestChange = (row, g) => Math.abs(row.start.share2011[g] - row.start.share2001[g]);
+
+/** p80 of |x| with the conformal rank rule, the same rule the quantile q uses. */
+const absP80 = (xs) => {
+  const s = xs.map(Math.abs).sort((a, b) => a - b);
+  const k = Math.min(s.length, Math.ceil((s.length + 1) * LEVEL - 1e-9));
+  return s[k - 1];
+};
+const r2 = (x) => Math.round(x * 100) / 100;
 
 /**
  * Build rangesMeta and every area's ranges from a projections document and a
@@ -108,12 +145,15 @@ export function applyErrorBands(projections, backtest, { source = {} } = {}) {
     calibration[name] = {};
     for (const g of GROUPS) {
       const c = calibrateConformal(s, g, LEVEL);
+      const pub = median(s.map((r) => publishedChange(r, g)));
       calibration[name][g] = {
         n: c.n, rank: c.k, q: r4(c.q), backTestOffset: r4(c.offset),
-        publishedOffset: r4(median(s.map((r) => publishedChange(r, g)))),
+        publishedOffset: r4(pub),
+        scale: BACKTEST_SCALE_ONLY.has(g) ? "back-test" : "larger",
       };
       calibration[name][g]._q = c.q; // full precision, dropped before writing
-      calibration[name][g]._pub = median(s.map((r) => publishedChange(r, g)));
+      calibration[name][g]._bt = c.offset;
+      calibration[name][g]._pub = pub;
     }
   }
 
@@ -146,6 +186,16 @@ export function applyErrorBands(projections, backtest, { source = {} } = {}) {
     "Coverage of the actual Census 2021 share by bands built the same way on the back-test scale. The published quantile uses every area of its stratum; these splits hold areas out to show how it does on areas it was not fitted on. London leave one borough out holds close to 80 per cent by construction; the inner and outer splits are the test.";
   evidence.restRegions = restRegions;
 
+  // ---- Scale ----
+  // The larger of the back-test scale and the same measure a decade on, so that no
+  // area's range is narrower than the band the back-test tested for it. Other: the
+  // back-test scale only.
+  const scaleOf = (row, g, c) => {
+    const bt = backTestChange(row, g) + c._bt;
+    if (BACKTEST_SCALE_ONLY.has(g)) return bt;
+    return Math.max(bt, publishedChange(row, g) + c._pub);
+  };
+
   // ---- Ranges ----
   const byCode = new Map(rows.map((r) => [r.code, r]));
   const out = { ...projections, areas: { ...projections.areas } };
@@ -170,8 +220,12 @@ export function applyErrorBands(projections, backtest, { source = {} } = {}) {
       years[String(y)] = {};
       for (const g of GROUPS) {
         const c = calibration[stratum][g];
-        const scale = publishedChange(row, g) + c._pub;
-        const r = rangeAround(area.projections[y][g], c._q * scale * f);
+        const half = c._q * scaleOf(row, g, c) * f;
+        // Never narrower than the band the back-test tested for this area.
+        if (y === CALIBRATED_YEAR && half + 1e-12 < c._q * (backTestChange(row, g) + c._bt)) {
+          refuse(`${code} ${g}: the 2031 half-width is narrower than the back-test band`);
+        }
+        const r = rangeAround(area.projections[y][g], half);
         if (r.clippedLow || r.clippedHigh) clipped.push({ code, year: y, group: g, side: r.clippedLow ? "low" : "high" });
         years[String(y)][g] = { low: r.low, high: r.high };
       }
@@ -181,7 +235,31 @@ export function applyErrorBands(projections, backtest, { source = {} } = {}) {
   }
   if (noBacktest.length) refuse(`${noBacktest.length} area(s) have a central projection and no back-test row: ${noBacktest.slice(0, 10).join(", ")}`);
 
-  for (const s of Object.values(calibration)) for (const g of GROUPS) { delete s[g]._q; delete s[g]._pub; }
+  // ---- Check: the median published 2031 half-width beside what the back-test measured ----
+  // Diagnostics, written so a reader of the file can see how wide the ranges run
+  // against the back-test's own errors on the same areas.
+  for (const [name, s] of Object.entries(strata)) {
+    for (const g of GROUPS) {
+      const c = calibration[name][g];
+      const halves = s.map((r) => c._q * scaleOf(r, g, c));
+      const btHalves = s.map((r) => c._q * (backTestChange(r, g) + c._bt));
+      const p80 = absP80(s.map((r) => r.error[g]));
+      c.check2031 = {
+        medianHalfWidth: r2(median(halves)),
+        medianBackTestHalfWidth: r2(median(btHalves)),
+        backTestAbsErrorP80: r2(p80),
+        areasBelowBackTestBand: halves.filter((h, i) => h + 1e-12 < btHalves[i]).length,
+      };
+    }
+  }
+
+  for (const s of Object.values(calibration)) for (const g of GROUPS) { delete s[g]._q; delete s[g]._bt; delete s[g]._pub; }
+
+  // The Other group's two decades, as measured across every back-test area.
+  const otherBt = median(rows.map((r) => backTestChange(r, "other")));
+  const otherPub = median(rows.map((r) => publishedChange(r, "other")));
+  const otherGroupNote =
+    `The Other group (Arab and any other ethnic group) is scaled on its 2001 to 2011 change only, the scale the back-test tested, because its median change across councils from 2011 to 2021 was ${r2(otherPub).toFixed(2)} points against ${r2(otherBt).toFixed(2)} in the decade before, which would make its ranges several times wider than the back-test errors support.`;
 
   const rangesMeta = {
     method: METHOD,
@@ -191,12 +269,16 @@ export function applyErrorBands(projections, backtest, { source = {} } = {}) {
       rest: { level: LEVEL * 100, areas: rangesWritten.rest, calibratedOn: "England and Wales outside London" },
       london: { level: null, areas: rangesWritten.london, calibratedOn: "London boroughs" },
     },
+    yearLevels: Object.fromEntries(YEARS.map((y) => [String(y), y === CALIBRATED_YEAR
+      ? { basis: "back-test", strata: { rest: { level: LEVEL * 100 }, london: { level: null } } }
+      : { basis: "assumption", strata: { rest: { level: null }, london: { level: null } } }])),
     horizonRule: HORIZON_RULE,
     shelfLife: SHELF_LIFE,
+    otherGroupNote,
     source: {
       ...source,
       backTest: { capMode, ratioMode, areas: rows.length, rest: strata.rest.length, london: strata.london.length, fit: "2001 to 2011", target: "Census 2021" },
-      scale: "back-test: |share 2011 minus share 2001| plus the stratum median of the same; published: |share 2021 minus share 2011| plus the stratum median of the same; shares from the back-test rows (2011 from DC2101EW, 2021 from the v8.1 base)",
+      scale: "back-test: |share 2011 minus share 2001| plus the stratum median of the same; published: the larger of the back-test scale and |share 2021 minus share 2011| plus the stratum median of the same, except the Other group, which takes the back-test scale; shares from the back-test rows (2011 from DC2101EW, 2021 from the v8.1 base)",
       horizon: { rule: "linear", baseYear: BASE_YEAR, calibratedYears: 10 },
       rounding: "outward to two decimal places, after clipping to 0 and 100",
       clippedBounds: clipped.length,

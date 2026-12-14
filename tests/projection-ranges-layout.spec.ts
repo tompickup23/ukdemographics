@@ -61,6 +61,8 @@ test.describe("projection ranges, flag on", () => {
         expect(text).not.toContain("80");
         expect(text).toMatch(/no stated level/i);
       } else expect(text).toContain("80 per cent of areas");
+      // No sentence that names 2041 states a level.
+      for (const s of text.split(/(?<=\.)\s+/)) if (s.includes("2041")) expect(s).not.toMatch(/\d+ per cent/);
       // Whiskers only at 2031 and 2041, one per drawn line in each picture.
       const titles = await section.locator("svg.proj-svg-wide g.proj-ranges title").allTextContents();
       expect(titles.length).toBeGreaterThan(0);
@@ -120,7 +122,9 @@ test.describe("projection ranges, flag on", () => {
     expect(header(burnley).slice(-2)).toEqual(["low", "high"]);
     const ranged = burnley.filter((l) => l.includes(",projected_ethnic_group_share,"));
     expect(ranged).toHaveLength(12);
-    for (const l of ranged) expect(l).toMatch(/,(2031|2041) projection,.*stratum=rest;level=80,\d+(\.\d+)?,\d+(\.\d+)?$/);
+    // Only 2031 states a level; 2041 is an assumption with none.
+    for (const l of ranged) expect(l).toMatch(/,(2031 projection,.*stratum=rest;level=80|2041 projection,.*stratum=rest;level=none),\d+(\.\d+)?,\d+(\.\d+)?$/);
+    expect(ranged.some((l) => l.includes("2041 projection") && l.includes("level=80"))).toBe(false);
     // Every other row leaves the two columns blank.
     for (const l of burnley.slice(1).filter((l) => !ranged.includes(l))) expect(l.endsWith(",,")).toBe(true);
     const london = (await read("tower-hamlets")).filter((l) => l.includes(",projected_ethnic_group_share,"));

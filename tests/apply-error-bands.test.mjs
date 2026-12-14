@@ -12,6 +12,7 @@ import {
   calibrateConformal, conformalCoverage, pooledFoldCoverage, rangeAround, floor2, ceil2, mulberry32, INNER_LONDON,
 } from "../scripts/model/lib/error-bands.mjs";
 import { applyErrorBands, GROUPS, HORIZON_RULE, SHELF_LIFE } from "../scripts/model/apply_error_bands.mjs";
+import { median } from "../scripts/model/lib/error-bands.mjs";
 
 /* ------------------------------------------------------------------------- *
  * The page side's contract checks, copied as assertions from
@@ -41,7 +42,18 @@ function validateRangesMeta(m) {
     if (s && !(Number.isInteger(s.areas) && s.areas > 0)) errs.push(`rangesMeta.strata.${name}.areas must be a count of areas`);
     if (s && (typeof s.calibratedOn !== "string" || !s.calibratedOn)) errs.push(`rangesMeta.strata.${name}.calibratedOn is missing`);
   }
-  for (const key of ["horizonRule", "shelfLife"]) {
+  const yl = m.yearLevels;
+  if (!yl || typeof yl !== "object") errs.push("rangesMeta.yearLevels is missing");
+  else {
+    const keys = Object.keys(yl);
+    if (keys.length !== 2 || !keys.includes("2031") || !keys.includes("2041")) errs.push("rangesMeta.yearLevels must hold 2031 and 2041");
+    const y31 = yl["2031"];
+    const y41 = yl["2041"];
+    if (y31 && (y31.basis !== "back-test" || y31.strata?.rest?.level !== rest?.level)) errs.push("rangesMeta.yearLevels.2031 must be the back-test year");
+    if (y41 && (y41.basis !== "assumption" || y41.strata?.rest?.level !== null)) errs.push("rangesMeta.yearLevels.2041 must be an assumption with level null");
+    for (const y of [y31, y41]) if (y && y.strata?.london?.level !== null) errs.push("rangesMeta.yearLevels: London's level must be null in every year");
+  }
+  for (const key of ["horizonRule", "shelfLife", "otherGroupNote"]) {
     const text = m[key];
     if (typeof text !== "string" || !text.trim()) errs.push(`rangesMeta.${key} is missing`);
     else if (DASHES.test(text)) errs.push(`rangesMeta.${key} carries a dash`);
@@ -248,6 +260,56 @@ describe("apply_error_bands on a synthetic back-test", () => {
     expect(doc.rangesMeta.evidence.restRegions).toEqual([...REST_REGIONS].sort());
   });
 
+  it("never makes a 2031 half-width narrower than the band the back-test tested for that area", () => {
+    // Back-test band: q x (2001 to 2011 change + its stratum median). Published 2031: q x the larger scale.
+    let checked = 0;
+    for (const [name, sel] of [["rest", (c) => !c.startsWith("E09")], ["london", (c) => c.startsWith("E09")]]) {
+      const rows = bt.areas.filter((r) => sel(r.code));
+      for (const g of GROUPS) {
+        const cal = doc.rangesMeta.calibration[name][g];
+        const c = calibrateConformal(rows, g, 0.8);
+        expect(cal.check2031.areasBelowBackTestBand).toBe(0);
+        for (const r of rows) {
+          const tested = c.q * (Math.abs(r.start.share2011[g] - r.start.share2001[g]) + c.offset);
+          const { low, high } = doc.areas[r.code].ranges.years["2031"][g];
+          const central = doc.areas[r.code].projections[2031][g];
+          // Clipping at 0 or 100 can only cut a side short; the other side carries the full width.
+          if (low > 0) expect(central - low + 1e-9, `${r.code} ${g}`).toBeGreaterThanOrEqual(Math.floor(tested * 100) / 100);
+          if (high < 100) expect(high - central + 1e-9, `${r.code} ${g}`).toBeGreaterThanOrEqual(Math.floor(tested * 100) / 100);
+          checked++;
+        }
+      }
+    }
+    expect(checked).toBe(54 * 6);
+  });
+
+  it("scales Other on the back-test decade only, and every other group on the larger of the two", () => {
+    for (const s of ["rest", "london"]) {
+      for (const g of GROUPS) expect(doc.rangesMeta.calibration[s][g].scale).toBe(g === "other" ? "back-test" : "larger");
+    }
+    // Moving Other's 2021 share moves its 2011 to 2021 change: Other's ranges must not follow.
+    const moved = clone(bt);
+    for (const r of moved.areas) r.actual.other = Math.round((r.actual.other + 5) * 100) / 100;
+    const again = applyErrorBands(proj, moved).doc;
+    for (const code of Object.keys(doc.areas)) {
+      expect(again.areas[code].ranges.years["2031"].other).toEqual(doc.areas[code].ranges.years["2031"].other);
+    }
+    expect(doc.rangesMeta.otherGroupNote).toMatch(/^The Other group \(Arab and any other ethnic group\) is scaled on its 2001 to 2011 change only/);
+    expect(doc.rangesMeta.otherGroupNote.split(/\.\s/).length).toBe(1);
+  });
+
+  it("states a level for 2031 outside London only: 2041 an assumption, London none in either year", () => {
+    expect(doc.rangesMeta.yearLevels).toEqual({
+      2031: { basis: "back-test", strata: { rest: { level: 80 }, london: { level: null } } },
+      2041: { basis: "assumption", strata: { rest: { level: null }, london: { level: null } } },
+    });
+    expect(DASHES.test(HORIZON_RULE)).toBe(false);
+    expect(HORIZON_RULE).toMatch(/2041 range .* carries no stated level/);
+    // Says what the totals measured and sets no date by which the ranges lapse.
+    expect(SHELF_LIFE).toMatch(/total population/);
+    expect(SHELF_LIFE).not.toMatch(/\b(2037|2028)\b|up to about|before then|rebuilt/);
+  });
+
   it("states the horizon rule and shelf life as one plain sentence each, with no dash", () => {
     for (const s of [HORIZON_RULE, SHELF_LIFE]) {
       expect(s.split(/\.\s/).length).toBe(1);
@@ -395,6 +457,12 @@ describe.skipIf(!held)("apply_error_bands on the held v8.1 candidate", () => {
 
   it("passes the page side's validation", () => {
     expect(validateRangesFile(doc)).toEqual([]);
+  });
+
+  it("makes no 2031 range narrower than the back-test band for its area, in any stratum or group", () => {
+    for (const s of ["rest", "london"]) for (const g of GROUPS) {
+      expect(doc.rangesMeta.calibration[s][g].check2031.areasBelowBackTestBand, `${s} ${g}`).toBe(0);
+    }
   });
 
   it("matches what the run wrote, if the ranges step has run", () => {

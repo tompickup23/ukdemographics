@@ -243,7 +243,7 @@ if (!rm) {
   p();
 } else {
   const rangeCodes = candCodes.filter((c) => cand.areas[c].ranges);
-  p(`Method \`${rm.method}\`; ${rangeCodes.length} councils with ranges (${rm.strata.rest.areas} rest at a stated ${rm.strata.rest.level} per cent, ${rm.strata.london.areas} London with no stated level); years ${rm.years.join(" and ")}. Councils with no central projection, so no range: ${rm.source?.areasWithoutCentral?.length ?? 0}. Bounds clipped at 0 or 100: ${rm.source?.clippedBounds ?? 0}.`);
+  p(`Method \`${rm.method}\`; ${rangeCodes.length} councils with ranges (${rm.strata.rest.areas} rest at a stated ${rm.strata.rest.level} per cent in 2031 only, ${rm.strata.london.areas} London with no stated level; 2041 is an assumption with no stated level); years ${rm.years.join(" and ")}. Councils with no central projection, so no range: ${rm.source?.areasWithoutCentral?.length ?? 0}. Bounds clipped at 0 or 100: ${rm.source?.clippedBounds ?? 0}.`);
   p();
   p("Calibration (every back-test area of the stratum) and coverage of the Census 2021 share by bands built the same way, at 80 per cent, covered of scored:");
   p();

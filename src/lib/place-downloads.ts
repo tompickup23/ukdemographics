@@ -19,7 +19,7 @@ import rawCensusManifest from "../../data/raw/manifests/census_ethnic_groups.jso
 import { ETHNIC_PALETTE } from "./ethnic-palette";
 import { getAreaDensity } from "./area-density";
 import { slugifyAreaName } from "./site";
-import { RANGE_GROUPS, projectionRanges } from "./projection-ranges";
+import { RANGE_GROUPS, projectionRanges, statedLevel } from "./projection-ranges";
 
 interface CensusSide {
   year: number;
@@ -186,14 +186,15 @@ export function placeRows(code: string): DownloadRow[] {
       push("census_ethnic_group", g.label, `Census ${side.year}`, side.groups_absolute[g.key], "persons", id, loc);
   }
 
-  // PROJECTION_RANGES=1 only. The locator names the stratum and its level; a London
-  // borough's says "none", never a figure.
+  // PROJECTION_RANGES=1 only. The locator names the stratum and the level stated for
+  // that year: a figure only for 2031 outside London, "none" for London and for 2041.
   const ranges = projectionRanges();
   const r = ranges?.areas[code];
   if (ranges && r) {
     const label = new Map(ETHNIC_PALETTE.map((g) => [g.key, g.label]));
-    const level = r.stratum === "london" ? "none" : String(ranges.meta.strata.rest.level);
     for (const year of ["2031", "2041"] as const) {
+      const stated = statedLevel(ranges.meta, r.stratum, year);
+      const level = stated == null ? "none" : String(stated);
       const groups = r.years[year];
       if (!groups) continue;
       for (const g of RANGE_GROUPS) {

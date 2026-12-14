@@ -111,7 +111,7 @@ const londonWording = ranges ? rangeWording("london", ranges.meta) : null;
     <h2>Uncertainty quantification</h2>{ranges && restWording && londonWording ? (
       <>
         <p>Place pages show a range for each group in 2031 and 2041, built from the errors of a back-test that projected 2021 from 2011 with the same method. Outside London: {restWording.sentence} In London: {londonWording.sentence}</p>
-        <p>{ranges.meta.horizonRule} {ranges.meta.shelfLife}</p>
+        <p>{ranges.meta.otherGroupNote} {ranges.meta.horizonRule} {ranges.meta.shelfLife}</p>
       </>
     ) : (
       <>

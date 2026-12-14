@@ -6,6 +6,8 @@ import {
   placeRange,
   projectionRanges,
   projectionRangesEnabled,
+  projectionRangesSource,
+  statedLevel,
   rangeWording,
   resetProjectionRanges,
   validateAreaRanges,
@@ -178,6 +180,31 @@ describe("contract rules", () => {
     expect(validateRangesMeta(e).join()).toMatch(/rest.level/);
   });
 
+  it("states a level for 2031 outside London only: 2041 is an assumption, London never has one", () => {
+    const m = () => structuredClone(fixture().rangesMeta!) as any;
+    const a = m();
+    a.yearLevels["2041"].strata.rest.level = 80;
+    expect(validateRangesMeta(a).join()).toMatch(/2041 must be an assumption with level null/);
+    const b = m();
+    b.yearLevels["2041"].basis = "back-test";
+    expect(validateRangesMeta(b).join()).toMatch(/2041 must be an assumption/);
+    const c = m();
+    c.yearLevels["2031"].strata.london.level = 80;
+    expect(validateRangesMeta(c).join()).toMatch(/London's level must be null in every year/);
+    const d = m();
+    d.yearLevels["2031"].strata.rest.level = 90;
+    expect(validateRangesMeta(d).join()).toMatch(/2031 must be the back-test year/);
+    const e = m();
+    delete e.yearLevels;
+    expect(validateRangesMeta(e).join()).toMatch(/yearLevels is missing/);
+    const f = m();
+    delete f.otherGroupNote;
+    expect(validateRangesMeta(f).join()).toMatch(/otherGroupNote is missing/);
+    const meta = fixture().rangesMeta!;
+    expect([statedLevel(meta, "rest", 2031), statedLevel(meta, "rest", "2041"), statedLevel(meta, "london", 2031), statedLevel(meta, "london", 2041)])
+      .toEqual([80, null, null, null]);
+  });
+
   it("stops the build when the named file breaks a rule", () => {
     process.env.PROJECTION_RANGES = "1";
     process.env.PROJECTION_RANGES_DATA = "tests/fixtures/projection-ranges-broken.json";
@@ -188,14 +215,29 @@ describe("contract rules", () => {
 describe("wording", () => {
   const meta = fixture().rangesMeta!;
 
-  it("states the level outside London, from the metadata", () => {
+  it("states the 2031 level outside London, from the metadata, and none for 2041", () => {
     const w = rangeWording("rest", meta);
-    expect(w.label).toBe("80 per cent range");
+    expect(w.label).toBe("Range");
     expect(w.sentence).toContain("80 per cent of areas in England and Wales outside London");
-    expect(w.sentence).toContain("2031 and 2041");
-    const other = rangeWording("rest", { ...meta, strata: { ...meta.strata, rest: { ...meta.strata.rest, level: 90 } } });
+    const y = structuredClone(meta);
+    y.yearLevels["2031"].strata.rest.level = 90;
+    const other = rangeWording("rest", y);
     expect(other.sentence).toContain("90 per cent");
     expect(other.sentence).not.toContain("80");
+  });
+
+  it("never puts a level in a sentence or label that names 2041", () => {
+    for (const s of ["rest", "london"] as const) {
+      const w = rangeWording(s, meta);
+      expect(w.label).not.toMatch(/per ?cent|%|\d/);
+      for (const sentence of w.sentence.split(/(?<=\.)\s+/)) {
+        if (sentence.includes("2041")) expect(sentence, sentence).not.toMatch(/per ?cent|%/);
+      }
+      expect(w.sentence).toMatch(/2041 is the same rule taken twice as far/);
+    }
+    for (const sentence of projectionRangesSource(meta).note.split(/(?<=\.)\s+/)) {
+      if (sentence.includes("2041")) expect(sentence, sentence).not.toMatch(/\d+ per cent/);
+    }
   });
 
   it("states no level for London and says why", () => {

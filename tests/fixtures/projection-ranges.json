@@ -26,8 +26,33 @@
         "calibratedOn": "London boroughs"
       }
     },
+    "yearLevels": {
+      "2031": {
+        "basis": "back-test",
+        "strata": {
+          "rest": {
+            "level": 80
+          },
+          "london": {
+            "level": null
+          }
+        }
+      },
+      "2041": {
+        "basis": "assumption",
+        "strata": {
+          "rest": {
+            "level": null
+          },
+          "london": {
+            "level": null
+          }
+        }
+      }
+    },
     "horizonRule": "Fixture text: the 2041 range assumes the error grows in a straight line with the number of years projected.",
     "shelfLife": "Fixture text: these ranges stand until the next model run.",
+    "otherGroupNote": "Fixture text: the Other group is scaled on its 2001 to 2011 change only.",
     "source": {
       "fixture": true,
       "script": "none",

@@ -17,6 +17,11 @@
  *
  * A build with the flag on stops if the data breaks a contract rule: a London borough
  * shown with a stated level would print a claim the back-test does not support.
+ *
+ * Levels are per year (rangesMeta.yearLevels). The back-test measured one ten-year step,
+ * so only 2031 outside London carries a stated level; 2041 is the same rule taken twice
+ * as far, an assumption with level null in every stratum. Read a level only through
+ * statedLevel(): nothing here prints "80 per cent" beside 2041.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -40,9 +45,16 @@ export interface AreaRanges {
 }
 
 export interface StratumMeta {
+  /** The level at 2031, the year the back-test calibrates. Null for London. See yearLevels. */
   level: number | null;
   areas: number;
   calibratedOn: string;
+}
+
+/** The level each stratum states in one year: "back-test" for 2031, "assumption" for 2041. */
+export interface YearLevel {
+  basis: "back-test" | "assumption";
+  strata: { rest: { level: number | null }; london: { level: null } };
 }
 
 export interface RangesMeta {
@@ -50,9 +62,17 @@ export interface RangesMeta {
   groups: RangeGroup[];
   years: number[];
   strata: { rest: StratumMeta; london: StratumMeta };
+  yearLevels: Record<RangeYear, YearLevel>;
   horizonRule: string;
   shelfLife: string;
+  /** Why the Other group is scaled on the back-test decade only. One sentence. */
+  otherGroupNote: string;
   source: unknown;
+}
+
+/** The level a stratum states for a year, or null where it states none (London, and 2041 everywhere). */
+export function statedLevel(meta: RangesMeta, stratum: Stratum, year: RangeYear | number): number | null {
+  return meta.yearLevels?.[String(year) as RangeYear]?.strata?.[stratum]?.level ?? null;
 }
 
 export interface RangesFile {
@@ -96,7 +116,20 @@ export function validateRangesMeta(meta: unknown): string[] {
     if (s && !(Number.isInteger(s.areas) && s.areas > 0)) errs.push(`rangesMeta.strata.${name}.areas must be a count of areas`);
     if (s && (typeof s.calibratedOn !== "string" || !s.calibratedOn)) errs.push(`rangesMeta.strata.${name}.calibratedOn is missing`);
   }
-  for (const key of ["horizonRule", "shelfLife"] as const) {
+  const yl = m.yearLevels;
+  if (!yl || typeof yl !== "object") errs.push("rangesMeta.yearLevels is missing");
+  else {
+    const keys = Object.keys(yl);
+    if (keys.length !== 2 || !keys.includes("2031") || !keys.includes("2041")) errs.push("rangesMeta.yearLevels must hold 2031 and 2041");
+    const y31 = yl["2031"];
+    const y41 = yl["2041"];
+    if (y31 && (y31.basis !== "back-test" || y31.strata?.rest?.level !== rest?.level))
+      errs.push("rangesMeta.yearLevels.2031 must be the back-test year, with the rest level of strata.rest");
+    if (y41 && (y41.basis !== "assumption" || y41.strata?.rest?.level !== null))
+      errs.push("rangesMeta.yearLevels.2041 must be an assumption with level null: the back-test does not measure 2041");
+    for (const y of [y31, y41]) if (y && y.strata?.london?.level !== null) errs.push("rangesMeta.yearLevels: London's level must be null in every year");
+  }
+  for (const key of ["horizonRule", "shelfLife", "otherGroupNote"] as const) {
     const text = m[key];
     if (typeof text !== "string" || !text.trim()) errs.push(`rangesMeta.${key} is missing`);
     else if (DASHES.test(text)) errs.push(`rangesMeta.${key} carries a dash`);
@@ -217,17 +250,19 @@ export function rangeWording(stratum: Stratum, meta: RangesMeta): RangeWording {
     return {
       label: "Range, no stated level",
       sentence:
-        `The whiskers at 2031 and 2041 show how far this method missed when it projected 2021 from 2011 in the ${n} London boroughs. ` +
+        `The whisker at 2031 shows how far this method missed when it projected 2021 from 2011 in the ${n} London boroughs. ` +
         "It missed London by more than the rest of England and Wales, and on so few boroughs the back-test cannot support a stated chance that the outcome falls inside the range, so this page gives none. " +
+        "The whisker at 2041 is the same rule taken twice as far. " +
         "No range is drawn after 2041."
     };
   }
-  const level = meta.strata.rest.level as number;
+  const level = statedLevel(meta, "rest", 2031);
   return {
-    label: `${level} per cent range`,
+    label: "Range",
     sentence:
-      "The whiskers at 2031 and 2041 show how far this method missed when it projected 2021 from 2011. " +
-      `Ranges built the same way held the Census 2021 figure in ${level} per cent of areas in England and Wales outside London. ` +
+      "The whisker at 2031 shows how far this method missed when it projected 2021 from 2011: " +
+      `ranges built the same way held the Census 2021 figure in ${level} per cent of areas in England and Wales outside London. ` +
+      "The whisker at 2041 is the same rule taken twice as far, an assumption with no stated level. " +
       "No range is drawn after 2041."
   };
 }
@@ -271,8 +306,9 @@ export function projectionRangesSource(meta: RangesMeta) {
     sha256: "",
     note:
       `Projected share of residents in each of six groups for 2031 and 2041, with a low and a high from the errors of a back-test that projected 2021 from 2011 (${meta.method}). ` +
-      `Outside London the range held the Census 2021 figure in ${rest.level} per cent of areas (calibrated on ${rest.calibratedOn}). ` +
-      `London boroughs carry a range calibrated on the ${london.areas} ${london.calibratedOn} with no stated level: the back-test missed London by more and cannot support one. ` +
+      `Outside London the 2031 range held the Census 2021 figure in ${statedLevel(meta, "rest", 2031)} per cent of areas (calibrated on ${rest.calibratedOn}). ` +
+      "The 2041 range is the same rule taken twice as far, an assumption with no stated level. " +
+      `London boroughs carry a range calibrated on the ${london.areas} ${london.calibratedOn} with no stated level in either year: the back-test missed London by more and cannot support one. ` +
       "Modelled figures, not observed ones."
   };
 }
