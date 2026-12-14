@@ -21,12 +21,13 @@
  *
  *   node scripts/model/publish_out_of_sample.mjs [--from <raw out-of-sample.json>]
  *        [--band-check <validator output with --simulations>]
- *        [--newethpop-check <validator output with --cap-mode none>] [--out <file>] [--publish]
+ *        [--newethpop-check <validator output with --cap-mode none> [--base <2021 base>]]
+ *        [--out <file>] [--publish]
  *
- * --newethpop-check adds the like-for-like comparison with NEWETHPOP: the same
- * back-test with no population cap (NEWETHPOP knew no 2021 population either),
- * scored on the councils src/data/live/newethpop-validation.json scores, beside
- * NEWETHPOP's own error on those councils.
+ * --newethpop-check adds the comparison with NEWETHPOP: the same back-test with no
+ * population cap (NEWETHPOP knew no 2021 population either), scored on the units
+ * src/data/live/newethpop-validation.json scores, beside NEWETHPOP's own error on
+ * them. The two are not on the same measure (see newethpopComparison).
  *
  * Writes <candidate folder>/out-of-sample-validation.json by default (the folder two
  * levels above --from, so data/model/v81/), and src/data/live/out-of-sample-validation.json
@@ -70,37 +71,95 @@ const groupSummary = (rows) => ({ n: rows.length, ...Object.fromEntries(GROUPS.m
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
- * The like-for-like comparison with NEWETHPOP. Throws unless the uncapped run is the
- * same test with no cap and scores every council NEWETHPOP's file scores.
+ * The comparison with NEWETHPOP. The same back-test with no cap (NEWETHPOP knew no 2021
+ * population either), scored on the units src/data/live/newethpop-validation.json scores:
+ * one per council, except that City of London with Westminster and Cornwall with the
+ * Isles of Scilly are one unit each, as NEWETHPOP projects them. A pair is scored on the
+ * two councils' summed predicted and Census counts.
+ *
+ * The two errors are not on the same measure. This model's back-test scores the White
+ * British share; NEWETHPOP's WBI group is White British, White Irish and White Gypsy or
+ * Irish Traveller together, and the back-test output does not split White Irish or
+ * Gypsy or Irish Traveller from White Other, so it cannot be scored on WBI without a new
+ * run. The output says so in `measures`.
+ *
+ * The model's side is scored against the run's own 2021 actual, as every other back-test
+ * figure is: for a single council that is the run's own error; for a pair, both councils'
+ * White British and total counts in the run's 2021 base (`base`, the file the run names in
+ * coverage.actual) are summed.
+ *
+ * Throws unless the uncapped run is the same test with no cap, scores every council in
+ * every unit, the base reproduces the run's actual share for every pair member, and
+ * NEWETHPOP's error recomputes from the file's own unit rows.
  *
  * @param {any} uncapped validator output with --cap-mode none
  * @param {any} newethpop src/data/live/newethpop-validation.json
+ * @param {{ from?: string, sha256?: string, base?: any, baseSha256?: string }} [options]
  */
-export function newethpopComparison(uncapped, newethpop, { from = "", sha256 = "" } = {}) {
+export function newethpopComparison(uncapped, newethpop, { from = "", sha256 = "", base = null, baseSha256 = "" } = {}) {
   const mode = uncapped?.extended?.capMode ?? "none";
   if (mode !== "none") throw new Error(`--newethpop-check: the run is capped (${mode}); the comparison needs --cap-mode none`);
-  const codes = Object.keys(newethpop?.areas ?? {});
-  if (!codes.length) throw new Error("--newethpop-check: newethpop-validation.json has no areas");
+  const units = Object.values(newethpop?.units ?? {});
+  if (!units.length) throw new Error("--newethpop-check: newethpop-validation.json has no units");
   const byCode = new Map(uncapped.areas.map((r) => [r.code, r]));
-  const missing = codes.filter((c) => !byCode.has(c));
+  const missing = units.flatMap((u) => u.members).filter((c) => !byCode.has(c));
   if (missing.length) throw new Error(`--newethpop-check: the uncapped run does not score ${missing.join(", ")}`);
-  const rows = codes.map((c) => byCode.get(c));
-  const model = stats(rows, "white_british");
-  const ne = codes.map((c) => newethpop.areas[c].errorWB);
-  if (ne.some((e) => typeof e !== "number")) throw new Error("--newethpop-check: a NEWETHPOP area has no errorWB");
-  const neMae = ne.reduce((t, e) => t + Math.abs(e), 0) / ne.length;
-  if (Math.abs(+neMae.toFixed(2) - newethpop.summary.meanAbsoluteErrorWB) > 0.005) {
-    throw new Error(`--newethpop-check: NEWETHPOP's MAE recomputed as ${neMae.toFixed(3)}, its file says ${newethpop.summary.meanAbsoluteErrorWB}`);
+  const modelErrors = units.map((u) => {
+    if (u.members.length === 1) return byCode.get(u.members[0]).error.white_british;
+    if (!base?.areas) throw new Error(`--newethpop-check: ${u.id} is a pair; pass the run's 2021 base to score it`);
+    let wb = 0;
+    let tot = 0;
+    let actWb = 0;
+    let actTot = 0;
+    for (const c of u.members) {
+      const r = byCode.get(c);
+      if (r.predictedCount?.white_british == null || !(r.predictedTotal > 0)) throw new Error(`--newethpop-check: ${c} has no predicted counts`);
+      wb += r.predictedCount.white_british;
+      tot += r.predictedTotal;
+      const b = baseCounts(base, c);
+      if (Math.abs((b.whiteBritish / b.total) * 100 - r.actual.white_british) > 0.006) {
+        throw new Error(`--newethpop-check: the base gives ${c} ${((b.whiteBritish / b.total) * 100).toFixed(3)}, the run ${r.actual.white_british}`);
+      }
+      actWb += b.whiteBritish;
+      actTot += b.total;
+    }
+    return (wb / tot) * 100 - (actWb / actTot) * 100;
+  });
+  const ne = units.map((u) => u.errorWBI);
+  if (ne.some((e) => typeof e !== "number")) throw new Error("--newethpop-check: a NEWETHPOP unit has no errorWBI");
+  const mean = (xs) => xs.reduce((t, e) => t + e, 0) / xs.length;
+  const neMae = mean(ne.map(Math.abs));
+  if (Math.abs(neMae - newethpop.summary.meanAbsoluteErrorWBI) > 0.006) {
+    throw new Error(`--newethpop-check: NEWETHPOP's MAE recomputed as ${neMae.toFixed(3)}, its file says ${newethpop.summary.meanAbsoluteErrorWBI}`);
   }
+  const r3 = (n) => +n.toFixed(3);
   return {
-    group: "white_british",
     capMode: "none",
-    areas: rows.length,
-    model: { mae: model.mae, bias: model.bias, overPredict: model.overPredict },
-    newethpop: { mae: +neMae.toFixed(3), overPredict: ne.filter((e) => e > 0).length, source: "src/data/live/newethpop-validation.json" },
+    areas: units.length,
+    councils: units.reduce((t, u) => t + u.members.length, 0),
+    measures: {
+      model: "white_british",
+      newethpop: "WBI: White British, White Irish and White Gypsy or Irish Traveller",
+      same: false,
+    },
+    model: { mae: r3(mean(modelErrors.map(Math.abs))), bias: r3(mean(modelErrors)), overPredict: modelErrors.filter((e) => e > 0).length },
+    newethpop: { mae: r3(neMae), bias: r3(mean(ne)), overPredict: ne.filter((e) => e > 0).length, source: "src/data/live/newethpop-validation.json" },
     allCouncils: { n: uncapped.areas.length, mae: uncapped.summary.white_british.mae, bias: uncapped.summary.white_british.bias },
-    source: { from, sha256 },
+    source: { from, sha256, ...(baseSha256 ? { base: uncapped.coverage?.actual ?? "", baseSha256 } : {}) },
   };
+}
+
+/**
+ * White British and all persons for one council in a 2021 base file (areas -> 20 groups ->
+ * M and F -> single years of age). WBI in the base is Census White British alone.
+ */
+export function baseCounts(base, code) {
+  const a = base.areas?.[code];
+  if (!a) throw new Error(`the 2021 base has no ${code}`);
+  const persons = (g) => ["M", "F"].reduce((t, s) => t + Object.entries(g?.[s] ?? {}).filter(([k]) => /^\d+$/.test(k)).reduce((u, [, v]) => u + v, 0), 0);
+  let total = 0;
+  for (const g of Object.values(a)) total += persons(g);
+  return { whiteBritish: persons(a.WBI), total };
 }
 
 /**
@@ -233,7 +292,8 @@ function main(argv) {
   if (neFile) {
     const t = readFileSync(path.resolve(neFile), "utf8");
     const ne = JSON.parse(readFileSync(path.resolve("src/data/live/newethpop-validation.json"), "utf8"));
-    newethpop = newethpopComparison(JSON.parse(t), ne, { from: relOf(path.resolve(neFile)), sha256: hash(t) });
+    const baseText = readFileSync(path.resolve(flag("base", path.join(path.dirname(path.dirname(from)), "inputs", "base_single_year_2021_v81.json"))), "utf8");
+    newethpop = newethpopComparison(JSON.parse(t), ne, { from: relOf(path.resolve(neFile)), sha256: hash(t), base: JSON.parse(baseText), baseSha256: hash(baseText) });
   }
   const published = buildPublished(raw, { bandCheck, newethpop, from: relOf(from), sha256: hash(text) });
   const out = argv.includes("--publish")

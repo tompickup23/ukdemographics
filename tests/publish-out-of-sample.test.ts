@@ -104,24 +104,50 @@ describe("publish_out_of_sample: the comparison with NEWETHPOP", () => {
     return r;
   };
   const codes = raw().areas.slice(0, 3).map((a: { code: string }) => a.code);
+  const unit = (c: string, errorWBI: number) => ({ id: c, members: [c], errorWBI, census2021: { whiteBritish: 0, total: 1 } });
   const ne = {
-    summary: { meanAbsoluteErrorWB: 2 },
-    areas: Object.fromEntries(codes.map((c: string, i: number) => [c, { errorWB: [1, -2, 3][i] }])),
+    summary: { meanAbsoluteErrorWBI: 2 },
+    units: Object.fromEntries(codes.map((c: string, i: number) => [c, unit(c, [1, -2, 3][i])])),
   };
 
-  it("scores the uncapped run on NEWETHPOP's councils only, beside NEWETHPOP's own error", () => {
+  it("scores the uncapped run on NEWETHPOP's units only, beside NEWETHPOP's own error, and says the measures differ", () => {
     const out = newethpopComparison(uncapped(), ne);
     const rows = raw().areas.filter((a: { code: string }) => codes.includes(a.code));
     expect(out.areas).toBe(3);
+    expect(out.councils).toBe(3);
     expect(out.model.mae).toBe(stats(rows, "white_british")!.mae);
     expect(out.newethpop.mae).toBe(2);
     expect(out.newethpop.overPredict).toBe(2);
     expect(out.capMode).toBe("none");
+    expect(out.measures.same).toBe(false);
+  });
+
+  it("scores a pair once, on the summed predicted counts and the summed counts in the run's 2021 base", () => {
+    const run = uncapped();
+    const pair = ["E09000001", "E09000030"];
+    const [a, b] = pair.map((c) => run.areas.find((r: { code: string }) => r.code === c));
+    a.predictedCount = { white_british: 400 };
+    a.predictedTotal = 1000;
+    b.predictedCount = { white_british: 300 };
+    b.predictedTotal = 1000;
+    // Base counts whose shares equal the run's actual shares, as the run reads them.
+    const persons = (n: number) => ({ M: { "0": n / 2 }, F: { "0": n / 2 } });
+    const baseArea = (share: number, total: number) => ({ WBI: persons((share / 100) * total), OTH: persons(total - (share / 100) * total) });
+    a.actual.white_british = 40;
+    b.actual.white_british = 20;
+    const base = { areas: { E09000001: baseArea(40, 1000), E09000030: baseArea(20, 3000) } };
+    const pairNe = { summary: { meanAbsoluteErrorWBI: 1 }, units: { "E09000001+E09000030": { id: "E09000001+E09000030", members: pair, errorWBI: 1, census2021: {} } } };
+    const out = newethpopComparison(run, pairNe, { base });
+    expect(out.areas).toBe(1);
+    expect(out.councils).toBe(2);
+    // Predicted 700 of 2000 = 35%; actual (400 + 600) of 4000 = 25%.
+    expect(out.model.mae).toBeCloseTo(10, 6);
+    expect(() => newethpopComparison(run, pairNe)).toThrow(/pair/);
   });
 
   it("refuses a capped run, a council the run does not score, and a summary that does not recompute", () => {
     expect(() => newethpopComparison(raw(), ne)).toThrow(/capped/);
-    expect(() => newethpopComparison(uncapped(), { ...ne, areas: { ...ne.areas, E99999999: { errorWB: 1 } } })).toThrow(/does not score/);
-    expect(() => newethpopComparison(uncapped(), { ...ne, summary: { meanAbsoluteErrorWB: 3 } })).toThrow(/recomputed/);
+    expect(() => newethpopComparison(uncapped(), { ...ne, units: { ...ne.units, E99999999: unit("E99999999", 1) } })).toThrow(/does not score/);
+    expect(() => newethpopComparison(uncapped(), { ...ne, summary: { meanAbsoluteErrorWBI: 3 } })).toThrow(/recomputed/);
   });
 });

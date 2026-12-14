@@ -71,7 +71,9 @@ describe("the published v8.1 files", () => {
   it("carries the withdrawn band's check and the uncapped comparison with NEWETHPOP", () => {
     expect(ev.backtest.bandCheck?.capMode).toBe("total");
     expect(ev.backtest.newethpopComparison?.capMode).toBe("none");
-    expect(ev.backtest.newethpopComparison?.areas).toBe(296);
+    expect(ev.backtest.newethpopComparison?.areas).toBe(316);
+    expect(ev.backtest.newethpopComparison?.councils).toBe(318);
+    expect(ev.backtest.newethpopComparison?.measures.same).toBe(false);
   });
 });
 
