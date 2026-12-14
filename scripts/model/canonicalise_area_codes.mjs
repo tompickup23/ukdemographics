@@ -38,10 +38,11 @@
  */
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { pathFlag } from "./lib/path-flag.mjs";
 
 import { AREA_CODE_ALIASES, canonicalAreaCode } from "../lib/area-codes.mjs";
 
-const LIVE_DIR = path.resolve("src/data/live");
+const LIVE_DIR = pathFlag("--dir", "src/data/live");
 const checkOnly = process.argv.includes("--check");
 
 /** An ONS area code: one country letter, one type digit, seven digits. */

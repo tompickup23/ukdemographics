@@ -559,6 +559,13 @@ export function qa(res: RenderResult): string[] {
   for (const d of res.drawn) {
     if (d.kind === "projection" && !projectionsEnabled()) errs.push(`projected year ${d.year} drawn with MAPS_PROJECTIONS off`);
   }
+  // A projected frame says it is a projection, names the model version and the year.
+  const said = res.texts.map((t) => t.content).join(" ");
+  for (const y of new Set(res.drawn.filter((d) => d.kind === "projection").map((d) => d.year))) {
+    if (!said.includes(KIND_TAG.projection)) errs.push(`projected frame ${y} without "${KIND_TAG.projection}"`);
+    // The year as "2031 projection" in the caption, or on its own beside the pill (og cards).
+    if (!said.includes(`${y} projection`) && !res.texts.some((t) => t.content === String(y))) errs.push(`projected frame ${y} without its year`);
+  }
   // A labelled value must match what the registry says, character for character.
   for (const tx of res.texts.filter((x) => x.role === "value")) {
     if (!res.drawn.some((d) => d.display === tx.content)) errs.push(`value "${tx.content}" not in the manifest`);

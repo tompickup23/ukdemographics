@@ -17,16 +17,17 @@
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
+import { pathFlag } from "./lib/path-flag.mjs";
 
 // ============================================================
 // FILE PATHS — same inputs as run_hp_single_year.mjs
 // ============================================================
-const BASE_2021_PATH = path.resolve("data/model/base_single_year_2021.json");
+const BASE_2021_PATH = pathFlag("--base", "data/model/base_single_year_2021.json");
 const DC2101EW_PATH = path.resolve("data/raw/census_2011_ethnicity_age/dc2101ew_ethnicity_sex_age_la.csv");
 const NEWETHPOP_2011 = path.resolve("data/raw/newethpop/extracted/2DataArchive/OutputData/Population/Population2011_LEEDS2.csv");
 const NEWETHPOP_2021 = path.resolve("data/raw/newethpop/extracted/2DataArchive/OutputData/Population/Population2021_LEEDS2.csv");
-const CENSUS_PATH = path.resolve("src/data/live/ethnic-projections.json");
-const OUTPUT_PATH = path.resolve("src/data/live/model-validation.json");
+const CENSUS_PATH = pathFlag("--site-input", "src/data/live/ethnic-projections.json");
+const OUTPUT_PATH = pathFlag("--output", "src/data/live/model-validation.json");
 
 const base2021 = JSON.parse(readFileSync(BASE_2021_PATH, "utf8"));
 const census = JSON.parse(readFileSync(CENSUS_PATH, "utf8"));

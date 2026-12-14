@@ -1,0 +1,33 @@
+{
+  "source": "DfE School Census 2024/25 (spc_pupils_ethnicity_and_language.csv)",
+  "validationStats": {
+    "areaCount": 126,
+    "ageSpecificMAE": 2.36,
+    "byGroupAgeSpecific": {
+      "white_british": {
+        "mae": 6.2,
+        "rmse": 6.76
+      },
+      "white_other": {
+        "mae": 2.51,
+        "rmse": 3.35
+      },
+      "asian": {
+        "mae": 1.93,
+        "rmse": 2.59
+      },
+      "black": {
+        "mae": 1.78,
+        "rmse": 2.29
+      },
+      "mixed": {
+        "mae": 0.88,
+        "rmse": 1.34
+      },
+      "other": {
+        "mae": 0.88,
+        "rmse": 1.53
+      }
+    }
+  }
+}

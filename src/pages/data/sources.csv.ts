@@ -9,6 +9,7 @@ import {
   UK_PYRAMID_SOURCE_DATA,
   UK_PYRAMID_SOURCE_ID
 } from "../../lib/age-pyramid";
+import { projectionRanges, projectionRangesSource } from "../../lib/projection-ranges";
 import { CHANGE_BASE_YEAR, CHANGE_PUBLISHED_DAY, CHANGE_SOURCE, CHANGE_SOURCE_ID } from "../../lib/population-change";
 
 export const prerender = true;
@@ -57,5 +58,9 @@ const UK_PYRAMID_ROW = {
   note: `Estimated usual resident population at 30 June by sex and single year of age, every year from mid-${PYRAMID_BASE_YEAR}, for the United Kingdom, Great Britain and its four countries. Used by the pyramid pages and CSV files for the United Kingdom, Great Britain, Northern Ireland and Scotland.`
 };
 
+/** The model's projection ranges, only when PROJECTION_RANGES=1 (src/lib/projection-ranges.ts). */
+const ranges = projectionRanges();
+const RANGES_ROW = ranges ? [projectionRangesSource(ranges.meta)] : [];
+
 export const GET: APIRoute = () =>
-  csvResponse(toCsv(COLUMNS, [...(SOURCES as unknown as Array<Record<string, string>>), PYRAMID_ROW, CHANGE_ROW, UK_PYRAMID_ROW]));
+  csvResponse(toCsv(COLUMNS, [...(SOURCES as unknown as Array<Record<string, string>>), PYRAMID_ROW, CHANGE_ROW, UK_PYRAMID_ROW, ...RANGES_ROW]));

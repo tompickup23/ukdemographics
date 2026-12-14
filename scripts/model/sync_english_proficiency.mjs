@@ -20,10 +20,11 @@
  * Run: node scripts/model/sync_english_proficiency.mjs
  */
 import { readFileSync, writeFileSync } from "node:fs";
+import { pathFlag } from "./lib/path-flag.mjs";
 
 const CENSUS_PATH = "src/data/live/census-english-proficiency.json";
-const PROJECTIONS_PATH = "src/data/live/ethnic-projections.json";
-const LANGUAGE_PATH = "src/data/live/language-projections.json";
+const PROJECTIONS_PATH = pathFlag("--file", "src/data/live/ethnic-projections.json");
+const LANGUAGE_PATH = pathFlag("--language", "src/data/live/language-projections.json");
 
 const census = JSON.parse(readFileSync(CENSUS_PATH, "utf8"));
 

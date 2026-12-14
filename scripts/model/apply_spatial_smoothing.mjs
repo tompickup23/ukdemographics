@@ -12,10 +12,11 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { pathFlag } from "./lib/path-flag.mjs";
 
 import { canonicalAreaCode } from "../lib/area-codes.mjs";
 
-const SITE_OUTPUT = path.resolve("src/data/live/ethnic-projections.json");
+const SITE_OUTPUT = pathFlag("--file", "src/data/live/ethnic-projections.json");
 const REGION_GROUPS = path.resolve("data/model/region_groups.json");
 
 const existing = JSON.parse(readFileSync(SITE_OUTPUT, "utf8"));

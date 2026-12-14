@@ -1,0 +1,86 @@
+{
+  "modelVersion": "8.1",
+  "methodology": "Hamilton-Perry single-year-of-age model, version 8.1, with 20 ethnic groups, projecting 318 authorities (296 in England, 22 in Wales). Census 2021 base from the ONS custom dataset (single year of age by 20 ethnic groups by sex): 302 authorities are direct observations, of which 1 April 2023 unitary is the sum of its 2022 districts: Somerset (E06000066). The bases of 16 authorities are estimates, not observations: the custom dataset suppresses them (ONS disclosure control) or suppresses one of the 2022 districts they replaced, so their cells are fitted by iterative proportional fitting to Census 2021 RM032 (ethnic group by age band by sex) and TS009 (single year of age by sex), seeded with the observed English or Welsh single-year profile. They are Rutland (E06000017), Isles of Scilly (E06000053), Cumberland (E06000063), Westmorland and Furness (E06000064), North Yorkshire (E06000065), Derbyshire Dales (E07000035), Mid Devon (E07000042), Torridge (E07000046), West Devon (E07000047), Ribble Valley (E07000124), Melton (E07000133), Staffordshire Moorlands (E07000198), City of London (E09000001), Isle of Anglesey (W06000001), Blaenau Gwent (W06000019) and Merthyr Tydfil (W06000024). Census 2011 base from DC2101EW (18 groups, 21 age bands, interpolated to single-year; Roma split from Gypsy/Traveller using 2021 proportions), for English and Welsh authorities. 11 authorities whose code changed after 2011 take the summed 2011 counts of the districts they replaced (ONS lookup LAD22_LAD23_UK_LU_v1 for April 2023, and for 2019 to 2021 a list checked against ONS mid-2011 estimates on April 2023 boundaries, MYEB1): Bournemouth, Christchurch and Poole (E06000058), Dorset (E06000059), Buckinghamshire (E06000060), North Northamptonshire (E06000061), West Northamptonshire (E06000062), East Suffolk (E07000244), West Suffolk (E07000245), Somerset (E06000066), North Yorkshire (E06000065), Cumberland (E06000063) and Westmorland and Furness (E06000064). 91 age groups x 20 ethnic groups x 2 sexes. Control totals: UKD v8.1 control totals (npp-level). UKD's own construction from published ONS and Welsh Government series. Not an ONS or Welsh Government projection. By year: 2022 to 2024 (England and Wales), ONS mid-year estimates, detailed time series MYEB1, as revised 29 July 2026; 2025 (England and Wales), ONS mid-year estimates mid-2025, MYE2 (29 July 2026); 2026 to 2061 (England), mid-2025 moved by each authority's SNPP 2022-based (migration category variant) growth by age and sex, then scaled so England equals the ONS 2024-based NPP for England (principal) by age and sex; 2026 to 2061 (Wales), mid-2025 moved by the Welsh Government 2022-based principal projection's growth by age and sex for each authority; no national rescale. After mid-2047 each cell's growth ratio since mid-2025 is extended in a straight line from its mid-2043 to mid-2047 change and held at the mid-2047 value where the line would go negative. This is UKD's assumption; the SNPP ends at mid-2047 and the Welsh Government projection ends at mid-2047. Sources: ONS, Mid-Year Population Estimates, England and Wales, June 2025, MYE2 males and females, mid-2025, published 29 July 2026, mye25tablesew.xlsx; ONS, Population estimates and components of population change. Detailed time series 2011 to 2025 England and Wales, local authorities, sex and age, MYEB1, mid-2022 to mid-2024 (revised 29 July 2026), published 29 July 2026, myebtablesenglandwales20112025.xlsx; ONS, Subnational population projections for England, 2022-based (Migration category variant), males and females by single year of age, mid-2022 to mid-2047, snpp_z1.zip; ONS, National population projections: 2024-based (Principal projection), sheet Population, males and females by single year of age, ages 90 and over summed, published 28 April 2026, en1.zip; Welsh Government, 2022-based population projections by local authority, age, sex, year and variant (StatsWales), principal projection, males and females by single year of age, wg_lapp_2022based_036507d7_raw_extended.csv. Cap mode age-sex: one factor per authority, sex, single year of age and year (the within-cell ratio of Hauer, 2019), so ethnic shares within each age and sex cell are kept and the age structure follows the control totals; 16 authority, sex, age and year cells had a positive control total and no modelled person, and are left empty rather than filled. Cohort change ratios shrunk toward the national ratio by cell size (K=25) with a growth ceiling of 1.65 per decade, both selected on the v8.0 out-of-sample test that fits 2001 to 2011 and forecasts 2021 at 16 ethnic groups: MAE 1.56pp on the White British share across 285 English areas with unchanged codes, bias +0.05pp. Brexit adjustment to White Other: growth damped by 15% at ages 10 to 34. School Census calibration from DfE School Census 2024/25 (spc_pupils_ethnicity_and_language.csv): 20% of the gap between school and Census 2021 child shares, applied to ages 0 to 5, in 126 authorities.",
+  "areas": {
+    "E09000030": {
+      "areaName": "Tower Hamlets"
+    },
+    "E09000001": {
+      "areaName": "City of London"
+    },
+    "E08000009": {
+      "areaName": "Trafford"
+    },
+    "E06000001": {
+      "areaName": "Hartlepool"
+    },
+    "E07000117": {
+      "areaName": "Burnley",
+      "current": {
+        "groups": {
+          "white_british": 80.1,
+          "white_other": 2.9,
+          "asian": 13.2,
+          "black": 0.4,
+          "mixed": 1.9,
+          "other": 1.5
+        }
+      },
+      "projections": {
+        "2031": {
+          "white_british": 75.2,
+          "white_other": 3.4,
+          "asian": 17.0,
+          "black": 0.6,
+          "mixed": 2.2,
+          "other": 1.6
+        },
+        "2041": {
+          "white_british": 70.4,
+          "white_other": 3.8,
+          "asian": 20.6,
+          "black": 0.8,
+          "mixed": 2.6,
+          "other": 1.8
+        }
+      }
+    },
+    "E06000060": {
+      "areaName": "Buckinghamshire"
+    },
+    "W06000015": {
+      "areaName": "Cardiff",
+      "current": {
+        "groups": {
+          "white_british": 73.0,
+          "white_other": 5.6,
+          "asian": 8.3,
+          "black": 3.8,
+          "mixed": 4.0,
+          "other": 5.3
+        }
+      },
+      "projections": {
+        "2031": {
+          "white_british": 68.9,
+          "white_other": 6.3,
+          "asian": 10.1,
+          "black": 4.5,
+          "mixed": 4.6,
+          "other": 5.6
+        },
+        "2041": {
+          "white_british": 64.8,
+          "white_other": 6.9,
+          "asian": 11.9,
+          "black": 5.2,
+          "mixed": 5.3,
+          "other": 5.9
+        }
+      }
+    },
+    "W06000001": {
+      "areaName": "Isle of Anglesey"
+    }
+  }
+}

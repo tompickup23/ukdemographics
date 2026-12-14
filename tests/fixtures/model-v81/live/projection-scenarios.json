@@ -1,0 +1,188 @@
+{
+  "_comment": "Fixture for tests and the MODEL_V81=1 page build. Not model output: the shares are invented. The central scenario equals the central projection in ethnic-projections.json beside it, as the reader requires.",
+  "modelVersion": "8.1",
+  "note": "Alternatives from the same model, bases and ratios, each changing one setting of the central projection. Not fertility or migration scenarios. The central line equals the central projection exactly.",
+  "years": [
+    "2031",
+    "2041"
+  ],
+  "groups": [
+    "white_british",
+    "white_other",
+    "asian",
+    "black",
+    "mixed",
+    "other"
+  ],
+  "scenarios": [
+    {
+      "id": "central",
+      "label": "Central projection",
+      "differs": null,
+      "capMode": "age-sex",
+      "countries": [
+        "E",
+        "W"
+      ],
+      "controlTotals": "UKD v8.1 control totals (npp-level)",
+      "extensionAfter": {
+        "E": 2047,
+        "W": 2047
+      }
+    },
+    {
+      "id": "england-3596",
+      "label": "England at the national rate (ONS 3596)",
+      "differs": "Each English council's population by sex and age grows at England's rate from the 2024-based national projection (ONS user requested data 3596), the same rate for every council, instead of at its own rate from the 2022-based subnational projection. Welsh councils are unchanged.",
+      "capMode": "age-sex",
+      "countries": [
+        "E"
+      ],
+      "controlTotals": "UKD v8.1 sensitivity: ONS 3596 for England",
+      "extensionAfter": {
+        "E": null
+      }
+    },
+    {
+      "id": "total-cap",
+      "label": "One adjustment per council",
+      "differs": "The model's population is moved to the same control total by one factor for each council and year, as in model 8.0, keeping the age structure the model projects, instead of one factor for each sex and single year of age.",
+      "capMode": "total",
+      "countries": [
+        "E",
+        "W"
+      ],
+      "controlTotals": "UKD v8.1 control totals (npp-level)",
+      "extensionAfter": {
+        "E": 2047,
+        "W": 2047
+      }
+    }
+  ],
+  "areas": {
+    "E07000117": {
+      "central": {
+        "2031": {
+          "total": 100000,
+          "shares": {
+            "white_british": 75.2,
+            "white_other": 3.4,
+            "asian": 17.0,
+            "black": 0.6,
+            "mixed": 2.2,
+            "other": 1.6
+          }
+        },
+        "2041": {
+          "total": 100000,
+          "shares": {
+            "white_british": 70.4,
+            "white_other": 3.8,
+            "asian": 20.6,
+            "black": 0.8,
+            "mixed": 2.6,
+            "other": 1.8
+          }
+        }
+      },
+      "total-cap": {
+        "2031": {
+          "total": 100000,
+          "shares": {
+            "white_british": 74.9,
+            "white_other": 3.4,
+            "asian": 17.3,
+            "black": 0.6,
+            "mixed": 2.2,
+            "other": 1.6
+          }
+        },
+        "2041": {
+          "total": 100000,
+          "shares": {
+            "white_british": 69.6,
+            "white_other": 3.8,
+            "asian": 21.4,
+            "black": 0.8,
+            "mixed": 2.6,
+            "other": 1.8
+          }
+        }
+      },
+      "england-3596": {
+        "2031": {
+          "total": 101000,
+          "shares": {
+            "white_british": 75.4,
+            "white_other": 3.4,
+            "asian": 16.8,
+            "black": 0.6,
+            "mixed": 2.2,
+            "other": 1.6
+          }
+        },
+        "2041": {
+          "total": 101000,
+          "shares": {
+            "white_british": 71.8,
+            "white_other": 3.8,
+            "asian": 19.2,
+            "black": 0.8,
+            "mixed": 2.6,
+            "other": 1.8
+          }
+        }
+      }
+    },
+    "W06000015": {
+      "central": {
+        "2031": {
+          "total": 100000,
+          "shares": {
+            "white_british": 68.9,
+            "white_other": 6.3,
+            "asian": 10.1,
+            "black": 4.5,
+            "mixed": 4.6,
+            "other": 5.6
+          }
+        },
+        "2041": {
+          "total": 100000,
+          "shares": {
+            "white_british": 64.8,
+            "white_other": 6.9,
+            "asian": 11.9,
+            "black": 5.2,
+            "mixed": 5.3,
+            "other": 5.9
+          }
+        }
+      },
+      "total-cap": {
+        "2031": {
+          "total": 100000,
+          "shares": {
+            "white_british": 68.6,
+            "white_other": 6.3,
+            "asian": 10.4,
+            "black": 4.5,
+            "mixed": 4.6,
+            "other": 5.6
+          }
+        },
+        "2041": {
+          "total": 100000,
+          "shares": {
+            "white_british": 64.0,
+            "white_other": 6.9,
+            "asian": 12.7,
+            "black": 5.2,
+            "mixed": 5.3,
+            "other": 5.9
+          }
+        }
+      }
+    }
+  }
+}

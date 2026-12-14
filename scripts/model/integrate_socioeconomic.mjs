@@ -10,8 +10,9 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { pathFlag } from "./lib/path-flag.mjs";
 
-const SITE_OUTPUT = path.resolve("src/data/live/ethnic-projections.json");
+const SITE_OUTPUT = pathFlag("--file", "src/data/live/ethnic-projections.json");
 const ECON_PATH = path.resolve("data/raw/census_base/rm018_econ_ethnicity_2021.csv");
 const TENURE_PATH = path.resolve("data/raw/census_base/rm134_tenure_ethnicity_2021.csv");
 const QUAL_PATH = path.resolve("data/raw/census_base/rm049_qualification_ethnicity_2021.csv");

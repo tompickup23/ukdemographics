@@ -1,0 +1,4078 @@
+{
+  "description": "Every figure typed by hand into published copy that comes from the projection model (ethnic-projections.json and the model outputs beside it), with the rule that rederives it. Read by tests/projection-claims.test.ts and scripts/check/projection-claims-report.mjs; rules in src/lib/projection-claims.ts. Status current: the test recomputes the figure. Historical: a dated record (release diary, superseded runs) that never moves; only the quote is checked. Unreproduced: no stored output gives the figure; skipped with a warning. readAtBuild: the page computes the figure from a model output at build time (src/lib/model-evidence.ts), so the quote is the page's own template text; the rule still recomputes it, so a candidate run lists it when it moves. The out-of-sample table rows on the methodology page are drawn by a loop over that file and are not in the ledger; tests/model-evidence.test.ts checks them.",
+  "created": "2026-12-14",
+  "claims": [
+    {
+      "id": "86-areas-minority-wbi-2051-01",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "headline: \"86 local authorities projected minority White British by 2051\"",
+      "printed": "86",
+      "value": 86,
+      "of": "count of areas whose publishable 2051 White British share is below 50%",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countAreasBelow",
+        "year": 2051
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-02",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "stat_value: \"86\"",
+      "printed": "86",
+      "value": 86,
+      "of": "count of areas whose publishable 2051 White British share is below 50%",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countAreasBelow",
+        "year": 2051
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-03",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "86 English local authorities are projected to have a White British population below 50% by 2051",
+      "printed": "86",
+      "value": 86,
+      "of": "count of areas whose publishable 2051 White British share is below 50%",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countAreasBelow",
+        "year": 2051
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-04",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "59 of those have a White British majority today",
+      "printed": "59",
+      "value": 59,
+      "of": "count of those 86 at or above 50% White British at Census 2021",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countAreasBelow",
+        "year": 2051,
+        "filter": "majorityIn2021"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-05",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "replacing an earlier count of 109",
+      "printed": "109",
+      "value": 109,
+      "of": "count of areas below 50% at 2051 on the model run before the 13 August 2026 recalibration",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 0,
+      "tolerance": 0.5,
+      "status": "historical",
+      "note": "Superseded run; the sentence reports it as the figure replaced."
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-06",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "67 by 2041. 86 by 2051.",
+      "printed": "67",
+      "value": 67,
+      "of": "count of areas whose publishable 2041 White British share is below 50%",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countAreasBelow",
+        "year": 2041
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-07",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "67 by 2041. 86 by 2051.",
+      "printed": "86",
+      "value": 86,
+      "of": "count of areas whose publishable 2051 White British share is below 50%",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countAreasBelow",
+        "year": 2051
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-08",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "with a mean error of +0.05 percentage points",
+      "printed": "+0.05",
+      "value": 0.05,
+      "of": "out-of-sample bias on the White British share, Census 2021 target",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "bias"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-09",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "a mean absolute error of 1.56pp on that one-decade forecast",
+      "printed": "1.56pp",
+      "value": 1.56,
+      "of": "out-of-sample mean absolute error on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "mae"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-10",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "Of the 86, 59 have a White British majority today.",
+      "printed": "86",
+      "value": 86,
+      "of": "count of areas whose publishable 2051 White British share is below 50%",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countAreasBelow",
+        "year": 2051
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-11",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "Of the 86, 59 have a White British majority today.",
+      "printed": "59",
+      "value": 59,
+      "of": "count of those 86 at or above 50% White British at Census 2021",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countAreasBelow",
+        "year": 2051,
+        "filter": "majorityIn2021"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-12",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "| Bolton | 68.8% | 26.9% | -41.9pp |",
+      "printed": "26.9%",
+      "value": 26.9,
+      "of": "Bolton (E08000001) White British share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E08000001",
+        "path": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-13",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "| Bolton | 68.8% | 26.9% | -41.9pp |",
+      "printed": "-41.9pp",
+      "value": -41.9,
+      "of": "Bolton (E08000001) change in White British share, Census 2021 to 2051 projection, percentage points",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaDifference",
+        "area": "E08000001",
+        "minuend": [
+          "projections",
+          "2051",
+          "white_british"
+        ],
+        "subtrahend": [
+          "current",
+          "census_groups|groups",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-14",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "| Havering | 66.5% | 24.8% | -41.7pp |",
+      "printed": "24.8%",
+      "value": 24.8,
+      "of": "Havering (E09000016) White British share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E09000016",
+        "path": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-15",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "| Havering | 66.5% | 24.8% | -41.7pp |",
+      "printed": "-41.7pp",
+      "value": -41.7,
+      "of": "Havering (E09000016) change in White British share, Census 2021 to 2051 projection, percentage points",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaDifference",
+        "area": "E09000016",
+        "minuend": [
+          "projections",
+          "2051",
+          "white_british"
+        ],
+        "subtrahend": [
+          "current",
+          "census_groups|groups",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-16",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "| Pendle | 66.1% | 28.7% | -37.4pp |",
+      "printed": "28.7%",
+      "value": 28.7,
+      "of": "Pendle (E07000122) White British share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E07000122",
+        "path": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-17",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "| Pendle | 66.1% | 28.7% | -37.4pp |",
+      "printed": "-37.4pp",
+      "value": -37.4,
+      "of": "Pendle (E07000122) change in White British share, Census 2021 to 2051 projection, percentage points",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaDifference",
+        "area": "E07000122",
+        "minuend": [
+          "projections",
+          "2051",
+          "white_british"
+        ],
+        "subtrahend": [
+          "current",
+          "census_groups|groups",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-18",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "| Thurrock | 66.2% | 29.3% | -36.8pp |",
+      "printed": "29.3%",
+      "value": 29.3,
+      "of": "Thurrock (E06000034) White British share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E06000034",
+        "path": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-19",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "| Thurrock | 66.2% | 29.3% | -36.8pp |",
+      "printed": "-36.8pp",
+      "value": -36.8,
+      "of": "Thurrock (E06000034) change in White British share, Census 2021 to 2051 projection, percentage points",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaDifference",
+        "area": "E06000034",
+        "minuend": [
+          "projections",
+          "2051",
+          "white_british"
+        ],
+        "subtrahend": [
+          "current",
+          "census_groups|groups",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-20",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "| Bexley | 64.5% | 28.5% | -36.0pp |",
+      "printed": "28.5%",
+      "value": 28.5,
+      "of": "Bexley (E09000004) White British share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E09000004",
+        "path": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-21",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "| Bexley | 64.5% | 28.5% | -36.0pp |",
+      "printed": "-36.0pp",
+      "value": -36,
+      "of": "Bexley (E09000004) change in White British share, Census 2021 to 2051 projection, percentage points",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaDifference",
+        "area": "E09000004",
+        "minuend": [
+          "projections",
+          "2051",
+          "white_british"
+        ],
+        "subtrahend": [
+          "current",
+          "census_groups|groups",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-22",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "| Broxbourne | 68.6% | 33.1% | -35.5pp |",
+      "printed": "33.1%",
+      "value": 33.1,
+      "of": "Broxbourne (E07000095) White British share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E07000095",
+        "path": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-23",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "| Broxbourne | 68.6% | 33.1% | -35.5pp |",
+      "printed": "-35.5pp",
+      "value": -35.5,
+      "of": "Broxbourne (E07000095) change in White British share, Census 2021 to 2051 projection, percentage points",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaDifference",
+        "area": "E07000095",
+        "minuend": [
+          "projections",
+          "2051",
+          "white_british"
+        ],
+        "subtrahend": [
+          "current",
+          "census_groups|groups",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-24",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "| Oldham | 65.2% | 29.9% | -35.3pp |",
+      "printed": "29.9%",
+      "value": 29.9,
+      "of": "Oldham (E08000004) White British share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E08000004",
+        "path": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-25",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "| Oldham | 65.2% | 29.9% | -35.3pp |",
+      "printed": "-35.3pp",
+      "value": -35.3,
+      "of": "Oldham (E08000004) change in White British share, Census 2021 to 2051 projection, percentage points",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaDifference",
+        "area": "E08000004",
+        "minuend": [
+          "projections",
+          "2051",
+          "white_british"
+        ],
+        "subtrahend": [
+          "current",
+          "census_groups|groups",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-26",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "| Sandwell | 52.1% | 17.8% | -34.3pp |",
+      "printed": "17.8%",
+      "value": 17.8,
+      "of": "Sandwell (E08000028) White British share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E08000028",
+        "path": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-27",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "| Sandwell | 52.1% | 17.8% | -34.3pp |",
+      "printed": "-34.3pp",
+      "value": -34.3,
+      "of": "Sandwell (E08000028) change in White British share, Census 2021 to 2051 projection, percentage points",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaDifference",
+        "area": "E08000028",
+        "minuend": [
+          "projections",
+          "2051",
+          "white_british"
+        ],
+        "subtrahend": [
+          "current",
+          "census_groups|groups",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-28",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "| Dartford | 67.3% | 33.1% | -34.2pp |",
+      "printed": "33.1%",
+      "value": 33.1,
+      "of": "Dartford (E07000107) White British share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E07000107",
+        "path": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-29",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "| Dartford | 67.3% | 33.1% | -34.2pp |",
+      "printed": "-34.2pp",
+      "value": -34.2,
+      "of": "Dartford (E07000107) change in White British share, Census 2021 to 2051 projection, percentage points",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaDifference",
+        "area": "E07000107",
+        "minuend": [
+          "projections",
+          "2051",
+          "white_british"
+        ],
+        "subtrahend": [
+          "current",
+          "census_groups|groups",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-30",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "| Sutton | 57.3% | 24.2% | -33.1pp |",
+      "printed": "24.2%",
+      "value": 24.2,
+      "of": "Sutton (E09000029) White British share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E09000029",
+        "path": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-31",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "| Sutton | 57.3% | 24.2% | -33.1pp |",
+      "printed": "-33.1pp",
+      "value": -33.1,
+      "of": "Sutton (E09000029) change in White British share, Census 2021 to 2051 projection, percentage points",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaDifference",
+        "area": "E09000029",
+        "minuend": [
+          "projections",
+          "2051",
+          "white_british"
+        ],
+        "subtrahend": [
+          "current",
+          "census_groups|groups",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-32",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "Projected 26.9% by 2051. That is a 42 percentage point decline in 30 years.",
+      "printed": "26.9%",
+      "value": 26.9,
+      "of": "Bolton (E08000001) White British share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E08000001",
+        "path": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-33",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "Projected 26.9% by 2051. That is a 42 percentage point decline in 30 years.",
+      "printed": "42",
+      "value": 42,
+      "of": "Bolton (E08000001) fall in White British share, Census 2021 to 2051 projection, percentage points",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaDifference",
+        "area": "E08000001",
+        "minuend": [
+          "current",
+          "census_groups|groups",
+          "white_british"
+        ],
+        "subtrahend": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 0,
+      "tolerance": 0.5,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-34",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "and 56.3% by 2051 across the 312 areas where 2051 is publishable",
+      "printed": "56.3%",
+      "value": 56.3,
+      "of": "White British share weighted by 2021 population over areas publishable at 2051",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "nationalWhiteBritish",
+        "field": "wb2051"
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-35",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "and 56.3% by 2051 across the 312 areas where 2051 is publishable",
+      "printed": "312",
+      "value": 312,
+      "of": "count of areas whose 2051 projection is publishable",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "nationalWhiteBritish",
+        "field": "n2051"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-36",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "49 of those areas carry projections from an earlier run the current code cannot reproduce, 15.4% of the weighted population",
+      "printed": "49",
+      "value": 49,
+      "of": "count of areas publishable at 2051 with no 2061 projection (earlier run)",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "nationalWhiteBritish",
+        "field": "nLegacy"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-37",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "49 of those areas carry projections from an earlier run the current code cannot reproduce, 15.4% of the weighted population",
+      "printed": "15.4%",
+      "value": 15.4,
+      "of": "share of the 2021 population of the 312 areas held by the 49 earlier-run areas",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "nationalWhiteBritish",
+        "field": "legacyPopPct"
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-38",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "across the 263 areas the current model produces 2051 is 54.3%",
+      "printed": "263",
+      "value": 263,
+      "of": "count of current-run areas publishable at 2051",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "nationalWhiteBritish",
+        "field": "nCurrent"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-39",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "across the 263 areas the current model produces 2051 is 54.3%",
+      "printed": "54.3%",
+      "value": 54.3,
+      "of": "White British share weighted by 2021 population over current-run areas publishable at 2051",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "nationalWhiteBritish",
+        "field": "wb2051Current"
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-40",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "gives 54.7% on the same weighting and the same 312 areas",
+      "printed": "54.7%",
+      "value": 54.7,
+      "of": "cohort-component 2051 White British share weighted by 2021 population over areas publishable at 2051",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "weightedCohortComponent2051",
+        "measure": "share"
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-41",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "gives 54.7% on the same weighting and the same 312 areas",
+      "printed": "312",
+      "value": 312,
+      "of": "count of areas publishable at 2051 with a cohort-component figure",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "weightedCohortComponent2051",
+        "measure": "count"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-42",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "The two models are 1.6 points apart on this weighting, 56.3% against 54.7%",
+      "printed": "1.6",
+      "value": 1.6,
+      "of": "gap between the two weighted 2051 shares as printed, percentage points",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "weightedCohortComponent2051",
+        "measure": "gapFromHamiltonPerry"
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-43",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "The two models are 1.6 points apart on this weighting, 56.3% against 54.7%",
+      "printed": "56.3%",
+      "value": 56.3,
+      "of": "White British share weighted by 2021 population over areas publishable at 2051",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "nationalWhiteBritish",
+        "field": "wb2051"
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-44",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "The two models are 1.6 points apart on this weighting, 56.3% against 54.7%",
+      "printed": "54.7%",
+      "value": 54.7,
+      "of": "cohort-component weighted 2051 White British share",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "weightedCohortComponent2051",
+        "measure": "share"
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-45",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "That produced projections that were arithmetic rather than demographic in 108 areas",
+      "printed": "108",
+      "value": 108,
+      "of": "count of areas with runaway projections under the old ceiling of 5.0",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 0,
+      "tolerance": 0.5,
+      "status": "historical",
+      "note": "Old settings; describes a run the recalibration replaced."
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-46",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "Enfield's \"Other\" category reached 67% by 2051",
+      "printed": "67%",
+      "value": 67,
+      "of": "Enfield Other share, 2051, under the old ceiling",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 0,
+      "tolerance": 0.5,
+      "status": "historical",
+      "note": "Old settings."
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-47",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "Barnsley's White Other went from 4.3% to 45.3%",
+      "printed": "45.3%",
+      "value": 45.3,
+      "of": "Barnsley White Other share, 2061, under the old ceiling and a removed duplicate record",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "historical",
+      "note": "Old settings and a duplicate record removed 29 August 2026."
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-48",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "cuts that to six areas whose 2051 is still withheld",
+      "printed": "six",
+      "value": 6,
+      "of": "count of areas with a 2051 projection that the plausibility horizon withholds",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countWithheld",
+        "year": 2051
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-49",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "Those six do not appear in the 86.",
+      "printed": "six",
+      "value": 6,
+      "of": "count of areas with a 2051 projection that the plausibility horizon withholds",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countWithheld",
+        "year": 2051
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-50",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "capped at 1.65 growth per decade",
+      "printed": "1.65",
+      "value": 1.65,
+      "of": "cohort change ratio ceiling selected on the out-of-sample test",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "settings",
+          "CCR_CEILING"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-51",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "(MAE 1.56pp, bias +0.05pp across 285 areas)",
+      "printed": "1.56pp",
+      "value": 1.56,
+      "of": "out-of-sample mean absolute error on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "mae"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-52",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "(MAE 1.56pp, bias +0.05pp across 285 areas)",
+      "printed": "+0.05pp",
+      "value": 0.05,
+      "of": "out-of-sample bias on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "bias"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-53",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "(MAE 1.56pp, bias +0.05pp across 285 areas)",
+      "printed": "285",
+      "value": 285,
+      "of": "count of areas scored in the out-of-sample test",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "areasScored"
+        ]
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-01",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "projected to at least triple by 2051 in 64 of 263 council areas",
+      "printed": "64",
+      "value": 64,
+      "of": "count of current-run areas whose 2051 Arab share is at least three times the 2021 share",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countDetailMultiple",
+        "group": "ARB",
+        "multiple": 3,
+        "comparison": ">="
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-02",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "projected to at least triple by 2051 in 64 of 263 council areas",
+      "printed": "263",
+      "value": 263,
+      "of": "count of current-run areas with 20-group detail publishable at 2051",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "weightedDetailShare",
+        "group": "ARB",
+        "year": 2051,
+        "measure": "count"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-03",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "Brent (5.3% to 12.9%)",
+      "printed": "12.9%",
+      "value": 12.9,
+      "of": "Brent (E09000005) Arab share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E09000005",
+        "path": [
+          "projections_detail",
+          "2051",
+          "ARB"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-04",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "Ealing (4.4% to 11.2%)",
+      "printed": "11.2%",
+      "value": 11.2,
+      "of": "Ealing (E09000009) Arab share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E09000009",
+        "path": [
+          "projections_detail",
+          "2051",
+          "ARB"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-05",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "the projection takes the Arab share from 0.6% to 1.4%",
+      "printed": "1.4%",
+      "value": 1.4,
+      "of": "Arab share in 2051 weighted by 2021 population over current-run areas with 20-group detail",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "weightedDetailShare",
+        "group": "ARB",
+        "year": 2051,
+        "measure": "share"
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-06",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "population-weighted across the 263 areas the current model run produces",
+      "printed": "263",
+      "value": 263,
+      "of": "count of current-run areas with 20-group detail publishable at 2051",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "weightedDetailShare",
+        "group": "ARB",
+        "year": 2051,
+        "measure": "count"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-07",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "- Brent: 5.3% to 12.9%",
+      "printed": "12.9%",
+      "value": 12.9,
+      "of": "Brent (E09000005) Arab share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E09000005",
+        "path": [
+          "projections_detail",
+          "2051",
+          "ARB"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-08",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "- Ealing: 4.4% to 11.2%",
+      "printed": "11.2%",
+      "value": 11.2,
+      "of": "Ealing (E09000009) Arab share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E09000009",
+        "path": [
+          "projections_detail",
+          "2051",
+          "ARB"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-09",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "- Westminster: 7.6% to 9.2%",
+      "printed": "9.2%",
+      "value": 9.2,
+      "of": "Westminster (E09000033) Arab share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E09000033",
+        "path": [
+          "projections_detail",
+          "2051",
+          "ARB"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-10",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "- Manchester: 2.7% to 6.2%",
+      "printed": "6.2%",
+      "value": 6.2,
+      "of": "Manchester (E08000003) Arab share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E08000003",
+        "path": [
+          "projections_detail",
+          "2051",
+          "ARB"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-11",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "- Harrow: 2.4% to 5.9%",
+      "printed": "5.9%",
+      "value": 5.9,
+      "of": "Harrow (E09000015) Arab share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E09000015",
+        "path": [
+          "projections_detail",
+          "2051",
+          "ARB"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-12",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "- Liverpool: 1.7% to 4.8%",
+      "printed": "4.8%",
+      "value": 4.8,
+      "of": "Liverpool (E08000012) Arab share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E08000012",
+        "path": [
+          "projections_detail",
+          "2051",
+          "ARB"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-13",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "- Birmingham: 1.7% to 4.8%",
+      "printed": "4.8%",
+      "value": 4.8,
+      "of": "Birmingham (E08000025) Arab share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E08000025",
+        "path": [
+          "projections_detail",
+          "2051",
+          "ARB"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-14",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "- Kingston upon Thames: 2.1% to 4.2%",
+      "printed": "4.2%",
+      "value": 4.2,
+      "of": "Kingston upon Thames (E09000021) Arab share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E09000021",
+        "path": [
+          "projections_detail",
+          "2051",
+          "ARB"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-15",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "at least three times the 2021 share in 64 of those 263 areas",
+      "printed": "64",
+      "value": 64,
+      "of": "count of current-run areas whose 2051 Arab share is at least three times the 2021 share",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countDetailMultiple",
+        "group": "ARB",
+        "multiple": 3,
+        "comparison": ">="
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-16",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "at least three times the 2021 share in 64 of those 263 areas",
+      "printed": "263",
+      "value": 263,
+      "of": "count of current-run areas with 20-group detail publishable at 2051",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "weightedDetailShare",
+        "group": "ARB",
+        "year": 2051,
+        "measure": "count"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-17",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "In four of them (Dudley, Tamworth, South Gloucestershire and Eastleigh) it is exactly three times",
+      "printed": "four",
+      "value": 4,
+      "of": "count of those areas whose 2051 Arab share is exactly three times the 2021 share, on two-decimal shares",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countDetailMultiple",
+        "group": "ARB",
+        "multiple": 3,
+        "comparison": "=="
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-18",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "in the other 60 it is more",
+      "printed": "60",
+      "value": 60,
+      "of": "count of current-run areas whose 2051 Arab share is more than three times the 2021 share",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countDetailMultiple",
+        "group": "ARB",
+        "multiple": 3,
+        "comparison": ">"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-19",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "Halton runs 0.19% to 1.19%",
+      "printed": "1.19%",
+      "value": 1.19,
+      "of": "Halton (E06000006) Arab share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E06000006",
+        "path": [
+          "projections_detail",
+          "2051",
+          "ARB"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-20",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "Darlington 0.30% to 1.49%",
+      "printed": "1.49%",
+      "value": 1.49,
+      "of": "Darlington (E06000005) Arab share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E06000005",
+        "path": [
+          "projections_detail",
+          "2051",
+          "ARB"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-21",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "the 20-group detail in the projection file covers 269 of the 318 areas",
+      "printed": "269",
+      "value": 269,
+      "of": "count of areas with 20-group detail, written by the forward model",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countAreasWithDetail"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "arab-population-projections-22",
+      "file": "src/content/findings/arab-population-projections.md",
+      "quote": "263 of them carry a current-model 2051",
+      "printed": "263",
+      "value": 263,
+      "of": "count of current-run areas with 20-group detail publishable at 2051",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "weightedDetailShare",
+        "group": "ARB",
+        "year": 2051,
+        "measure": "count"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-01",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "headline: \"Birmingham: 43% White British today, projected under 15% by 2051\"",
+      "printed": "15%",
+      "value": 15,
+      "of": "Birmingham (E08000025) White British share, 2051 projection, said to be under 15",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E08000025",
+        "path": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 0,
+      "tolerance": 0.5,
+      "compare": "below",
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-02",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "stat_value: \"43% → 15%\"",
+      "printed": "15%",
+      "value": 15,
+      "of": "Birmingham (E08000025) White British share, 2051 projection, whole per cent",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E08000025",
+        "path": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 0,
+      "tolerance": 0.5,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-03",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "Hamilton-Perry projects 14.9% by 2051",
+      "printed": "14.9%",
+      "value": 14.9,
+      "of": "Birmingham (E08000025) White British share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E08000025",
+        "path": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-04",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "| 2031 | 32.8% |",
+      "printed": "32.8%",
+      "value": 32.8,
+      "of": "Birmingham (E08000025) White British share, 2031 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E08000025",
+        "path": [
+          "projections",
+          "2031",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-05",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "| 2041 | 22.9% |",
+      "printed": "22.9%",
+      "value": 22.9,
+      "of": "Birmingham (E08000025) White British share, 2041 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E08000025",
+        "path": [
+          "projections",
+          "2041",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-06",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "| 2051 | 14.9% |",
+      "printed": "14.9%",
+      "value": 14.9,
+      "of": "Birmingham (E08000025) White British share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E08000025",
+        "path": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-07",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "| 2061 | 9.1% |",
+      "printed": "9.1%",
+      "value": 9.1,
+      "of": "Birmingham (E08000025) White British share, 2061 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E08000025",
+        "path": [
+          "projections",
+          "2061",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-08",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "The Hamilton-Perry model projects 14.9% White British by 2051",
+      "printed": "14.9%",
+      "value": 14.9,
+      "of": "Birmingham (E08000025) White British share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E08000025",
+        "path": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-09",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "revised up from 10.7% when the model was recalibrated on 13 August 2026",
+      "printed": "10.7%",
+      "value": 10.7,
+      "of": "Birmingham White British 2051 on the run before the recalibration",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "historical",
+      "note": "Superseded run, reported as the figure revised."
+    },
+    {
+      "id": "birmingham-demographic-transformation-10",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "projects 20.6% on the same year",
+      "printed": "20.6%",
+      "value": 20.6,
+      "of": "Birmingham (E08000025) cohort-component White British share, 2051",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E08000025",
+        "path": [
+          "modelSpread2051",
+          "cohortComponent"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-11",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "The projection puts Muslim at 47.5% in 2041 and 53.5% in 2051",
+      "printed": "47.5%",
+      "value": 47.5,
+      "of": "Birmingham (E08000025) Muslim share, 2041 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E08000025",
+        "path": [
+          "religion",
+          "2041",
+          "Muslim"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-12",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "The projection puts Muslim at 47.5% in 2041 and 53.5% in 2051",
+      "printed": "53.5%",
+      "value": 53.5,
+      "of": "Birmingham (E08000025) Muslim share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E08000025",
+        "path": [
+          "religion",
+          "2051",
+          "Muslim"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-13",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "so the Muslim share passes half between 2041 and 2051",
+      "printed": "2041",
+      "value": 2041,
+      "of": "Birmingham (E08000025) last projection year with Muslim share below half",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "religionCrossingDecade",
+        "area": "E08000025",
+        "religion": "Muslim",
+        "end": "from"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-14",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "so the Muslim share passes half between 2041 and 2051",
+      "printed": "2051",
+      "value": 2051,
+      "of": "Birmingham (E08000025) first projection year with Muslim share at or above half",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "religionCrossingDecade",
+        "area": "E08000025",
+        "religion": "Muslim",
+        "end": "to"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-15",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "Barking and Dagenham, Luton and Redbridge pass half a decade earlier, between 2031 and 2041",
+      "printed": "2031",
+      "value": 2031,
+      "of": "Barking and Dagenham (E09000002) last year with Muslim share below half",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "religionCrossingDecade",
+        "area": "E09000002",
+        "religion": "Muslim",
+        "end": "from"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-16",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "Barking and Dagenham, Luton and Redbridge pass half a decade earlier, between 2031 and 2041",
+      "printed": "2041",
+      "value": 2041,
+      "of": "Barking and Dagenham (E09000002) first projection year with Muslim share at or above half",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "religionCrossingDecade",
+        "area": "E09000002",
+        "religion": "Muslim",
+        "end": "to"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-17",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "Barking and Dagenham, Luton and Redbridge pass half a decade earlier, between 2031 and 2041",
+      "printed": "2031",
+      "value": 2031,
+      "of": "Luton (E06000032) last year with Muslim share below half",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "religionCrossingDecade",
+        "area": "E06000032",
+        "religion": "Muslim",
+        "end": "from"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-18",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "Barking and Dagenham, Luton and Redbridge pass half a decade earlier, between 2031 and 2041",
+      "printed": "2041",
+      "value": 2041,
+      "of": "Luton (E06000032) first projection year with Muslim share at or above half",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "religionCrossingDecade",
+        "area": "E06000032",
+        "religion": "Muslim",
+        "end": "to"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-19",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "Barking and Dagenham, Luton and Redbridge pass half a decade earlier, between 2031 and 2041",
+      "printed": "2031",
+      "value": 2031,
+      "of": "Redbridge (E09000026) last year with Muslim share below half",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "religionCrossingDecade",
+        "area": "E09000026",
+        "religion": "Muslim",
+        "end": "from"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-20",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "Barking and Dagenham, Luton and Redbridge pass half a decade earlier, between 2031 and 2041",
+      "printed": "2041",
+      "value": 2041,
+      "of": "Redbridge (E09000026) first projection year with Muslim share at or above half",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "religionCrossingDecade",
+        "area": "E09000026",
+        "religion": "Muslim",
+        "end": "to"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-21",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "Blackburn with Darwen: White British projected below half between 2021 and 2031",
+      "printed": "2021",
+      "value": 2021,
+      "of": "Blackburn with Darwen (E06000008) last year at or above half White British",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "crossingDecade",
+        "area": "E06000008",
+        "end": "from"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-22",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "Blackburn with Darwen: White British projected below half between 2021 and 2031",
+      "printed": "2031",
+      "value": 2031,
+      "of": "Blackburn with Darwen (E06000008) first projection year below half White British",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "crossingDecade",
+        "area": "E06000008",
+        "end": "to"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-23",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "(MAE 1.56pp, bias +0.05pp)",
+      "printed": "1.56pp",
+      "value": 1.56,
+      "of": "out-of-sample mean absolute error on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "mae"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "birmingham-demographic-transformation-24",
+      "file": "src/content/findings/birmingham-demographic-transformation.md",
+      "quote": "(MAE 1.56pp, bias +0.05pp)",
+      "printed": "+0.05pp",
+      "value": 0.05,
+      "of": "out-of-sample bias on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "bias"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-01",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "headline: \"Blackburn projected minority White British by 2031.",
+      "printed": "2031",
+      "value": 2031,
+      "of": "Blackburn with Darwen (E06000008) first projection year below half White British",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "crossingDecade",
+        "area": "E06000008",
+        "end": "to"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-02",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "Three more Lancashire towns follow by 2051.\"",
+      "printed": "2051",
+      "value": 2051,
+      "of": "latest first-year-below-half of Pendle, Preston and Burnley (Burnley, E07000117)",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "crossingDecade",
+        "area": "E07000117",
+        "end": "to"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-03",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "stat_value: \"2031\"",
+      "printed": "2031",
+      "value": 2031,
+      "of": "Blackburn with Darwen (E06000008) first projection year below half White British",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "crossingDecade",
+        "area": "E06000008",
+        "end": "to"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-04",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "Projected below 50% between 2021 and 2031. Pendle",
+      "printed": "2021",
+      "value": 2021,
+      "of": "Blackburn with Darwen (E06000008) last year at or above half White British",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "crossingDecade",
+        "area": "E06000008",
+        "end": "from"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-05",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "Projected below 50% between 2021 and 2031. Pendle",
+      "printed": "2031",
+      "value": 2031,
+      "of": "Blackburn with Darwen (E06000008) first projection year below half White British",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "crossingDecade",
+        "area": "E06000008",
+        "end": "to"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-06",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "Pendle and Preston follow between 2031 and 2041",
+      "printed": "2031",
+      "value": 2031,
+      "of": "Pendle (E07000122) last year at or above half White British",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "crossingDecade",
+        "area": "E07000122",
+        "end": "from"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-07",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "Pendle and Preston follow between 2031 and 2041",
+      "printed": "2041",
+      "value": 2041,
+      "of": "Pendle (E07000122) first projection year below half White British",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "crossingDecade",
+        "area": "E07000122",
+        "end": "to"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-08",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "Pendle and Preston follow between 2031 and 2041",
+      "printed": "2031",
+      "value": 2031,
+      "of": "Preston (E07000123) last year at or above half White British",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "crossingDecade",
+        "area": "E07000123",
+        "end": "from"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-09",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "Pendle and Preston follow between 2031 and 2041",
+      "printed": "2041",
+      "value": 2041,
+      "of": "Preston (E07000123) first projection year below half White British",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "crossingDecade",
+        "area": "E07000123",
+        "end": "to"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-10",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "Burnley between 2041 and 2051. Four Lancashire towns",
+      "printed": "2041",
+      "value": 2041,
+      "of": "Burnley (E07000117) last year at or above half White British",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "crossingDecade",
+        "area": "E07000117",
+        "end": "from"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-11",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "Burnley between 2041 and 2051. Four Lancashire towns",
+      "printed": "2051",
+      "value": 2051,
+      "of": "Burnley (E07000117) first projection year below half White British",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "crossingDecade",
+        "area": "E07000117",
+        "end": "to"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-12",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "56.9% White British. Projected below half by 2031.",
+      "printed": "2031",
+      "value": 2031,
+      "of": "Blackburn with Darwen (E06000008) first projection year below half White British",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "crossingDecade",
+        "area": "E06000008",
+        "end": "to"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-13",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "mean absolute error 1.56pp on that one-decade forecast, bias +0.05pp across 285 areas",
+      "printed": "1.56pp",
+      "value": 1.56,
+      "of": "out-of-sample mean absolute error on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "mae"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-14",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "mean absolute error 1.56pp on that one-decade forecast, bias +0.05pp across 285 areas",
+      "printed": "+0.05pp",
+      "value": 0.05,
+      "of": "out-of-sample bias on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "bias"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-15",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "mean absolute error 1.56pp on that one-decade forecast, bias +0.05pp across 285 areas",
+      "printed": "285",
+      "value": 285,
+      "of": "count of areas scored in the out-of-sample test",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "areasScored"
+        ]
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-16",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "| 2031 | 45.8% |",
+      "printed": "45.8%",
+      "value": 45.8,
+      "of": "Blackburn with Darwen (E06000008) White British share, 2031 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E06000008",
+        "path": [
+          "projections",
+          "2031",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-17",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "| 2041 | 34.6% |",
+      "printed": "34.6%",
+      "value": 34.6,
+      "of": "Blackburn with Darwen (E06000008) White British share, 2041 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E06000008",
+        "path": [
+          "projections",
+          "2041",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-18",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "| 2051 | 24.6% |",
+      "printed": "24.6%",
+      "value": 24.6,
+      "of": "Blackburn with Darwen (E06000008) White British share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E06000008",
+        "path": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-19",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "Pendle. 66.1% White British (2021). Projected below 50% between 2031 and 2041.",
+      "printed": "2031",
+      "value": 2031,
+      "of": "Pendle (E07000122) last year at or above half White British",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "crossingDecade",
+        "area": "E07000122",
+        "end": "from"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-20",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "Pendle. 66.1% White British (2021). Projected below 50% between 2031 and 2041.",
+      "printed": "2041",
+      "value": 2041,
+      "of": "Pendle (E07000122) first projection year below half White British",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "crossingDecade",
+        "area": "E07000122",
+        "end": "to"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-21",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "Nelson and Colne are the concentration points. White British projected 28.7% by 2051.",
+      "printed": "28.7%",
+      "value": 28.7,
+      "of": "Pendle (E07000122) White British share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E07000122",
+        "path": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-22",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "Preston. 66.1% White British (2021). Projected below 50% between 2031 and 2041.",
+      "printed": "2031",
+      "value": 2031,
+      "of": "Preston (E07000123) last year at or above half White British",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "crossingDecade",
+        "area": "E07000123",
+        "end": "from"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-23",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "Preston. 66.1% White British (2021). Projected below 50% between 2031 and 2041.",
+      "printed": "2041",
+      "value": 2041,
+      "of": "Preston (E07000123) first projection year below half White British",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "crossingDecade",
+        "area": "E07000123",
+        "end": "to"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-24",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "White British projected 35.6% by 2051.",
+      "printed": "35.6%",
+      "value": 35.6,
+      "of": "Preston (E07000123) White British share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E07000123",
+        "path": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-25",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "Burnley. 77.9% White British (2021). Projected below 50% between 2041 and 2051.",
+      "printed": "2041",
+      "value": 2041,
+      "of": "Burnley (E07000117) last year at or above half White British",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "crossingDecade",
+        "area": "E07000117",
+        "end": "from"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-26",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "Burnley. 77.9% White British (2021). Projected below 50% between 2041 and 2051.",
+      "printed": "2051",
+      "value": 2051,
+      "of": "Burnley (E07000117) first projection year below half White British",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "crossingDecade",
+        "area": "E07000117",
+        "end": "to"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-27",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "The projection for 2051 is 49.2%",
+      "printed": "49.2%",
+      "value": 49.2,
+      "of": "Burnley (E07000117) White British share, 2051 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E07000117",
+        "path": [
+          "projections",
+          "2051",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-28",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "the model's 95% band for that year runs from 45.6% to 55.2%",
+      "printed": "45.6%",
+      "value": 45.6,
+      "of": "Burnley (E07000117) lower end of the stochastic 95% band, 2051",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E07000117",
+        "path": [
+          "confidenceBand2051",
+          "ci95",
+          0
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-29",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "the model's 95% band for that year runs from 45.6% to 55.2%",
+      "printed": "55.2%",
+      "value": 55.2,
+      "of": "Burnley (E07000117) upper end of the stochastic 95% band, 2051",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E07000117",
+        "path": [
+          "confidenceBand2051",
+          "ci95",
+          1
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-30",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "The cohort-component model gives 55.8% for the same year.",
+      "printed": "55.8%",
+      "value": 55.8,
+      "of": "Burnley (E07000117) cohort-component White British share, 2051",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "areaValue",
+        "area": "E07000117",
+        "path": [
+          "modelSpread2051",
+          "cohortComponent"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-31",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "(MAE 1.56pp, bias +0.05pp)",
+      "printed": "1.56pp",
+      "value": 1.56,
+      "of": "out-of-sample mean absolute error on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "mae"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "blackburn-minority-wb-2027-32",
+      "file": "src/content/findings/blackburn-minority-wb-2027.md",
+      "quote": "(MAE 1.56pp, bias +0.05pp)",
+      "printed": "+0.05pp",
+      "value": 0.05,
+      "of": "out-of-sample bias on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "bias"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "newethpop-validation-2021-01",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "score MAE 1.56pp on the White British share across 285 areas, with a bias of +0.05pp",
+      "printed": "1.56pp",
+      "value": 1.56,
+      "of": "out-of-sample mean absolute error on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "mae"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "newethpop-validation-2021-02",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "score MAE 1.56pp on the White British share across 285 areas, with a bias of +0.05pp",
+      "printed": "285",
+      "value": 285,
+      "of": "count of areas scored in the out-of-sample test",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "areasScored"
+        ]
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "newethpop-validation-2021-03",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "score MAE 1.56pp on the White British share across 285 areas, with a bias of +0.05pp",
+      "printed": "+0.05pp",
+      "value": 0.05,
+      "of": "out-of-sample bias on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "bias"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "newethpop-validation-2021-04",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "an earlier version of this section reported a backcast score of 1.71pp",
+      "printed": "1.71pp",
+      "value": 1.71,
+      "of": "withdrawn circular backcast score",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "historical",
+      "note": "Withdrawn 13 August 2026; reported as such."
+    },
+    {
+      "id": "newethpop-validation-2021-05",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "reproduces Census 2021 to within 0.14pp",
+      "printed": "0.14pp",
+      "value": 0.14,
+      "of": "circular backcast with the guardrails removed, mean absolute error",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "unreproduced",
+      "got": null,
+      "note": "No model output holds this run; it was a one-off check."
+    },
+    {
+      "id": "newethpop-validation-2021-06",
+      "file": "src/content/findings/newethpop-validation-2021.md",
+      "quote": "1,000 Monte Carlo simulations",
+      "printed": "1,000",
+      "value": 1000,
+      "of": "number of simulations in the stochastic run, as the model writes it into the methodology string",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "methodologyNumber",
+        "pattern": "\\((\\d+) simulations"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "index-01",
+      "file": "src/pages/index.astro",
+      "quote": "1.56pp average error, +0.05pp bias, 285 areas",
+      "printed": "1.56pp",
+      "value": 1.56,
+      "of": "out-of-sample mean absolute error on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "mae"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "index-02",
+      "file": "src/pages/index.astro",
+      "quote": "1.56pp average error, +0.05pp bias, 285 areas",
+      "printed": "+0.05pp",
+      "value": 0.05,
+      "of": "out-of-sample bias on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "bias"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "index-03",
+      "file": "src/pages/index.astro",
+      "quote": "1.56pp average error, +0.05pp bias, 285 areas",
+      "printed": "285",
+      "value": 285,
+      "of": "count of areas scored in the out-of-sample test",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "areasScored"
+        ]
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "index-04",
+      "file": "src/pages/index.astro",
+      "quote": "projected by Hamilton-Perry CCR model, 1,000 Monte Carlo simulations",
+      "printed": "1,000",
+      "value": 1000,
+      "of": "number of simulations in the stochastic run",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "methodologyNumber",
+        "pattern": "\\((\\d+) simulations"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "index-05",
+      "file": "src/pages/index.astro",
+      "quote": "mean absolute error 1.56 percentage points on that one-decade forecast, bias +0.05 points across 285 areas",
+      "printed": "1.56",
+      "value": 1.56,
+      "of": "out-of-sample mean absolute error on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "mae"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "index-06",
+      "file": "src/pages/index.astro",
+      "quote": "mean absolute error 1.56 percentage points on that one-decade forecast, bias +0.05 points across 285 areas",
+      "printed": "+0.05",
+      "value": 0.05,
+      "of": "out-of-sample bias on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "bias"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "index-07",
+      "file": "src/pages/index.astro",
+      "quote": "mean absolute error 1.56 percentage points on that one-decade forecast, bias +0.05 points across 285 areas",
+      "printed": "285",
+      "value": 285,
+      "of": "count of areas scored in the out-of-sample test",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "areasScored"
+        ]
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "index-08",
+      "file": "src/pages/index.astro",
+      "quote": "error 1.56pp on a one-decade out-of-sample test",
+      "printed": "1.56pp",
+      "value": 1.56,
+      "of": "out-of-sample mean absolute error on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "mae"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "slug-01",
+      "file": "src/pages/places/[slug].astro",
+      "quote": "a mean absolute error of 1.56 percentage points on that one-decade forecast and a bias of +0.05 points",
+      "printed": "1.56",
+      "value": 1.56,
+      "of": "out-of-sample mean absolute error on the White British share (printed on all 318 place pages)",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "mae"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "slug-02",
+      "file": "src/pages/places/[slug].astro",
+      "quote": "a mean absolute error of 1.56 percentage points on that one-decade forecast and a bias of +0.05 points",
+      "printed": "+0.05",
+      "value": 0.05,
+      "of": "out-of-sample bias on the White British share (printed on all 318 place pages)",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "bias"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "methodology-01",
+      "file": "src/pages/methodology.astro",
+      "quote": "The Hamilton-Perry model itself projects 269 of the 318",
+      "printed": "269",
+      "value": 269,
+      "of": "count of areas the current model run projects (those with a 2061 projection)",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countAreasWithProjection",
+        "year": 2061
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "methodology-02",
+      "file": "src/pages/methodology.astro",
+      "quote": "The remaining 49 carry projections from an earlier model run",
+      "printed": "49",
+      "value": 49,
+      "of": "count of areas with a 2051 projection and no 2061 one",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countLegacy"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "methodology-03",
+      "file": "src/pages/methodology.astro",
+      "quote": "Those 49 are 15.4% of the weighted population",
+      "printed": "49",
+      "value": 49,
+      "of": "count of areas publishable at 2051 from the earlier run",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "nationalWhiteBritish",
+        "field": "nLegacy"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "methodology-04",
+      "file": "src/pages/methodology.astro",
+      "quote": "Those 49 are 15.4% of the weighted population",
+      "printed": "15.4%",
+      "value": 15.4,
+      "of": "share of the 2021 population of the 2051-publishable areas held by the earlier-run areas",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "nationalWhiteBritish",
+        "field": "legacyPopPct"
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "methodology-05",
+      "file": "src/pages/methodology.astro",
+      "quote": "the published 2051 share of 56.3% falls to 54.3% across the 263 areas the current model actually produces",
+      "printed": "56.3%",
+      "value": 56.3,
+      "of": "White British share weighted by 2021 population over areas publishable at 2051",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "nationalWhiteBritish",
+        "field": "wb2051"
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "methodology-06",
+      "file": "src/pages/methodology.astro",
+      "quote": "the published 2051 share of 56.3% falls to 54.3% across the 263 areas the current model actually produces",
+      "printed": "54.3%",
+      "value": 54.3,
+      "of": "the same over current-run areas only",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "nationalWhiteBritish",
+        "field": "wb2051Current"
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "methodology-07",
+      "file": "src/pages/methodology.astro",
+      "quote": "the published 2051 share of 56.3% falls to 54.3% across the 263 areas the current model actually produces",
+      "printed": "263",
+      "value": 263,
+      "of": "count of current-run areas publishable at 2051",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "nationalWhiteBritish",
+        "field": "nCurrent"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "methodology-08",
+      "file": "src/pages/methodology.astro",
+      "quote": "Three of the 86 areas below 50% at 2051 are legacy output.",
+      "printed": "Three",
+      "value": 3,
+      "of": "count of the areas below 50% at 2051 that carry the earlier run",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countAreasBelow",
+        "year": 2051,
+        "filter": "legacyRun"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "methodology-09",
+      "file": "src/pages/methodology.astro",
+      "quote": "Three of the 86 areas below 50% at 2051 are legacy output.",
+      "printed": "86",
+      "value": 86,
+      "of": "count of areas whose publishable 2051 White British share is below 50%",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countAreasBelow",
+        "year": 2051
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "methodology-10",
+      "file": "src/pages/methodology.astro",
+      "quote": "{g.areas} local authorities have an unchanged code across all three censuses",
+      "printed": "285",
+      "value": 285,
+      "of": "count of areas scored in the out-of-sample test",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "areasScored"
+        ]
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-11",
+      "file": "src/pages/methodology.astro",
+      "quote": "Result on the current settings: MAE {g.wbiMae}pp on the White British share, with a mean bias of {g.wbiBias}pp.",
+      "printed": "1.56pp",
+      "value": 1.56,
+      "of": "out-of-sample mean absolute error on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "mae"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-12",
+      "file": "src/pages/methodology.astro",
+      "quote": "Result on the current settings: MAE {g.wbiMae}pp on the White British share, with a mean bias of {g.wbiBias}pp.",
+      "printed": "+0.05pp",
+      "value": 0.05,
+      "of": "out-of-sample bias on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "bias"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-13",
+      "file": "src/pages/methodology.astro",
+      "quote": "An earlier version fitted at six broad groups and reported 1.53pp with a bias of +0.03pp.",
+      "printed": "1.53pp",
+      "value": 1.53,
+      "of": "out-of-sample error of the earlier six-group fit",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "historical",
+      "note": "Earlier fit, reported as such."
+    },
+    {
+      "id": "methodology-14",
+      "file": "src/pages/methodology.astro",
+      "quote": "moved the unbiased ceiling from 1.60 to {g.ceiling}",
+      "printed": "1.60",
+      "value": 1.6,
+      "of": "ceiling selected on the earlier six-group fit",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "historical",
+      "note": "Earlier fit.",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-15",
+      "file": "src/pages/methodology.astro",
+      "quote": "moved the unbiased ceiling from 1.60 to {g.ceiling}",
+      "printed": "1.65",
+      "value": 1.65,
+      "of": "cohort change ratio ceiling selected on the out-of-sample test",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "settings",
+          "CCR_CEILING"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-16",
+      "file": "src/pages/methodology.astro",
+      "quote": "the honest error from 1.53pp to {g.wbiMae}pp",
+      "printed": "1.56pp",
+      "value": 1.56,
+      "of": "out-of-sample mean absolute error on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "mae"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-17",
+      "file": "src/pages/methodology.astro",
+      "quote": "put the optimism from that at 0.02pp",
+      "printed": "0.02pp",
+      "value": 0.02,
+      "of": "split-half selection optimism on the out-of-sample test",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "unreproduced",
+      "got": null,
+      "note": "No model output holds the split-half check."
+    },
+    {
+      "id": "methodology-18",
+      "file": "src/pages/methodology.astro",
+      "quote": "Out-of-sample forecast error, Census 2021 target, {g.areas} areas",
+      "printed": "285",
+      "value": 285,
+      "of": "count of areas scored in the out-of-sample test",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "areasScored"
+        ]
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-37",
+      "file": "src/pages/methodology.astro",
+      "quote": "reported a backcast score of 1.71pp and a bias of +1.70pp",
+      "printed": "1.71pp",
+      "value": 1.71,
+      "of": "withdrawn circular backcast score",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "historical",
+      "note": "Withdrawn; reported as such."
+    },
+    {
+      "id": "methodology-38",
+      "file": "src/pages/methodology.astro",
+      "quote": "reproduced the target to 0.14pp by construction",
+      "printed": "0.14pp",
+      "value": 0.14,
+      "of": "circular backcast with guardrails removed",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "historical",
+      "note": "One-off check of the withdrawn backcast."
+    },
+    {
+      "id": "methodology-39",
+      "file": "src/pages/methodology.astro",
+      "quote": "the previous settings scored MAE 2.82pp with a bias of -2.13pp, under-predicting White British in 192 of {g.areas} areas",
+      "printed": "2.82pp",
+      "value": 2.82,
+      "of": "out-of-sample error of the settings replaced on 13 August 2026",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "historical",
+      "note": "Previous settings; also in the model's methodology string.",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-40",
+      "file": "src/pages/methodology.astro",
+      "quote": "the previous settings scored MAE 2.82pp with a bias of -2.13pp, under-predicting White British in 192 of {g.areas} areas",
+      "printed": "-2.13pp",
+      "value": -2.13,
+      "of": "out-of-sample bias of the previous settings",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "historical",
+      "note": "Previous settings.",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-41",
+      "file": "src/pages/methodology.astro",
+      "quote": "the previous settings scored MAE 2.82pp with a bias of -2.13pp, under-predicting White British in 192 of {g.areas} areas",
+      "printed": "192",
+      "value": 192,
+      "of": "areas under-predicted by the previous settings",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 0,
+      "tolerance": 0.5,
+      "status": "historical",
+      "note": "Previous settings.",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-42",
+      "file": "src/pages/methodology.astro",
+      "quote": "and cap growth at {g.ceiling} per decade",
+      "printed": "1.65",
+      "value": 1.65,
+      "of": "cohort change ratio ceiling",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "settings",
+          "CCR_CEILING"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-43",
+      "file": "src/pages/methodology.astro",
+      "quote": "Ceiling 5.0, freeze at 5 (previous) 2.82 -2.13",
+      "printed": "2.82",
+      "value": 2.82,
+      "of": "out-of-sample error of the previous settings",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "historical",
+      "note": "Previous settings."
+    },
+    {
+      "id": "methodology-44",
+      "file": "src/pages/methodology.astro",
+      "quote": "Ceiling 3.0, no freeze 2.61 -2.35",
+      "printed": "2.61",
+      "value": 2.61,
+      "of": "out-of-sample White British ceiling 3.0 MAE, settings sweep",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "unreproduced",
+      "got": null,
+      "note": "The settings sweep is not stored: out-of-sample-validation.json holds the chosen setting only."
+    },
+    {
+      "id": "methodology-45",
+      "file": "src/pages/methodology.astro",
+      "quote": "Ceiling 3.0, no freeze 2.61 -2.35",
+      "printed": "-2.35",
+      "value": -2.35,
+      "of": "out-of-sample White British ceiling 3.0 bias, settings sweep",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "unreproduced",
+      "got": null,
+      "note": "The settings sweep is not stored: out-of-sample-validation.json holds the chosen setting only."
+    },
+    {
+      "id": "methodology-46",
+      "file": "src/pages/methodology.astro",
+      "quote": "Ceiling 2.0, no freeze 1.69 -0.96",
+      "printed": "1.69",
+      "value": 1.69,
+      "of": "out-of-sample White British ceiling 2.0 MAE, settings sweep",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "unreproduced",
+      "got": null,
+      "note": "The settings sweep is not stored: out-of-sample-validation.json holds the chosen setting only."
+    },
+    {
+      "id": "methodology-47",
+      "file": "src/pages/methodology.astro",
+      "quote": "Ceiling 2.0, no freeze 1.69 -0.96",
+      "printed": "-0.96",
+      "value": -0.96,
+      "of": "out-of-sample White British ceiling 2.0 bias, settings sweep",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "unreproduced",
+      "got": null,
+      "note": "The settings sweep is not stored: out-of-sample-validation.json holds the chosen setting only."
+    },
+    {
+      "id": "methodology-48",
+      "file": "src/pages/methodology.astro",
+      "quote": "Shrinkage K=25, ceiling 1.60 1.58 +0.19",
+      "printed": "1.58",
+      "value": 1.58,
+      "of": "out-of-sample White British K=25 ceiling 1.60 MAE, settings sweep",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "unreproduced",
+      "got": null,
+      "note": "The settings sweep is not stored: out-of-sample-validation.json holds the chosen setting only."
+    },
+    {
+      "id": "methodology-49",
+      "file": "src/pages/methodology.astro",
+      "quote": "Shrinkage K=25, ceiling 1.60 1.58 +0.19",
+      "printed": "+0.19",
+      "value": 0.19,
+      "of": "out-of-sample White British K=25 ceiling 1.60 bias, settings sweep",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "unreproduced",
+      "got": null,
+      "note": "The settings sweep is not stored: out-of-sample-validation.json holds the chosen setting only."
+    },
+    {
+      "id": "methodology-50",
+      "file": "src/pages/methodology.astro",
+      "quote": "Shrinkage K=25, ceiling 1.80 1.55 -0.33",
+      "printed": "1.55",
+      "value": 1.55,
+      "of": "out-of-sample White British K=25 ceiling 1.80 MAE, settings sweep",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "unreproduced",
+      "got": null,
+      "note": "The settings sweep is not stored: out-of-sample-validation.json holds the chosen setting only."
+    },
+    {
+      "id": "methodology-51",
+      "file": "src/pages/methodology.astro",
+      "quote": "Shrinkage K=25, ceiling 1.80 1.55 -0.33",
+      "printed": "-0.33",
+      "value": -0.33,
+      "of": "out-of-sample White British K=25 ceiling 1.80 bias, settings sweep",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "unreproduced",
+      "got": null,
+      "note": "The settings sweep is not stored: out-of-sample-validation.json holds the chosen setting only."
+    },
+    {
+      "id": "methodology-52",
+      "file": "src/pages/methodology.astro",
+      "quote": "Shrinkage K={g.shrinkK}, ceiling {g.ceiling} (current) {g.wbiMae} {g.wbiBias}",
+      "printed": "25",
+      "value": 25,
+      "of": "shrinkage constant K",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "settings",
+          "SHRINK_K"
+        ]
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-53",
+      "file": "src/pages/methodology.astro",
+      "quote": "Shrinkage K={g.shrinkK}, ceiling {g.ceiling} (current) {g.wbiMae} {g.wbiBias}",
+      "printed": "1.65",
+      "value": 1.65,
+      "of": "cohort change ratio ceiling",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "settings",
+          "CCR_CEILING"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-54",
+      "file": "src/pages/methodology.astro",
+      "quote": "Shrinkage K={g.shrinkK}, ceiling {g.ceiling} (current) {g.wbiMae} {g.wbiBias}",
+      "printed": "1.56",
+      "value": 1.56,
+      "of": "out-of-sample mean absolute error on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "mae"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-55",
+      "file": "src/pages/methodology.astro",
+      "quote": "Shrinkage K={g.shrinkK}, ceiling {g.ceiling} (current) {g.wbiMae} {g.wbiBias}",
+      "printed": "+0.05",
+      "value": 0.05,
+      "of": "out-of-sample bias on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "bias"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-56",
+      "file": "src/pages/methodology.astro",
+      "quote": "{g.ceiling} was chosen as the point where the forecast is unbiased",
+      "printed": "1.65",
+      "value": 1.65,
+      "of": "cohort change ratio ceiling",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "settings",
+          "CCR_CEILING"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-57",
+      "file": "src/pages/methodology.astro",
+      "quote": "That is a genuine out-of-sample forecast error and is comparable with the {g.wbiMae}pp above",
+      "printed": "1.56pp",
+      "value": 1.56,
+      "of": "out-of-sample mean absolute error on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "mae"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-58",
+      "file": "src/pages/methodology.astro",
+      "quote": "DfE School Census data gives a check for ages 4-15: MAE {ev.school.mae.toFixed(2)}pp across {ev.school.areas} areas",
+      "printed": "2.36pp",
+      "value": 2.36,
+      "of": "School Census check, ages 4 to 15, mean absolute error over six groups",
+      "source": "school-validation",
+      "derivation": {
+        "rule": "schoolValidation",
+        "path": [
+          "validationStats",
+          "ageSpecificMAE"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-59",
+      "file": "src/pages/methodology.astro",
+      "quote": "DfE School Census data gives a check for ages 4-15: MAE {ev.school.mae.toFixed(2)}pp across {ev.school.areas} areas",
+      "printed": "126",
+      "value": 126,
+      "of": "count of areas in the School Census check",
+      "source": "school-validation",
+      "derivation": {
+        "rule": "schoolValidation",
+        "path": [
+          "validationStats",
+          "areaCount"
+        ]
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-60",
+      "file": "src/pages/methodology.astro",
+      "quote": "White British specifically is {ev.school.byGroup.white_british.mae.toFixed(2)}pp",
+      "printed": "6.20pp",
+      "value": 6.2,
+      "of": "School Census check, White British mean absolute error",
+      "source": "school-validation",
+      "derivation": {
+        "rule": "schoolValidation",
+        "path": [
+          "validationStats",
+          "byGroupAgeSpecific",
+          "white_british",
+          "mae"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-61",
+      "file": "src/pages/methodology.astro",
+      "quote": "MAE {g.wbiMae}pp across {g.areas} areas against NEWETHPOP's 3.95pp across 296",
+      "printed": "1.56pp",
+      "value": 1.56,
+      "of": "out-of-sample mean absolute error on the White British share",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_british",
+          "mae"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-62",
+      "file": "src/pages/methodology.astro",
+      "quote": "MAE {g.wbiMae}pp across {g.areas} areas against NEWETHPOP's 3.95pp across 296",
+      "printed": "285",
+      "value": 285,
+      "of": "count of areas scored in the out-of-sample test",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "areasScored"
+        ]
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-63",
+      "file": "src/pages/methodology.astro",
+      "quote": "{ev.simulation!.simulations.toLocaleString(\"en-GB\")} Monte Carlo simulations with stochastic perturbation (sigma = {ev.simulation!.sigma})",
+      "printed": "1,000",
+      "value": 1000,
+      "of": "number of simulations in the stochastic run",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "methodologyNumber",
+        "pattern": "\\((\\d+) simulations"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-64",
+      "file": "src/pages/methodology.astro",
+      "quote": "{ev.simulation!.simulations.toLocaleString(\"en-GB\")} Monte Carlo simulations with stochastic perturbation (sigma = {ev.simulation!.sigma})",
+      "printed": "0.02",
+      "value": 0.02,
+      "of": "standard deviation of the ratio perturbation in the stochastic run",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "methodologyNumber",
+        "pattern": "σ=([\\d.]+)"
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-65",
+      "file": "src/pages/methodology.astro",
+      "quote": "The published estimate used to fall outside its own 80% band in 71% of area-years.",
+      "printed": "71%",
+      "value": 71,
+      "of": "share of area-years outside the band before the fix",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 0,
+      "tolerance": 0.5,
+      "status": "historical",
+      "note": "Before the August 2026 fix."
+    },
+    {
+      "id": "methodology-66",
+      "file": "src/pages/methodology.astro",
+      "quote": "The projection falls outside its own band in 8% of area-years, down from 71%",
+      "printed": "8%",
+      "value": 8,
+      "of": "share of area-years 2031 to 2051 whose White British projection is outside its own 80% band",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "bandMisses",
+        "measure": "pct"
+      },
+      "decimals": 0,
+      "tolerance": 0.5,
+      "status": "current"
+    },
+    {
+      "id": "methodology-67",
+      "file": "src/pages/methodology.astro",
+      "quote": "45 of the 68 are under a quarter of a percentage point",
+      "printed": "45",
+      "value": 45,
+      "of": "count of those misses under 0.25 percentage points",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "bandMisses",
+        "measure": "under",
+        "pp": 0.25
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "methodology-68",
+      "file": "src/pages/methodology.astro",
+      "quote": "45 of the 68 are under a quarter of a percentage point",
+      "printed": "68",
+      "value": 68,
+      "of": "count of area-years 2031 to 2051 whose White British projection is outside its own 80% band",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "bandMisses",
+        "measure": "count"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "methodology-69",
+      "file": "src/pages/methodology.astro",
+      "quote": "A growth ceiling of {g.ceiling} per decade.",
+      "printed": "1.65",
+      "value": 1.65,
+      "of": "cohort change ratio ceiling",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "settings",
+          "CCR_CEILING"
+        ]
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current",
+      "readAtBuild": "src/lib/model-evidence.ts"
+    },
+    {
+      "id": "methodology-70",
+      "file": "src/pages/methodology.astro",
+      "quote": "White Other growth above 1.0 is cut by 15% at ages 10 to 34",
+      "printed": "15%",
+      "value": 15,
+      "of": "Brexit White Other damp, as the model writes it into the methodology string",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "methodologyNumber",
+        "pattern": "\\(-(\\d+)% growth ages 10-34\\)"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "methodology-71",
+      "file": "src/pages/methodology.astro",
+      "quote": "would raise the projected White Other share in 2051 by 0.42 percentage points on average and up to 1.48",
+      "printed": "0.42",
+      "value": 0.42,
+      "of": "mean rise in 2051 White Other share without the damp",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "unreproduced",
+      "got": null,
+      "note": "No stored run with BREXIT_DAMP=0; the effect cannot be recomputed from the outputs."
+    },
+    {
+      "id": "methodology-72",
+      "file": "src/pages/methodology.astro",
+      "quote": "would raise the projected White Other share in 2051 by 0.42 percentage points on average and up to 1.48",
+      "printed": "1.48",
+      "value": 1.48,
+      "of": "largest rise in 2051 White Other share without the damp",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "unreproduced",
+      "got": null,
+      "note": "No stored run with BREXIT_DAMP=0; the effect cannot be recomputed from the outputs."
+    },
+    {
+      "id": "methodology-73",
+      "file": "src/pages/methodology.astro",
+      "quote": "lower White British by 0.26 on average and up to 1.23",
+      "printed": "0.26",
+      "value": 0.26,
+      "of": "mean fall in 2051 White British share without the damp",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "unreproduced",
+      "got": null,
+      "note": "No stored run with BREXIT_DAMP=0; the effect cannot be recomputed from the outputs."
+    },
+    {
+      "id": "methodology-74",
+      "file": "src/pages/methodology.astro",
+      "quote": "lower White British by 0.26 on average and up to 1.23",
+      "printed": "1.23",
+      "value": 1.23,
+      "of": "largest fall in 2051 White British share without the damp",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "unreproduced",
+      "got": null,
+      "note": "No stored run with BREXIT_DAMP=0; the effect cannot be recomputed from the outputs."
+    },
+    {
+      "id": "methodology-75",
+      "file": "src/pages/methodology.astro",
+      "quote": "the undamped model under-projects White Other by 0.87pp",
+      "printed": "0.87pp",
+      "value": 0.87,
+      "of": "out-of-sample bias on the White Other share, stated as a positive under-projection",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "summary",
+          "white_other",
+          "bias"
+        ],
+        "negate": true
+      },
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "methodology-76",
+      "file": "src/pages/methodology.astro",
+      "quote": "damped to 20% of the implied correction",
+      "printed": "20%",
+      "value": 20,
+      "of": "School Census calibration damping, as the model writes it into the methodology string",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "methodologyNumber",
+        "pattern": "\\((\\d+)% damped"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "methodology-77",
+      "file": "src/pages/methodology.astro",
+      "quote": "20 area-years put a residual group past a quarter of the population",
+      "printed": "20",
+      "value": 20,
+      "of": "count of area-years where a group other than White British passes 25% at three or more times its 2021 share",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "runawayAreaYears"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "methodology-78",
+      "file": "src/pages/methodology.astro",
+      "quote": "68 area-years have a band that fails to contain its own estimate",
+      "printed": "68",
+      "value": 68,
+      "of": "count of area-years 2031 to 2051 whose White British projection is outside its own 80% band",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "bandMisses",
+        "measure": "count"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "methodology-79",
+      "file": "src/pages/methodology.astro",
+      "quote": "those bands are withheld too, and the figure is the 8% described above",
+      "printed": "8%",
+      "value": 8,
+      "of": "share of area-years outside their own 80% band",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "bandMisses",
+        "measure": "pct"
+      },
+      "decimals": 0,
+      "tolerance": 0.5,
+      "status": "current"
+    },
+    {
+      "id": "methodology-80",
+      "file": "src/pages/methodology.astro",
+      "quote": "49 areas have a 2051 projection and no 2061 one",
+      "printed": "49",
+      "value": 49,
+      "of": "count of areas with a 2051 projection and no 2061 one",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countLegacy"
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "methodology-81",
+      "file": "src/pages/methodology.astro",
+      "quote": "177 area-years put a group above a quarter of the population",
+      "printed": "177",
+      "value": 177,
+      "of": "runaway area-years under the old ceiling",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 0,
+      "tolerance": 0.5,
+      "status": "historical",
+      "note": "Old settings."
+    },
+    {
+      "id": "methodology-82",
+      "file": "src/pages/methodology.astro",
+      "quote": "Enfield's Other category reaching 67% by 2051 and 82% by 2061",
+      "printed": "67%",
+      "value": 67,
+      "of": "Enfield Other 2051 under the old ceiling",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 0,
+      "tolerance": 0.5,
+      "status": "historical",
+      "note": "Old settings."
+    },
+    {
+      "id": "methodology-83",
+      "file": "src/pages/methodology.astro",
+      "quote": "Barnsley's White Other going from 4.3% to 45.3%",
+      "printed": "45.3%",
+      "value": 45.3,
+      "of": "Barnsley White Other 2061 under the old ceiling and a removed duplicate record",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "historical",
+      "note": "Old settings."
+    },
+    {
+      "id": "methodology-84",
+      "file": "src/pages/methodology.astro",
+      "quote": "2061 is projected for 269 of 318 areas.",
+      "printed": "269",
+      "value": 269,
+      "of": "count of areas with a 2061 projection",
+      "source": "ethnic-projections",
+      "derivation": {
+        "rule": "countAreasWithProjection",
+        "year": 2061
+      },
+      "decimals": 0,
+      "tolerance": 0,
+      "status": "current"
+    },
+    {
+      "id": "releases-01",
+      "file": "src/lib/releases.ts",
+      "quote": "Burnley's 2051 projection, 49.2%, sits inside the model's own 95% band of 45.6% to 55.2%",
+      "printed": "49.2%",
+      "value": 49.2,
+      "of": "Burnley White British 2051 on 12 December 2026",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "historical",
+      "note": "Release diary entry: verbatim history, never edited."
+    },
+    {
+      "id": "releases-02",
+      "file": "src/lib/releases.ts",
+      "quote": "the cohort-component model gives 55.8% for the same year",
+      "printed": "55.8%",
+      "value": 55.8,
+      "of": "Burnley cohort-component 2051 on 12 December 2026",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "historical",
+      "note": "Release diary entry: verbatim history, never edited."
+    },
+    {
+      "id": "releases-03",
+      "file": "src/lib/releases.ts",
+      "quote": "Blackburn with Darwen between 2021 and 2031, Pendle and Preston between 2031 and 2041, Burnley between 2041 and 2051",
+      "printed": "2031",
+      "value": 2031,
+      "of": "crossing decades on 12 December 2026",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 0,
+      "tolerance": 0.5,
+      "status": "historical",
+      "note": "Release diary entry: verbatim history, never edited."
+    },
+    {
+      "id": "releases-04",
+      "file": "src/lib/releases.ts",
+      "quote": "the median 2051 spread is 6.7 percentage points, not approximately 8; the largest is 25.2, not 32.3; and 8 areas have a spread above 20 points, not 17",
+      "printed": "6.7",
+      "value": 6.7,
+      "of": "median two-model spread on 12 October 2026",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "historical",
+      "note": "Release diary entry: verbatim history, never edited."
+    },
+    {
+      "id": "releases-05",
+      "file": "src/lib/releases.ts",
+      "quote": "86 areas below 50% at 2051, across the 312 areas where 2051 is publishable, and 99 at 2061 across 255",
+      "printed": "86",
+      "value": 86,
+      "of": "areas below half at 2051 when the withholding rule was unified",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 0,
+      "tolerance": 0.5,
+      "status": "historical",
+      "note": "Release diary entry: verbatim history, never edited."
+    },
+    {
+      "id": "releases-06",
+      "file": "src/lib/releases.ts",
+      "quote": "86 areas below 50% at 2051, across the 312 areas where 2051 is publishable, and 99 at 2061 across 255",
+      "printed": "99",
+      "value": 99,
+      "of": "areas below half at 2061 when the withholding rule was unified",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 0,
+      "tolerance": 0.5,
+      "status": "historical",
+      "note": "Release diary entry: verbatim history, never edited."
+    },
+    {
+      "id": "releases-07",
+      "file": "src/lib/releases.ts",
+      "quote": "Birmingham's projection table now reads 32.8% White British in 2031, 22.9% in 2041 and 9.1% in 2061",
+      "printed": "9.1%",
+      "value": 9.1,
+      "of": "Birmingham 2061 on 7 September 2026",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "historical",
+      "note": "Release diary entry: verbatim history, never edited."
+    },
+    {
+      "id": "releases-08",
+      "file": "src/lib/releases.ts",
+      "quote": "Six of the eight Arab 2051 shares were re-derived, Ealing to 11.2% and Kingston upon Thames to 4.2%",
+      "printed": "11.2%",
+      "value": 11.2,
+      "of": "Ealing Arab 2051 on 7 September 2026",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "historical",
+      "note": "Release diary entry: verbatim history, never edited."
+    },
+    {
+      "id": "releases-09",
+      "file": "src/lib/releases.ts",
+      "quote": "56.3% by 2051 across the 312 where 2051 is publishable",
+      "printed": "56.3%",
+      "value": 56.3,
+      "of": "weighted 2051 share on 7 September 2026",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "historical",
+      "note": "Release diary entry: verbatim history, never edited."
+    },
+    {
+      "id": "releases-10",
+      "file": "src/lib/releases.ts",
+      "quote": "On that test the model scores MAE 1.56pp on the White British share with a bias of +0.05pp, against 2.82pp and -2.13pp for the settings it replaces",
+      "printed": "1.56pp",
+      "value": 1.56,
+      "of": "out-of-sample MAE at the v8.0 release",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 2,
+      "tolerance": 0.005,
+      "status": "historical",
+      "note": "Release diary entry: verbatim history, never edited."
+    },
+    {
+      "id": "releases-11",
+      "file": "src/lib/releases.ts",
+      "quote": "Runaway long-horizon projections fall from 177 area-years to 19.",
+      "printed": "19",
+      "value": 19,
+      "of": "runaway area-years at the v8.0 release, 13 August 2026",
+      "source": "ethnic-projections",
+      "derivation": null,
+      "decimals": 0,
+      "tolerance": 0.5,
+      "status": "historical",
+      "note": "Release diary entry: verbatim history, never edited."
+    }
+  ]
+}

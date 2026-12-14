@@ -8,6 +8,10 @@
  * Nothing is rounded, interpolated or estimated here; the two derived rows (age
  * bands, the six Census groups) are sums of published cells, and the sources
  * file says so.
+ *
+ * The one exception sits behind PROJECTION_RANGES=1 (src/lib/projection-ranges.ts): the
+ * model's projected share for each group in 2031 and 2041 with its low and high, in two
+ * extra columns that only those rows fill. With the flag off the files are as before.
  */
 import rawProjections from "../data/live/ethnic-projections.json";
 import rawMye from "../data/live/population-estimates.json";
@@ -15,6 +19,7 @@ import rawCensusManifest from "../../data/raw/manifests/census_ethnic_groups.jso
 import { ETHNIC_PALETTE } from "./ethnic-palette";
 import { getAreaDensity } from "./area-density";
 import { slugifyAreaName } from "./site";
+import { RANGE_GROUPS, projectionRanges, statedLevel } from "./projection-ranges";
 
 interface CensusSide {
   year: number;
@@ -31,7 +36,9 @@ interface MyeArea {
   series: Record<string, number>;
   locators: Record<string, string | null>;
 }
-const model = rawProjections as unknown as { areas: Record<string, { areaName: string; baseline: CensusSide; current: CensusSide }> };
+const model = rawProjections as unknown as {
+  areas: Record<string, { areaName: string; baseline: CensusSide; current: CensusSide; projections?: Record<string, Record<string, number>> }>;
+};
 const mye = rawMye as unknown as {
   source: { publisher: string; title: string; published: string; referenceDate: string; sourceUrl: string; fileName: string; fileSha256: string };
   areas: Record<string, MyeArea>;
@@ -106,6 +113,13 @@ export const SOURCES: DownloadSource[] = [
 export const COLUMNS = ["area_code", "area_name", "measure", "category", "period", "value", "unit", "source_id", "source_locator"] as const;
 export type DownloadRow = Record<(typeof COLUMNS)[number], string | number>;
 
+/** The range columns, added only when PROJECTION_RANGES=1. */
+export const RANGE_COLUMNS = ["low", "high"] as const;
+export type PlaceColumn = (typeof COLUMNS)[number] | (typeof RANGE_COLUMNS)[number];
+
+/** The place CSV columns: COLUMNS, then low and high when PROJECTION_RANGES=1. */
+export const placeColumns = (): readonly PlaceColumn[] => (projectionRanges() ? [...COLUMNS, ...RANGE_COLUMNS] : COLUMNS);
+
 /** 2011 councils summed into a council formed since, keyed by the new code. */
 const predecessors2011 = new Map(
   censusManifest.resolution.baseline2011.predecessors.map((line) => {
@@ -171,6 +185,37 @@ export function placeRows(code: string): DownloadRow[] {
     for (const g of ETHNIC_PALETTE)
       push("census_ethnic_group", g.label, `Census ${side.year}`, side.groups_absolute[g.key], "persons", id, loc);
   }
+
+  // PROJECTION_RANGES=1 only. The locator names the stratum and the level stated for
+  // that year: a figure only for 2031 outside London, "none" for London and for 2041.
+  const ranges = projectionRanges();
+  const r = ranges?.areas[code];
+  if (ranges && r) {
+    const label = new Map(ETHNIC_PALETTE.map((g) => [g.key, g.label]));
+    for (const year of ["2031", "2041"] as const) {
+      const stated = statedLevel(ranges.meta, r.stratum, year);
+      const level = stated == null ? "none" : String(stated);
+      const groups = r.years[year];
+      if (!groups) continue;
+      for (const g of RANGE_GROUPS) {
+        const central = c.projections?.[year]?.[g];
+        if (central == null) continue;
+        rows.push({
+          area_code: code,
+          area_name: name,
+          measure: "projected_ethnic_group_share",
+          category: label.get(g) ?? g,
+          period: `${year} projection`,
+          value: central,
+          unit: "per cent of residents",
+          source_id: "ukd-projection-ranges",
+          source_locator: `stratum=${r.stratum};level=${level}`,
+          low: groups[g].low,
+          high: groups[g].high
+        } as DownloadRow);
+      }
+    }
+  }
   return rows;
 }
 
@@ -199,8 +244,9 @@ export function placeCsvFor(code: string): string | null {
 
 export const placeCodes = (): string[] => Object.keys(model.areas).filter((code) => mye.areas[code]);
 
-function cell(v: string | number): string {
-  const s = String(v);
+function cell(v: string | number | undefined): string {
+  // Undefined only in the low and high columns of rows that carry no range.
+  const s = v === undefined ? "" : String(v);
   return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
 }
 

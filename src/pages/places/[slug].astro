@@ -68,8 +68,6 @@ import schoolPressure from "../../data/live/school-pressure.json";
 import healthDemand from "../../data/live/health-demand.json";
 import languageProjections from "../../data/live/language-projections.json";
 import fiscalResilience from "../../data/live/fiscal-resilience.json";
-import scenarioSummaries from "../../data/live/scenario-summaries.json";
-import { scenarioExplorerEnabled } from "../../lib/scenario-explorer";
 import { getCollection } from "astro:content";
 import { relatedFindings as matchRelatedFindings } from "../../lib/related-findings";
 import NeighbourLinks from "../../components/NeighbourLinks.astro";
@@ -82,6 +80,7 @@ import {
   modelProvenance,
 } from "../../lib/search-listing";
 import { consistentBandSeries } from "../../lib/projection-consistency";
+import { placeRange, projectionRangesEnabled } from "../../lib/projection-ranges";
 import { describeRank } from "../../lib/percentile";
 import { comparisonPhrase } from "../../lib/areas/dataset-coverage";
 import {
@@ -344,13 +343,6 @@ if (payrollRegion?.byIndustry) {
 const modelSpread = (projData?.projections_detail
   ? projData?.modelSpread2051
   : undefined) as { hamiltonPerry: number; cohortComponent: number; spreadPp: number } | undefined;
-// Hidden until model v8.1: see src/lib/scenario-explorer.ts. The component is imported
-// only when the flag is on, so its markup, script and CSS stay out of a default build.
-const ScenarioSelector = __SCENARIO_EXPLORER__ && scenarioExplorerEnabled()
-  ? (await import("../../components/ScenarioSelector.astro")).default
-  : null;
-const areaScenarios = scenarioExplorerEnabled() ? (scenarioSummaries as any).areas?.[area.areaCode] : undefined;
-const centralScenario = (scenarioSummaries as any).centralScenario as string | undefined;
 
 const headlineStat = projData?.headlineStat;
 
@@ -408,6 +400,10 @@ const publishableTimeline = (ethnicTimeline ?? []).filter(
   (t: any) => !t.isProjection || (projHorizon !== null && Number(t.year) <= projHorizon)
 );
 
+// Model v8.1 projection ranges, behind PROJECTION_RANGES=1 (src/lib/projection-ranges.ts):
+// 2031 and 2041 only, never past the area's horizon. Null with the flag off.
+const projRange = placeRange(area.areaCode, projHorizon);
+
 const ethChartLines = publishableTimeline.length > 0
   ? (Object.keys(GROUP_LABELS) as Array<keyof typeof GROUP_LABELS>)
       .filter((g) => Math.max(...publishableTimeline.map((t: any) => t.groups[g] ?? 0)) > 3)
@@ -415,6 +411,9 @@ const ethChartLines = publishableTimeline.length > 0
         label: GROUP_LABELS[g],
         color: GROUP_COLORS[g],
         points: publishableTimeline.map((t: any) => ({ year: Number(t.year), value: t.groups[g] ?? 0 })),
+        ...(projRange
+          ? { range: projRange.points.filter((p) => p.group === g).map(({ year, low, high }) => ({ year, low, high })) }
+          : {}),
       }))
   : [];
 
@@ -440,8 +439,10 @@ const ethConfidenceBandPoints = consistentBandSeries(
   ethConfidenceBandRaw.filter((b) => projHorizon !== null && b.year <= projHorizon),
   (year) => projData?.projections?.[String(year)]?.white_british ?? null
 );
+// With PROJECTION_RANGES=1 the stochastic band is not shown, whether or not the area
+// has a v8.1 range: it held the 2021 outcome in about half of areas (R657).
 const ethConfidenceBand =
-  ethConfidenceBandPoints.length > 0 ? ethConfidenceBandPoints : undefined;
+  ethConfidenceBandPoints.length > 0 && !projectionRangesEnabled() ? ethConfidenceBandPoints : undefined;
 
 const relChartLines = religionData
   ? (() => {
@@ -967,9 +968,14 @@ const contentsGroups = SECTION_GROUPS
           yLabel="%"
           height={260}
           source="Census 2011 and Census 2021 (ONS) observed; 2031 onward projected by the Hamilton-Perry model. See /methodology/ for the known limitations."
-          takeaway={`Line chart of ethnic group shares in ${area.areaName}. Census 2011 and 2021 observed, then projected to ${projHorizon ?? 2021}. White British is ${fmtPct(wbi2021)} at the 2021 Census${wbi2051 != null ? `, projected ${fmtPct(wbi2051)} for 2051` : ""}.`}
+          takeaway={`Line chart of ethnic group shares in ${area.areaName}. Census 2011 and 2021 observed, then projected to ${projHorizon ?? 2021}. White British is ${fmtPct(wbi2021)} at the 2021 Census${wbi2051 != null ? `, projected ${fmtPct(wbi2051)} for 2051` : ""}.${projRange ? ` Whiskers at ${[...new Set(projRange.points.map((p) => p.year))].join(" and ")} show the projection range; the table gives each low and high.` : ""}`}
+          rangeLabel={projRange?.wording.label}
         />
-      </div>
+      </div>{projRange && (
+        <p class="section-note projection-range-note" data-range-stratum={projRange.stratum}>
+          <strong>{projRange.wording.label}.</strong> {projRange.wording.sentence} {projRange.horizonRule}
+        </p>
+      )}
       {publishableTimeline.length > 0 && (
         <div class="chart-holder" style="margin-top: 1.25rem;">
           <EthnicityTimeline timeline={publishableTimeline as any} areaName={area.areaName} />
@@ -1005,16 +1011,7 @@ const contentsGroups = SECTION_GROUPS
         </details>
       )}
 
-      {ScenarioSelector && areaScenarios && centralScenario && (
-        <div class="scenario-wrap">
-          <ScenarioSelector
-            areaCode={area.areaCode}
-            areaName={area.areaName}
-            scenarioData={areaScenarios}
-            centralScenario={centralScenario}
-          />
-        </div>
-      )}
+      {/* The scenario explorer stood here until 14 December 2026; the alternatives are a table on the v8.1 methodology page. This empty expression keeps the built page's whitespace as it was. */}
       <SectionDates section="ethnic-composition" omit={[area.countryName !== "England" && "ons-snpp"]} />
     </section>
   )}

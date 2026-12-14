@@ -26,8 +26,9 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { pathFlag } from "./lib/path-flag.mjs";
 
-const PROJ = path.resolve("src/data/live/ethnic-projections.json");
+const PROJ = pathFlag("--file", "src/data/live/ethnic-projections.json");
 const checkOnly = process.argv.includes("--check");
 
 const data = JSON.parse(readFileSync(PROJ, "utf8"));

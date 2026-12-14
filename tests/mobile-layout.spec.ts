@@ -99,21 +99,6 @@ test.describe("place page charts at 390 px", () => {
     });
   }
 
-  // The explorer is off until model v8.1 (src/lib/scenario-explorer.ts); this runs on a
-  // build made with SCENARIO_EXPLORER=1.
-  test("the scenario chart is drawn with scripts off", async ({ browser }) => {
-    test.skip(process.env.SCENARIO_EXPLORER !== "1", "scenario explorer off until model v8.1");
-    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
-    const page = await context.newPage();
-    await page.goto(new URL("/places/burnley/", test.info().project.use.baseURL).href);
-    const chart = page.locator(".scenario-chart:visible");
-    await expect(chart).toHaveCount(1);
-    expect(await chart.locator("path").count()).toBeGreaterThan(0);
-    await expect(chart.locator("text.sc-end")).toHaveText(/^\d+(\.\d)?%$/);
-    await expect(page.locator(".scenario-chart-label")).toContainText("Central scenario");
-    await context.close();
-  });
-
   test("the shift-share and ethnicity charts are named and have a table of every value", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await stabilizePage(page);

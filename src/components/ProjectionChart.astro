@@ -10,6 +10,12 @@ interface LineData {
   label: string;
   color: string;
   points: Array<{ year: number; value: number }>;
+  /**
+   * Projection range for this line (src/lib/projection-ranges.ts), drawn as a whisker at
+   * each year it covers and given as low and high rows in the table. Only set when
+   * PROJECTION_RANGES=1; with it unset the chart draws exactly as before.
+   */
+  range?: Array<{ year: number; low: number; high: number }>;
 }
 
 interface BandPoint {
@@ -29,6 +35,8 @@ interface Props {
   source?: string;
   /** One sentence of what the chart shows, for the screen-reader label. */
   takeaway?: string;
+  /** Legend and table name for the whiskers, from rangeWording(). Needed when any line has a range. */
+  rangeLabel?: string;
 }
 
 const {
@@ -39,7 +47,8 @@ const {
   yLabel = "%",
   height: chartHeight = 220,
   source,
-  takeaway
+  takeaway,
+  rangeLabel = "Range"
 } = Astro.props;
 
 // Two pictures of the same chart: a wide one for screens over 600 px and a narrow one
@@ -61,6 +70,11 @@ const LAYOUTS: Layout[] = [
 // Compute scales from all data
 const allYears = lines.flatMap(l => l.points.map(p => p.year));
 const allValues = lines.flatMap(l => l.points.map(p => p.value));
+// Lines that carry a projection range, in line order: the whiskers sit side by side in
+// this order at each year, so they are told apart by position as well as colour.
+const rangeLines = lines.filter((l) => l.range && l.range.length > 0);
+const hasRanges = rangeLines.length > 0;
+for (const l of rangeLines) allValues.push(...l.range!.flatMap((b) => [b.low, b.high]));
 if (confidenceBand) {
   allValues.push(...confidenceBand.map(b => b.low), ...confidenceBand.map(b => b.high));
 }
@@ -134,7 +148,11 @@ function geometry(L: Layout) {
     spreadLabels(targets, { gap: textHeight(L.label) + 0.5, min: minY, max: maxY });
   const endLabelY = new Map<LineData, number>();
   if (spread) labelled.forEach((l, i) => endLabelY.set(l, spread[i]));
-  return { ...L, pad, uw, uh, x, y, linePath, bandPath, endLabelY, bandY, yearY, nowX, nowAnchor };
+  // Whiskers: one per line at each range year, spaced across a few units either side of
+  // the year so six of them stay apart on a 390 px screen.
+  const whiskerStep = L.name === "narrow" ? 5 : 6;
+  const whiskerX = (year: number, i: number) => x(year) + (i - (rangeLines.length - 1) / 2) * whiskerStep;
+  return { ...L, pad, uw, uh, x, y, linePath, bandPath, endLabelY, bandY, yearY, nowX, nowAnchor, whiskerX };
 }
 const pictures = LAYOUTS.map(geometry);
 
@@ -146,6 +164,10 @@ const tableYears = Array.from(new Set(lines.flatMap((l) => l.points.map((p) => p
 function valueAt(line: LineData, year: number): number | null {
   return line.points.find((p) => p.year === year)?.value ?? null;
 }
+function rangeAt(line: LineData, year: number) {
+  return line.range?.find((b) => b.year === year) ?? null;
+}
+const rangeYears = new Set(rangeLines.flatMap((l) => l.range!.map((b) => b.year)));
 
 const ariaLabel =
   takeaway ??
@@ -226,7 +248,23 @@ const ariaLabel =
                   r="3.5" fill={line.color} />
         )}
       </>
-    ))}
+    ))}{hasRanges && (
+      <g class="proj-ranges">
+        {rangeLines.map((line, i) => line.range!.map((b) => {
+          const wx = g.whiskerX(b.year, i);
+          const mid = valueAt(line, b.year);
+          return (
+            <g>
+              <title>{`${line.label}, ${b.year}: ${b.low.toFixed(1)}% to ${b.high.toFixed(1)}%`}</title>
+              <line x1={wx} y1={g.y(b.low)} x2={wx} y2={g.y(b.high)} stroke={line.color} stroke-width="2" />
+              <line x1={wx - 2.5} y1={g.y(b.low)} x2={wx + 2.5} y2={g.y(b.low)} stroke={line.color} stroke-width="2" />
+              <line x1={wx - 2.5} y1={g.y(b.high)} x2={wx + 2.5} y2={g.y(b.high)} stroke={line.color} stroke-width="2" />
+              {mid != null && <circle cx={wx} cy={g.y(mid)} r="2" fill="var(--surface)" stroke={line.color} stroke-width="1.5" />}
+            </g>
+          );
+        }))}
+      </g>
+    )}
 
     <!-- X axis labels -->
     {labelYears.map(yr => (
@@ -243,7 +281,16 @@ const ariaLabel =
         {line.label}
       </span>
     ))}
-    {confidenceBand && <span class="proj-legend-item"><span class="proj-legend-swatch proj-legend-band"></span> 80% interval</span>}
+    {confidenceBand && <span class="proj-legend-item"><span class="proj-legend-swatch proj-legend-band"></span> 80% interval</span>}{hasRanges && (
+      <span class="proj-legend-item">
+        <svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true" style="flex-shrink: 0; width: 10px; height: 14px; display: inline;">
+          <line x1="5" y1="1" x2="5" y2="13" stroke="currentColor" stroke-width="2" />
+          <line x1="2" y1="1" x2="8" y2="1" stroke="currentColor" stroke-width="2" />
+          <line x1="2" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="2" />
+        </svg>
+        {rangeLabel}, {[...rangeYears].sort((a, b) => a - b).join(" and ")}
+      </span>
+    )}
   </div>
 
   {hasProjection && (
@@ -267,7 +314,7 @@ const ariaLabel =
       </thead>
       <tbody>
         {tableYears.map(yr => (
-          <tr>
+          <><tr>
             <th scope="row">
               {yr}{yr > nowYear ? <span class="proj-modelled"> modelled</span> : null}
             </th>
@@ -275,7 +322,15 @@ const ariaLabel =
               const v = valueAt(line, yr);
               return <td>{v == null ? "" : `${v.toFixed(1)}%`}</td>;
             })}
-          </tr>
+          </tr>{hasRanges && rangeYears.has(yr) && (["low", "high"] as const).map((side) => (
+            <tr>
+              <th scope="row">{yr} {side}<span class="proj-modelled"> of range</span></th>
+              {lines.map((line) => {
+                const b = rangeAt(line, yr);
+                return <td>{b == null ? "" : `${b[side].toFixed(1)}%`}</td>;
+              })}
+            </tr>
+          ))}</>
         ))}
       </tbody>
     </table>

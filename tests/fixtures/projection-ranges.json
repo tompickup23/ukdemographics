@@ -1,0 +1,183 @@
+{
+  "_comment": "Fixture for tests and the PROJECTION_RANGES=1 page build. Not model output: widths are invented. Central figures are the live ethnic-projections.json, so low <= central <= high holds. Tower Hamlets (E09000030) is a London borough, Burnley (E07000117) is outside London, and Pendle (E07000122) has a central projection and deliberately no ranges.",
+  "rangesMeta": {
+    "method": "conformal-backtest-2011-2021",
+    "groups": [
+      "white_british",
+      "white_other",
+      "asian",
+      "black",
+      "mixed",
+      "other"
+    ],
+    "years": [
+      2031,
+      2041
+    ],
+    "strata": {
+      "rest": {
+        "level": 80,
+        "areas": 285,
+        "calibratedOn": "England and Wales outside London"
+      },
+      "london": {
+        "level": null,
+        "areas": 33,
+        "calibratedOn": "London boroughs"
+      }
+    },
+    "yearLevels": {
+      "2031": {
+        "basis": "back-test",
+        "strata": {
+          "rest": {
+            "level": 80
+          },
+          "london": {
+            "level": null
+          }
+        }
+      },
+      "2041": {
+        "basis": "assumption",
+        "strata": {
+          "rest": {
+            "level": null
+          },
+          "london": {
+            "level": null
+          }
+        }
+      }
+    },
+    "horizonRule": "Fixture text: the 2041 range assumes the error grows in a straight line with the number of years projected.",
+    "shelfLife": "Fixture text: these ranges stand until the next model run.",
+    "otherGroupNote": "Fixture text: the Other group is scaled on its 2001 to 2011 change only.",
+    "source": {
+      "fixture": true,
+      "script": "none",
+      "options": {},
+      "inputSha256": null
+    }
+  },
+  "areas": {
+    "E09000030": {
+      "ranges": {
+        "stratum": "london",
+        "years": {
+          "2031": {
+            "white_british": {
+              "low": 13.7,
+              "high": 18.05
+            },
+            "white_other": {
+              "low": 11.69,
+              "high": 15.73
+            },
+            "asian": {
+              "low": 47.01,
+              "high": 54.83
+            },
+            "black": {
+              "low": 7.25,
+              "high": 10.5
+            },
+            "mixed": {
+              "low": 4.73,
+              "high": 7.41
+            },
+            "other": {
+              "low": 4.47,
+              "high": 7.09
+            }
+          },
+          "2041": {
+            "white_british": {
+              "low": 7.28,
+              "high": 14.4
+            },
+            "white_other": {
+              "low": 6.93,
+              "high": 13.91
+            },
+            "asian": {
+              "low": 47.47,
+              "high": 63.76
+            },
+            "black": {
+              "low": 6.96,
+              "high": 13.96
+            },
+            "mixed": {
+              "low": 4.23,
+              "high": 9.97
+            },
+            "other": {
+              "low": 4.98,
+              "high": 11.09
+            }
+          }
+        }
+      }
+    },
+    "E07000117": {
+      "ranges": {
+        "stratum": "rest",
+        "years": {
+          "2031": {
+            "white_british": {
+              "low": 67.46,
+              "high": 72.47
+            },
+            "white_other": {
+              "low": 5.53,
+              "high": 7.02
+            },
+            "asian": {
+              "low": 18.69,
+              "high": 21.36
+            },
+            "black": {
+              "low": 0.21,
+              "high": 0.61
+            },
+            "mixed": {
+              "low": 1.9,
+              "high": 2.81
+            },
+            "other": {
+              "low": 1.16,
+              "high": 1.89
+            }
+          },
+          "2041": {
+            "white_british": {
+              "low": 55.55,
+              "high": 64.82
+            },
+            "white_other": {
+              "low": 6.27,
+              "high": 9.62
+            },
+            "asian": {
+              "low": 23.44,
+              "high": 29.58
+            },
+            "black": {
+              "low": 0.09,
+              "high": 0.91
+            },
+            "mixed": {
+              "low": 2.4,
+              "high": 4.61
+            },
+            "other": {
+              "low": 1.61,
+              "high": 3.5
+            }
+          }
+        }
+      }
+    }
+  }
+}

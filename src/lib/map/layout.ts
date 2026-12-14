@@ -109,8 +109,12 @@ export function plateMetrics(lines: number, t: PlateType, showSub: boolean, pad:
 /** The England and Wales comparison drawn on a card's focus plate, or null. */
 export function plateRefText(ind: Indicator, tk: TemplateKey): string | null {
   if (tk === "inline") return null;
-  const ref = ind.reference(ind.years.filter((y) => ind.kind(y) !== "projection").pop()!);
-  return ref ? `England and Wales ${ind.format(ref.value)}` : null;
+  const year = ind.years.filter((y) => ind.kind(y) !== "projection").pop()!;
+  const ref = ind.reference(year);
+  if (!ref) return null;
+  // With projected years on, the plate names the year, so a projected value is not read as
+  // set against a projected England and Wales figure (there is none).
+  return ind.years.some((y) => ind.kind(y) === "projection") ? `England and Wales ${year}: ${ind.format(ref.value)}` : `England and Wales ${ind.format(ref.value)}`;
 }
 
 /** Ethnicity cards show all six groups for the focus council in place of the timeline (I27). */
