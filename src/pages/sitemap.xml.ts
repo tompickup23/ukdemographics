@@ -108,6 +108,12 @@ export const GET: APIRoute = async () => {
     "src/lib/migration-flows.ts",
     "src/lib/change-areas.ts",
   ]));
+  // Only the council pages draw moves within the UK by origin and destination.
+  const councilChangeDate = latest(changeDate, lastCommitDate([
+    "src/components/InternalMoves.astro",
+    "src/lib/internal-migration.ts",
+    "src/data/live/internal-migration.json",
+  ]));
   const changeGroupDate = latest(changeDate, lastCommitDate(["src/components/PopulationChangeGroup.astro", "src/lib/change-group-title.ts"]));
   const flowsHubDate = latest(changeDate, lastCommitDate(["src/pages/migration/by-region.astro"]));
   const groupedDate = latest(changeDate, lastCommitDate([
@@ -145,7 +151,7 @@ export const GET: APIRoute = async () => {
       : path === PYRAMID_HUB_PATH ? pyramidHubDate
       : /^\/places\/[^/]+\/population-pyramid\/$/.test(path) ? councilPyramidDate
       : path === CHANGE_HUB_PATH ? changeHubDate
-      : /^\/places\/[^/]+\/population-change\/$/.test(path) ? changeDate
+      : /^\/places\/[^/]+\/population-change\/$/.test(path) ? councilChangeDate
       : (DATASET_HUB_PATHS as readonly string[]).includes(path) ? lastCommitDate(DATASET_HUB_FILES)
       : /^\/places\/[^/]+\/$/.test(path) ? placeDate
       : /^\/constituencies\/[^/]+\/$/.test(path) ? pconDate

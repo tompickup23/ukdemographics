@@ -8,6 +8,8 @@ import { formatPlaceCount } from "../../lib/coverage";
 import rawProjections from "../../data/live/ethnic-projections.json";
 import { BIRTHS_CSV_PATH, BIRTHS_HUB_PATH, TENURE_CSV_PATH, TENURE_HUB_PATH } from "../../lib/dataset-hub-paths";
 import { SP_ABROAD_CSV_PATH, SP_ABROAD_PATH } from "../../lib/state-pension-abroad";
+import { MOVES_LATEST_YEAR, MOVES_SOURCE_LINE, MOVES_YEARS, movesCodes, movesCsvPath } from "../../lib/internal-migration";
+import { changeFor, changeOnsName } from "../../lib/population-change";
 
 const names = (rawProjections as unknown as { areas: Record<string, { areaName: string }> }).areas;
 const places = placeCodes()
@@ -41,6 +43,11 @@ const columnNotes: Record<PlaceColumn, string> = {
       low: "projected_ethnic_group_share only: the low end of the projection range for 2031 or 2041. Blank on every other row.",
       high: "projected_ethnic_group_share only: the high end of the projection range for 2031 or 2041. Blank on every other row."
     };
+
+// Moves within the UK, one CSV per council, A to Z by the name the site uses.
+const movesFiles = movesCodes()
+  .map((code) => ({ name: changeFor(code)!.name, href: movesCsvPath(changeOnsName(code)!) }))
+  .sort((a, b) => a.name.localeCompare(b.name));
 
 const title = "Download the data";
 const description = `CSV downloads of ONS mid-year population estimates and Census ethnic group counts for ${formatPlaceCount()}, with sources, tables and file hashes.`;
@@ -115,6 +122,21 @@ const structuredData = [
     </ul>
   </section>
 
+  <section class="dl-section" aria-labelledby="dl-moves">
+    <h2 id="dl-moves">Moves within the UK, by council</h2>
+    <p>
+      One file per council: moves in from and out to each English region, Wales, Scotland and Northern Ireland every year from mid-{MOVES_YEARS[0]},
+      with ONS's own total, and moves to and from every other council in the year to mid-{MOVES_LATEST_YEAR}. Source: {MOVES_SOURCE_LINE}, and the same tables for earlier years.
+      Each council's population change page shows the same figures.
+    </p>
+    <details class="dl-moves">
+      <summary>Every council, A to Z</summary>
+      <ul class="dl-places">
+        {movesFiles.map((f) => <li><a href={f.href} download>{f.name}</a></li>)}
+      </ul>
+    </details>
+  </section>
+
   <section class="dl-section">
     <h2>Columns</h2>
     <dl class="dl-columns">
@@ -163,6 +185,8 @@ const structuredData = [
      rhythm kept by a tighter line height. */
   .dl-places li { line-height: 1.3; }
   .dl-places a { display: inline-block; min-height: 24px; padding-block: 0.25rem; }
+  .dl-moves summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 0.6rem 0; min-height: 44px; }
+  .dl-section p { font-size: 0.9rem; line-height: 1.55; max-width: 700px; }
   .note { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
   code { overflow-wrap: anywhere; }
   a { color: var(--accent); }

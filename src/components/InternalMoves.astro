@@ -1,0 +1,166 @@
+---
+/**
+ * Where moves within the UK into one council come from, and where moves out go, in the
+ * latest year (src/lib/internal-migration.ts). Two tables drawn at build time, so it all
+ * reads with no script: moves by English region, Wales, Scotland and Northern Ireland, in
+ * the order of ONS's own region table, then the named councils A to Z. No area is ordered
+ * by a value.
+ */
+import {
+  MOVES_LATEST_YEAR,
+  MOVES_QUOTES,
+  MOVES_SOURCE,
+  MOVES_SOURCE_LINE,
+  MOVES_SOURCE_URL,
+  NAMED_THRESHOLD,
+  movesGap,
+  groupRows,
+  movesCsvPath,
+  movesSentences,
+  movesTotal,
+  namedCouncils
+} from "../lib/internal-migration";
+import { changeFor, changeOnsName, signed } from "../lib/population-change";
+
+interface Props {
+  code: string;
+}
+
+const { code } = Astro.props;
+const name = changeFor(code)!.name;
+const onsName = changeOnsName(code)!;
+const y = MOVES_LATEST_YEAR;
+const groups = groupRows(code);
+const total = movesTotal(code);
+const groupIn = groups.reduce((t, r) => t + r.movesIn, 0);
+const groupOut = groups.reduce((t, r) => t + r.movesOut, 0);
+const { named, rest, restCount } = namedCouncils(code);
+const n = (v: number) => v.toLocaleString("en-GB");
+const gap = movesGap(code);
+const gapNote =
+  gap.movesIn === 0 && gap.movesOut === 0
+    ? null
+    : gap.merged
+      ? `${name} was formed by merging councils. For such councils the moves in and out in this table and in the population estimates above differ by a few moves, by the same amount both ways, so the net is the same.`
+      : `The moves in and out in this table and in the population estimates above differ by one move, because each table rounds its own figures.`;
+const csvPath = movesCsvPath(onsName);
+const roundingSentence =
+  groupIn === total.movesIn && groupOut === total.movesOut
+    ? `ONS rounds the moves between each pair of areas to a whole number on its own; here the areas add up to ONS's total.`
+    : `ONS rounds the moves between each pair of areas to a whole number on its own, so the areas add up to ${n(groupIn)} moves in and ${n(groupOut)} moves out, against ONS's total of ${n(total.movesIn)} and ${n(total.movesOut)}.`;
+---
+
+<section class="uk-moves" aria-labelledby="uk-moves-heading">
+  <h2 id="uk-moves-heading">Where people moving to and from {name} within the UK come from and go to</h2>
+  <p class="um-answer" data-moves-answer>{movesSentences(code).join(" ")}</p>
+
+  <div class="um-scroll" tabindex="0" role="region" aria-label={`Moves within the UK by area, ${name}, year to mid-${y}`}>
+    <table class="um-table" data-moves-areas>
+      <caption>
+        Moves into and out of {name} by area, year to 30 June {y}. Areas in the order ONS lists them.
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Area</th>
+          <th scope="col">Moves in</th>
+          <th scope="col">Moves out</th>
+          <th scope="col">Net</th>
+        </tr>
+      </thead>
+      <tbody>
+        {groups.map((r) => (
+          <tr class={r.own ? "um-own" : undefined} data-code={r.code}>
+            <th scope="row">{r.label}</th>
+            <td>{n(r.movesIn)}</td>
+            <td>{n(r.movesOut)}</td>
+            <td>{signed(r.net)}</td>
+          </tr>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr class="um-sum">
+          <th scope="row">All moves, ONS total</th>
+          <td>{n(total.movesIn)}</td>
+          <td>{n(total.movesOut)}</td>
+          <td>{signed(total.net)}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <details class="um-details">
+    <summary>Councils with {NAMED_THRESHOLD} or more moves in and out together ({named.length}), A to Z</summary>
+    <div class="um-scroll" tabindex="0" role="region" aria-label={`Moves within the UK by council, ${name}, year to mid-${y}`}>
+      <table class="um-table" data-moves-councils>
+        <caption>
+          Moves between {name} and each council in England and Wales with {NAMED_THRESHOLD} or more moves both ways together, year to 30 June {y}, A to Z.
+          The last row adds up the other {restCount} councils with at least one move.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Council</th>
+            <th scope="col">Moves in</th>
+            <th scope="col">Moves out</th>
+            <th scope="col">Net</th>
+          </tr>
+        </thead>
+        <tbody>
+          {named.map((r) => (
+            <tr data-code={r.code}>
+              <th scope="row"><a href={r.href}>{r.label}</a></th>
+              <td>{n(r.movesIn)}</td>
+              <td>{n(r.movesOut)}</td>
+              <td>{signed(r.net)}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr class="um-sum">
+            <th scope="row">{rest.label}</th>
+            <td>{n(rest.movesIn)}</td>
+            <td>{n(rest.movesOut)}</td>
+            <td>{signed(rest.net)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </details>
+
+  <div class="um-notes">
+    <p data-moves-count>
+      These are counts of moves, not of people: one person who moves twice in the year counts twice. Each year runs to 30 June.
+      Moves within one council and moves into or out of the UK are not counted. In ONS's words, "{MOVES_QUOTES.methods}"
+    </p>
+    <p>
+      {roundingSentence}
+      {" "}Moves to and from Scotland and Northern Ireland are agreed with the statistics offices of those countries, as ONS's notes say.
+    </p>
+    {gapNote && <p data-moves-gap>{gapNote}</p>}
+    <p class="um-source">
+      Source: <a href={MOVES_SOURCE_URL} rel="noopener">{MOVES_SOURCE_LINE}</a>, {MOVES_SOURCE.licence}.
+      {" "}<a href={csvPath} download>Download moves for {name} by area for every year since mid-2012, and by council for {y} (CSV)</a>.
+    </p>
+  </div>
+</section>
+
+<style is:global>
+  .uk-moves { margin: var(--space-8, 2rem) 0 var(--space-6, 1.5rem); max-width: 46rem; }
+  .uk-moves h2 { font-size: 1.25rem; margin: 0 0 0.75rem; }
+  .uk-moves .um-scroll { overflow-x: auto; max-width: 100%; }
+  .uk-moves .um-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .uk-moves .um-table { border-collapse: collapse; width: 100%; font-size: 0.9rem; font-variant-numeric: tabular-nums; margin-top: 0.5rem; }
+  .uk-moves .um-table caption { caption-side: bottom; text-align: left; font-size: 0.8rem; color: var(--text-muted); padding-top: 0.5rem; }
+  .uk-moves .um-table th, .uk-moves .um-table td { padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--border); text-align: right; vertical-align: bottom; }
+  .uk-moves .um-table tbody th, .uk-moves .um-table tfoot th, .uk-moves .um-table thead th:first-child { text-align: left; font-weight: 400; }
+  .uk-moves .um-table thead th { color: var(--text-muted); font-weight: 600; font-size: 0.85rem; }
+  .uk-moves .um-table .um-own th, .uk-moves .um-table .um-own td { font-weight: 600; }
+  .uk-moves .um-table .um-sum th, .uk-moves .um-table .um-sum td { font-weight: 600; border-top: 2px solid var(--border); }
+  .uk-moves .um-details { margin-top: 1rem; }
+  .uk-moves .um-details summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 0.6rem 0; min-height: 44px; }
+  .uk-moves .um-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .uk-moves .um-notes { margin-top: 1rem; font-size: 0.9rem; color: var(--text-muted); }
+  .uk-moves .um-notes p { margin: 0.5rem 0; }
+  @media print {
+    .uk-moves .um-details { display: block; }
+  }
+</style>
