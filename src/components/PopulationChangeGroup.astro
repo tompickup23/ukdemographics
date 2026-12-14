@@ -30,6 +30,7 @@ import {
 } from "../lib/population-change";
 import { FLOWS_HUB_PATH } from "../lib/migration-flows";
 import { changeGroupTitle } from "../lib/change-group-title";
+import { areaHeadline, headlineSentence } from "../lib/area-headline";
 import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../lib/site";
 
 interface Props { group: ChangeGroup }
@@ -44,8 +45,13 @@ const members = group.members
   .sort((a, b) => a.name.localeCompare(b.name));
 const canonicalUrl = buildAbsoluteUrl(group.path);
 const heading = `${group.name} population change`;
-const pageTitle = changeGroupTitle(group.name);
-// Answer first: the latest year's change, the sentence the page leads with.
+// The first sentence and the title lead with the plain name and the mid-year figure, as
+// the area's own page does: ONS's own row where held, the councils' sum otherwise.
+const headline = areaHeadline(group.code, group.members, isCounty ? `the ${group.name} county council area` : group.name, memberNoun);
+const headlineLead = headlineSentence(group.name, headline);
+const pageTitle = changeGroupTitle(group.name, headline);
+// The change sentence leads the description, as before: it already ends on the mid-year
+// figure, and leading with the headline would repeat the area page's own description.
 const description = fitDescription([
   yearSentences(change)[0],
   [
@@ -100,7 +106,7 @@ const structuredData: StructuredDataNode[] = [
     <header class="change-header">
       <p class="eyebrow">Births, deaths and migration, mid-{CHANGE_BASE_YEAR} to mid-{CHANGE_LATEST_YEAR}</p>
       <h1>{heading}</h1>
-      <p class="lede" data-change-answer>{yearSentences(change).join(" ")}</p>
+      <p class="lede" data-change-answer>{headlineLead} {yearSentences(change).join(" ")}</p>
       <p class="change-sum" data-change-sum>
         These figures are for the {what} as a whole: the ONS figures for its {members.length} {memberNoun}, added together.
       </p>

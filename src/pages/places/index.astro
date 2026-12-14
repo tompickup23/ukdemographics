@@ -62,6 +62,7 @@ const structuredData = buildHubStructuredData({
   trail: [{ name: "Places", path: "/places/" }],
   items: rows.map((r) => ({ name: plainPlaceName(codeBySlug.get(r.slug)!, r.name), path: `/places/${r.slug}/` })),
 });
+import { LISTS, LIST_KEYS } from "../../lib/council-lists";
 ---
 
 <BaseLayout
@@ -72,6 +73,7 @@ const structuredData = buildHubStructuredData({
   <span class="page-eyebrow">England and Wales, {areas.length} councils</span>
   <h1>Compare every area in England and Wales</h1>
   <p><a href="/places/counties/">Browse county council areas</a></p>
+  <p class="pl-lists">Every council on one measure: {LIST_KEYS.map((k, i) => <>{i > 0 && ", "}<a href={LISTS[k].path}>{LISTS[k].chart.title.replace(/^Councils by /, "")}</a></>)}.</p>
   <p class="desc">
     Browse areas A to Z, or group them by region with names A to Z within each region.
     Filter to your region, or type a name to jump straight there. Each row opens a full

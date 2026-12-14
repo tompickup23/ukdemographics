@@ -7,6 +7,7 @@ import { CITATIONS } from "../lib/citations";
 import { PYRAMID_BASE_YEAR, PYRAMID_LATEST_YEAR } from "../lib/age-pyramid";
 import { CHANGE_BASE_YEAR, CHANGE_LATEST_YEAR } from "../lib/population-change";
 import { BIRTHS_HUB_PATH, TENURE_HUB_PATH } from "../lib/dataset-hub-paths";
+import { LISTS, LIST_KEYS } from "../lib/council-lists";
 
 export const prerender = true;
 
@@ -54,6 +55,7 @@ Observed figures (ONS, DfE, DWP, Home Office, DHSC) and projections are labelled
 
 - [Download the data](${SITE_URL}/data/): CSV of ONS mid-year estimates and Census ethnic group counts by place, with a sources file
 - Every council on one page, each with a CSV: [births by mother's country of birth](${SITE_URL}${BIRTHS_HUB_PATH}) (ONS) and [tenure by ethnic group](${SITE_URL}${TENURE_HUB_PATH}) (Census 2021)
+- Every council on one measure, A to Z with its region, a chart of how many councils fall in each range and a CSV, from the ONS mid-year estimates: ${LIST_KEYS.map((k) => `[${LISTS[k].heading.charAt(0).toLowerCase()}${LISTS[k].heading.slice(1)}](${SITE_URL}${LISTS[k].path})`).join(", ")}
 - [Methodology](${SITE_URL}/methodology/): projection model, inputs and limitations
 - [Sources](${SITE_URL}/sources/): primary datasets
 - [Releases](${SITE_URL}/releases/): change log of data releases

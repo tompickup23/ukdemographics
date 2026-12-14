@@ -15,7 +15,8 @@ interface Props {
   description: string;
   heading: string;
   eyebrow: string;
-  section: { label: string; href: string };
+  /** The hub the page sits under, for the breadcrumb; leave out for a page with none. */
+  section?: { label: string; href: string } | null;
   answer: string[];
   citation: string;
   csvPath: string;
@@ -29,7 +30,7 @@ const { title, description, heading, eyebrow, section, answer, citation, csvPath
 
 <BaseLayout title={title} description={description} structuredData={structuredData}>
   <article class="ds-hub shell">
-    <Breadcrumbs items={[section, { label: heading }]} />
+    <Breadcrumbs items={section ? [section, { label: heading }] : [{ label: heading }]} />
     <header>
       <p class="ds-eyebrow">{eyebrow}</p>
       <h1>{heading}</h1>

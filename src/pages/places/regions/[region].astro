@@ -13,6 +13,7 @@ import { coveredSeries, MYE_SERIES_SOURCE_LINE } from "../../../lib/population-h
 import { changeRegions } from "../../../lib/change-areas";
 import { withArticle } from "../../../lib/place-comparisons";
 import { CHANGE_BASE_YEAR } from "../../../lib/population-change";
+import { areaHeadline, areaTitle, headlineSentence } from "../../../lib/area-headline";
 
 const allAreas = getPublicPlaceAreas();
 const regions = getPublicPlaceRegions();
@@ -41,12 +42,18 @@ const baseCensusYear = censusYear();
 // listed below, as /regional/ and the region's population change page add them up.
 // coveredSeries throws if any council lacks the year.
 const regionSeries = coveredSeries(regionAreas.map((a) => a.areaCode));
-const regionChangePage = changeRegions().find((g) => g.name === regionName)?.path ?? null;
+const regionGroup = changeRegions().find((g) => g.name === regionName) ?? null;
+const regionChangePage = regionGroup?.path ?? null;
+// Title and first sentence lead with the plain name and the mid-year figure, as place
+// pages do (src/lib/area-headline.ts): ONS's own row for Wales, the councils' sum for an
+// English region, each labelled as which it is.
+if (!regionGroup) throw new Error(`${regionName}: no region record in change-areas`);
+const headline = areaHeadline(regionGroup.code, regionAreas.map((a) => a.areaCode), regionName);
+const regionTitle = areaTitle(regionName, headline, ["by council"]);
 const regionProse = withArticle(regionName);
-const regionLeadName = regionProse.charAt(0).toUpperCase() + regionProse.slice(1);
 // Answer first (src/lib/meta-description.ts): the figure the page leads with.
 const regionDescription = fitDescription([
-  `${regionLeadName} had ${regionSeries.latest.population.toLocaleString("en-GB")} residents at mid-${regionSeries.latest.year}, the sum of the ONS estimates for its ${regionSeries.areas} councils.`,
+  headlineSentence(regionName, headline),
   [
     `Each council with its Census ethnic groups and projections${horizons.length ? ` to ${Math.max(...horizons)}` : ""}.`,
     `Each council with a full profile.`,
@@ -59,7 +66,7 @@ const isEnglishRegion = regionAreas.every((a) => a.areaCode.startsWith("E"));
 const regionCounties = counties.publicCounties.filter((c) => counties.countyRecords[c.code].districts.some((code) => regionAreas.some((a) => a.areaCode === code)));
 const structuredData = buildHubStructuredData({
   canonicalUrl: buildAbsoluteUrl(buildPublicPlaceRegionPath(regionName)),
-  name: regionListing.title,
+  name: regionTitle,
   description: regionDescription,
   trail: [{ name: "Places", path: "/places/" }, { name: regionName, path: buildPublicPlaceRegionPath(regionName) }],
   items: [
@@ -70,7 +77,7 @@ const structuredData = buildHubStructuredData({
 ---
 
 <BaseLayout
-  title={regionListing.title}
+  title={regionTitle}
   description={regionDescription}
   structuredData={structuredData}
 >
@@ -81,7 +88,7 @@ const structuredData = buildHubStructuredData({
 
   <h1>{regionName}</h1>
   <p class="region-lead">
-    {regionLeadName} had <strong>{regionSeries.latest.population.toLocaleString("en-GB")}</strong> residents at mid-{regionSeries.latest.year}, the sum of the ONS estimates for the {regionSeries.areas} local authorities listed below.
+    <strong>{regionName} population: {headline.population.toLocaleString("en-GB")}</strong> at mid-{headline.year}, {headline.basisWords} ({headline.sourceWords}).
     {" "}{isEnglishRegion
       ? "The boundary is the ONS statistical region, made up of whole local authorities."
       : `The area is the whole of Wales, made up of its ${regionSeries.areas} principal councils.`}
