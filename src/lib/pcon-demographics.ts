@@ -30,6 +30,8 @@ const projData = rawProjections as {
   areas: Record<string, {
     current?: { total_population?: number; groups?: { white_british?: number } };
     projections?: Record<string, { white_british?: number }>;
+    // Only the observed 2021 share is read. The 2031 to 2051 series is not shown anywhere
+    // (tests/no-birthplace-religion-projection.test.ts).
     nativity?: Record<string, { foreignBornPct?: number }>;
   }>;
 };
@@ -48,7 +50,6 @@ export interface PconDemographicsResult {
   wbi2041: number | null;
   wbi2051: number | null;
   foreignBornPct2021: number | null;
-  foreignBornPct2051: number | null;
   notes: string[];
 }
 
@@ -65,12 +66,10 @@ export function getPconDemographics(pconCodeOrEntry: string | PconEntry): PconDe
   let wbi2041Acc = 0;
   let wbi2051Acc = 0;
   let fb2021Acc = 0;
-  let fb2051Acc = 0;
   let wbi2021Weight = 0;
   let wbi2041Weight = 0;
   let wbi2051Weight = 0;
   let fb2021Weight = 0;
-  let fb2051Weight = 0;
   let coverageCount = 0;
 
   for (const la of pcon.constituentLas) {
@@ -102,13 +101,11 @@ export function getPconDemographics(pconCodeOrEntry: string | PconEntry): PconDe
     const wb2041 = publishableValue(proj, 2041, area.wbiPct2041);
     const wb2051 = publishableValue(proj, 2051, proj?.projections?.["2051"]?.white_british);
     const fb2021 = proj?.nativity?.["2021"]?.foreignBornPct;
-    const fb2051 = publishableValue(proj, 2051, proj?.nativity?.["2051"]?.foreignBornPct);
 
     if (wb2021 != null) { wbi2021Acc += wb2021 * weight; wbi2021Weight += weight; }
     if (wb2041 != null) { wbi2041Acc += wb2041 * weight; wbi2041Weight += weight; }
     if (wb2051 != null) { wbi2051Acc += wb2051 * weight; wbi2051Weight += weight; }
     if (fb2021 != null) { fb2021Acc += fb2021 * weight; fb2021Weight += weight; }
-    if (fb2051 != null) { fb2051Acc += fb2051 * weight; fb2051Weight += weight; }
   }
 
   if (coverageCount === 0 || totalWeight === 0) return null;
@@ -130,7 +127,6 @@ export function getPconDemographics(pconCodeOrEntry: string | PconEntry): PconDe
     wbi2041: wbi2041Weight > 0 ? wbi2041Acc / wbi2041Weight : null,
     wbi2051: wbi2051Weight > 0 ? wbi2051Acc / wbi2051Weight : null,
     foreignBornPct2021: fb2021Weight > 0 ? fb2021Acc / fb2021Weight : null,
-    foreignBornPct2051: fb2051Weight > 0 ? fb2051Acc / fb2051Weight : null,
     notes,
   };
 }

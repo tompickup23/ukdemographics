@@ -296,11 +296,6 @@ const structuredData = buildConstituencyStructuredData(pcon, {
           value={demog.foreignBornPct2021 != null ? `${demog.foreignBornPct2021.toFixed(1)}%` : "n/a"}
           label="Foreign-born 2021 (estimated)"
         />
-        <StatCard
-          value={demog.foreignBornPct2051 != null ? `${demog.foreignBornPct2051.toFixed(1)}%` : "n/a"}
-          label="Foreign-born 2051 projected (estimated)"
-          accent="var(--accent-3)"
-        />
       </div>
       {demog.notes.length > 0 && (
         <p class="section-note">{demog.notes.join(" ")}</p>
