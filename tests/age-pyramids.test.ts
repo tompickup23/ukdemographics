@@ -266,7 +266,7 @@ describe("age pyramid chart", () => {
     expect(client.M).toEqual(pyramids.areas[BURNLEY].M);
     expect(client.F).toEqual(pyramids.areas[BURNLEY].F);
     expect(client.scales).toEqual(pyramidScales(p));
-    expect(pyramidClientData(pyramidFor(ENGLAND_AND_WALES)!).englandAndWalesUrl).toBeNull();
+    expect(pyramidClientData(pyramidFor(ENGLAND_AND_WALES)!).suggestions.map((s) => s.slug)).not.toContain("england-and-wales");
   });
 });
 
