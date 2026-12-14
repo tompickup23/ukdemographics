@@ -157,10 +157,20 @@ export function guardrails(oos: OutOfSample) {
   };
 }
 
+function schoolEdition(recorded: string | undefined, source: string): string | null {
+  const fromSource = source.match(/\b(\d{4}\/\d{2})\b/)?.[1] ?? null;
+  if (recorded === undefined) return fromSource;
+  if (!/^\d{4}\/\d{2}$/.test(recorded)) throw new Error(`school-validation.json edition "${recorded}" is not of the form 2025/26`);
+  if (fromSource && fromSource !== recorded) throw new Error(`school-validation.json says edition ${recorded} but its source names ${fromSource}`);
+  return recorded;
+}
+
 /** The School Census check, from school-validation.json's age-specific comparison. */
 export function schoolCheck(raw: unknown): SchoolCheck {
   const s = raw as {
     source?: string;
+    /** Written by validate_schools.mjs from the School Census file's own time_period (December 2026 on). */
+    edition?: string;
     validationStats?: {
       areaCount: number;
       ageSpecificMAE: number;
@@ -175,7 +185,10 @@ export function schoolCheck(raw: unknown): SchoolCheck {
   const source = String(s.source ?? "");
   return {
     source,
-    edition: source.match(/\b(\d{4}\/\d{2})\b/)?.[1] ?? null,
+    // The edition the file records, which validate_schools.mjs reads from the School
+    // Census data; files written before it recorded one (the live v8.0 file) carry the
+    // edition only in their source line, so fall back to that.
+    edition: schoolEdition(s.edition, source),
     areas: v.areaCount,
     mae: v.ageSpecificMAE,
     byGroup,

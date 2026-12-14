@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "description": "Every file the UK Demographics projection model reads that is not in git. Each input names the repo path a script reads, the store that holds the bytes and their sha256. scripts/model/link_inputs.mjs links them into a checkout and fails on a missing file or a changed hash. Committed files under src/data/live are not listed: git pins those.",
-  "updated": "2026-10-12",
+  "updated": "2026-12-14",
   "stores": {
     "asylumstats": {
       "default": "~/asylumstats/data",
@@ -13,6 +13,10 @@
       "env": "UKD_MODEL_STORE_UKD",
       "note": "Gitignored data held in the main UK Demographics checkout, for inputs fetched by this repo's own scripts."
     }
+  },
+  "editions": {
+    "schoolCensus": "dfe_pupils_ethnicity_language_2025_26",
+    "note": "The edition each dated input a v8.1 run reads. editions.schoolCensus names the DfE School Census input that model steps 2.1 and 4.10 read (scripts/model/lib/school-census.mjs); a refresh adds the new input below and changes this id."
   },
   "inputs": [
     {
@@ -470,8 +474,7 @@
       "bytes": 36804390,
       "role": "raw",
       "models": [
-        "v8.0",
-        "v8.1"
+        "v8.0"
       ],
       "publisher": "Department for Education",
       "title": "Schools, pupils and their characteristics 2024/25: spc_pupils_ethnicity_and_language.csv",
@@ -481,7 +484,36 @@
         "integrate_schools_compare.mjs",
         "compute_school_fertility_proxy.mjs"
       ],
-      "note": "The 2025/26 release replaces this for v8.1; add it as a new input with its own hash when the schools refresh lands."
+      "note": "The v8.0 calibration input. v8.1 reads the 2025/26 edition (dfe_pupils_ethnicity_language_2025_26), named in editions.schoolCensus.",
+      "edition": "2024/25",
+      "timePeriod": "202425"
+    },
+    {
+      "id": "dfe_pupils_ethnicity_language_2025_26",
+      "path": "data/raw/dfe_schools/spc_pupils_ethnicity_and_language_2025-26.csv",
+      "store": "ukd",
+      "storePath": "raw/dfe_schools/spc_pupils_ethnicity_and_language_2025-26.csv",
+      "sha256": "7d64ef841b0fcc1e770145206a8be5c153632977b546ad2f04ed3525ef1876d3",
+      "bytes": 60703845,
+      "role": "raw",
+      "models": [
+        "v8.1"
+      ],
+      "publisher": "Department for Education",
+      "title": "Schools, pupils and their characteristics, academic year 2025/26: data set \"Pupil characteristics - number of pupils by ethnicity and language\"",
+      "edition": "2025/26",
+      "timePeriod": "202526",
+      "published": "2026-06-04",
+      "release": "https://explore-education-statistics.service.gov.uk/find-statistics/school-pupils-and-their-characteristics/2025-26",
+      "source": "https://explore-education-statistics.service.gov.uk/data-catalogue/data-set/fa1b1709-09cf-4ab4-a510-f5bdab7d97aa/csv",
+      "obtained": "scripts/fetch/fetch-dfe-pupil-characteristics.mjs, 12 October 2026; fetched again 14 December 2026 with the same sha256 (the release was last updated 16 October 2026)",
+      "obtain": "node scripts/fetch/fetch-dfe-pupil-characteristics.mjs, then move data/raw/dfe_schools/spc_pupils_ethnicity_and_language_2025-26.csv into the ukd store",
+      "usedBy": [
+        "validate_schools.mjs",
+        "integrate_schools_compare.mjs",
+        "compute_school_fertility_proxy.mjs"
+      ],
+      "note": "Holds eleven academic years, 2015/16 to 2025/26; the model reads the newest. Against 2024/25 it adds a byte order mark and the columns pcon_code and pcon_name before phase_type_grouping, so the readers find columns by name. Same 153 local authorities and 20 ethnicity categories as 2024/25."
     },
     {
       "id": "census2001_st101",

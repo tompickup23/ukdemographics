@@ -1,13 +1,16 @@
 /**
  * Integrate DfE school ethnicity + build compare tool data + impact modelling
  *
- * 5: DfE School Census 2024/25 ethnicity by LA — observed annual data
+ * 5: DfE School Census ethnicity by LA, observed annual data. The edition is the
+ *    file's newest time_period (lib/school-census.mjs); --edition <yyyy/yy>, which the
+ *    v8.1 run passes from data/model/INPUTS.json, stops the run on any other edition.
  * 6: Compare data structure — pre-computed comparison metrics
  * 8: Impact modelling — school place demand, housing demand projections
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathFlag } from "./lib/path-flag.mjs";
+import { readSchoolCensus } from "./lib/school-census.mjs";
 
 const DFE_CSV = pathFlag("--dfe", "/tmp/data/spc_pupils_ethnicity_and_language.csv");
 const SITE_OUTPUT = pathFlag("--file", "src/data/live/ethnic-projections.json");
@@ -17,8 +20,16 @@ const existing = JSON.parse(readFileSync(SITE_OUTPUT, "utf8"));
 // 5: DfE SCHOOL ETHNICITY
 // ============================================================
 console.log("5: Parsing DfE school ethnicity...");
-const csv = readFileSync(DFE_CSV, "utf8");
-const lines = csv.split("\n").filter(l => l.trim());
+const editionArg = process.argv.indexOf("--edition");
+let census;
+try {
+  census = readSchoolCensus(DFE_CSV, { edition: editionArg === -1 ? undefined : process.argv[editionArg + 1] });
+} catch (e) {
+  console.error(e.message);
+  process.exit(2);
+}
+const EDITION = census.edition;
+console.log(`  DfE School Census ${EDITION}`);
 
 const ethMap = {
   "White - White British": "White British",
@@ -37,14 +48,9 @@ const ethMap = {
 };
 
 const schoolData = {};
-for (let i = 1; i < lines.length; i++) {
-  const cols = lines[i].split(",");
-  if (cols[0] !== "202425" || cols[2] !== "Local authority") continue;
-  if (cols[10] !== "Total") continue;
-
-  const laCode = cols[9];
-  const ethnicity = cols[11];
-  const headcount = parseInt(cols[13]) || 0;
+for (const { laCode, phase, ethnicity, language, headcount } of census.rows) {
+  // Language is split only on the all-ethnicity row, which maps to no group.
+  if (phase !== "Total" || language !== "Total") continue;
   const group = ethMap[ethnicity];
   if (!group || !laCode.startsWith("E")) continue;
 
@@ -59,7 +65,7 @@ for (const [code, area] of Object.entries(existing.areas)) {
   if (!school || school.total < 100) continue;
 
   area.schoolEthnicity = {
-    year: "2024/25",
+    year: EDITION,
     totalPupils: school.total,
     groups: {}
   };
@@ -128,7 +134,7 @@ for (const [code, area] of Object.entries(existing.areas)) {
       projectedMinorityPupils2041Pct: Math.round((100 - (wb2041 * 0.9)) * 10) / 10, // Schools diversify faster
       ealDemandGrowthPp: eal1dp,
       implication: area.schoolEthnicity
-        ? `The minority pupil share exceeds the minority resident share by ${eal1dp}pp (DfE School Census 2024/25 against Census 2021), ${ealDemandGrowth > 10 ? "above" : "below"} the 10pp line this site uses to flag EAL demand.`
+        ? `The minority pupil share exceeds the minority resident share by ${eal1dp}pp (DfE School Census ${EDITION} against Census 2021), ${ealDemandGrowth > 10 ? "above" : "below"} the 10pp line this site uses to flag EAL demand.`
         : "No DfE School Census data for this area, so the gap between the minority pupil share and the minority resident share is not measured here."
     },
     housingDemand: {

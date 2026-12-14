@@ -1,12 +1,12 @@
 /**
- * Validate ethnic projections against DfE School Census 2024/25.
+ * Validate ethnic projections against the DfE School Census.
  *
  * The school census is the ONLY annual inter-censal ethnic signal at LA level.
- * Children in primary school (ages 4-10) in 2024/25 were born 2014-2020.
- * Children in secondary school (ages 11-15) in 2024/25 were born 2009-2013.
- *
- * This script compares our Census 2021 ethnic composition of children
- * against the observed DfE 2024/25 school enrollment by ethnicity.
+ * This script compares our Census 2021 ethnic composition of children (ages 4-15)
+ * against the observed DfE school enrolment by ethnicity in the edition read.
+ * v8.0 read 2024/25; v8.1 reads the edition declared in data/model/INPUTS.json
+ * (editions.schoolCensus). The edition written to the output, and printed by the
+ * methodology, is read from the file's newest time_period (lib/school-census.mjs).
  *
  * If our projections claim 30% Asian children in Burnley but schools show 35%,
  * the CCRs for young cohorts need adjustment.
@@ -21,6 +21,8 @@
  *                         --geography 2023 --fallback rm032, so the calibration covers
  *                         the authorities v8.0 did not model
  *   --dfe <file>          DfE pupils by ethnicity CSV (default data/raw/dfe_schools/spc_pupils_ethnicity_and_language.csv)
+ *   --edition <yyyy/yy>   the edition the run declares (v8.1: from INPUTS.json); a file
+ *                         of any other edition stops the run
  *   --projections <file>  the site file read for names and totals (default src/data/live/ethnic-projections.json)
  *   --output <file>       where to write (default src/data/live/school-validation.json);
  *                         point it at a scratch file until the result is to be published
@@ -29,14 +31,15 @@
  */
 import { existsSync, lstatSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { readSchoolCensus } from "./lib/school-census.mjs";
 
 const argv = process.argv.slice(2);
 const FLAGS = {};
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   const [name, inline] = a.startsWith("--") ? a.slice(2).split("=", 2) : [null];
-  if (!["base", "dfe", "projections", "output"].includes(name)) {
-    console.error(`unknown argument "${a}" (flags: --base, --dfe, --projections, --output)`);
+  if (!["base", "dfe", "edition", "projections", "output"].includes(name)) {
+    console.error(`unknown argument "${a}" (flags: --base, --dfe, --edition, --projections, --output)`);
     process.exit(2);
   }
   const value = inline ?? argv[++i];
@@ -108,23 +111,22 @@ const ETH_MAP_DETAIL = {
 };
 
 console.log("Loading DfE school census data...");
-const csv = readFileSync(DFE_CSV, "utf8");
-const lines = csv.split("\n").filter(l => l.trim());
+let census;
+try {
+  census = readSchoolCensus(DFE_CSV, { edition: FLAGS.edition });
+} catch (e) {
+  console.error(e.message);
+  process.exit(2);
+}
+const EDITION = census.edition;
+console.log(`  DfE School Census ${EDITION} (newest of ${census.years.length} years in ${path.basename(DFE_CSV)})`);
 
-// Parse school data by LA, phase, and year
-// phase_type_grouping column (index 10): Total, State-funded primary, State-funded secondary, etc.
+// Parse school data by LA and phase, for the newest year in the file.
+// phase_type_grouping: Total, State-funded primary, State-funded secondary, etc.
 // We want 'Total' for all schools and also primary/secondary separately
 const schoolByLA = {};  // code → { total, groups, primary: {total, groups}, secondary: {total, groups} }
 
-for (let i = 1; i < lines.length; i++) {
-  const cols = lines[i].split(",");
-  if (cols[0] !== "202425" || cols[2] !== "Local authority") continue;
-
-  const laCode = cols[9]?.trim();
-  const phase = cols[10]?.trim();
-  const ethnicity = cols[11]?.trim();
-  const language = cols[12]?.trim();
-  const headcount = parseInt(cols[13]) || 0;
+for (const { laCode, phase, ethnicity, language, headcount } of census.rows) {
 
   // Only total language (not split by English/other)
   if (language !== "Total") continue;
@@ -218,7 +220,7 @@ function getCensusChildEthnicity(areaCode) {
   return { total, groups: pcts };
 }
 
-// Compare: for each LA, compare Census 2021 child ethnic shares with DfE 2024/25
+// Compare: for each LA, compare Census 2021 child ethnic shares with the DfE edition read
 const validationResults = [];
 const groups = ["white_british", "white_other", "asian", "black", "mixed", "other"];
 // Separate error tracking for age-specific (proper) and total-pop (naive) comparisons
@@ -252,7 +254,7 @@ for (const [code, area] of Object.entries(projections.areas)) {
   // Get age-specific Census data
   const censusChildren = getCensusChildEthnicity(code);
 
-  // Proper comparison: school 2024/25 vs Census 2021 ages 4-15
+  // Proper comparison: school census vs Census 2021 ages 4-15
   for (const g of groups) {
     const schoolPct = classifiedTotal > 0 ? Math.round(((school.groups[g] || 0) / classifiedTotal) * 1000) / 10 : 0;
     const censusPopPct = area.current.groups[g] || 0;
@@ -327,7 +329,7 @@ const stats = {
   ageSpecificRMSE: rmse(errors.ageSpecific),
   totalPopMAE: mae(errors.totalPop),
   totalPopRMSE: rmse(errors.totalPop),
-  note: "Age-specific comparison (Census 2021 ages 4-15 vs DfE 2024/25) is the valid comparison. Total-pop comparison is provided for context only — it shows the expected structural gap between younger and older cohorts.",
+  note: `Age-specific comparison (Census 2021 ages 4-15 vs DfE ${EDITION}) is the valid comparison. Total-pop comparison is provided for context only. It shows the expected structural gap between younger and older cohorts.`,
   byGroupAgeSpecific: {},
   byGroupTotalPop: {}
 };
@@ -395,10 +397,13 @@ stats.national = {
   blackPct: Math.round(natBlack / natPupils * 1000) / 10
 };
 
+// Years from Census 2021 to the start of the academic year read (3 for 2024/25, as v8.0 said).
+const YEARS_AFTER = Number(EDITION.slice(0, 4)) - 2021;
 const output = {
   generatedAt: new Date().toISOString(),
-  source: "DfE School Census 2024/25 (spc_pupils_ethnicity_and_language.csv)",
-  methodology: "Primary comparison: Census 2021 ethnic composition of ages 4-15 vs DfE 2024/25 school enrollment by LA (like-for-like). Secondary comparison: Census 2021 total population vs schools (shows structural age gap). The age-specific comparison validates whether our Census-derived ethnic base for young cohorts aligns with independently observed school data 3 years later. A 3-year gap (Census 2021 → DfE 2024/25) means some divergence is expected from births, migration, and demographic change since the Census.",
+  source: `DfE School Census ${EDITION} (${path.basename(DFE_CSV)})`,
+  edition: EDITION,
+  methodology: `Primary comparison: Census 2021 ethnic composition of ages 4-15 vs DfE ${EDITION} school enrollment by LA (like-for-like). Secondary comparison: Census 2021 total population vs schools (shows structural age gap). The age-specific comparison validates whether our Census-derived ethnic base for young cohorts aligns with independently observed school data ${YEARS_AFTER} years later. A ${YEARS_AFTER}-year gap (Census 2021 → DfE ${EDITION}) means some divergence is expected from births, migration, and demographic change since the Census.`,
   validationStats: stats,
   areas: validationResults
 };
@@ -413,13 +418,13 @@ writeFileSync(OUTPUT, JSON.stringify(output, null, 2), "utf8");
 console.log(`\nSchool Census Validation Summary`);
 console.log(`================================`);
 console.log(`Areas compared: ${stats.areaCount}`);
-console.log(`\nAge-specific (Census 2021 ages 4-15 vs DfE 2024/25):`);
+console.log(`\nAge-specific (Census 2021 ages 4-15 vs DfE ${EDITION}):`);
 console.log(`  MAE: ${stats.ageSpecificMAE}pp | RMSE: ${stats.ageSpecificRMSE}pp`);
 console.log(`  By group:`);
 for (const g of groups) {
   console.log(`    ${g}: MAE ${stats.byGroupAgeSpecific[g].mae}pp`);
 }
-console.log(`\nTotal-pop (Census 2021 all ages vs DfE 2024/25) — structural gap expected:`);
+console.log(`\nTotal-pop (Census 2021 all ages vs DfE ${EDITION}), structural gap expected:`);
 console.log(`  MAE: ${stats.totalPopMAE}pp | RMSE: ${stats.totalPopRMSE}pp`);
 console.log(`  By group:`);
 for (const g of groups) {
