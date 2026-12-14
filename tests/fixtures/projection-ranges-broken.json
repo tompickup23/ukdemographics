@@ -1,0 +1,99 @@
+{
+  "_comment": "Broken on purpose: a London borough labelled with the stratum outside London, which would print a stated level for it. tests/projection-ranges.test.ts checks the build refuses it.",
+  "rangesMeta": {
+    "method": "conformal-backtest-2011-2021",
+    "groups": [
+      "white_british",
+      "white_other",
+      "asian",
+      "black",
+      "mixed",
+      "other"
+    ],
+    "years": [
+      2031,
+      2041
+    ],
+    "strata": {
+      "rest": {
+        "level": 80,
+        "areas": 285,
+        "calibratedOn": "England and Wales outside London"
+      },
+      "london": {
+        "level": null,
+        "areas": 33,
+        "calibratedOn": "London boroughs"
+      }
+    },
+    "horizonRule": "Fixture text: the 2041 range assumes the error grows in a straight line with the number of years projected.",
+    "shelfLife": "Fixture text: these ranges stand until the next model run.",
+    "source": {
+      "fixture": true,
+      "script": "none",
+      "options": {},
+      "inputSha256": null
+    }
+  },
+  "areas": {
+    "E09000030": {
+      "ranges": {
+        "stratum": "rest",
+        "years": {
+          "2031": {
+            "white_british": {
+              "low": 13.7,
+              "high": 18.05
+            },
+            "white_other": {
+              "low": 11.69,
+              "high": 15.73
+            },
+            "asian": {
+              "low": 47.01,
+              "high": 54.83
+            },
+            "black": {
+              "low": 7.25,
+              "high": 10.5
+            },
+            "mixed": {
+              "low": 4.73,
+              "high": 7.41
+            },
+            "other": {
+              "low": 4.47,
+              "high": 7.09
+            }
+          },
+          "2041": {
+            "white_british": {
+              "low": 7.28,
+              "high": 14.4
+            },
+            "white_other": {
+              "low": 6.93,
+              "high": 13.91
+            },
+            "asian": {
+              "low": 47.47,
+              "high": 63.76
+            },
+            "black": {
+              "low": 6.96,
+              "high": 13.96
+            },
+            "mixed": {
+              "low": 4.23,
+              "high": 9.97
+            },
+            "other": {
+              "low": 4.98,
+              "high": 11.09
+            }
+          }
+        }
+      }
+    }
+  }
+}
