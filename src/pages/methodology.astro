@@ -65,7 +65,7 @@ const londonWording = ranges ? rangeWording("london", ranges.meta) : null;
       <caption>Out-of-sample forecast error, Census 2021 target, {g.areas} areas</caption>
       <thead><tr><th scope="col">Group</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">RMSE</th></tr></thead>
       <tbody>
-        {ev.rows.map((r) => <tr><th scope="row">{r.label}</th><td>{r.mae}</td><td>{r.bias}</td><td>{r.rmse}</td></tr>)}
+        {ev.rows.map((r, i) => <>{i > 0 && " "}<tr><th scope="row">{r.label}</th><td>{r.mae}</td><td>{r.bias}</td><td>{r.rmse}</td></tr></>)}
       </tbody>
     </table>
 
