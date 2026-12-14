@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T11:37:14.373Z",
+  "generatedAt": "2026-12-14T11:52:26.100Z",
   "source": "DfE School Census 2025/26 (spc_pupils_ethnicity_and_language_2025-26.csv)",
   "edition": "2025/26",
   "methodology": "Primary comparison: Census 2021 ethnic composition of ages 4-15 vs DfE 2025/26 school enrollment by LA (like-for-like). Secondary comparison: Census 2021 total population vs schools (shows structural age gap). The age-specific comparison validates whether our Census-derived ethnic base for young cohorts aligns with independently observed school data 4 years later. A 4-year gap (Census 2021 → DfE 2025/26) means some divergence is expected from births, migration, and demographic change since the Census.",
@@ -6133,8 +6133,8 @@
         },
         "white_other": {
           "schoolPct": 3.8,
-          "censusPopPct": 3.24,
-          "gapPp": 0.6
+          "censusPopPct": 3.25,
+          "gapPp": 0.5
         },
         "asian": {
           "schoolPct": 5.1,
@@ -6153,7 +6153,7 @@
         },
         "other": {
           "schoolPct": 3.7,
-          "censusPopPct": 1.59,
+          "censusPopPct": 1.6,
           "gapPp": 2.1
         }
       },
@@ -6628,17 +6628,17 @@
       "comparisonTotalPop": {
         "white_british": {
           "schoolPct": 66.1,
-          "censusPopPct": 80.46,
+          "censusPopPct": 80.47,
           "gapPp": -14.4
         },
         "white_other": {
           "schoolPct": 12.8,
-          "censusPopPct": 9.84,
+          "censusPopPct": 9.85,
           "gapPp": 3
         },
         "asian": {
           "schoolPct": 5.5,
-          "censusPopPct": 3.54,
+          "censusPopPct": 3.53,
           "gapPp": 2
         },
         "black": {
@@ -7268,12 +7268,12 @@
         },
         "black": {
           "schoolPct": 3.5,
-          "censusPopPct": 1.06,
-          "gapPp": 2.4
+          "censusPopPct": 1.05,
+          "gapPp": 2.5
         },
         "mixed": {
           "schoolPct": 7.1,
-          "censusPopPct": 2.77,
+          "censusPopPct": 2.78,
           "gapPp": 4.3
         },
         "other": {
@@ -8258,22 +8258,22 @@
         },
         "white_other": {
           "schoolPct": 13.9,
-          "censusPopPct": 10.86,
+          "censusPopPct": 10.87,
           "gapPp": 3
         },
         "asian": {
           "schoolPct": 8.5,
-          "censusPopPct": 5.28,
+          "censusPopPct": 5.27,
           "gapPp": 3.2
         },
         "black": {
           "schoolPct": 8.9,
-          "censusPopPct": 4.85,
-          "gapPp": 4.1
+          "censusPopPct": 4.86,
+          "gapPp": 4
         },
         "mixed": {
           "schoolPct": 7.4,
-          "censusPopPct": 2.85,
+          "censusPopPct": 2.84,
           "gapPp": 4.6
         },
         "other": {
@@ -16128,7 +16128,7 @@
       "comparisonTotalPop": {
         "white_british": {
           "schoolPct": 88.9,
-          "censusPopPct": 93.86,
+          "censusPopPct": 93.87,
           "gapPp": -5
         },
         "white_other": {
@@ -16143,18 +16143,18 @@
         },
         "black": {
           "schoolPct": 0.8,
-          "censusPopPct": 0.29,
+          "censusPopPct": 0.28,
           "gapPp": 0.5
         },
         "mixed": {
           "schoolPct": 3,
-          "censusPopPct": 1.17,
+          "censusPopPct": 1.16,
           "gapPp": 1.8
         },
         "other": {
           "schoolPct": 0.5,
-          "censusPopPct": 0.35,
-          "gapPp": 0.2
+          "censusPopPct": 0.36,
+          "gapPp": 0.1
         }
       },
       "primaryComparison": {
@@ -16268,8 +16268,8 @@
         },
         "black": {
           "schoolPct": 1.4,
-          "censusPopPct": 1.34,
-          "gapPp": 0.1
+          "censusPopPct": 1.35,
+          "gapPp": 0
         },
         "mixed": {
           "schoolPct": 4.4,
@@ -16278,7 +16278,7 @@
         },
         "other": {
           "schoolPct": 0.5,
-          "censusPopPct": 0.51,
+          "censusPopPct": 0.52,
           "gapPp": 0
         }
       },
@@ -16706,7 +16706,7 @@
     }
   ],
   "base": {
-    "file": "/Users/tompickup/ukdemographics/.claude/worktrees/findings-headline-fixes-662466/data/model/v81/inputs/base_single_year_2021_v81.json",
+    "file": "data/model/v81/inputs/base_single_year_2021_v81.json",
     "source": "Census 2021 custom dataset (single year of age by 20 ethnic groups by sex), 302 authorities observed directly, of which 1 April 2023 unitaries are sums of their 2022 districts; 16 authorities estimated from Census 2021 RM032 and TS009 by IPF.",
     "estimatedAreas": [
       "E06000017",
