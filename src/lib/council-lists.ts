@@ -20,7 +20,8 @@ import rawDensity from "../data/live/ons-mye5-density.json";
 import { ENGLAND, ENGLAND_AND_WALES, WALES, getGroup, groupsOfType, siteMembersOf } from "./areas/registry";
 import { canReport } from "./areas/dataset-coverage";
 import { CHANGE_SOURCE_LINE, changeFor, changeOnsName, changePath, partsBetween } from "./population-change";
-import { buildPlacePath, getPublicPlaceAreas, registryPlaceOf } from "./site";
+import { buildPlacePath, buildPublicPlaceRegionSlug, getPublicPlaceAreas, registryPlaceOf } from "./site";
+import { withArticle } from "./place-comparisons";
 import { formatPlaceCount } from "./coverage";
 import {
   CHANGE_LIST_CSV,
@@ -132,6 +133,25 @@ export const LIST_REGIONS: string[] = [
   ...groupsOfType("region").filter((g) => g.code.startsWith("E12")).map((g) => g.name),
   getGroup(WALES)!.name
 ];
+
+export interface ListRegionOption {
+  /** The name the filter shows and the table's region column holds. */
+  name: string;
+  /** The region page's slug, for example "north-west": what ?region= is set to. */
+  slug: string;
+  /** The ONS code, for example "E12000002" or "W92000004", which ?region= also accepts. */
+  code: string;
+}
+
+/**
+ * The filter's options with the two other forms ?region= accepts. The list page's script
+ * reads ?region= on load and sets the filter only when the value is one of these names,
+ * slugs or codes; anything else is ignored and every council is shown.
+ */
+export const LIST_REGION_OPTIONS: ListRegionOption[] = [
+  ...groupsOfType("region").filter((g) => g.code.startsWith("E12")),
+  getGroup(WALES)!
+].map((g) => ({ name: g.name, slug: buildPublicPlaceRegionSlug(g.name), code: g.code }));
 
 // ---------------------------------------------------------------------------
 // Figures.
@@ -452,3 +472,34 @@ const medianAge: ListSpec = (() => {
 
 export const LISTS: Record<ListKey, ListSpec> = { population, change, density: densityList, medianAge };
 export const LIST_KEYS = Object.keys(LISTS) as ListKey[];
+
+export interface CouncilListLink {
+  key: ListKey;
+  href: string;
+  /** Says what the reader gets: the measure, every council, A to Z. Never a ranking word. */
+  text: string;
+}
+
+/**
+ * Links to the four lists, for place, region and county pages. With a region name, each
+ * link opens its list with the region filter set (?region=<slug>) and its text names the
+ * region; the list itself still holds every council, so with no script it shows them all.
+ * A region the filter does not offer stops the build.
+ */
+export function councilListLinks(regionName?: string): CouncilListLink[] {
+  let query = "";
+  let where = "";
+  if (regionName) {
+    const option = LIST_REGION_OPTIONS.find((o) => o.name === regionName);
+    if (!option) throw new Error(`council-lists: ${regionName} is not a region the lists can be filtered to`);
+    query = `?region=${option.slug}`;
+    where = ` in ${withArticle(option.name)}`;
+  }
+  const text: Record<ListKey, string> = {
+    population: `Population of every council${where}, A to Z`,
+    change: `Change since ${MID(LIST_BASE_YEAR)} for every council${where}, A to Z`,
+    density: `People per square kilometre in every council${where}, A to Z`,
+    medianAge: `Median age of every council${where}, A to Z`,
+  };
+  return LIST_KEYS.map((key) => ({ key, href: `${LISTS[key].path}${query}`, text: text[key] }));
+}

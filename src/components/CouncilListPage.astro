@@ -5,11 +5,16 @@
  * script; a small inline script adds a region filter and a name filter, which hide rows
  * and never reorder them. Nothing on the page orders councils by a value (R631 working
  * decision, 14 December 2026) and there is no sort control.
+ *
+ * ?region=<slug, code or name> sets the region filter on load when the value is one of the
+ * filter's options (LIST_REGION_OPTIONS) and is ignored otherwise; changing the region
+ * writes it back with history.replaceState. The canonical URL carries no parameter, and
+ * with no script every council is shown whatever the address says.
  */
 import DatasetHub from "./DatasetHub.astro";
 import DistributionChart from "./DistributionChart.astro";
 import { fitDescription } from "../lib/meta-description";
-import { LISTS, LIST_COUNCILS, LIST_KEYS, LIST_REGIONS, PUBLISHED_ISO, SOURCE_URL, LIST_YEAR, LIST_BASE_YEAR, type ListKey } from "../lib/council-lists";
+import { LISTS, LIST_COUNCILS, LIST_KEYS, LIST_REGION_OPTIONS, PUBLISHED_ISO, SOURCE_URL, LIST_YEAR, LIST_BASE_YEAR, type ListKey } from "../lib/council-lists";
 import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../lib/site";
 
 interface Props { list: ListKey }
@@ -97,7 +102,7 @@ const structuredData: StructuredDataNode[] = [
       <label for={`${spec.key}-region`}>Region</label>
       <select id={`${spec.key}-region`} data-cl-region>
         <option value="">All regions and Wales</option>
-        {LIST_REGIONS.map((r) => <option value={r}>{r}</option>)}
+        {LIST_REGION_OPTIONS.map((r) => <option value={r.name} data-slug={r.slug} data-code={r.code}>{r.name}</option>)}
       </select>
     </div>
     <div class="cl-field">
@@ -176,7 +181,28 @@ const structuredData: StructuredDataNode[] = [
         ? "Showing " + shown + " of " + rows.length + " councils, A to Z." + (shown === 0 ? " No council matches: clear the name or choose another region." : "")
         : "";
     }
-    region.addEventListener("change", apply);
+    // ?region= on load: the option's slug, ONS code or name, any case; anything else is ignored.
+    var wanted = "";
+    try { wanted = (new URLSearchParams(location.search).get("region") || "").trim().toLowerCase(); } catch (e) {}
+    if (wanted) {
+      for (var j = 0; j < region.options.length; j++) {
+        var o = region.options[j];
+        if (o.value && (o.value.toLowerCase() === wanted || (o.getAttribute("data-slug") || "") === wanted || (o.getAttribute("data-code") || "").toLowerCase() === wanted)) {
+          region.value = o.value;
+          break;
+        }
+      }
+    }
+    function remember() {
+      if (!window.history || !history.replaceState) return;
+      var params = new URLSearchParams(location.search);
+      var chosen = region.options[region.selectedIndex];
+      var slug = chosen && chosen.value ? chosen.getAttribute("data-slug") : "";
+      if (slug) params.set("region", slug); else params.delete("region");
+      var q = params.toString();
+      history.replaceState(history.state, "", location.pathname + (q ? "?" + q : "") + location.hash);
+    }
+    region.addEventListener("change", function () { apply(); remember(); });
     name.addEventListener("input", apply);
     apply();
   })();

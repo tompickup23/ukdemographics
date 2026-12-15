@@ -16,6 +16,7 @@ import { CHANGE_BASE_YEAR } from '../../../lib/population-change';
 import { joinList } from '../../../lib/search-listing';
 import { fitDescription } from '../../../lib/meta-description';
 import { areaHeadline, areaTitle, headlineFigure } from '../../../lib/area-headline';
+import { councilListLinks } from '../../../lib/council-lists';
 export function getStaticPaths() { return publicCounties.map(c=>({params:{county:countyPath(c.name).split('/')[3]},props:{code:c.code}})); }
 const {code}=Astro.props;
 const county=countyRecords[code], frame=countyFrame(code), series=countyPopulation[code].series;
@@ -43,6 +44,10 @@ const structuredData=[{'@context':'https://schema.org','@type':'Dataset',name:ti
 const districtNames=frame.core.map(c=>{const a=getPublicPlaceAreas().find(p=>p.areaCode===c)!;return plainPlaceName(a.areaCode,a.areaName);});
 if(frame.core.length!==county.districts.length||frame.core.some(c=>!county.districts.includes(c))) throw new Error(`${code}: the map's districts differ from the county record's`);
 const changePage=changeCounties().find(g=>g.code===code)?.path??null;
+// The council lists (R632), unfiltered as on place pages: a county council area is not one
+// of the filter's options, and its region is not the county (manager's recommendation,
+// 15 December 2026, owner confirms at merge).
+const councilLists=councilListLinks();
 const measures=[{key:'total' as const,label:'All residents'},...ETHNIC_PALETTE];
 ---
 <BaseLayout title={title} description={description} structuredData={structuredData}>
@@ -53,6 +58,7 @@ const measures=[{key:'total' as const,label:'All residents'},...ETHNIC_PALETTE];
     {frame.note&&<p class="scope-note">{frame.note}</p>}</header>
   <p>{countyPopulationSummary(code)} Source: <a href={countyPopulationSource.sourceUrl}>{MYE_SOURCE_LINE}</a>.</p>
   {changePage&&<p class="county-change-link"><a href={changePage}>Population change in {county.name}</a>: births, deaths and moves within and in and out of the UK, each year since mid-{CHANGE_BASE_YEAR}, added up over the districts.</p>}
+  <ul class="county-lists" aria-label="Every council in England and Wales on one measure">{councilLists.map(l=><li><a href={l.href}>{l.text}</a></li>)}</ul>
   <div class="stat-card-row">
     <StatCard value={n(series['2025'])} label="Residents, mid-2025" note="ONS MYE4 estimate" />
     <StatCard value={n(county.census['2021'].published.total)} label="Residents, Census 2021 ethnicity table" note="ONS TS021 county row" />
@@ -80,6 +86,8 @@ const measures=[{key:'total' as const,label:'All residents'},...ETHNIC_PALETTE];
 <style>
   header { margin-bottom:1.5rem; } h1 { margin-bottom:.3rem; }
   .county-lead { font-size:1.05rem; }
+  .county-lists { margin:0 0 1rem; padding-left:1.1rem; display:grid; gap:.15rem; font-size:.88rem; line-height:1.5; }
+  .county-lists li { padding-block:.15rem; }
   .scope-note { padding:1rem; border-left:3px solid var(--accent); background:var(--panel); }
   section { margin-block:2rem; } p { max-width:78ch; }
   .table-wrap { overflow-x:auto; max-width:100%; }

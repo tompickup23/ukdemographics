@@ -115,4 +115,91 @@ test.describe("council lists", () => {
       expect(min, `${list.path}: "${where}"`).toBeGreaterThanOrEqual(12);
     }
   });
+
+  test("opens with the region filter set by ?region=, and ignores a value it does not offer", async ({ page }) => {
+    await page.goto("/population/by-council/");
+    const all = await visibleRows(page).count();
+    const regionOf = () => page.locator(".cl-table tbody tr:visible td.cl-region-col").allInnerTexts();
+
+    // A slug, an ONS code and a name each set the filter.
+    for (const [value, name] of [["wales", "Wales"], ["E12000002", "North West"], ["North%20West", "North West"]]) {
+      await page.goto(`/population-density/by-council/?region=${value}`);
+      await expect(page.getByLabel("Region")).toHaveValue(name);
+      const regions = await regionOf();
+      expect(regions.length).toBeGreaterThan(5);
+      expect(new Set(regions)).toEqual(new Set([name]));
+      const shown = await names(page);
+      expect(shown).toEqual([...shown].sort((a, b) => a.localeCompare(b)));
+      await expect(page.locator("[data-cl-status]")).toContainText(`Showing ${shown.length} of ${all} councils`);
+    }
+
+    // Anything else is ignored: every council shown, no status.
+    for (const value of ["nowhere", "Lancashire", "%3Cscript%3E", ""]) {
+      await page.goto(`/median-age/by-council/?region=${value}`);
+      await expect(page.getByLabel("Region")).toHaveValue("");
+      expect(await visibleRows(page).count()).toBe(all);
+      await expect(page.locator("[data-cl-status]")).toBeEmpty();
+    }
+
+    // Changing the filter writes the slug to the address; clearing it takes the parameter away.
+    await page.goto("/population-change/by-council/?region=wales");
+    await page.getByLabel("Region").selectOption("London");
+    await expect(page).toHaveURL(/\/population-change\/by-council\/\?region=london$/);
+    await page.getByLabel("Region").selectOption("");
+    await expect(page).toHaveURL(/\/population-change\/by-council\/$/);
+    expect(await visibleRows(page).count()).toBe(all);
+
+    // The canonical address never carries the parameter.
+    await page.goto("/population/by-council/?region=wales");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/population\/by-council\/$/);
+  });
+
+  test("shows every council with no script, whatever ?region= says", async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+    const page = await context.newPage();
+    await page.goto("/population/by-council/?region=wales");
+    const rows = await page.locator(".cl-table tbody tr").count();
+    expect(await visibleRows(page).count()).toBe(rows);
+    expect(rows).toBeGreaterThan(300);
+    await context.close();
+  });
+
+  // The place, region and county pages each carry a link to every list. A place page's
+  // links and a county page's are unfiltered; a region page's set its own region.
+  const PAGES_WITH_LINKS = [
+    { path: "/places/burnley/", query: "", where: "" },
+    { path: "/places/regions/north-west/", query: "?region=north-west", where: " in the North West" },
+    { path: "/places/regions/wales/", query: "?region=wales", where: " in Wales" },
+    { path: "/places/counties/lancashire/", query: "", where: "" },
+  ];
+  for (const p of PAGES_WITH_LINKS) {
+    test(`links to the four lists from ${p.path}`, async ({ page }) => {
+      await page.goto(p.path);
+      for (const list of LISTS) {
+        const link = page.locator(`a[href="${list.path}${p.query}"]`);
+        await expect(link, list.path).toHaveCount(1);
+        await expect(link).toBeVisible();
+        await expect(link).toContainText(`every council${p.where}, A to Z`);
+      }
+      expect(await overflow(page)).toBeLessThanOrEqual(2);
+      // The links' text is 12 px or more, and axe passes on them in both colour schemes.
+      const lists = page.locator(".place-answer-lists, .region-lists, .county-lists");
+      await expect(lists).toHaveCount(1);
+      const px = await lists.locator("a").evaluateAll((as) => Math.min(...as.map((a) => parseFloat(getComputedStyle(a).fontSize))));
+      expect(px).toBeGreaterThanOrEqual(12);
+      for (const scheme of ["light", "dark"] as const) {
+        await page.emulateMedia({ colorScheme: scheme });
+        const result = await new AxeBuilder({ page }).include(".place-answer-lists, .region-lists, .county-lists").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+        expect(result.violations.map((v) => `${scheme} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join("; ")}`)).toEqual([]);
+      }
+    });
+  }
+
+  test("a region page's link opens its list filtered to that region", async ({ page }) => {
+    await page.goto("/places/regions/wales/");
+    await page.locator('a[href="/median-age/by-council/?region=wales"]').click();
+    await expect(page).toHaveURL(/\/median-age\/by-council\/\?region=wales$/);
+    await expect(page.getByLabel("Region")).toHaveValue("Wales");
+    expect(new Set(await page.locator(".cl-table tbody tr:visible td.cl-region-col").allInnerTexts())).toEqual(new Set(["Wales"]));
+  });
 });
