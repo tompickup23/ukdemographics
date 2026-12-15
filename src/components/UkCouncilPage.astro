@@ -10,6 +10,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
 import CiteThisPage from "./CiteThisPage.astro";
 import StatCard from "./StatCard.astro";
+import LifeExpectancy from "./LifeExpectancy.astro";
 import { PYRAMID_ACCURACY_NOTE, PYRAMID_BASE_YEAR, PYRAMID_HUB_PATH, PYRAMID_LATEST_YEAR, UK_PYRAMID_SOURCE_DATA } from "../lib/age-pyramid";
 import {
   BAND_LABELS,
@@ -214,6 +215,8 @@ const structuredData: StructuredDataNode[] = [
         gives ONS's own published median age (table MYE6), to one decimal place, for every council in England and Wales.
       </p>
     </section>
+
+    <LifeExpectancy code={code} name={c.name} sectionClass="ukc-section" listLink={false} />
 
     <section class="ukc-section" id="ukc-not-here" aria-labelledby="ukc-not-title">
       <h2 id="ukc-not-title">What this page does not have, and why</h2>

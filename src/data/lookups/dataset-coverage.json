@@ -348,6 +348,13 @@
    "count": 318,
    "note": "ONS internal migration tables T1 and T2: moves within the UK for each council by area every year from mid-2012, and between each pair of councils in the latest year. Scotland and Northern Ireland appear as whole countries only."
   },
+  "life-expectancy": {
+   "level": "council",
+   "extent": "K02000001",
+   "councils": "partial",
+   "count": 359,
+   "note": "ONS, Life expectancy for local areas of the UK, table 1: every UK council except Isles of Scilly and City of London, which ONS excludes because of insufficient population counts, with ONS's own rows for the English regions, the four countries and the United Kingdom. Medians and rates from the publisher only: no larger area is worked from councils."
+  },
   "population-change": {
    "level": "council",
    "extent": "K04000001",

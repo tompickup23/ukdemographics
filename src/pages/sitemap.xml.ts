@@ -9,6 +9,7 @@ import { CHANGE_HUB_PATH, CHANGE_PUBLISHED_ISO } from "../lib/population-change"
 import { DATASET_HUB_FILES, DATASET_HUB_PATHS } from "../lib/dataset-hub-paths";
 import { COUNCIL_LIST_FILES, COUNCIL_LIST_PATHS } from "../lib/council-list-paths";
 import { PUBLISHED_ISO as LIST_PUBLISHED_ISO } from "../lib/council-lists";
+import { LE_RELEASED_ISO } from "../lib/life-expectancy";
 import { FLOWS_HUB_PATH } from "../lib/migration-flows";
 import { CEREMONIAL_INDEX_PATH, COMBINED_INDEX_PATH, isGroupedChangePath } from "../lib/grouped-areas";
 import councilPyramidPages from "../data/lookups/council-pyramid-pages.json";
@@ -67,6 +68,9 @@ export const GET: APIRoute = async () => {
   const placeDate = latest(projectionsUpdated, lastCommitDate([
     "src/pages/places/[slug].astro",
     "src/lib/search-listing.ts",
+    "src/components/LifeExpectancy.astro",
+    "src/lib/life-expectancy.ts",
+    "src/data/live/life-expectancy.json",
   ]));
   const regionDate = latest(projectionsUpdated, lastCommitDate([
     "src/pages/places/regions/[region].astro",
@@ -108,6 +112,9 @@ export const GET: APIRoute = async () => {
     "src/lib/age-pyramid.ts",
     "src/lib/population-question.ts",
     "src/data/live/age-pyramids-uk.json",
+    "src/components/LifeExpectancy.astro",
+    "src/lib/life-expectancy.ts",
+    "src/data/live/life-expectancy.json",
   ]));
   const ukCouncilPaths = new Set(ukCouncilPagePaths());
   // Population change pages are dated by what each one draws, so adding a kind of page
@@ -141,7 +148,7 @@ export const GET: APIRoute = async () => {
   ]));
   // The council lists (one measure each) are dated by the ONS edition they read, or by the
   // last commit to their own code and data if that is later.
-  const councilListDate = latest(LIST_PUBLISHED_ISO, lastCommitDate(COUNCIL_LIST_FILES));
+  const councilListDate = latest(LIST_PUBLISHED_ISO, LE_RELEASED_ISO, lastCommitDate(COUNCIL_LIST_FILES));
   const changeHubDate = latest(changeGroupDate, groupedDate, flowsHubDate, lastCommitDate(["src/pages/population-change/index.astro"]));
   // Hubs take the date of the newest page they list: the region pages list
   // place profiles and county pages, the counties index lists county pages,
