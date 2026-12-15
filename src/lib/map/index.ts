@@ -8,3 +8,4 @@ export * from "./layout";
 export * from "./render";
 export * from "./templates";
 export * from "./text";
+export * from "./projection-surfaces";

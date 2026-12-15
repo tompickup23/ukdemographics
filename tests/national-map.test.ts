@@ -54,7 +54,9 @@ describe('national map data', () => {
 });
 
 
-it('retains the existing CSP verbatim on the compact map layout', () => {
-  const csp = (file: string) => fs.readFileSync(file,'utf8').match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)![1];
-  expect(csp('src/layouts/MapLayout.astro')).toBe(csp('src/layouts/BaseLayout.astro'));
+it('renders on the site layout, with its CSP, since the map layout was removed (R851)', () => {
+  expect(fs.existsSync('src/layouts/MapLayout.astro')).toBe(false);
+  const page = fs.readFileSync('src/pages/maps/index.astro','utf8');
+  expect(page).toContain("import BaseLayout from '../../layouts/BaseLayout.astro';");
+  expect(page).toContain('<Breadcrumbs items={[{ label: "Maps" }]} />');
 });

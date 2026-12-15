@@ -20,7 +20,7 @@ export const DEFAULT_SOCIAL_IMAGE_PATH = "/og-card.png";
 export type StructuredDataNode = Record<string, unknown>;
 
 /**
- * The site's Organization node, shared by BaseLayout and MapLayout. alternateName holds
+ * The site's Organization node, used by BaseLayout. alternateName holds
  * the spellings other documents use for the site; subjectOf lists reports by other
  * bodies that cite it (src/data/lookups/citations.json). No sameAs: the site is
  * anonymous, and a machine-readable link to a personal account would undo that.
