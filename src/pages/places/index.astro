@@ -8,6 +8,9 @@ import { plausibleThrough } from "../../lib/projection-plausibility";
 import { ukCouncilsByCountry } from "../../lib/uk-councils";
 import { UK_ONLY_COUNCIL_COUNT, formatObservedCouncilCount } from "../../lib/coverage";
 import { PYRAMID_BASE_YEAR } from "../../lib/age-pyramid";
+import { COUNTY_COUNT } from "../../lib/coverage";
+import { countyPath, publicCounties } from "../../lib/counties";
+import { CEREMONIAL_INDEX_PATH, COMBINED_INDEX_PATH, METRO_INDEX_PATH, POLICE_INDEX_PATH } from "../../lib/grouped-areas";
 
 // Scotland's and Northern Ireland's councils, each A to Z: short pages, population and age only.
 const ukCountries = ukCouncilsByCountry();
@@ -82,6 +85,19 @@ import { LISTS, LIST_KEYS } from "../../lib/council-lists";
   <span class="page-eyebrow">{formatObservedCouncilCount()}: {areas.length} in England and Wales, {UK_ONLY_COUNCIL_COUNT} in Scotland and Northern Ireland</span>
   <h1>Every council in the UK</h1>
   <p><a href="/places/counties/">Browse county council areas</a>. <a href="#pl-uk-title">Scotland and Northern Ireland</a> are below the table, population and age only.</p>
+  <nav class="pl-groups" aria-label="Counties and other groups of councils">
+    <p class="pl-groups-head">The {COUNTY_COUNT} county council areas, A to Z:</p>
+    <ul class="pl-county-list">
+      {publicCounties.map((c) => <li><a href={countyPath(c.name)}>{c.name}</a></li>)}
+    </ul>
+    <p class="pl-groups-head">Other groups of councils, with population change pages for each:</p>
+    <ul class="pl-group-list">
+      <li><a href={COMBINED_INDEX_PATH}>Combined authorities</a>, population change by area</li>
+      <li><a href={CEREMONIAL_INDEX_PATH}>Ceremonial counties</a>, population change by area</li>
+      <li><a href={METRO_INDEX_PATH}>Metropolitan counties</a>, population change by area</li>
+      <li><a href={POLICE_INDEX_PATH}>Police force areas</a>, population change by area, population only</li>
+    </ul>
+  </nav>
   <p class="pl-lists">Every council on one measure: {LIST_KEYS.map((k, i) => <>{i > 0 && ", "}<a href={LISTS[k].path}>{LISTS[k].linkName}</a></>)}.</p>
   <p class="desc">
     Browse areas A to Z, or group them by region with names A to Z within each region.
@@ -331,6 +347,15 @@ import { LISTS, LIST_KEYS } from "../../lib/council-lists";
   .pl-cross-now { color: var(--accent); }
   .pl-cross-none { color: var(--text-faint); font-family: var(--font-sans); font-weight: 400; font-size: 0.82rem; }
   .pl-pop { font-weight: 400; color: var(--text-muted); font-size: 0.9rem; }
+  .pl-groups { margin: 0 0 1.25rem; max-width: 60rem; }
+  .pl-groups-head { margin: 0.75rem 0 0.3rem; font-size: 0.9rem; color: var(--text-muted); }
+  .pl-county-list,
+  .pl-group-list { list-style: none; margin: 0; padding: 0; }
+  .pl-county-list { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+  .pl-county-list li,
+  .pl-group-list li { margin: 0; padding: 0.15rem 0; font-size: 0.9rem; }
+  .pl-county-list a,
+  .pl-group-list a { display: inline-block; min-height: 24px; }
   .pl-uk { margin-top: 2.5rem; }
   .pl-uk > p { max-width: 46rem; color: var(--text-muted); }
   .pl-uk h3 { font-size: 1rem; margin: 1.25rem 0 0.3rem; }
