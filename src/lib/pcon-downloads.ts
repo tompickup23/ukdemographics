@@ -44,9 +44,13 @@ export function pipMonthLabel(stored: string = pipFile.latestMonth): string | nu
   return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 }
 
-/** Source names. The election rows name UK Elections because pcon-dataset.json records that it took the 2024 shares from there. */
+/**
+ * Source names. Since 15 December 2026 the election rows are built from the House of
+ * Commons Library candidate votes (pcon-dataset.json records it); UK Elections supplies
+ * only the party labels.
+ */
 export const PCON_SOURCES = {
-  election: "2024 general election results by constituency, from UK Elections (ukelections.co.uk), joined in the UK Demographics constituency dataset",
+  election: "House of Commons Library, UK Parliament election results, general election of 4 July 2024, candidacies (candidate votes), with party labels from UK Elections (ukelections.co.uk)",
   pip: "DWP Stat-Xplore, PIP Monthly (Personal Independence Payment claimants by Westminster Parliamentary Constituency 2024)",
   lookup: "ONS Open Geography Portal, Westminster Parliamentary Constituency to local authority lookup",
   population: PCON_POPULATION_SOURCE
@@ -80,9 +84,10 @@ export function pconCsvRows(pcon: PconEntry): PconCsvRow[] {
   if (ge.winnerSharePct > 0) rows.push(election("general_election_winning_share", ge.winner ?? "", Number(ge.winnerSharePct.toFixed(1)), "percent"));
   if (ge.majorityPp != null) rows.push(election("general_election_majority", ge.runnerUp ? `over ${ge.runnerUp}` : "", Number(ge.majorityPp.toFixed(1)), "percentage points"));
   if (ge.totalVotes != null) rows.push(election("general_election_valid_votes", "all parties", ge.totalVotes, "votes"));
-  // The bar on the page: parties above 0.1% of the vote, largest first, as RaceBar draws them.
-  for (const [party, share] of Object.entries(ge.shares).filter(([, v]) => v > 0.001).sort(([, a], [, b]) => b - a)) {
-    rows.push(election("general_election_vote_share", party, pct1(share), "percent"));
+  // The bar on the page: candidates above 0.1% of the vote, largest first, as RaceBar
+  // draws them. Each independent is its own "Independent" row with its own share.
+  for (const r of ge.results.filter((x) => x.share > 0.001)) {
+    rows.push(election("general_election_vote_share", r.party, pct1(r.share), "percent"));
   }
 
   const pip = getPipClaimantsForPcon(pcon.code);
