@@ -1,910 +1,909 @@
 {
-  "source": "data.police.uk Stop and Search API, latest 3 months with stop-and-search data (2026-07 to 2026-09); 33 of 33 forces listed by data.police.uk for the window. Self-defined ethnicity bucketed into broad groups.",
-  "lastUpdated": "2026-12-07",
+  "source": "data.police.uk Stop and Search API, latest 3 months with stop-and-search data (2026-08 to 2026-10); 32 of 32 forces listed by data.police.uk for the window. Self-defined ethnicity bucketed into broad groups.",
+  "lastUpdated": "2026-12-15",
   "monthsCovered": [
-    "2026-07",
     "2026-08",
-    "2026-09"
+    "2026-09",
+    "2026-10"
   ],
-  "totalRecords": 83195,
-  "totalForces": 33,
+  "totalRecords": 71907,
+  "totalForces": 32,
   "caveat": "Stop-and-search composition is NOT a crime-rate measure. The ethnicity mix shown is who was stopped, not who committed an offence. Disparity-ratio interpretation requires a population denominator by ethnicity per force area, which is not computed here. data.police.uk caps response sizes at 2,000 records per force-month; high-volume forces (Met, West Midlands) may truncate.",
   "national": {
-    "totalSearches": 83195,
+    "totalSearches": 71907,
     "ethnicityBroad": {
       "White": {
-        "count": 49254,
-        "pct": 59.2
+        "count": 47015,
+        "pct": 65.4
       },
       "Not stated": {
-        "count": 20339,
-        "pct": 24.4
+        "count": 15807,
+        "pct": 22.0
       },
       "Black": {
-        "count": 6315,
-        "pct": 7.6
+        "count": 3855,
+        "pct": 5.4
       },
       "Asian": {
-        "count": 5279,
-        "pct": 6.3
+        "count": 3735,
+        "pct": 5.2
       },
       "Mixed": {
-        "count": 1321,
-        "pct": 1.6
+        "count": 990,
+        "pct": 1.4
       },
       "Arab": {
-        "count": 687,
-        "pct": 0.8
+        "count": 505,
+        "pct": 0.7
       }
     },
     "topObjectsOfSearch": [
       {
         "object": "Controlled drugs",
-        "count": 46584,
-        "pct": 56.0
-      },
-      {
-        "object": "Offensive weapons",
-        "count": 10310,
-        "pct": 12.4
+        "count": 41060,
+        "pct": 57.1
       },
       {
         "object": "Unknown",
-        "count": 10304,
-        "pct": 12.4
+        "count": 8962,
+        "pct": 12.5
+      },
+      {
+        "object": "Offensive weapons",
+        "count": 8167,
+        "pct": 11.4
       },
       {
         "object": "Stolen goods",
-        "count": 7824,
-        "pct": 9.4
+        "count": 5309,
+        "pct": 7.4
       },
       {
         "object": "Article for use in theft",
-        "count": 4332,
-        "pct": 5.2
+        "count": 4402,
+        "pct": 6.1
       },
       {
-        "object": "Evidence of offences under the Act",
-        "count": 1371,
+        "object": "Articles for use in criminal damage",
+        "count": 1117,
         "pct": 1.6
       }
     ],
     "topOutcomes": [
       {
         "outcome": "A no further action disposal",
-        "count": 55787,
-        "pct": 67.1
+        "count": 49098,
+        "pct": 68.3
       },
       {
         "outcome": "Arrest",
-        "count": 12533,
-        "pct": 15.1
+        "count": 9824,
+        "pct": 13.7
       },
       {
         "outcome": "Community resolution",
-        "count": 9420,
+        "count": 8115,
         "pct": 11.3
       },
       {
         "outcome": "Unknown",
-        "count": 2542,
-        "pct": 3.1
+        "count": 2430,
+        "pct": 3.4
       },
       {
         "outcome": "Summons / charged by post",
-        "count": 1894,
-        "pct": 2.3
+        "count": 1721,
+        "pct": 2.4
       },
       {
-        "outcome": "Penalty Notice for Disorder",
-        "count": 427,
+        "outcome": "Caution (simple or conditional)",
+        "count": 381,
         "pct": 0.5
       }
     ]
   },
   "topForcesByAsianShare": [
     {
-      "force": "west-midlands",
-      "totalSearches": 2392,
-      "asianPct": 19.5
-    },
-    {
       "force": "lancashire",
-      "totalSearches": 6182,
-      "asianPct": 13.0
+      "totalSearches": 6336,
+      "asianPct": 12.9
     },
     {
       "force": "thames-valley",
-      "totalSearches": 3950,
-      "asianPct": 11.7
-    },
-    {
-      "force": "metropolitan",
-      "totalSearches": 12088,
-      "asianPct": 10.0
+      "totalSearches": 4312,
+      "asianPct": 11.1
     },
     {
       "force": "cambridgeshire",
-      "totalSearches": 635,
-      "asianPct": 9.3
+      "totalSearches": 721,
+      "asianPct": 9.4
     },
     {
       "force": "leicestershire",
-      "totalSearches": 1394,
-      "asianPct": 8.9
-    },
-    {
-      "force": "btp",
-      "totalSearches": 2819,
-      "asianPct": 7.9
-    },
-    {
-      "force": "hertfordshire",
-      "totalSearches": 1633,
-      "asianPct": 7.9
+      "totalSearches": 1391,
+      "asianPct": 8.8
     },
     {
       "force": "south-yorkshire",
-      "totalSearches": 2541,
-      "asianPct": 7.0
+      "totalSearches": 2610,
+      "asianPct": 8.1
     },
     {
-      "force": "city-of-london",
-      "totalSearches": 438,
-      "asianPct": 6.4
+      "force": "btp",
+      "totalSearches": 3095,
+      "asianPct": 7.8
+    },
+    {
+      "force": "hertfordshire",
+      "totalSearches": 2261,
+      "asianPct": 7.6
+    },
+    {
+      "force": "nottinghamshire",
+      "totalSearches": 252,
+      "asianPct": 7.5
+    },
+    {
+      "force": "staffordshire",
+      "totalSearches": 1588,
+      "asianPct": 7.2
+    },
+    {
+      "force": "surrey",
+      "totalSearches": 1149,
+      "asianPct": 6.5
     }
   ],
   "topForcesByBlackShare": [
     {
       "force": "btp",
-      "totalSearches": 2819,
-      "blackPct": 25.3
+      "totalSearches": 3095,
+      "blackPct": 26.1
     },
     {
       "force": "city-of-london",
-      "totalSearches": 438,
-      "blackPct": 21.7
+      "totalSearches": 448,
+      "blackPct": 24.3
     },
     {
-      "force": "metropolitan",
-      "totalSearches": 12088,
-      "blackPct": 19.1
+      "force": "nottinghamshire",
+      "totalSearches": 252,
+      "blackPct": 14.3
     },
     {
       "force": "northamptonshire",
-      "totalSearches": 681,
-      "blackPct": 15.7
-    },
-    {
-      "force": "west-midlands",
-      "totalSearches": 2392,
-      "blackPct": 14.9
+      "totalSearches": 701,
+      "blackPct": 13.7
     },
     {
       "force": "thames-valley",
-      "totalSearches": 3950,
-      "blackPct": 8.7
+      "totalSearches": 4312,
+      "blackPct": 8.5
     },
     {
       "force": "hertfordshire",
-      "totalSearches": 1633,
+      "totalSearches": 2261,
       "blackPct": 8.4
     },
     {
       "force": "leicestershire",
-      "totalSearches": 1394,
-      "blackPct": 8.4
+      "totalSearches": 1391,
+      "blackPct": 7.6
     },
     {
-      "force": "warwickshire",
-      "totalSearches": 295,
-      "blackPct": 7.8
+      "force": "surrey",
+      "totalSearches": 1149,
+      "blackPct": 7.6
     },
     {
       "force": "sussex",
-      "totalSearches": 1146,
-      "blackPct": 7.3
+      "totalSearches": 654,
+      "blackPct": 7.6
+    },
+    {
+      "force": "essex",
+      "totalSearches": 3468,
+      "blackPct": 7.0
     }
   ],
   "forces": {
     "avon-and-somerset": {
-      "totalSearches": 1673,
+      "totalSearches": 1586,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 895,
-          "pct": 53.5
+          "count": 852,
+          "pct": 53.7
         },
         "Not stated": {
-          "count": 606,
-          "pct": 36.2
+          "count": 584,
+          "pct": 36.8
         },
         "Black": {
-          "count": 111,
-          "pct": 6.6
+          "count": 102,
+          "pct": 6.4
         },
         "Asian": {
-          "count": 40,
-          "pct": 2.4
+          "count": 34,
+          "pct": 2.1
         },
         "Mixed": {
-          "count": 21,
-          "pct": 1.3
+          "count": 14,
+          "pct": 0.9
         }
       },
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 726,
-          "pct": 43.4
+          "count": 674,
+          "pct": 42.5
         },
         {
           "object": "Offensive weapons",
-          "count": 289,
-          "pct": 17.3
+          "count": 259,
+          "pct": 16.3
         },
         {
           "object": "Stolen goods",
-          "count": 230,
-          "pct": 13.7
-        },
-        {
-          "object": "Article for use in theft",
-          "count": 140,
-          "pct": 8.4
+          "count": 216,
+          "pct": 13.6
         },
         {
           "object": "Unknown",
-          "count": 136,
+          "count": 165,
+          "pct": 10.4
+        },
+        {
+          "object": "Article for use in theft",
+          "count": 128,
           "pct": 8.1
         },
         {
           "object": "Articles for use in criminal damage",
-          "count": 75,
-          "pct": 4.5
+          "count": 70,
+          "pct": 4.4
         }
       ],
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 847,
-          "pct": 50.6
+          "count": 787,
+          "pct": 49.6
         },
         {
           "outcome": "Arrest",
-          "count": 327,
-          "pct": 19.5
+          "count": 325,
+          "pct": 20.5
         },
         {
           "outcome": "Unknown",
-          "count": 261,
-          "pct": 15.6
+          "count": 251,
+          "pct": 15.8
         },
         {
           "outcome": "Community resolution",
-          "count": 96,
-          "pct": 5.7
+          "count": 86,
+          "pct": 5.4
         },
         {
           "outcome": "Khat or Cannabis warning",
-          "count": 85,
-          "pct": 5.1
+          "count": 74,
+          "pct": 4.7
         },
         {
           "outcome": "Caution (simple or conditional)",
-          "count": 29,
-          "pct": 1.7
+          "count": 34,
+          "pct": 2.1
         }
       ],
       "genderBreakdown": {
-        "Male": 1307,
-        "Female": 304,
-        "Unknown": 62
+        "Male": 1252,
+        "Female": 290,
+        "Unknown": 44
       },
       "ageRangeBreakdown": {
-        "over 34": 467,
-        "18-24": 398,
-        "10-17": 335,
-        "25-34": 343,
-        "Unknown": 128,
+        "10-17": 333,
+        "18-24": 378,
+        "25-34": 327,
+        "over 34": 437,
+        "Unknown": 109,
         "under 10": 2
       }
     },
     "btp": {
-      "totalSearches": 2819,
+      "totalSearches": 3095,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 1329,
-          "pct": 47.1
+          "count": 1446,
+          "pct": 46.7
         },
         "Black": {
-          "count": 712,
-          "pct": 25.3
+          "count": 808,
+          "pct": 26.1
         },
         "Not stated": {
-          "count": 457,
-          "pct": 16.2
+          "count": 490,
+          "pct": 15.8
         },
         "Asian": {
-          "count": 224,
-          "pct": 7.9
+          "count": 240,
+          "pct": 7.8
         },
         "Mixed": {
-          "count": 97,
-          "pct": 3.4
+          "count": 111,
+          "pct": 3.6
         }
       },
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 1670,
-          "pct": 59.2
+          "count": 1871,
+          "pct": 60.5
         },
         {
           "object": "Offensive weapons",
-          "count": 504,
-          "pct": 17.9
+          "count": 512,
+          "pct": 16.5
         },
         {
           "object": "Stolen goods",
-          "count": 261,
-          "pct": 9.3
+          "count": 297,
+          "pct": 9.6
         },
         {
           "object": "Unknown",
-          "count": 157,
-          "pct": 5.6
+          "count": 177,
+          "pct": 5.7
         },
         {
           "object": "Anything to threaten or harm anyone",
-          "count": 110,
-          "pct": 3.9
+          "count": 107,
+          "pct": 3.5
         },
         {
           "object": "Evidence of offences under the Act",
-          "count": 51,
-          "pct": 1.8
+          "count": 62,
+          "pct": 2.0
         }
       ],
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 2426,
-          "pct": 86.1
+          "count": 2628,
+          "pct": 84.9
         },
         {
           "outcome": "Arrest",
-          "count": 205,
-          "pct": 7.3
+          "count": 218,
+          "pct": 7.0
         },
         {
           "outcome": "Community resolution",
-          "count": 131,
-          "pct": 4.6
-        },
-        {
-          "outcome": "Summons / charged by post",
-          "count": 18,
-          "pct": 0.6
+          "count": 174,
+          "pct": 5.6
         },
         {
           "outcome": "Caution (simple or conditional)",
-          "count": 18,
-          "pct": 0.6
+          "count": 29,
+          "pct": 0.9
+        },
+        {
+          "outcome": "Summons / charged by post",
+          "count": 22,
+          "pct": 0.7
         },
         {
           "outcome": "Unknown",
-          "count": 17,
-          "pct": 0.6
+          "count": 21,
+          "pct": 0.7
         }
       ],
       "genderBreakdown": {
-        "Male": 2382,
-        "Female": 277,
-        "Unknown": 159,
-        "Other": 1
+        "Male": 2620,
+        "Female": 289,
+        "Unknown": 186
       },
       "ageRangeBreakdown": {
-        "10-17": 581,
-        "18-24": 719,
-        "25-34": 487,
-        "Unknown": 468,
-        "over 34": 563,
+        "18-24": 790,
+        "25-34": 558,
+        "10-17": 535,
+        "over 34": 640,
+        "Unknown": 571,
         "under 10": 1
       }
     },
     "cambridgeshire": {
-      "totalSearches": 635,
+      "totalSearches": 721,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 383,
-          "pct": 60.3
+          "count": 440,
+          "pct": 61.0
         },
         "Not stated": {
-          "count": 135,
-          "pct": 21.3
+          "count": 133,
+          "pct": 18.4
         },
         "Asian": {
-          "count": 59,
-          "pct": 9.3
+          "count": 68,
+          "pct": 9.4
         },
         "Black": {
-          "count": 36,
-          "pct": 5.7
+          "count": 49,
+          "pct": 6.8
         },
         "Mixed": {
-          "count": 16,
+          "count": 18,
           "pct": 2.5
         },
         "Arab": {
-          "count": 6,
-          "pct": 0.9
+          "count": 13,
+          "pct": 1.8
         }
       },
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 454,
-          "pct": 71.5
+          "count": 521,
+          "pct": 72.3
         },
         {
           "object": "Offensive weapons",
-          "count": 103,
-          "pct": 16.2
+          "count": 104,
+          "pct": 14.4
         },
         {
           "object": "Article for use in theft",
-          "count": 45,
-          "pct": 7.1
+          "count": 59,
+          "pct": 8.2
         },
         {
-          "object": "Stolen goods",
-          "count": 15,
+          "object": "Articles for use in criminal damage",
+          "count": 17,
           "pct": 2.4
         },
         {
-          "object": "Articles for use in criminal damage",
-          "count": 13,
-          "pct": 2.0
-        },
-        {
-          "object": "Evidence of offences under the Act",
-          "count": 3,
-          "pct": 0.5
-        }
-      ],
-      "topOutcomes": [
-        {
-          "outcome": "A no further action disposal",
-          "count": 413,
-          "pct": 65.0
-        },
-        {
-          "outcome": "Arrest",
-          "count": 124,
-          "pct": 19.5
-        },
-        {
-          "outcome": "Community resolution",
-          "count": 80,
-          "pct": 12.6
-        },
-        {
-          "outcome": "Summons / charged by post",
-          "count": 9,
-          "pct": 1.4
-        },
-        {
-          "outcome": "Caution (simple or conditional)",
-          "count": 8,
-          "pct": 1.3
-        },
-        {
-          "outcome": "Khat or Cannabis warning",
-          "count": 1,
-          "pct": 0.2
-        }
-      ],
-      "genderBreakdown": {
-        "Male": 562,
-        "Female": 48,
-        "Unknown": 25
-      },
-      "ageRangeBreakdown": {
-        "18-24": 166,
-        "over 34": 161,
-        "25-34": 137,
-        "Unknown": 65,
-        "10-17": 105,
-        "under 10": 1
-      }
-    },
-    "cheshire": {
-      "totalSearches": 2875,
-      "monthsCovered": [
-        "2026-07",
-        "2026-08",
-        "2026-09"
-      ],
-      "ethnicityBroad": {
-        "White": {
-          "count": 2314,
-          "pct": 80.5
-        },
-        "Not stated": {
-          "count": 326,
-          "pct": 11.3
-        },
-        "Asian": {
-          "count": 104,
-          "pct": 3.6
-        },
-        "Black": {
-          "count": 83,
-          "pct": 2.9
-        },
-        "Arab": {
-          "count": 24,
-          "pct": 0.8
-        },
-        "Mixed": {
-          "count": 24,
-          "pct": 0.8
-        }
-      },
-      "topObjectsOfSearch": [
-        {
-          "object": "Controlled drugs",
-          "count": 2058,
-          "pct": 71.6
-        },
-        {
-          "object": "Offensive weapons",
-          "count": 303,
-          "pct": 10.5
-        },
-        {
-          "object": "Article for use in theft",
-          "count": 229,
-          "pct": 8.0
-        },
-        {
           "object": "Stolen goods",
-          "count": 165,
-          "pct": 5.7
-        },
-        {
-          "object": "Articles for use in criminal damage",
-          "count": 82,
-          "pct": 2.9
+          "count": 11,
+          "pct": 1.5
         },
         {
           "object": "Firearms",
-          "count": 18,
+          "count": 4,
           "pct": 0.6
         }
       ],
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 1899,
-          "pct": 66.1
+          "count": 486,
+          "pct": 67.4
         },
         {
           "outcome": "Arrest",
-          "count": 423,
-          "pct": 14.7
+          "count": 109,
+          "pct": 15.1
         },
         {
           "outcome": "Community resolution",
-          "count": 343,
-          "pct": 11.9
-        },
-        {
-          "outcome": "Summons / charged by post",
-          "count": 126,
-          "pct": 4.4
-        },
-        {
-          "outcome": "Unknown",
-          "count": 82,
-          "pct": 2.9
-        },
-        {
-          "outcome": "Khat or Cannabis warning",
-          "count": 2,
-          "pct": 0.1
-        }
-      ],
-      "genderBreakdown": {
-        "Male": 2377,
-        "Female": 428,
-        "Unknown": 69,
-        "Other": 1
-      },
-      "ageRangeBreakdown": {
-        "Unknown": 1935,
-        "over 34": 330,
-        "18-24": 254,
-        "25-34": 202,
-        "10-17": 154
-      }
-    },
-    "city-of-london": {
-      "totalSearches": 438,
-      "monthsCovered": [
-        "2026-07",
-        "2026-08",
-        "2026-09"
-      ],
-      "ethnicityBroad": {
-        "Not stated": {
-          "count": 171,
-          "pct": 39.0
-        },
-        "White": {
-          "count": 131,
-          "pct": 29.9
-        },
-        "Black": {
-          "count": 95,
-          "pct": 21.7
-        },
-        "Asian": {
-          "count": 28,
-          "pct": 6.4
-        },
-        "Mixed": {
-          "count": 13,
-          "pct": 3.0
-        }
-      },
-      "topObjectsOfSearch": [
-        {
-          "object": "Controlled drugs",
-          "count": 156,
-          "pct": 35.6
-        },
-        {
-          "object": "Offensive weapons",
-          "count": 80,
-          "pct": 18.3
-        },
-        {
-          "object": "Article for use in theft",
-          "count": 63,
-          "pct": 14.4
-        },
-        {
-          "object": "Stolen goods",
-          "count": 58,
-          "pct": 13.2
-        },
-        {
-          "object": "Evidence of offences under the Act",
-          "count": 56,
-          "pct": 12.8
-        },
-        {
-          "object": "Detailed object of search unavailable",
-          "count": 10,
-          "pct": 2.3
-        }
-      ],
-      "topOutcomes": [
-        {
-          "outcome": "A no further action disposal",
-          "count": 330,
-          "pct": 75.3
-        },
-        {
-          "outcome": "Arrest",
-          "count": 79,
-          "pct": 18.0
-        },
-        {
-          "outcome": "Community resolution",
-          "count": 25,
-          "pct": 5.7
-        },
-        {
-          "outcome": "Summons / charged by post",
-          "count": 2,
-          "pct": 0.5
-        },
-        {
-          "outcome": "Caution (simple or conditional)",
-          "count": 1,
-          "pct": 0.2
-        },
-        {
-          "outcome": "Khat or Cannabis warning",
-          "count": 1,
-          "pct": 0.2
-        }
-      ],
-      "genderBreakdown": {
-        "Male": 408,
-        "Female": 30
-      },
-      "ageRangeBreakdown": {
-        "Unknown": 111,
-        "25-34": 99,
-        "18-24": 101,
-        "over 34": 94,
-        "10-17": 33
-      }
-    },
-    "cumbria": {
-      "totalSearches": 1708,
-      "monthsCovered": [
-        "2026-07",
-        "2026-08",
-        "2026-09"
-      ],
-      "ethnicityBroad": {
-        "White": {
-          "count": 1242,
-          "pct": 72.7
-        },
-        "Not stated": {
-          "count": 395,
-          "pct": 23.1
-        },
-        "Asian": {
-          "count": 42,
-          "pct": 2.5
-        },
-        "Black": {
-          "count": 22,
-          "pct": 1.3
-        },
-        "Mixed": {
-          "count": 7,
-          "pct": 0.4
-        }
-      },
-      "topObjectsOfSearch": [
-        {
-          "object": "Controlled drugs",
-          "count": 1303,
-          "pct": 76.3
-        },
-        {
-          "object": "Offensive weapons",
-          "count": 163,
-          "pct": 9.5
-        },
-        {
-          "object": "Unknown",
-          "count": 122,
-          "pct": 7.1
-        },
-        {
-          "object": "Article for use in theft",
-          "count": 112,
-          "pct": 6.6
-        },
-        {
-          "object": "Evidence of wildlife offences",
-          "count": 6,
-          "pct": 0.4
-        },
-        {
-          "object": "Goods on which duty has not been paid etc.",
-          "count": 2,
-          "pct": 0.1
-        }
-      ],
-      "topOutcomes": [
-        {
-          "outcome": "A no further action disposal",
-          "count": 1188,
-          "pct": 69.6
-        },
-        {
-          "outcome": "Arrest",
-          "count": 273,
-          "pct": 16.0
-        },
-        {
-          "outcome": "Unknown",
-          "count": 138,
-          "pct": 8.1
-        },
-        {
-          "outcome": "Community resolution",
-          "count": 88,
-          "pct": 5.2
+          "count": 98,
+          "pct": 13.6
         },
         {
           "outcome": "Summons / charged by post",
           "count": 15,
-          "pct": 0.9
+          "pct": 2.1
         },
         {
           "outcome": "Caution (simple or conditional)",
-          "count": 6,
-          "pct": 0.4
+          "count": 12,
+          "pct": 1.7
+        },
+        {
+          "outcome": "Khat or Cannabis warning",
+          "count": 1,
+          "pct": 0.1
         }
       ],
       "genderBreakdown": {
-        "Male": 1244,
-        "Female": 246,
-        "Unknown": 171,
-        "Other": 47
+        "Male": 632,
+        "Female": 66,
+        "Unknown": 23
       },
       "ageRangeBreakdown": {
-        "over 34": 532,
-        "25-34": 406,
-        "10-17": 175,
-        "18-24": 400,
-        "Unknown": 194,
+        "25-34": 181,
+        "over 34": 174,
+        "Unknown": 62,
+        "18-24": 190,
+        "10-17": 113,
         "under 10": 1
       }
     },
-    "derbyshire": {
-      "totalSearches": 1546,
+    "cheshire": {
+      "totalSearches": 3108,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 1156,
-          "pct": 74.8
+          "count": 2521,
+          "pct": 81.1
         },
         "Not stated": {
-          "count": 218,
-          "pct": 14.1
+          "count": 367,
+          "pct": 11.8
         },
         "Asian": {
-          "count": 76,
-          "pct": 4.9
+          "count": 108,
+          "pct": 3.5
         },
         "Black": {
-          "count": 71,
-          "pct": 4.6
+          "count": 72,
+          "pct": 2.3
         },
         "Mixed": {
-          "count": 25,
-          "pct": 1.6
+          "count": 22,
+          "pct": 0.7
+        },
+        "Arab": {
+          "count": 18,
+          "pct": 0.6
         }
       },
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 1053,
-          "pct": 68.1
+          "count": 2182,
+          "pct": 70.2
         },
         {
           "object": "Offensive weapons",
-          "count": 220,
-          "pct": 14.2
+          "count": 317,
+          "pct": 10.2
         },
         {
           "object": "Article for use in theft",
-          "count": 154,
-          "pct": 10.0
+          "count": 259,
+          "pct": 8.3
         },
         {
           "object": "Stolen goods",
-          "count": 45,
+          "count": 182,
+          "pct": 5.9
+        },
+        {
+          "object": "Articles for use in criminal damage",
+          "count": 106,
+          "pct": 3.4
+        },
+        {
+          "object": "Unknown",
+          "count": 22,
+          "pct": 0.7
+        }
+      ],
+      "topOutcomes": [
+        {
+          "outcome": "A no further action disposal",
+          "count": 2095,
+          "pct": 67.4
+        },
+        {
+          "outcome": "Arrest",
+          "count": 420,
+          "pct": 13.5
+        },
+        {
+          "outcome": "Community resolution",
+          "count": 353,
+          "pct": 11.4
+        },
+        {
+          "outcome": "Summons / charged by post",
+          "count": 133,
+          "pct": 4.3
+        },
+        {
+          "outcome": "Unknown",
+          "count": 103,
+          "pct": 3.3
+        },
+        {
+          "outcome": "Khat or Cannabis warning",
+          "count": 3,
+          "pct": 0.1
+        }
+      ],
+      "genderBreakdown": {
+        "Male": 2587,
+        "Unknown": 83,
+        "Female": 435,
+        "Other": 3
+      },
+      "ageRangeBreakdown": {
+        "over 34": 344,
+        "Unknown": 2123,
+        "18-24": 253,
+        "25-34": 213,
+        "10-17": 175
+      }
+    },
+    "city-of-london": {
+      "totalSearches": 448,
+      "monthsCovered": [
+        "2026-08",
+        "2026-09",
+        "2026-10"
+      ],
+      "ethnicityBroad": {
+        "Not stated": {
+          "count": 167,
+          "pct": 37.3
+        },
+        "White": {
+          "count": 136,
+          "pct": 30.4
+        },
+        "Black": {
+          "count": 109,
+          "pct": 24.3
+        },
+        "Asian": {
+          "count": 24,
+          "pct": 5.4
+        },
+        "Mixed": {
+          "count": 12,
+          "pct": 2.7
+        }
+      },
+      "topObjectsOfSearch": [
+        {
+          "object": "Controlled drugs",
+          "count": 171,
+          "pct": 38.2
+        },
+        {
+          "object": "Offensive weapons",
+          "count": 84,
+          "pct": 18.8
+        },
+        {
+          "object": "Article for use in theft",
+          "count": 61,
+          "pct": 13.6
+        },
+        {
+          "object": "Evidence of offences under the Act",
+          "count": 55,
+          "pct": 12.3
+        },
+        {
+          "object": "Stolen goods",
+          "count": 54,
+          "pct": 12.1
+        },
+        {
+          "object": "Detailed object of search unavailable",
+          "count": 10,
+          "pct": 2.2
+        }
+      ],
+      "topOutcomes": [
+        {
+          "outcome": "A no further action disposal",
+          "count": 331,
+          "pct": 73.9
+        },
+        {
+          "outcome": "Arrest",
+          "count": 83,
+          "pct": 18.5
+        },
+        {
+          "outcome": "Community resolution",
+          "count": 26,
+          "pct": 5.8
+        },
+        {
+          "outcome": "Khat or Cannabis warning",
+          "count": 4,
+          "pct": 0.9
+        },
+        {
+          "outcome": "Summons / charged by post",
+          "count": 3,
+          "pct": 0.7
+        },
+        {
+          "outcome": "Caution (simple or conditional)",
+          "count": 1,
+          "pct": 0.2
+        }
+      ],
+      "genderBreakdown": {
+        "Male": 421,
+        "Female": 27
+      },
+      "ageRangeBreakdown": {
+        "18-24": 112,
+        "25-34": 92,
+        "Unknown": 111,
+        "over 34": 102,
+        "10-17": 31
+      }
+    },
+    "cumbria": {
+      "totalSearches": 1912,
+      "monthsCovered": [
+        "2026-08",
+        "2026-09",
+        "2026-10"
+      ],
+      "ethnicityBroad": {
+        "White": {
+          "count": 1342,
+          "pct": 70.2
+        },
+        "Not stated": {
+          "count": 489,
+          "pct": 25.6
+        },
+        "Asian": {
+          "count": 53,
+          "pct": 2.8
+        },
+        "Black": {
+          "count": 22,
+          "pct": 1.2
+        },
+        "Mixed": {
+          "count": 6,
+          "pct": 0.3
+        }
+      },
+      "topObjectsOfSearch": [
+        {
+          "object": "Controlled drugs",
+          "count": 1437,
+          "pct": 75.2
+        },
+        {
+          "object": "Article for use in theft",
+          "count": 180,
+          "pct": 9.4
+        },
+        {
+          "object": "Offensive weapons",
+          "count": 144,
+          "pct": 7.5
+        },
+        {
+          "object": "Unknown",
+          "count": 132,
+          "pct": 6.9
+        },
+        {
+          "object": "Fireworks",
+          "count": 11,
+          "pct": 0.6
+        },
+        {
+          "object": "Evidence of wildlife offences",
+          "count": 7,
+          "pct": 0.4
+        }
+      ],
+      "topOutcomes": [
+        {
+          "outcome": "A no further action disposal",
+          "count": 1353,
+          "pct": 70.8
+        },
+        {
+          "outcome": "Arrest",
+          "count": 284,
+          "pct": 14.9
+        },
+        {
+          "outcome": "Unknown",
+          "count": 162,
+          "pct": 8.5
+        },
+        {
+          "outcome": "Community resolution",
+          "count": 91,
+          "pct": 4.8
+        },
+        {
+          "outcome": "Summons / charged by post",
+          "count": 15,
+          "pct": 0.8
+        },
+        {
+          "outcome": "Caution (simple or conditional)",
+          "count": 7,
+          "pct": 0.4
+        }
+      ],
+      "genderBreakdown": {
+        "Male": 1386,
+        "Female": 267,
+        "Other": 37,
+        "Unknown": 222
+      },
+      "ageRangeBreakdown": {
+        "over 34": 573,
+        "25-34": 454,
+        "18-24": 423,
+        "10-17": 208,
+        "Unknown": 253,
+        "under 10": 1
+      }
+    },
+    "derbyshire": {
+      "totalSearches": 1576,
+      "monthsCovered": [
+        "2026-08",
+        "2026-09",
+        "2026-10"
+      ],
+      "ethnicityBroad": {
+        "White": {
+          "count": 1165,
+          "pct": 73.9
+        },
+        "Not stated": {
+          "count": 232,
+          "pct": 14.7
+        },
+        "Asian": {
+          "count": 81,
+          "pct": 5.1
+        },
+        "Black": {
+          "count": 78,
+          "pct": 4.9
+        },
+        "Mixed": {
+          "count": 20,
+          "pct": 1.3
+        }
+      },
+      "topObjectsOfSearch": [
+        {
+          "object": "Controlled drugs",
+          "count": 1093,
+          "pct": 69.4
+        },
+        {
+          "object": "Offensive weapons",
+          "count": 200,
+          "pct": 12.7
+        },
+        {
+          "object": "Article for use in theft",
+          "count": 155,
+          "pct": 9.8
+        },
+        {
+          "object": "Stolen goods",
+          "count": 46,
           "pct": 2.9
         },
         {
@@ -914,185 +913,185 @@
         },
         {
           "object": "Evidence of offences under the Act",
-          "count": 18,
-          "pct": 1.2
+          "count": 22,
+          "pct": 1.4
         }
       ],
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 929,
-          "pct": 60.1
+          "count": 958,
+          "pct": 60.8
         },
         {
           "outcome": "Unknown",
           "count": 356,
-          "pct": 23.0
+          "pct": 22.6
         },
         {
           "outcome": "Arrest",
-          "count": 122,
-          "pct": 7.9
+          "count": 116,
+          "pct": 7.4
         },
         {
           "outcome": "Community resolution",
-          "count": 91,
+          "count": 93,
           "pct": 5.9
         },
         {
           "outcome": "Summons / charged by post",
-          "count": 35,
-          "pct": 2.3
+          "count": 44,
+          "pct": 2.8
         },
         {
           "outcome": "Khat or Cannabis warning",
-          "count": 10,
-          "pct": 0.6
+          "count": 5,
+          "pct": 0.3
         }
       ],
       "genderBreakdown": {
-        "Male": 1215,
-        "Female": 261,
-        "Unknown": 48,
-        "Other": 22
+        "Male": 1249,
+        "Female": 259,
+        "Other": 43,
+        "Unknown": 25
       },
       "ageRangeBreakdown": {
-        "18-24": 312,
-        "over 34": 535,
-        "10-17": 256,
-        "25-34": 348,
-        "Unknown": 95
+        "25-34": 362,
+        "18-24": 339,
+        "over 34": 549,
+        "10-17": 227,
+        "Unknown": 99
       }
     },
     "devon-and-cornwall": {
-      "totalSearches": 1693,
+      "totalSearches": 1762,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 1480,
-          "pct": 87.4
+          "count": 1550,
+          "pct": 88.0
         },
         "Not stated": {
-          "count": 121,
-          "pct": 7.1
+          "count": 127,
+          "pct": 7.2
         },
         "Asian": {
           "count": 34,
-          "pct": 2.0
+          "pct": 1.9
         },
         "Black": {
-          "count": 31,
-          "pct": 1.8
+          "count": 25,
+          "pct": 1.4
         },
         "Arab": {
-          "count": 15,
+          "count": 16,
           "pct": 0.9
         },
         "Mixed": {
-          "count": 12,
-          "pct": 0.7
+          "count": 10,
+          "pct": 0.6
         }
       },
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 1000,
-          "pct": 59.1
+          "count": 1071,
+          "pct": 60.8
         },
         {
           "object": "Offensive weapons",
-          "count": 352,
-          "pct": 20.8
+          "count": 318,
+          "pct": 18.0
         },
         {
           "object": "Stolen goods",
-          "count": 141,
-          "pct": 8.3
+          "count": 172,
+          "pct": 9.8
         },
         {
           "object": "Article for use in theft",
-          "count": 79,
-          "pct": 4.7
+          "count": 77,
+          "pct": 4.4
         },
         {
           "object": "Unknown",
-          "count": 77,
-          "pct": 4.5
+          "count": 74,
+          "pct": 4.2
         },
         {
           "object": "Firearms",
-          "count": 22,
-          "pct": 1.3
+          "count": 26,
+          "pct": 1.5
         }
       ],
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 1019,
-          "pct": 60.2
+          "count": 1071,
+          "pct": 60.8
         },
         {
           "outcome": "Arrest",
-          "count": 364,
-          "pct": 21.5
+          "count": 356,
+          "pct": 20.2
         },
         {
           "outcome": "Community resolution",
-          "count": 164,
-          "pct": 9.7
+          "count": 180,
+          "pct": 10.2
         },
         {
           "outcome": "Unknown",
-          "count": 127,
-          "pct": 7.5
+          "count": 134,
+          "pct": 7.6
         },
         {
           "outcome": "Summons / charged by post",
-          "count": 17,
-          "pct": 1.0
+          "count": 15,
+          "pct": 0.9
         },
         {
-          "outcome": "Penalty Notice for Disorder",
-          "count": 1,
-          "pct": 0.1
+          "outcome": "Caution (simple or conditional)",
+          "count": 4,
+          "pct": 0.2
         }
       ],
       "genderBreakdown": {
-        "Male": 1338,
-        "Unknown": 57,
-        "Female": 298
+        "Female": 296,
+        "Male": 1404,
+        "Unknown": 62
       },
       "ageRangeBreakdown": {
-        "over 34": 644,
-        "Unknown": 50,
-        "25-34": 354,
-        "18-24": 358,
-        "10-17": 287
+        "25-34": 358,
+        "over 34": 641,
+        "10-17": 307,
+        "18-24": 396,
+        "Unknown": 60
       }
     },
     "dorset": {
-      "totalSearches": 556,
+      "totalSearches": 584,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "Not stated": {
-          "count": 339,
-          "pct": 61.0
+          "count": 364,
+          "pct": 62.3
         },
         "White": {
-          "count": 198,
-          "pct": 35.6
+          "count": 205,
+          "pct": 35.1
         },
         "Asian": {
-          "count": 14,
-          "pct": 2.5
+          "count": 10,
+          "pct": 1.7
         },
         "Black": {
           "count": 5,
@@ -1102,60 +1101,60 @@
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 356,
-          "pct": 64.0
+          "count": 392,
+          "pct": 67.1
         },
         {
           "object": "Stolen goods",
-          "count": 92,
-          "pct": 16.5
+          "count": 84,
+          "pct": 14.4
         },
         {
           "object": "Offensive weapons",
-          "count": 75,
-          "pct": 13.5
+          "count": 68,
+          "pct": 11.6
         },
         {
           "object": "Article for use in theft",
-          "count": 17,
-          "pct": 3.1
+          "count": 20,
+          "pct": 3.4
         },
         {
           "object": "Unknown",
-          "count": 11,
-          "pct": 2.0
+          "count": 10,
+          "pct": 1.7
         },
         {
           "object": "Firearms",
-          "count": 3,
-          "pct": 0.5
+          "count": 5,
+          "pct": 0.9
         }
       ],
       "topOutcomes": [
         {
           "outcome": "Unknown",
-          "count": 279,
-          "pct": 50.2
-        },
-        {
-          "outcome": "Community resolution",
-          "count": 107,
-          "pct": 19.2
+          "count": 302,
+          "pct": 51.7
         },
         {
           "outcome": "A no further action disposal",
-          "count": 106,
-          "pct": 19.1
+          "count": 118,
+          "pct": 20.2
+        },
+        {
+          "outcome": "Community resolution",
+          "count": 89,
+          "pct": 15.2
         },
         {
           "outcome": "Arrest",
-          "count": 48,
-          "pct": 8.6
+          "count": 55,
+          "pct": 9.4
         },
         {
           "outcome": "Summons / charged by post",
-          "count": 13,
-          "pct": 2.3
+          "count": 17,
+          "pct": 2.9
         },
         {
           "outcome": "Khat or Cannabis warning",
@@ -1164,155 +1163,155 @@
         }
       ],
       "genderBreakdown": {
-        "Male": 464,
-        "Female": 91,
+        "Male": 493,
+        "Female": 90,
         "Unknown": 1
       },
       "ageRangeBreakdown": {
-        "25-34": 122,
-        "18-24": 125,
-        "10-17": 101,
-        "over 34": 202,
-        "Unknown": 6
+        "over 34": 235,
+        "25-34": 123,
+        "18-24": 128,
+        "10-17": 95,
+        "Unknown": 3
       }
     },
     "durham": {
-      "totalSearches": 670,
+      "totalSearches": 665,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 580,
-          "pct": 86.6
+          "count": 570,
+          "pct": 85.7
         },
         "Not stated": {
-          "count": 82,
-          "pct": 12.2
+          "count": 83,
+          "pct": 12.5
+        },
+        "Mixed": {
+          "count": 7,
+          "pct": 1.1
         },
         "Asian": {
           "count": 4,
           "pct": 0.6
         },
         "Black": {
-          "count": 2,
-          "pct": 0.3
-        },
-        "Mixed": {
-          "count": 2,
-          "pct": 0.3
+          "count": 1,
+          "pct": 0.2
         }
       },
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 353,
-          "pct": 52.7
+          "count": 336,
+          "pct": 50.5
         },
         {
           "object": "Offensive weapons",
-          "count": 138,
-          "pct": 20.6
+          "count": 145,
+          "pct": 21.8
         },
         {
           "object": "Article for use in theft",
-          "count": 95,
-          "pct": 14.2
+          "count": 85,
+          "pct": 12.8
         },
         {
           "object": "Stolen goods",
           "count": 57,
-          "pct": 8.5
-        },
-        {
-          "object": "Articles for use in criminal damage",
-          "count": 11,
-          "pct": 1.6
+          "pct": 8.6
         },
         {
           "object": "Firearms",
-          "count": 8,
-          "pct": 1.2
+          "count": 12,
+          "pct": 1.8
+        },
+        {
+          "object": "Fireworks",
+          "count": 11,
+          "pct": 1.7
         }
       ],
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 435,
-          "pct": 64.9
+          "count": 438,
+          "pct": 65.9
         },
         {
           "outcome": "Arrest",
-          "count": 101,
-          "pct": 15.1
+          "count": 89,
+          "pct": 13.4
         },
         {
           "outcome": "Unknown",
-          "count": 59,
-          "pct": 8.8
+          "count": 63,
+          "pct": 9.5
         },
         {
           "outcome": "Community resolution",
-          "count": 58,
-          "pct": 8.7
+          "count": 56,
+          "pct": 8.4
         },
         {
           "outcome": "Summons / charged by post",
-          "count": 12,
-          "pct": 1.8
+          "count": 13,
+          "pct": 2.0
         },
         {
           "outcome": "Khat or Cannabis warning",
-          "count": 5,
-          "pct": 0.7
+          "count": 6,
+          "pct": 0.9
         }
       ],
       "genderBreakdown": {
-        "Female": 121,
-        "Male": 501,
-        "Unknown": 24,
-        "Other": 24
+        "Male": 509,
+        "Female": 110,
+        "Other": 24,
+        "Unknown": 22
       },
       "ageRangeBreakdown": {
-        "over 34": 194,
-        "25-34": 159,
-        "10-17": 133,
-        "18-24": 156,
-        "Unknown": 28
+        "over 34": 203,
+        "10-17": 124,
+        "25-34": 166,
+        "18-24": 143,
+        "Unknown": 29
       }
     },
     "essex": {
       "totalSearches": 3468,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 2018,
+          "count": 2019,
           "pct": 58.2
         },
         "Not stated": {
-          "count": 967,
-          "pct": 27.9
+          "count": 973,
+          "pct": 28.1
         },
         "Black": {
-          "count": 250,
-          "pct": 7.2
+          "count": 243,
+          "pct": 7.0
         },
         "Asian": {
-          "count": 119,
-          "pct": 3.4
+          "count": 128,
+          "pct": 3.7
         },
         "Mixed": {
-          "count": 98,
-          "pct": 2.8
+          "count": 87,
+          "pct": 2.5
         },
         "Arab": {
-          "count": 16,
+          "count": 18,
           "pct": 0.5
         }
       },
@@ -1326,336 +1325,467 @@
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 2400,
-          "pct": 69.2
+          "count": 2468,
+          "pct": 71.2
         },
         {
           "outcome": "Arrest",
-          "count": 552,
-          "pct": 15.9
+          "count": 519,
+          "pct": 15.0
         },
         {
           "outcome": "Community resolution",
-          "count": 471,
-          "pct": 13.6
+          "count": 446,
+          "pct": 12.9
         },
         {
           "outcome": "Summons / charged by post",
-          "count": 29,
-          "pct": 0.8
+          "count": 17,
+          "pct": 0.5
         },
         {
           "outcome": "Caution (simple or conditional)",
-          "count": 15,
-          "pct": 0.4
+          "count": 16,
+          "pct": 0.5
         },
         {
           "outcome": "Khat or Cannabis warning",
-          "count": 1,
-          "pct": 0.0
+          "count": 2,
+          "pct": 0.1
         }
       ],
       "genderBreakdown": {
-        "Male": 2716,
-        "Female": 451,
-        "Unknown": 289,
-        "Other": 12
+        "Male": 2686,
+        "Female": 462,
+        "Unknown": 313,
+        "Other": 7
       },
       "ageRangeBreakdown": {
-        "25-34": 570,
-        "10-17": 591,
-        "18-24": 800,
-        "over 34": 707,
-        "Unknown": 799,
-        "under 10": 1
-      }
-    },
-    "hampshire": {
-      "totalSearches": 4175,
-      "monthsCovered": [
-        "2026-07",
-        "2026-08",
-        "2026-09"
-      ],
-      "ethnicityBroad": {
-        "White": {
-          "count": 2930,
-          "pct": 70.2
-        },
-        "Not stated": {
-          "count": 686,
-          "pct": 16.4
-        },
-        "Black": {
-          "count": 268,
-          "pct": 6.4
-        },
-        "Asian": {
-          "count": 198,
-          "pct": 4.7
-        },
-        "Mixed": {
-          "count": 76,
-          "pct": 1.8
-        },
-        "Arab": {
-          "count": 17,
-          "pct": 0.4
-        }
-      },
-      "topObjectsOfSearch": [
-        {
-          "object": "Unknown",
-          "count": 4165,
-          "pct": 99.8
-        },
-        {
-          "object": "Firearms",
-          "count": 10,
-          "pct": 0.2
-        }
-      ],
-      "topOutcomes": [
-        {
-          "outcome": "A no further action disposal",
-          "count": 2509,
-          "pct": 60.1
-        },
-        {
-          "outcome": "Arrest",
-          "count": 801,
-          "pct": 19.2
-        },
-        {
-          "outcome": "Community resolution",
-          "count": 713,
-          "pct": 17.1
-        },
-        {
-          "outcome": "Summons / charged by post",
-          "count": 119,
-          "pct": 2.9
-        },
-        {
-          "outcome": "Unknown",
-          "count": 33,
-          "pct": 0.8
-        }
-      ],
-      "genderBreakdown": {
-        "Male": 3537,
-        "Female": 585,
-        "Other": 53
-      },
-      "ageRangeBreakdown": {
-        "18-24": 1258,
-        "over 34": 1112,
-        "25-34": 947,
-        "10-17": 856,
+        "18-24": 788,
+        "10-17": 595,
+        "over 34": 698,
+        "25-34": 552,
+        "Unknown": 833,
         "under 10": 2
       }
     },
-    "hertfordshire": {
-      "totalSearches": 1633,
+    "gloucestershire": {
+      "totalSearches": 526,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 964,
-          "pct": 59.0
+          "count": 364,
+          "pct": 69.2
         },
         "Not stated": {
-          "count": 340,
-          "pct": 20.8
+          "count": 121,
+          "pct": 23.0
         },
         "Black": {
-          "count": 137,
-          "pct": 8.4
+          "count": 23,
+          "pct": 4.4
         },
         "Asian": {
-          "count": 129,
-          "pct": 7.9
+          "count": 10,
+          "pct": 1.9
         },
         "Mixed": {
-          "count": 50,
-          "pct": 3.1
+          "count": 6,
+          "pct": 1.1
         },
         "Arab": {
-          "count": 13,
-          "pct": 0.8
+          "count": 2,
+          "pct": 0.4
         }
       },
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 943,
-          "pct": 57.7
-        },
-        {
-          "object": "Article for use in theft",
-          "count": 343,
-          "pct": 21.0
+          "count": 253,
+          "pct": 48.1
         },
         {
           "object": "Offensive weapons",
-          "count": 241,
+          "count": 78,
           "pct": 14.8
         },
         {
+          "object": "Evidence of offences under the Act",
+          "count": 61,
+          "pct": 11.6
+        },
+        {
           "object": "Stolen goods",
-          "count": 72,
-          "pct": 4.4
+          "count": 50,
+          "pct": 9.5
         },
         {
-          "object": "Articles for use in criminal damage",
-          "count": 24,
-          "pct": 1.5
+          "object": "Anything to threaten or harm anyone",
+          "count": 30,
+          "pct": 5.7
         },
         {
-          "object": "Firearms",
-          "count": 6,
-          "pct": 0.4
+          "object": "Article for use in theft",
+          "count": 21,
+          "pct": 4.0
         }
       ],
       "topOutcomes": [
         {
-          "outcome": "A no further action disposal",
-          "count": 1009,
-          "pct": 61.8
+          "outcome": "Unknown",
+          "count": 261,
+          "pct": 49.6
         },
         {
-          "outcome": "Community resolution",
-          "count": 239,
-          "pct": 14.6
+          "outcome": "A no further action disposal",
+          "count": 115,
+          "pct": 21.9
         },
         {
           "outcome": "Arrest",
-          "count": 225,
-          "pct": 13.8
+          "count": 64,
+          "pct": 12.2
         },
         {
-          "outcome": "Unknown",
-          "count": 118,
-          "pct": 7.2
-        },
-        {
-          "outcome": "Summons / charged by post",
-          "count": 30,
-          "pct": 1.8
+          "outcome": "Community resolution",
+          "count": 55,
+          "pct": 10.5
         },
         {
           "outcome": "Caution (simple or conditional)",
-          "count": 7,
-          "pct": 0.4
+          "count": 24,
+          "pct": 4.6
+        },
+        {
+          "outcome": "Khat or Cannabis warning",
+          "count": 5,
+          "pct": 1.0
         }
       ],
       "genderBreakdown": {
-        "Male": 808,
-        "Other": 594,
-        "Female": 177,
-        "Unknown": 54
+        "Male": 431,
+        "Female": 91,
+        "Other": 4
       },
       "ageRangeBreakdown": {
-        "25-34": 311,
-        "18-24": 413,
-        "over 34": 454,
-        "10-17": 348,
-        "Unknown": 105,
-        "under 10": 2
+        "Unknown": 92,
+        "10-17": 126,
+        "over 34": 137,
+        "18-24": 99,
+        "25-34": 71,
+        "under 10": 1
       }
     },
-    "kent": {
-      "totalSearches": 4287,
+    "hertfordshire": {
+      "totalSearches": 2261,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 2771,
-          "pct": 64.6
+          "count": 1337,
+          "pct": 59.1
         },
         "Not stated": {
-          "count": 969,
-          "pct": 22.6
+          "count": 472,
+          "pct": 20.9
         },
         "Black": {
-          "count": 247,
-          "pct": 5.8
+          "count": 191,
+          "pct": 8.4
         },
         "Asian": {
-          "count": 163,
-          "pct": 3.8
+          "count": 172,
+          "pct": 7.6
         },
         "Mixed": {
-          "count": 101,
-          "pct": 2.4
+          "count": 67,
+          "pct": 3.0
         },
         "Arab": {
-          "count": 36,
-          "pct": 0.8
+          "count": 22,
+          "pct": 1.0
         }
       },
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 2293,
-          "pct": 53.5
-        },
-        {
-          "object": "Stolen goods",
-          "count": 572,
-          "pct": 13.3
-        },
-        {
-          "object": "Offensive weapons",
-          "count": 510,
-          "pct": 11.9
+          "count": 1280,
+          "pct": 56.6
         },
         {
           "object": "Article for use in theft",
-          "count": 495,
-          "pct": 11.5
+          "count": 485,
+          "pct": 21.5
+        },
+        {
+          "object": "Offensive weapons",
+          "count": 309,
+          "pct": 13.7
+        },
+        {
+          "object": "Stolen goods",
+          "count": 114,
+          "pct": 5.0
         },
         {
           "object": "Articles for use in criminal damage",
-          "count": 221,
-          "pct": 5.2
+          "count": 50,
+          "pct": 2.2
         },
         {
-          "object": "Game or poaching equipment",
-          "count": 51,
-          "pct": 1.2
+          "object": "Fireworks",
+          "count": 8,
+          "pct": 0.4
         }
       ],
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 2403,
-          "pct": 56.1
+          "count": 1401,
+          "pct": 62.0
         },
         {
           "outcome": "Community resolution",
-          "count": 1055,
-          "pct": 24.6
+          "count": 338,
+          "pct": 14.9
         },
         {
           "outcome": "Arrest",
-          "count": 801,
-          "pct": 18.7
+          "count": 306,
+          "pct": 13.5
+        },
+        {
+          "outcome": "Unknown",
+          "count": 160,
+          "pct": 7.1
         },
         {
           "outcome": "Summons / charged by post",
-          "count": 17,
-          "pct": 0.4
+          "count": 41,
+          "pct": 1.8
         },
         {
           "outcome": "Caution (simple or conditional)",
-          "count": 10,
+          "count": 9,
+          "pct": 0.4
+        }
+      ],
+      "genderBreakdown": {
+        "Other": 743,
+        "Female": 272,
+        "Male": 1175,
+        "Unknown": 71
+      },
+      "ageRangeBreakdown": {
+        "over 34": 616,
+        "10-17": 477,
+        "25-34": 429,
+        "18-24": 599,
+        "Unknown": 138,
+        "under 10": 2
+      }
+    },
+    "humberside": {
+      "totalSearches": 1448,
+      "monthsCovered": [
+        "2026-08",
+        "2026-09",
+        "2026-10"
+      ],
+      "ethnicityBroad": {
+        "White": {
+          "count": 1112,
+          "pct": 76.8
+        },
+        "Not stated": {
+          "count": 249,
+          "pct": 17.2
+        },
+        "Black": {
+          "count": 35,
+          "pct": 2.4
+        },
+        "Asian": {
+          "count": 30,
+          "pct": 2.1
+        },
+        "Arab": {
+          "count": 14,
+          "pct": 1.0
+        },
+        "Mixed": {
+          "count": 8,
+          "pct": 0.6
+        }
+      },
+      "topObjectsOfSearch": [
+        {
+          "object": "Controlled drugs",
+          "count": 874,
+          "pct": 60.4
+        },
+        {
+          "object": "Offensive weapons",
+          "count": 246,
+          "pct": 17.0
+        },
+        {
+          "object": "Stolen goods",
+          "count": 169,
+          "pct": 11.7
+        },
+        {
+          "object": "Detailed object of search unavailable",
+          "count": 144,
+          "pct": 9.9
+        },
+        {
+          "object": "Firearms",
+          "count": 15,
+          "pct": 1.0
+        }
+      ],
+      "topOutcomes": [
+        {
+          "outcome": "A no further action disposal",
+          "count": 1029,
+          "pct": 71.1
+        },
+        {
+          "outcome": "Arrest",
+          "count": 221,
+          "pct": 15.3
+        },
+        {
+          "outcome": "Community resolution",
+          "count": 161,
+          "pct": 11.1
+        },
+        {
+          "outcome": "Summons / charged by post",
+          "count": 34,
+          "pct": 2.3
+        },
+        {
+          "outcome": "Caution (simple or conditional)",
+          "count": 2,
+          "pct": 0.1
+        },
+        {
+          "outcome": "Penalty Notice for Disorder",
+          "count": 1,
+          "pct": 0.1
+        }
+      ],
+      "genderBreakdown": {
+        "Male": 1098,
+        "Unknown": 95,
+        "Female": 255
+      },
+      "ageRangeBreakdown": {
+        "25-34": 305,
+        "Unknown": 103,
+        "18-24": 310,
+        "over 34": 492,
+        "10-17": 238
+      }
+    },
+    "kent": {
+      "totalSearches": 4651,
+      "monthsCovered": [
+        "2026-08",
+        "2026-09",
+        "2026-10"
+      ],
+      "ethnicityBroad": {
+        "White": {
+          "count": 3026,
+          "pct": 65.1
+        },
+        "Not stated": {
+          "count": 986,
+          "pct": 21.2
+        },
+        "Black": {
+          "count": 305,
+          "pct": 6.6
+        },
+        "Asian": {
+          "count": 167,
+          "pct": 3.6
+        },
+        "Mixed": {
+          "count": 122,
+          "pct": 2.6
+        },
+        "Arab": {
+          "count": 45,
+          "pct": 1.0
+        }
+      },
+      "topObjectsOfSearch": [
+        {
+          "object": "Controlled drugs",
+          "count": 2624,
+          "pct": 56.4
+        },
+        {
+          "object": "Stolen goods",
+          "count": 561,
+          "pct": 12.1
+        },
+        {
+          "object": "Offensive weapons",
+          "count": 501,
+          "pct": 10.8
+        },
+        {
+          "object": "Article for use in theft",
+          "count": 482,
+          "pct": 10.4
+        },
+        {
+          "object": "Articles for use in criminal damage",
+          "count": 230,
+          "pct": 4.9
+        },
+        {
+          "object": "Game or poaching equipment",
+          "count": 62,
+          "pct": 1.3
+        }
+      ],
+      "topOutcomes": [
+        {
+          "outcome": "A no further action disposal",
+          "count": 2648,
+          "pct": 56.9
+        },
+        {
+          "outcome": "Community resolution",
+          "count": 1117,
+          "pct": 24.0
+        },
+        {
+          "outcome": "Arrest",
+          "count": 855,
+          "pct": 18.4
+        },
+        {
+          "outcome": "Summons / charged by post",
+          "count": 22,
+          "pct": 0.5
+        },
+        {
+          "outcome": "Caution (simple or conditional)",
+          "count": 8,
           "pct": 0.2
         },
         {
@@ -1665,154 +1795,154 @@
         }
       ],
       "genderBreakdown": {
-        "Male": 3559,
-        "Female": 645,
-        "Other": 83
+        "Male": 3882,
+        "Female": 685,
+        "Other": 84
       },
       "ageRangeBreakdown": {
-        "over 34": 1180,
-        "10-17": 867,
-        "25-34": 868,
-        "18-24": 1048,
-        "Unknown": 313,
-        "under 10": 11
+        "over 34": 1244,
+        "18-24": 1192,
+        "Unknown": 360,
+        "25-34": 896,
+        "10-17": 950,
+        "under 10": 9
       }
     },
     "lancashire": {
-      "totalSearches": 6182,
+      "totalSearches": 6336,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 3676,
+          "count": 3772,
           "pct": 59.5
         },
         "Not stated": {
-          "count": 1576,
+          "count": 1615,
           "pct": 25.5
         },
         "Asian": {
-          "count": 804,
-          "pct": 13.0
+          "count": 820,
+          "pct": 12.9
         },
         "Black": {
-          "count": 92,
-          "pct": 1.5
+          "count": 91,
+          "pct": 1.4
         },
         "Mixed": {
-          "count": 34,
-          "pct": 0.5
+          "count": 38,
+          "pct": 0.6
         }
       },
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 3848,
-          "pct": 62.2
+          "count": 3919,
+          "pct": 61.9
         },
         {
           "object": "Offensive weapons",
-          "count": 743,
-          "pct": 12.0
+          "count": 786,
+          "pct": 12.4
         },
         {
           "object": "Article for use in theft",
-          "count": 641,
-          "pct": 10.4
+          "count": 651,
+          "pct": 10.3
         },
         {
           "object": "Unknown",
-          "count": 610,
-          "pct": 9.9
+          "count": 569,
+          "pct": 9.0
         },
         {
           "object": "Stolen goods",
-          "count": 251,
+          "count": 258,
           "pct": 4.1
         },
         {
           "object": "Fireworks",
-          "count": 32,
-          "pct": 0.5
+          "count": 101,
+          "pct": 1.6
         }
       ],
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 4713,
-          "pct": 76.2
+          "count": 4883,
+          "pct": 77.1
         },
         {
           "outcome": "Arrest",
-          "count": 708,
-          "pct": 11.5
+          "count": 706,
+          "pct": 11.1
         },
         {
           "outcome": "Community resolution",
-          "count": 322,
+          "count": 328,
           "pct": 5.2
         },
         {
           "outcome": "Unknown",
-          "count": 241,
-          "pct": 3.9
+          "count": 215,
+          "pct": 3.4
         },
         {
           "outcome": "Penalty Notice for Disorder",
-          "count": 114,
+          "count": 115,
           "pct": 1.8
         },
         {
           "outcome": "Summons / charged by post",
-          "count": 75,
-          "pct": 1.2
+          "count": 80,
+          "pct": 1.3
         }
       ],
       "genderBreakdown": {
-        "Male": 4892,
-        "Female": 715,
-        "Unknown": 571,
-        "Other": 4
+        "Male": 5059,
+        "Unknown": 529,
+        "Female": 745,
+        "Other": 3
       },
       "ageRangeBreakdown": {
-        "over 34": 1791,
-        "25-34": 1258,
-        "10-17": 784,
-        "Unknown": 1228,
-        "18-24": 1115,
-        "under 10": 6
+        "25-34": 1200,
+        "18-24": 1196,
+        "Unknown": 1195,
+        "over 34": 1861,
+        "10-17": 880,
+        "under 10": 4
       }
     },
     "leicestershire": {
-      "totalSearches": 1394,
+      "totalSearches": 1391,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 704,
-          "pct": 50.5
+          "count": 721,
+          "pct": 51.8
         },
         "Not stated": {
-          "count": 396,
-          "pct": 28.4
+          "count": 393,
+          "pct": 28.3
         },
         "Asian": {
-          "count": 124,
-          "pct": 8.9
+          "count": 122,
+          "pct": 8.8
         },
         "Black": {
-          "count": 117,
-          "pct": 8.4
+          "count": 106,
+          "pct": 7.6
         },
         "Arab": {
-          "count": 31,
-          "pct": 2.2
+          "count": 27,
+          "pct": 1.9
         },
         "Mixed": {
           "count": 22,
@@ -1822,23 +1952,23 @@
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 528,
-          "pct": 37.9
+          "count": 687,
+          "pct": 49.4
         },
         {
           "object": "Unknown",
-          "count": 451,
-          "pct": 32.4
+          "count": 289,
+          "pct": 20.8
         },
         {
           "object": "Offensive weapons",
-          "count": 199,
-          "pct": 14.3
+          "count": 197,
+          "pct": 14.2
         },
         {
           "object": "Stolen goods",
-          "count": 92,
-          "pct": 6.6
+          "count": 98,
+          "pct": 7.0
         },
         {
           "object": "Article for use in theft",
@@ -1846,192 +1976,191 @@
           "pct": 6.1
         },
         {
-          "object": "Anything to threaten or harm anyone",
-          "count": 15,
-          "pct": 1.1
+          "object": "Firearms",
+          "count": 10,
+          "pct": 0.7
         }
       ],
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 679,
-          "pct": 48.7
-        },
-        {
-          "outcome": "Unknown",
-          "count": 365,
-          "pct": 26.2
+          "count": 953,
+          "pct": 68.5
         },
         {
           "outcome": "Arrest",
-          "count": 240,
-          "pct": 17.2
+          "count": 223,
+          "pct": 16.0
         },
         {
           "outcome": "Community resolution",
-          "count": 54,
-          "pct": 3.9
+          "count": 76,
+          "pct": 5.5
+        },
+        {
+          "outcome": "Unknown",
+          "count": 75,
+          "pct": 5.4
         },
         {
           "outcome": "Caution (simple or conditional)",
-          "count": 40,
-          "pct": 2.9
+          "count": 48,
+          "pct": 3.5
         },
         {
           "outcome": "Khat or Cannabis warning",
           "count": 16,
-          "pct": 1.1
+          "pct": 1.2
         }
       ],
       "genderBreakdown": {
-        "Male": 813,
-        "Female": 148,
-        "Unknown": 59,
-        "Other": 374
+        "Male": 1154,
+        "Female": 185,
+        "Unknown": 52
       },
       "ageRangeBreakdown": {
-        "18-24": 376,
-        "over 34": 349,
-        "25-34": 266,
-        "10-17": 226,
-        "Unknown": 177
+        "18-24": 368,
+        "10-17": 216,
+        "25-34": 295,
+        "over 34": 350,
+        "Unknown": 162
       }
     },
     "merseyside": {
-      "totalSearches": 12373,
+      "totalSearches": 12989,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 10374,
-          "pct": 83.8
+          "count": 10876,
+          "pct": 83.7
         },
         "Not stated": {
-          "count": 957,
-          "pct": 7.7
+          "count": 1020,
+          "pct": 7.9
         },
         "Black": {
-          "count": 397,
-          "pct": 3.2
+          "count": 424,
+          "pct": 3.3
         },
         "Asian": {
-          "count": 266,
-          "pct": 2.1
+          "count": 289,
+          "pct": 2.2
         },
         "Arab": {
-          "count": 219,
-          "pct": 1.8
+          "count": 223,
+          "pct": 1.7
         },
         "Mixed": {
-          "count": 160,
-          "pct": 1.3
+          "count": 157,
+          "pct": 1.2
         }
       },
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 8876,
-          "pct": 71.7
+          "count": 9286,
+          "pct": 71.5
         },
         {
           "object": "Offensive weapons",
-          "count": 1648,
-          "pct": 13.3
+          "count": 1554,
+          "pct": 12.0
         },
         {
           "object": "Stolen goods",
-          "count": 746,
-          "pct": 6.0
+          "count": 767,
+          "pct": 5.9
         },
         {
           "object": "Evidence of offences under the Act",
-          "count": 322,
-          "pct": 2.6
+          "count": 309,
+          "pct": 2.4
         },
         {
-          "object": "Article for use in theft",
-          "count": 243,
-          "pct": 2.0
+          "object": "Fireworks",
+          "count": 306,
+          "pct": 2.4
         },
         {
-          "object": "Articles for use in criminal damage",
-          "count": 236,
-          "pct": 1.9
+          "object": "Unknown",
+          "count": 267,
+          "pct": 2.1
         }
       ],
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 9503,
+          "count": 9979,
           "pct": 76.8
         },
         {
           "outcome": "Arrest",
-          "count": 1185,
-          "pct": 9.6
+          "count": 1228,
+          "pct": 9.5
         },
         {
           "outcome": "Community resolution",
-          "count": 1088,
+          "count": 1137,
           "pct": 8.8
         },
         {
           "outcome": "Summons / charged by post",
-          "count": 557,
-          "pct": 4.5
+          "count": 591,
+          "pct": 4.6
         },
         {
           "outcome": "Caution (simple or conditional)",
-          "count": 31,
+          "count": 42,
           "pct": 0.3
         },
         {
           "outcome": "Khat or Cannabis warning",
-          "count": 8,
-          "pct": 0.1
+          "count": 6,
+          "pct": 0.0
         }
       ],
       "genderBreakdown": {
-        "Male": 10138,
-        "Unknown": 728,
-        "Female": 1505,
+        "Male": 10658,
+        "Female": 1507,
+        "Unknown": 822,
         "Other": 2
       },
       "ageRangeBreakdown": {
-        "18-24": 2742,
-        "25-34": 2611,
-        "Unknown": 703,
-        "over 34": 4750,
-        "10-17": 1566,
-        "under 10": 1
+        "10-17": 1890,
+        "over 34": 4820,
+        "Unknown": 787,
+        "18-24": 2777,
+        "25-34": 2713,
+        "under 10": 2
       }
     },
     "north-wales": {
-      "totalSearches": 973,
+      "totalSearches": 1034,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 838,
-          "pct": 86.1
+          "count": 884,
+          "pct": 85.5
         },
         "Not stated": {
-          "count": 105,
-          "pct": 10.8
+          "count": 124,
+          "pct": 12.0
         },
         "Black": {
           "count": 15,
           "pct": 1.5
         },
         "Asian": {
-          "count": 11,
-          "pct": 1.1
+          "count": 7,
+          "pct": 0.7
         },
         "Mixed": {
           "count": 4,
@@ -2041,162 +2170,167 @@
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 554,
-          "pct": 56.9
+          "count": 595,
+          "pct": 57.5
         },
         {
           "object": "Offensive weapons",
-          "count": 165,
-          "pct": 17.0
+          "count": 166,
+          "pct": 16.1
         },
         {
           "object": "Stolen goods",
-          "count": 96,
-          "pct": 9.9
+          "count": 105,
+          "pct": 10.2
         },
         {
           "object": "Evidence of offences under the Act",
-          "count": 60,
-          "pct": 6.2
+          "count": 54,
+          "pct": 5.2
         },
         {
           "object": "Article for use in theft",
-          "count": 50,
+          "count": 53,
           "pct": 5.1
         },
         {
           "object": "Articles for use in criminal damage",
-          "count": 31,
-          "pct": 3.2
+          "count": 42,
+          "pct": 4.1
         }
       ],
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 649,
-          "pct": 66.7
+          "count": 705,
+          "pct": 68.2
         },
         {
           "outcome": "Arrest",
-          "count": 145,
-          "pct": 14.9
+          "count": 164,
+          "pct": 15.9
         },
         {
           "outcome": "Community resolution",
-          "count": 90,
-          "pct": 9.2
+          "count": 79,
+          "pct": 7.6
         },
         {
           "outcome": "Unknown",
-          "count": 65,
-          "pct": 6.7
+          "count": 62,
+          "pct": 6.0
         },
         {
           "outcome": "Summons / charged by post",
-          "count": 22,
-          "pct": 2.3
+          "count": 21,
+          "pct": 2.0
         },
         {
           "outcome": "Caution (simple or conditional)",
-          "count": 2,
-          "pct": 0.2
+          "count": 3,
+          "pct": 0.3
         }
       ],
       "genderBreakdown": {
-        "Male": 791,
-        "Female": 133,
-        "Unknown": 49
+        "Male": 841,
+        "Female": 153,
+        "Unknown": 40
       },
       "ageRangeBreakdown": {
-        "18-24": 249,
-        "over 34": 293,
-        "10-17": 183,
-        "25-34": 211,
-        "Unknown": 36,
+        "25-34": 232,
+        "over 34": 333,
+        "18-24": 244,
+        "10-17": 189,
+        "Unknown": 35,
         "under 10": 1
       }
     },
     "northamptonshire": {
-      "totalSearches": 681,
+      "totalSearches": 701,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 476,
+          "count": 490,
           "pct": 69.9
         },
         "Black": {
-          "count": 107,
-          "pct": 15.7
+          "count": 96,
+          "pct": 13.7
         },
         "Not stated": {
-          "count": 61,
-          "pct": 9.0
+          "count": 82,
+          "pct": 11.7
         },
         "Asian": {
-          "count": 22,
-          "pct": 3.2
+          "count": 19,
+          "pct": 2.7
         },
         "Mixed": {
-          "count": 15,
-          "pct": 2.2
+          "count": 14,
+          "pct": 2.0
         }
       },
       "topObjectsOfSearch": [
         {
           "object": "Evidence of offences under the Act",
-          "count": 261,
-          "pct": 38.3
+          "count": 270,
+          "pct": 38.5
         },
         {
           "object": "Controlled drugs",
-          "count": 205,
-          "pct": 30.1
+          "count": 209,
+          "pct": 29.8
         },
         {
           "object": "Offensive weapons",
-          "count": 116,
-          "pct": 17.0
+          "count": 114,
+          "pct": 16.3
         },
         {
           "object": "Article for use in theft",
-          "count": 44,
-          "pct": 6.5
+          "count": 48,
+          "pct": 6.8
         },
         {
           "object": "Stolen goods",
-          "count": 34,
-          "pct": 5.0
+          "count": 29,
+          "pct": 4.1
         },
         {
           "object": "Firearms",
-          "count": 19,
-          "pct": 2.8
+          "count": 26,
+          "pct": 3.7
         }
       ],
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 595,
-          "pct": 87.4
+          "count": 601,
+          "pct": 85.7
         },
         {
           "outcome": "Arrest",
-          "count": 66,
+          "count": 68,
           "pct": 9.7
         },
         {
           "outcome": "Community resolution",
-          "count": 18,
-          "pct": 2.6
+          "count": 24,
+          "pct": 3.4
         },
         {
           "outcome": "Caution (simple or conditional)",
-          "count": 1,
-          "pct": 0.1
+          "count": 4,
+          "pct": 0.6
+        },
+        {
+          "outcome": "Khat or Cannabis warning",
+          "count": 3,
+          "pct": 0.4
         },
         {
           "outcome": "Summons / charged by post",
@@ -2205,153 +2339,153 @@
         }
       ],
       "genderBreakdown": {
-        "Male": 576,
-        "Female": 97,
+        "Male": 598,
+        "Female": 95,
         "Unknown": 8
       },
       "ageRangeBreakdown": {
-        "10-17": 173,
-        "25-34": 119,
-        "18-24": 173,
-        "over 34": 186,
+        "over 34": 204,
+        "18-24": 179,
+        "10-17": 174,
+        "25-34": 114,
         "Unknown": 30
       }
     },
     "northumbria": {
-      "totalSearches": 1618,
+      "totalSearches": 1471,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 776,
-          "pct": 48.0
+          "count": 737,
+          "pct": 50.1
         },
         "Not stated": {
-          "count": 761,
-          "pct": 47.0
+          "count": 674,
+          "pct": 45.8
         },
         "Asian": {
-          "count": 42,
-          "pct": 2.6
+          "count": 29,
+          "pct": 2.0
         },
         "Black": {
-          "count": 18,
-          "pct": 1.1
+          "count": 14,
+          "pct": 1.0
         },
         "Mixed": {
-          "count": 12,
+          "count": 10,
           "pct": 0.7
         },
         "Arab": {
-          "count": 9,
-          "pct": 0.6
+          "count": 7,
+          "pct": 0.5
         }
       },
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 859,
-          "pct": 53.1
-        },
-        {
-          "object": "Offensive weapons",
-          "count": 258,
-          "pct": 15.9
+          "count": 764,
+          "pct": 51.9
         },
         {
           "object": "Stolen goods",
-          "count": 228,
-          "pct": 14.1
+          "count": 224,
+          "pct": 15.2
+        },
+        {
+          "object": "Offensive weapons",
+          "count": 216,
+          "pct": 14.7
         },
         {
           "object": "Unknown",
-          "count": 98,
-          "pct": 6.1
+          "count": 91,
+          "pct": 6.2
         },
         {
           "object": "Article for use in theft",
-          "count": 56,
-          "pct": 3.5
+          "count": 62,
+          "pct": 4.2
         },
         {
           "object": "Articles for use in criminal damage",
-          "count": 49,
-          "pct": 3.0
+          "count": 45,
+          "pct": 3.1
         }
       ],
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 1061,
-          "pct": 65.6
+          "count": 951,
+          "pct": 64.6
         },
         {
           "outcome": "Arrest",
-          "count": 364,
-          "pct": 22.5
+          "count": 342,
+          "pct": 23.2
         },
         {
           "outcome": "Community resolution",
-          "count": 99,
-          "pct": 6.1
+          "count": 87,
+          "pct": 5.9
         },
         {
           "outcome": "Summons / charged by post",
-          "count": 86,
-          "pct": 5.3
+          "count": 81,
+          "pct": 5.5
         },
         {
           "outcome": "Khat or Cannabis warning",
-          "count": 5,
-          "pct": 0.3
+          "count": 6,
+          "pct": 0.4
         },
         {
           "outcome": "Caution (simple or conditional)",
-          "count": 3,
-          "pct": 0.2
+          "count": 4,
+          "pct": 0.3
         }
       ],
       "genderBreakdown": {
-        "Unknown": 182,
-        "Female": 210,
-        "Other": 1,
-        "Male": 1225
+        "Unknown": 147,
+        "Male": 1124,
+        "Female": 198,
+        "Other": 2
       },
       "ageRangeBreakdown": {
-        "Unknown": 203,
-        "over 34": 567,
-        "18-24": 277,
-        "10-17": 203,
-        "25-34": 366,
-        "under 10": 2
+        "Unknown": 165,
+        "over 34": 536,
+        "25-34": 363,
+        "18-24": 228,
+        "10-17": 175,
+        "under 10": 4
       }
     },
     "south-yorkshire": {
-      "totalSearches": 2541,
+      "totalSearches": 2610,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 1442,
-          "pct": 56.7
+          "count": 1456,
+          "pct": 55.8
         },
         "Not stated": {
-          "count": 767,
-          "pct": 30.2
+          "count": 762,
+          "pct": 29.2
         },
         "Asian": {
-          "count": 179,
-          "pct": 7.0
+          "count": 212,
+          "pct": 8.1
         },
         "Black": {
-          "count": 125,
-          "pct": 4.9
+          "count": 152,
+          "pct": 5.8
         },
         "Mixed": {
           "count": 28,
@@ -2361,60 +2495,60 @@
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 1554,
-          "pct": 61.2
+          "count": 1626,
+          "pct": 62.3
         },
         {
           "object": "Stolen goods",
-          "count": 317,
-          "pct": 12.5
+          "count": 308,
+          "pct": 11.8
         },
         {
           "object": "Unknown",
           "count": 242,
-          "pct": 9.5
+          "pct": 9.3
         },
         {
           "object": "Article for use in theft",
-          "count": 177,
-          "pct": 7.0
+          "count": 175,
+          "pct": 6.7
         },
         {
           "object": "Offensive weapons",
           "count": 171,
-          "pct": 6.7
+          "pct": 6.6
         },
         {
           "object": "Firearms",
           "count": 69,
-          "pct": 2.7
+          "pct": 2.6
         }
       ],
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 1716,
-          "pct": 67.5
+          "count": 1778,
+          "pct": 68.1
         },
         {
           "outcome": "Arrest",
-          "count": 353,
-          "pct": 13.9
+          "count": 374,
+          "pct": 14.3
         },
         {
           "outcome": "Community resolution",
-          "count": 319,
-          "pct": 12.6
+          "count": 292,
+          "pct": 11.2
         },
         {
           "outcome": "Summons / charged by post",
-          "count": 131,
+          "count": 137,
           "pct": 5.2
         },
         {
           "outcome": "Caution (simple or conditional)",
-          "count": 17,
-          "pct": 0.7
+          "count": 25,
+          "pct": 1.0
         },
         {
           "outcome": "Khat or Cannabis warning",
@@ -2423,537 +2557,542 @@
         }
       ],
       "genderBreakdown": {
-        "Male": 1864,
-        "Female": 309,
-        "Unknown": 368
+        "Male": 1961,
+        "Female": 298,
+        "Unknown": 351
       },
       "ageRangeBreakdown": {
-        "over 34": 643,
-        "10-17": 362,
-        "18-24": 500,
-        "25-34": 469,
-        "Unknown": 566,
+        "10-17": 365,
+        "over 34": 684,
+        "25-34": 487,
+        "Unknown": 562,
+        "18-24": 511,
         "under 10": 1
       }
     },
     "staffordshire": {
-      "totalSearches": 1548,
+      "totalSearches": 1588,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 977,
-          "pct": 63.1
+          "count": 990,
+          "pct": 62.3
         },
         "Not stated": {
-          "count": 386,
-          "pct": 24.9
+          "count": 407,
+          "pct": 25.6
         },
         "Asian": {
-          "count": 91,
-          "pct": 5.9
-        },
-        "Mixed": {
-          "count": 46,
-          "pct": 3.0
+          "count": 114,
+          "pct": 7.2
         },
         "Black": {
-          "count": 42,
-          "pct": 2.7
+          "count": 50,
+          "pct": 3.1
+        },
+        "Mixed": {
+          "count": 23,
+          "pct": 1.4
         },
         "Arab": {
-          "count": 6,
-          "pct": 0.4
+          "count": 4,
+          "pct": 0.3
         }
       },
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 818,
-          "pct": 52.8
-        },
-        {
-          "object": "Offensive weapons",
-          "count": 198,
-          "pct": 12.8
+          "count": 874,
+          "pct": 55.0
         },
         {
           "object": "Stolen goods",
-          "count": 190,
-          "pct": 12.3
+          "count": 203,
+          "pct": 12.8
+        },
+        {
+          "object": "Offensive weapons",
+          "count": 177,
+          "pct": 11.1
         },
         {
           "object": "Evidence of offences under the Act",
-          "count": 104,
+          "count": 107,
           "pct": 6.7
         },
         {
           "object": "Article for use in theft",
-          "count": 89,
+          "count": 91,
           "pct": 5.7
         },
         {
           "object": "Anything to threaten or harm anyone",
-          "count": 52,
-          "pct": 3.4
+          "count": 46,
+          "pct": 2.9
         }
       ],
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 1062,
-          "pct": 68.6
+          "count": 1056,
+          "pct": 66.5
         },
         {
           "outcome": "Community resolution",
-          "count": 233,
-          "pct": 15.1
+          "count": 262,
+          "pct": 16.5
         },
         {
           "outcome": "Arrest",
-          "count": 215,
-          "pct": 13.9
+          "count": 232,
+          "pct": 14.6
         },
         {
           "outcome": "Summons / charged by post",
-          "count": 25,
-          "pct": 1.6
+          "count": 23,
+          "pct": 1.4
         },
         {
           "outcome": "Caution (simple or conditional)",
-          "count": 8,
-          "pct": 0.5
+          "count": 9,
+          "pct": 0.6
         },
         {
           "outcome": "Unknown",
-          "count": 2,
-          "pct": 0.1
+          "count": 3,
+          "pct": 0.2
         }
       ],
       "genderBreakdown": {
-        "Male": 1257,
-        "Female": 198,
-        "Other": 93
+        "Male": 1295,
+        "Female": 205,
+        "Other": 88
       },
       "ageRangeBreakdown": {
-        "10-17": 216,
-        "25-34": 305,
-        "over 34": 536,
-        "18-24": 338,
-        "Unknown": 153
+        "25-34": 320,
+        "10-17": 217,
+        "over 34": 523,
+        "18-24": 388,
+        "Unknown": 140
       }
     },
     "surrey": {
-      "totalSearches": 991,
+      "totalSearches": 1149,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 633,
-          "pct": 63.9
+          "count": 729,
+          "pct": 63.4
         },
         "Not stated": {
-          "count": 202,
-          "pct": 20.4
+          "count": 220,
+          "pct": 19.1
         },
         "Black": {
-          "count": 70,
-          "pct": 7.1
+          "count": 87,
+          "pct": 7.6
         },
         "Asian": {
-          "count": 56,
-          "pct": 5.7
+          "count": 75,
+          "pct": 6.5
         },
         "Mixed": {
-          "count": 23,
-          "pct": 2.3
+          "count": 28,
+          "pct": 2.4
         },
         "Arab": {
-          "count": 7,
-          "pct": 0.7
+          "count": 10,
+          "pct": 0.9
         }
       },
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 510,
-          "pct": 51.5
+          "count": 580,
+          "pct": 50.5
         },
         {
           "object": "Offensive weapons",
-          "count": 148,
-          "pct": 14.9
+          "count": 186,
+          "pct": 16.2
         },
         {
           "object": "Stolen goods",
-          "count": 141,
-          "pct": 14.2
+          "count": 162,
+          "pct": 14.1
         },
         {
           "object": "Unknown",
-          "count": 92,
-          "pct": 9.3
+          "count": 110,
+          "pct": 9.6
         },
         {
           "object": "Article for use in theft",
-          "count": 60,
-          "pct": 6.1
+          "count": 67,
+          "pct": 5.8
         },
         {
-          "object": "Articles for use in criminal damage",
-          "count": 25,
-          "pct": 2.5
+          "object": "Firearms",
+          "count": 22,
+          "pct": 1.9
         }
       ],
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 572,
-          "pct": 57.7
+          "count": 699,
+          "pct": 60.8
         },
         {
           "outcome": "Arrest",
-          "count": 223,
-          "pct": 22.5
+          "count": 240,
+          "pct": 20.9
         },
         {
           "outcome": "Community resolution",
-          "count": 153,
-          "pct": 15.4
+          "count": 163,
+          "pct": 14.2
         },
         {
           "outcome": "Summons / charged by post",
-          "count": 33,
-          "pct": 3.3
+          "count": 36,
+          "pct": 3.1
         },
         {
           "outcome": "Unknown",
-          "count": 6,
+          "count": 7,
           "pct": 0.6
         },
         {
           "outcome": "Caution (simple or conditional)",
-          "count": 3,
+          "count": 4,
           "pct": 0.3
         }
       ],
       "genderBreakdown": {
-        "Female": 126,
-        "Male": 843,
-        "Unknown": 22
+        "Male": 984,
+        "Female": 146,
+        "Unknown": 19
       },
       "ageRangeBreakdown": {
-        "18-24": 289,
-        "Unknown": 83,
-        "10-17": 228,
-        "25-34": 203,
-        "over 34": 188
+        "18-24": 333,
+        "over 34": 209,
+        "25-34": 229,
+        "10-17": 279,
+        "Unknown": 99
       }
     },
     "thames-valley": {
-      "totalSearches": 3950,
+      "totalSearches": 4312,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 2098,
-          "pct": 53.1
+          "count": 2311,
+          "pct": 53.6
         },
         "Not stated": {
-          "count": 965,
-          "pct": 24.4
+          "count": 1069,
+          "pct": 24.8
         },
         "Asian": {
-          "count": 464,
-          "pct": 11.7
+          "count": 478,
+          "pct": 11.1
         },
         "Black": {
-          "count": 344,
-          "pct": 8.7
+          "count": 368,
+          "pct": 8.5
         },
         "Mixed": {
-          "count": 54,
+          "count": 60,
           "pct": 1.4
         },
         "Arab": {
-          "count": 25,
+          "count": 26,
           "pct": 0.6
         }
       },
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 2624,
-          "pct": 66.4
+          "count": 2885,
+          "pct": 66.9
         },
         {
           "object": "Offensive weapons",
-          "count": 547,
-          "pct": 13.8
+          "count": 585,
+          "pct": 13.6
         },
         {
           "object": "Stolen goods",
-          "count": 460,
-          "pct": 11.6
+          "count": 504,
+          "pct": 11.7
         },
         {
           "object": "Article for use in theft",
-          "count": 218,
-          "pct": 5.5
+          "count": 228,
+          "pct": 5.3
         },
         {
           "object": "Articles for use in criminal damage",
-          "count": 64,
-          "pct": 1.6
+          "count": 57,
+          "pct": 1.3
         },
         {
-          "object": "Firearms",
-          "count": 18,
-          "pct": 0.5
+          "object": "Fireworks",
+          "count": 19,
+          "pct": 0.4
         }
       ],
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 2747,
-          "pct": 69.5
+          "count": 3000,
+          "pct": 69.6
         },
         {
           "outcome": "Community resolution",
-          "count": 714,
-          "pct": 18.1
+          "count": 812,
+          "pct": 18.8
         },
         {
           "outcome": "Arrest",
-          "count": 368,
-          "pct": 9.3
+          "count": 378,
+          "pct": 8.8
         },
         {
           "outcome": "Unknown",
-          "count": 39,
-          "pct": 1.0
+          "count": 46,
+          "pct": 1.1
         },
         {
           "outcome": "Caution (simple or conditional)",
-          "count": 25,
+          "count": 26,
           "pct": 0.6
         },
         {
-          "outcome": "Khat or Cannabis warning",
-          "count": 24,
-          "pct": 0.6
+          "outcome": "Penalty Notice for Disorder",
+          "count": 21,
+          "pct": 0.5
         }
       ],
       "genderBreakdown": {
-        "Male": 3348,
-        "Female": 508,
-        "Unknown": 39,
-        "Other": 55
+        "Female": 564,
+        "Male": 3649,
+        "Unknown": 46,
+        "Other": 53
       },
       "ageRangeBreakdown": {
-        "25-34": 881,
-        "18-24": 1119,
-        "Unknown": 262,
-        "over 34": 1006,
-        "10-17": 681,
+        "25-34": 943,
+        "18-24": 1191,
+        "10-17": 809,
+        "Unknown": 315,
+        "over 34": 1053,
         "under 10": 1
       }
     },
     "warwickshire": {
-      "totalSearches": 295,
+      "totalSearches": 305,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 215,
-          "pct": 72.9
+          "count": 221,
+          "pct": 72.5
         },
         "Not stated": {
-          "count": 39,
-          "pct": 13.2
+          "count": 36,
+          "pct": 11.8
         },
         "Black": {
-          "count": 23,
-          "pct": 7.8
+          "count": 21,
+          "pct": 6.9
         },
         "Asian": {
-          "count": 10,
-          "pct": 3.4
+          "count": 19,
+          "pct": 6.2
         },
         "Mixed": {
-          "count": 7,
-          "pct": 2.4
+          "count": 6,
+          "pct": 2.0
         },
         "Arab": {
-          "count": 1,
-          "pct": 0.3
+          "count": 2,
+          "pct": 0.7
         }
       },
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 122,
-          "pct": 41.4
-        },
-        {
-          "object": "Stolen goods",
-          "count": 48,
-          "pct": 16.3
-        },
-        {
-          "object": "Article for use in theft",
-          "count": 36,
-          "pct": 12.2
+          "count": 126,
+          "pct": 41.3
         },
         {
           "object": "Offensive weapons",
-          "count": 31,
-          "pct": 10.5
+          "count": 39,
+          "pct": 12.8
+        },
+        {
+          "object": "Article for use in theft",
+          "count": 39,
+          "pct": 12.8
+        },
+        {
+          "object": "Stolen goods",
+          "count": 30,
+          "pct": 9.8
         },
         {
           "object": "Anything to threaten or harm anyone",
-          "count": 23,
-          "pct": 7.8
+          "count": 24,
+          "pct": 7.9
         },
         {
           "object": "Firearms",
-          "count": 20,
-          "pct": 6.8
+          "count": 19,
+          "pct": 6.2
         }
       ],
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 210,
-          "pct": 71.2
+          "count": 211,
+          "pct": 69.2
         },
         {
           "outcome": "Arrest",
-          "count": 59,
-          "pct": 20.0
+          "count": 64,
+          "pct": 21.0
         },
         {
           "outcome": "Community resolution",
-          "count": 17,
-          "pct": 5.8
+          "count": 20,
+          "pct": 6.6
         },
         {
           "outcome": "Summons / charged by post",
           "count": 6,
           "pct": 2.0
+        },
+        {
+          "outcome": "Caution (simple or conditional)",
+          "count": 2,
+          "pct": 0.7
         },
         {
           "outcome": "Khat or Cannabis warning",
           "count": 2,
           "pct": 0.7
-        },
-        {
-          "outcome": "Caution (simple or conditional)",
-          "count": 1,
-          "pct": 0.3
         }
       ],
       "genderBreakdown": {
-        "Female": 38,
-        "Male": 255,
+        "Male": 267,
+        "Female": 36,
         "Unknown": 2
       },
       "ageRangeBreakdown": {
-        "18-24": 56,
-        "10-17": 55,
-        "Unknown": 37,
-        "over 34": 85,
-        "25-34": 62
+        "25-34": 59,
+        "Unknown": 58,
+        "over 34": 68,
+        "18-24": 54,
+        "10-17": 65,
+        "under 10": 1
       }
     },
     "west-mercia": {
-      "totalSearches": 865,
+      "totalSearches": 886,
       "monthsCovered": [
-        "2026-07",
         "2026-08",
-        "2026-09"
+        "2026-09",
+        "2026-10"
       ],
       "ethnicityBroad": {
         "White": {
-          "count": 585,
-          "pct": 67.6
+          "count": 623,
+          "pct": 70.3
         },
         "Not stated": {
-          "count": 197,
-          "pct": 22.8
+          "count": 191,
+          "pct": 21.6
         },
         "Asian": {
-          "count": 46,
-          "pct": 5.3
+          "count": 37,
+          "pct": 4.2
         },
         "Black": {
-          "count": 32,
-          "pct": 3.7
+          "count": 28,
+          "pct": 3.2
         },
         "Mixed": {
-          "count": 5,
-          "pct": 0.6
+          "count": 4,
+          "pct": 0.5
+        },
+        "Arab": {
+          "count": 3,
+          "pct": 0.3
         }
       },
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 509,
-          "pct": 58.8
+          "count": 522,
+          "pct": 58.9
         },
         {
           "object": "Offensive weapons",
-          "count": 133,
-          "pct": 15.4
+          "count": 127,
+          "pct": 14.3
         },
         {
           "object": "Stolen goods",
-          "count": 112,
-          "pct": 12.9
+          "count": 109,
+          "pct": 12.3
         },
         {
           "object": "Article for use in theft",
-          "count": 80,
-          "pct": 9.2
+          "count": 95,
+          "pct": 10.7
         },
         {
           "object": "Anything to threaten or harm anyone",
-          "count": 12,
-          "pct": 1.4
+          "count": 10,
+          "pct": 1.1
         },
         {
           "object": "Firearms",
-          "count": 8,
-          "pct": 0.9
+          "count": 9,
+          "pct": 1.0
         }
       ],
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 570,
-          "pct": 65.9
+          "count": 597,
+          "pct": 67.4
         },
         {
           "outcome": "Arrest",
-          "count": 217,
-          "pct": 25.1
+          "count": 210,
+          "pct": 23.7
         },
         {
           "outcome": "Community resolution",
-          "count": 46,
-          "pct": 5.3
+          "count": 50,
+          "pct": 5.6
         },
         {
           "outcome": "Summons / charged by post",
@@ -2962,766 +3101,534 @@
         },
         {
           "outcome": "Khat or Cannabis warning",
-          "count": 10,
-          "pct": 1.2
+          "count": 9,
+          "pct": 1.0
         },
         {
-          "outcome": "Caution (simple or conditional)",
+          "outcome": "Penalty Notice for Disorder",
           "count": 4,
           "pct": 0.5
         }
       ],
       "genderBreakdown": {
-        "Male": 706,
-        "Female": 114,
-        "Unknown": 45
+        "Male": 742,
+        "Female": 105,
+        "Unknown": 39
       },
       "ageRangeBreakdown": {
-        "25-34": 174,
-        "over 34": 216,
-        "10-17": 139,
-        "18-24": 237,
-        "Unknown": 98,
+        "10-17": 144,
+        "18-24": 216,
+        "over 34": 255,
+        "25-34": 180,
+        "Unknown": 90,
         "under 10": 1
       }
     },
     "west-yorkshire": {
-      "totalSearches": 4723,
+      "totalSearches": 4993,
       "monthsCovered": [
-        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10"
+      ],
+      "ethnicityBroad": {
+        "Not stated": {
+          "count": 2476,
+          "pct": 49.6
+        },
+        "White": {
+          "count": 2255,
+          "pct": 45.2
+        },
+        "Asian": {
+          "count": 167,
+          "pct": 3.3
+        },
+        "Black": {
+          "count": 59,
+          "pct": 1.2
+        },
+        "Arab": {
+          "count": 36,
+          "pct": 0.7
+        }
+      },
+      "topObjectsOfSearch": [
+        {
+          "object": "Controlled drugs",
+          "count": 3429,
+          "pct": 68.7
+        },
+        {
+          "object": "Article for use in theft",
+          "count": 435,
+          "pct": 8.7
+        },
+        {
+          "object": "Unknown",
+          "count": 363,
+          "pct": 7.3
+        },
+        {
+          "object": "Stolen goods",
+          "count": 325,
+          "pct": 6.5
+        },
+        {
+          "object": "Offensive weapons",
+          "count": 307,
+          "pct": 6.1
+        },
+        {
+          "object": "Firearms",
+          "count": 48,
+          "pct": 1.0
+        }
+      ],
+      "topOutcomes": [
+        {
+          "outcome": "A no further action disposal",
+          "count": 3178,
+          "pct": 63.6
+        },
+        {
+          "outcome": "Community resolution",
+          "count": 775,
+          "pct": 15.5
+        },
+        {
+          "outcome": "Arrest",
+          "count": 723,
+          "pct": 14.5
+        },
+        {
+          "outcome": "Summons / charged by post",
+          "count": 165,
+          "pct": 3.3
+        },
+        {
+          "outcome": "Unknown",
+          "count": 117,
+          "pct": 2.3
+        },
+        {
+          "outcome": "Caution (simple or conditional)",
+          "count": 35,
+          "pct": 0.7
+        }
+      ],
+      "genderBreakdown": {
+        "Unknown": 387,
+        "Female": 543,
+        "Male": 4063
+      },
+      "ageRangeBreakdown": {
+        "Unknown": 375,
+        "over 34": 1190,
+        "25-34": 1174,
+        "18-24": 1624,
+        "10-17": 630
+      }
+    },
+    "wiltshire": {
+      "totalSearches": 540,
+      "monthsCovered": [
+        "2026-08",
+        "2026-09",
+        "2026-10"
+      ],
+      "ethnicityBroad": {
+        "White": {
+          "count": 257,
+          "pct": 47.6
+        },
+        "Not stated": {
+          "count": 255,
+          "pct": 47.2
+        },
+        "Black": {
+          "count": 15,
+          "pct": 2.8
+        },
+        "Asian": {
+          "count": 8,
+          "pct": 1.5
+        },
+        "Mixed": {
+          "count": 4,
+          "pct": 0.7
+        },
+        "Arab": {
+          "count": 1,
+          "pct": 0.2
+        }
+      },
+      "topObjectsOfSearch": [
+        {
+          "object": "Controlled drugs",
+          "count": 253,
+          "pct": 46.9
+        },
+        {
+          "object": "Offensive weapons",
+          "count": 96,
+          "pct": 17.8
+        },
+        {
+          "object": "Stolen goods",
+          "count": 87,
+          "pct": 16.1
+        },
+        {
+          "object": "Unknown",
+          "count": 36,
+          "pct": 6.7
+        },
+        {
+          "object": "Articles for use in criminal damage",
+          "count": 29,
+          "pct": 5.4
+        },
+        {
+          "object": "Article for use in theft",
+          "count": 15,
+          "pct": 2.8
+        }
+      ],
+      "topOutcomes": [
+        {
+          "outcome": "A no further action disposal",
+          "count": 299,
+          "pct": 55.4
+        },
+        {
+          "outcome": "Arrest",
+          "count": 119,
+          "pct": 22.0
+        },
+        {
+          "outcome": "Unknown",
+          "count": 60,
+          "pct": 11.1
+        },
+        {
+          "outcome": "Community resolution",
+          "count": 34,
+          "pct": 6.3
+        },
+        {
+          "outcome": "Summons / charged by post",
+          "count": 13,
+          "pct": 2.4
+        },
+        {
+          "outcome": "Caution (simple or conditional)",
+          "count": 10,
+          "pct": 1.9
+        }
+      ],
+      "genderBreakdown": {
+        "Male": 407,
+        "Female": 87,
+        "Unknown": 46
+      },
+      "ageRangeBreakdown": {
+        "18-24": 109,
+        "10-17": 161,
+        "over 34": 134,
+        "25-34": 92,
+        "Unknown": 44
+      }
+    },
+    "hampshire": {
+      "totalSearches": 2885,
+      "monthsCovered": [
         "2026-08",
         "2026-09"
       ],
       "ethnicityBroad": {
-        "Not stated": {
-          "count": 2358,
-          "pct": 49.9
-        },
         "White": {
-          "count": 2113,
-          "pct": 44.7
+          "count": 2056,
+          "pct": 71.3
         },
-        "Asian": {
-          "count": 151,
-          "pct": 3.2
+        "Not stated": {
+          "count": 453,
+          "pct": 15.7
         },
         "Black": {
+          "count": 175,
+          "pct": 6.1
+        },
+        "Asian": {
+          "count": 133,
+          "pct": 4.6
+        },
+        "Mixed": {
           "count": 58,
-          "pct": 1.2
+          "pct": 2.0
         },
         "Arab": {
-          "count": 43,
+          "count": 10,
+          "pct": 0.3
+        }
+      },
+      "topObjectsOfSearch": [
+        {
+          "object": "Unknown",
+          "count": 2877,
+          "pct": 99.7
+        },
+        {
+          "object": "Firearms",
+          "count": 8,
+          "pct": 0.3
+        }
+      ],
+      "topOutcomes": [
+        {
+          "outcome": "A no further action disposal",
+          "count": 1737,
+          "pct": 60.2
+        },
+        {
+          "outcome": "Arrest",
+          "count": 549,
+          "pct": 19.0
+        },
+        {
+          "outcome": "Community resolution",
+          "count": 497,
+          "pct": 17.2
+        },
+        {
+          "outcome": "Summons / charged by post",
+          "count": 79,
+          "pct": 2.7
+        },
+        {
+          "outcome": "Unknown",
+          "count": 23,
+          "pct": 0.8
+        }
+      ],
+      "genderBreakdown": {
+        "Male": 2451,
+        "Female": 404,
+        "Other": 30
+      },
+      "ageRangeBreakdown": {
+        "18-24": 865,
+        "over 34": 747,
+        "25-34": 644,
+        "10-17": 629
+      }
+    },
+    "nottinghamshire": {
+      "totalSearches": 252,
+      "monthsCovered": [
+        "2026-08"
+      ],
+      "ethnicityBroad": {
+        "White": {
+          "count": 133,
+          "pct": 52.8
+        },
+        "Not stated": {
+          "count": 50,
+          "pct": 19.8
+        },
+        "Black": {
+          "count": 36,
+          "pct": 14.3
+        },
+        "Asian": {
+          "count": 19,
+          "pct": 7.5
+        },
+        "Mixed": {
+          "count": 12,
+          "pct": 4.8
+        },
+        "Arab": {
+          "count": 2,
+          "pct": 0.8
+        }
+      },
+      "topObjectsOfSearch": [
+        {
+          "object": "Controlled drugs",
+          "count": 138,
+          "pct": 54.8
+        },
+        {
+          "object": "Offensive weapons",
+          "count": 55,
+          "pct": 21.8
+        },
+        {
+          "object": "Stolen goods",
+          "count": 18,
+          "pct": 7.1
+        },
+        {
+          "object": "Article for use in theft",
+          "count": 15,
+          "pct": 6.0
+        },
+        {
+          "object": "Articles for use in criminal damage",
+          "count": 14,
+          "pct": 5.6
+        },
+        {
+          "object": "Evidence of offences under the Act",
+          "count": 10,
+          "pct": 4.0
+        }
+      ],
+      "topOutcomes": [
+        {
+          "outcome": "A no further action disposal",
+          "count": 171,
+          "pct": 67.9
+        },
+        {
+          "outcome": "Arrest",
+          "count": 47,
+          "pct": 18.7
+        },
+        {
+          "outcome": "Community resolution",
+          "count": 14,
+          "pct": 5.6
+        },
+        {
+          "outcome": "Summons / charged by post",
+          "count": 13,
+          "pct": 5.2
+        },
+        {
+          "outcome": "Caution (simple or conditional)",
+          "count": 7,
+          "pct": 2.8
+        }
+      ],
+      "genderBreakdown": {
+        "Male": 224,
+        "Female": 28
+      },
+      "ageRangeBreakdown": {
+        "25-34": 56,
+        "18-24": 57,
+        "10-17": 62,
+        "over 34": 65,
+        "Unknown": 12
+      }
+    },
+    "sussex": {
+      "totalSearches": 654,
+      "monthsCovered": [
+        "2026-08"
+      ],
+      "ethnicityBroad": {
+        "White": {
+          "count": 419,
+          "pct": 64.1
+        },
+        "Not stated": {
+          "count": 143,
+          "pct": 21.9
+        },
+        "Black": {
+          "count": 50,
+          "pct": 7.6
+        },
+        "Asian": {
+          "count": 24,
+          "pct": 3.7
+        },
+        "Mixed": {
+          "count": 12,
+          "pct": 1.8
+        },
+        "Arab": {
+          "count": 6,
           "pct": 0.9
         }
       },
       "topObjectsOfSearch": [
         {
           "object": "Controlled drugs",
-          "count": 3308,
-          "pct": 70.0
-        },
-        {
-          "object": "Article for use in theft",
-          "count": 411,
-          "pct": 8.7
-        },
-        {
-          "object": "Unknown",
-          "count": 303,
-          "pct": 6.4
+          "count": 388,
+          "pct": 59.3
         },
         {
           "object": "Offensive weapons",
-          "count": 299,
-          "pct": 6.3
+          "count": 106,
+          "pct": 16.2
         },
         {
           "object": "Stolen goods",
-          "count": 288,
-          "pct": 6.1
-        },
-        {
-          "object": "Firearms",
-          "count": 55,
-          "pct": 1.2
-        }
-      ],
-      "topOutcomes": [
-        {
-          "outcome": "A no further action disposal",
-          "count": 3027,
-          "pct": 64.1
-        },
-        {
-          "outcome": "Arrest",
-          "count": 730,
-          "pct": 15.5
-        },
-        {
-          "outcome": "Community resolution",
-          "count": 705,
-          "pct": 14.9
-        },
-        {
-          "outcome": "Summons / charged by post",
-          "count": 166,
-          "pct": 3.5
-        },
-        {
-          "outcome": "Unknown",
-          "count": 65,
-          "pct": 1.4
-        },
-        {
-          "outcome": "Caution (simple or conditional)",
-          "count": 30,
-          "pct": 0.6
-        }
-      ],
-      "genderBreakdown": {
-        "Unknown": 352,
-        "Male": 3845,
-        "Female": 526
-      },
-      "ageRangeBreakdown": {
-        "Unknown": 342,
-        "25-34": 1086,
-        "18-24": 1560,
-        "over 34": 1144,
-        "10-17": 591
-      }
-    },
-    "wiltshire": {
-      "totalSearches": 714,
-      "monthsCovered": [
-        "2026-07",
-        "2026-08",
-        "2026-09"
-      ],
-      "ethnicityBroad": {
-        "White": {
-          "count": 346,
-          "pct": 48.5
-        },
-        "Not stated": {
-          "count": 314,
-          "pct": 44.0
-        },
-        "Black": {
-          "count": 22,
-          "pct": 3.1
-        },
-        "Asian": {
-          "count": 17,
-          "pct": 2.4
-        },
-        "Mixed": {
-          "count": 14,
-          "pct": 2.0
-        },
-        "Arab": {
-          "count": 1,
-          "pct": 0.1
-        }
-      },
-      "topObjectsOfSearch": [
-        {
-          "object": "Controlled drugs",
-          "count": 321,
-          "pct": 45.0
-        },
-        {
-          "object": "Stolen goods",
-          "count": 130,
-          "pct": 18.2
-        },
-        {
-          "object": "Offensive weapons",
-          "count": 124,
-          "pct": 17.4
-        },
-        {
-          "object": "Unknown",
-          "count": 37,
-          "pct": 5.2
-        },
-        {
-          "object": "Articles for use in criminal damage",
-          "count": 36,
-          "pct": 5.0
+          "count": 69,
+          "pct": 10.6
         },
         {
           "object": "Article for use in theft",
-          "count": 31,
-          "pct": 4.3
-        }
-      ],
-      "topOutcomes": [
-        {
-          "outcome": "A no further action disposal",
-          "count": 399,
-          "pct": 55.9
-        },
-        {
-          "outcome": "Arrest",
-          "count": 165,
-          "pct": 23.1
-        },
-        {
-          "outcome": "Unknown",
-          "count": 70,
-          "pct": 9.8
-        },
-        {
-          "outcome": "Community resolution",
-          "count": 51,
-          "pct": 7.1
-        },
-        {
-          "outcome": "Caution (simple or conditional)",
-          "count": 13,
-          "pct": 1.8
-        },
-        {
-          "outcome": "Summons / charged by post",
-          "count": 10,
-          "pct": 1.4
-        }
-      ],
-      "genderBreakdown": {
-        "Male": 555,
-        "Female": 109,
-        "Unknown": 50
-      },
-      "ageRangeBreakdown": {
-        "over 34": 159,
-        "10-17": 213,
-        "25-34": 149,
-        "18-24": 145,
-        "Unknown": 48
-      }
-    },
-    "sussex": {
-      "totalSearches": 1146,
-      "monthsCovered": [
-        "2026-07",
-        "2026-08"
-      ],
-      "ethnicityBroad": {
-        "White": {
-          "count": 766,
-          "pct": 66.8
-        },
-        "Not stated": {
-          "count": 222,
-          "pct": 19.4
-        },
-        "Black": {
-          "count": 84,
-          "pct": 7.3
-        },
-        "Asian": {
-          "count": 45,
-          "pct": 3.9
-        },
-        "Mixed": {
-          "count": 17,
-          "pct": 1.5
-        },
-        "Arab": {
-          "count": 12,
-          "pct": 1.0
-        }
-      },
-      "topObjectsOfSearch": [
-        {
-          "object": "Controlled drugs",
-          "count": 877,
-          "pct": 76.5
-        },
-        {
-          "object": "Offensive weapons",
-          "count": 107,
-          "pct": 9.3
-        },
-        {
-          "object": "Stolen goods",
-          "count": 70,
-          "pct": 6.1
-        },
-        {
-          "object": "Article for use in theft",
-          "count": 55,
-          "pct": 4.8
+          "count": 54,
+          "pct": 8.3
         },
         {
           "object": "Articles for use in criminal damage",
           "count": 14,
-          "pct": 1.2
+          "pct": 2.1
         },
         {
           "object": "Unknown",
           "count": 9,
-          "pct": 0.8
+          "pct": 1.4
         }
       ],
       "topOutcomes": [
         {
           "outcome": "A no further action disposal",
-          "count": 631,
-          "pct": 55.1
+          "count": 374,
+          "pct": 57.2
         },
         {
           "outcome": "Arrest",
-          "count": 282,
-          "pct": 24.6
+          "count": 137,
+          "pct": 20.9
         },
         {
           "outcome": "Community resolution",
-          "count": 169,
-          "pct": 14.7
+          "count": 102,
+          "pct": 15.6
         },
         {
           "outcome": "Summons / charged by post",
-          "count": 48,
-          "pct": 4.2
+          "count": 29,
+          "pct": 4.4
         },
         {
           "outcome": "Unknown",
-          "count": 7,
-          "pct": 0.6
-        },
-        {
-          "outcome": "Caution (simple or conditional)",
           "count": 6,
-          "pct": 0.5
-        }
-      ],
-      "genderBreakdown": {
-        "Unknown": 1146
-      },
-      "ageRangeBreakdown": {
-        "18-24": 255,
-        "over 34": 366,
-        "25-34": 236,
-        "10-17": 237,
-        "Unknown": 51,
-        "under 10": 1
-      }
-    },
-    "bedfordshire": {
-      "totalSearches": 153,
-      "monthsCovered": [
-        "2026-07"
-      ],
-      "ethnicityBroad": {
-        "White": {
-          "count": 76,
-          "pct": 49.7
-        },
-        "Asian": {
-          "count": 27,
-          "pct": 17.6
-        },
-        "Not stated": {
-          "count": 23,
-          "pct": 15.0
-        },
-        "Black": {
-          "count": 23,
-          "pct": 15.0
-        },
-        "Mixed": {
-          "count": 3,
-          "pct": 2.0
-        },
-        "Arab": {
-          "count": 1,
-          "pct": 0.7
-        }
-      },
-      "topObjectsOfSearch": [
-        {
-          "object": "Controlled drugs",
-          "count": 104,
-          "pct": 68.0
-        },
-        {
-          "object": "Offensive weapons",
-          "count": 20,
-          "pct": 13.1
-        },
-        {
-          "object": "Article for use in theft",
-          "count": 19,
-          "pct": 12.4
-        },
-        {
-          "object": "Stolen goods",
-          "count": 7,
-          "pct": 4.6
-        },
-        {
-          "object": "Firearms",
-          "count": 1,
-          "pct": 0.7
-        },
-        {
-          "object": "Fireworks",
-          "count": 1,
-          "pct": 0.7
-        }
-      ],
-      "topOutcomes": [
-        {
-          "outcome": "A no further action disposal",
-          "count": 109,
-          "pct": 71.2
-        },
-        {
-          "outcome": "Arrest",
-          "count": 22,
-          "pct": 14.4
-        },
-        {
-          "outcome": "Summons / charged by post",
-          "count": 14,
-          "pct": 9.2
-        },
-        {
-          "outcome": "Community resolution",
-          "count": 7,
-          "pct": 4.6
+          "pct": 0.9
         },
         {
           "outcome": "Caution (simple or conditional)",
-          "count": 1,
-          "pct": 0.7
-        }
-      ],
-      "genderBreakdown": {
-        "Unknown": 100,
-        "Male": 45,
-        "Female": 8
-      },
-      "ageRangeBreakdown": {
-        "10-17": 32,
-        "25-34": 28,
-        "over 34": 56,
-        "18-24": 25,
-        "Unknown": 12
-      }
-    },
-    "humberside": {
-      "totalSearches": 392,
-      "monthsCovered": [
-        "2026-07"
-      ],
-      "ethnicityBroad": {
-        "White": {
-          "count": 293,
-          "pct": 74.7
-        },
-        "Not stated": {
-          "count": 70,
-          "pct": 17.9
-        },
-        "Asian": {
-          "count": 17,
-          "pct": 4.3
-        },
-        "Black": {
-          "count": 8,
-          "pct": 2.0
-        },
-        "Arab": {
           "count": 4,
-          "pct": 1.0
-        }
-      },
-      "topObjectsOfSearch": [
-        {
-          "object": "Controlled drugs",
-          "count": 225,
-          "pct": 57.4
-        },
-        {
-          "object": "Offensive weapons",
-          "count": 79,
-          "pct": 20.2
-        },
-        {
-          "object": "Stolen goods",
-          "count": 46,
-          "pct": 11.7
-        },
-        {
-          "object": "Detailed object of search unavailable",
-          "count": 34,
-          "pct": 8.7
-        },
-        {
-          "object": "Firearms",
-          "count": 8,
-          "pct": 2.0
-        }
-      ],
-      "topOutcomes": [
-        {
-          "outcome": "A no further action disposal",
-          "count": 262,
-          "pct": 66.8
-        },
-        {
-          "outcome": "Arrest",
-          "count": 73,
-          "pct": 18.6
-        },
-        {
-          "outcome": "Community resolution",
-          "count": 37,
-          "pct": 9.4
-        },
-        {
-          "outcome": "Summons / charged by post",
-          "count": 16,
-          "pct": 4.1
-        },
-        {
-          "outcome": "Caution (simple or conditional)",
-          "count": 3,
-          "pct": 0.8
-        },
-        {
-          "outcome": "Penalty Notice for Disorder",
-          "count": 1,
-          "pct": 0.3
-        }
-      ],
-      "genderBreakdown": {
-        "Male": 303,
-        "Female": 57,
-        "Unknown": 32
-      },
-      "ageRangeBreakdown": {
-        "over 34": 107,
-        "25-34": 72,
-        "18-24": 98,
-        "10-17": 82,
-        "Unknown": 33
-      }
-    },
-    "metropolitan": {
-      "totalSearches": 12088,
-      "monthsCovered": [
-        "2026-07"
-      ],
-      "ethnicityBroad": {
-        "Not stated": {
-          "count": 4544,
-          "pct": 37.6
-        },
-        "White": {
-          "count": 3548,
-          "pct": 29.4
-        },
-        "Black": {
-          "count": 2311,
-          "pct": 19.1
-        },
-        "Asian": {
-          "count": 1207,
-          "pct": 10.0
-        },
-        "Mixed": {
-          "count": 277,
-          "pct": 2.3
-        },
-        "Arab": {
-          "count": 201,
-          "pct": 1.7
-        }
-      },
-      "topObjectsOfSearch": [
-        {
-          "object": "Controlled drugs",
-          "count": 7176,
-          "pct": 59.4
-        },
-        {
-          "object": "Stolen goods",
-          "count": 2583,
-          "pct": 21.4
-        },
-        {
-          "object": "Offensive weapons",
-          "count": 1739,
-          "pct": 14.4
-        },
-        {
-          "object": "Evidence of offences under the Act",
-          "count": 441,
-          "pct": 3.6
-        },
-        {
-          "object": "Articles for use in criminal damage",
-          "count": 50,
-          "pct": 0.4
-        },
-        {
-          "object": "Firearms",
-          "count": 39,
-          "pct": 0.3
-        }
-      ],
-      "topOutcomes": [
-        {
-          "outcome": "A no further action disposal",
-          "count": 7928,
-          "pct": 65.6
-        },
-        {
-          "outcome": "Arrest",
-          "count": 2243,
-          "pct": 18.6
-        },
-        {
-          "outcome": "Community resolution",
-          "count": 1354,
-          "pct": 11.2
-        },
-        {
-          "outcome": "Penalty Notice for Disorder",
-          "count": 258,
-          "pct": 2.1
-        },
-        {
-          "outcome": "Summons / charged by post",
-          "count": 204,
-          "pct": 1.7
-        },
-        {
-          "outcome": "Caution (simple or conditional)",
-          "count": 86,
-          "pct": 0.7
-        }
-      ],
-      "genderBreakdown": {
-        "Male": 10127,
-        "Female": 1065,
-        "Other": 896
-      },
-      "ageRangeBreakdown": {
-        "18-24": 3048,
-        "25-34": 2698,
-        "over 34": 3473,
-        "10-17": 1726,
-        "Unknown": 1134,
-        "under 10": 9
-      }
-    },
-    "west-midlands": {
-      "totalSearches": 2392,
-      "monthsCovered": [
-        "2026-07"
-      ],
-      "ethnicityBroad": {
-        "White": {
-          "count": 927,
-          "pct": 38.8
-        },
-        "Not stated": {
-          "count": 584,
-          "pct": 24.4
-        },
-        "Asian": {
-          "count": 466,
-          "pct": 19.5
-        },
-        "Black": {
-          "count": 357,
-          "pct": 14.9
-        },
-        "Mixed": {
-          "count": 58,
-          "pct": 2.4
-        }
-      },
-      "topObjectsOfSearch": [
-        {
-          "object": "Controlled drugs",
-          "count": 1201,
-          "pct": 50.2
-        },
-        {
-          "object": "Offensive weapons",
-          "count": 607,
-          "pct": 25.4
-        },
-        {
-          "object": "Stolen goods",
-          "count": 277,
-          "pct": 11.6
-        },
-        {
-          "object": "Article for use in theft",
-          "count": 231,
-          "pct": 9.7
-        },
-        {
-          "object": "Firearms",
-          "count": 54,
-          "pct": 2.3
-        },
-        {
-          "object": "Articles for use in criminal damage",
-          "count": 20,
-          "pct": 0.8
-        }
-      ],
-      "topOutcomes": [
-        {
-          "outcome": "A no further action disposal",
-          "count": 1441,
-          "pct": 60.2
-        },
-        {
-          "outcome": "Arrest",
-          "count": 430,
-          "pct": 18.0
-        },
-        {
-          "outcome": "Community resolution",
-          "count": 283,
-          "pct": 11.8
-        },
-        {
-          "outcome": "Unknown",
-          "count": 195,
-          "pct": 8.2
-        },
-        {
-          "outcome": "Penalty Notice for Disorder",
-          "count": 17,
-          "pct": 0.7
-        },
-        {
-          "outcome": "Khat or Cannabis warning",
-          "count": 15,
           "pct": 0.6
         }
       ],
       "genderBreakdown": {
-        "Male": 1916,
-        "Unknown": 289,
-        "Female": 187
+        "Unknown": 654
       },
       "ageRangeBreakdown": {
-        "18-24": 552,
-        "Unknown": 536,
-        "25-34": 407,
-        "10-17": 404,
-        "over 34": 493
+        "18-24": 139,
+        "over 34": 209,
+        "25-34": 140,
+        "10-17": 133,
+        "Unknown": 33
       }
     }
   }

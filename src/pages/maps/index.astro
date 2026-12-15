@@ -1,13 +1,21 @@
 ---
-import MapLayout from '../../layouts/MapLayout.astro';
-import { timelineAreas, POPULATION, GROUPS, frame, hexPaths, placeHref } from '../../lib/map/timeline';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { timelineAreas, POPULATION, GROUPS, frame, hexPaths, placeHref, projectedRange, TIMELINE_PROJECTED_YEARS } from '../../lib/map/timeline';
+import { rangeNotes as rangeNotesFor } from '../../lib/map/group-projection';
+import { FLOOR_NOTE } from '../../lib/range-floor';
 import { BOUNDARY_CREDIT } from '../../lib/map/geo';
 import { formatPlaceCount } from '../../lib/coverage';
-import { MODEL_VERSION, PROJECTED_YEARS } from '../../lib/map/indicators';
+import { MODEL_VERSION } from '../../lib/map/indicators';
 const initial = frame(POPULATION, 2025);
 const paths = hexPaths();
+const projectedYears = TIMELINE_PROJECTED_YEARS;
+// What the ranges in the table mean, and the floor note where any range is cut at 0%.
+const anyFloor = projectedYears.some(y => GROUPS.some(g => timelineAreas.some(a => projectedRange(a.areaCode, y, g.key)?.includes('0% floor'))));
+const rangeNotes = projectedYears.length ? [...rangeNotesFor(timelineAreas.map(a => a.areaCode)), ...(anyFloor ? [FLOOR_NOTE] : [])] : [];
 ---
-<MapLayout title="Population and census maps | UK Demographics" description="Explore population change by year and ethnic groups at the 2011 and 2021 censuses. Equal-area and geographic maps with an alphabetical table.">
+<BaseLayout title="Population and census maps | UK Demographics" description="Explore population change by year and ethnic groups at the 2011 and 2021 censuses. Equal-area and geographic maps with an alphabetical table.">
+  <Breadcrumbs items={[{ label: "Maps" }]} />
   <h1>Population and census maps</h1>
   <p>Explore {formatPlaceCount()} in England and Wales. Each hexagon represents one council with the same area on the map. Use the table to find every figure and its source.</p>
   <p>For age and sex, see the <a href="/population-pyramids/">population pyramids</a>: one for England and Wales and one for each council, for every year. For births, deaths and migration, see <a href="/population-change/">population change</a>.</p>
@@ -32,7 +40,7 @@ const paths = hexPaths();
           <button data-census="2011" aria-pressed="false">2011</button>
           <button data-census="2021" aria-pressed="true">2021</button>
           <button data-census="change" aria-pressed="false">Change 2011 to 2021</button>
-          {PROJECTED_YEARS.map((y) => <button data-census={String(y)} data-projected aria-pressed="false">{y} projection</button>)}
+          {projectedYears.map((y) => <button data-census={String(y)} data-projected aria-pressed="false">{y} projection</button>)}
         </div>
       </div>
     </div>
@@ -55,19 +63,20 @@ const paths = hexPaths();
         </aside>
       </div>
       <p id="map-status" role="status" aria-live="polite"></p>
-      <p>Census figures are available for 2011 and 2021 only. Population estimates step through held annual figures without interpolation. The {PROJECTED_YEARS.join(" and ")} maps are the central projection of model {MODEL_VERSION}, not counts; each place page gives the range around it, and no range is drawn on a map. See <a href="/methodology/">the methodology</a>.</p>
+      <p>Census figures are available for 2011 and 2021 only. Population estimates step through held annual figures without interpolation.{projectedYears.length > 0 && ` The ${projectedYears.join(" and ")} maps are the central projection of model ${MODEL_VERSION}, not counts, drawn inside a dashed frame. No range is drawn on a map; on a projected map the table gives each council's range.`} See <a href="/methodology/">the methodology</a>.</p>
       <h2>All councils, A to Z</h2>
       <p>The table shows the current map measure. Follow a council name for its full profile.</p>
       <table id="map-table">
         <caption id="table-caption">{initial.title}, mid-2025. Source: {initial.source}.</caption>
-        <thead><tr><th scope="col">Council</th><th scope="col" id="value-heading">Change since 2011</th></tr></thead>
+        <thead><tr><th scope="col">Council</th><th scope="col" id="value-heading">Change since 2011</th>{projectedYears.length > 0 && <th scope="col" id="range-heading" hidden>Range</th>}</tr></thead>
         <tbody>{timelineAreas.map((a, i) => <tr data-row={i}><th scope="row"><a href={placeHref(i)}>{a.areaName}</a></th><td>{initial.rows[i][0]}</td></tr>)}</tbody>
       </table>
+      {projectedYears.length > 0 && <div id="range-notes" hidden>{rangeNotes.map(n => <p>{n}</p>)}</div>}
     </div>
     <p class="credits">Hex layout: <a href="https://github.com/odileeds/hexmaps/blob/17982f91f7f21b84b6c876f952437c8986172811/maps/uk-local-authority-districts-2025.hexjson">ODI Leeds / Open Innovations</a>, <a href="/maps/hex-licence.txt">MIT licence</a>. {BOUNDARY_CREDIT}</p>
   </section>
   <script src="../../../public/scripts/national-map.js"></script>
-</MapLayout>
+</BaseLayout>
 <style>
   #timeline { background:#0f1317; color:#f4f3ff; padding:1rem; border-radius:var(--radius); margin-block:1rem; }
   #timeline a { color:#c8c3ff; }
@@ -89,8 +98,14 @@ const paths = hexPaths();
   #map-legend :global(i) { display:inline-block; width:1rem; height:1rem; border:1px solid #a5a3b3; }
   #map-table { width:100%; table-layout:fixed; }
   #map-table th, #map-table td { background:#0f1317; color:#f4f3ff; padding:.6rem; text-align:left; overflow-wrap:anywhere; }
+  /* The range cell is made by the script on projected frames, so it needs the rule unscoped. */
+  #map-table :global(td[data-range]) { background:#0f1317; color:#f4f3ff; padding:.6rem; text-align:left; overflow-wrap:anywhere; }
   #map-table th:first-child { width:58%; }
-  #map-table caption { text-align:left; margin-bottom:.5rem; }
+  #map-table:has(#range-heading:not([hidden])) th:first-child { width:34%; }
+  /* Wide enough for "2041 PROJECTION" on one word per line at 390 px. */
+  #map-table:has(#range-heading:not([hidden])) #value-heading { width:36%; }
+  @media (max-width:480px) { #map-table thead th { letter-spacing:.04em; } }
+  #map-table caption { text-align:left; margin-bottom:.5rem; color:#c9ccd1; }
   .credits { font-size:.8rem; }
   @media(min-width:850px) { .map-and-bars:has(#composition:not([hidden])) { grid-template-columns:minmax(0,3fr) minmax(16rem,2fr); } }
   @media print { .controls { display:none!important; } #timeline { break-inside:auto; } }

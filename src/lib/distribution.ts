@@ -72,9 +72,14 @@ export function binValues(
   return { bins, n: finite.length, skipped, step };
 }
 
-/** "−2.5", "0", "10": a true minus sign, and decimals only when the value needs them. */
+/**
+ * "−2.5", "0", "10", "1,150": a true minus sign, decimals only when the value needs them,
+ * and a thousands separator from 1,000 up, so a bin reads "1,150 thousand to under 1,200
+ * thousand" rather than "1150 thousand".
+ */
 export function formatEdge(x: number, step: number): string {
   const decimals = Number.isInteger(step) || Number.isInteger(x) ? 0 : Math.min(2, String(step).split(".")[1]?.length ?? 1);
-  const abs = Math.abs(x).toFixed(decimals);
-  return x < 0 && Number(abs) !== 0 ? `−${abs}` : abs;
+  const rounded = Number(Math.abs(x).toFixed(decimals));
+  const abs = rounded.toLocaleString("en-GB", { minimumFractionDigits: decimals, maximumFractionDigits: decimals, useGrouping: true });
+  return x < 0 && rounded !== 0 ? `−${abs}` : abs;
 }

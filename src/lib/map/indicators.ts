@@ -9,8 +9,9 @@
  * Projected years (the UK Demographics model, 2031 and 2041, the years the ranges cover)
  * are drawn only where a surface asks for them with { projections: true }. Tom decided on
  * 13 October 2026 that projected maps wait until every council is on one model run; model
- * v8.1 is that run. The web map (/maps/) and the place page map ask; the county and
- * regional maps, the share cards and the clip frames do not. No range is drawn on a map.
+ * v8.1 is that run. Which surfaces ask is set in one place, src/lib/map/projection-surfaces.ts
+ * (R851): each surface passes projectionsOn(<its surface>) here. No range is drawn on a
+ * map; a surface that prints projected figures in a table gives the range beside them.
  *
  * A file from a model before 8.1 is the older run: every council shows "n/a, older model
  * run". A council with no central projection shows "no projection", and a year the place

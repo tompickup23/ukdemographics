@@ -91,8 +91,8 @@ describe("Organization structured data", () => {
     expect(org).not.toHaveProperty("sameAs");
   });
 
-  it("both layouts use the shared node rather than their own copy", () => {
-    for (const p of ["src/layouts/BaseLayout.astro", "src/layouts/MapLayout.astro"]) {
+  it("the layout uses the shared node rather than its own copy", () => {
+    for (const p of ["src/layouts/BaseLayout.astro"]) {
       const src = fs.readFileSync(p, "utf8");
       expect(src).toContain("organizationNode(siteOrigin)");
       expect(src).not.toMatch(/"@type": "Organization"/);

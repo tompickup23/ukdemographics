@@ -39,6 +39,16 @@ describe('binValues', () => {
     expect(formatEdge(10, 2.5)).toBe('10');
     expect(formatEdge(7.5, 2.5)).toBe('7.5');
   });
+
+  it('puts a thousands separator in edges of 1,000 or more', () => {
+    // The population list's bins are in thousands: "1,150 thousand", not "1150 thousand".
+    expect(formatEdge(1150, 50)).toBe('1,150');
+    expect(formatEdge(1200, 50)).toBe('1,200');
+    expect(formatEdge(999, 1)).toBe('999');
+    expect(formatEdge(12500, 2500)).toBe('12,500');
+    expect(formatEdge(-1500, 500)).toBe('−1,500');
+    expect(formatEdge(1002.5, 2.5)).toBe('1,002.5');
+  });
 });
 
 describe('dashboard charts count the same areas their tables list', () => {
