@@ -8,7 +8,7 @@ for (const width of [1280, 1440]) {
     await page.goto("/");
     const group = page.locator(".site-nav-mega .mega-group").first();
     await group.locator("summary").click();
-    const desc = group.locator(".mega-item", { hasText: "Places" }).locator(".mega-item-desc");
+    const desc = group.locator('.mega-item[href="/places/"] .mega-item-desc');
     // The wording is pinned in tests/coverage.test.ts.
     await expect(desc).toContainText("Scotland and NI");
     const lines = await desc.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
