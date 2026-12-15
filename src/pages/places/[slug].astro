@@ -13,6 +13,7 @@ import { placeCitation } from "../../lib/cite";
 import SectionDates from "../../components/SectionDates.astro";
 import ShareButton from "../../components/ShareButton.astro";
 import StatCard from "../../components/StatCard.astro";
+import LifeExpectancy from "../../components/LifeExpectancy.astro";
 import { placeEstimate, MYE_SOURCE_LINE } from "../../lib/population-headline";
 import { populationQuestion } from "../../lib/population-question";
 import { pyramidFor, pyramidPath, PYRAMID_BASE_YEAR, PYRAMID_LATEST_YEAR } from "../../lib/age-pyramid";
@@ -1639,6 +1640,9 @@ const contentsGroups = SECTION_GROUPS
       <SectionDates section="asc" />
     </section>
   )}
+
+  <!-- Life expectancy (ONS, life expectancy for local areas of the UK) -->
+  <LifeExpectancy code={area.areaCode} name={displayName} />
 
   <!-- Health by ethnic group (RM043) -->
   {topHealthByEthnic.length > 0 && (

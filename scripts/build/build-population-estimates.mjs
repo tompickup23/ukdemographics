@@ -174,6 +174,16 @@ const counties = Object.fromEntries(countyCodes.map(code => {
   return [code, row];
 }));
 
+// The metropolitan counties (E11), from the area registry. ONS publishes a row for each in
+// MYE4 and MYE3; the population change pages for the two with no combined authority of the
+// same councils (src/lib/grouped-areas.ts) are checked against them.
+const metroCodes = Object.values(JSON.parse(readFileSync(path.resolve("src/data/lookups/area-registry.json"), "utf8")).groups).filter(g => g.type === "metropolitan-county").map(g => g.code).sort();
+const metropolitanCounties = Object.fromEntries(metroCodes.map(code => {
+  const row = record(code);
+  if (!row) throw new Error(`metropolitan county missing from MYE4: ${code}`);
+  return [code, row];
+}));
+
 const out = {
   source: {
     publisher: "Office for National Statistics",
@@ -193,6 +203,7 @@ const out = {
   latestYear,
   countries,
   counties,
+  metropolitanCounties,
   areas
 };
 

@@ -3,10 +3,11 @@
  * combined authorities and ceremonial counties, and their population change pages. The
  * same pattern as a place page's title and lead ("<name> population: <n> at mid-2025").
  *
- * Where population-estimates.json holds ONS's own published row for the area (Wales and
- * the 21 county council areas, table MYE4), that row is the figure and the page says so.
- * Otherwise the figure is the sum of ONS's estimates for the area's whole councils (the
- * nine English regions, combined authorities and ceremonial counties), and the page says
+ * Where population-estimates.json holds ONS's own published row for the area (Wales, the
+ * 21 county council areas and the six metropolitan counties, table MYE4), that row is the
+ * figure and the page says so. Otherwise the figure is the sum of ONS's estimates for the
+ * area's whole councils (the nine English regions, combined authorities, ceremonial
+ * counties and police force areas), and the page says
  * that instead. Where both exist they must agree exactly, or this throws: mid-year
  * estimates are built up from councils, so a difference would mean the wrong councils.
  * No figure here is the site's own (R634).
@@ -18,6 +19,7 @@ interface MyeRow { name: string; population: number; series?: Record<string, num
 const mye = rawMye as unknown as {
   countries: Record<string, MyeRow>;
   counties: Record<string, MyeRow>;
+  metropolitanCounties: Record<string, MyeRow>;
 };
 
 export type HeadlineBasis = "ons-row" | "sum";
@@ -38,7 +40,7 @@ const SOURCE_WORDS = `table MYE4${MYE_PUBLISHED ? `, published ${MYE_PUBLISHED}`
 
 /** ONS's own mid-year row for the area, if population-estimates.json holds one. */
 export function onsRowFor(code: string): number | null {
-  const row = mye.countries[code] ?? mye.counties[code];
+  const row = mye.countries[code] ?? mye.counties[code] ?? mye.metropolitanCounties[code];
   if (!row) return null;
   const v = row.series?.[String(MYE_LATEST_YEAR)] ?? row.population;
   return typeof v === "number" ? v : null;

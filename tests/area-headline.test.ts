@@ -35,9 +35,10 @@ describe("area headline (regions, Wales, counties, grouped areas)", () => {
       expect(h.population).toBe(sum);
       expect(headlineSentence(g.name, h)).toContain(`the sum of ONS's estimates for its ${g.members.length} councils`);
     }
+    // Metropolitan counties have ONS's own MYE4 row (tests/police-metro-areas.test.ts).
     for (const a of groupedAreas()) {
       const h = groupedHeadline(a);
-      expect(h.basis, a.name).toBe("sum");
+      expect(h.basis, a.name).toBe(a.kind === "metropolitan-county" ? "ons-row" : "sum");
     }
   });
 

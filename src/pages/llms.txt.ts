@@ -43,6 +43,7 @@ Observed figures (ONS, DfE, DWP, Home Office, DHSC) and projections are labelled
 - [Maps](${SITE_URL}/maps/): population change and Census composition maps
 - [Population pyramids](${SITE_URL}/population-pyramids/): population by single year of age and sex for each of the ${formatObservedCouncilCount()} in the UK and for the UK and its countries, every year from mid-${PYRAMID_BASE_YEAR} to mid-${PYRAMID_LATEST_YEAR}
 - [Population change](${SITE_URL}/population-change/): births, deaths, moves within the UK and international migration for each council in England and Wales, every year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}, adding up to the ONS estimate
+- Population change for groups of whole councils, each the sum of its councils, one page per set of councils: [combined authorities](${SITE_URL}/places/combined-authorities/), [ceremonial counties](${SITE_URL}/places/ceremonial-counties/), [metropolitan counties](${SITE_URL}/places/metropolitan-counties/) and [police force areas](${SITE_URL}/places/police-force-areas/) (population only)
 - [International migration by region](${SITE_URL}/migration/by-region/): moves in from outside the UK and moves out of the UK for each region of England, Wales, county council area and council, every year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}, as counts and for every 1,000 residents
 - [National](${SITE_URL}/national/): the latest ONS population estimate for the UK, NINo registrations from overseas for the UK and births by mother's country of birth for England and Wales
 - [Arrivals and departures](${SITE_URL}/migration/arrivals-and-departures/): who came to live in the UK and who left, by age, sex and broad nationality group, with stay rates and PAYE by visa route and Universal Credit by immigration status
@@ -55,7 +56,8 @@ Observed figures (ONS, DfE, DWP, Home Office, DHSC) and projections are labelled
 
 - [Download the data](${SITE_URL}/data/): CSV of ONS mid-year estimates and Census ethnic group counts by place, with a sources file; for Scotland's and Northern Ireland's councils, the estimates and age bands only
 - Every council in England and Wales on one page, each with a CSV: [births by mother's country of birth](${SITE_URL}${BIRTHS_HUB_PATH}) (ONS) and [tenure by ethnic group](${SITE_URL}${TENURE_HUB_PATH}) (Census 2021)
-- Every council in England and Wales on one measure, A to Z with its region, a chart of how many councils fall in each range and a CSV, from the ONS mid-year estimates: ${LIST_KEYS.map((k) => `[${LISTS[k].heading.charAt(0).toLowerCase()}${LISTS[k].heading.slice(1)}](${SITE_URL}${LISTS[k].path})`).join(", ")}
+- Every council in England and Wales on one measure, A to Z with its region, a chart of how many councils fall in each range and a CSV, from the ONS mid-year estimates: ${LIST_KEYS.filter((k) => LISTS[k].family === "mye").map((k) => `[${LISTS[k].heading.charAt(0).toLowerCase()}${LISTS[k].heading.slice(1)}](${SITE_URL}${LISTS[k].path})`).join(", ")}
+- [${LISTS.lifeExpectancy.heading}](${SITE_URL}${LISTS.lifeExpectancy.path}): life expectancy at birth and at 65 for males and females in every council in England and Wales, A to Z with ONS's 95% intervals and a CSV, ${LISTS.lifeExpectancy.fromWords} (${LISTS.lifeExpectancy.source})
 - [Methodology](${SITE_URL}/methodology/): projection model, inputs and limitations
 - [Sources](${SITE_URL}/sources/): primary datasets
 - [Releases](${SITE_URL}/releases/): change log of data releases

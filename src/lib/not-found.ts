@@ -13,7 +13,7 @@
  */
 import { publicCounties, countyPath } from "./counties";
 import { getAllPcons } from "./pcon-data";
-import { CEREMONIAL_INDEX_PATH, COMBINED_INDEX_PATH, groupedAreas } from "./grouped-areas";
+import { CEREMONIAL_INDEX_PATH, COMBINED_INDEX_PATH, METRO_INDEX_PATH, POLICE_INDEX_PATH, groupedAreas } from "./grouped-areas";
 import { buildPlacePath, buildPublicPlaceRegionPath, getIndexableSitePaths, getPublicPlaceAreas, getPublicPlaceRegions } from "./site";
 
 export interface SuggestPage { url: string; title: string }
@@ -76,6 +76,8 @@ export function notFoundPages(findings: readonly SuggestPage[] = []): SuggestPag
   for (const p of getAllPcons()) names.set(`/constituencies/${p.slug}/`, `${p.name} constituency`);
   names.set(COMBINED_INDEX_PATH, "Combined authorities");
   names.set(CEREMONIAL_INDEX_PATH, "Ceremonial counties");
+  names.set(METRO_INDEX_PATH, "Metropolitan counties");
+  names.set(POLICE_INDEX_PATH, "Police force areas");
   for (const g of groupedAreas()) names.set(g.path, `${g.name} ${g.kindWords} population change`);
   return [...titlePaths(getIndexableSitePaths(), names), ...findings];
 }

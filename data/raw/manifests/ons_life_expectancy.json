@@ -1,0 +1,32 @@
+{
+  "dataset": "ons_life_expectancy",
+  "publisher": "Office for National Statistics",
+  "cadence": "annual, in December, with a final edition after a provisional one where ONS says so",
+  "landing": "https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/healthandlifeexpectancies/datasets/lifeexpectancyforlocalareasoftheuk",
+  "note": "Period life expectancy for three-year periods by local area of the UK. Edition, release date, tables and the period are read from the workbook by scripts/build/build-life-expectancy.mjs, never from this manifest or the file name.",
+  "current": {
+    "fileName": "lifeexpectancylocalareasuk.xlsx",
+    "editionFolder": "between2001to2003and2023and2025provisional",
+    "fileSha256": "7064dbd3e890a36501bb640aa12d5426bbbda688c06e499755e1df629f94e3ec",
+    "sizeBytes": 62171595,
+    "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/healthandsocialcare/healthandlifeexpectancies/datasets/lifeexpectancyforlocalareasoftheuk/between2001to2003and2023and2025provisional/lifeexpectancylocalareasuk.xlsx",
+    "heldAt": "~/ukdemographics/data/raw/ons_life_expectancy"
+  },
+  "attempts": [
+    {
+      "url": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/healthandsocialcare/healthandlifeexpectancies/datasets/lifeexpectancyforlocalareasoftheuk/between2001to2003and2023and2025provisional/lifeexpectancylocalareasuk.xlsx",
+      "attempted_at": "2026-12-15T11:47:41.885Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "etag": "\"a26213a006bdbaf0f2d24e28a1d82fa0a700d2c5--gzip\"",
+      "last_modified": null,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "lifeexpectancylocalareasuk.xlsx",
+      "edition_folder": "between2001to2003and2023and2025provisional",
+      "held_at": "~/ukdemographics/data/raw/ons_life_expectancy",
+      "blob_sha256": "7064dbd3e890a36501bb640aa12d5426bbbda688c06e499755e1df629f94e3ec",
+      "bytes": 62171595
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+---
+/**
+ * Life expectancy for one council (src/lib/life-expectancy.ts): ONS's period life
+ * expectancy at birth and at 65 for males and females, each with its 95% interval, beside
+ * ONS's own figures for the council's region and country (or country and the United
+ * Kingdom for Scotland and Northern Ireland), with the source and a link to every council
+ * A to Z. Drawn on the place profiles and on the short Scottish and Northern Irish pages.
+ *
+ * No ranking and no word that rates a figure. For a council ONS leaves out, the block
+ * quotes ONS's note instead.
+ */
+import StatCard from "./StatCard.astro";
+import {
+  AGE_LABEL,
+  LE_DEFINITION_SENTENCE,
+  LE_EXCLUDED_NOTE,
+  LE_PERIOD,
+  LE_PROVISIONAL_SENTENCE,
+  LE_SOURCE_LINE,
+  LE_SOURCE_URL,
+  LIFE_EXPECTANCY_LIST_PATH,
+  SEX_LABEL,
+  comparatorsFor,
+  interval,
+  lifeExpectancyExclusion,
+  lifeExpectancyFor,
+  years,
+  type Age,
+  type Sex
+} from "../lib/life-expectancy";
+
+interface Props {
+  code: string;
+  name: string;
+  /** The section class of the page it sits on. */
+  sectionClass?: string;
+  /** Link to the A to Z list: only for councils of England and Wales, which it covers. */
+  listLink?: boolean;
+}
+const { code, name, sectionClass = "section", listLink = true } = Astro.props;
+const area = lifeExpectancyFor(code);
+const excluded = lifeExpectancyExclusion(code);
+if (!area && !excluded) throw new Error(`LifeExpectancy: no figure for ${code} and no ONS exclusion note`);
+const comparators = area ? comparatorsFor(code) : [];
+const cards: Array<[Sex, Age]> = [["male", "birth"], ["female", "birth"], ["male", "at65"], ["female", "at65"]];
+const compareFor = (sex: Sex, age: Age) =>
+  comparators.map((c) => `${c.name} ${years(c.area[sex][age].le)}`).join("; ");
+---
+
+<section class={sectionClass} id="life-expectancy" aria-labelledby="life-expectancy-title">
+  <h2 id="life-expectancy-title">Life expectancy, {LE_PERIOD}</h2>
+  {area ? (
+    <>
+      <p class="section-desc">
+        Life expectancy at birth and at 65 for males and females in {name} over the three years {LE_PERIOD}, from ONS, each with the 95% interval ONS gives for it.
+        {LE_DEFINITION_SENTENCE}
+      </p>
+      <div class="stat-card-row le-cards">
+        {cards.map(([sex, age]) => (
+          <StatCard
+            value={`${years(area[sex][age].le)} years`}
+            label={`${SEX_LABEL[sex]} ${AGE_LABEL[age]}, 95% interval ${interval(area[sex][age])}`}
+            compare={compareFor(sex, age)}
+            trendDirection="neutral"
+          />
+        ))}
+      </div>
+      <p class="section-note">
+        Beside each figure: ONS&rsquo;s own {comparators.map((c) => c.name).join(" and ")} figures for the same period, as ONS publishes them; ONS includes its country figures for comparison within the table only.
+        {LE_PROVISIONAL_SENTENCE}
+      </p>
+    </>
+  ) : (
+    <p class="section-desc">ONS publishes no life expectancy for {name} for {LE_PERIOD}: &ldquo;{LE_EXCLUDED_NOTE}&rdquo;</p>
+  )}
+  <p class="section-note">
+    Source: <a href={LE_SOURCE_URL} rel="noopener">{LE_SOURCE_LINE}</a>.
+    {listLink && <> <a href={LIFE_EXPECTANCY_LIST_PATH}>Life expectancy in every council in England and Wales, A to Z</a>.</>}
+  </p>
+</section>
+
+<style>
+  .le-cards { margin-top: var(--space-3, 0.75rem); }
+</style>

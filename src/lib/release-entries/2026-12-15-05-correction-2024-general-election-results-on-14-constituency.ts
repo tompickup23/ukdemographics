@@ -1,0 +1,10 @@
+import type { ReleaseEntry } from "../site";
+
+const entry: ReleaseEntry = {
+  date: "2026-12-15",
+  title: "Correction: 2024 general election results on 14 constituency pages",
+  summary: "Since the constituency pages were first published on 19 May 2026, their 2024 general election result added the votes of every independent candidate in a seat into one Independent share, together with 28 candidates of registered parties whose names contain \"Independent\". Where independents came first or second, the page showed the wrong winner, runner up or majority. Two pages named the wrong winning party: Birmingham Hall Green and Moseley and Bradford West showed an independent winning, and Labour won both (Birmingham Hall Green and Moseley: Labour 12,798, independent 7,142, majority 13.6 points, not 3.0; Bradford West: Labour 11,724, independent 11,017, majority 1.9 points, not 8.6). The majority changes in ten more: Bethnal Green and Stepney 3.6 (was 1.7), Birmingham Perry Barr 1.4 (2.7), Blackburn 0.3 (1.5), Bradford East 16.6 (12.6), East Ham 33.9 (31.4), Holborn and St Pancras 30.0 (28.2), Leicester South 2.3 (3.1), Oldham West, Chadderton and Royton 12.9 (5.0), Preston 13.2 (11.0) and Slough 8.4 (4.7), where the runner up stood for Independent Network and is now shown so. Islington North keeps its winner and majority; its winning share is 49.2%, not 49.3%. West Ham and Beckton's runner up is the Newham Independents Party, not an independent. Results are now built from each candidate's votes, with each independent shown on their own and labelled Independent, so the vote share bar and the CSV change in 121 seats in all. Source: House of Commons Library, UK Parliament election results, general election of 4 July 2024, candidacies, read 15 December 2026, checked for these 13 seats against the returning officers' published results (for Oldham West, Chadderton and Royton, the Local Democracy Reporting Service report).",
+  sourceUrl: "https://ukdemographics.co.uk/constituencies/"
+};
+
+export default entry;
