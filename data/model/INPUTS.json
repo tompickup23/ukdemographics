@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "description": "Every file the UK Demographics projection model reads that is not in git. Each input names the repo path a script reads, the store that holds the bytes and their sha256. scripts/model/link_inputs.mjs links them into a checkout and fails on a missing file or a changed hash. Committed files under src/data/live are not listed: git pins those.",
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "stores": {
     "asylumstats": {
       "default": "~/asylumstats/data",
@@ -904,6 +904,25 @@
         "scripts/build/build-pcon-dataset.mjs"
       ],
       "note": "Not a model input. The 2024 result on every constituency page is built from these candidate votes. PR 205 recorded a different sha256 for this address on 10 December 2026 (50e7705f...); that file was not held, so the difference is not explained."
+    },
+    {
+      "id": "ons_life_expectancy_local_areas_2023_2025",
+      "path": "data/raw/ons_life_expectancy/lifeexpectancylocalareasuk.xlsx",
+      "store": "ukd",
+      "storePath": "raw/ons_life_expectancy/lifeexpectancylocalareasuk.xlsx",
+      "sha256": "7064dbd3e890a36501bb640aa12d5426bbbda688c06e499755e1df629f94e3ec",
+      "bytes": 62171595,
+      "role": "raw",
+      "models": [],
+      "publisher": "Office for National Statistics",
+      "title": "Life expectancy for local areas of the UK, edition between 2001 to 2003 and 2023 to 2025 (provisional), released 10 December 2026",
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/healthandsocialcare/healthandlifeexpectancies/datasets/lifeexpectancyforlocalareasoftheuk/between2001to2003and2023and2025provisional/lifeexpectancylocalareasuk.xlsx",
+      "manifest": "data/raw/manifests/ons_life_expectancy.json",
+      "obtained": "scripts/fetch/fetch-ons-life-expectancy.mjs, 15 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-life-expectancy.mjs"
+      ],
+      "note": "Not a model input. Table 1 is read for life expectancy at birth and at 65 by sex, with 95% confidence intervals, for 2023 to 2025. ONS calls this edition provisional and says the final dataset follows in January 2027."
     }
   ]
 }

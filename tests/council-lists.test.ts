@@ -32,11 +32,16 @@ const chg = read("src/data/live/population-change.json");
 const registry = read("src/data/lookups/area-registry.json");
 const EW = "K04000001";
 
+// The four lists from the ONS mid-year estimates; life expectancy has tests of its own
+// in tests/life-expectancy.test.ts.
+const MYE_KEYS = LIST_KEYS.filter((k) => LISTS[k].family === "mye");
+
 const PAGES = [
   "src/pages/population/by-council.astro",
   "src/pages/population-change/by-council.astro",
   "src/pages/population-density/by-council.astro",
   "src/pages/median-age/by-council.astro",
+  "src/pages/life-expectancy/by-council.astro",
 ];
 
 describe("the councils", () => {
@@ -116,7 +121,8 @@ describe("every value is the data file's", () => {
   });
 
   it("charts count every council once, from the same values as the table", () => {
-    for (const k of LIST_KEYS) expect(LISTS[k].chart.values).toHaveLength(LIST_COUNCILS.length);
+    expect(MYE_KEYS).toEqual(["population", "change", "density", "medianAge"]);
+    for (const k of MYE_KEYS) expect(LISTS[k].chart.values).toHaveLength(LIST_COUNCILS.length);
     expect(LISTS.medianAge.chart.values).toEqual(LIST_COUNCILS.map((c) => den.areas[c.code].medianAge));
     expect(LISTS.density.chart.values).toEqual(LIST_COUNCILS.map((c) => den.areas[c.code].densityPerSqKm / 1000));
   });
@@ -148,7 +154,7 @@ describe("England and Wales is ONS's own row", () => {
 
 describe("the CSVs", () => {
   it("lead with England and Wales, then every council A to Z, with source and date on every row", () => {
-    for (const k of LIST_KEYS) {
+    for (const k of MYE_KEYS) {
       const spec = LISTS[k];
       const rows = spec.csvRows();
       expect(rows).toHaveLength(LIST_COUNCILS.length + 1);
@@ -201,7 +207,7 @@ describe("the pages", () => {
   });
 
   it("have titles with the data year and descriptions within the limit", () => {
-    for (const k of LIST_KEYS) {
+    for (const k of MYE_KEYS) {
       const spec = LISTS[k];
       expect(spec.title).toContain(`mid-${LIST_YEAR}`);
       expect(spec.title).toMatch(/by local authority/);
@@ -213,10 +219,10 @@ describe("the pages", () => {
 
   it("name the ONS table and publication date in the lead and source", () => {
     const tables = { population: "MYE4", change: "MYE4", density: "MYE5", medianAge: "MYE6" } as const;
-    for (const k of LIST_KEYS) {
-      expect(LISTS[k].lead).toContain(`table ${tables[k]}`);
+    for (const k of MYE_KEYS) {
+      expect(LISTS[k].lead).toContain(`table ${tables[k as keyof typeof tables]}`);
       expect(LISTS[k].lead).toContain(PUBLISHED_DAY);
-      expect(LISTS[k].source).toContain(`table ${tables[k]}`);
+      expect(LISTS[k].source).toContain(`table ${tables[k as keyof typeof tables]}`);
       expect(LISTS[k].source).toContain(PUBLISHED_DAY);
     }
   });
@@ -226,6 +232,7 @@ describe("the pages", () => {
     for (const k of LIST_KEYS) {
       const s = LISTS[k];
       texts.push(s.heading, s.title, s.lead, s.nationalSentence, s.source, s.chart.title, s.chart.axisLabel, s.chart.note, ...s.notes, ...s.columns);
+      for (const c of s.extraCharts ?? []) texts.push(c.title, c.axisLabel, c.note);
       texts.push(...LIST_COUNCILS.slice(0, 5).flatMap((c) => s.cells(c.code).map((x) => `${x.text} ${x.sub ?? ""}`)));
       for (const r of s.csvRows().slice(0, 3)) texts.push(Object.values(r).join(" "));
     }
@@ -262,6 +269,7 @@ describe("links to the lists from place, region and county pages", () => {
       `Change since mid-${LIST_BASE_YEAR} for every council, A to Z`,
       "People per square kilometre in every council, A to Z",
       "Median age of every council, A to Z",
+      "Life expectancy in every council, A to Z",
     ]);
   });
 

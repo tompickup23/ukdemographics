@@ -13,7 +13,9 @@
  * parts of the latest year's change from src/data/live/population-change.json (table
  * MYEB3), density and median age from src/data/live/ons-mye5-density.json (tables MYE5
  * and MYE6). The only worked figures are the changes and their percentages, and the
- * page and the CSV give both inputs beside them.
+ * page and the CSV give both inputs beside them. The fifth list, life expectancy, reads
+ * src/data/live/life-expectancy.json (ONS, Life expectancy for local areas of the UK,
+ * table 1) through src/lib/life-expectancy.ts and works out nothing.
  */
 import rawEstimates from "../data/live/population-estimates.json";
 import rawDensity from "../data/live/ons-mye5-density.json";
@@ -24,10 +26,35 @@ import { buildPlacePath, buildPublicPlaceRegionSlug, getPublicPlaceAreas, regist
 import { withArticle } from "./place-comparisons";
 import { formatPlaceCount } from "./coverage";
 import {
+  LE_CSV_SOURCE,
+  LE_DEFINITION_SENTENCE,
+  LE_EXCLUDED,
+  LE_EXCLUDED_NOTE,
+  LE_PERIOD,
+  LE_PROVISIONAL_SENTENCE,
+  LE_QUOTES,
+  LE_RELEASED_ISO,
+  LE_SOURCE,
+  LE_SOURCE_LINE,
+  LE_SOURCE_URL,
+  LE_YEARS,
+  countryLifeExpectancy,
+  interval,
+  lifeExpectancyFor,
+  locator,
+  regionLifeExpectancy,
+  years,
+  type Age,
+  type LeArea,
+  type Sex
+} from "./life-expectancy";
+import {
   CHANGE_LIST_CSV,
   CHANGE_LIST_PATH,
   DENSITY_LIST_CSV,
   DENSITY_LIST_PATH,
+  LIFE_EXPECTANCY_LIST_CSV,
+  LIFE_EXPECTANCY_LIST_PATH,
   MEDIAN_AGE_LIST_CSV,
   MEDIAN_AGE_LIST_PATH,
   POPULATION_LIST_CSV,
@@ -202,7 +229,7 @@ export const medianAgeOf = (code: string) => den(code).medianAge;
 // ---------------------------------------------------------------------------
 // One description per page.
 
-export type ListKey = "population" | "change" | "density" | "medianAge";
+export type ListKey = "population" | "change" | "density" | "medianAge" | "lifeExpectancy";
 export interface Cell { text: string; sub?: string }
 export interface ChartSpec {
   title: string;
@@ -213,6 +240,8 @@ export interface ChartSpec {
   unit: string;
   /** England and Wales on the same scale, where it is: not for population, whose national figure is off any council scale. */
   marker?: { at: number; label: string };
+  /** Several markers, where ONS gives no England and Wales figure but gives each country's. */
+  markers?: Array<{ at: number; label: string }>;
   note: string;
 }
 export interface ListSpec {
@@ -241,7 +270,31 @@ export interface ListSpec {
   variableMeasured: string[];
   /** Hub pages this list belongs beside, for the breadcrumb: null for a list with no hub. */
   section: { label: string; href: string } | null;
+  /** The release the list reads: "mye" for the four ONS mid-year estimate lists. */
+  family: "mye" | "life-expectancy";
+  /** Words naming the release, for /data/ and llms.txt: "from the ONS mid-year estimates". */
+  fromWords: string;
+  /** The release date of the edition, day and ISO. */
+  publishedDay: string;
+  publishedIso: string;
+  /** The ONS page the source line links to. */
+  sourceUrl: string;
+  /** Schema.org temporalCoverage. */
+  temporal: string;
+  /** The measure in a few words, for the /places/ line of lists. */
+  linkName: string;
+  /** Further charts drawn after the first, for a list with more than one measure. */
+  extraCharts?: ChartSpec[];
 }
+
+const MYE_RELEASE = (temporal: string) => ({
+  family: "mye" as const,
+  fromWords: "from the ONS mid-year estimates",
+  publishedDay: PUBLISHED_DAY,
+  publishedIso: PUBLISHED_ISO,
+  sourceUrl: SOURCE_URL,
+  temporal
+});
 
 const EW = "England and Wales";
 const countsIntro = `The chart counts how many councils fall in each range; the table lists all ${formatPlaceCount("councils")} A to Z by name.`;
@@ -293,7 +346,9 @@ const population: ListSpec = (() => {
     },
     datasetName: `Population by local authority, England and Wales, ${MID(LIST_YEAR)}`,
     variableMeasured: [`Estimated usual resident population at ${MID(LIST_YEAR)}`],
-    section: null
+    section: null,
+    ...MYE_RELEASE(`${LIST_YEAR}-06-30`),
+    linkName: `population, ${MID(LIST_YEAR)}`
   };
 })();
 
@@ -370,7 +425,9 @@ const change: ListSpec = (() => {
       `Change in population, ${MID(LIST_BASE_YEAR)} to ${MID(LIST_YEAR)}, number and per cent`,
       `Births, deaths, net moves within the UK and net international migration, ${MID(PREV_YEAR)} to ${MID(LIST_YEAR)}`
     ],
-    section: { label: "Population change", href: "/population-change/" }
+    section: { label: "Population change", href: "/population-change/" },
+    ...MYE_RELEASE(`${LIST_BASE_YEAR}-06-30/${LIST_YEAR}-06-30`),
+    linkName: `change in population, ${MID(PREV_YEAR)} to ${MID(LIST_YEAR)}`
   };
 })();
 
@@ -421,7 +478,9 @@ const densityList: ListSpec = (() => {
     },
     datasetName: `Population density by local authority, England and Wales, ${MID(LIST_YEAR)}`,
     variableMeasured: ["Usual residents per square kilometre of land", "Land area in square kilometres", `Estimated usual resident population at ${MID(LIST_YEAR)}`],
-    section: null
+    section: null,
+    ...MYE_RELEASE(`${LIST_YEAR}-06-30`),
+    linkName: `people per square kilometre, ${MID(LIST_YEAR)}`
   };
 })();
 
@@ -466,11 +525,119 @@ const medianAge: ListSpec = (() => {
     },
     datasetName: `Median age by local authority, England and Wales, ${MID(LIST_YEAR)}`,
     variableMeasured: [`Median age at ${MID(LIST_YEAR)}, years`],
-    section: { label: "Population pyramids", href: "/population-pyramids/" }
+    section: { label: "Population pyramids", href: "/population-pyramids/" },
+    ...MYE_RELEASE(`${LIST_YEAR}-06-30`),
+    linkName: `median age, ${MID(LIST_YEAR)}`
   };
 })();
 
-export const LISTS: Record<ListKey, ListSpec> = { population, change, density: densityList, medianAge };
+// ---------------------------------------------------------------------------
+// Life expectancy: ONS's own figures, at birth and at 65, for males and females.
+
+const LE_COLUMNS: Array<[Sex, Age]> = [["male", "birth"], ["female", "birth"], ["male", "at65"], ["female", "at65"]];
+const LE_COLUMN_LABEL: Record<Sex, string> = { male: "Males", female: "Females" };
+const LE_AGE_LABEL: Record<Age, string> = { birth: "at birth", at65: "at 65" };
+const csvKey = (sex: Sex, age: Age) => `${sex}_${age === "birth" ? "at_birth" : "at_65"}`;
+
+const lifeExpectancy: ListSpec = (() => {
+  const eng = countryLifeExpectancy(ENGLAND);
+  const wal = countryLifeExpectancy(WALES);
+  if (!eng || !wal) throw new Error("council-lists: life-expectancy.json has no England or Wales row");
+  const excludedNames = LE_EXCLUDED.map((e) => e.name);
+  for (const e of LE_EXCLUDED) {
+    if (!LIST_COUNCILS.some((c) => c.code === e.code)) throw new Error(`council-lists: ${e.code} is excluded by ONS but has no place page`);
+  }
+  for (const c of LIST_COUNCILS) {
+    if (!lifeExpectancyFor(c.code) && !LE_EXCLUDED.some((e) => e.code === c.code)) throw new Error(`council-lists: no life expectancy for ${c.code} ${c.name}`);
+  }
+  const withFigure = LIST_COUNCILS.filter((c) => lifeExpectancyFor(c.code));
+  const both = (a: LeArea, age: Age) => `males ${years(a.male[age].le)}, females ${years(a.female[age].le)}`;
+  const chartFor = (sex: Sex): ChartSpec => ({
+    title: `Councils by life expectancy at birth, ${LE_COLUMN_LABEL[sex].toLowerCase()}, ${LE_PERIOD}`,
+    values: withFigure.map((c) => lifeExpectancyFor(c.code)![sex].birth.le),
+    step: 1,
+    axisLabel: `${LE_COLUMN_LABEL[sex]}, life expectancy at birth, years`,
+    unit: " years",
+    markers: [
+      { at: eng[sex].birth.le, label: "England" },
+      { at: wal[sex].birth.le, label: "Wales" }
+    ],
+    note: `${withFigure.length} councils; ONS gives no figure for ${excludedNames.join(" or ")}. Each bar counts councils and names none.`
+  });
+  const leRow = (base: Record<string, string>, area: LeArea | null) => {
+    const row: Record<string, string | number> = { ...base, period: LE_PERIOD };
+    for (const [sex, age] of LE_COLUMNS) {
+      const e = area?.[sex][age];
+      row[csvKey(sex, age)] = e ? e.le : "";
+      row[`${csvKey(sex, age)}_lower_95`] = e ? e.lci : "";
+      row[`${csvKey(sex, age)}_upper_95`] = e ? e.uci : "";
+    }
+    row.note = area ? "" : LE_EXCLUDED_NOTE;
+    row.source = LE_CSV_SOURCE;
+    row.source_locator = area ? LE_COLUMNS.map(([sex, age]) => locator(area[sex][age])).join("; ") : "";
+    row.source_date = LE_RELEASED_ISO;
+    return row;
+  };
+  const englishRegions = groupsOfType("region").filter((g) => g.code.startsWith("E12"));
+  return {
+    key: "lifeExpectancy",
+    path: LIFE_EXPECTANCY_LIST_PATH,
+    csvPath: LIFE_EXPECTANCY_LIST_CSV,
+    heading: `Life expectancy by local authority, ${LE_PERIOD}`,
+    title: `Life expectancy by local authority, ${LE_PERIOD}: every council in England and Wales`,
+    descriptionParts: [
+      `Life expectancy at birth and at 65 for males and females in every council in England and Wales, ${LE_PERIOD}, A to Z with ONS's 95% intervals.`,
+      [`From ONS, released ${LE_SOURCE.released}, with a CSV.`, "From ONS, with a CSV."]
+    ],
+    eyebrow: `ONS life expectancy for local areas, ${LE_PERIOD}`,
+    lead: `This page gives life expectancy at birth and at 65 for males and females in each council area in England and Wales over the three years ${LE_PERIOD}, each with ONS's 95% confidence interval, from table ${LE_SOURCE.sheet} of ${LE_SOURCE.dataset} (${LE_SOURCE.publisher}), ${LE_SOURCE.edition} edition, released ${LE_SOURCE.released}. ${LE_DEFINITION_SENTENCE} ${countsIntro}`,
+    nationalSentence: `ONS publishes no England and Wales figure in this table. At birth, England: ${both(eng, "birth")}; Wales: ${both(wal, "birth")}. ONS says its country figures are included only for comparison with the other figures in the table.`,
+    source: LE_SOURCE_LINE,
+    columns: LE_COLUMNS.map(([sex, age]) => `${LE_COLUMN_LABEL[sex]} ${LE_AGE_LABEL[age]}, years`),
+    cells: (code) => {
+      const a = lifeExpectancyFor(code);
+      return LE_COLUMNS.map(([sex, age]) => a
+        ? { text: years(a[sex][age].le), sub: `95% interval ${interval(a[sex][age])}` }
+        : { text: "No figure", sub: "ONS leaves it out" });
+    },
+    chart: chartFor("male"),
+    extraCharts: [chartFor("female")],
+    notes: [
+      `Each figure is ONS's, to one decimal place as ONS publishes it, with the lower and upper limits of its 95% confidence interval. ${LE_QUOTES.basis}`,
+      `Life expectancy at 65 is the same measure from age 65: in ONS's definition, the “${LE_QUOTES.defLE.charAt(0).toLowerCase()}${LE_QUOTES.defLE.slice(1).replace(/\.$/, "")}”.`,
+      `${LE_EXCLUDED_NOTE} Their rows say so, and the charts count the ${withFigure.length} others.`,
+      `${LE_QUOTES.boundaries} The England and Wales figures are ONS's own country rows, which ONS includes for comparison within the table only; nothing here is averaged or summed.`,
+      `The 43 councils of Scotland and Northern Ireland are in the same ONS table; their figures are on their own pages, listed on the places page.`,
+      ...(LE_PROVISIONAL_SENTENCE ? [LE_PROVISIONAL_SENTENCE] : [])
+    ],
+    csvColumns: [
+      "area_code", "area_name", "region", "period",
+      ...LE_COLUMNS.flatMap(([sex, age]) => [csvKey(sex, age), `${csvKey(sex, age)}_lower_95`, `${csvKey(sex, age)}_upper_95`]),
+      "note", "source", "source_locator", "source_date"
+    ],
+    csvRows: () => [
+      leRow({ area_code: ENGLAND, area_name: "England", region: "" }, eng),
+      leRow({ area_code: WALES, area_name: "Wales", region: "" }, wal),
+      ...englishRegions.map((g) => leRow({ area_code: g.code, area_name: g.name, region: "" }, regionLifeExpectancy(g.code))),
+      ...LIST_COUNCILS.map((c) => leRow(csvBase(c), lifeExpectancyFor(c.code)))
+    ],
+    datasetName: `Life expectancy by local authority, England and Wales, ${LE_PERIOD}`,
+    variableMeasured: [
+      "Period life expectancy at birth, males and females, years, with 95% confidence limits",
+      "Period life expectancy at age 65, males and females, years, with 95% confidence limits"
+    ],
+    section: null,
+    family: "life-expectancy",
+    fromWords: "from ONS life expectancy for local areas",
+    publishedDay: LE_SOURCE.released,
+    publishedIso: LE_RELEASED_ISO,
+    sourceUrl: LE_SOURCE_URL,
+    temporal: `${LE_YEARS[0]}-01-01/${LE_YEARS[1]}-12-31`,
+    linkName: `life expectancy, ${LE_PERIOD}`
+  };
+})();
+
+export const LISTS: Record<ListKey, ListSpec> = { population, change, density: densityList, medianAge, lifeExpectancy };
 export const LIST_KEYS = Object.keys(LISTS) as ListKey[];
 
 export interface CouncilListLink {
@@ -500,6 +667,7 @@ export function councilListLinks(regionName?: string): CouncilListLink[] {
     change: `Change since ${MID(LIST_BASE_YEAR)} for every council${where}, A to Z`,
     density: `People per square kilometre in every council${where}, A to Z`,
     medianAge: `Median age of every council${where}, A to Z`,
+    lifeExpectancy: `Life expectancy in every council${where}, A to Z`,
   };
   return LIST_KEYS.map((key) => ({ key, href: `${LISTS[key].path}${query}`, text: text[key] }));
 }

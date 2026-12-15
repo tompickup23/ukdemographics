@@ -32,7 +32,7 @@ import { plainPlaceName, schemaAlternateNames } from "./place-names";
 import { buildPlacePath, getPublicPlaceAreas } from "./site";
 import { UK_COUNCIL_TOTAL_SOURCE_LINE, ukCouncils } from "./uk-councils";
 import { BIRTHS_HUB_PATH, TENURE_HUB_PATH } from "./dataset-hub-paths";
-import { CHANGE_LIST_PATH, DENSITY_LIST_PATH, MEDIAN_AGE_LIST_PATH, POPULATION_LIST_PATH } from "./council-list-paths";
+import { CHANGE_LIST_PATH, DENSITY_LIST_PATH, LIFE_EXPECTANCY_LIST_PATH, MEDIAN_AGE_LIST_PATH, POPULATION_LIST_PATH } from "./council-list-paths";
 import type { SearchEntry, SearchIndex, SearchSource, SearchSub } from "./search-match";
 
 export const SEARCH_INDEX_PATH = "/search-index.json";
@@ -96,6 +96,7 @@ export const STATIC_PAGES: StaticPage[] = [
   { path: CHANGE_LIST_PATH, name: "Population change by local authority", type: "dataset", words: "every council growth change since 2011 list table" },
   { path: DENSITY_LIST_PATH, name: "Population density by local authority", type: "dataset", words: "every council people per square kilometre land area mye5 list table" },
   { path: MEDIAN_AGE_LIST_PATH, name: "Median age by local authority", type: "dataset", words: "every council median age mye6 list table" },
+  { path: LIFE_EXPECTANCY_LIST_PATH, name: "Life expectancy by local authority", type: "dataset", words: "every council life expectancy at birth at 65 male female health list table" },
   { path: "/migration/", name: "Net migration", type: "migration", words: "immigration emigration ltim revisions" },
   { path: "/migration/arrivals-and-departures/", name: "Arrivals and departures", type: "migration", words: "immigration emigration visa universal credit" },
   { path: "/migration/by-region/", name: "International migration by region", type: "migration", words: "moves in out regions counties" },

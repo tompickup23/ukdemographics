@@ -82,7 +82,7 @@ import { LISTS, LIST_KEYS } from "../../lib/council-lists";
   <span class="page-eyebrow">{formatObservedCouncilCount()}: {areas.length} in England and Wales, {UK_ONLY_COUNCIL_COUNT} in Scotland and Northern Ireland</span>
   <h1>Every council in the UK</h1>
   <p><a href="/places/counties/">Browse county council areas</a>. <a href="#pl-uk-title">Scotland and Northern Ireland</a> are below the table, population and age only.</p>
-  <p class="pl-lists">Every council on one measure: {LIST_KEYS.map((k, i) => <>{i > 0 && ", "}<a href={LISTS[k].path}>{LISTS[k].chart.title.replace(/^Councils by /, "")}</a></>)}.</p>
+  <p class="pl-lists">Every council on one measure: {LIST_KEYS.map((k, i) => <>{i > 0 && ", "}<a href={LISTS[k].path}>{LISTS[k].linkName}</a></>)}.</p>
   <p class="desc">
     Browse areas A to Z, or group them by region with names A to Z within each region.
     Filter to your region, or type a name to jump straight there. Each row opens a full

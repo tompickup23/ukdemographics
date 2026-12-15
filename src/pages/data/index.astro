@@ -117,7 +117,7 @@ const structuredData = [
     <ul class="dl-files">
       <li><a href={BIRTHS_HUB_PATH}>Births by mother's country of birth, by local authority</a>, from ONS (<a href={BIRTHS_CSV_PATH} download>CSV</a>).</li>
       <li><a href={TENURE_HUB_PATH}>Home ownership and renting by ethnic group, by local authority</a>, from Census 2021 (<a href={TENURE_CSV_PATH} download>CSV</a>).</li>
-      {LIST_KEYS.map((k) => <li><a href={LISTS[k].path}>{LISTS[k].heading}</a>, from the ONS mid-year estimates (<a href={LISTS[k].csvPath} download>CSV</a>).</li>)}
+      {LIST_KEYS.map((k) => <li><a href={LISTS[k].path}>{LISTS[k].heading}</a>, {LISTS[k].fromWords} (<a href={LISTS[k].csvPath} download>CSV</a>).</li>)}
     </ul>
     <p class="note">These files use their own columns, and every row names its source and date.</p>
   </section>

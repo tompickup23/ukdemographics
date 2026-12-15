@@ -14,16 +14,15 @@
 import DatasetHub from "./DatasetHub.astro";
 import DistributionChart from "./DistributionChart.astro";
 import { fitDescription } from "../lib/meta-description";
-import { LISTS, LIST_COUNCILS, LIST_KEYS, LIST_REGION_OPTIONS, PUBLISHED_ISO, SOURCE_URL, LIST_YEAR, LIST_BASE_YEAR, type ListKey } from "../lib/council-lists";
+import { LISTS, LIST_COUNCILS, LIST_KEYS, LIST_REGION_OPTIONS, type ListKey } from "../lib/council-lists";
 import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../lib/site";
 
 interface Props { list: ListKey }
 const spec = LISTS[Astro.props.list];
 const url = buildAbsoluteUrl(spec.path);
 const description = fitDescription(spec.descriptionParts);
-const citation = `UK Demographics (${PUBLISHED_ISO.slice(0, 4)}) ${spec.heading}. Data: ${spec.source}. Available at: ${url} (Accessed: [date]).`;
+const citation = `UK Demographics (${spec.publishedIso.slice(0, 4)}) ${spec.heading}. Data: ${spec.source}. Available at: ${url} (Accessed: [date]).`;
 const others = LIST_KEYS.filter((k) => k !== spec.key).map((k) => LISTS[k]);
-const temporal = spec.key === "change" ? `${LIST_BASE_YEAR}-06-30/${LIST_YEAR}-06-30` : `${LIST_YEAR}-06-30`;
 
 const crumbs = [
   { "@type": "ListItem", position: 1, name: "Home", item: buildAbsoluteUrl("/") },
@@ -41,11 +40,11 @@ const structuredData: StructuredDataNode[] = [
     url,
     isAccessibleForFree: true,
     license: DATA_LICENCE_URL,
-    dateModified: PUBLISHED_ISO,
-    temporalCoverage: temporal,
+    dateModified: spec.publishedIso,
+    temporalCoverage: spec.temporal,
     spatialCoverage: { "@type": "Place", name: "England and Wales" },
     variableMeasured: spec.variableMeasured,
-    isBasedOn: SOURCE_URL,
+    isBasedOn: spec.sourceUrl,
     includedInDataCatalog: { "@type": "DataCatalog", name: "UK Demographics data downloads", url: buildAbsoluteUrl("/data/") },
     distribution: [{
       "@type": "DataDownload",
@@ -53,7 +52,7 @@ const structuredData: StructuredDataNode[] = [
       encodingFormat: "text/csv",
       contentUrl: buildAbsoluteUrl(spec.csvPath),
       license: DATA_LICENCE_URL,
-      dateModified: PUBLISHED_ISO
+      dateModified: spec.publishedIso
     }],
     creator: { "@id": `${SITE_URL}/#organization` },
     publisher: { "@id": `${SITE_URL}/#organization` }
@@ -84,11 +83,27 @@ const structuredData: StructuredDataNode[] = [
     axisLabel={spec.chart.axisLabel}
     unit={spec.chart.unit}
     noun="councils"
-    markers={spec.chart.marker ? [spec.chart.marker] : []}
+    markers={spec.chart.markers ?? (spec.chart.marker ? [spec.chart.marker] : [])}
     source={spec.source}
     note={spec.chart.note}
     width={360}
   />
+  {(spec.extraCharts ?? []).map((chart, i) => (
+    <DistributionChart
+      id={`${spec.key}-distribution-${i + 2}`}
+      title={chart.title}
+      values={chart.values}
+      step={chart.step}
+      min={chart.min}
+      axisLabel={chart.axisLabel}
+      unit={chart.unit}
+      noun="councils"
+      markers={chart.markers ?? (chart.marker ? [chart.marker] : [])}
+      source={spec.source}
+      note={chart.note}
+      width={360}
+    />
+  ))}
 
   <h2 id="every-council">Every council, A to Z</h2>
   <p class="cl-national" data-national>{spec.nationalSentence}</p>
@@ -146,7 +161,7 @@ const structuredData: StructuredDataNode[] = [
   <h2>What these figures count</h2>
   <ul class="ds-notes">
     {spec.notes.map((n) => <li>{n}</li>)}
-    <li>Source: <a href={SOURCE_URL} rel="noopener">{spec.source}</a>.</li>
+    <li>Source: <a href={spec.sourceUrl} rel="noopener">{spec.source}</a>.</li>
   </ul>
 
   <h2>Other measures for every council</h2>
