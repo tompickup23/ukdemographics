@@ -24,8 +24,15 @@ export const PROJECTION_SURFACES: Readonly<Record<ProjectionSurface, boolean>> =
   region: true,
   /** The map on each place page, /places/<slug>/: the year control of the Ethnic groups tab. */
   place: true,
-  /** The White British share cards for each place: a portrait card for each projected year. The Open Graph card stays population change (decision P2). */
-  cards: true
+  /**
+   * The White British share cards for each place: a portrait card for each projected year
+   * when on. Off (manager's recommendation, 15 December 2026, owner confirms at merge): a
+   * card is an image that travels without its page and shows one central figure with no
+   * range, while model v8.1 states ranges and missed London's boroughs by 3.99 points on
+   * average in the back-test. With it off the build writes no projected card and place
+   * pages carry no link to one. The Open Graph card stays population change (decision P2).
+   */
+  cards: false
 });
 
 /** Whether a surface shows the projected years. */

@@ -18,7 +18,7 @@ const read = (p: string) => fs.readFileSync(p, "utf8");
 
 describe("projection surfaces", () => {
   it("pins every surface's setting", () => {
-    expect(PROJECTION_SURFACES).toEqual({ timeline: true, county: true, region: true, place: true, cards: true });
+    expect(PROJECTION_SURFACES).toEqual({ timeline: true, county: true, region: true, place: true, cards: false });
     expect(Object.isFrozen(PROJECTION_SURFACES)).toBe(true);
   });
 
