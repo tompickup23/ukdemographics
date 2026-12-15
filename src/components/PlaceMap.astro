@@ -205,8 +205,7 @@ const ethLabels = eth.years.map((y) => yearLabel(eth.ind, y));
               <img src={cards.e.png} width={cards.e.w} height={cards.e.h} loading="lazy" decoding="async" alt={cards.e.alt} />
             </picture>
             <figcaption><a href={cards.e.png} download={cards.e.file}>Download this card</a> (White British share, {cards.e.year}; PNG, 1080 by 1350 pixels)</figcaption>
-          </figure>
-          {projCards.length > 0 && <p class="pm-note">Projected cards, model {projectionSource().version}, each the central projection and not a count: {projCards.map((c, i) => <>{i > 0 && " and "}<a href={c.png} download={c.file}>{c.year} projection</a></>)} (PNG, 1080 by 1350 pixels). The range around each figure is in the ethnic composition section below.</p>}
+          </figure>{projCards.length > 0 && <p class="pm-note">Projected cards, model {projectionSource().version}, each the central projection and not a count: {projCards.map((c, i) => <>{i > 0 && " and "}<a href={c.png} download={c.file}>{c.year} projection</a></>)} (PNG, 1080 by 1350 pixels). The range around each figure is in the ethnic composition section below.</p>}
         </div>
       </div>
     </div>
