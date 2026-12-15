@@ -15,7 +15,7 @@ import path from "node:path";
 /** Modules that hold a page's own content rather than shared code. */
 const PAGE_CONTENT: Record<string, string[]> = {
   "/methodology/": ["src/components/methodology"],
-  "/releases/": ["src/lib/releases.ts"],
+  "/releases/": ["src/lib/releases.ts", "src/lib/release-entries"],
   "/maps/": ["src/lib/map/indicators.ts"],
 };
 

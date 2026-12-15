@@ -3,7 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { DEFAULT_SOCIAL_IMAGE_PATH, buildAbsoluteUrl, buildReleaseCollectionStructuredData } from "../lib/site";
 import { FEED_PATH, RELEASES, RELEASES_DESCRIPTION, RELEASES_PATH, releaseAnchor, releaseLink } from "../lib/releases";
 
-// The entries live in src/lib/releases.ts, which the feed at /feed.xml reads too.
+// The entries live in src/lib/release-entries/, read by src/lib/releases.ts, which the feed at /feed.xml reads too.
 const releases = [...RELEASES];
 const pageDescription = RELEASES_DESCRIPTION;
 const pageStructuredData = buildReleaseCollectionStructuredData(releases, {
