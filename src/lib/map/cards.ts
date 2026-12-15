@@ -8,6 +8,11 @@
  *   white-british-share-<year>-portrait.png    download, 1080 by 1350
  *   and a WebP of each portrait, 720 wide, shown on the page beside its download link.
  *
+ * Where the cards surface is on (src/lib/map/projection-surfaces.ts, R851), also a White
+ * British share portrait for each projected year (2031 and 2041), PNG and WebP, for a
+ * council whose projected figure the map shows (status ok). Each says it is a projection,
+ * names the model version and states the year (the QA gate in render.ts).
+ *
  * PNGs are palette-quantised (issue I7). Every card goes through renderChecked, so the
  * QA gates (contrast, dashes, ranking and loaded words, branding, plates) run on each
  * one, and a card whose focus council has no plate fails the build (I6).
@@ -20,7 +25,8 @@ import { join } from "node:path";
 import { slugifyAreaName } from "../site";
 import { FONT_SANS, RESVG_FONT_FILES } from "./brand";
 import { BOUNDARY_CREDIT, areaName, focusFrame } from "./geo";
-import { getIndicator, latestYear, type IndicatorId } from "./indicators";
+import { getIndicator, latestYear, PROJECTED_YEARS, projectionSource, projectionStatus, type IndicatorId } from "./indicators";
+import { projectionsOn } from "./projection-surfaces";
 import { renderChecked, type DrawnValue } from "./render";
 import type { TemplateKey } from "./templates";
 
@@ -57,11 +63,18 @@ export interface CardSpec {
 
 const SIZE: Record<"og" | "portrait", [number, number]> = { og: [1200, 630], portrait: [1080, 1350] };
 
-/** The cards built for a place, in a fixed order: the OG image first. */
-export function placeCardSpecs(): CardSpec[] {
+/** True for a card of a projected year. */
+export const isProjectedCard = (spec: Pick<CardSpec, "year">): boolean => PROJECTED_YEARS.includes(spec.year);
+
+/**
+ * The cards built for a place, in a fixed order: the OG image first, then the observed
+ * portraits, then any projected portraits. Given a council, projected cards whose figure
+ * the map would not show (status other than ok) are left out.
+ */
+export function placeCardSpecs(code?: string): CardSpec[] {
   const out: CardSpec[] = [];
-  const add = (indicator: IndicatorId, template: "og" | "portrait", format: CardFormat) => {
-    const year = latestYear(getIndicator(indicator, { projections: false }));
+  const add = (indicator: IndicatorId, template: "og" | "portrait", format: CardFormat, at?: number) => {
+    const year = at ?? latestYear(getIndicator(indicator, { projections: false }));
     const [w, h] = SIZE[template];
     const width = format === "webp" ? CARD_WEBP_WIDTH : w;
     out.push({ indicator, template, year, format, name: `${FILE_STEM[indicator]}-${year}-${template}`, width, height: Math.round((h * width) / w) });
@@ -71,6 +84,13 @@ export function placeCardSpecs(): CardSpec[] {
   add("population_change", "portrait", "webp");
   add("white_british_share", "portrait", "png");
   add("white_british_share", "portrait", "webp");
+  if (projectionsOn("cards")) {
+    for (const y of PROJECTED_YEARS) {
+      if (code && projectionStatus(code, y) !== "ok") continue;
+      add("white_british_share", "portrait", "png", y);
+      add("white_british_share", "portrait", "webp", y);
+    }
+  }
   return out;
 }
 
@@ -93,10 +113,15 @@ export interface CardRender {
   drawn: DrawnValue[];
 }
 
-/** Render one card's SVG through every QA gate, and insist the focus plate is drawn (I6). */
-export function renderCard(code: string, indicator: IndicatorId, template: "og" | "portrait"): CardRender {
-  const ind = getIndicator(indicator, { projections: false });
-  const res = renderChecked(focusFrame(code), ind, template, latestYear(ind));
+/**
+ * Render one card's SVG through every QA gate, and insist the focus plate is drawn (I6).
+ * Without a year, the latest observed year; a projected year only where the cards surface is on.
+ */
+export function renderCard(code: string, indicator: IndicatorId, template: "og" | "portrait", year?: number): CardRender {
+  const projected = year != null && PROJECTED_YEARS.includes(year);
+  if (projected && !projectionsOn("cards")) throw new Error(`${indicator}/${code}: projected cards are off (projection-surfaces.ts)`);
+  const ind = getIndicator(indicator, { projections: projected });
+  const res = renderChecked(focusFrame(code), ind, template, year ?? latestYear(ind));
   const focus = res.drawn.find((d) => d.code === code);
   if (!focus || !focus.labelled) throw new Error(`${indicator}/${code}/${template}: the focus council has no plate`);
   return { svg: res.svg, alt: res.alt, focus, drawn: res.drawn };
@@ -117,12 +142,12 @@ let sharp: SharpModule | null = null;
 const rasters = new Map<string, Promise<Buffer>>();
 
 /** Full-size PNG of a card, straight from resvg; cached so a portrait's PNG and WebP share it. */
-function raster(code: string, indicator: IndicatorId, template: "og" | "portrait"): Promise<Buffer> {
-  const key = `${code}/${indicator}/${template}`;
+function raster(code: string, indicator: IndicatorId, template: "og" | "portrait", year: number): Promise<Buffer> {
+  const key = `${code}/${indicator}/${template}/${year}`;
   let hit = rasters.get(key);
   if (!hit) {
     resvg ??= require("@resvg/resvg-js") as ResvgModule;
-    const { svg } = renderCard(code, indicator, template);
+    const { svg } = renderCard(code, indicator, template, year);
     hit = resvg
       .renderAsync(svg, { fitTo: { mode: "width", value: SIZE[template][0] }, font: { fontFiles: RESVG_FONT_FILES, loadSystemFonts: false, defaultFontFamily: FONT_SANS } })
       .then((r) => Buffer.from(r.asPng()));
@@ -141,7 +166,8 @@ const xmlEsc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").rep
 export function cardXmp(code: string, spec: CardSpec): string {
   const year = new Date().getFullYear();
   const rights = `© ukdemographics.co.uk ${year}. Contains ONS data, Crown copyright, used under the Open Government Licence v3.0. ${BOUNDARY_CREDIT}`;
-  const title = `${getIndicator(spec.indicator, { projections: false }).title}, ${areaName(code)}, ${spec.year}`;
+  const when = isProjectedCard(spec) ? `${spec.year} projection, UK Demographics model ${projectionSource().version}` : String(spec.year);
+  const title = `${getIndicator(spec.indicator, { projections: false }).title}, ${areaName(code)}, ${when}`;
   return `<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>` +
     `<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">` +
     `<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/">` +
@@ -157,9 +183,9 @@ export function cardXmp(code: string, spec: CardSpec): string {
 /** Encode one card file. */
 export async function buildCard(code: string, spec: CardSpec): Promise<Buffer> {
   sharp ??= require("sharp") as SharpModule;
-  const raw = await raster(code, spec.indicator, spec.template);
+  const raw = await raster(code, spec.indicator, spec.template, spec.year);
   // Both files for a raster are built one after the other, so drop it once its WebP is out.
-  if (spec.format === "webp" || spec.template === "og") rasters.delete(`${code}/${spec.indicator}/${spec.template}`);
+  if (spec.format === "webp" || spec.template === "og") rasters.delete(`${code}/${spec.indicator}/${spec.template}/${spec.year}`);
   const xmp = cardXmp(code, spec);
   return spec.format === "png"
     ? pngWithXmp(await sharp(raw).png({ palette: true, colours: CARD_PALETTE_COLOURS, dither: 0, compressionLevel: 9, effort: 7 }).toBuffer(), xmp)
@@ -178,19 +204,18 @@ const fileKey = (code: string, spec: CardSpec) => `${code}/${spec.name}.${spec.f
  * on its own threads, so a pool the size of the machine keeps them busy.
  */
 export function prebuildPlaceCards(codes: string[], concurrency = Math.max(2, availableParallelism())): void {
-  const specs = placeCardSpecs();
   const settle = new Map<string, { resolve: (b: Buffer) => void; reject: (e: unknown) => void }>();
-  for (const code of codes) for (const spec of specs) {
+  for (const code of codes) for (const spec of placeCardSpecs(code)) {
     const key = fileKey(code, spec);
     if (prebuilt.has(key)) continue;
     const p = new Promise<Buffer>((resolve, reject) => settle.set(key, { resolve, reject }));
     p.catch(() => {}); // awaited later by the endpoint; mark it handled now
     prebuilt.set(key, p);
   }
-  const queue = codes.filter((c) => specs.some((sp) => settle.has(fileKey(c, sp))));
+  const queue = codes.filter((c) => placeCardSpecs(c).some((sp) => settle.has(fileKey(c, sp))));
   const worker = async () => {
     for (let code = queue.shift(); code; code = queue.shift()) {
-      for (const spec of specs) {
+      for (const spec of placeCardSpecs(code)) {
         const s = settle.get(fileKey(code, spec));
         if (!s) continue;
         try { s.resolve(await buildCard(code, spec)); } catch (e) { s.reject(e); }

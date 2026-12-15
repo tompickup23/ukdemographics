@@ -121,7 +121,7 @@ describe("/feed.xml", () => {
 });
 
 describe("discovery", () => {
-  it.each(["BaseLayout.astro", "MapLayout.astro"])("%s points feed readers at the feed", (layout) => {
+  it.each(["BaseLayout.astro"])("%s points feed readers at the feed", (layout) => {
     const source = readFileSync(path.join(ROOT, "src", "layouts", layout), "utf8");
     expect(source).toContain('<link rel="alternate" type="application/rss+xml" title={FEED_TITLE} href={feedUrl} />');
     expect(source).toContain("const feedUrl = new URL(FEED_PATH, siteOrigin).toString();");

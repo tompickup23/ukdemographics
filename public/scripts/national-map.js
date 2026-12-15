@@ -88,12 +88,22 @@ if (root) {
         rows[i].querySelector('td').textContent = f.rows[i][0];
       });
       const projection = ethnicity && f.kind === 'projection';
+      // Projected frames carry each council's range as a third cell (src/lib/map/timeline.ts).
+      // The cell exists only while a projected frame is shown, so observed frames keep two cells.
+      if (el('range-heading')) rows.forEach((row, i) => {
+        let cell = row.querySelector('td[data-range]');
+        if (!projection) { if (cell) cell.remove(); return; }
+        if (!cell) { cell = document.createElement('td'); cell.setAttribute('data-range', ''); row.append(cell); }
+        cell.textContent = f.rows[i][2] || '';
+      });
+      if (el('range-heading')) el('range-heading').hidden = !projection;
+      if (el('range-notes')) el('range-notes').hidden = !projection;
       const period = ethnicity ? state.c === 'change' ? '' : projection ? `: ${state.c} projection` : `: Census ${state.c}` : `: mid-${state.y}`;
       el('map-heading').textContent = f.title + period;
       el('map-svg-title').textContent = f.title + period;
-      el('map-source').textContent = `Source: ${f.source}. ${projection ? 'Projected shares, not counts. Ranges are on each place page.' : ethnicity ? 'Census counts.' : 'Figures are ONS estimates.'}`;
+      el('map-source').textContent = `Source: ${f.source}. ${projection ? 'Projected shares, not counts. The range for each council is in the table.' : ethnicity ? 'Census counts.' : 'Figures are ONS estimates.'}`;
       el('table-caption').textContent = `${f.title}${period}. Source: ${f.source}.`;
-      el('value-heading').textContent = ethnicity ? state.c === 'change' ? 'Change in percentage points' : 'Share of residents' : 'Change since 2011';
+      el('value-heading').textContent = ethnicity ? state.c === 'change' ? 'Change in percentage points' : projection ? `${state.c} projection` : 'Share of residents' : 'Change since 2011';
       el('population-controls').hidden = ethnicity;
       el('ethnicity-controls').hidden = !ethnicity;
       el('composition').hidden = !ethnicity;

@@ -10,9 +10,8 @@ const MIME: Record<CardSpec["format"], string> = { png: "image/png", webp: "imag
 
 export const getStaticPaths: GetStaticPaths = async () => {
   if (process.env.BUILD_OG !== "1") return [];
-  const specs = placeCardSpecs();
   return getPublicPlaceAreas().flatMap((area) =>
-    specs.map((spec) => ({
+    placeCardSpecs(area.areaCode).map((spec) => ({
       params: { slug: placeSlug(area.areaCode), file: `${spec.name}.${spec.format}` },
       props: { code: area.areaCode, spec }
     }))

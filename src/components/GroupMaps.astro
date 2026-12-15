@@ -4,9 +4,17 @@ import { areaName, slugify, type Frame } from '../lib/map/geo';
 import { getIndicator } from '../lib/map/indicators';
 import { renderChecked } from '../lib/map/render';
 import { GROUPS, censusShares, populationCount } from '../lib/map/place';
+import { groupProjection, GROUP_PROJECTION_KEY } from '../lib/map/group-projection';
+import { projectionsOn } from '../lib/map/projection-surfaces';
 import { ethnicColour } from '../lib/ethnic-palette';
-interface Props { frame: Frame }
-const { frame } = Astro.props;
+interface Props {
+  frame: Frame;
+  /** Which setting in src/lib/map/projection-surfaces.ts decides the projected years here. */
+  surface: 'county' | 'region';
+}
+const { frame, surface } = Astro.props;
+// Projected years (R851): one map holding 2031 and 2041, and a table with each range.
+const proj = projectionsOn(surface) ? groupProjection(frame) : null;
 const measures = [{id:'population_change' as const,year:2025,label:'Population change since 2011'},{id:'white_british_share' as const,year:2021,label:'Census 2021 ethnic groups'}];
 const n=(v:number|null)=>v==null?'n/a':v.toLocaleString('en-GB');
 const signed=(v:number)=>`${v>0?'+':''}${v.toFixed(1)}%`;
@@ -35,7 +43,22 @@ const maps=measures.map(m=>{
       {frame.members.map(code=>{const shares=censusShares(code,2021)!;return <section class="gm-council"><h3><a href={`/places/${slugify(areaName(code))}/`}>{areaName(code)}</a></h3>{frame.extras.includes(code)&&<p>Unitary council, outside the county council total.</p>}<RaceBar height={28} labelMinPct={2} ariaLabel={`${areaName(code)}, Census 2021 ethnic group shares`} segments={GROUPS.map(g=>({label:g.label,pct:shares[g.key]/100,colour:ethnicColour(g.key).fill}))} /></section>;})}
     </div>}
   </section>)}
-  <p class="source">Sources: ONS MYE4 population estimates, Census 2011 KS201EW and Census 2021 TS021. Boundaries: ONS Open Geography. Contains public sector information licensed under the Open Government Licence v3.0.</p>
+  {proj && <div class="gm-projected" role="region" aria-labelledby="gm-projected-heading" data-group-projection data-key={GROUP_PROJECTION_KEY}>
+    <h2 id="gm-projected-heading">White British share, projected to {proj.years.join(' and ')}</h2>
+    <p>Projections from model {proj.version}, not Census counts. The map opens on {proj.years[0]}; the table gives every council's figure and range for both years.</p>
+    <div class="gm-years" role="group" aria-label="Projected year shown on the map" hidden>
+      {proj.years.map((y,i)=><button type="button" data-year={y} aria-pressed={i===0?'true':'false'}>{y} projection</button>)}
+    </div>
+    <div class="gm-projected-map" set:html={proj.svg} />
+    <div class="table-wrap" tabindex="0" role="region" aria-label="White British share, Census 2021 and projected, table">
+      <table><caption>White British share of usual residents, councils A to Z. Census 2021 from ONS table TS021; {proj.years.join(' and ')} projected. Projection source: {proj.source}.</caption><thead><tr><th scope="col">Council</th><th scope="col">Census 2021</th>{proj.years.map(y=><><th scope="col">{y} projection</th><th scope="col">{y} range</th></>)}</tr></thead><tbody>
+      {proj.rows.map(r=><tr><th scope="row"><a href={`/places/${slugify(r.name)}/`}>{r.name}</a></th><td>{r.census2021}</td>{r.years.map(c=><><td>{c.value}</td><td>{c.range}</td></>)}</tr>)}
+      </tbody></table>
+    </div>
+    {proj.notes.map(n=><p class="gm-note">{n}</p>)}
+  </div>}
+  <p class="source">Sources: ONS MYE4 population estimates, Census 2011 KS201EW and Census 2021 TS021{proj && `; projections from UK Demographics model ${proj.version}`}. Boundaries: ONS Open Geography. Contains public sector information licensed under the Open Government Licence v3.0.</p>
+  {proj && <script is:inline src="/scripts/group-map-years.js" defer></script>}
 </section>
 <style>
   .group-maps { margin-block:2rem; }
@@ -53,5 +76,14 @@ const maps=measures.map(m=>{
   .gm-council { padding:1rem; background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); min-width:0; }
   h3 { margin-top:0; }
   .source { color:var(--muted); font-size:.85rem; }
+  .gm-projected { margin-top:2rem; }
+  .gm-projected-map { max-width:40rem; }
+  .gm-projected-map :global(svg) { width:100%; height:auto; display:block; }
+  .gm-years { display:flex; flex-wrap:wrap; gap:.5rem; margin-block:.75rem; }
+  .gm-years[hidden] { display:none; }
+  .gm-years button { font:inherit; min-height:44px; padding:.5rem .9rem; border:1px solid var(--border-strong); border-radius:var(--radius); background:var(--panel); color:var(--text); cursor:pointer; }
+  .gm-years button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+  .gm-note { color:var(--muted); font-size:.85rem; max-width:75ch; }
+  td:nth-child(n+2) { white-space:nowrap; }
   @media(min-width:768px) { .gm-wide { display:block; } .gm-inline { display:none; } .gm-compositions { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 </style>

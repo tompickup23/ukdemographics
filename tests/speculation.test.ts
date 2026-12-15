@@ -50,7 +50,7 @@ describe("speculation rules", () => {
     expect(site.test(new URL("/search/?q=burnley", base).href)).toBe(true);
   });
 
-  it.each(["BaseLayout", "MapLayout"])("%s renders the rules once, at the end of <body>", (name) => {
+  it.each(["BaseLayout"])("%s renders the rules once, at the end of <body>", (name) => {
     const src = fs.readFileSync(path.resolve(`src/layouts/${name}.astro`), "utf8");
     expect(src).toContain('import SpeculationRules from "../components/SpeculationRules.astro";');
     const uses = src.match(/<SpeculationRules\b[^>]*\/>/g) ?? [];

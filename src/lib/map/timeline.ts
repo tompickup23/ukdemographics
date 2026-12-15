@@ -5,17 +5,22 @@ import { canonicalAreaCode } from '../area-codes';
 import { ETHNIC_PALETTE, type EthnicGroupKey } from '../ethnic-palette';
 import { censusGroupShares, getIndicator, colourFor, projectedGroupShare, PROJECTED_YEARS, SEQUENTIAL, DIVERGING, type Indicator } from './indicators';
 import { loadCouncils } from './geo';
+import { projectionsOn } from './projection-surfaces';
+import { projectionRanges, type RangeGroup, type RangeYear } from '../projection-ranges';
+import { rangeText } from '../range-floor';
 import { svgPath } from './layout';
 
 export const timelineAreas = getPublicPlaceAreas().sort((a,b) => a.areaName.localeCompare(b.areaName));
 export const POPULATION = getIndicator('population_change', { projections: false });
 export const GROUPS = ETHNIC_PALETTE;
 export const CENSUS_YEARS = [2011, 2021] as const;
+/** The projected years the web map offers: both, or none, as set for the timeline in src/lib/map/projection-surfaces.ts. */
+export const TIMELINE_PROJECTED_YEARS: number[] = projectionsOn('timeline') ? [...PROJECTED_YEARS] : [];
 /** The web map draws the model's projected years for every group (src/lib/map/indicators.ts). */
-export const SHARE_YEARS = [...CENSUS_YEARS, ...PROJECTED_YEARS];
+export const SHARE_YEARS = [...CENSUS_YEARS, ...TIMELINE_PROJECTED_YEARS];
 export const STEP_MS = 1200;
 export function groupIndicator(group: EthnicGroupKey, change = false): Indicator {
-  const base = getIndicator('white_british_share', { projections: true });
+  const base = getIndicator('white_british_share', { projections: projectionsOn('timeline') });
   const label = GROUPS.find(g => g.key === group)!.label;
   const share = (code: string, year: number) => CENSUS_YEARS.includes(year as 2011 | 2021)
     ? censusGroupShares(code, year as 2011 | 2021)?.[group] ?? null
@@ -33,19 +38,32 @@ export function groupIndicator(group: EthnicGroupKey, change = false): Indicator
     reference: () => null,
   };
 }
-export function frame(ind: Indicator, year: number) {
+/**
+ * The range around a projected share, worded as the place pages word it (src/lib/range-floor.ts),
+ * or null where no value is shown: a range is never printed beside "n/a".
+ */
+export function projectedRange(code: string, year: number, group: string): string | null {
+  if (projectedGroupShare(code, year, group) == null) return null;
+  const r = projectionRanges().areas[code]?.years[String(year) as RangeYear]?.[group as RangeGroup];
+  return r ? rangeText(r.low, r.high) : null;
+}
+/** Each row is [value, fill], with a third cell, the range, on projected frames. */
+export function frame(ind: Indicator, year: number, group?: string) {
+  const projected = ind.kind(year) === 'projection';
   return {
     year, title: ind.title, source: ind.source(year), kind: ind.kind(year), scale: ind.scale,
     rows: timelineAreas.map(a => {
       const value = ind.value(a.areaCode, year);
-      return [value == null ? 'n/a' : ind.format(value), value == null ? '#6e747a' : colourFor(ind, value)] as [string, string];
+      const cells = [value == null ? 'n/a' : ind.format(value), value == null ? '#6e747a' : colourFor(ind, value)];
+      if (projected) cells.push(value == null || !group ? '' : projectedRange(a.areaCode, year, group) ?? '');
+      return cells as [string, string] | [string, string, string];
     }),
   };
 }
 export function populationFrames() { return POPULATION.years.map(year => frame(POPULATION, year)); }
 export function ethnicityFrames() {
   return Object.fromEntries(GROUPS.map(g => [g.key, {
-    years: SHARE_YEARS.map(y => frame(groupIndicator(g.key), y)),
+    years: SHARE_YEARS.map(y => frame(groupIndicator(g.key), y, g.key)),
     change: frame(groupIndicator(g.key, true), 2021),
   }]));
 }
