@@ -12,7 +12,7 @@ import { PLACE_COUNT, PCON_COUNT } from "../lib/coverage";
 import { census2011WhiteBritish, census2021WhiteBritish } from "../lib/census-national";
 import { nationalWhiteBritishAggregate } from "../lib/national-share";
 import { getCollection } from "astro:content";
-import { coveredSeries, MYE_SERIES_SOURCE_LINE } from "../lib/population-headline";
+import { coveredSeries, MYE_LATEST_YEAR, MYE_SERIES_SOURCE_LINE, MYE_SOURCE_LINE } from "../lib/population-headline";
 import outOfSampleRaw from "../data/live/out-of-sample-validation.json";
 import { fix2, signed2 } from "../lib/model-evidence";
 
@@ -376,12 +376,12 @@ function findingColor(verdict: string): string {
       <div class="stat-card-row" style="margin-top: 1.5rem;">
         <StatCard
           value={areasBelow50.toString()}
-          label="areas WBI under 50% by 2051"
+          label="areas White British under 50% by 2051"
           accent="var(--coral)"
         />
         <StatCard
           value={areasBelow50by2061.toString()}
-          label={`areas WBI under 50% by 2061, of ${below2061.covered} projected`}
+          label={`areas White British under 50% by 2061, of ${below2061.covered} projected`}
           accent="var(--accent-3)"
         />
       </div>
@@ -445,7 +445,7 @@ function findingColor(verdict: string): string {
           <h3 id="future-area-name"></h3>
           <div class="future-stats">
             <div class="future-stat">
-              <span class="future-stat-label">Population</span>
+              <span class="future-stat-label">Population, mid-<span id="future-pop-year">{MYE_LATEST_YEAR}</span></span>
               <span class="future-stat-value" id="future-pop"></span>
             </div>
             <div class="future-stat">
@@ -457,6 +457,10 @@ function findingColor(verdict: string): string {
               <span class="future-stat-value" id="future-wb-2051"></span>
             </div>
           </div>
+          <p class="future-source">
+            Population: {MYE_SOURCE_LINE}. White British: Census 2021 (ONS, table TS021), then the
+            Hamilton-Perry projection, model v{modelVersion}, where the place page shows 2051.
+          </p>
           <a class="cta-btn cta-btn--primary" id="future-link" href="/places/">See the full profile &rarr;</a>
         </div>
       </div>
@@ -476,7 +480,7 @@ function findingColor(verdict: string): string {
           <div class="region-card">
             <span class="region-name">{region.name}</span>
             <span class="region-stat">{region.avgWbi.toFixed(1)}%</span>
-            <span class="region-rate">WBI (pop-weighted) &middot; {region.count} areas</span>
+            <span class="region-rate">White British (pop-weighted) &middot; {region.count} areas</span>
           </div>
         ))}
       </div>
@@ -700,9 +704,14 @@ function findingColor(verdict: string): string {
       const linkEl = document.getElementById("future-link") as HTMLAnchorElement;
 
       if (nameEl) nameEl.textContent = area.areaName;
-      if (popEl) popEl.textContent = area.population ? area.population.toLocaleString() : "n/a";
-      if (wbNowEl) wbNowEl.textContent = area.wbiNow ? `${area.wbiNow}%` : (area.wbiPct2021 ? `${area.wbiPct2021}%` : "n/a");
-      if (wb2051El) wb2051El.textContent = area.wbi2051 ? `${area.wbi2051}%` : "n/a";
+      // The ONS mid-year estimate the place page leads with, not the Census 2021 count.
+      const popYearEl = document.getElementById("future-pop-year");
+      if (popYearEl && area.mye) popYearEl.textContent = String(area.mye.year);
+      if (popEl) popEl.textContent = area.mye ? area.mye.population.toLocaleString("en-GB") : "n/a";
+      const pct = (v: unknown) => (typeof v === "number" ? `${v.toFixed(1)}%` : null);
+      if (wbNowEl) wbNowEl.textContent = pct(area.wbiNow) ?? "n/a";
+      // Null where the place page withholds 2051 (src/lib/projection-plausibility.ts).
+      if (wb2051El) wb2051El.textContent = pct(area.wbi2051) ?? "withheld";
       if (linkEl) linkEl.href = `/places/${area.areaName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}/`;
 
       futurePreview.hidden = false;
@@ -1025,6 +1034,7 @@ function findingColor(verdict: string): string {
   .future-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1.5rem; text-align: left; }
   .future-card h3 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; color: var(--ink); margin: 0 0 1rem; }
   .future-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
+  .future-source { margin: 0 0 1rem; font-size: 0.8rem; line-height: 1.5; color: var(--muted); }
   .future-stat-label { display: block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 0.2rem; }
   .future-stat-value { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; color: var(--accent); }
 

@@ -106,6 +106,22 @@ export function fitTitle(forms: string[]): string {
 }
 
 /**
+ * The title of a page about one topic for one area, such as a population pyramid
+ * ("<name> population pyramid: age and sex, 2011 to 2025") or a population change page.
+ * A long name drops the span first, then the detail, keeping the span, then both:
+ * "<name> <topic>: <detail>", "<name> <topic>, <span>", "<name> <topic>". A title that
+ * fits in full is unchanged.
+ */
+export function topicTitle(name: string, topic: string, detail: string, span: string): string {
+  return fitTitle([
+    `${name} ${topic}: ${detail}, ${span}`,
+    `${name} ${topic}: ${detail}`,
+    `${name} ${topic}, ${span}`,
+    `${name} ${topic}`,
+  ]);
+}
+
+/**
  * The <title>: the headline figure, then the first of `tails` that keeps the whole title
  * within AREA_TITLE_MAX, or the figure alone, or the plain forms of plainTitleForms().
  */

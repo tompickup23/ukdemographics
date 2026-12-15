@@ -77,10 +77,11 @@ export function formatObservedCouncilCount(noun = "councils"): string {
 /**
  * The menu line under "Places": the full profiles for England and Wales and the
  * shorter population and age pages for Scotland and Northern Ireland, kept apart so
- * the 43 are not read as full profiles. Short enough for the mobile menu.
+ * the 43 are not read as full profiles. One line in the desktop menu at 1280 px
+ * (tests/menu-desktop-layout.spec.ts) and short enough for the mobile menu.
  */
 export function formatPlacesMenuLine(): string {
-  return `${PLACE_COUNT} full profiles; ${UK_ONLY_COUNCIL_COUNT} in Scotland and NI, population and age`;
+  return `${PLACE_COUNT} full profiles; ${UK_ONLY_COUNCIL_COUNT} in Scotland and NI: population, age`;
 }
 
 /**

@@ -39,6 +39,7 @@ import { listYears, ukChangeAddsUp, ukChangeFailingYears, ukChangeMissAmount, uk
 import { totalsInTens, ukCouncil } from "../lib/uk-councils";
 import { NORTHERN_IRELAND, SCOTLAND } from "../lib/areas/registry";
 import { fitDescription } from "../lib/meta-description";
+import { topicTitle } from "../lib/area-headline";
 import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../lib/site";
 
 interface Props { code: string }
@@ -53,7 +54,7 @@ const table = sourceOf(pyramid).table;
 const canonicalUrl = buildAbsoluteUrl(path);
 const span = `${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}`;
 const heading = `${name} population pyramid`;
-const pageTitle = `${name} population pyramid: age and sex, ${span} | UK Demographics`;
+const pageTitle = topicTitle(name, "population pyramid", "age and sex", span);
 const sentences = pyramidSentences(pyramid);
 const description = fitDescription([
   sentences[0],

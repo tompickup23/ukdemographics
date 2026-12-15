@@ -37,6 +37,7 @@ import {
   pyramidHowSentences
 } from "../../../lib/age-pyramid";
 import { fitDescription } from "../../../lib/meta-description";
+import { topicTitle } from "../../../lib/area-headline";
 import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, buildPlacePath, slugifyAreaName, type StructuredDataNode } from "../../../lib/site";
 
 // The 318 councils of England and Wales, then the 32 Scottish and 11 Northern Irish councils
@@ -59,7 +60,7 @@ const csvPath = pyramidCsvPath(onsName);
 const canonicalUrl = buildAbsoluteUrl(pyramidPath(onsName));
 const span = `${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}`;
 const heading = `${plainName} population pyramid`;
-const pageTitle = `${plainName} population pyramid: age and sex, ${span} | UK Demographics`;
+const pageTitle = topicTitle(plainName, "population pyramid", "age and sex", span);
 const sentences = pyramidSentences(pyramid);
 // Answer first: the sentence the page leads with, then what the page holds if it fits.
 const description = fitDescription([

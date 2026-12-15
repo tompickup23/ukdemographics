@@ -99,26 +99,31 @@ test.describe("projection ranges", () => {
     }
   }
 
-  test("the place CSV carries low and high for 2031 and 2041", async ({ request }, testInfo) => {
+  test("the place CSV carries low and high for 2031 and 2041, and 2051 with none", async ({ request }, testInfo) => {
     test.skip(!testInfo.project.name.startsWith("mobile"), "one check is enough");
     const read = async (slug: string) => (await (await request.get(`/data/places/${slug}.csv`)).text()).trim().split("\n");
     const header = (lines: string[]) => lines[0].split(",");
     const burnley = await read("burnley");
     expect(header(burnley).slice(-2)).toEqual(["low", "high"]);
-    const ranged = burnley.filter((l) => l.includes(",projected_ethnic_group_share,"));
+    // The ranged rows are 2031 and 2041; the six 2051 rows give the central share only.
+    const projected = (lines: string[]) => lines.filter((l) => l.includes(",projected_ethnic_group_share,") && !l.includes(",2051 projection,"));
+    const ranged = projected(burnley);
     expect(ranged).toHaveLength(12);
+    const central = burnley.filter((l) => l.includes(",2051 projection,"));
+    expect(central).toHaveLength(6);
+    for (const l of central) expect(l).toMatch(/stratum=rest;level=none;range=none,,$/);
     // Only 2031 states a level; 2041 is an assumption with none.
     for (const l of ranged) expect(l).toMatch(/,(2031 projection,.*stratum=rest;level=80|2041 projection,.*stratum=rest;level=none)(;low=floor)?,\d+(\.\d+)?,\d+(\.\d+)?$/);
     expect(ranged.some((l) => l.includes("2041 projection") && l.includes("level=80"))).toBe(false);
     // Every other row leaves the two columns blank.
     for (const l of burnley.slice(1).filter((l) => !ranged.includes(l))) expect(l.endsWith(",,")).toBe(true);
-    const london = (await read("tower-hamlets")).filter((l) => l.includes(",projected_ethnic_group_share,"));
+    const london = projected(await read("tower-hamlets"));
     expect(london).toHaveLength(12);
     for (const l of london) {
       expect(l).toContain("stratum=london;level=none");
       expect(l).not.toContain("level=80");
     }
-    const cardiff = (await read("cardiff")).filter((l) => l.includes(",projected_ethnic_group_share,"));
+    const cardiff = projected(await read("cardiff"));
     expect(cardiff).toHaveLength(12);
     const data = await (await request.get("/data/")).text();
     expect(data).toMatch(/<code[^>]*>low<\/code>/);

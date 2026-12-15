@@ -9,11 +9,11 @@ import { defineConfig, devices } from "@playwright/test";
 const MOBILE_ONLY = /mobile-layout\.spec\.ts$/;
 const DESKTOP_ONLY = /desktop-layout\.spec\.ts$/;
 /**
- * Specs that run in neither project. national-charts-layout.spec.ts (14 December 2026)
- * was never added to the named lists that came before these projects, so CI has never
- * run it; it stays out until the owner decides to add it.
+ * Specs that run in neither project. Empty since 15 December 2026, when
+ * national-charts-layout.spec.ts, which no project had run, passed on both and joined CI.
+ * A spec listed here needs a reason beside it.
  */
-const NOT_IN_CI = [/national-charts-layout\.spec\.ts$/];
+const NOT_IN_CI: RegExp[] = [];
 
 export default defineConfig({
   testDir: "./tests",

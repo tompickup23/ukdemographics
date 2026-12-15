@@ -34,7 +34,7 @@ const COLUMN_NOTES: Record<(typeof COLUMNS)[number], string> = {
 // Model v8.1 projection ranges (src/lib/projection-ranges.ts).
 const ranges = projectionRanges();
 const columns = placeColumns();
-const dataScope = "\nThese files hold observed figures, and the projected share of each group for 2031 and 2041 with the low and high of its range.\n";
+const dataScope = "\nThese files hold observed figures, the projected share of each group for 2031 and 2041 with the low and high of its range, and the central share for 2051 with no range.\n";
 const rangeSources = [projectionRangesSource(ranges.meta)];
 const columnNotes: Record<PlaceColumn, string> = {
       ...COLUMN_NOTES,
@@ -42,9 +42,9 @@ const columnNotes: Record<PlaceColumn, string> = {
       period: `${COLUMN_NOTES.period} For projected_ethnic_group_share, the projection year.`,
       value: `${COLUMN_NOTES.value} For projected_ethnic_group_share, the model's central projection.`,
       unit: COLUMN_NOTES.unit.replace("persons per square kilometre.", "persons per square kilometre, or per cent of residents."),
-      source_locator: `${COLUMN_NOTES.source_locator} For projected_ethnic_group_share, the stratum of the range and its level: rest with the stated level, or london with none.`,
-      low: "projected_ethnic_group_share only: the low end of the projection range for 2031 or 2041. Blank on every other row.",
-      high: "projected_ethnic_group_share only: the high end of the projection range for 2031 or 2041. Blank on every other row."
+      source_locator: `${COLUMN_NOTES.source_locator} For projected_ethnic_group_share, the stratum of the range and its level: rest with the stated level, or london with none. The 2051 rows add range=none.`,
+      low: "projected_ethnic_group_share only: the low end of the projection range for 2031 or 2041. Blank on 2051 rows and on every other row.",
+      high: "projected_ethnic_group_share only: the high end of the projection range for 2031 or 2041. Blank on 2051 rows and on every other row."
     };
 
 // Moves within the UK, one CSV per council, A to Z by the name the site uses.
