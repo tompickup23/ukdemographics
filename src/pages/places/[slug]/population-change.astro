@@ -13,6 +13,7 @@ import { plainPlaceName } from "../../../lib/place-names";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
 import PopulationChange from "../../../components/PopulationChange.astro";
 import MigrationFlows from "../../../components/MigrationFlows.astro";
+import InternalMoves from "../../../components/InternalMoves.astro";
 import ChangeNotes from "../../../components/PopulationChangeNotes.astro";
 import CiteThisPage from "../../../components/CiteThisPage.astro";
 import {
@@ -129,6 +130,8 @@ const structuredData: StructuredDataNode[] = [
       <h2 id="change-span-heading">Since mid-{CHANGE_BASE_YEAR}</h2>
       <p data-change-span>{spanSentences(change).join(" ")}</p>
     </section>
+
+    <InternalMoves code={code} />
 
     <MigrationFlows change={change} compare={national} comparators={[region.change, national]} imageName={slugifyAreaName(onsName)} />
 

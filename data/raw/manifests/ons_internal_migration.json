@@ -1,0 +1,177 @@
+{
+  "dataset": "ons_internal_migration",
+  "publisher": "Office for National Statistics",
+  "cadence": "annual, with the mid-year estimates",
+  "landing": "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales",
+  "note": "The yearly internal migration tables from mid-2022 and the back series for mid-2012 to mid-2021, each with a square matrix of moves between councils on April 2023 boundaries. Edition and publication date are read from each workbook by scripts/build/build-internal-migration.mjs, never from this manifest or the file name.",
+  "current": {
+    "internalmigration2022tables.xlsx": {
+      "fileSha256": "f430c7da032ba96727d5b48d52d969552680f5701791b002a62bb6b16a40a8c6",
+      "sizeBytes": 1009228,
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexincludingoriginanddestinationmovesyearending20222021and2023localauthorityboundaries/internalmigration2022tables.xlsx",
+      "heldAt": "~/ukdemographics/data/raw/ons_internal_migration"
+    },
+    "internalmigration2023tables.xlsx": {
+      "fileSha256": "7a725c635ce67f1dedf3ee8fdbe4711118af273155f733c98d5b147c9637e200",
+      "sizeBytes": 999596,
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexyearendingjune20232023localauthorityboundarieseditionofthisdataset/internalmigration2023tables.xlsx",
+      "heldAt": "~/ukdemographics/data/raw/ons_internal_migration"
+    },
+    "internalmigration2024tables.xlsx": {
+      "fileSha256": "cb5aa2c2cb005ab365f04bfeb48b5ad94e5846f4650ea6313f1b7303bccaa46c",
+      "sizeBytes": 1001094,
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexincludingoriginanddestinationmovesyearendingjune20242023localauthorityboundaries/internalmigration2024tables.xlsx",
+      "heldAt": "~/ukdemographics/data/raw/ons_internal_migration"
+    },
+    "internalmigration2025tables.xlsx": {
+      "fileSha256": "f3249f85fb995b49d9c8eb2a9fbf37cd251b5f63a103f2d9d8792fa0beafb698",
+      "sizeBytes": 1012515,
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexincludingoriginanddestinationmovesyearendingjune20252023localauthorityboundaries/internalmigration2025tables.xlsx",
+      "heldAt": "~/ukdemographics/data/raw/ons_internal_migration"
+    },
+    "internalmigrationbackseries2012to2021.xlsx": {
+      "fileSha256": "c7cdaf135509397d05966b18a70a5a328e74f9f4feda4aa2f1fcb71b0c61734a",
+      "sizeBytes": 19616053,
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexincludingoriginanddestinationmovesyearsendingjune2012tojune2021timeseries/internalmigrationbackseries2012to2021.xlsx",
+      "heldAt": "~/ukdemographics/data/raw/ons_internal_migration"
+    }
+  },
+  "attempts": [
+    {
+      "url": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexincludingoriginanddestinationmovesyearendingjune20252023localauthorityboundaries/internalmigration2025tables.xlsx",
+      "attempted_at": "2026-12-14T19:47:43.962Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "etag": "\"34cf9402be4072c303d72b7dc404f201044ca0a9--gzip\"",
+      "last_modified": null,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "internalmigration2025tables.xlsx",
+      "held_at": "~/ukdemographics/data/raw/ons_internal_migration",
+      "blob_sha256": "f3249f85fb995b49d9c8eb2a9fbf37cd251b5f63a103f2d9d8792fa0beafb698",
+      "bytes": 1012515
+    },
+    {
+      "url": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexincludingoriginanddestinationmovesyearendingjune20242023localauthorityboundaries/internalmigration2024tables.xlsx",
+      "attempted_at": "2026-12-14T19:47:44.065Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "etag": "\"155503821c7c8f97ff7f842b10706c000353d35f--gzip\"",
+      "last_modified": null,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "internalmigration2024tables.xlsx",
+      "held_at": "~/ukdemographics/data/raw/ons_internal_migration",
+      "blob_sha256": "cb5aa2c2cb005ab365f04bfeb48b5ad94e5846f4650ea6313f1b7303bccaa46c",
+      "bytes": 1001094
+    },
+    {
+      "url": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexyearendingjune20232023localauthorityboundarieseditionofthisdataset/internalmigration2023tables.xlsx",
+      "attempted_at": "2026-12-14T19:47:44.119Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "etag": "\"a16df5a47136c22db0f4f4c20084b144cc4dd102--gzip\"",
+      "last_modified": null,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "internalmigration2023tables.xlsx",
+      "held_at": "~/ukdemographics/data/raw/ons_internal_migration",
+      "blob_sha256": "7a725c635ce67f1dedf3ee8fdbe4711118af273155f733c98d5b147c9637e200",
+      "bytes": 999596
+    },
+    {
+      "url": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexincludingoriginanddestinationmovesyearending20222021and2023localauthorityboundaries/internalmigration2022tables.xlsx",
+      "attempted_at": "2026-12-14T19:47:44.233Z",
+      "outcome": "http_429",
+      "http_status": 429,
+      "robots_status": "absent",
+      "etag": null,
+      "last_modified": null,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "internalmigration2022tables.xlsx",
+      "held_at": "~/ukdemographics/data/raw/ons_internal_migration"
+    },
+    {
+      "url": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexincludingoriginanddestinationmovesyearsendingjune2012tojune2021timeseries/internalmigrationbackseries2012to2021.xlsx",
+      "attempted_at": "2026-12-14T19:47:44.281Z",
+      "outcome": "http_429",
+      "http_status": 429,
+      "robots_status": "absent",
+      "etag": null,
+      "last_modified": null,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "internalmigrationbackseries2012to2021.xlsx",
+      "held_at": "~/ukdemographics/data/raw/ons_internal_migration"
+    },
+    {
+      "url": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexincludingoriginanddestinationmovesyearendingjune20252023localauthorityboundaries/internalmigration2025tables.xlsx",
+      "attempted_at": "2026-12-14T19:47:58.868Z",
+      "outcome": "unchanged",
+      "http_status": 200,
+      "robots_status": "absent",
+      "etag": "\"34cf9402be4072c303d72b7dc404f201044ca0a9--gzip\"",
+      "last_modified": null,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "internalmigration2025tables.xlsx",
+      "held_at": "~/ukdemographics/data/raw/ons_internal_migration",
+      "blob_sha256": "f3249f85fb995b49d9c8eb2a9fbf37cd251b5f63a103f2d9d8792fa0beafb698",
+      "bytes": 1012515
+    },
+    {
+      "url": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexincludingoriginanddestinationmovesyearendingjune20242023localauthorityboundaries/internalmigration2024tables.xlsx",
+      "attempted_at": "2026-12-14T19:48:04.011Z",
+      "outcome": "unchanged",
+      "http_status": 200,
+      "robots_status": "absent",
+      "etag": "\"155503821c7c8f97ff7f842b10706c000353d35f--gzip\"",
+      "last_modified": null,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "internalmigration2024tables.xlsx",
+      "held_at": "~/ukdemographics/data/raw/ons_internal_migration",
+      "blob_sha256": "cb5aa2c2cb005ab365f04bfeb48b5ad94e5846f4650ea6313f1b7303bccaa46c",
+      "bytes": 1001094
+    },
+    {
+      "url": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexyearendingjune20232023localauthorityboundarieseditionofthisdataset/internalmigration2023tables.xlsx",
+      "attempted_at": "2026-12-14T19:48:09.157Z",
+      "outcome": "unchanged",
+      "http_status": 200,
+      "robots_status": "absent",
+      "etag": "\"a16df5a47136c22db0f4f4c20084b144cc4dd102--gzip\"",
+      "last_modified": null,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "internalmigration2023tables.xlsx",
+      "held_at": "~/ukdemographics/data/raw/ons_internal_migration",
+      "blob_sha256": "7a725c635ce67f1dedf3ee8fdbe4711118af273155f733c98d5b147c9637e200",
+      "bytes": 999596
+    },
+    {
+      "url": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexincludingoriginanddestinationmovesyearending20222021and2023localauthorityboundaries/internalmigration2022tables.xlsx",
+      "attempted_at": "2026-12-14T19:48:14.396Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "etag": "\"8c94fbd438c6507a4b05b7cc3030ba57b6ff1310--gzip\"",
+      "last_modified": null,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "internalmigration2022tables.xlsx",
+      "held_at": "~/ukdemographics/data/raw/ons_internal_migration",
+      "blob_sha256": "f430c7da032ba96727d5b48d52d969552680f5701791b002a62bb6b16a40a8c6",
+      "bytes": 1009228
+    },
+    {
+      "url": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexincludingoriginanddestinationmovesyearsendingjune2012tojune2021timeseries/internalmigrationbackseries2012to2021.xlsx",
+      "attempted_at": "2026-12-14T19:48:19.659Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "etag": "\"cb5521c8f286727abe2f1b1940db209ae83d21ed--gzip\"",
+      "last_modified": null,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "internalmigrationbackseries2012to2021.xlsx",
+      "held_at": "~/ukdemographics/data/raw/ons_internal_migration",
+      "blob_sha256": "c7cdaf135509397d05966b18a70a5a328e74f9f4feda4aa2f1fcb71b0c61734a",
+      "bytes": 19616053
+    }
+  ]
+}
