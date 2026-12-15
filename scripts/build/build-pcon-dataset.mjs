@@ -4,9 +4,15 @@
  * underlying GE or crosswalk files change.
  *
  * Inputs (read from sibling repo paths):
+ *   House of Commons Library (held outside git, found through data/model/INPUTS.json,
+ *   id commons_ge2024_candidacies, fetched by scripts/fetch/fetch-ge2024-candidate-votes.mjs):
+ *     candidacies.csv                        — every candidate's votes, the valid
+ *                                              vote count and whether the
+ *                                              candidate stood as an independent
  *   UK Elections (~/ukelections/):
  *     data/features/la-ge2024-shares.json   — pcon_ballots keyed by slug
- *                                              with party shares + total votes
+ *                                              with party shares + total votes;
+ *                                              its party labels are kept
  *     data/ons-pcon24-lad25-postcode-crosswalk.json
  *                                            — pcon24cd ↔ lad25cd rows with
  *                                              pcon_postcode_share
@@ -19,16 +25,24 @@
  * Shape per row keyed by E14/W14/S14/N06 PCON code:
  *   {
  *     code, name, slug, country,
- *     ge2024: { shares: {party:share}, totalVotes, winner, runnerUp,
- *               majorityPp },
+ *     ge2024: { results: [{party, share, votes}], totalVotes, winner,
+ *               runnerUp, majorityPp },
+ *
+ * `results` has one entry per candidate, largest vote first. Each independent
+ * candidate is a separate "Independent" entry (scripts/lib/pcon-results.mjs);
+ * until 15 December 2026 they were added into one share.
  *     constituentLas: [{ladCode, postcodeShare}]
  *   }
  *
  * Name matching is fuzzy — we strip punctuation, lowercase, and compare.
  * Any unmatched PCONs are logged so they can be hand-mapped.
  */
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
-import { HELD_MAJORITY, majorityFromShares } from "../lib/pcon-majority.mjs";
+import { parseCsv } from "../lib/csv-parser.mjs";
+import { majorityFromShares } from "../lib/pcon-majority.mjs";
+import { resultsFromCandidates } from "../lib/pcon-results.mjs";
+import { heldPath, loadManifest } from "../model/lib/inputs.mjs";
 
 const UKE = "/Users/tompickup/ukelections";
 const OUT = "src/data/live/pcon-dataset.json";
@@ -37,7 +51,25 @@ const KEEP_DATE = process.argv.includes("--keep-generated-at");
 const PREVIOUS = KEEP_DATE ? JSON.parse(readFileSync(OUT, "utf8")) : null;
 const CORRECTIONS = [
   { date: "2026-12-10", change: "majorityPp computed from the unrounded shares and rounded once to one decimal place; it had been stored to two places and rounded again on the page, putting 32 displayed majorities 0.1 points off." },
+  { date: "2026-12-15", change: "Results rebuilt from the House of Commons Library candidate votes, one entry per candidate, in the new field results (shares is gone). UK Elections' party shares, used since the dataset was first built, added every independent candidate into one \"Independent\" share, with 28 candidates of registered parties whose names contain \"Independent\". Thirteen seats showed a wrong winner, runner up or majority, two of them the wrong winning party (Birmingham Hall Green and Moseley, Bradford West); West Ham and Beckton's runner up showed as Independent for the Newham Independents Party; 121 seats' vote share bars change." },
 ];
+
+// The Commons Library candidate file, by hash.
+const COMMONS_ID = "commons_ge2024_candidacies";
+const inputs = loadManifest();
+const commonsInput = inputs.inputs.find((i) => i.id === COMMONS_ID);
+if (!commonsInput) throw new Error(`INPUTS.json has no ${COMMONS_ID} input`);
+const commonsBytes = readFileSync(heldPath(inputs, commonsInput));
+const commonsSha = createHash("sha256").update(commonsBytes).digest("hex");
+if (commonsSha !== commonsInput.sha256) throw new Error(`${commonsInput.path} does not match its INPUTS.json hash`);
+const fetchRecord = JSON.parse(readFileSync(commonsInput.manifest, "utf8"));
+if (fetchRecord.current?.fileSha256 !== commonsSha) throw new Error(`${commonsInput.manifest} records a different file`);
+const candidatesByCode = new Map();
+for (const row of parseCsv(commonsBytes.toString("utf8").replace(/^\uFEFF/, ""))) {
+  const code = row["Constituency geographic code"];
+  if (!candidatesByCode.has(code)) candidatesByCode.set(code, []);
+  candidatesByCode.get(code).push(row);
+}
 
 const pconBallots = JSON.parse(
   readFileSync(`${UKE}/data/features/la-ge2024-shares.json`, "utf8"),
@@ -100,14 +132,17 @@ for (const [ballotKey, ballot] of Object.entries(pconBallots)) {
     continue;
   }
 
-  const shares = ballot.shares ?? {};
-  // Compute winner + runner-up + majority pp.
-  const sorted = Object.entries(shares).sort(([, a], [, b]) => b - a);
-  const [winnerParty, winnerShare] = sorted[0] ?? [null, 0];
-  const [runnerParty, runnerShare] = sorted[1] ?? [null, 0];
-  const majorityPp = winnerShare && runnerShare
-    ? HELD_MAJORITY[code] ? +(((winnerShare - runnerShare) * 100).toFixed(2)) : majorityFromShares(winnerShare, runnerShare)
-    : null;
+  const candidates = candidatesByCode.get(code);
+  if (!candidates) throw new Error(`${slug} (${code}): no candidates in the Commons file`);
+  const valid = Number(candidates[0]["Election valid vote count"]);
+  if (valid !== ballot.total_votes) throw new Error(`${slug}: Commons valid vote ${valid}, UK Elections total ${ballot.total_votes}`);
+  const results = resultsFromCandidates(candidates, ballot.shares ?? {}, slug);
+  // Winner, runner up and majority from the candidates, not from party totals.
+  const { party: winnerParty = null, share: winnerShare = 0 } = results[0] ?? {};
+  const { party: runnerParty = null, share: runnerShare = 0 } = results[1] ?? {};
+  const majorityPp = winnerShare && runnerShare ? majorityFromShares(winnerShare, runnerShare) : null;
+  const declared = Number(candidates.find((r) => r["Candidate result position"] === "1")["Majority"]);
+  if (results[0].votes - results[1].votes !== declared) throw new Error(`${slug}: majority ${results[0].votes - results[1].votes} votes, the Commons file says ${declared}`);
 
   out[code] = {
     code,
@@ -117,7 +152,7 @@ for (const [ballotKey, ballot] of Object.entries(pconBallots)) {
       ? "England"
       : code.startsWith("W") ? "Wales" : code.startsWith("S") ? "Scotland" : code.startsWith("N") ? "Northern Ireland" : "UK",
     ge2024: {
-      shares,
+      results,
       totalVotes: ballot.total_votes ?? null,
       winner: winnerParty,
       winnerSharePct: +((winnerShare ?? 0) * 100).toFixed(2),
@@ -130,7 +165,7 @@ for (const [ballotKey, ballot] of Object.entries(pconBallots)) {
 }
 
 const result = {
-  source: "Composite: GE 2024 shares from UKE backtest, PCON↔LAD24/LAD25 crosswalk from ONS, PCON names from DWP Stat-Xplore (via PIP)",
+  source: "Composite: GE 2024 candidate votes from the House of Commons Library (UK Parliament election results, general election 2024 candidacies.csv), party labels from UK Elections, PCON↔LAD24/LAD25 crosswalk from ONS, PCON names from DWP Stat-Xplore (via PIP)",
   // --keep-generated-at: a correction that rereads the same inputs keeps the
   // date the rows were taken (pages and CSVs print it) and records itself in
   // `corrections` instead. Used for the majority rounding fix of 10 December 2026.

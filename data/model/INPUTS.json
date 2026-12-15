@@ -885,6 +885,25 @@
       "usedBy": [
         "build_control_totals.mjs (sensitivity only)"
       ]
+    },
+    {
+      "id": "commons_ge2024_candidacies",
+      "path": "data/raw/ge2024_results/commons-ge2024-candidacies.csv",
+      "store": "ukd",
+      "storePath": "raw/ge2024_results/commons-ge2024-candidacies.csv",
+      "sha256": "ad3b5a0a9970f54742bcaf771f2c2770cdcb55b67801a9e85ac44f7dae5188ad",
+      "bytes": 3537368,
+      "role": "raw",
+      "models": [],
+      "publisher": "House of Commons Library",
+      "title": "UK Parliament election results: general election of 4 July 2024, candidacies (every candidate in all 650 constituencies, with votes, valid vote count, party and whether standing as an independent)",
+      "sourceUrl": "https://electionresults.parliament.uk/general-elections/6/candidacies.csv",
+      "manifest": "data/raw/manifests/commons_ge2024_candidacies.json",
+      "obtained": "scripts/fetch/fetch-ge2024-candidate-votes.mjs, 15 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-pcon-dataset.mjs"
+      ],
+      "note": "Not a model input. The 2024 result on every constituency page is built from these candidate votes. PR 205 recorded a different sha256 for this address on 10 December 2026 (50e7705f...); that file was not held, so the difference is not explained."
     }
   ]
 }
