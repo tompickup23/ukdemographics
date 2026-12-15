@@ -1,9 +1,11 @@
 ---
 /**
  * The population pyramid of the United Kingdom, Great Britain, Scotland or Northern
- * Ireland: the UK observed layer, stage 1. Every figure is ONS table MYEB4 of the UK
- * detailed time series (src/data/live/age-pyramids-uk.json), never typed. Shared by
- * the four routes /places/{united-kingdom,great-britain,northern-ireland,scotland}/population-pyramid.astro.
+ * Ireland (the UK observed layer, stage 1, table MYEB4), or of a Scottish or Northern
+ * Irish council (stage 2, table MYEB1). Every figure is from ONS's UK detailed time series
+ * (src/data/live/age-pyramids-uk.json), never typed. Shared by the four routes
+ * /places/{united-kingdom,great-britain,northern-ireland,scotland}/population-pyramid.astro
+ * and, for the 43 councils, /places/[slug]/population-pyramid.astro.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
@@ -20,6 +22,11 @@ import {
   UK_PYRAMID_PUBLISHED_ISO,
   UK_PYRAMID_SOURCE,
   UK_PYRAMID_SOURCE_DATA,
+  isUkCouncil,
+  pyramidCsvPath,
+  pyramidPath,
+  smallNumbersNote,
+  sourceOf,
   pyramidFor,
   pyramidSentences,
   summarise,
@@ -27,7 +34,8 @@ import {
   ukPyramidCsvPath,
   ukPyramidPath
 } from "../lib/age-pyramid";
-import { listYears, ukChangeAddsUp, ukChangeFailingYears, ukChangeMissAmount, ukChangeMisses } from "../lib/uk-observed";
+import { listYears, ukChangeAddsUp, ukChangeFailingYears, ukChangeMissAmount, ukChangeMisses, ukCouncilsRefused } from "../lib/uk-observed";
+import { totalsInTens, ukCouncil } from "../lib/uk-councils";
 import { NORTHERN_IRELAND, SCOTLAND } from "../lib/areas/registry";
 import { fitDescription } from "../lib/meta-description";
 import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../lib/site";
@@ -36,8 +44,11 @@ interface Props { code: string }
 const { code } = Astro.props;
 const pyramid = pyramidFor(code)!;
 const name = pyramid.name;
-const path = ukPyramidPath(code);
-const csvPath = ukPyramidCsvPath(code);
+// A Scottish or Northern Irish council: its pyramid sits below its own short page.
+const council = isUkCouncil(code) ? ukCouncil(code) : null;
+const path = council ? pyramidPath(name) : ukPyramidPath(code);
+const csvPath = council ? pyramidCsvPath(name) : ukPyramidCsvPath(code);
+const table = sourceOf(pyramid).table;
 const canonicalUrl = buildAbsoluteUrl(path);
 const span = `${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}`;
 const heading = `${name} population pyramid`;
@@ -45,13 +56,15 @@ const pageTitle = `${name} population pyramid: age and sex, ${span} | UK Demogra
 const sentences = pyramidSentences(pyramid);
 const description = fitDescription([
   sentences[0],
-  `Age and sex for every year from mid-${PYRAMID_BASE_YEAR}, from ONS table MYEB4.`,
+  `Age and sex for every year from mid-${PYRAMID_BASE_YEAR}, from ONS table ${table}.`,
 ]);
-const citation = ukPyramidCitation({ title: pageTitle.replace(/ \| UK Demographics$/, ""), url: canonicalUrl });
+const citation = ukPyramidCitation({ title: pageTitle.replace(/ \| UK Demographics$/, ""), url: canonicalUrl, table });
 const notes = UK_PYRAMID_SOURCE_DATA.notes;
 const isUnion = code.startsWith("K");
 const prose = pyramid.prose ?? name;
-const producer = code === SCOTLAND ? "National Records of Scotland" : code === NORTHERN_IRELAND ? "the Northern Ireland Statistics and Research Agency" : null;
+const producer = council ? council.producer.prose : code === SCOTLAND ? "National Records of Scotland" : code === NORTHERN_IRELAND ? "the Northern Ireland Statistics and Research Agency" : null;
+const smallNumbers = council ? smallNumbersNote(pyramid) : null;
+const scotRefused = ukCouncilsRefused["Scotland"];
 // Why there is no change page, from the refusals the build recorded: the years in which ONS's
 // own parts (table MYEB5) do not give the change in population, and by how much.
 const missYears = ukChangeFailingYears(code);
@@ -60,7 +73,9 @@ const sameAsScotland = code !== SCOTLAND &&
   JSON.stringify(ukChangeMisses(code).map((m) => [m.year, m.parts - m.table])) === JSON.stringify(ukChangeMisses(SCOTLAND).map((m) => [m.year, m.parts - m.table]));
 // Read from the data: Scotland's totals come out as whole hundreds although its single years of age do not.
 const totalsInHundreds = code === SCOTLAND && pyramid.years.every((y) => summarise(pyramid, y).population % 100 === 0);
-const trail = [{ label: "Population pyramids", href: PYRAMID_HUB_PATH }, { label: name }];
+const trail = council
+  ? [{ label: "Places", href: "/places/" }, { label: name, href: council.path }, { label: "Population pyramid" }]
+  : [{ label: "Population pyramids", href: PYRAMID_HUB_PATH }, { label: name }];
 
 const structuredData: StructuredDataNode[] = [
   {
@@ -105,6 +120,11 @@ const structuredData: StructuredDataNode[] = [
       <p class="eyebrow">Age and sex, mid-{PYRAMID_BASE_YEAR} to mid-{PYRAMID_LATEST_YEAR}</p>
       <h1>{heading}</h1>
       <p class="lede" data-pyramid-answer>{sentences.join(" ")}</p>
+      {council && (
+        <p class="sub-place-link" data-place-link>
+          The latest estimate, the population each year and the age bands: <a href={council.path}>{name} population</a>.
+        </p>
+      )}
       <p class="pyramid-how">
         Each bar is the number of residents at one year of age, males on the left and females on the right.
         The bars show mid-{PYRAMID_LATEST_YEAR} and the outline shows mid-{PYRAMID_BASE_YEAR}, so the gap between them is the change.
@@ -112,13 +132,15 @@ const structuredData: StructuredDataNode[] = [
       </p>
     </header>
 
+    {smallNumbers && <p class="pyramid-small" data-pyramid-small>{smallNumbers}</p>}
+
     <AgePyramid pyramid={pyramid} />
 
     <section class="pyramid-notes" aria-labelledby="pyramid-notes-heading">
       <h2 id="pyramid-notes-heading">About these figures</h2>
       <ul>
         <li>
-          Source: {UK_PYRAMID_SOURCE.line}.
+          Source: {sourceOf(pyramid).line}.
           <a href={UK_PYRAMID_SOURCE.landing} target="_blank" rel="noopener">Source data</a>
         </li>
         <li>
@@ -129,8 +151,16 @@ const structuredData: StructuredDataNode[] = [
         <li>
           Each figure is ONS's estimate of the usual resident population at 30 June of that year, the same measure as the
           {" "}<a href={PYRAMID_HUB_PATH}>England and Wales pyramids</a> on this site.
-          {producer && ` The figures for ${name} are produced by ${producer} and published by ONS in this table.`}
+          {producer && (council
+            ? ` The figures for ${council.country} are produced by ${producer} and published by ONS in this table.`
+            : ` The figures for ${name} are produced by ${producer} and published by ONS in this table.`)}
           {" "}ONS notes that "{notes.comparing.replace(/^Comparing mid-year population estimates changes:\s*/, "")}"
+        </li>
+        <li data-pyramid-median-note>
+          ONS does not publish a median age in this table. The median ages on this page are worked out by this site from
+          the single years of age, taking the age at which half of residents are younger, within the year of age where that
+          falls. For mid-{PYRAMID_LATEST_YEAR} the same rule gives ONS's own published median age (table MYE6), to one decimal
+          place, for every council in England and Wales.
         </li>
         {isUnion && (
           <li>
@@ -140,17 +170,29 @@ const structuredData: StructuredDataNode[] = [
         )}
         <li>ONS: "{notes.revisions.replace(/^Revisions to mid-2022 to mid-2024 population estimates:\s*/, "")}"</li>
         <li>{PYRAMID_ACCURACY_NOTE}</li>
+        {council && council.country === "Scotland" && totalsInTens(code) && (
+          <li>{name}'s total in every year of this table is a whole number of tens, though its counts for single years of age are not.</li>
+        )}
         {totalsInHundreds && (
           <li>Scotland's total in every year of this table is a whole number of hundreds, though its counts for single years of age are not.</li>
         )}
         <li>The top bar is everyone aged 90 and over, so it is longer than the single years of age below it.</li>
+        {council ? (
+          <li>
+            {council.country === "Scotland"
+              ? `This site shows births, deaths and migration only where ONS's published parts add up exactly to the change in population. For Scotland's councils they do not: in ONS's table MYEB3 the parts miss the change for ${scotRefused.councils === scotRefused.of ? `all ${scotRefused.of}` : `${scotRefused.councils} of ${scotRefused.of}`} councils, in ${scotRefused.councilYears} of ${scotRefused.of * (PYRAMID_LATEST_YEAR - PYRAMID_BASE_YEAR)} council-years, so there is no population change page for ${name}.`
+              : `ONS publishes births, deaths and migration for Northern Ireland's councils in table MYEB3, but this site has no population change page for ${name} yet.`}
+          </li>
+        ) : (
         <li>
           {ukChangeAddsUp(code)
             ? `This site shows births, deaths and migration only where ONS's published parts add up exactly to the change in population. ${name}'s do, but this site has no population change page for ${name} yet.`
             : `This site shows births, deaths and migration only where ONS's published parts add up exactly to the change in population. For ${prose}, the sum of ONS's births, deaths, migration and other changes (table MYEB5) differs from the change in population${missBy ? ` ${missBy}` : ""} in the years to ${listYears(missYears)}${sameAsScotland ? ", the same years and amounts as for Scotland" : ""}, so there is no population change page for ${prose}.`}
         </li>
+        )}
         <li>
           <a href={csvPath} download>Download every year for {prose} (CSV)</a>, or see
+          {council && <>{" "}<a href={council.countryPyramidPath}>the {council.country} pyramid</a>,</>}
           {" "}<a href={PYRAMID_HUB_PATH}>the pyramid for England and Wales and every council</a>.
         </li>
       </ul>
@@ -165,6 +207,8 @@ const structuredData: StructuredDataNode[] = [
   .pyramid-header h1 { margin: 0 0 0.75rem; }
   .pyramid-header .eyebrow { margin: 1rem 0 0.35rem; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); }
   .pyramid-how { max-width: 46rem; color: var(--text-muted); }
+  .sub-place-link { margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--muted); }
+  .pyramid-small { max-width: 46rem; padding: 0.75rem 1rem; background: var(--bg-subtle); border-left: 3px solid var(--border-strong); border-radius: var(--radius-sm); }
   .pyramid-notes { margin-top: 2rem; max-width: 46rem; }
   .pyramid-notes h2 { font-size: 1.2rem; }
   .pyramid-notes ul { padding-left: 1.2rem; }

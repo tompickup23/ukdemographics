@@ -78,7 +78,7 @@ describe("UK layer pyramid pages", () => {
       expect(renderPyramidSvg(p, { year: PYRAMID_LATEST_YEAR, compareYear: null })).toContain("table MYEB1, published 29 July 2026.");
     }
     expect(pyramidCodes()).toHaveLength(318);
-    expect(pyramidImageCodes()).toHaveLength(1 + 318 + 4);
+    expect(pyramidImageCodes()).toHaveLength(1 + 318 + 4 + 43);
   });
 
   it("put the article before the United Kingdom only in running text, and use no dashes", () => {

@@ -1,8 +1,9 @@
 ---
 /**
  * The hub for the age pyramids: England and Wales as a whole, a council finder and
- * an A to Z of every council's pyramid (docs/product/age-pyramid-spec-2026-11-09.md).
- * Coverage counts come from the data, never typed.
+ * an A to Z of every council's pyramid (docs/product/age-pyramid-spec-2026-11-09.md),
+ * then the UK, Great Britain, the two other countries and their councils (the UK
+ * observed layer). Coverage counts come from the data, never typed.
  */
 import { fitDescription } from "../../lib/meta-description";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -27,7 +28,8 @@ import {
   UK_PYRAMID_CODES,
   ukPyramidPath
 } from "../../lib/age-pyramid";
-import { formatPlaceCount } from "../../lib/coverage";
+import { formatObservedCouncilCount, formatPlaceCount } from "../../lib/coverage";
+import { ukCouncilsByCountry } from "../../lib/uk-councils";
 import { buildAbsoluteUrl, type StructuredDataNode } from "../../lib/site";
 
 const national = pyramidFor(ENGLAND_AND_WALES)!;
@@ -36,12 +38,16 @@ const councils = pyramidCodes()
   .sort((a, b) => a.name.localeCompare(b.name));
 // The UK observed layer, in ONS code order, never by value.
 const ukAreas = UK_PYRAMID_CODES.map((code) => ({ name: pyramidFor(code)!.name, href: ukPyramidPath(code) }));
+// The Scottish and Northern Irish councils, by country, each A to Z.
+const ukCountries = ukCouncilsByCountry();
+const finderCouncils = [...councils, ...ukCountries.flatMap((g) => g.councils.map((c) => ({ name: c.name, href: c.pyramidPath })))]
+  .sort((a, b) => a.name.localeCompare(b.name));
 const letters = [...new Set(councils.map((c) => c.name[0].toUpperCase()))];
 const span = `${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}`;
 const pageTitle = `Population pyramids by council: age and sex, ${span} | UK Demographics`;
 const description = fitDescription([
-  `Population by single year of age and sex for England and Wales and ${formatPlaceCount()}, each year from mid-${PYRAMID_BASE_YEAR} to mid-${PYRAMID_LATEST_YEAR}.`,
-  `From ONS table ${PYRAMID_SOURCE.table}.`,
+  `Population by single year of age and sex for the UK and all ${formatObservedCouncilCount()}, each year from mid-${PYRAMID_BASE_YEAR} to mid-${PYRAMID_LATEST_YEAR}.`,
+  `From ONS tables ${PYRAMID_SOURCE.table} and its UK edition.`,
 ]);
 const sentences = pyramidSentences(national);
 
@@ -58,8 +64,8 @@ const structuredData: StructuredDataNode[] = [
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Population pyramids by council",
-    numberOfItems: councils.length,
-    itemListElement: councils.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, url: buildAbsoluteUrl(c.href) }))
+    numberOfItems: finderCouncils.length,
+    itemListElement: finderCouncils.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, url: buildAbsoluteUrl(c.href) }))
   }
 ];
 import { LISTS, MEDIAN_AGE_LIST_PATH } from "../../lib/council-lists";
@@ -75,8 +81,9 @@ import { LISTS, MEDIAN_AGE_LIST_PATH } from "../../lib/council-lists";
       <p class="lede">{sentences.join(" ")}</p>
       <p class="pyramid-how">
         A population pyramid shows how many people there are at each year of age, males on the left and females on the right.
-        There is one here for England and Wales and one for each of {formatPlaceCount()}, for every year from
-        mid-{PYRAMID_BASE_YEAR} to mid-{PYRAMID_LATEST_YEAR}. They are ONS estimates of the people who usually live in each place, not projections.
+        There is one here for England and Wales and one for each of its {formatPlaceCount("councils")}, for every year from
+        mid-{PYRAMID_BASE_YEAR} to mid-{PYRAMID_LATEST_YEAR}, and further down one for the UK, Great Britain, Scotland and Northern Ireland and
+        each of their councils: {formatObservedCouncilCount()} in all. They are ONS estimates of the people who usually live in each place, not projections.
       </p>
       <p class="pyramid-how">
         On every pyramid, "Compare with area" draws any other area as a dashed outline, each age as a share of that area's own residents so places of any size can be set side by side, and the address keeps the choice so it can be shared.
@@ -88,7 +95,7 @@ import { LISTS, MEDIAN_AGE_LIST_PATH } from "../../lib/council-lists";
       <label for="pyramid-council">Find a council</label>
       <input id="pyramid-council" type="search" list="pyramid-councils" autocomplete="off" placeholder="Start typing a council name" />
       <datalist id="pyramid-councils">
-        {councils.map((c) => <option value={c.name} data-href={c.href} />)}
+        {finderCouncils.map((c) => <option value={c.name} data-href={c.href} />)}
       </datalist>
       <button type="submit">Open its pyramid</button>
       <p class="pyramid-find-status" role="status" aria-live="polite" data-pyramid-find-status></p>
@@ -107,11 +114,19 @@ import { LISTS, MEDIAN_AGE_LIST_PATH } from "../../lib/council-lists";
       <ul>
         {ukAreas.map((a) => <li><a href={a.href}>{a.name}</a></li>)}
       </ul>
+      {ukCountries.map((g) => (
+        <div class="pyramid-letter pyramid-country" data-pyramid-country={g.code}>
+          <h3 id={`pyramid-${g.country.toLowerCase().replace(/ /g, "-")}-councils`}>{g.country}: {g.councils.length} councils, A to Z</h3>
+          <ul>
+            {g.councils.map((c) => <li><a href={c.pyramidPath}>{c.name}</a></li>)}
+          </ul>
+        </div>
+      ))}
     </section>
 
     <p class="pyramid-how">Every council's median age in one table: <a href={MEDIAN_AGE_LIST_PATH}>{LISTS.medianAge.heading}</a>.</p>
     <section class="pyramid-list" aria-labelledby="pyramid-list-heading">
-      <h2 id="pyramid-list-heading">Every council, A to Z</h2>
+      <h2 id="pyramid-list-heading">Every council in England and Wales, A to Z</h2>
       {letters.map((letter) => (
         <div class="pyramid-letter">
           <h3>{letter}</h3>
@@ -134,6 +149,7 @@ import { LISTS, MEDIAN_AGE_LIST_PATH } from "../../lib/council-lists";
         <li>Each figure is ONS's estimate of the usual resident population at 30 June of that year. Mid-2022, mid-2023 and mid-2024 are the figures ONS revised in July 2026.</li>
         <li>{PYRAMID_ACCURACY_NOTE}</li>
         <li>Councils are those in place since April 2023. Each council's page has a CSV of every year.</li>
+        <li>The pyramids for Scotland, Northern Ireland, the UK, Great Britain and their councils come from ONS's UK edition, published {UK_PYRAMID_PUBLISHED_DAY}: table MYEB4 for the countries and table MYEB1 for the councils.</li>
         <li>For births, deaths and migration each year, see <a href="/population-change/">population change</a>.</li>
       </ul>
     </section>

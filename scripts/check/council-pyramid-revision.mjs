@@ -18,8 +18,16 @@ const councils = Object.keys(JSON.parse(fs.readFileSync("src/data/live/age-pyram
 
 // A council pyramid page sits below its council's profile; the UK, Great Britain, Scotland
 // and Northern Ireland pyramids have no page above them, so they are not counted here.
+// The 43 councils of Scotland and Northern Ireland (age-pyramids-uk.json) have pages of
+// their own, dated by the sitemap from their own code, so they are left out too: the
+// fingerprint covers the councils of England and Wales only. Their slugs follow
+// slugifyAreaName() in src/lib/site.ts.
+const slugify = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+const ukCouncilSlugs = new Set(
+  Object.values(JSON.parse(fs.readFileSync("src/data/live/age-pyramids-uk.json", "utf8")).areas).map((a) => slugify(a.name))
+);
 const pages = fs.readdirSync("dist/places", { withFileTypes: true })
-  .filter((e) => e.isDirectory() && fs.existsSync(`dist/places/${e.name}/population-pyramid/index.html`) && fs.existsSync(`dist/places/${e.name}/index.html`))
+  .filter((e) => e.isDirectory() && !ukCouncilSlugs.has(e.name) && fs.existsSync(`dist/places/${e.name}/population-pyramid/index.html`) && fs.existsSync(`dist/places/${e.name}/index.html`))
   .map((e) => e.name)
   .sort();
 if (pages.length !== councils) throw new Error(`found ${pages.length} council pyramid pages, expected ${councils} (one per council in age-pyramids.json)`);

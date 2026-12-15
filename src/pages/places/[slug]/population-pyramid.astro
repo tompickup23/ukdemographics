@@ -11,6 +11,7 @@ import { plainPlaceName } from "../../../lib/place-names";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
 import AgePyramid from "../../../components/AgePyramid.astro";
 import CiteThisPage from "../../../components/CiteThisPage.astro";
+import UkPyramidPage from "../../../components/UkPyramidPage.astro";
 import { changePath } from "../../../lib/population-change";
 import {
   PYRAMID_ACCURACY_NOTE,
@@ -29,17 +30,25 @@ import {
   pyramidOnsName,
   pyramidPath,
   pyramidSentences,
-  smallNumbersNote
+  smallNumbersNote,
+  UK_COUNCIL_CODES,
+  isUkCouncil,
+  ukCouncilName
 } from "../../../lib/age-pyramid";
 import { fitDescription } from "../../../lib/meta-description";
 import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, buildPlacePath, slugifyAreaName, type StructuredDataNode } from "../../../lib/site";
 
-export const getStaticPaths: GetStaticPaths = () =>
-  pyramidCodes().map((code) => ({ params: { slug: slugifyAreaName(pyramidOnsName(code)!) }, props: { code } }));
+// The 318 councils of England and Wales, then the 32 Scottish and 11 Northern Irish councils
+// from ONS's UK edition, which UkPyramidPage.astro draws (the UK observed layer, stage 2).
+export const getStaticPaths: GetStaticPaths = () => [
+  ...pyramidCodes().map((code) => ({ params: { slug: slugifyAreaName(pyramidOnsName(code)!) }, props: { code } })),
+  ...UK_COUNCIL_CODES.map((code) => ({ params: { slug: slugifyAreaName(ukCouncilName(code)!) }, props: { code } }))
+];
 
 const { code } = Astro.props as { code: string };
+const ukCouncilPage = isUkCouncil(code);
 const pyramid = pyramidFor(code)!;
-const onsName = pyramidOnsName(code)!;
+const onsName = pyramidOnsName(code) ?? ukCouncilName(code)!;
 const name = pyramid.name;
 // The plain name ("Bristol" for "Bristol, City of") in the title, H1, breadcrumb and the
 // link back to the place page, as on the place page itself (R360); body text keeps ONS's.
@@ -99,6 +108,7 @@ const structuredData: StructuredDataNode[] = [
 ];
 ---
 
+{ukCouncilPage ? <UkPyramidPage code={code} /> : (
 <BaseLayout title={pageTitle} description={description} structuredData={structuredData}>
   <article class="pyramid-page shell">
     <Breadcrumbs items={[
@@ -152,6 +162,7 @@ const structuredData: StructuredDataNode[] = [
     <CiteThisPage citation={citation} csvPath={csvPath} placeName={`${name} age and sex`} />
   </article>
 </BaseLayout>
+)}
 
 <style>
   .sub-place-link { margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--muted); }

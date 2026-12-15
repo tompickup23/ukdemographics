@@ -7,8 +7,10 @@ import {
   PYRAMID_SOURCE_ID,
   UK_PYRAMID_PUBLISHED_DAY,
   UK_PYRAMID_SOURCE_DATA,
-  UK_PYRAMID_SOURCE_ID
+  UK_PYRAMID_SOURCE_ID,
+  UK_COUNCIL_PYRAMID_SOURCE_ID
 } from "../../lib/age-pyramid";
+import { UK_COUNCIL_TOTAL_SOURCE_ID } from "../../lib/uk-councils";
 import { projectionRanges, projectionRangesSource } from "../../lib/projection-ranges";
 import { CHANGE_BASE_YEAR, CHANGE_PUBLISHED_DAY, CHANGE_SOURCE, CHANGE_SOURCE_ID } from "../../lib/population-change";
 
@@ -58,8 +60,24 @@ const UK_PYRAMID_ROW = {
   note: `Estimated usual resident population at 30 June by sex and single year of age, every year from mid-${PYRAMID_BASE_YEAR}, for the United Kingdom, Great Britain and its four countries. Used by the pyramid pages and CSV files for the United Kingdom, Great Britain, Northern Ireland and Scotland.`
 };
 
+/** The Scottish and Northern Irish councils read tables MYEB1 and MYEB3 of the same UK edition (src/lib/uk-councils.ts). */
+const UK_COUNCIL_ROWS = [
+  {
+    ...UK_PYRAMID_ROW,
+    id: UK_COUNCIL_PYRAMID_SOURCE_ID,
+    table: "MYEB1",
+    note: `Estimated usual resident population at 30 June by sex and single year of age, every year from mid-${PYRAMID_BASE_YEAR}, for the 32 Scottish and 11 Northern Irish councils. Used by their pyramid pages, pyramid CSV files and, summed into age bands, their place CSV files; the median age in those files is worked out by UK Demographics from these single years of age.`
+  },
+  {
+    ...UK_PYRAMID_ROW,
+    id: UK_COUNCIL_TOTAL_SOURCE_ID,
+    table: "MYEB3",
+    note: `Estimated usual resident population at 30 June of every year from mid-${PYRAMID_BASE_YEAR}, all ages, for the 32 Scottish and 11 Northern Irish councils. Used by their place pages and place CSV files. Its components of change are not used.`
+  }
+];
+
 /** The model's projection ranges (src/lib/projection-ranges.ts). */
 const RANGES_ROW = [projectionRangesSource(projectionRanges().meta)];
 
 export const GET: APIRoute = () =>
-  csvResponse(toCsv(COLUMNS, [...(SOURCES as unknown as Array<Record<string, string>>), PYRAMID_ROW, CHANGE_ROW, UK_PYRAMID_ROW, ...RANGES_ROW]));
+  csvResponse(toCsv(COLUMNS, [...(SOURCES as unknown as Array<Record<string, string>>), PYRAMID_ROW, CHANGE_ROW, UK_PYRAMID_ROW, ...UK_COUNCIL_ROWS, ...RANGES_ROW]));

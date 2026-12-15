@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { getAllPcons } from "./pcon-data";
+import rawUkPyramids from "../data/live/age-pyramids-uk.json";
 import { countyCouncilOf, getCouncil, getGroup } from "./areas/registry";
 import { formatPlaceCount } from "./coverage";
 import { schemaAlternateNames, placeSameAs, plainPlaceName } from "./place-names";
@@ -272,8 +273,22 @@ export function getIndexableSitePaths(): string[] {
   // Northern Ireland and Scotland (ukPyramidPath in src/lib/age-pyramid.ts builds the same
   // addresses; tests/uk-observed-pages.test.ts holds the two equal).
   for (const path of UK_PYRAMID_PAGE_PATHS) paths.add(path);
+  // The UK observed layer, stage 2: a short page and a pyramid for each Scottish and
+  // Northern Irish council (src/lib/uk-councils.ts builds the same addresses).
+  for (const path of ukCouncilPagePaths()) paths.add(path);
 
   return [...paths].sort((a, b) => a.localeCompare(b));
+}
+
+/** The short page and the pyramid of each Scottish and Northern Irish council, in ONS code order. */
+export function ukCouncilPagePaths(): string[] {
+  const areas = (rawUkPyramids as unknown as { areas: Record<string, { name: string }> }).areas;
+  return Object.keys(areas)
+    .sort()
+    .flatMap((code) => {
+      const slug = slugifyAreaName(areas[code].name);
+      return [`/places/${slug}/`, `/places/${slug}/population-pyramid/`];
+    });
 }
 
 /** The pages of the UK observed layer, stage 1, in ONS code order. */

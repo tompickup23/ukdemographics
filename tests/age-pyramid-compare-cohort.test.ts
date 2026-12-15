@@ -20,7 +20,8 @@ import {
   pyramidScales,
   pyramidSlug,
   shareRows,
-  shareScaleWith
+  shareScaleWith,
+  UK_COUNCIL_CODES,
 } from "../src/lib/age-pyramid";
 import { PLACE_COUNT } from "../src/lib/coverage";
 
@@ -45,7 +46,7 @@ const sumAges = (code: string, year: number, lo: number, hi: number) => {
 describe("compare with another area", () => {
   it("lists every area with a pyramid once, A to Z by name, each with its own page", () => {
     const areas = pyramidCompareAreas();
-    expect(areas.length).toBe(PLACE_COUNT + 1 + UK_PYRAMID_CODES.length);
+    expect(areas.length).toBe(PLACE_COUNT + 1 + UK_PYRAMID_CODES.length + UK_COUNCIL_CODES.length);
     expect(new Set(areas.map((a) => a.slug)).size).toBe(areas.length);
     expect(new Set(areas.map((a) => a.name)).size).toBe(areas.length);
     const names = areas.map((a) => a.name);

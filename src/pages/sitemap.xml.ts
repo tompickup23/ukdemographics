@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { execFileSync } from "node:child_process";
-import { buildAbsoluteUrl, getIndexableSitePaths, UK_PYRAMID_PAGE_PATHS } from "../lib/site";
+import { buildAbsoluteUrl, getIndexableSitePaths, UK_PYRAMID_PAGE_PATHS, ukCouncilPagePaths } from "../lib/site";
 import { getCollection } from "astro:content";
 import rawProjections from "../data/live/ethnic-projections.json";
 import { pconDatasetDate } from "../lib/search-listing";
@@ -97,6 +97,19 @@ export const GET: APIRoute = async () => {
     "src/lib/age-pyramid.ts",
     "src/data/live/age-pyramids-uk.json",
   ]));
+  // The Scottish and Northern Irish council pages and pyramids (src/lib/uk-councils.ts):
+  // the UK edition they draw, or the last commit to their own code and data.
+  const ukCouncilDate = latest(UK_PYRAMID_PUBLISHED_ISO, lastCommitDate([
+    "src/components/UkCouncilPage.astro",
+    "src/components/UkPyramidPage.astro",
+    "src/components/AgePyramid.astro",
+    "src/pages/places/[council].astro",
+    "src/lib/uk-councils.ts",
+    "src/lib/age-pyramid.ts",
+    "src/lib/population-question.ts",
+    "src/data/live/age-pyramids-uk.json",
+  ]));
+  const ukCouncilPaths = new Set(ukCouncilPagePaths());
   // Population change pages are dated by what each one draws, so adding a kind of page
   // (or a link on the hub) does not re-date pages whose output is unchanged. The council
   // pages draw their region through change-areas.ts; the hub lists every kind.
@@ -135,7 +148,7 @@ export const GET: APIRoute = async () => {
   // /places/ lists place profiles and /constituencies/ lists constituencies.
   // /findings/ is set from the findings below.
   const hubDate: Record<string, string | null> = {
-    "/places/": placeDate,
+    "/places/": latest(placeDate, ukCouncilDate),
     "/places/counties/": countyDate,
     "/constituencies/": pconDate,
   };
@@ -148,6 +161,7 @@ export const GET: APIRoute = async () => {
   for (const path of paths) {
     const date = path in hubDate ? hubDate[path]
       : (UK_PYRAMID_PAGE_PATHS as readonly string[]).includes(path) ? ukPyramidDate
+      : ukCouncilPaths.has(path) ? ukCouncilDate
       : path === FLOWS_HUB_PATH ? flowsHubDate
       : /^\/places\/(regions|counties)\/[^/]+\/population-change\/$/.test(path) ? changeGroupDate
       : path === COMBINED_INDEX_PATH || path === CEREMONIAL_INDEX_PATH || isGroupedChangePath(path) ? groupedDate

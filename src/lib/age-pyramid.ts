@@ -86,10 +86,11 @@ export const sourceOf = (p: Pyramid): PyramidSource => p.source ?? EW_SOURCE;
 // ---------------------------------------------------------------------------
 // The UK observed layer (scripts/build/build-uk-observed.mjs): ONS's UK detailed time
 // series, table MYEB4, for the United Kingdom, Great Britain, Scotland and Northern
-// Ireland. Stage 1 gives these four areas pages; the Scottish and Northern Irish councils
-// are in the file but have no page yet.
+// Ireland (stage 1), and table MYEB1 for the 32 Scottish and 11 Northern Irish councils
+// (stage 2, src/lib/uk-councils.ts).
 // ---------------------------------------------------------------------------
 interface UkArea { name: string; sourceName: string; totals: number[]; M: Rows; F: Rows }
+interface UkCouncilArea { name: string; totals: number[]; M: Rows; F: Rows }
 const uk = rawUk as unknown as {
   source: {
     publisher: string; title: string; release: string; published: string; nextPublication: string; consistentWith: string;
@@ -99,6 +100,7 @@ const uk = rawUk as unknown as {
   };
   years: number[];
   countries: Record<string, UkArea>;
+  areas: Record<string, UkCouncilArea>;
 };
 if (JSON.stringify(uk.years) !== JSON.stringify(data.years)) throw new Error("age-pyramids-uk.json covers different years from age-pyramids.json");
 
@@ -117,6 +119,32 @@ export const UK_PYRAMID_SOURCE: PyramidSource = {
   line: `ONS, Population estimates, detailed time series ${data.years[0]} to ${data.years[data.years.length - 1]}, United Kingdom, table MYEB4${UK_PYRAMID_PUBLISHED_DAY ? `, published ${UK_PYRAMID_PUBLISHED_DAY}` : ""}`,
   publishedDay: UK_PYRAMID_PUBLISHED_DAY,
   landing: uk.source.landing
+};
+
+/**
+ * The Scottish and Northern Irish councils, from table MYEB1 of the same UK edition: the
+ * table and edition their pyramids, charts and downloads cite. Source id "ons-myeb1-uk"
+ * in /data/sources.csv.
+ */
+export const UK_COUNCIL_PYRAMID_SOURCE_ID = "ons-myeb1-uk";
+export const UK_COUNCIL_PYRAMID_SOURCE: PyramidSource = {
+  id: UK_COUNCIL_PYRAMID_SOURCE_ID,
+  table: "MYEB1",
+  line: `ONS, Population estimates, detailed time series ${data.years[0]} to ${data.years[data.years.length - 1]}, United Kingdom, table MYEB1${UK_PYRAMID_PUBLISHED_DAY ? `, published ${UK_PYRAMID_PUBLISHED_DAY}` : ""}`,
+  publishedDay: UK_PYRAMID_PUBLISHED_DAY,
+  landing: uk.source.landing
+};
+
+/** The 32 Scottish and 11 Northern Irish councils, in ONS code order (Northern Ireland first). */
+export const UK_COUNCIL_CODES: readonly string[] = Object.keys(uk.areas).sort();
+export const isUkCouncil = (code: string): boolean => code in uk.areas;
+/** The council's name as ONS gives it in MYEB1: also the name its pages use and are addressed by. */
+export const ukCouncilName = (code: string): string | null => uk.areas[code]?.name ?? null;
+/** The council's all-ages population each year, from table MYEB3 (the build checked it equals the sum of MYEB1). */
+export const ukCouncilTotals = (code: string): readonly number[] => {
+  const a = uk.areas[code];
+  if (!a) throw new Error(`${code}: not a Scottish or Northern Irish council in age-pyramids-uk.json`);
+  return a.totals;
 };
 
 /** The four areas with a UK layer page, in ONS code order: United Kingdom, Great Britain, Northern Ireland, Scotland. */
@@ -144,6 +172,10 @@ export function pyramidFor(code: string): Pyramid | null {
   if (UK_PYRAMID_CODES.includes(code)) {
     const c = uk.countries[code];
     return { code, name: c.name, years: uk.years, M: c.M, F: c.F, source: UK_PYRAMID_SOURCE, ...(code === "K02000001" ? { prose: `the ${c.name}` } : {}) };
+  }
+  if (isUkCouncil(code)) {
+    const c = uk.areas[code];
+    return { code, name: c.name, years: uk.years, M: c.M, F: c.F, source: UK_COUNCIL_PYRAMID_SOURCE };
   }
   if (code === ENGLAND_AND_WALES) {
     return { code, name: data.englandAndWales.name, years: data.years, M: data.englandAndWales.M, F: data.englandAndWales.F };
@@ -461,6 +493,7 @@ export const ENGLAND_AND_WALES_SLUG = "england-and-wales";
 export function pyramidSlug(code: string): string {
   if (code === ENGLAND_AND_WALES) return ENGLAND_AND_WALES_SLUG;
   if (UK_PYRAMID_CODES.includes(code)) return slugifyAreaName(uk.countries[code].name);
+  if (isUkCouncil(code)) return slugifyAreaName(uk.areas[code].name);
   const onsName = data.areas[code]?.name;
   if (!onsName) throw new Error(`${code}: no pyramid`);
   return slugifyAreaName(onsName);
@@ -470,14 +503,15 @@ export function pyramidSlug(code: string): string {
 export function pyramidPagePath(code: string): string {
   if (code === ENGLAND_AND_WALES) return PYRAMID_HUB_PATH;
   if (UK_PYRAMID_CODES.includes(code)) return ukPyramidPath(code);
+  if (isUkCouncil(code)) return pyramidPath(uk.areas[code].name);
   return pyramidPath(data.areas[code].name);
 }
 
 export interface CompareArea { code: string; slug: string; name: string; path: string }
 
-/** Every area with a pyramid: the councils, England and Wales, and the four UK layer areas, A to Z by name. */
+/** Every area with a pyramid: the councils of the UK, England and Wales, and the four UK layer areas, A to Z by name. */
 export function pyramidCompareAreas(): CompareArea[] {
-  return [ENGLAND_AND_WALES, ...UK_PYRAMID_CODES, ...pyramidCodes()]
+  return [ENGLAND_AND_WALES, ...UK_PYRAMID_CODES, ...pyramidCodes(), ...UK_COUNCIL_CODES]
     .map((code) => ({ code, slug: pyramidSlug(code), name: pyramidFor(code)!.name, path: pyramidPagePath(code) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -588,8 +622,8 @@ export function pyramidCitation(opts: { title: string; url: string }): string {
 export const PYRAMID_NEXT_STATED = /scheduled for (.+?)\.?$/.exec(PYRAMID_SOURCE.nextPublication)?.[1] ?? null;
 
 /** "How to cite this page" for a UK layer pyramid page. */
-export function ukPyramidCitation(opts: { title: string; url: string }): string {
+export function ukPyramidCitation(opts: { title: string; url: string; table?: string }): string {
   const year = UK_PYRAMID_PUBLISHED_ISO?.slice(0, 4) ?? String(PYRAMID_LATEST_YEAR + 1);
-  const edition = `Population estimates, detailed time series ${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}, United Kingdom, table MYEB4${UK_PYRAMID_PUBLISHED_DAY ? ` (published ${UK_PYRAMID_PUBLISHED_DAY})` : ""}`;
+  const edition = `Population estimates, detailed time series ${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}, United Kingdom, table ${opts.table ?? "MYEB4"}${UK_PYRAMID_PUBLISHED_DAY ? ` (published ${UK_PYRAMID_PUBLISHED_DAY})` : ""}`;
   return `UK Demographics (${year}) ${opts.title}. Data: ${UK_PYRAMID_SOURCE_DATA.publisher}, ${edition}. Available at: ${opts.url} (Accessed: [date]).`;
 }

@@ -11,6 +11,8 @@ import { LISTS, LIST_KEYS } from "../../lib/council-lists";
 import { SP_ABROAD_CSV_PATH, SP_ABROAD_PATH } from "../../lib/state-pension-abroad";
 import { MOVES_LATEST_YEAR, MOVES_SOURCE_LINE, MOVES_YEARS, movesCodes, movesCsvPath } from "../../lib/internal-migration";
 import { changeFor, changeOnsName } from "../../lib/population-change";
+import { ukCouncilsByCountry, UK_COUNCIL_TOTAL_SOURCE_LINE } from "../../lib/uk-councils";
+import { PLACE_COUNT, UK_ONLY_COUNCIL_COUNT } from "../../lib/coverage";
 
 const names = (rawProjections as unknown as { areas: Record<string, { areaName: string }> }).areas;
 const places = placeCodes()
@@ -50,8 +52,11 @@ const movesFiles = movesCodes()
   .map((code) => ({ name: changeFor(code)!.name, href: movesCsvPath(changeOnsName(code)!) }))
   .sort((a, b) => a.name.localeCompare(b.name));
 
+// Scotland and Northern Ireland: population and age only, one CSV per council.
+const ukCountries = ukCouncilsByCountry();
+
 const title = "Download the data";
-const description = `CSV downloads of ONS mid-year population estimates and Census ethnic group counts for ${formatPlaceCount()}, with sources, tables and file hashes.`;
+const description = `ONS population estimates and Census ethnic groups in CSV for ${PLACE_COUNT} councils in England and Wales; population and age for ${UK_ONLY_COUNCIL_COUNT} in Scotland and Northern Ireland.`;
 const canonicalUrl = buildAbsoluteUrl("/data/");
 
 const structuredData = [
@@ -90,13 +95,13 @@ const structuredData = [
   <Breadcrumbs items={[{ label: "Data" }]} />
   <h1>{title}</h1>
   <p class="desc">
-    Published figures for {formatPlaceCount()}, one row per figure, in CSV. Every row names its source table, and
+    Published figures for {formatPlaceCount()} in England and Wales, one row per figure, in CSV, and the population and age of the {UK_ONLY_COUNCIL_COUNT} councils of Scotland and Northern Ireland. Every row names its source table, and
     <a href="/data/sources.csv">sources.csv</a> gives the publisher, edition, file name and SHA-256 hash of each workbook.{dataScope}</p>
 
   <section class="dl-section">
     <h2>Files</h2>
     <ul class="dl-files">
-      <li><a href="/data/places.csv" download>places.csv</a>: every place in one file.</li>
+      <li><a href="/data/places.csv" download>places.csv</a>: every place in England and Wales in one file.</li>
       <li><a href="/data/sources.csv" download>sources.csv</a>: one row per source table.</li>
       <li>One file per place, listed below.</li>
     </ul>
@@ -165,12 +170,28 @@ const structuredData = [
   </section>
 
   <section class="dl-section">
-    <h2>By place</h2>
+    <h2>By place: England and Wales</h2>
     <ul class="dl-places">
       {places.map((p) => (
         <li><a href={p.href} download>{p.name}</a></li>
       ))}
     </ul>
+  </section>
+  <section class="dl-section" aria-labelledby="dl-ukc">
+    <h2 id="dl-ukc">By place: Scotland and Northern Ireland</h2>
+    <p>
+      One file per council, with the same columns: the population every year from mid-2011 ({UK_COUNCIL_TOTAL_SOURCE_LINE}),
+      age bands for the first and latest year from table MYEB1 of the same workbook, and the median age worked out from single years of age.
+      These councils have no Census, ethnic group or projection rows on this site.
+    </p>
+    {ukCountries.map((c) => (
+      <>
+        <h3 class="dl-country">{c.country}</h3>
+        <ul class="dl-places">
+          {c.councils.map((u) => <li><a href={u.csvPath} download>{u.name}</a></li>)}
+        </ul>
+      </>
+    ))}
   </section>
 </BaseLayout>
 
@@ -190,6 +211,7 @@ const structuredData = [
   .dl-places a { display: inline-block; min-height: 24px; padding-block: 0.25rem; }
   .dl-moves summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 0.6rem 0; min-height: 44px; }
   .dl-section p { font-size: 0.9rem; line-height: 1.55; max-width: 700px; }
+  .dl-country { font-size: 1rem; font-weight: 600; margin: 1rem 0 0.5rem; }
   .note { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
   code { overflow-wrap: anywhere; }
   a { color: var(--accent); }

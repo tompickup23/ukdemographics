@@ -168,7 +168,7 @@ describe("hub ItemList", () => {
 
   it("the sitemap dates the hubs from what they list", () => {
     const src = fs.readFileSync("src/pages/sitemap.xml.ts", "utf8");
-    expect(src).toMatch(/"\/places\/": placeDate/);
+    expect(src).toMatch(/"\/places\/": latest\(placeDate, ukCouncilDate\)/);
     expect(src).toMatch(/"\/places\/counties\/": countyDate/);
     expect(src).toMatch(/"\/constituencies\/": pconDate/);
     expect(src).toMatch(/lastmod\.set\("\/findings\/", newestFinding\)/);

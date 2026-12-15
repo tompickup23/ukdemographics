@@ -15,7 +15,8 @@ import {
   renderPyramidSvg,
   PYRAMID_BASE_YEAR,
   UK_PYRAMID_CODES,
-  sourceOf
+  sourceOf,
+  UK_COUNCIL_CODES,
 } from "../src/lib/age-pyramid";
 import {
   PYRAMID_IMAGE_CREDIT,
@@ -47,7 +48,7 @@ const SAMPLES = ["Birmingham", "Isles of Scilly", "Bournemouth, Christchurch and
 describe("pyramid images", () => {
   it("one image for England and Wales and every council, each with its own file and page", () => {
     const codes = pyramidImageCodes();
-    expect(codes).toEqual([ENGLAND_AND_WALES, ...pyramidCodes(), ...UK_PYRAMID_CODES]);
+    expect(codes).toEqual([ENGLAND_AND_WALES, ...pyramidCodes(), ...UK_PYRAMID_CODES, ...UK_COUNCIL_CODES]);
     expect(new Set(codes.map(pyramidImagePath)).size).toBe(codes.length);
     for (const code of pyramidCodes()) {
       expect(pyramidImagePage(code)).toBe(pyramidPath(pyramidOnsName(code)!));

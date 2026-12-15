@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { buildSearchIndex, indexedPaths, STATIC_PAGES, type FindingInput } from "../src/lib/site-search";
 import { figureText, typeText } from "../src/lib/search-match";
 import { getIndexableSitePaths, getPublicPlaceAreas, buildPlacePath } from "../src/lib/site";
-import { PCON_COUNT, PLACE_COUNT } from "../src/lib/coverage";
+import { OBSERVED_COUNCIL_COUNT, PCON_COUNT } from "../src/lib/coverage";
 import { placeEstimate, MYE_LATEST_YEAR } from "../src/lib/population-headline";
 import { countyPopulation } from "../src/lib/counties";
 import { changeCounties } from "../src/lib/change-areas";
@@ -41,7 +41,7 @@ describe("search index coverage", () => {
   });
 
   it("holds every council and constituency once, with the counts from coverage.ts", () => {
-    expect(count("council")).toBe(PLACE_COUNT);
+    expect(count("council")).toBe(OBSERVED_COUNCIL_COUNT);
     expect(count("constituency")).toBe(PCON_COUNT);
     expect(count("finding")).toBe(findings.length);
     expect(count("uk-pyramid")).toBe(4);

@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { SITE_URL } from "../lib/site";
 import rawProjections from "../data/live/ethnic-projections.json";
-import { formatPconCount, formatPlaceCount } from "../lib/coverage";
+import { UK_ONLY_COUNCIL_COUNT, formatObservedCouncilCount, formatPconCount, formatPlaceCount } from "../lib/coverage";
 import { CITATIONS } from "../lib/citations";
 import { PYRAMID_BASE_YEAR, PYRAMID_LATEST_YEAR } from "../lib/age-pyramid";
 import { CHANGE_BASE_YEAR, CHANGE_LATEST_YEAR } from "../lib/population-change";
@@ -31,18 +31,18 @@ export const GET: APIRoute = async () => {
   );
   const body = `# UK Demographics
 
-> Population data for local authorities in England and Wales and for UK parliamentary constituencies: ONS mid-year estimates, Census 2011 and 2021 counts, and the site's own ethnic composition projections, each figure with its published source.
+> Population data for local authorities in England and Wales and for UK parliamentary constituencies: ONS mid-year estimates, Census 2011 and 2021 counts, and the site's own ethnic composition projections, each figure with its published source. The councils of Scotland and Northern Ireland have ONS's population estimates and age only.
 
 Observed figures (ONS, DfE, DWP, Home Office, DHSC) and projections are labelled separately on every page. ${modelLine}
 
 ## Main sections
 
-- [Places](${SITE_URL}/places/): ${formatPlaceCount()}, one page each
+- [Places](${SITE_URL}/places/): ${formatPlaceCount()} in England and Wales, one full profile each, and ${UK_ONLY_COUNCIL_COUNT} councils in Scotland and Northern Ireland, one short page each with the population every year from mid-${PYRAMID_BASE_YEAR}, age bands and the median age
 - [Counties](${SITE_URL}/places/counties/): county pages built from published county Census rows
 - [Constituencies](${SITE_URL}/constituencies/): ${formatPconCount()}
 - [Maps](${SITE_URL}/maps/): population change and Census composition maps
-- [Population pyramids](${SITE_URL}/population-pyramids/): population by single year of age and sex for each place, every year from mid-${PYRAMID_BASE_YEAR} to mid-${PYRAMID_LATEST_YEAR}
-- [Population change](${SITE_URL}/population-change/): births, deaths, moves within the UK and international migration for each place, every year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}, adding up to the ONS estimate
+- [Population pyramids](${SITE_URL}/population-pyramids/): population by single year of age and sex for each of the ${formatObservedCouncilCount()} in the UK and for the UK and its countries, every year from mid-${PYRAMID_BASE_YEAR} to mid-${PYRAMID_LATEST_YEAR}
+- [Population change](${SITE_URL}/population-change/): births, deaths, moves within the UK and international migration for each council in England and Wales, every year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}, adding up to the ONS estimate
 - [International migration by region](${SITE_URL}/migration/by-region/): moves in from outside the UK and moves out of the UK for each region of England, Wales, county council area and council, every year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}, as counts and for every 1,000 residents
 - [National](${SITE_URL}/national/): the latest ONS population estimate for the UK, NINo registrations from overseas for the UK and births by mother's country of birth for England and Wales
 - [Arrivals and departures](${SITE_URL}/migration/arrivals-and-departures/): who came to live in the UK and who left, by age, sex and broad nationality group, with stay rates and PAYE by visa route and Universal Credit by immigration status
@@ -53,9 +53,9 @@ Observed figures (ONS, DfE, DWP, Home Office, DHSC) and projections are labelled
 
 ## Data and method
 
-- [Download the data](${SITE_URL}/data/): CSV of ONS mid-year estimates and Census ethnic group counts by place, with a sources file
-- Every council on one page, each with a CSV: [births by mother's country of birth](${SITE_URL}${BIRTHS_HUB_PATH}) (ONS) and [tenure by ethnic group](${SITE_URL}${TENURE_HUB_PATH}) (Census 2021)
-- Every council on one measure, A to Z with its region, a chart of how many councils fall in each range and a CSV, from the ONS mid-year estimates: ${LIST_KEYS.map((k) => `[${LISTS[k].heading.charAt(0).toLowerCase()}${LISTS[k].heading.slice(1)}](${SITE_URL}${LISTS[k].path})`).join(", ")}
+- [Download the data](${SITE_URL}/data/): CSV of ONS mid-year estimates and Census ethnic group counts by place, with a sources file; for Scotland's and Northern Ireland's councils, the estimates and age bands only
+- Every council in England and Wales on one page, each with a CSV: [births by mother's country of birth](${SITE_URL}${BIRTHS_HUB_PATH}) (ONS) and [tenure by ethnic group](${SITE_URL}${TENURE_HUB_PATH}) (Census 2021)
+- Every council in England and Wales on one measure, A to Z with its region, a chart of how many councils fall in each range and a CSV, from the ONS mid-year estimates: ${LIST_KEYS.map((k) => `[${LISTS[k].heading.charAt(0).toLowerCase()}${LISTS[k].heading.slice(1)}](${SITE_URL}${LISTS[k].path})`).join(", ")}
 - [Methodology](${SITE_URL}/methodology/): projection model, inputs and limitations
 - [Sources](${SITE_URL}/sources/): primary datasets
 - [Releases](${SITE_URL}/releases/): change log of data releases

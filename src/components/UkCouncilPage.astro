@@ -1,0 +1,300 @@
+---
+/**
+ * The short page for a Scottish or Northern Irish council (src/lib/uk-councils.ts): the
+ * population at mid-2025, the question block the England and Wales place pages carry,
+ * the population each year from mid-2011, the age bands and median age, and links to the
+ * pyramid, the country pyramid and the national statistics body. Not the place profile:
+ * it says what it does not have, and why.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
+import CiteThisPage from "./CiteThisPage.astro";
+import StatCard from "./StatCard.astro";
+import { PYRAMID_ACCURACY_NOTE, PYRAMID_BASE_YEAR, PYRAMID_HUB_PATH, PYRAMID_LATEST_YEAR, UK_PYRAMID_SOURCE_DATA } from "../lib/age-pyramid";
+import {
+  BAND_LABELS,
+  SERIES_GEOMETRY as G,
+  UK_COUNCIL_LANDING,
+  UK_COUNCIL_NEXT_STATED,
+  UK_COUNCIL_PUBLISHED_DAY,
+  UK_COUNCIL_PUBLISHED_ISO,
+  UK_COUNCIL_TOTAL_SOURCE_LINE,
+  bandShare,
+  councilFigures,
+  councilTitle,
+  headlineFigure,
+  leadSentence,
+  seriesPicture,
+  totalsInTens,
+  ukCouncil
+} from "../lib/uk-councils";
+import { ukPopulationQuestion } from "../lib/population-question";
+import { ukCouncilsRefused } from "../lib/uk-observed";
+import { fitDescription } from "../lib/meta-description";
+import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../lib/site";
+
+interface Props { code: string }
+const { code } = Astro.props;
+const c = ukCouncil(code);
+const f = councilFigures(code);
+const count = (n: number) => n.toLocaleString("en-GB");
+const pageTitle = councilTitle(c);
+const canonicalUrl = buildAbsoluteUrl(c.path);
+const lead = leadSentence(c);
+const isScotland = c.country === "Scotland";
+const description = fitDescription([
+  `${c.name} population: ${headlineFigure(c)}, ONS's estimate (table MYEB3, published ${UK_COUNCIL_PUBLISHED_DAY}).`,
+  `Every year from mid-${PYRAMID_BASE_YEAR}, age bands and the median age.`,
+  `Every year from mid-${PYRAMID_BASE_YEAR}.`,
+]);
+const question = ukPopulationQuestion(c.name, f.latest.population, {
+  latestYear: PYRAMID_LATEST_YEAR,
+  sourceWords: UK_COUNCIL_TOTAL_SOURCE_LINE,
+  nextStated: UK_COUNCIL_NEXT_STATED,
+  published: UK_COUNCIL_PUBLISHED_DAY,
+});
+const picture = seriesPicture(c.series);
+const changeWords = f.change === 0
+  ? `the same as at mid-${f.base.year}`
+  : `${count(Math.abs(f.change))} ${f.change > 0 ? "more" : "fewer"} than at mid-${f.base.year} (${f.change > 0 ? "up" : "down"} ${Math.abs(f.changePct).toFixed(1)}%)`;
+const chartLabel = `Column chart of the population of ${c.name} at 30 June each year from ${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}: ${count(f.base.population)} in ${f.base.year} and ${count(f.latest.population)} in ${f.latest.year}. The axis starts at zero. Source: ${UK_COUNCIL_TOTAL_SOURCE_LINE}.`;
+const bands = Object.keys(BAND_LABELS) as Array<keyof typeof BAND_LABELS>;
+const scotRefused = ukCouncilsRefused["Scotland"];
+const citeYear = UK_COUNCIL_PUBLISHED_ISO?.slice(0, 4) ?? String(PYRAMID_LATEST_YEAR + 1);
+const citation = `UK Demographics (${citeYear}) ${pageTitle.replace(/ \| UK Demographics$/, "")}. Data: ${UK_PYRAMID_SOURCE_DATA.publisher}, Population estimates, detailed time series ${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}, United Kingdom, tables MYEB1 and MYEB3${UK_COUNCIL_PUBLISHED_DAY ? ` (published ${UK_COUNCIL_PUBLISHED_DAY})` : ""}. Available at: ${canonicalUrl} (Accessed: [date]).`;
+const trail = [{ label: "Places", href: "/places/" }, { label: c.name }];
+
+const structuredData: StructuredDataNode[] = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: buildAbsoluteUrl("/") },
+      { "@type": "ListItem", position: 2, name: "Places", item: buildAbsoluteUrl("/places/") },
+      { "@type": "ListItem", position: 3, name: c.name, item: canonicalUrl }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "AdministrativeArea",
+    "@id": `${canonicalUrl}#place`,
+    name: c.name,
+    identifier: c.code,
+    url: canonicalUrl,
+    containedInPlace: { "@type": "Country", name: c.country }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: `${c.name}: population, mid-${PYRAMID_BASE_YEAR} to mid-${PYRAMID_LATEST_YEAR}`,
+    description,
+    url: canonicalUrl,
+    identifier: c.code,
+    isAccessibleForFree: true,
+    license: DATA_LICENCE_URL,
+    ...(UK_COUNCIL_PUBLISHED_ISO ? { dateModified: UK_COUNCIL_PUBLISHED_ISO } : {}),
+    temporalCoverage: `${PYRAMID_BASE_YEAR}/${PYRAMID_LATEST_YEAR}`,
+    spatialCoverage: { "@id": `${canonicalUrl}#place` },
+    variableMeasured: ["Usual resident population at 30 June", "Usual resident population by age band"],
+    isBasedOn: UK_COUNCIL_LANDING,
+    includedInDataCatalog: { "@type": "DataCatalog", name: "UK Demographics data downloads", url: buildAbsoluteUrl("/data/") },
+    distribution: [{
+      "@type": "DataDownload",
+      name: `${c.name}: population each year and by age band`,
+      encodingFormat: "text/csv",
+      contentUrl: buildAbsoluteUrl(c.csvPath),
+      license: DATA_LICENCE_URL,
+      ...(UK_COUNCIL_PUBLISHED_ISO ? { dateModified: UK_COUNCIL_PUBLISHED_ISO } : {})
+    }],
+    creator: { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` }
+  }
+];
+---
+
+<BaseLayout title={pageTitle} description={description} structuredData={structuredData}>
+  <article class="ukc shell" data-uk-council={c.code}>
+    <Breadcrumbs items={trail} />
+
+    <header class="ukc-header">
+      <p class="eyebrow">{c.country}, {c.kindWords}</p>
+      <h1>{c.name} population</h1>
+      <p class="lede" data-ukc-lead>{lead}</p>
+      <p class="ukc-producer">
+        The figures for {c.country} are produced by {c.producer.prose} and published by ONS in its edition for the whole UK.
+        This page has the population and its age only: see <a href="#ukc-not-here">what it does not have</a>.
+      </p>
+    </header>
+
+    <div class="stat-card-row ukc-cards">
+      <StatCard value={count(f.latest.population)} label={`Residents, mid-${f.latest.year}`} />
+      <StatCard value={`${f.change >= 0 ? "+" : "-"}${count(Math.abs(f.change))}`} label={`Change since mid-${f.base.year}`} trend={`${f.change >= 0 ? "+" : "-"}${Math.abs(f.changePct).toFixed(1)}%`} trendDirection="neutral" />
+      <StatCard value={f.latest.medianAge.toFixed(1)} label={`Median age, mid-${f.latest.year}, worked out by this site`} />
+    </div>
+
+    <section class="ukc-question" aria-labelledby="ukc-question-title">
+      <h2 id="ukc-question-title">{question.heading}</h2>
+      <p data-ukc-question>{question.sentences.join(" ")}</p>
+    </section>
+
+    <section class="ukc-section" aria-labelledby="ukc-series-title">
+      <h2 id="ukc-series-title">Population each year since mid-{PYRAMID_BASE_YEAR}</h2>
+      <p>
+        At mid-{f.latest.year} {c.name} had {count(f.latest.population)} residents, {changeWords}.
+      </p>
+      <figure class="ukc-chart">
+        <svg viewBox={`0 0 ${G.width} ${G.height}`} role="img" aria-label={chartLabel} data-ukc-chart>
+          {picture.ticks.map((t) => (
+            <>
+              <line x1={G.left} x2={G.width - G.right} y1={t.y} y2={t.y} class={t.value === 0 ? "ukc-base" : "ukc-grid"} />
+              <text x={G.left - 6} y={t.y + G.text * 0.35} text-anchor="end" class="ukc-tick" font-size={G.text}>{t.label}</text>
+            </>
+          ))}
+          {picture.bars.map((b) => (
+            <rect x={b.x} y={b.y} width={b.width} height={b.height} class="ukc-bar" data-year={b.year} data-value={b.population} />
+          ))}
+          {picture.years.map((y) => (
+            <text x={y.x} y={G.height - 6} text-anchor="middle" class="ukc-tick" font-size={G.text}>{y.year}</text>
+          ))}
+        </svg>
+        <figcaption>Residents at 30 June each year. Source: {UK_COUNCIL_TOTAL_SOURCE_LINE}.</figcaption>
+      </figure>
+      <div class="ukc-table-wrap">
+        <table class="ukc-table" data-ukc-series>
+          <caption>{c.name}: residents at 30 June each year, mid-{PYRAMID_BASE_YEAR} to mid-{PYRAMID_LATEST_YEAR}</caption>
+          <thead><tr><th scope="col">Year</th><th scope="col">Residents</th></tr></thead>
+          <tbody>
+            {c.series.map((s) => (
+              <tr data-year={s.year} data-value={s.population}><th scope="row">Mid-{s.year}</th><td>{count(s.population)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {totalsInTens(c.code) && isScotland && (
+        <p class="ukc-note">Every yearly total for {c.name} in this table is a whole number of tens, though its counts for single years of age are not.</p>
+      )}
+    </section>
+
+    <section class="ukc-section" aria-labelledby="ukc-age-title">
+      <h2 id="ukc-age-title">Age</h2>
+      <p>
+        The age bands are ONS's single years of age added together, in the bands the England and Wales place pages use.
+        <a href={c.pyramidPath}>{c.name} population pyramid</a> shows every year of age by sex, for every year from mid-{PYRAMID_BASE_YEAR}.
+      </p>
+      <div class="ukc-table-wrap">
+        <table class="ukc-table" data-ukc-bands>
+          <caption>{c.name}: residents by age band, mid-{f.base.year} and mid-{f.latest.year}</caption>
+          <thead>
+            <tr><th scope="col">Age</th><th scope="col">Mid-{f.base.year}</th><th scope="col">Share</th><th scope="col">Mid-{f.latest.year}</th><th scope="col">Share</th></tr>
+          </thead>
+          <tbody>
+            {bands.map((b) => (
+              <tr data-band={b}>
+                <th scope="row">{BAND_LABELS[b]}</th>
+                <td>{count(f.base.bands[b])}</td><td>{bandShare(f.base, b).toFixed(1)}%</td>
+                <td>{count(f.latest.bands[b])}</td><td>{bandShare(f.latest, b).toFixed(1)}%</td>
+              </tr>
+            ))}
+            <tr data-band="all">
+              <th scope="row">All ages</th>
+              <td>{count(f.base.population)}</td><td>100%</td>
+              <td>{count(f.latest.population)}</td><td>100%</td>
+            </tr>
+            <tr data-median>
+              <th scope="row">Median age (worked out)</th>
+              <td>{f.base.medianAge.toFixed(1)}</td><td></td>
+              <td>{f.latest.medianAge.toFixed(1)}</td><td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="ukc-note" data-ukc-median-note>
+        ONS does not publish a median age in this workbook. This site works it out from the single years of age, taking the
+        age at which half of residents are younger, within the year of age where that falls. For mid-{PYRAMID_LATEST_YEAR} the same rule
+        gives ONS's own published median age (table MYE6), to one decimal place, for every council in England and Wales.
+      </p>
+    </section>
+
+    <section class="ukc-section" id="ukc-not-here" aria-labelledby="ukc-not-title">
+      <h2 id="ukc-not-title">What this page does not have, and why</h2>
+      <ul>
+        <li>
+          <strong>Ethnicity, Census topics and projections.</strong> The site's projection model and its Census tables cover
+          England and Wales only, from ONS's Census 2021 tables.
+          {isScotland
+            ? " Scotland's census was held in 2022, a year later, and is published by National Records of Scotland, not ONS."
+            : " Northern Ireland's Census 2021 is published by the Northern Ireland Statistics and Research Agency in its own tables, which this site does not hold."}
+        </li>
+        <li>
+          <strong>Births, deaths and migration.</strong>
+          {isScotland
+            ? ` This site shows them only where ONS's published parts add up exactly to the change in population. For Scotland's councils they do not: in ONS's table MYEB3 the parts miss the change for ${scotRefused.councils === scotRefused.of ? `all ${scotRefused.of}` : `${scotRefused.councils} of ${scotRefused.of}`} councils, in ${scotRefused.councilYears} of ${scotRefused.of * (PYRAMID_LATEST_YEAR - PYRAMID_BASE_YEAR)} council-years.`
+            : " ONS publishes them for Northern Ireland's councils in table MYEB3, but this site has no population change page for them yet."}
+        </li>
+        <li><strong>Council lists, maps and comparisons.</strong> The lists of every council on one measure, the maps and the comparison pages cover England and Wales only.</li>
+      </ul>
+    </section>
+
+    <section class="ukc-section" aria-labelledby="ukc-more-title">
+      <h2 id="ukc-more-title">More on {c.name} and {c.country}</h2>
+      <ul class="ukc-links">
+        <li><a href={c.pyramidPath}>{c.name} population pyramid</a>: age and sex, every year from mid-{PYRAMID_BASE_YEAR}</li>
+        <li><a href={c.countryPyramidPath}>{c.country} population pyramid</a></li>
+        <li><a href={PYRAMID_HUB_PATH}>Population pyramids for every council in the UK</a></li>
+        <li><a href={c.producer.url} target="_blank" rel="noopener">{c.producer.urlLabel}</a>, the national statistics body for {c.country}</li>
+      </ul>
+    </section>
+
+    <section class="ukc-section ukc-notes" aria-labelledby="ukc-notes-title">
+      <h2 id="ukc-notes-title">About these figures</h2>
+      <ul>
+        <li>Source: {UK_COUNCIL_TOTAL_SOURCE_LINE} (population each year), and table MYEB1 of the same edition (single years of age). <a href={UK_COUNCIL_LANDING} target="_blank" rel="noopener">Source data</a></li>
+        <li>
+          Last updated {UK_COUNCIL_PUBLISHED_DAY}. {UK_COUNCIL_NEXT_STATED
+            ? `ONS says the next publication is scheduled for ${UK_COUNCIL_NEXT_STATED}.`
+            : "ONS has not stated the next publication."}
+        </li>
+        <li>Each figure is the estimated usual resident population at 30 June of that year. Councils are those in place since April 2023.</li>
+        <li>ONS's cover sheet: "{UK_PYRAMID_SOURCE_DATA.consistentWith}"</li>
+        <li>{PYRAMID_ACCURACY_NOTE}</li>
+        <li><a href={c.csvPath} download>Download every year and the age bands for {c.name} (CSV)</a>, with the source on every row.</li>
+      </ul>
+    </section>
+
+    <CiteThisPage citation={citation} csvPath={c.csvPath} placeName={c.name} />
+  </article>
+</BaseLayout>
+
+<style>
+  .ukc { padding-block: var(--space-6, 1.5rem) var(--space-8, 3rem); }
+  .ukc-header h1 { margin: 0 0 0.75rem; }
+  .ukc-header .eyebrow { margin: 1rem 0 0.35rem; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); }
+  .ukc-header .lede { max-width: 46rem; }
+  .ukc-producer { max-width: 46rem; color: var(--text-muted); }
+  .ukc-cards { margin: 1.25rem 0; }
+  .ukc-question { max-width: 46rem; margin: 1.5rem 0; }
+  .ukc-question h2 { margin: 0 0 0.3rem; font-size: 1.1rem; }
+  .ukc-question p { margin: 0; }
+  .ukc-section { margin-top: 2rem; max-width: 46rem; }
+  .ukc-section h2 { font-size: 1.2rem; }
+  .ukc-section ul { padding-left: 1.2rem; }
+  .ukc-section li { margin: 0 0 0.5rem; }
+  .ukc-chart { margin: 0.75rem 0 0; max-width: 480px; }
+  .ukc-chart svg { display: block; width: 100%; height: auto; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  .ukc-chart figcaption { margin-top: 0.4rem; font-size: 0.85rem; color: var(--text-muted); }
+  .ukc-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 5; }
+  .ukc-base { stroke: var(--border-strong); stroke-width: 1; }
+  .ukc-bar { fill: var(--accent); }
+  .ukc-tick { font-family: var(--font-display); fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .ukc-table-wrap { max-width: min(100%, 36rem); overflow-x: auto; margin-top: 1rem; }
+  .ukc-table { border-collapse: collapse; font-size: 0.9rem; }
+  .ukc-table caption { text-align: left; color: var(--text-muted); padding-bottom: 0.3rem; }
+  .ukc-table th, .ukc-table td { padding: 0.3rem 0.6rem; text-align: right; border-bottom: 1px solid var(--border); }
+  .ukc-table tbody th, .ukc-table thead th:first-child { text-align: left; font-weight: 600; }
+  .ukc-table td { font-variant-numeric: tabular-nums; }
+  .ukc-table thead th { white-space: nowrap; }
+  @media (max-width: 480px) { .ukc-table th, .ukc-table td { padding: 0.3rem 0.35rem; } }
+  .ukc-note { font-size: 0.9rem; color: var(--text-muted); }
+  .ukc-links { list-style: none; padding: 0 !important; }
+  .ukc-links li { padding: 0.25rem 0; }
+</style>
