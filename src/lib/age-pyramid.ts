@@ -160,7 +160,6 @@ export function pyramidOnsName(code: string): string | null {
 export const pyramidPath = (onsName: string) => `/places/${slugifyAreaName(onsName)}/population-pyramid/`;
 export const pyramidCsvPath = (onsName: string) => `/data/pyramids/${slugifyAreaName(onsName)}.csv`;
 export const PYRAMID_HUB_PATH = "/population-pyramids/";
-export const ENGLAND_AND_WALES_JSON_PATH = "/data/pyramids/england-and-wales.json";
 
 const sum = (row: number[]) => row.reduce((a, b) => a + b, 0);
 
@@ -227,17 +226,33 @@ function axisFor(largest: number): AxisScale {
  */
 export function pyramidScales(p: Pyramid): { people: AxisScale; share: AxisScale } {
   let people = 0;
-  let share = 0;
-  const shareOf = (area: { M: Rows; F: Rows }) => {
-    area.M.forEach((row, i) => {
-      const total = sum(row) + sum(area.F[i]);
-      for (const v of [...row, ...area.F[i]]) share = Math.max(share, (v / total) * 100);
-    });
-  };
   for (const rows of [p.M, p.F]) for (const row of rows) for (const v of row) people = Math.max(people, v);
-  shareOf(p);
-  shareOf(data.englandAndWales);
-  return { people: axisFor(people), share: axisFor(share) };
+  return { people: axisFor(people), share: axisFor(Math.max(largestShare(p), largestShare(data.englandAndWales))) };
+}
+
+/** Each cell of one year as a percentage of all residents that year, so areas of any size share a scale. Kept in step with `side` in age-pyramid.js. */
+export function shareRows(area: { M: Rows; F: Rows }, yi: number): { M: number[]; F: number[] } {
+  const total = sum(area.M[yi]) + sum(area.F[yi]);
+  return { M: area.M[yi].map((v) => (v / total) * 100), F: area.F[yi].map((v) => (v / total) * 100) };
+}
+
+/** The largest single cell in any year, as a percentage of that year's residents. */
+export function largestShare(area: { M: Rows; F: Rows }): number {
+  let share = 0;
+  area.M.forEach((_, i) => {
+    const s = shareRows(area, i);
+    for (const v of [...s.M, ...s.F]) share = Math.max(share, v);
+  });
+  return share;
+}
+
+/**
+ * The share scale when another area is drawn as an outline. It grows only if the other
+ * area has a larger cell than this one and England and Wales, and it is fixed across
+ * every year, as the other scales are. Kept in step with `axisFor` in age-pyramid.js.
+ */
+export function shareScaleWith(p: Pyramid, other: { M: Rows; F: Rows } | null): AxisScale {
+  return axisFor(Math.max(largestShare(p), largestShare(data.englandAndWales), other ? largestShare(other) : 0));
 }
 
 // ---------------------------------------------------------------------------
@@ -419,8 +434,115 @@ export function pyramidClientData(p: Pyramid) {
     geometry: PYRAMID_GEOMETRY,
     openAge: OPEN_AGE,
     plotBottom,
-    englandAndWalesUrl: p.code === ENGLAND_AND_WALES ? null : ENGLAND_AND_WALES_JSON_PATH
+    /** The raw largest share behind `scales.share`, so the script can widen the scale for another area. */
+    shareLargest: Math.max(largestShare(p), largestShare(data.englandAndWales)),
+    prose: p.prose ?? p.name,
+    slug: pyramidSlug(p.code),
+    areasUrl: PYRAMID_AREAS_PATH,
+    jsonBase: PYRAMID_JSON_DIR,
+    /** Fixed suggestions beside the picker, in a set order and never by a value. */
+    suggestions: compareSuggestions(p.code),
+    sourceTable: sourceOf(p).table,
+    sourceLine: sourceOf(p).line
   };
+}
+
+// ---------------------------------------------------------------------------
+// Compare with another area (I563). Every area with a pyramid has one compact JSON file
+// at /data/pyramids/<slug>.json, fetched only when a reader picks it, and the picker
+// reads /data/pyramids/areas.json, the list of areas A to Z.
+// ---------------------------------------------------------------------------
+
+export const PYRAMID_JSON_DIR = "/data/pyramids/";
+export const PYRAMID_AREAS_PATH = "/data/pyramids/areas.json";
+export const ENGLAND_AND_WALES_SLUG = "england-and-wales";
+
+/** The slug an area takes in its addresses and in `?compare=`. */
+export function pyramidSlug(code: string): string {
+  if (code === ENGLAND_AND_WALES) return ENGLAND_AND_WALES_SLUG;
+  if (UK_PYRAMID_CODES.includes(code)) return slugifyAreaName(uk.countries[code].name);
+  const onsName = data.areas[code]?.name;
+  if (!onsName) throw new Error(`${code}: no pyramid`);
+  return slugifyAreaName(onsName);
+}
+
+/** The page that shows an area's own pyramid: England and Wales is on the hub. */
+export function pyramidPagePath(code: string): string {
+  if (code === ENGLAND_AND_WALES) return PYRAMID_HUB_PATH;
+  if (UK_PYRAMID_CODES.includes(code)) return ukPyramidPath(code);
+  return pyramidPath(data.areas[code].name);
+}
+
+export interface CompareArea { code: string; slug: string; name: string; path: string }
+
+/** Every area with a pyramid: the councils, England and Wales, and the four UK layer areas, A to Z by name. */
+export function pyramidCompareAreas(): CompareArea[] {
+  return [ENGLAND_AND_WALES, ...UK_PYRAMID_CODES, ...pyramidCodes()]
+    .map((code) => ({ code, slug: pyramidSlug(code), name: pyramidFor(code)!.name, path: pyramidPagePath(code) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** England and Wales, then the United Kingdom, then Great Britain: a fixed order, leaving out the area itself, two at most. */
+export function compareSuggestions(code: string): Array<{ slug: string; name: string; prose: string; path: string }> {
+  return [ENGLAND_AND_WALES, "K02000001", "K03000001"]
+    .filter((c) => c !== code)
+    .slice(0, 2)
+    .map((c) => {
+      const p = pyramidFor(c)!;
+      return { slug: pyramidSlug(c), name: p.name, prose: p.prose ?? p.name, path: pyramidPagePath(c) };
+    });
+}
+
+/** The compact file for one area, as /data/pyramids/<slug>.json serves it. */
+export function pyramidJson(code: string) {
+  const p = pyramidFor(code);
+  if (!p) throw new Error(`${code}: no pyramid`);
+  return { code, slug: pyramidSlug(code), name: p.name, prose: p.prose ?? p.name, path: pyramidPagePath(code), source: sourceOf(p).line, years: p.years, M: p.M, F: p.F };
+}
+
+// ---------------------------------------------------------------------------
+// Follow a cohort (I1004, R617). People aged a at mid-Y were born between mid-(Y-a-1)
+// and mid-Y-a. A cohort is a span of such birth years; in each year it sits on the ages
+// its members have reached. The 90 and over group holds every age from 90 up, so a
+// member who reaches it cannot be followed. Kept in step with age-pyramid.js.
+// ---------------------------------------------------------------------------
+
+/** People born between mid-`bornFrom` and mid-`bornTo`. */
+export interface Cohort { bornFrom: number; bornTo: number }
+
+export interface CohortYear {
+  year: number;
+  /** Youngest and oldest age counted, or null if no member can be counted that year. */
+  ages: [number, number] | null;
+  /** Residents at the counted ages: males and females together. */
+  size: number;
+  /** Single birth years in the span not yet born at mid-year. */
+  unbornYears: number;
+  /** Single birth years in the span aged 90 or over, inside the open group. */
+  openYears: number;
+}
+
+export function cohortInYear(p: Pyramid, c: Cohort, year: number): CohortYear {
+  if (!(c.bornTo > c.bornFrom)) throw new Error(`cohort ${c.bornFrom} to ${c.bornTo} is empty`);
+  const i = yearIndex(p, year);
+  const youngest = year - c.bornTo;
+  const oldest = year - c.bornFrom - 1;
+  const lo = Math.max(0, youngest);
+  const hi = Math.min(OPEN_AGE - 1, oldest);
+  let size = 0;
+  for (let age = lo; age <= hi; age++) size += p.M[i][age] + p.F[i][age];
+  return {
+    year,
+    ages: lo <= hi ? [lo, hi] : null,
+    size: lo <= hi ? size : 0,
+    unbornYears: Math.max(0, Math.min(c.bornTo - c.bornFrom, -youngest)),
+    openYears: Math.max(0, Math.min(c.bornTo - c.bornFrom, oldest - (OPEN_AGE - 1)))
+  };
+}
+
+/** The first year in the series in which any member of the cohort can be counted, or null. */
+export function cohortFirstYear(p: Pyramid, c: Cohort): number | null {
+  return p.years.find((y) => cohortInYear(p, c, y).ages !== null) ?? null;
 }
 
 /** Change between two years in the words the page uses: "13,914 more", "1.0 years lower". */

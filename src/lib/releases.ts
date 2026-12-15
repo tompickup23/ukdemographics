@@ -12,7 +12,7 @@
  * release entry of its own, which is how it reaches the feed.
  */
 import { MYE5_PUBLISHED } from "./area-density";
-import { PYRAMID_PUBLISHED_DAY } from "./age-pyramid";
+import { PYRAMID_PUBLISHED_DAY, UK_PYRAMID_PUBLISHED_DAY } from "./age-pyramid";
 import { CHANGE_PUBLISHED_DAY } from "./population-change";
 import { NOT_ANNOUNCED } from "./section-dates";
 import { FEED_PATH, FEED_TITLE, RELEASES_PATH, SITE_URL, buildAbsoluteUrl, type ReleaseEntry } from "./site";
@@ -23,6 +23,18 @@ export const RELEASES_DESCRIPTION =
   "Release diary for UK Demographics covering model updates, data refreshes, and new features.";
 
 const ENTRIES: ReleaseEntry[] = [
+  {
+    date: "2026-12-15",
+    title: "Population pyramids: compare with another area and follow a cohort",
+    summary: `Every population pyramid now has two new controls. "Compare with area" draws any other area with a pyramid, a council, England and Wales, the United Kingdom, Great Britain, Scotland or Northern Ireland, as a dashed outline for the year on the slider, each age as a share of that area's own residents, with a table of both; the choice is kept in the page address so it can be shared. It replaces the England and Wales outline checkbox. "Follow a cohort" marks the people born in a span of years and keeps them marked as the years step on, with their number in the year shown and in the first year. The marked people are those of the right ages living in the area each year, mostly but not all the same people, because people move in and out and some die; the 90 and over group cannot be followed. Source: ONS, Population estimates and components of population change, detailed time series 2011 to 2025, table MYEB1 (published ${PYRAMID_PUBLISHED_DAY}), and the UK edition, table MYEB4 (published ${UK_PYRAMID_PUBLISHED_DAY}).`,
+    sourceUrl: "https://ukdemographics.co.uk/population-pyramids/"
+  },
+  {
+    date: "2026-12-15",
+    title: "Where people moving within the UK come from and go to, for every council",
+    summary: "Each council's population change page now shows where moves into it from elsewhere in the UK came from in the year to mid-2025, and where moves out went: by English region, Wales, Scotland and Northern Ireland, and by every council in England and Wales with 100 or more moves both ways together, listed A to Z. The figures are ONS's, Internal migration in England and Wales, tables IM2025-T1 and IM2025-T2 (published 29 July 2026), and the same tables back to the year to mid-2012. Each council has a CSV with its moves by area for every year from mid-2012 and by council for the latest year. For every council and year, ONS's net moves within the UK in these tables agree with the population estimates on the page to within one move.",
+    sourceUrl: "https://ukdemographics.co.uk/population-change/"
+  },
   {
     date: V81_PUBLISH_DATE,
     title: "Model v8.1: every council projected by one model, with ranges from a back-test",
