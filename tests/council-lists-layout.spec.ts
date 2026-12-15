@@ -165,13 +165,12 @@ test.describe("council lists", () => {
   });
 
   // The place, region and county pages each carry a link to every list. A place page's
-  // links are unfiltered; a region page's set its own region; a county page's set the
-  // region it sits in, and say so.
+  // links and a county page's are unfiltered; a region page's set its own region.
   const PAGES_WITH_LINKS = [
     { path: "/places/burnley/", query: "", where: "" },
     { path: "/places/regions/north-west/", query: "?region=north-west", where: " in the North West" },
     { path: "/places/regions/wales/", query: "?region=wales", where: " in Wales" },
-    { path: "/places/counties/lancashire/", query: "?region=north-west", where: " in the North West" },
+    { path: "/places/counties/lancashire/", query: "", where: "" },
   ];
   for (const p of PAGES_WITH_LINKS) {
     test(`links to the four lists from ${p.path}`, async ({ page }) => {

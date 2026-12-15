@@ -288,6 +288,6 @@ describe("links to the lists from place, region and county pages", () => {
   it("are drawn by the place, region and county templates", () => {
     expect(fs.readFileSync("src/pages/places/[slug].astro", "utf8")).toContain("councilListLinks()");
     expect(fs.readFileSync("src/pages/places/regions/[region].astro", "utf8")).toContain("councilListLinks(regionName)");
-    expect(fs.readFileSync("src/pages/places/counties/[county].astro", "utf8")).toContain("councilListLinks(region)");
+    expect(fs.readFileSync("src/pages/places/counties/[county].astro", "utf8")).toContain("councilListLinks()");
   });
 });
