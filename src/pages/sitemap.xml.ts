@@ -10,7 +10,7 @@ import { DATASET_HUB_FILES, DATASET_HUB_PATHS } from "../lib/dataset-hub-paths";
 import { COUNCIL_LIST_FILES, COUNCIL_LIST_PATHS } from "../lib/council-list-paths";
 import { PUBLISHED_ISO as LIST_PUBLISHED_ISO } from "../lib/council-lists";
 import { FLOWS_HUB_PATH } from "../lib/migration-flows";
-import { CEREMONIAL_INDEX_PATH, COMBINED_INDEX_PATH, isGroupedChangePath } from "../lib/grouped-areas";
+import { GROUPED_INDEX_PATHS, isGroupedChangePath } from "../lib/grouped-areas";
 import councilPyramidPages from "../data/lookups/council-pyramid-pages.json";
 import { staticPageSources } from "../lib/static-page-sources";
 
@@ -138,6 +138,8 @@ export const GET: APIRoute = async () => {
     "src/data/lookups/area-registry.json",
     "src/pages/places/combined-authorities",
     "src/pages/places/ceremonial-counties",
+    "src/pages/places/metropolitan-counties",
+    "src/pages/places/police-force-areas",
   ]));
   // The council lists (one measure each) are dated by the ONS edition they read, or by the
   // last commit to their own code and data if that is later.
@@ -164,7 +166,7 @@ export const GET: APIRoute = async () => {
       : ukCouncilPaths.has(path) ? ukCouncilDate
       : path === FLOWS_HUB_PATH ? flowsHubDate
       : /^\/places\/(regions|counties)\/[^/]+\/population-change\/$/.test(path) ? changeGroupDate
-      : path === COMBINED_INDEX_PATH || path === CEREMONIAL_INDEX_PATH || isGroupedChangePath(path) ? groupedDate
+      : (GROUPED_INDEX_PATHS as readonly string[]).includes(path) || isGroupedChangePath(path) ? groupedDate
       : path.startsWith("/places/counties/") ? countyDate
       : path.startsWith("/places/regions/") ? latest(regionDate, placeDate, countyDate)
       : path === PYRAMID_HUB_PATH ? pyramidHubDate

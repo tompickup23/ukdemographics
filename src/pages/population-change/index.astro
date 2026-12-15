@@ -26,7 +26,7 @@ import {
   yearSentences
 } from "../../lib/population-change";
 import { changeCounties, changeRegions } from "../../lib/change-areas";
-import { CEREMONIAL_INDEX_PATH, COMBINED_INDEX_PATH, ceremonialCounties, combinedAuthorities } from "../../lib/grouped-areas";
+import { CEREMONIAL_INDEX_PATH, COMBINED_INDEX_PATH, METRO_INDEX_PATH, POLICE_INDEX_PATH, ceremonialCounties, combinedAuthorities, metropolitanCounties, policeForceAreas } from "../../lib/grouped-areas";
 import { FLOWS_HUB_PATH } from "../../lib/migration-flows";
 import { PYRAMID_HUB_PATH } from "../../lib/age-pyramid";
 import { formatPlaceCount } from "../../lib/coverage";
@@ -127,6 +127,20 @@ const structuredData: StructuredDataNode[] = [
           {ceremonialCounties().map((g) => <li><a href={g.path}>{g.name}</a></li>)}
         </ul>
         <p class="change-how"><a href={CEREMONIAL_INDEX_PATH}>Every ceremonial county, and where those with the same councils as another area are shown</a></p>
+      </div>
+      <div class="change-letter">
+        <h3>Metropolitan counties, in ONS code order</h3>
+        <ul>
+          {metropolitanCounties().map((g) => <li><a href={g.path}>{g.name}</a></li>)}
+        </ul>
+        <p class="change-how"><a href={METRO_INDEX_PATH}>Every metropolitan county, and where those with the same councils as a combined authority are shown</a></p>
+      </div>
+      <div class="change-letter">
+        <h3>Police force areas, A to Z</h3>
+        <ul>
+          {policeForceAreas().map((g) => <li><a href={g.path}>{g.name}</a></li>)}
+        </ul>
+        <p class="change-how"><a href={POLICE_INDEX_PATH}>Every police force area in England and Wales, and where those with the same councils as another area are shown</a></p>
       </div>
     </section>
 

@@ -1,7 +1,9 @@
 ---
 /**
- * The population change page of a combined authority (or combined county authority) or
- * a ceremonial county: the exact sum of its whole councils (src/lib/grouped-areas.ts).
+ * The population change page of a combined authority (or combined county authority), a
+ * ceremonial county, a metropolitan county or a police force area: the exact sum of its
+ * whole councils (src/lib/grouped-areas.ts). A police force area page is about population
+ * only: it holds no figure about policing or crime and links to none.
  * Every figure is ONS table MYEB3 added up over the area's councils, never typed. The
  * page says where its list of councils comes from, which other areas have the same
  * councils, and, for a ceremonial county, which councils lie outside its county council
@@ -32,6 +34,10 @@ import {
   CEREMONIAL_SOURCE,
   COMBINED_INDEX_PATH,
   COMBINED_SOURCE,
+  METRO_INDEX_PATH,
+  METRO_SOURCE,
+  POLICE_INDEX_PATH,
+  POLICE_SOURCE,
   ceremonialEntries,
   groupedHeadline,
   groupedTitle,
@@ -45,13 +51,24 @@ const { area } = Astro.props;
 const change = area.change;
 const national = changeFor(ENGLAND_AND_WALES)!;
 const isCombined = area.kind === "combined-authority";
+const isCeremonial = area.kind === "ceremonial-county";
+const isMetro = area.kind === "metropolitan-county";
+const isPolice = area.kind === "police-force-area";
 const count = area.members.length;
 const words = (n: number) => (n === 1 ? "council" : "councils");
 const list = (items: string[]) => (items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
 const canonicalUrl = buildAbsoluteUrl(area.path);
-const indexPath = isCombined ? COMBINED_INDEX_PATH : CEREMONIAL_INDEX_PATH;
-const indexLabel = isCombined ? "Combined authorities" : "Ceremonial counties";
-const heading = isCombined ? `${area.name} ${area.kindWords}: population change` : `${area.name} ceremonial county: population change`;
+const KIND = {
+  "combined-authority": { index: COMBINED_INDEX_PATH, label: "Combined authorities", every: "combined authority" },
+  "ceremonial-county": { index: CEREMONIAL_INDEX_PATH, label: "Ceremonial counties", every: "ceremonial county" },
+  "metropolitan-county": { index: METRO_INDEX_PATH, label: "Metropolitan counties", every: "metropolitan county" },
+  "police-force-area": { index: POLICE_INDEX_PATH, label: "Police force areas", every: "police force area" }
+}[area.kind];
+const indexPath = KIND.index;
+const indexLabel = KIND.label;
+const heading = `${area.name} ${area.kindWords}: population change`;
+// The ONS lookup each kind's membership is read from (ceremonial counties are held by hand).
+const lookup = isMetro ? METRO_SOURCE : isPolice ? POLICE_SOURCE : COMBINED_SOURCE;
 // The first sentence and the title lead with the plain name and the mid-year figure: the
 // sum of ONS's estimates for the area's councils, labelled as a sum (src/lib/area-headline.ts).
 const headline = groupedHeadline(area);
@@ -80,6 +97,9 @@ const ceremonialDiff = area.countyCouncil
     : null;
 const basis = area.basis ?? ceremonialHere?.basis ?? null;
 const otherNames = area.sameAs.map((s) => s.words);
+// Metropolitan counties have ONS's own row, which the sum equals (src/lib/grouped-areas.ts).
+const noteTail = area.onsRow ? "'s own row for the area equals the sum" : " publishes no figure of its own for the area in the tables this site holds";
+const noteMid = area.onsRow ? "ONS publishes " : "";
 
 const structuredData: StructuredDataNode[] = [
   {
@@ -93,12 +113,12 @@ const structuredData: StructuredDataNode[] = [
     name: `${area.name} ${area.kindWords}: components of population change, mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}`,
     description,
     url: canonicalUrl,
-    ...(isCombined ? { identifier: area.code } : {}),
+    ...(isCeremonial ? {} : { identifier: area.code }),
     isAccessibleForFree: true,
     license: DATA_LICENCE_URL,
     ...(CHANGE_PUBLISHED_ISO ? { dateModified: CHANGE_PUBLISHED_ISO } : {}),
     temporalCoverage: `${CHANGE_BASE_YEAR}/${CHANGE_LATEST_YEAR}`,
-    spatialCoverage: { "@type": "AdministrativeArea", name: `${area.name} ${area.kindWords}`, ...(isCombined ? { identifier: area.code } : {}) },
+    spatialCoverage: { "@type": "AdministrativeArea", name: `${area.name} ${area.kindWords}`, ...(isCeremonial ? {} : { identifier: area.code }) },
     variableMeasured: ["Births", "Deaths", "Net moves to and from the rest of the UK", "International migration in and out", "Other changes", "Usual resident population at 30 June"],
     isBasedOn: CHANGE_SOURCE.landing,
     includedInDataCatalog: { "@type": "DataCatalog", name: "UK Demographics data downloads", url: buildAbsoluteUrl("/data/") },
@@ -139,6 +159,13 @@ const structuredData: StructuredDataNode[] = [
             ? <> The authority is a combined county authority, set up by <a href={area.legislation.url}>{area.legislation.title}</a>.</>
             : " The authority is a combined authority."}
           {" "}The figures for every year from mid-{CHANGE_BASE_YEAR} are for the area of these {count} councils, including any years before the authority was set up.
+        </p>
+      ) : isMetro || isPolice ? (
+        <p data-grouped-source>
+          These are the {count} councils ONS lists for {area.name} in its {lookup.title}, so the list is as at {lookup.edition}.
+          {" "}The figures for every year from mid-{CHANGE_BASE_YEAR} are for the area of these {count} councils as they are now.
+          {isMetro && <> ONS publishes its own row for the metropolitan county in table MYE4, and the sum of its councils equals that row in every year from mid-{CHANGE_BASE_YEAR}.</>}
+          {isPolice && <> A police force area is the area one police force covers. This page counts the people who live there and holds nothing about policing or crime.</>}
         </p>
       ) : (
         <p data-grouped-source>
@@ -189,11 +216,11 @@ const structuredData: StructuredDataNode[] = [
     <ChangeNotes change={change} certainty={null}>
       <li>
         The {area.label} here is the sum of {count} whole councils, so every figure on this page is ONS's council figures added up.
-        ONS publishes no figure of its own for the area in the tables this site holds, and no confidence interval for the sum.
+        ONS{noteTail}, and {noteMid}no confidence interval for the sum.
       </li>
       <li>
         <a href={area.csvPath} download>Download every year for the {area.label} (CSV)</a>, or see{" "}
-        <a href={indexPath}>every {isCombined ? "combined authority" : "ceremonial county"}</a>,{" "}
+        <a href={indexPath}>every {KIND.every}</a>,{" "}
         <a href={FLOWS_HUB_PATH}>moves in and out of the UK by region</a> and{" "}
         <a href={CHANGE_HUB_PATH}>population change for England and Wales and every council</a>.
       </li>
