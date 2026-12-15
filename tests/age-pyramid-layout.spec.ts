@@ -286,7 +286,8 @@ test.describe("age pyramid", () => {
   test("the hub finds a council and lists every one", async ({ page }) => {
     await stabilizePage(page);
     await page.goto(HUB, { waitUntil: "networkidle" });
-    const links = page.locator(".pyramid-list a");
+    // The finder holds every council with a pyramid: England and Wales A to Z, then Scotland's and Northern Ireland's.
+    const links = page.locator(".pyramid-list a, [data-pyramid-country] a");
     expect(await links.count()).toBe(await page.locator("#pyramid-councils option").count());
     await page.getByLabel("Find a council").fill("Burnley");
     await page.getByRole("button", { name: "Open its pyramid" }).click();

@@ -43,7 +43,7 @@ test.describe("UK observed layer pyramids", () => {
 
   test("the hub lists the four areas in ONS code order", async ({ page }) => {
     await page.goto(HUB);
-    const links = page.locator(".pyramid-uk a");
+    const links = page.locator(".pyramid-uk > ul a");
     await expect(links).toHaveText(["United Kingdom", "Great Britain", "Northern Ireland", "Scotland"]);
     for (const [i, path] of PAGES.entries()) await expect(links.nth(i)).toHaveAttribute("href", path);
   });
