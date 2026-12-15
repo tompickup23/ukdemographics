@@ -93,7 +93,7 @@ describe("coverage counts", () => {
     expect(OBSERVED_COUNCIL_COUNT).toBe(361);
     expect(OBSERVED_COUNCIL_COUNT).toBe(PLACE_COUNT + UK_ONLY_COUNCIL_COUNT);
     expect(formatObservedCouncilCount()).toBe("361 councils");
-    expect(formatPlacesMenuLine()).toBe("318 full profiles; 43 in Scotland and NI, population and age");
+    expect(formatPlacesMenuLine()).toBe("318 full profiles; 43 in Scotland and NI: population, age");
   });
 
   it("derives the constituency count from the PCON dataset", () => {
