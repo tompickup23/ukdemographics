@@ -86,7 +86,10 @@ test.describe("population first", () => {
       const density = text.search(/Density: /);
       expect(density).toBeGreaterThan(census);
       expect(text.indexOf("Median age: ")).toBeGreaterThan(density);
-      expect(text.match(/median age/gi)?.length ?? 0).toBe(2);
+      // Two mentions in the figures and their source, and one in the link to the list of
+      // every council by median age (R632).
+      expect(text.match(/Median age: /g)?.length ?? 0).toBe(1);
+      expect(text.match(/median age/gi)?.length ?? 0).toBe(3);
     });
   }
 });
