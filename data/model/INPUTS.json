@@ -735,6 +735,101 @@
       "note": "Not a model input. Read for the Scottish and Northern Irish councils and the country rows of the UK observed layer."
     },
     {
+      "id": "ons_internal_migration_2012_2021",
+      "path": "data/raw/ons_internal_migration/internalmigrationbackseries2012to2021.xlsx",
+      "store": "ukd",
+      "storePath": "raw/ons_internal_migration/internalmigrationbackseries2012to2021.xlsx",
+      "sha256": "c7cdaf135509397d05966b18a70a5a328e74f9f4feda4aa2f1fcb71b0c61734a",
+      "bytes": 19616053,
+      "role": "raw",
+      "models": [],
+      "publisher": "Office for National Statistics",
+      "title": "Internal migration in England and Wales: moves by local authorities and regions, years ending June 2012 to June 2021, revised back series (2023 local authority boundaries)",
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexincludingoriginanddestinationmovesyearsendingjune2012tojune2021timeseries/internalmigrationbackseries2012to2021.xlsx",
+      "manifest": "data/raw/manifests/ons_internal_migration.json",
+      "obtained": "scripts/fetch/fetch-ons-internal-migration.mjs, 14 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-internal-migration.mjs"
+      ],
+      "note": "Not a model input. Tables T1 (moves in and out of each council) and T2 (square matrix of moves between councils, Scotland and Northern Ireland) are read for the council population change pages."
+    },
+    {
+      "id": "ons_internal_migration_2022",
+      "path": "data/raw/ons_internal_migration/internalmigration2022tables.xlsx",
+      "store": "ukd",
+      "storePath": "raw/ons_internal_migration/internalmigration2022tables.xlsx",
+      "sha256": "f430c7da032ba96727d5b48d52d969552680f5701791b002a62bb6b16a40a8c6",
+      "bytes": 1009228,
+      "role": "raw",
+      "models": [],
+      "publisher": "Office for National Statistics",
+      "title": "Internal migration in England and Wales: moves by local authorities and regions, year ending June 2022 (2023 local authority boundaries)",
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexincludingoriginanddestinationmovesyearending20222021and2023localauthorityboundaries/internalmigration2022tables.xlsx",
+      "manifest": "data/raw/manifests/ons_internal_migration.json",
+      "obtained": "scripts/fetch/fetch-ons-internal-migration.mjs, 14 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-internal-migration.mjs"
+      ],
+      "note": "Not a model input. Tables T1 (moves in and out of each council) and T2 (square matrix of moves between councils, Scotland and Northern Ireland) are read for the council population change pages."
+    },
+    {
+      "id": "ons_internal_migration_2023",
+      "path": "data/raw/ons_internal_migration/internalmigration2023tables.xlsx",
+      "store": "ukd",
+      "storePath": "raw/ons_internal_migration/internalmigration2023tables.xlsx",
+      "sha256": "7a725c635ce67f1dedf3ee8fdbe4711118af273155f733c98d5b147c9637e200",
+      "bytes": 999596,
+      "role": "raw",
+      "models": [],
+      "publisher": "Office for National Statistics",
+      "title": "Internal migration in England and Wales: moves by local authorities and regions, year ending June 2023 (2023 local authority boundaries)",
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexyearendingjune20232023localauthorityboundarieseditionofthisdataset/internalmigration2023tables.xlsx",
+      "manifest": "data/raw/manifests/ons_internal_migration.json",
+      "obtained": "scripts/fetch/fetch-ons-internal-migration.mjs, 14 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-internal-migration.mjs"
+      ],
+      "note": "Not a model input. Tables T1 (moves in and out of each council) and T2 (square matrix of moves between councils, Scotland and Northern Ireland) are read for the council population change pages."
+    },
+    {
+      "id": "ons_internal_migration_2024",
+      "path": "data/raw/ons_internal_migration/internalmigration2024tables.xlsx",
+      "store": "ukd",
+      "storePath": "raw/ons_internal_migration/internalmigration2024tables.xlsx",
+      "sha256": "cb5aa2c2cb005ab365f04bfeb48b5ad94e5846f4650ea6313f1b7303bccaa46c",
+      "bytes": 1001094,
+      "role": "raw",
+      "models": [],
+      "publisher": "Office for National Statistics",
+      "title": "Internal migration in England and Wales: moves by local authorities and regions, year ending June 2024 (2023 local authority boundaries)",
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexincludingoriginanddestinationmovesyearendingjune20242023localauthorityboundaries/internalmigration2024tables.xlsx",
+      "manifest": "data/raw/manifests/ons_internal_migration.json",
+      "obtained": "scripts/fetch/fetch-ons-internal-migration.mjs, 14 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-internal-migration.mjs"
+      ],
+      "note": "Not a model input. Tables T1 (moves in and out of each council) and T2 (square matrix of moves between councils, Scotland and Northern Ireland) are read for the council population change pages."
+    },
+    {
+      "id": "ons_internal_migration_2025",
+      "path": "data/raw/ons_internal_migration/internalmigration2025tables.xlsx",
+      "store": "ukd",
+      "storePath": "raw/ons_internal_migration/internalmigration2025tables.xlsx",
+      "sha256": "f3249f85fb995b49d9c8eb2a9fbf37cd251b5f63a103f2d9d8792fa0beafb698",
+      "bytes": 1012515,
+      "role": "raw",
+      "models": [],
+      "publisher": "Office for National Statistics",
+      "title": "Internal migration in England and Wales: moves by local authorities and regions, year ending June 2025 (2023 local authority boundaries)",
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/internalmigrationinenglandandwales/movesbylocalauthoritiesandregionsbyageandsexincludingoriginanddestinationmovesyearendingjune20252023localauthorityboundaries/internalmigration2025tables.xlsx",
+      "manifest": "data/raw/manifests/ons_internal_migration.json",
+      "obtained": "scripts/fetch/fetch-ons-internal-migration.mjs, 14 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-internal-migration.mjs"
+      ],
+      "note": "Not a model input. Tables T1 (moves in and out of each council) and T2 (square matrix of moves between councils, Scotland and Northern Ireland) are read for the council population change pages."
+    },
+    {
       "id": "ons_npp_2024_england_zip",
       "path": "data/raw/ons_npp_england/en1.zip",
       "store": "asylumstats",
