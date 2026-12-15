@@ -97,6 +97,9 @@ const ceremonialDiff = area.countyCouncil
     : null;
 const basis = area.basis ?? ceremonialHere?.basis ?? null;
 const otherNames = area.sameAs.map((s) => s.words);
+// Metropolitan counties have ONS's own row, which the sum equals (src/lib/grouped-areas.ts).
+const noteTail = area.onsRow ? "'s own row for the area equals the sum" : " publishes no figure of its own for the area in the tables this site holds";
+const noteMid = area.onsRow ? "ONS publishes " : "";
 
 const structuredData: StructuredDataNode[] = [
   {
@@ -211,13 +214,10 @@ const structuredData: StructuredDataNode[] = [
     </section>
 
     <ChangeNotes change={change} certainty={null}>
-      {area.onsRow ? <li>
+      <li>
         The {area.label} here is the sum of {count} whole councils, so every figure on this page is ONS's council figures added up.
-        ONS's own row for the area equals the sum, and ONS publishes no confidence interval for it.
-      </li> : <li>
-        The {area.label} here is the sum of {count} whole councils, so every figure on this page is ONS's council figures added up.
-        ONS publishes no figure of its own for the area in the tables this site holds, and no confidence interval for the sum.
-      </li>}
+        ONS{noteTail}, and {noteMid}no confidence interval for the sum.
+      </li>
       <li>
         <a href={area.csvPath} download>Download every year for the {area.label} (CSV)</a>, or see{" "}
         <a href={indexPath}>every {KIND.every}</a>,{" "}
