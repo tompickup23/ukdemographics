@@ -87,14 +87,15 @@ const constituentLasWithPages = pcon.constituentLas
   .filter((l) => l.area)
   .sort((a, b) => a.area!.areaName.localeCompare(b.area!.areaName));
 
-// Build RaceBar segments from the GE2024 result, ordered descending.
-const raceBarSegments = Object.entries(pcon.ge2024.shares)
-  .filter(([, v]) => v > 0.001)
-  .sort(([, a], [, b]) => b - a)
-  .map(([party, share]) => ({
-    label: party,
-    pct: share,
-    colour: partyColour(party),
+// RaceBar segments from the 2024 result, one per candidate above 0.1% of the
+// vote, largest first. Independents are each their own "Independent" segment
+// with their own share; the legend lists each with its percentage.
+const raceBarSegments = pcon.ge2024.results
+  .filter((r) => r.share > 0.001)
+  .map((r) => ({
+    label: r.party,
+    pct: r.share,
+    colour: partyColour(r.party),
   }));
 
 const winnerShareText = pcon.ge2024.winnerSharePct > 0
@@ -213,10 +214,11 @@ const structuredData = buildConstituencyStructuredData(pcon, {
     </div>
     <RaceBar
       segments={raceBarSegments}
-      title="Vote share by party"
+      title="Vote share of each candidate, by party"
       ariaLabel={`2024 General Election vote shares in ${pcon.name}`}
       height={56}
     />
+    <p class="section-note">Source: House of Commons Library, UK Parliament election results, general election of 4 July 2024, candidate votes. Each independent candidate is shown on their own, labelled Independent; candidates under 0.1% of the vote are left out of the bar.</p>
   </section>
 
   {pipClaimants != null && (

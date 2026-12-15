@@ -7,8 +7,21 @@ export interface PconLa {
   postcodeShare: number;
 }
 
+/**
+ * One candidate's result: the party label, or "Independent" for a candidate who
+ * stood as one. No candidate is named. A seat with several independents has
+ * several "Independent" entries, each with its own share; until 15 December 2026
+ * they were added into one share, which put the wrong winner on two pages.
+ */
+export interface PconCandidateResult {
+  party: string;
+  share: number;
+  votes: number;
+}
+
 export interface PconGe2024 {
-  shares: Record<string, number>;
+  /** One entry per candidate, largest vote first. */
+  results: PconCandidateResult[];
   totalVotes: number | null;
   winner: string | null;
   winnerSharePct: number;
