@@ -7,6 +7,7 @@
  * search read on or after 5 December 2026.
  */
 import { fitDescription } from "../../../lib/meta-description";
+import { topicTitle } from "../../../lib/area-headline";
 import type { GetStaticPaths } from "astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { plainPlaceName } from "../../../lib/place-names";
@@ -53,7 +54,7 @@ const csvPath = changeCsvPath(onsName);
 const canonicalUrl = buildAbsoluteUrl(changePath(onsName));
 const span = `${CHANGE_BASE_YEAR} to ${CHANGE_LATEST_YEAR}`;
 const heading = `${plainName} population change`;
-const pageTitle = `${plainName} population change: births, deaths and migration, ${span} | UK Demographics`;
+const pageTitle = topicTitle(plainName, "population change", "births, deaths and migration", span);
 // Answer first: the latest year's change, the sentence the page leads with.
 const description = fitDescription([
   yearSentences(change)[0],
