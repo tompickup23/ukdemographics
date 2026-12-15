@@ -83,6 +83,46 @@ export interface Pyramid {
 
 export const sourceOf = (p: Pyramid): PyramidSource => p.source ?? EW_SOURCE;
 
+/**
+ * The source as the chart's second source line gives it: "table MYEB1, published 29 July
+ * 2026" for England and Wales, "United Kingdom, table MYEB4, published 1 October 2026" for
+ * the UK edition. The chart, the page script and /data/pyramids/<slug>.json share it.
+ */
+export function sourceShortOf(p: Pyramid): string {
+  const src = sourceOf(p);
+  return `${p.source ? "United Kingdom, " : ""}table ${src.table}${src.publishedDay ? `, published ${src.publishedDay}` : ""}`;
+}
+
+/** What a pyramid is showing, for the sentence above it that says how to read it. */
+export interface PyramidHowState {
+  measure: "people" | "share";
+  /** The year the bars show. */
+  year: number;
+  /** The year the solid outline shows, or null for none. */
+  outlineYear: number | null;
+  /** The other area drawn as a dashed outline, in running text, or null. */
+  area: string | null;
+}
+
+/**
+ * The two sentences above a pyramid that say what is drawn: the bars, then the outlines.
+ * public/scripts/age-pyramid.js keeps them in step with the controls (kept in step with
+ * this function); the page ships the default, people with mid-2011 as the outline.
+ */
+export function pyramidHowSentences(s: PyramidHowState): [string, string] {
+  const bars = s.measure === "share"
+    ? "Each bar shows the residents of one sex at one year of age as a share of all residents, males on the left and females on the right."
+    : "Each bar is the number of residents at one year of age, males on the left and females on the right.";
+  const outline = s.outlineYear !== null && s.outlineYear !== s.year ? s.outlineYear : null;
+  const dashed = s.area ? `${s.area} at mid-${s.year}, each age as a share of its own residents` : null;
+  let second: string;
+  if (outline !== null && dashed) second = `The bars show mid-${s.year}, the solid outline shows mid-${outline} and the dashed outline shows ${dashed}.`;
+  else if (dashed) second = `The bars show mid-${s.year} and the dashed outline shows ${dashed}.`;
+  else if (outline !== null) second = `The bars show mid-${s.year} and the outline shows mid-${outline}, so the gap between them is the change.`;
+  else second = `The bars show mid-${s.year}, with no outline.`;
+  return [bars, second];
+}
+
 // ---------------------------------------------------------------------------
 // The UK observed layer (scripts/build/build-uk-observed.mjs): ONS's UK detailed time
 // series, table MYEB4, for the United Kingdom, Great Britain, Scotland and Northern
@@ -393,6 +433,10 @@ export interface PyramidSvgOptions {
   idPrefix?: string;
 }
 
+/** The source lines' font size, and the width they may take: the chart less 8 units each side. */
+export const SOURCE_LINE_FONT = 9.5;
+export const SOURCE_LINE_ROOM = G.width - 16;
+
 /**
  * The chart for one year, in people, as the page ships it. Every mark the client
  * script later moves carries a data attribute; nothing here depends on script.
@@ -448,8 +492,10 @@ export function renderPyramidSvg(p: Pyramid, opts: PyramidSvgOptions): string {
   parts.push(`<rect class="ap-cursor" data-ap="cursor" x="8" y="0" width="${G.width - 16}" height="${G.rowHeight}" fill="${PYRAMID_INK.text}" fill-opacity="0.16" display="none"/>`);
 
   parts.push(`<text class="ap-t ap-axis" x="${G.centre}" y="${plotBottom + 27}" font-size="10" text-anchor="middle" fill="${PYRAMID_INK.muted}" data-ap="axis-label">People at each single year of age (90+ is 90 and over)</text>`);
-  parts.push(`<text class="ap-t ap-source" x="8" y="${plotBottom + 44}" font-size="9.5" fill="${PYRAMID_INK.muted}">Source: ONS population estimates, detailed time series,</text>`);
-  parts.push(`<text class="ap-t ap-source" x="8" y="${plotBottom + 55}" font-size="9.5" fill="${PYRAMID_INK.muted}">${escapeXml(`${p.source ? "United Kingdom, " : ""}table ${src.table}${src.publishedDay ? `, published ${src.publishedDay}` : ""}.`)}</text>`);
+  // Two source lines. With another area drawn from a different table, the page script
+  // rewrites them to name both (SOURCE_LINE_FONT and SOURCE_LINE_ROOM below).
+  parts.push(`<text class="ap-t ap-source" x="8" y="${plotBottom + 44}" font-size="${SOURCE_LINE_FONT}" fill="${PYRAMID_INK.muted}" data-ap="source-1">Source: ONS population estimates, detailed time series,</text>`);
+  parts.push(`<text class="ap-t ap-source" x="8" y="${plotBottom + 55}" font-size="${SOURCE_LINE_FONT}" fill="${PYRAMID_INK.muted}" data-ap="source-2">${escapeXml(`${sourceShortOf(p)}.`)}</text>`);
   parts.push(`</svg>`);
   return parts.join("");
 }
@@ -475,7 +521,10 @@ export function pyramidClientData(p: Pyramid) {
     /** Fixed suggestions beside the picker, in a set order and never by a value. */
     suggestions: compareSuggestions(p.code),
     sourceTable: sourceOf(p).table,
-    sourceLine: sourceOf(p).line
+    sourceLine: sourceOf(p).line,
+    sourceShort: sourceShortOf(p),
+    sourceFont: SOURCE_LINE_FONT,
+    sourceRoom: SOURCE_LINE_ROOM
   };
 }
 
@@ -531,7 +580,7 @@ export function compareSuggestions(code: string): Array<{ slug: string; name: st
 export function pyramidJson(code: string) {
   const p = pyramidFor(code);
   if (!p) throw new Error(`${code}: no pyramid`);
-  return { code, slug: pyramidSlug(code), name: p.name, prose: p.prose ?? p.name, path: pyramidPagePath(code), source: sourceOf(p).line, years: p.years, M: p.M, F: p.F };
+  return { code, slug: pyramidSlug(code), name: p.name, prose: p.prose ?? p.name, path: pyramidPagePath(code), source: sourceOf(p).line, sourceShort: sourceShortOf(p), years: p.years, M: p.M, F: p.F };
 }
 
 // ---------------------------------------------------------------------------

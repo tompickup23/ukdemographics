@@ -131,6 +131,7 @@ const prose = pyramid.prose ?? pyramid.name;
     <figure class="ap-figure">
       <div class="ap-plot" data-ap="plot" style={`aspect-ratio: ${PYRAMID_GEOMETRY.width} / ${PYRAMID_GEOMETRY.height}`} set:html={svg} />
       <ChartActions source={source.line} sourceUrl={source.landing} imageHref={pyramidImagePath(pyramid.code)} />
+      <p class="ap-source-other" data-ap="source-other" hidden></p>
     </figure>
 
     <div class="ap-panel">
@@ -244,6 +245,9 @@ const prose = pyramid.prose ?? pyramid.name;
   .age-pyramid .ap-figure { margin: 0; min-width: 0; }
   /* ChartActions fades its source line to 70 per cent, which fails contrast; here it is shown at full strength. */
   .age-pyramid .ap-figure .chart-source { opacity: 1; }
+  /* The second source, for another area from a different table: under the first, at the same size. */
+  .age-pyramid .ap-source-other { margin: 0.25rem 0 0; font-size: 0.8rem; color: var(--text-muted); }
+  .age-pyramid .ap-source-other[hidden] { display: none; }
   /* The box holds its shape before and after script runs, so nothing shifts. */
   .age-pyramid .ap-plot { max-width: 34rem; margin: 0 auto; }
   .age-pyramid .ap-plot svg { display: block; width: 100%; height: 100%; touch-action: pan-y; }

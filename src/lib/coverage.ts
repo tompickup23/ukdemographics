@@ -75,6 +75,15 @@ export function formatObservedCouncilCount(noun = "councils"): string {
 }
 
 /**
+ * The menu line under "Places": the full profiles for England and Wales and the
+ * shorter population and age pages for Scotland and Northern Ireland, kept apart so
+ * the 43 are not read as full profiles. Short enough for the mobile menu.
+ */
+export function formatPlacesMenuLine(): string {
+  return `${PLACE_COUNT} full profiles; ${UK_ONLY_COUNCIL_COUNT} in Scotland and NI, population and age`;
+}
+
+/**
  * The count with its denominator, "632 of 650" plus the noun. The denominator
  * is always shown, because 632 on its own reads as a claim to cover every seat.
  */

@@ -38,6 +38,7 @@ import {
   ukCouncilsByCountry
 } from "../src/lib/uk-councils";
 import { ukPopulationQuestion } from "../src/lib/population-question";
+import { AREA_TITLE_MAX, fitTitle, plainTitleForms } from "../src/lib/area-headline";
 import { NORTHERN_IRELAND, SCOTLAND, allCouncils } from "../src/lib/areas/registry";
 import { OBSERVED_COUNCIL_COUNT, PLACE_COUNT, UK_ONLY_COUNCIL_COUNT, formatObservedCouncilCount } from "../src/lib/coverage";
 import { getPublicPlaceAreas, slugifyAreaName, ukCouncilPagePaths } from "../src/lib/site";
@@ -207,13 +208,28 @@ describe("Scottish and Northern Irish councils: the words", () => {
     expect(UK_COUNCIL_TOTAL_SOURCE_LINE).toBe("ONS, Population estimates, detailed time series 2011 to 2025, United Kingdom, table MYEB3, published 1 October 2026");
     expect(UK_COUNCIL_PYRAMID_SOURCE.table).toBe("MYEB1");
     for (const c of ukCouncils()) {
-      // As areaTitle() in area-headline.ts: within 85 characters where any form fits, else the
-      // plain "<name> population: <n> at mid-<year>" (Armagh City, Banbridge and Craigavon, 86).
-      const bare = `${c.name} population: ${headlineFigure(c)} | UK Demographics`;
-      if (bare.length <= 85) expect(councilTitle(c).length, c.name).toBeLessThanOrEqual(85);
-      else expect(councilTitle(c)).toBe(bare);
+      // Within 85 characters with the suffix for every council: the plain forms of
+      // plainTitleForms() in area-headline.ts take a long name below the limit.
+      expect(councilTitle(c).length, c.name).toBeLessThanOrEqual(AREA_TITLE_MAX);
       expect(councilTitle(c).startsWith(`${c.name} population: `)).toBe(true);
       expect(councilTitle(c) + leadSentence(c)).not.toMatch(DASHES);
+    }
+  });
+
+  it("gives Armagh City, Banbridge and Craigavon, the longest name, a title within 85 characters", () => {
+    const a = ukCouncil("N09000002");
+    expect(councilTitle(a)).toBe("Armagh City, Banbridge and Craigavon population: 223,044, mid-2025 | UK Demographics");
+    expect(councilTitle(a).length).toBe(84);
+  });
+
+  it("keeps a title within 85 characters for every one of the 361 councils, whatever its figure", () => {
+    const councils = allCouncils();
+    expect(councils.length).toBe(361);
+    for (const c of councils) {
+      // The widest figure a council could have, seven digits; the name is never cut.
+      const t = fitTitle(plainTitleForms(c.name, 9_999_999, 2025));
+      expect(t.length, c.name).toBeLessThanOrEqual(AREA_TITLE_MAX);
+      expect(t.startsWith(`${c.name} population`), c.name).toBe(true);
     }
   });
 

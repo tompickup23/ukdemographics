@@ -39,6 +39,7 @@ import {
 import { NORTHERN_IRELAND, SCOTLAND, getCouncil } from "./areas/registry";
 import { canReport } from "./areas/dataset-coverage";
 import { slugifyAreaName } from "./site";
+import { fitTitle, plainTitleForms } from "./area-headline";
 import rawUk from "../data/live/age-pyramids-uk.json";
 
 export const UK_COUNCILS_DATASET = "age-pyramids-uk";
@@ -186,14 +187,14 @@ export function leadSentence(c: UkCouncil): string {
   return `${c.name} population: ${headlineFigure(c)}, ONS's estimate of the people who usually live there (${UK_COUNCIL_TOTAL_SOURCE_LINE}).`;
 }
 
-/** The title, within the site's 85 characters with the suffix where a tail fits. */
+/**
+ * The title, within the site's 85 characters with the suffix: the fullest form that fits,
+ * then the plain forms every area title falls back to (plainTitleForms() in area-headline.ts).
+ */
 export function councilTitle(c: UkCouncil): string {
+  const latest = c.series[c.series.length - 1];
   const head = `${c.name} population: ${headlineFigure(c)}`;
-  const suffix = " | UK Demographics";
-  for (const tail of [", age and change since 2011", ", age since 2011", ""]) {
-    if ((head + tail + suffix).length <= 85) return head + tail + suffix;
-  }
-  return head + suffix;
+  return fitTitle([`${head}, age and change since 2011`, `${head}, age since 2011`, ...plainTitleForms(c.name, latest.population, latest.year)]);
 }
 
 /** Age bands as on the England and Wales place pages: 0 to 17, 18 to 64, 65 and over. */

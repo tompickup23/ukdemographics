@@ -22,6 +22,13 @@ import {
   shareRows,
   shareScaleWith,
   UK_COUNCIL_CODES,
+  SOURCE_LINE_FONT,
+  SOURCE_LINE_ROOM,
+  pyramidHowSentences,
+  renderPyramidSvg,
+  sourceOf,
+  sourceShortOf,
+  textWidth,
 } from "../src/lib/age-pyramid";
 import { PLACE_COUNT } from "../src/lib/coverage";
 
@@ -174,5 +181,68 @@ describe("follow a cohort", () => {
 
   it("refuses an empty span", () => {
     expect(() => cohortInYear(burnley, { bornFrom: 2000, bornTo: 2000 }, L)).toThrow();
+  });
+});
+
+describe("compare with an area from a different table: both sources named", () => {
+  const SCOTLAND = "S92000003";
+  const GLASGOW = "S12000049";
+  const ewDay = raw.source.published.match(/\d{1,2} [A-Z][a-z]+ \d{4}/)[0];
+  const ukDay = rawUk.source.published.match(/\d{1,2} [A-Z][a-z]+ \d{4}/)[0];
+
+  it("gives each edition and table its own short source, with the publication date", () => {
+    expect(sourceShortOf(pyramidFor(BURNLEY)!)).toBe(`table MYEB1, published ${ewDay}`);
+    expect(sourceShortOf(pyramidFor(SCOTLAND)!)).toBe(`United Kingdom, table MYEB4, published ${ukDay}`);
+    expect(sourceShortOf(pyramidFor(GLASGOW)!)).toBe(`United Kingdom, table MYEB1, published ${ukDay}`);
+    for (const code of [BURNLEY, SCOTLAND, GLASGOW]) {
+      const p = pyramidFor(code)!;
+      expect(pyramidJson(code).sourceShort).toBe(sourceShortOf(p));
+      expect(pyramidJson(code).source).toBe(sourceOf(p).line);
+      expect(pyramidClientData(p).sourceShort).toBe(sourceShortOf(p));
+    }
+  });
+
+  it("ships the chart's source lines with hooks the script rewrites, and fits every pair of compare lines", () => {
+    const svg = renderPyramidSvg(pyramidFor(SCOTLAND)!, { year: PYRAMID_LATEST_YEAR, compareYear: PYRAMID_BASE_YEAR });
+    expect(svg).toContain('data-ap="source-1">Source: ONS population estimates, detailed time series,</text>');
+    expect(svg).toContain(`data-ap="source-2">United Kingdom, table MYEB4, published ${ukDay}.</text>`);
+    // The script's line is "Bars: ONS, <short>." or "Dashed: ONS, <short>.", shrunk only past
+    // the room; at the longest short source it stays within half a point of the shipped size.
+    const longest = Math.max(...[BURNLEY, SCOTLAND, GLASGOW].map((c) => `Dashed: ONS, ${sourceShortOf(pyramidFor(c)!)}.`.length,
+      ...[BURNLEY, SCOTLAND, GLASGOW].map((c) => `Bars: ONS, ${sourceShortOf(pyramidFor(c)!)}.`.length)));
+    const fitted = Math.min(SOURCE_LINE_FONT, Math.floor((SOURCE_LINE_ROOM / (longest * 0.56)) * 10) / 10);
+    expect(textWidth("x".repeat(longest), fitted)).toBeLessThanOrEqual(SOURCE_LINE_ROOM);
+    expect(fitted).toBeGreaterThanOrEqual(SOURCE_LINE_FONT - 0.5);
+  });
+
+  it("says what is drawn above the chart, for people, share, outline and another area", () => {
+    const Y = PYRAMID_LATEST_YEAR, B = PYRAMID_BASE_YEAR;
+    expect(pyramidHowSentences({ measure: "people", year: Y, outlineYear: B, area: null })).toEqual([
+      "Each bar is the number of residents at one year of age, males on the left and females on the right.",
+      `The bars show mid-${Y} and the outline shows mid-${B}, so the gap between them is the change.`,
+    ]);
+    expect(pyramidHowSentences({ measure: "share", year: Y, outlineYear: null, area: null })).toEqual([
+      "Each bar shows the residents of one sex at one year of age as a share of all residents, males on the left and females on the right.",
+      `The bars show mid-${Y}, with no outline.`,
+    ]);
+    expect(pyramidHowSentences({ measure: "share", year: Y, outlineYear: B, area: "Burnley" })[1])
+      .toBe(`The bars show mid-${Y}, the solid outline shows mid-${B} and the dashed outline shows Burnley at mid-${Y}, each age as a share of its own residents.`);
+    expect(pyramidHowSentences({ measure: "share", year: Y, outlineYear: Y, area: "Burnley" })[1])
+      .toBe(`The bars show mid-${Y} and the dashed outline shows Burnley at mid-${Y}, each age as a share of its own residents.`);
+  });
+
+  it("keeps the page script's sentences and source lines in step with the library", () => {
+    const js = fs.readFileSync(path.resolve("public/scripts/age-pyramid.js"), "utf8");
+    for (const s of [
+      pyramidHowSentences({ measure: "people", year: 0, outlineYear: null, area: null })[0],
+      pyramidHowSentences({ measure: "share", year: 0, outlineYear: null, area: null })[0],
+      "so the gap between them is the change.",
+      ", with no outline.",
+      ", each age as a share of its own residents",
+      '"Bars: ONS, " + d.sourceShort',
+      '"Dashed: ONS, " + other.sourceShort',
+      "Source of the dashed outline for ",
+      '" Sources: bars, " + d.sourceLine + "; dashed outline, " + other.source',
+    ]) expect(js, s).toContain(s);
   });
 });

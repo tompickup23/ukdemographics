@@ -33,7 +33,8 @@ import {
   smallNumbersNote,
   UK_COUNCIL_CODES,
   isUkCouncil,
-  ukCouncilName
+  ukCouncilName,
+  pyramidHowSentences
 } from "../../../lib/age-pyramid";
 import { fitDescription } from "../../../lib/meta-description";
 import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, buildPlacePath, slugifyAreaName, type StructuredDataNode } from "../../../lib/site";
@@ -106,6 +107,8 @@ const structuredData: StructuredDataNode[] = [
     publisher: { "@id": `${SITE_URL}/#organization` }
   }
 ];
+// What the pyramid draws by default, in words the page script keeps in step with the controls.
+const how = pyramidHowSentences({ measure: "people", year: PYRAMID_LATEST_YEAR, outlineYear: PYRAMID_BASE_YEAR, area: null });
 ---
 
 {ukCouncilPage ? <UkPyramidPage code={code} /> : (
@@ -124,9 +127,9 @@ const structuredData: StructuredDataNode[] = [
       <p class="sub-place-link" data-place-link>
         The latest estimate, the Census and the rest of the profile: <a href={placePath}>{plainName} population</a>.
       </p>
-      <p class="pyramid-how">
-        Each bar is the number of residents at one year of age, males on the left and females on the right.
-        The bars show mid-{PYRAMID_LATEST_YEAR} and the outline shows mid-{PYRAMID_BASE_YEAR}, so the gap between them is the change.
+      <p class="pyramid-how" data-pyramid-how>
+        <span data-how="bars">{how[0]}</span>
+        <span data-how="outline">{how[1]}</span>
         These are ONS estimates of the people who usually live in {name}, not a projection.
       </p>
     </header>

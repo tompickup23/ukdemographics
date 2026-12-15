@@ -311,6 +311,51 @@
       cohortTo.setAttribute("aria-valuetext", "Born between mid-" + (state.cohort.to - state.cohort.width) + " and mid-" + state.cohort.to);
     }
 
+    /* The chart's two source lines, and the line under the chart. With another area from a
+       different table (MYEB1 beside MYEB4, or the England and Wales edition beside the UK
+       one), each names its own table and publication date; otherwise they stay as shipped. */
+    var source1 = q("source-1"), source2 = q("source-2");
+    var shipped = [source1 ? source1.textContent : "", source2 ? source2.textContent : ""];
+    function fitLine(node, text) {
+      node.textContent = text;
+      /* Kept in step with textWidth in src/lib/age-pyramid.ts: shrink only if the line would not fit. */
+      var size = Math.min(d.sourceFont, Math.floor((d.sourceRoom / (text.length * 0.56)) * 10) / 10);
+      node.setAttribute("font-size", size);
+    }
+    function drawSources(other) {
+      var below = q("source-other");
+      if (!source1 || !source2) return;
+      if (other) {
+        fitLine(source1, "Bars: ONS, " + d.sourceShort + ".");
+        fitLine(source2, "Dashed: ONS, " + other.sourceShort + ".");
+        if (below) { below.textContent = "Source of the dashed outline for " + proseOf(other) + ": " + other.source + "."; below.hidden = false; }
+      } else {
+        fitLine(source1, shipped[0]);
+        fitLine(source2, shipped[1]);
+        if (below) { below.textContent = ""; below.hidden = true; }
+      }
+    }
+
+    /* The sentences above the chart that say what is drawn. Kept in step with
+       pyramidHowSentences in src/lib/age-pyramid.ts. Only on a page with one pyramid. */
+    var howBox = document.querySelectorAll("[data-age-pyramid]").length === 1 ? document.querySelector("[data-pyramid-how]") : null;
+    function drawHow(outlineYear, other) {
+      if (!howBox) return;
+      var y = years[state.yi];
+      var bars = state.measure === "share"
+        ? "Each bar shows the residents of one sex at one year of age as a share of all residents, males on the left and females on the right."
+        : "Each bar is the number of residents at one year of age, males on the left and females on the right.";
+      var dashed = other ? proseOf(other) + " at mid-" + y + ", each age as a share of its own residents" : null;
+      var second;
+      if (outlineYear !== null && dashed) second = "The bars show mid-" + y + ", the solid outline shows mid-" + outlineYear + " and the dashed outline shows " + dashed + ".";
+      else if (dashed) second = "The bars show mid-" + y + " and the dashed outline shows " + dashed + ".";
+      else if (outlineYear !== null) second = "The bars show mid-" + y + " and the outline shows mid-" + outlineYear + ", so the gap between them is the change.";
+      else second = "The bars show mid-" + y + ", with no outline.";
+      var b = howBox.querySelector('[data-how="bars"]'), o = howBox.querySelector('[data-how="outline"]');
+      if (b) b.textContent = bars;
+      if (o) o.textContent = second;
+    }
+
     var drawnScale = null;
     function draw() {
       var yi = state.yi, y = years[yi];
@@ -351,7 +396,12 @@
         ? "Share of all residents at each single year of age (90+ is 90 and over)"
         : "People at each single year of age (90+ is 90 and over)");
       setText("svg-title", d.name + ": population by single year of age and sex, mid-" + y + (hasCompare ? " against mid-" + years[state.ci] : "") + (showArea ? ", with " + other.name + " as a dashed outline" : ""));
-      setText("svg-desc", "Back-to-back bars, males on the left and females on the right, with age rising upwards from 0. Mid-" + y + ": " + fmt(pop) + " residents, median age " + med.toFixed(1) + ". Source: ONS population estimates, detailed time series, table " + d.sourceTable + ".");
+      var twoSources = showArea && other.source !== d.sourceLine;
+      setText("svg-desc", "Back-to-back bars, males on the left and females on the right, with age rising upwards from 0. Mid-" + y + ": " + fmt(pop) + " residents, median age " + med.toFixed(1) + "." +
+        (showArea ? " Dashed outline: " + proseOf(other) + " at mid-" + y + ", each age as a share of its own residents." : "") +
+        (twoSources ? " Sources: bars, " + d.sourceLine + "; dashed outline, " + other.source + "." : " Source: " + d.sourceLine + "."));
+      drawSources(twoSources ? other : null);
+      drawHow(hasCompare ? years[state.ci] : null, showArea ? other : null);
       var words2 = areaWords(other, yi);
       if (words2 !== null) setText("area-out", words2);
       drawAreaTable(other, yi);
