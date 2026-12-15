@@ -12,8 +12,10 @@ import {
   OPEN_AGE,
   PYRAMID_BASE_YEAR,
   PYRAMID_GEOMETRY,
+  PYRAMID_HUB_PATH,
   PYRAMID_LATEST_YEAR,
   changeWords,
+  compareSuggestions,
   pyramidClientData,
   renderPyramidSvg,
   sourceOf,
@@ -50,6 +52,14 @@ const BANDS = [
 ] as const;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const startAge = 30;
+const suggestions = compareSuggestions(pyramid.code);
+// Follow a cohort: by default the people aged 20 to 29 at the latest year, born between
+// mid-(latest - 30) and mid-(latest - 20), who are on the chart in every year.
+const cohortTo = year - 20;
+const cohortWidth = 10;
+// The earliest end of a birth span that still has someone aged 89 or under in the first year.
+const cohortMin = base - (OPEN_AGE - 1);
+const prose = pyramid.prose ?? pyramid.name;
 ---
 
 <section class="age-pyramid" data-age-pyramid aria-label={`${pyramid.name} age pyramid`}>
@@ -72,10 +82,50 @@ const startAge = 30;
         {pyramid.years.map((y) => <option value={y} selected={y === base}>Mid-{y}</option>)}
       </select>
     </div>
-    <label class="ap-control ap-ew" data-ap="ew-wrap" hidden>
-      <input type="checkbox" data-ap="ew" /> England and Wales as a dashed outline
-    </label>
+    <div class="ap-control ap-area">
+      <label for="ap-area">Compare with area</label>
+      <select id="ap-area" data-ap="area">
+        <option value="">No other area</option>
+        {suggestions.map((s) => <option value={s.slug}>{s.name}</option>)}
+      </select>
+      {suggestions.map((s) => (
+        <button type="button" class="ap-button ap-suggest" data-ap="area-suggest" data-slug={s.slug} aria-pressed="false">{s.name}</button>
+      ))}
+      <a class="ap-area-link" data-ap="area-link" href="" hidden></a>
+    </div>
+    <fieldset class="ap-control ap-cohort">
+      <legend>Follow a cohort</legend>
+      <label class="ap-check"><input type="checkbox" data-ap="cohort" /> Mark people born in a span of years</label>
+      <div class="ap-cohort-pick" data-ap="cohort-pick" hidden>
+        <label for="ap-cohort-to">Born</label>
+        <input id="ap-cohort-to" type="range" min={cohortMin} max={year} step="1" value={cohortTo} data-ap="cohort-to" aria-valuetext={`Born between mid-${cohortTo - cohortWidth} and mid-${cohortTo}`} />
+        <output for="ap-cohort-to" data-ap="cohort-to-out">mid-{cohortTo - cohortWidth} to mid-{cohortTo}</output>
+        <label for="ap-cohort-width">Span</label>
+        <select id="ap-cohort-width" data-ap="cohort-width">
+          <option value="1">1 year</option>
+          <option value="5">5 years</option>
+          <option value="10" selected>10 years</option>
+        </select>
+      </div>
+    </fieldset>
   </div>
+
+  <div class="ap-live" data-ap="live">
+    <p class="ap-area-out" data-ap="area-out" role="status" aria-live="polite"></p>
+    <div class="ap-cohort-text" data-ap="cohort-text" hidden>
+      <p class="ap-cohort-out" data-ap="cohort-out" role="status" aria-live="polite"></p>
+      <p class="ap-note">
+        The marked bars are the people of those ages living in {prose} in the year shown, who are mostly but not all the same people from one year to the next, because people move in and out and some die.
+        The top bar counts everyone aged 90 and over together, so a cohort cannot be followed into it.
+      </p>
+    </div>
+  </div>
+
+  <p class="ap-compare-static" data-ap="compare-static">
+    To set this pyramid beside another area, open the pyramid for {suggestions.map((s, k) => (
+      <>{k > 0 && " or "}<a href={s.path}>{s.prose}</a></>
+    ))}, or for any council from <a href={`${PYRAMID_HUB_PATH}#pyramid-list-heading`}>the list of every population pyramid</a>.
+  </p>
 
   <div class="ap-layout">
     <figure class="ap-figure">
@@ -110,6 +160,7 @@ const startAge = 30;
         <label for="ap-age">Read one age</label>
         <input id="ap-age" type="range" min="0" max={OPEN_AGE} step="1" value={startAge} data-ap="age" />
         <output for="ap-age" data-ap="age-out" role="status" aria-live="polite">Age {startAge}: {n(pyramid.M[i][startAge])} males, {n(pyramid.F[i][startAge])} females</output>
+        <button type="button" class="ap-button ap-follow" data-ap="follow-age">Follow the people of this age</button>
       </div>
     </div>
   </div>
@@ -134,6 +185,17 @@ const startAge = 30;
     </div>
   </details>
 
+  <details class="ap-details" data-ap="area-details" hidden>
+    <summary>Table: <span data-ap="at-summary"></span></summary>
+    <div class="ap-scroll" tabindex="0" role="region" aria-label="Table of both areas, which scrolls sideways on a narrow screen">
+      <table class="ap-table">
+        <caption data-ap="at-caption"></caption>
+        <thead><tr data-ap="at-head"></tr></thead>
+        <tbody data-ap="at-body"></tbody>
+      </table>
+    </div>
+  </details>
+
   <script type="application/json" data-ap="data" is:inline set:html={JSON.stringify(pyramidClientData(pyramid))} />
 </section>
 
@@ -143,15 +205,31 @@ const startAge = 30;
   .age-pyramid { margin: var(--space-6, 1.5rem) 0; }
   /* The controls need script. BaseLayout sets `js` on the root element before the page is laid out,
      so they take their space at first paint and nothing shifts when the chart script starts. */
-  .age-pyramid .ap-controls, .age-pyramid .ap-reader { display: none; }
+  .age-pyramid .ap-controls, .age-pyramid .ap-reader, .age-pyramid .ap-live { display: none; }
+  .js .age-pyramid .ap-live { display: block; }
+  .js .age-pyramid .ap-compare-static { display: none; }
+  .age-pyramid .ap-compare-static { max-width: 46rem; font-size: 0.95rem; }
   .js .age-pyramid .ap-controls { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; margin: 0 0 1rem; padding: 0.75rem 1rem; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius); }
   .js .age-pyramid .ap-reader { display: block; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
   .age-pyramid .ap-control { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; padding: 0; border: 0; min-width: 0; font-size: 0.95rem; }
   .age-pyramid .ap-control[hidden] { display: none; }
   .age-pyramid .ap-control > label, .age-pyramid .ap-control legend, .age-pyramid .ap-reader > label { font-weight: 600; color: var(--text); }
   .age-pyramid .ap-measure legend { float: left; padding: 0; margin-right: 0.5rem; }
-  .age-pyramid .ap-measure label, .age-pyramid .ap-ew { font-weight: 400; display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; }
+  .age-pyramid .ap-measure label, .age-pyramid .ap-check { font-weight: 400; display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; }
   .age-pyramid .ap-year { flex: 1 1 18rem; }
+  .age-pyramid .ap-area select { max-width: 100%; min-width: 0; flex: 1 1 12rem; }
+  .age-pyramid .ap-area-link { flex-basis: 100%; font-size: 0.9rem; }
+  .age-pyramid .ap-area-link[hidden], .age-pyramid [data-ap="cohort-pick"][hidden], .age-pyramid [data-ap="cohort-text"][hidden], .age-pyramid .ap-details[hidden] { display: none; }
+  .age-pyramid .ap-button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .age-pyramid .ap-cohort { flex: 1 1 100%; }
+  .age-pyramid .ap-cohort legend { float: left; padding: 0; margin-right: 0.5rem; }
+  .age-pyramid .ap-cohort-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; flex: 1 1 100%; }
+  .age-pyramid .ap-cohort-pick > label { font-weight: 600; color: var(--text); }
+  .age-pyramid .ap-cohort-pick output { min-width: 9.5rem; }
+  .age-pyramid .ap-live { max-width: 46rem; }
+  .age-pyramid .ap-live p { margin: 0 0 0.6rem; }
+  .age-pyramid .ap-area-out:empty { display: none; }
+  .age-pyramid .ap-follow { margin-top: 0.5rem; }
   .age-pyramid input[type="range"] { flex: 1 1 9rem; min-width: 0; min-height: 44px; accent-color: var(--accent); }
   .age-pyramid .ap-reader input[type="range"] { display: block; width: 100%; }
   .age-pyramid output { font-variant-numeric: tabular-nums; font-weight: 600; }
@@ -160,7 +238,7 @@ const startAge = 30;
   .age-pyramid select, .age-pyramid .ap-button { min-height: 44px; padding: 0.3rem 0.8rem; font: inherit; color: var(--text); background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
   .age-pyramid .ap-button { cursor: pointer; font-weight: 600; min-width: 4.5rem; }
   .age-pyramid .ap-button:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
-  .age-pyramid :is(input, select, button, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .age-pyramid :is(input, select, button, summary, a, .ap-scroll):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .age-pyramid .ap-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
   .age-pyramid .ap-figure { margin: 0; min-width: 0; }
@@ -177,7 +255,9 @@ const startAge = 30;
   .age-pyramid .ap-grid { stroke: var(--border); }
   .age-pyramid .ap-outline, .age-pyramid .ap-key-line { stroke: var(--text); }
   .age-pyramid .ap-cursor { fill: var(--text); }
-  .age-pyramid.ap-js [data-ap-bar] { transition: x 0.35s ease-out, width 0.35s ease-out; }
+  .age-pyramid [data-ap-bar].ap-dim { opacity: 0.28; }
+  .age-pyramid .ap-cohort-mark { stroke: var(--text); fill: none; }
+  .age-pyramid.ap-js [data-ap-bar] { transition: x 0.35s ease-out, width 0.35s ease-out, opacity 0.35s ease-out; }
   @media (prefers-reduced-motion: reduce) {
     .age-pyramid.ap-js [data-ap-bar] { transition: none; }
   }
@@ -205,6 +285,6 @@ const startAge = 30;
     .age-pyramid .ap-plot { margin: 0; }
   }
   @media print {
-    .age-pyramid .ap-controls, .age-pyramid .ap-reader { display: none !important; }
+    .age-pyramid .ap-controls, .age-pyramid .ap-reader, .age-pyramid .ap-follow { display: none !important; }
   }
 </style>

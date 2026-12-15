@@ -46,11 +46,10 @@ test.describe("age pyramid", () => {
     // The figures in the picture and beside it agree.
     await expect(svg.locator('[data-ap="sub-now"]')).toHaveText(`Bars: mid-${first}, ${await population.textContent()} residents`);
 
-    // Share of population: a percentage axis, and England and Wales becomes available.
-    await expect(root.locator('[data-ap="ew-wrap"]')).toBeHidden();
+    // Share of population: a percentage axis. England and Wales is one of the suggested areas.
     await root.getByLabel("Share of population").check();
     expect((await ticks()).every((t) => t.endsWith("%"))).toBe(true);
-    await root.locator('[data-ap="ew"]').check();
+    await root.getByRole("button", { name: "England and Wales" }).click();
     await expect(svg.locator('[data-ap="ew-M"]')).not.toHaveAttribute("d", "");
     await expect(svg.locator('[data-ap="sub-ew"]')).toHaveText(new RegExp(`^Dashed: England and Wales, mid-${first}`));
 
@@ -59,6 +58,126 @@ test.describe("age pyramid", () => {
     await page.keyboard.press("End");
     await expect(root.locator('[data-ap="age-out"]')).toHaveText(new RegExp(`^Aged 90 and over at mid-${first}: [\\d,]+ males, [\\d,]+ females`));
 
+    expect(await overflow(page)).toBeLessThanOrEqual(2);
+  });
+
+  test("compares with another area, as shares, and keeps the choice in the address", async ({ page }) => {
+    await stabilizePage(page);
+    await page.goto(`${BURNLEY}?compare=england-and-wales`, { waitUntil: "networkidle" });
+    await disableMotion(page);
+    const root = page.locator("[data-age-pyramid]");
+    const svg = root.locator("svg.ap-svg");
+    const area = root.locator("#ap-area");
+    const out = root.locator('[data-ap="area-out"]');
+    const year = root.locator("#ap-year");
+    const latest = await year.getAttribute("max");
+    const first = await year.getAttribute("min");
+
+    // The address names the area: it is chosen, drawn as a share, and stated in words.
+    await expect(area).toHaveValue("england-and-wales");
+    await expect(root.getByLabel("Share of population")).toBeChecked();
+    await expect(root.getByRole("button", { name: "England and Wales" })).toHaveAttribute("aria-pressed", "true");
+    await expect(svg.locator('[data-ap="ew-M"]')).not.toHaveAttribute("d", "");
+    await expect(out).toHaveText(new RegExp(`^Bars: Burnley at mid-${latest}, each age as a share of its ${await root.locator('[data-ap="r-pop"]').textContent()} residents, median age [\\d.]+\\. Dashed outline: England and Wales at mid-${latest}`));
+    await expect(root.getByRole("link", { name: "Open the pyramid for England and Wales" })).toHaveAttribute("href", "/population-pyramids/");
+
+    // The table of both areas follows the slider.
+    const details = root.locator('[data-ap="area-details"]');
+    await expect(details).toBeVisible();
+    await details.locator("summary").click();
+    await expect(details.locator("tbody tr")).toHaveCount(91);
+    await expect(details.locator("thead th")).toHaveText(["Age", "Burnley males", "Burnley females", "England and Wales males", "England and Wales females"]);
+    await year.focus();
+    await page.keyboard.press("Home");
+    await expect(out).toContainText(`England and Wales at mid-${first}`);
+    await expect(details.locator("summary")).toContainText(`mid-${first}`);
+
+    // The picker lists every area A to Z, never by a value, and not Burnley itself.
+    const names = (await area.locator("option").allTextContents()).slice(1);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+    expect(names).not.toContain("Burnley");
+    expect(names).toContain("Scotland");
+
+    // A council with a larger single cell widens the share scale, which then covers its outline.
+    const ticks = () => svg.locator(".ap-tick").allTextContents();
+    const before = await ticks();
+    await area.selectOption({ label: "Exeter" });
+    await expect(page).toHaveURL(/\?compare=exeter$/);
+    await expect(svg.locator('[data-ap="sub-ew"]')).toHaveText(`Dashed: Exeter, mid-${first}`);
+    await expect.poll(ticks).not.toEqual(before);
+    const xs = (await svg.locator('[data-ap="ew-M"]').getAttribute("d"))!.match(/[ML](-?[\d.]+) /g)!.map((m) => Number(m.slice(1)));
+    expect(Math.min(...xs)).toBeGreaterThanOrEqual(25);
+
+    // People mode hides the outline and says why; the choice stays.
+    await root.getByLabel("People", { exact: true }).check();
+    await expect(svg.locator('[data-ap="ew-M"]')).toHaveAttribute("d", "");
+    await expect(out).toContainText("drawn only as a share of population");
+
+    // Round trip: a reload restores the choice, and "No other area" clears the address.
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(area).toHaveValue("exeter");
+    await area.selectOption("");
+    await expect(page).not.toHaveURL(/compare=/);
+    await expect(out).toHaveText("");
+    await expect(details).toBeHidden();
+
+    // A name that is not an area is ignored.
+    await page.goto(`${BURNLEY}?compare=nowhere`, { waitUntil: "networkidle" });
+    await expect(area).toHaveValue("");
+    await expect(svg.locator('[data-ap="ew-M"]')).toHaveAttribute("d", "");
+    expect(await overflow(page)).toBeLessThanOrEqual(2);
+  });
+
+  test("follows a cohort through the years and cannot follow it into 90 and over", async ({ page }) => {
+    await stabilizePage(page);
+    await page.goto(BURNLEY, { waitUntil: "networkidle" });
+    await disableMotion(page);
+    const root = page.locator("[data-age-pyramid]");
+    const svg = root.locator("svg.ap-svg");
+    const year = root.locator("#ap-year");
+    const latest = Number(await year.getAttribute("max"));
+    const first = Number(await year.getAttribute("min"));
+    const out = root.locator('[data-ap="cohort-out"]');
+    const marked = svg.locator("[data-ap-bar]:not(.ap-dim)");
+
+    await expect(root.locator('[data-ap="cohort-text"]')).toBeHidden();
+    await root.getByLabel("Mark people born in a span of years").check();
+    // Default: a ten-year band, aged 20 to 29 in the latest year.
+    await expect(out).toHaveText(new RegExp(`^People born between mid-${latest - 30} and mid-${latest - 20} were aged 20 to 29 at mid-${latest}: [\\d,]+ residents\\. At mid-${first}, the first year shown, they were aged ${20 - (latest - first)} to ${29 - (latest - first)}: [\\d,]+ residents\\.$`));
+    await expect(marked).toHaveCount(20);
+    await expect(svg.locator('[data-age="25"][data-ap-bar="M"]')).not.toHaveClass(/ap-dim/);
+    await expect(root.locator('[data-ap="cohort-text"] .ap-note')).toContainText("mostly but not all the same people");
+
+    // The mark moves with the slider: one year back, one year younger.
+    await year.focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(out).toContainText(`aged 19 to 28 at mid-${latest - 1}`);
+    await expect(svg.locator('[data-age="29"][data-ap-bar="M"]')).toHaveClass(/ap-dim/);
+    await expect(svg.locator('[data-age="19"][data-ap-bar="F"]')).not.toHaveClass(/ap-dim/);
+
+    // The size in the text is the sum of the table rows for those ages.
+    await page.keyboard.press("End");
+    const table = await root.locator('[data-ap="t-body"] tr').evaluateAll((rows) => rows.map((r) => Number(r.lastElementChild!.textContent!.replace(/,/g, ""))));
+    const size = table.slice(20, 30).reduce((a, b) => a + b, 0);
+    await expect(out).toContainText(`: ${size.toLocaleString("en-GB")} residents.`);
+
+    // Moving the band to the oldest span: in the latest year all are 90 or over.
+    const band = root.locator("#ap-cohort-to");
+    await band.focus();
+    await page.keyboard.press("Home");
+    await expect(out).toContainText(`were all 90 or over at mid-${latest}, so they cannot be followed.`);
+    await expect(marked).toHaveCount(0);
+    await expect(out).toContainText(`At mid-${first}, the first year shown, they were aged 89:`);
+
+    // One bar, from the age reader.
+    await root.locator("#ap-age").fill("40");
+    await root.getByRole("button", { name: "Follow the people of this age" }).click();
+    await expect(root.locator("#ap-cohort-width")).toHaveValue("1");
+    await expect(out).toContainText(`were aged 40 at mid-${latest}`);
+    await expect(marked).toHaveCount(2);
+    await root.locator("#ap-age").fill("90");
+    await root.getByRole("button", { name: "Follow the people of this age" }).click();
+    await expect(root.locator('[data-ap="age-out"]')).toHaveText("The 90 and over bar counts every age from 90 up together, so it cannot be followed.");
     expect(await overflow(page)).toBeLessThanOrEqual(2);
   });
 
@@ -88,9 +207,19 @@ test.describe("age pyramid", () => {
     await expect(root.locator("svg.ap-svg [data-ap-bar]")).toHaveCount(182);
     await expect(root.locator('svg.ap-svg [data-ap="outline-M"]')).not.toHaveAttribute("d", "");
     await expect(root.locator('[data-ap="r-pop"]')).toHaveText(/^[\d,]+$/);
-    await root.locator(".ap-details summary").click();
-    await expect(root.locator(".ap-table tbody tr")).toHaveCount(91);
+    await root.locator('.ap-details:not([data-ap="area-details"]) summary').click();
+    await expect(root.locator('[data-ap="t-body"] tr')).toHaveCount(91);
+    await expect(root.locator('[data-ap="area-details"]')).toBeHidden();
     await expect(page.locator("[data-pyramid-answer]")).toContainText(await root.locator('[data-ap="r-pop"]').innerText());
+    // The comparison and cohort controls need script; a plain sentence links to other pyramids instead.
+    await expect(root.locator('[data-ap="live"]')).toBeHidden();
+    const plain = root.locator('[data-ap="compare-static"]');
+    await expect(plain).toBeVisible();
+    await expect(plain.getByRole("link", { name: "England and Wales" })).toHaveAttribute("href", "/population-pyramids/");
+    await expect(plain.getByRole("link", { name: "the United Kingdom" })).toHaveAttribute("href", "/places/united-kingdom/population-pyramid/");
+    // An address naming another area changes nothing with no script.
+    await page.goto(`${BURNLEY}?compare=england-and-wales`);
+    await expect(root.locator('svg.ap-svg [data-ap="ew-M"]')).toHaveAttribute("d", "");
     await context.close();
   });
 
@@ -123,12 +252,31 @@ test.describe("age pyramid", () => {
     }
   });
 
-  for (const path of [BURNLEY, "/places/cardiff/population-pyramid/", HUB]) {
-    test(`has no axe violations and no sideways scroll on ${path}`, async ({ page }) => {
+  for (const [path, colorScheme] of [
+    [BURNLEY, "light"], ["/places/cardiff/population-pyramid/", "light"], [HUB, "light"],
+    [`${BURNLEY}?compare=united-kingdom`, "light"], [`${BURNLEY}?compare=united-kingdom`, "dark"], [`${HUB}?compare=scotland`, "dark"]
+  ] as const) {
+    test(`has no axe violations and no sideways scroll on ${path} (${colorScheme})`, async ({ page }) => {
       await stabilizePage(page);
+      await page.emulateMedia({ colorScheme });
       await page.goto(path, { waitUntil: "networkidle" });
       await disableMotion(page);
-      await expect(page.locator("[data-age-pyramid]").first()).toHaveClass(/ap-js/);
+      const root = page.locator("[data-age-pyramid]").first();
+      await expect(root).toHaveClass(/ap-js/);
+      if (path.includes("compare=")) {
+        await expect(root.locator('[data-ap="area-out"]')).toContainText("Dashed outline");
+        await root.getByLabel("Mark people born in a span of years").check();
+        await expect(root.locator('[data-ap="cohort-out"]')).not.toBeEmpty();
+        await root.locator('[data-ap="area-details"] summary').click();
+        // Opening the table scrolls the page; put it back so no control sits under the sticky header.
+        await page.evaluate(() => window.scrollTo(0, 0));
+      }
+      // Every piece of text the new controls add is at least 12 px.
+      const small = await root.evaluate((el) => [...el.querySelectorAll(".ap-controls *, .ap-live *, .ap-reader *, .ap-details *")]
+        .filter((n) => n.childNodes.length && [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent!.trim()) && (n as HTMLElement).offsetParent !== null)
+        .filter((n) => parseFloat(getComputedStyle(n).fontSize) < 12)
+        .map((n) => `${n.tagName} ${n.textContent!.trim().slice(0, 30)}`));
+      expect(small).toEqual([]);
       const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
       expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join("; ")}`)).toEqual([]);
       expect(await overflow(page)).toBeLessThanOrEqual(2);

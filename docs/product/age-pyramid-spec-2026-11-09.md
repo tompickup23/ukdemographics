@@ -6,13 +6,25 @@ Written 9 November 2026. Nothing in this document is built. It is a brief for on
 
 The first release is built on branch `feat/age-pyramids-2026-11-09`: the data file and its script, the chart with no script, the year slider, play, the people and share switch, the comparison outline, the England and Wales outline, an age reader, the hub, the CSV files and the sitemap entries. Where the build differs from the sections below:
 
-- **Cohort follow is not built.** Section 6 describes it and section 12 puts it in its own PR. The age reader it will build on is in place.
+- **Cohort follow is not built.** Section 6 describes it and section 12 puts it in its own PR. The age reader it will build on is in place. (Built on 14 December 2026; see below.)
 - **The CSV carries `source_id`, not a source sentence.** A sentence on each of 2,730 rows made every file 325 KB and the set 103 MB. With the id of the row in `/data/sources.csv` each file is 125 KB and the set 42 MB.
 - **The dates line is written from the data file**, not through `SectionDates`. `tests/section-dates.test.ts` holds that register to the sections of the place page.
 - **The sources row is added in `src/pages/data/sources.csv.ts`**, not in `SOURCES`, because `SOURCES` also writes the place page citation and place pages must not change inside the re-measure window.
 - **Links in.** `/maps/` and `/national/` each gained one line linking to the hub. No place page changed. The link from each place page waits for the 5 December read (decision 4).
 - **The decisions in section 11 are recorded under "Decisions taken on 10 November 2026" below.**
 - **Median age agrees with ONS table MYE6 for all 318 councils and for England and Wales** to the one decimal place ONS publishes, so the open question in section 4 is closed.
+
+## Built on 14 December 2026: compare with another area, and follow a cohort
+
+Two follow-ups from the ideas pack of 14 December 2026, I563 and I1004 (register R617), in one draft PR. Both run in `public/scripts/age-pyramid.js`; the arithmetic is in `src/lib/age-pyramid.ts` (`shareRows`, `largestShare`, `shareScaleWith`, `cohortInYear`, `cohortFirstYear`) with tests in `tests/age-pyramid-compare-cohort.test.ts` that re-read every value from the data files.
+
+- **Compare with area.** A picker on every pyramid (the 318 councils, the hub's England and Wales, and the UK, Great Britain, Scotland and Northern Ireland pages) lists every other area with a pyramid A to Z, with England and Wales and the United Kingdom as two fixed suggestions beside it (on the hub, the United Kingdom and Great Britain). The chosen area is drawn as a dashed outline over the bars for the year on the slider, each age as a share of that area's own residents. Choosing one switches the chart to share of population; in people mode the outline is hidden and the page says why. The share scale stays fixed across years and widens only if the other area has a larger single cell than this area and England and Wales (Exeter, for example). A polite live line states both areas, the year, each area's residents and median age, and a table gives both areas' shares at every age for that year. The address carries `?compare=<slug>`, so a comparison can be linked; a slug that is not an area is ignored.
+- **It replaces the "England and Wales as a dashed outline" checkbox,** which did the same thing for one area. England and Wales is the first suggestion.
+- **Data.** Each area has one compact file, `/data/pyramids/<slug>.json` (every year, sex and single year of age, and its source line), fetched only when a reader picks that area, and the picker reads `/data/pyramids/areas.json`. No page carries another area's figures. `/data/pyramids/england-and-wales.json` keeps its address.
+- **Follow a cohort.** A checkbox marks the people born in a span of years, ten by default (aged 20 to 29 in the latest year), moved with a slider and set to 1, 5 or 10 years; "Follow the people of this age" in the age reader marks one bar. Bars outside the cohort are dimmed and a bracket marks its rows. A live line gives its size in the year shown and in the first year any of it can be counted, with the ages counted in each. The page says: "The marked bars are the people of those ages living in {area} in the year shown, who are mostly but not all the same people from one year to the next, because people move in and out and some die." Members aged 90 or over are left out and the line says so; the 90 and over bar cannot be followed.
+- **With no script** the page is as before, with one added sentence linking to the suggested areas' pyramids and the hub's A to Z list.
+
+**Left for later:** the cohort is not kept in the address; comparing two areas side by side rather than as an outline (section 10, item 3); counties, regions and grouped areas still have no pyramid, so they are not in the picker; the SVG key lines are 10.5 units, about 10.4 px at 390 px wide, as before this change.
 
 ## Decisions taken on 10 November 2026
 
