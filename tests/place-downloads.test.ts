@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { COLUMNS, SOURCES, placeCodes, placeCsvPath, placeRows, toCsv } from "../src/lib/place-downloads";
+import { CENTRAL_ONLY_YEAR, COLUMNS, SOURCES, placeCodes, placeCsvPath, placeRows, toCsv } from "../src/lib/place-downloads";
+import { publishableValue } from "../src/lib/projection-plausibility";
+import { RANGE_GROUPS } from "../src/lib/projection-ranges";
 import { PLACE_COUNT } from "../src/lib/coverage";
 import rawMye from "../src/data/live/population-estimates.json";
 import rawProjections from "../src/data/live/ethnic-projections.json";
@@ -24,10 +26,17 @@ describe("place CSV downloads", () => {
       expect(rows.length).toBeGreaterThan(20);
       for (const r of rows) {
         if (r.measure === "projected_ethnic_group_share") {
-          // The one projection: 2031 and 2041 only, each with its range (src/lib/projection-ranges.ts).
+          // The one projection: 2031 and 2041, each with its range (src/lib/projection-ranges.ts),
+          // and the central 2051 share the place page shows, with no range.
           expect(r.source_id).toBe("ukd-projection-ranges");
-          expect(["2031 projection", "2041 projection"]).toContain(r.period);
-          const { low, high } = r as typeof r & { low: number; high: number };
+          expect(["2031 projection", "2041 projection", "2051 projection"]).toContain(r.period);
+          const { low, high } = r as typeof r & { low?: number; high?: number };
+          if (r.period === "2051 projection") {
+            expect(low).toBeUndefined();
+            expect(high).toBeUndefined();
+            expect(String(r.source_locator)).toMatch(/;level=none;range=none$/);
+            continue;
+          }
           expect(Number(low)).toBeLessThanOrEqual(Number(r.value));
           expect(Number(r.value)).toBeLessThanOrEqual(Number(high));
           continue;
@@ -50,6 +59,24 @@ describe("place CSV downloads", () => {
       expect(groups).toHaveLength(6);
       expect(groups.reduce((s, r) => s + Number(r.value), 0)).toBe(c.total_population);
     }
+  });
+
+  it("gives the central 2051 share for six groups wherever the place page shows 2051, and only there", () => {
+    const areas = (rawProjections as unknown as { areas: Record<string, Parameters<typeof publishableValue>[0] & { projections: Record<string, Record<string, number>> }> }).areas;
+    let withheld = 0;
+    for (const code of placeCodes()) {
+      const rows = placeRows(code).filter((r) => r.period === `${CENTRAL_ONLY_YEAR} projection`);
+      const shown = publishableValue(areas[code], CENTRAL_ONLY_YEAR, areas[code].projections[String(CENTRAL_ONLY_YEAR)]?.white_british);
+      if (shown == null) {
+        withheld++;
+        expect(rows, code).toEqual([]);
+        continue;
+      }
+      expect(rows.map((r) => r.value)).toEqual(RANGE_GROUPS.map((g) => areas[code].projections[String(CENTRAL_ONLY_YEAR)][g]));
+      expect(rows.find((r) => r.category === "White British")?.value).toBe(shown);
+    }
+    // Barnet, Enfield, Hackney and Haringey on model v8.1.
+    expect(withheld).toBe(4);
   });
 
   it("writes no dashes and no unquoted commas", () => {
