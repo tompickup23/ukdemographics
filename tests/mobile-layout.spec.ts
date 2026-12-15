@@ -6,7 +6,7 @@ import { disableMotion, measureLineCharts, stabilizePage } from "./layout-helper
 // stable element id we expect to be rendered on the page.
 const pages = [
   { name: "home", path: "/", h1Match: /how is your area changing/i },
-  { name: "places", path: "/places/", h1Match: /compare every area/i },
+  { name: "places", path: "/places/", h1Match: /every council in the uk/i },
   { name: "place-burnley", path: "/places/burnley/", h1Match: /Burnley/i },
   { name: "national", path: "/national/", h1Match: /National demographic/i },
   { name: "regional", path: "/regional/", h1Match: /Regional demographic/i },

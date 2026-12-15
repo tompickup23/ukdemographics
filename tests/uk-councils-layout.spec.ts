@@ -50,7 +50,8 @@ test.describe("Scottish and Northern Irish council pages", () => {
       const shown = latest[1].toLocaleString("en-GB");
       await expect(page.locator("[data-ukc-lead]")).toContainText(`${shown} at mid-${latest[0]}`);
       await expect(page.locator("[data-ukc-lead]")).toContainText("table MYEB3");
-      await expect(page).toHaveTitle(new RegExp(`population: ${shown} at mid-${latest[0]}`));
+      // A long name takes the compact form, so the title keeps within 85 characters.
+      await expect(page).toHaveTitle(new RegExp(`population: ${shown}(?: at|,) mid-${latest[0]}`));
       await expect(page.locator("[data-ukc-question]")).toContainText(`${shown} residents`);
       // The bands add up to the year's total, which is the table's.
       const all = await page.locator('[data-ukc-bands] tr[data-band="all"] td').nth(2).innerText();
