@@ -3,8 +3,8 @@
  *
  * Every entry comes from the list the pages themselves are built from, so a new page of
  * a kind already here is indexed without an edit: councils from getPublicPlaceAreas(),
- * regions and county council areas from change-areas.ts, combined authorities and
- * ceremonial counties from grouped-areas.ts, the four UK pyramid pages from
+ * regions and county council areas from change-areas.ts, combined authorities,
+ * ceremonial counties, metropolitan counties and police force areas from grouped-areas.ts, the four UK pyramid pages from
  * age-pyramid.ts, the Scottish and Northern Irish councils from uk-councils.ts, constituencies from pcon-data.ts and findings from the collection the
  * route passes in. A council's pyramid and population change pages, and a region's or
  * county's population change page, are held under the area as sub pages rather than as
@@ -23,7 +23,7 @@
 import rawRegistry from "../data/lookups/area-registry.json";
 import { countyPath } from "./counties";
 import { changeCounties, changeRegions } from "./change-areas";
-import { CEREMONIAL_INDEX_PATH, COMBINED_INDEX_PATH, ceremonialEntries, groupedAreas } from "./grouped-areas";
+import { CEREMONIAL_INDEX_PATH, COMBINED_INDEX_PATH, METRO_INDEX_PATH, POLICE_INDEX_PATH, ceremonialEntries, groupedAreas, setEntries } from "./grouped-areas";
 import { pyramidFor, summarise, UK_PYRAMID_CODES, UK_PYRAMID_SOURCE, ukPyramidName, ukPyramidPath } from "./age-pyramid";
 import { getAllPcons } from "./pcon-data";
 import { getPconPopulation, PCON_POPULATION_LABEL, PCON_POPULATION_PUBLISHED_DAY, PCON_POPULATION_SOURCE } from "./pcon-population";
@@ -46,6 +46,8 @@ export const SEARCH_TYPES: Record<string, string> = {
   "combined-authority": "Combined authority",
   "combined-county-authority": "Combined county authority",
   "ceremonial-county": "Ceremonial county",
+  "metropolitan-county": "Metropolitan county",
+  "police-force-area": "Police force area",
   "uk-pyramid": "Population pyramid",
   constituency: "Constituency",
   section: "Section",
@@ -74,6 +76,8 @@ export const STATIC_PAGES: StaticPage[] = [
   { path: "/places/counties/", name: "County council areas", type: "section", words: "counties county profiles" },
   { path: COMBINED_INDEX_PATH, name: "Combined authorities", type: "section", words: "combined county authorities mayoral" },
   { path: CEREMONIAL_INDEX_PATH, name: "Ceremonial counties", type: "section", words: "lieutenancy counties" },
+  { path: METRO_INDEX_PATH, name: "Metropolitan counties", type: "section", words: "metropolitan counties met county" },
+  { path: POLICE_INDEX_PATH, name: "Police force areas", type: "section", words: "police force areas forces" },
   { path: "/constituencies/", name: "Constituencies", type: "section", words: "westminster parliament seats mp election" },
   { path: "/findings/", name: "Findings", type: "section", words: "research articles analysis" },
   { path: "/population-pyramids/", name: "Population pyramids", type: "section", words: "age sex single year median age" },
@@ -204,7 +208,7 @@ export function buildSearchIndex(findings: readonly FindingInput[] = []): Search
   }
 
   for (const g of groupedAreas()) {
-    const type = g.kind === "ceremonial-county" ? "ceremonial-county" : g.kindWords === "combined county authority" ? "combined-county-authority" : "combined-authority";
+    const type = g.kind !== "combined-authority" ? g.kind : g.kindWords === "combined county authority" ? "combined-county-authority" : "combined-authority";
     const alt = [g.label, ...g.sameAs.map((s) => s.words.replace(/^the /, ""))];
     add({ path: g.path, name: g.name, type, where: "population change", alt, codes: [g.code], pop: summed(g.members) });
   }
@@ -215,6 +219,15 @@ export function buildSearchIndex(findings: readonly FindingInput[] = []): Search
     const host = entries.find((e) => e.path === c.shownOn.path || (e.sub?.includes("change") && `${e.path}${SEARCH_SUBS.change.suffix}` === c.shownOn.path));
     if (!host) throw new Error(`site-search: no entry shows the ceremonial county of ${c.name} (${c.shownOn.path})`);
     host.alt = [...new Set([...(host.alt ?? []), `ceremonial county of ${c.name}`])];
+    host.codes = [...(host.codes ?? []), c.code];
+  }
+
+  // Likewise a metropolitan county or police force area with no page of its own.
+  for (const c of setEntries()) {
+    if (c.shownOn.how === "own") continue;
+    const host = entries.find((e) => e.path === c.shownOn.path || (e.sub?.includes("change") && `${e.path}${SEARCH_SUBS.change.suffix}` === c.shownOn.path));
+    if (!host) throw new Error(`site-search: no entry shows ${c.words} (${c.shownOn.path})`);
+    host.alt = [...new Set([...(host.alt ?? []), c.words.replace(/^the /, "")])];
     host.codes = [...(host.codes ?? []), c.code];
   }
 

@@ -1392,6 +1392,350 @@
    }
   }
  },
+ "metropolitanCounties": {
+  "E11000001": {
+   "name": "Greater Manchester (Met County)",
+   "geography": "Metropolitan County",
+   "population": 3017590,
+   "ci95": null,
+   "allAgesCheck": 3017590,
+   "ageBands": {
+    "0-17": 672637,
+    "18-64": 1865362,
+    "65+": 479591
+   },
+   "medianAge": 37.2,
+   "components": {
+    "births": 32389,
+    "deaths": 25866,
+    "internalMigrationNet": -6693,
+    "internationalMigrationNet": 18094,
+    "other": -65
+   },
+   "revisions": {
+    "2022": {
+     "publishedJuly2025": 2919285,
+     "revisedJuly2026": 2916811
+    },
+    "2023": {
+     "publishedJuly2025": 2965612,
+     "revisedJuly2026": 2960274
+    },
+    "2024": {
+     "publishedJuly2025": 3009664,
+     "revisedJuly2026": 2999731
+    }
+   },
+   "series": {
+    "2011": 2685386,
+    "2012": 2700093,
+    "2013": 2714958,
+    "2014": 2733895,
+    "2015": 2756962,
+    "2016": 2784566,
+    "2017": 2804283,
+    "2018": 2823878,
+    "2019": 2847959,
+    "2020": 2856110,
+    "2021": 2869531,
+    "2022": 2916811,
+    "2023": 2960274,
+    "2024": 2999731,
+    "2025": 3017590
+   },
+   "locators": {
+    "population": "v1:xlsx:sheet=MYE4;row=34",
+    "ci95": null,
+    "ageBands": "v1:xlsx:sheet=MYE2 - Persons;row=34",
+    "components": "v1:xlsx:sheet=MYE3;row=34"
+   }
+  },
+  "E11000002": {
+   "name": "Merseyside (Met County)",
+   "geography": "Metropolitan County",
+   "population": 1479007,
+   "ci95": null,
+   "allAgesCheck": 1479007,
+   "ageBands": {
+    "0-17": 288884,
+    "18-64": 896844,
+    "65+": 293279
+   },
+   "medianAge": 40.4,
+   "components": {
+    "births": 13350,
+    "deaths": 15567,
+    "internalMigrationNet": 4728,
+    "internationalMigrationNet": 4826,
+    "other": -150
+   },
+   "revisions": {
+    "2022": {
+     "publishedJuly2025": 1439842,
+     "revisedJuly2026": 1439102
+    },
+    "2023": {
+     "publishedJuly2025": 1459120,
+     "revisedJuly2026": 1457354
+    },
+    "2024": {
+     "publishedJuly2025": 1475541,
+     "revisedJuly2026": 1471820
+    }
+   },
+   "series": {
+    "2011": 1380770,
+    "2012": 1381756,
+    "2013": 1382415,
+    "2014": 1386152,
+    "2015": 1391809,
+    "2016": 1400264,
+    "2017": 1406500,
+    "2018": 1413110,
+    "2019": 1417661,
+    "2020": 1417728,
+    "2021": 1423718,
+    "2022": 1439102,
+    "2023": 1457354,
+    "2024": 1471820,
+    "2025": 1479007
+   },
+   "locators": {
+    "population": "v1:xlsx:sheet=MYE4;row=58",
+    "ci95": null,
+    "ageBands": "v1:xlsx:sheet=MYE2 - Persons;row=58",
+    "components": "v1:xlsx:sheet=MYE3;row=58"
+   }
+  },
+  "E11000003": {
+   "name": "South Yorkshire (Met County)",
+   "geography": "Metropolitan County",
+   "population": 1434478,
+   "ci95": null,
+   "allAgesCheck": 1434478,
+   "ageBands": {
+    "0-17": 292215,
+    "18-64": 872204,
+    "65+": 270059
+   },
+   "medianAge": 39.7,
+   "components": {
+    "births": 13825,
+    "deaths": 14263,
+    "internalMigrationNet": 1536,
+    "internationalMigrationNet": 5206,
+    "other": 34
+   },
+   "revisions": {
+    "2022": {
+     "publishedJuly2025": 1392826,
+     "revisedJuly2026": 1392689
+    },
+    "2023": {
+     "publishedJuly2025": 1412806,
+     "revisedJuly2026": 1412259
+    },
+    "2024": {
+     "publishedJuly2025": 1430623,
+     "revisedJuly2026": 1428140
+    }
+   },
+   "series": {
+    "2011": 1343805,
+    "2012": 1348437,
+    "2013": 1352510,
+    "2014": 1356290,
+    "2015": 1359690,
+    "2016": 1366070,
+    "2017": 1368187,
+    "2018": 1372522,
+    "2019": 1374386,
+    "2020": 1373015,
+    "2021": 1374792,
+    "2022": 1392689,
+    "2023": 1412259,
+    "2024": 1428140,
+    "2025": 1434478
+   },
+   "locators": {
+    "population": "v1:xlsx:sheet=MYE4;row=71",
+    "ci95": null,
+    "ageBands": "v1:xlsx:sheet=MYE2 - Persons;row=71",
+    "components": "v1:xlsx:sheet=MYE3;row=71"
+   }
+  },
+  "E11000005": {
+   "name": "West Midlands (Met County)",
+   "geography": "Metropolitan County",
+   "population": 3027190,
+   "ci95": null,
+   "allAgesCheck": 3027190,
+   "ageBands": {
+    "0-17": 707770,
+    "18-64": 1847911,
+    "65+": 471509
+   },
+   "medianAge": 36.7,
+   "components": {
+    "births": 35889,
+    "deaths": 26283,
+    "internalMigrationNet": -37059,
+    "internationalMigrationNet": 22946,
+    "other": 95
+   },
+   "revisions": {
+    "2022": {
+     "publishedJuly2025": 2949985,
+     "revisedJuly2026": 2949911
+    },
+    "2023": {
+     "publishedJuly2025": 2994216,
+     "revisedJuly2026": 2992183
+    },
+    "2024": {
+     "publishedJuly2025": 3036605,
+     "revisedJuly2026": 3031602
+    }
+   },
+   "series": {
+    "2011": 2739733,
+    "2012": 2758833,
+    "2013": 2781813,
+    "2014": 2805420,
+    "2015": 2831662,
+    "2016": 2865850,
+    "2017": 2889499,
+    "2018": 2907123,
+    "2019": 2921091,
+    "2020": 2921476,
+    "2021": 2918251,
+    "2022": 2949911,
+    "2023": 2992183,
+    "2024": 3031602,
+    "2025": 3027190
+   },
+   "locators": {
+    "population": "v1:xlsx:sheet=MYE4;row=142",
+    "ci95": null,
+    "ageBands": "v1:xlsx:sheet=MYE2 - Persons;row=142",
+    "components": "v1:xlsx:sheet=MYE3;row=142"
+   }
+  },
+  "E11000006": {
+   "name": "West Yorkshire (Met County)",
+   "geography": "Metropolitan County",
+   "population": 2424324,
+   "ci95": null,
+   "allAgesCheck": 2424324,
+   "ageBands": {
+    "0-17": 530011,
+    "18-64": 1474829,
+    "65+": 419484
+   },
+   "medianAge": 38.7,
+   "components": {
+    "births": 25457,
+    "deaths": 21802,
+    "internalMigrationNet": -11084,
+    "internationalMigrationNet": 6700,
+    "other": -182
+   },
+   "revisions": {
+    "2022": {
+     "publishedJuly2025": 2376124,
+     "revisedJuly2026": 2374137
+    },
+    "2023": {
+     "publishedJuly2025": 2408679,
+     "revisedJuly2026": 2403720
+    },
+    "2024": {
+     "publishedJuly2025": 2435236,
+     "revisedJuly2026": 2425235
+    }
+   },
+   "series": {
+    "2011": 2227371,
+    "2012": 2241490,
+    "2013": 2255832,
+    "2014": 2269503,
+    "2015": 2284951,
+    "2016": 2302614,
+    "2017": 2315182,
+    "2018": 2325461,
+    "2019": 2339795,
+    "2020": 2346416,
+    "2021": 2350407,
+    "2022": 2374137,
+    "2023": 2403720,
+    "2024": 2425235,
+    "2025": 2424324
+   },
+   "locators": {
+    "population": "v1:xlsx:sheet=MYE4;row=76",
+    "ci95": null,
+    "ageBands": "v1:xlsx:sheet=MYE2 - Persons;row=76",
+    "components": "v1:xlsx:sheet=MYE3;row=76"
+   }
+  },
+  "E11000007": {
+   "name": "Tyne and Wear (Met County)",
+   "geography": "Metropolitan County",
+   "population": 1177073,
+   "ci95": null,
+   "allAgesCheck": 1177073,
+   "ageBands": {
+    "0-17": 227537,
+    "18-64": 718430,
+    "65+": 231106
+   },
+   "medianAge": 40.2,
+   "components": {
+    "births": 10592,
+    "deaths": 12312,
+    "internalMigrationNet": -283,
+    "internationalMigrationNet": 7201,
+    "other": 59
+   },
+   "revisions": {
+    "2022": {
+     "publishedJuly2025": 1141257,
+     "revisedJuly2026": 1140041
+    },
+    "2023": {
+     "publishedJuly2025": 1160554,
+     "revisedJuly2026": 1157762
+    },
+    "2024": {
+     "publishedJuly2025": 1178389,
+     "revisedJuly2026": 1171816
+    }
+   },
+   "series": {
+    "2011": 1104141,
+    "2012": 1105765,
+    "2013": 1109702,
+    "2014": 1114172,
+    "2015": 1114817,
+    "2016": 1118572,
+    "2017": 1119523,
+    "2018": 1123051,
+    "2019": 1125461,
+    "2020": 1125285,
+    "2021": 1126149,
+    "2022": 1140041,
+    "2023": 1157762,
+    "2024": 1171816,
+    "2025": 1177073
+   },
+   "locators": {
+    "population": "v1:xlsx:sheet=MYE4;row=19",
+    "ci95": null,
+    "ageBands": "v1:xlsx:sheet=MYE2 - Persons;row=19",
+    "components": "v1:xlsx:sheet=MYE3;row=19"
+   }
+  }
+ },
  "areas": {
   "E08000025": {
    "name": "Birmingham",

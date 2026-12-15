@@ -9,6 +9,8 @@ import {
   COMBINED_INDEX_PATH,
   COMBINED_SOURCE,
   GROUPED_TITLE_MAX,
+  METRO_INDEX_PATH,
+  POLICE_INDEX_PATH,
   ceremonialCounties,
   ceremonialEntries,
   combinedAuthorities,
@@ -74,10 +76,11 @@ describe("Lancashire: county council area, ceremonial county and combined county
   const ceremonial = getGroup("CER-E10000017")!;
   const combined = getGroup("E47000018")!;
 
-  it("is 12, 14 and 14 councils, and the two extra councils are Blackburn with Darwen and Blackpool", () => {
+  it("is 12, 14 and 14 councils (the police force area 14 too), and the two extra councils are Blackburn with Darwen and Blackpool", () => {
     expect(county.members.length).toBe(12);
     expect(ceremonial.members.length).toBe(14);
     expect(combined.members.length).toBe(14);
+    expect(sorted(getGroup("E23000003")!.members)).toEqual(sorted(combined.members));
     expect(sorted(ceremonial.members)).toEqual(sorted(combined.members));
     expect(sorted(ceremonial.members.filter((m) => !county.members.includes(m)))).toEqual(["E06000008", "E06000009"]);
     expect(county.members.every((m) => ceremonial.members.includes(m))).toBe(true);
@@ -87,7 +90,7 @@ describe("Lancashire: county council area, ceremonial county and combined county
     const page = combinedAuthorities().find((a) => a.code === "E47000018")!;
     expect(page.path).toBe("/places/combined-authorities/lancashire/population-change/");
     expect(page.kindWords).toBe("combined county authority");
-    expect(page.sameAs.map((s) => s.words)).toEqual(["the ceremonial county of Lancashire"]);
+    expect(page.sameAs.map((s) => s.words)).toEqual(["the ceremonial county of Lancashire", "the Lancashire police force area"]);
     const entry = ceremonialEntries().find((e) => e.code === "CER-E10000017")!;
     expect(entry.shownOn).toEqual({ path: page.path, how: "combined-authority", words: "the Lancashire combined county authority area" });
     expect(entry.countyCouncilCount).toBe(12);
@@ -213,8 +216,8 @@ describe("addresses, titles, words and order", () => {
     for (const a of groupedAreas()) {
       expect(paths).toContain(a.path);
       expect(isGroupedChangePath(a.path)).toBe(true);
-      expect(a.path.startsWith(a.kind === "combined-authority" ? COMBINED_INDEX_PATH : CEREMONIAL_INDEX_PATH)).toBe(true);
-      expect(a.csvPath).toMatch(/^\/data\/population-change\/(combined-authorities|ceremonial-counties)\/[a-z0-9-]+\.csv$/);
+      expect(a.path.startsWith({ "combined-authority": COMBINED_INDEX_PATH, "ceremonial-county": CEREMONIAL_INDEX_PATH, "metropolitan-county": METRO_INDEX_PATH, "police-force-area": POLICE_INDEX_PATH }[a.kind])).toBe(true);
+      expect(a.csvPath).toMatch(/^\/data\/population-change\/(combined-authorities|ceremonial-counties|metropolitan-counties|police-force-areas)\/[a-z0-9-]+\.csv$/);
     }
   });
 
