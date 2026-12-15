@@ -89,11 +89,12 @@ if (root) {
       });
       const projection = ethnicity && f.kind === 'projection';
       // Projected frames carry each council's range as a third cell (src/lib/map/timeline.ts).
-      rows.forEach((row, i) => {
-        const cell = row.querySelector('td[data-range]');
-        if (!cell) return;
-        cell.textContent = projection ? f.rows[i][2] || '' : '';
-        cell.hidden = !projection;
+      // The cell exists only while a projected frame is shown, so observed frames keep two cells.
+      if (el('range-heading')) rows.forEach((row, i) => {
+        let cell = row.querySelector('td[data-range]');
+        if (!projection) { if (cell) cell.remove(); return; }
+        if (!cell) { cell = document.createElement('td'); cell.setAttribute('data-range', ''); row.append(cell); }
+        cell.textContent = f.rows[i][2] || '';
       });
       if (el('range-heading')) el('range-heading').hidden = !projection;
       if (el('range-notes')) el('range-notes').hidden = !projection;

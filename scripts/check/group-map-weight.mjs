@@ -11,7 +11,8 @@ for(const [type,expected,budget] of [['counties',21,55*1024],['regions',10,95*10
   const file=`dist/places/${type}/${entry.name}/index.html`;
   if(!fs.existsSync(file))throw new Error(`/places/${type}/${entry.name}/ has no page, but pages are built below it`);
   const html=fs.readFileSync(file,'utf8');
-  const block=html.match(/<section[^>]*data-group-maps[\s\S]*?<\/section>\s*<p/);
+  // The block runs from the section to its source line, so it takes in the projected map.
+  const block=html.match(/<section[^>]*data-group-maps[\s\S]*?<p class="source"/);
   if(!block)throw new Error(`${entry.name}: group maps missing`);
   const bytes=gzipSync(block[0]).length;
   if(bytes>budget)throw new Error(`${entry.name}: group maps ${bytes} exceed ${budget} gzipped bytes`);

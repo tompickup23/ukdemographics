@@ -69,7 +69,7 @@ const rangeNotes = projectedYears.length ? [...rangeNotesFor(timelineAreas.map(a
       <table id="map-table">
         <caption id="table-caption">{initial.title}, mid-2025. Source: {initial.source}.</caption>
         <thead><tr><th scope="col">Council</th><th scope="col" id="value-heading">Change since 2011</th>{projectedYears.length > 0 && <th scope="col" id="range-heading" hidden>Range</th>}</tr></thead>
-        <tbody>{timelineAreas.map((a, i) => <tr data-row={i}><th scope="row"><a href={placeHref(i)}>{a.areaName}</a></th><td>{initial.rows[i][0]}</td>{projectedYears.length > 0 && <td data-range hidden></td>}</tr>)}</tbody>
+        <tbody>{timelineAreas.map((a, i) => <tr data-row={i}><th scope="row"><a href={placeHref(i)}>{a.areaName}</a></th><td>{initial.rows[i][0]}</td></tr>)}</tbody>
       </table>
       {projectedYears.length > 0 && <div id="range-notes" hidden>{rangeNotes.map(n => <p>{n}</p>)}</div>}
     </div>
@@ -98,9 +98,14 @@ const rangeNotes = projectedYears.length ? [...rangeNotesFor(timelineAreas.map(a
   #map-legend :global(i) { display:inline-block; width:1rem; height:1rem; border:1px solid #a5a3b3; }
   #map-table { width:100%; table-layout:fixed; }
   #map-table th, #map-table td { background:#0f1317; color:#f4f3ff; padding:.6rem; text-align:left; overflow-wrap:anywhere; }
+  /* The range cell is made by the script on projected frames, so it needs the rule unscoped. */
+  #map-table :global(td[data-range]) { background:#0f1317; color:#f4f3ff; padding:.6rem; text-align:left; overflow-wrap:anywhere; }
   #map-table th:first-child { width:58%; }
-  #map-table:has(#range-heading:not([hidden])) th:first-child { width:40%; }
-  #map-table caption { text-align:left; margin-bottom:.5rem; }
+  #map-table:has(#range-heading:not([hidden])) th:first-child { width:34%; }
+  /* Wide enough for "2041 PROJECTION" on one word per line at 390 px. */
+  #map-table:has(#range-heading:not([hidden])) #value-heading { width:36%; }
+  @media (max-width:480px) { #map-table thead th { letter-spacing:.04em; } }
+  #map-table caption { text-align:left; margin-bottom:.5rem; color:#c9ccd1; }
   .credits { font-size:.8rem; }
   @media(min-width:850px) { .map-and-bars:has(#composition:not([hidden])) { grid-template-columns:minmax(0,3fr) minmax(16rem,2fr); } }
   @media print { .controls { display:none!important; } #timeline { break-inside:auto; } }
