@@ -131,8 +131,10 @@ describe("finding nino-24-year-arc", () => {
 
 describe("added reader text has no dashes", () => {
   it("in the release entry", () => {
-    const releases = read("src/lib/releases.ts");
+    // Each release entry is a module of its own under src/lib/release-entries/.
+    const releases = read("src/lib/release-entries/2026-12-12-02-national-insurance-number-totals-are-sums-of-nationality.ts");
     const start = releases.indexOf("National Insurance number totals are sums of nationality counts");
+    expect(start).toBeGreaterThan(-1);
     const entry = releases.slice(releases.lastIndexOf("date:", start), releases.indexOf("sourceUrl:", start));
     expect(entry).toMatch(/^date: "2026-12-12"/);
     expect(entry).toContain("National Insurance number");
