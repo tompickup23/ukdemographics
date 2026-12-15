@@ -24,10 +24,16 @@ export const RELEASES_DESCRIPTION =
 
 const ENTRIES: ReleaseEntry[] = [
   {
-    date: "2026-12-14",
+    date: "2026-12-15",
     title: "Projected years on the county and region maps and the share cards",
     summary: "The county and region pages now show the White British share projected for 2031 and 2041 by model v8.1, as the national map and the place pages have since model v8.1 was published on 14 December 2026: one map with a switch between the two years, and a table of every council, A to Z, with the Census 2021 share and each projected year's central figure and range. Each place's share cards add a White British card for 2031 and for 2041 beside the 2021 card. Every projected map and card says it is a projection, names the model and states the year, inside a dashed frame. The national map's table now gives each council's range on a projected year. Outside London, ranges built from how far the method missed when it projected 2021 from 2011 held the Census 2021 figure in 80 per cent of councils for 2031; London's boroughs and the later year carry no stated level. The maps page now uses the site's own header, menu, search and footer. Sources: ONS Census 2021, table TS021; UK Demographics model v8.1.",
     sourceUrl: "https://ukdemographics.co.uk/maps/"
+  },
+  {
+    date: "2026-12-14",
+    title: "Where people moving within the UK come from and go to, for every council",
+    summary: "Each council's population change page now shows where moves into it from elsewhere in the UK came from in the year to mid-2025, and where moves out went: by English region, Wales, Scotland and Northern Ireland, and by every council in England and Wales with 100 or more moves both ways together, listed A to Z. The figures are ONS's, Internal migration in England and Wales, tables IM2025-T1 and IM2025-T2 (published 29 July 2026), and the same tables back to the year to mid-2012. Each council has a CSV with its moves by area for every year from mid-2012 and by council for the latest year. For every council and year, ONS's net moves within the UK in these tables agree with the population estimates on the page to within one move.",
+    sourceUrl: "https://ukdemographics.co.uk/population-change/"
   },
   {
     date: V81_PUBLISH_DATE,
