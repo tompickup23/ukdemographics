@@ -85,16 +85,31 @@ export const AREA_TITLE_MAX = 85;
 const SUFFIX = " | UK Demographics";
 
 /**
+ * The forms a title falls back to, in order, when the fuller ones are too long:
+ * the plain "<name> population: <n> at mid-<year>", then "<name> population: <n>,
+ * mid-<year>", then "<name> population" with no figure. Every area title goes through
+ * this list, so a name of any length gets the longest form that fits.
+ */
+export function plainTitleForms(name: string, population: number, year: number): string[] {
+  const n = population.toLocaleString("en-GB");
+  return [`${name} population: ${n} at mid-${year}`, `${name} population: ${n}, mid-${year}`, `${name} population`];
+}
+
+/** The first form that keeps the title within AREA_TITLE_MAX with the suffix, or the last form. */
+export function fitTitle(forms: string[]): string {
+  for (const f of forms) {
+    if (`${f}${SUFFIX}`.length <= AREA_TITLE_MAX) return `${f}${SUFFIX}`;
+  }
+  return `${forms[forms.length - 1]}${SUFFIX}`;
+}
+
+/**
  * The <title>: the headline figure, then the first of `tails` that keeps the whole title
- * within AREA_TITLE_MAX, or the figure alone, or the plain headline figure.
+ * within AREA_TITLE_MAX, or the figure alone, or the plain forms of plainTitleForms().
  */
 export function areaTitle(name: string, h: AreaHeadline, tails: string[], figure = headlineFigure(name, h)): string {
-  for (const tail of tails) {
-    const t = `${figure}, ${tail}${SUFFIX}`;
-    if (t.length <= AREA_TITLE_MAX) return t;
-  }
-  const alone = `${figure}${SUFFIX}`;
   // A long name with a longer lead ("... population change: ...") falls back to the plain
-  // "<name> population: <n> at mid-<year>", the shortest form of the pattern.
-  return alone.length <= AREA_TITLE_MAX ? alone : `${headlineFigure(name, h)}${SUFFIX}`;
+  // "<name> population: <n> at mid-<year>", the shortest form of the pattern with the
+  // figure in words, and then to the shorter forms.
+  return fitTitle([...tails.map((t) => `${figure}, ${t}`), figure, ...plainTitleForms(name, h.population, h.year)]);
 }

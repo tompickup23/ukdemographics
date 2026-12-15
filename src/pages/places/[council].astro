@@ -1,0 +1,19 @@
+---
+/**
+ * /places/<slug>/ for the 32 Scottish and 11 Northern Irish councils: a short page from
+ * ONS's UK edition of the mid-year estimates (src/components/UkCouncilPage.astro). The
+ * 318 councils of England and Wales have the full profile in [slug].astro; the two
+ * routes give different addresses, and tests/uk-councils.test.ts checks no slug is shared.
+ */
+import type { GetStaticPaths } from "astro";
+import UkCouncilPage from "../../components/UkCouncilPage.astro";
+import { UK_COUNCIL_CODES, ukCouncilName } from "../../lib/age-pyramid";
+import { slugifyAreaName } from "../../lib/site";
+
+export const getStaticPaths: GetStaticPaths = () =>
+  UK_COUNCIL_CODES.map((code) => ({ params: { council: slugifyAreaName(ukCouncilName(code)!) }, props: { code } }));
+
+const { code } = Astro.props as { code: string };
+---
+
+<UkCouncilPage code={code} />

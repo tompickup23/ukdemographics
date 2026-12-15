@@ -5,6 +5,12 @@ import { plainPlaceName } from "../../lib/place-names";
 import rawProjections from "../../data/live/ethnic-projections.json";
 import { censusWhiteBritish2021, crossingDecade } from "../../lib/crossing";
 import { plausibleThrough } from "../../lib/projection-plausibility";
+import { ukCouncilsByCountry } from "../../lib/uk-councils";
+import { UK_ONLY_COUNCIL_COUNT, formatObservedCouncilCount } from "../../lib/coverage";
+import { PYRAMID_BASE_YEAR } from "../../lib/age-pyramid";
+
+// Scotland's and Northern Ireland's councils, each A to Z: short pages, population and age only.
+const ukCountries = ukCouncilsByCountry();
 
 const projData = rawProjections as any;
 const areas = getPublicPlaceAreas();
@@ -51,8 +57,8 @@ const regions = Array.from(new Set(rows.map((r) => r.region))).filter((r) => r !
 const maxAbsChange = Math.max(...rows.map((r) => Math.abs(r.change ?? 0)), 1);
 const alreadyBelow = rows.filter((r) => r.cross.kind === "already").length;
 
-const hubTitle = "Compare every area in England and Wales";
-const hubDescription = `Browse ${areas.length} local authorities A to Z, with population, Census 2021 composition and projections. Filter by region or area name.`;
+const hubTitle = "Every council in the UK, A to Z";
+const hubDescription = `Every council A to Z: ${areas.length} in England and Wales with Census 2021 and projections, and ${UK_ONLY_COUNCIL_COUNT} in Scotland and Northern Ireland with population and age only.`;
 // ItemList of every place profile, in the A to Z order of the table below.
 const codeBySlug = new Map(areas.map((a) => [slugifyAreaName(a.areaName), a.areaCode]));
 const structuredData = buildHubStructuredData({
@@ -60,7 +66,10 @@ const structuredData = buildHubStructuredData({
   name: hubTitle,
   description: hubDescription,
   trail: [{ name: "Places", path: "/places/" }],
-  items: rows.map((r) => ({ name: plainPlaceName(codeBySlug.get(r.slug)!, r.name), path: `/places/${r.slug}/` })),
+  items: [
+    ...rows.map((r) => ({ name: plainPlaceName(codeBySlug.get(r.slug)!, r.name), path: `/places/${r.slug}/` })),
+    ...ukCountries.flatMap((g) => g.councils.map((c) => ({ name: c.name, path: c.path }))),
+  ],
 });
 import { LISTS, LIST_KEYS } from "../../lib/council-lists";
 ---
@@ -70,9 +79,9 @@ import { LISTS, LIST_KEYS } from "../../lib/council-lists";
   description={hubDescription}
   structuredData={structuredData}
 >
-  <span class="page-eyebrow">England and Wales, {areas.length} councils</span>
-  <h1>Compare every area in England and Wales</h1>
-  <p><a href="/places/counties/">Browse county council areas</a></p>
+  <span class="page-eyebrow">{formatObservedCouncilCount()}: {areas.length} in England and Wales, {UK_ONLY_COUNCIL_COUNT} in Scotland and Northern Ireland</span>
+  <h1>Every council in the UK</h1>
+  <p><a href="/places/counties/">Browse county council areas</a>. <a href="#pl-uk-title">Scotland and Northern Ireland</a> are below the table, population and age only.</p>
   <p class="pl-lists">Every council on one measure: {LIST_KEYS.map((k, i) => <>{i > 0 && ", "}<a href={LISTS[k].path}>{LISTS[k].chart.title.replace(/^Councils by /, "")}</a></>)}.</p>
   <p class="desc">
     Browse areas A to Z, or group them by region with names A to Z within each region.
@@ -151,6 +160,23 @@ import { LISTS, LIST_KEYS } from "../../lib/council-lists";
       Source: Census 2021 (ONS), Hamilton-Perry v8.1.
     </p>
   </div>
+
+  <section class="pl-uk" aria-labelledby="pl-uk-title">
+    <h2 id="pl-uk-title">Scotland and Northern Ireland: population and age only</h2>
+    <p>
+      Each of these {UK_ONLY_COUNCIL_COUNT} councils has a short page with ONS's population estimate for every year from mid-{PYRAMID_BASE_YEAR},
+      the age bands and a population pyramid, from ONS's edition for the whole UK. They have no ethnicity, Census or
+      projection figures, because this site's projection model and Census tables cover England and Wales only.
+    </p>
+    {ukCountries.map((g) => (
+      <div class="pl-uk-country" data-pl-country={g.code}>
+        <h3>{g.country}</h3>
+        <ul>
+          {g.councils.map((c) => <li><a href={c.path} data-pl-uk={c.code}>{c.name}</a></li>)}
+        </ul>
+      </div>
+    ))}
+  </section>
 </BaseLayout>
 
 <script>
@@ -305,6 +331,12 @@ import { LISTS, LIST_KEYS } from "../../lib/council-lists";
   .pl-cross-now { color: var(--accent); }
   .pl-cross-none { color: var(--text-faint); font-family: var(--font-sans); font-weight: 400; font-size: 0.82rem; }
   .pl-pop { font-weight: 400; color: var(--text-muted); font-size: 0.9rem; }
+  .pl-uk { margin-top: 2.5rem; }
+  .pl-uk > p { max-width: 46rem; color: var(--text-muted); }
+  .pl-uk h3 { font-size: 1rem; margin: 1.25rem 0 0.3rem; }
+  .pl-uk ul { list-style: none; margin: 0; padding: 0; columns: 14rem auto; column-gap: 1.5rem; }
+  .pl-uk li { margin: 0; padding: 0.3rem 0; break-inside: avoid; }
+  .pl-uk a { display: inline-block; min-height: 24px; }
   .pl-note { margin: 0; padding: 0.8rem 1.15rem; background: var(--bg-subtle); font-size: 0.79rem; line-height: 1.6; color: var(--text-faint); }
 
   /* On a phone the desktop grid would drop columns. Each row becomes a card that keeps

@@ -128,6 +128,60 @@ test.describe("age pyramid", () => {
     expect(await overflow(page)).toBeLessThanOrEqual(2);
   });
 
+  test("names both tables when the other area comes from a different one, and says what is drawn", async ({ page }) => {
+    await stabilizePage(page);
+    const how = page.locator("[data-pyramid-how]");
+    // Scotland (UK edition, table MYEB4) with Burnley (England and Wales edition, table MYEB1).
+    await page.goto("/places/scotland/population-pyramid/?compare=burnley", { waitUntil: "networkidle" });
+    await disableMotion(page);
+    const root = page.locator("[data-age-pyramid]");
+    const svg = root.locator("svg.ap-svg");
+    const latest = await root.locator("#ap-year").getAttribute("max");
+    const first = await root.locator("#ap-year").getAttribute("min");
+    await expect(svg.locator('[data-ap="ew-M"]')).not.toHaveAttribute("d", "");
+    await expect(svg.locator('[data-ap="source-1"]')).toHaveText(/^Bars: ONS, United Kingdom, table MYEB4, published \d{1,2} [A-Z][a-z]+ \d{4}\.$/);
+    await expect(svg.locator('[data-ap="source-2"]')).toHaveText(/^Dashed: ONS, table MYEB1, published \d{1,2} [A-Z][a-z]+ \d{4}\.$/);
+    const desc = await svg.locator('[data-ap="svg-desc"]').textContent();
+    expect(desc).toMatch(/Sources: bars, ONS, .*United Kingdom, table MYEB4, published .*; dashed outline, ONS, .*table MYEB1, published /);
+    const below = root.locator('[data-ap="source-other"]');
+    await expect(below).toBeVisible();
+    await expect(below).toHaveText(/^Source of the dashed outline for Burnley: ONS, .*table MYEB1, published \d{1,2} [A-Z][a-z]+ \d{4}\.$/);
+    await expect(root.locator(".chart-source")).toContainText("table MYEB4");
+    await expect(how.locator('[data-how="bars"]')).toHaveText(/^Each bar shows the residents of one sex at one year of age as a share of all residents/);
+    await expect(how.locator('[data-how="outline"]')).toHaveText(`The bars show mid-${latest}, the solid outline shows mid-${first} and the dashed outline shows Burnley at mid-${latest}, each age as a share of its own residents.`);
+    // Every source line stays inside the chart.
+    const box = await svg.boundingBox();
+    for (const n of ["source-1", "source-2"]) {
+      const line = await svg.locator(`[data-ap="${n}"]`).boundingBox();
+      expect(line!.x + line!.width).toBeLessThanOrEqual(box!.x + box!.width + 1);
+    }
+    expect(await overflow(page)).toBeLessThanOrEqual(2);
+
+    // No other area: the shipped source lines come back and the line under the chart goes.
+    await root.locator("#ap-area").selectOption("");
+    await expect(svg.locator('[data-ap="source-1"]')).toHaveText("Source: ONS population estimates, detailed time series,");
+    await expect(svg.locator('[data-ap="source-2"]')).toHaveText(/^United Kingdom, table MYEB4, published /);
+    await expect(below).toBeHidden();
+    await expect(svg.locator('[data-ap="svg-desc"]')).toHaveText(/ Source: ONS, .*table MYEB4, published [^;]*\.$/);
+    // People with no outline: the sentence says so.
+    await root.getByLabel("People", { exact: true }).check();
+    await root.locator("#ap-compare").selectOption("");
+    await expect(how.locator('[data-how="bars"]')).toHaveText("Each bar is the number of residents at one year of age, males on the left and females on the right.");
+    await expect(how.locator('[data-how="outline"]')).toHaveText(`The bars show mid-${latest}, with no outline.`);
+
+    // The reverse: Burnley with Glasgow City, a Scottish council from the UK edition's MYEB1.
+    await page.goto(`${BURNLEY}?compare=glasgow-city`, { waitUntil: "networkidle" });
+    await expect(svg.locator('[data-ap="source-1"]')).toHaveText(/^Bars: ONS, table MYEB1, published /);
+    await expect(svg.locator('[data-ap="source-2"]')).toHaveText(/^Dashed: ONS, United Kingdom, table MYEB1, published /);
+    await expect(root.locator('[data-ap="source-other"]')).toContainText("United Kingdom, table MYEB1");
+
+    // Two councils from the same table: one source, as shipped.
+    await page.goto(`${BURNLEY}?compare=exeter`, { waitUntil: "networkidle" });
+    await expect(svg.locator('[data-ap="ew-M"]')).not.toHaveAttribute("d", "");
+    await expect(svg.locator('[data-ap="source-1"]')).toHaveText("Source: ONS population estimates, detailed time series,");
+    await expect(root.locator('[data-ap="source-other"]')).toBeHidden();
+  });
+
   test("follows a cohort through the years and cannot follow it into 90 and over", async ({ page }) => {
     await stabilizePage(page);
     await page.goto(BURNLEY, { waitUntil: "networkidle" });
@@ -286,7 +340,8 @@ test.describe("age pyramid", () => {
   test("the hub finds a council and lists every one", async ({ page }) => {
     await stabilizePage(page);
     await page.goto(HUB, { waitUntil: "networkidle" });
-    const links = page.locator(".pyramid-list a");
+    // The finder holds every council with a pyramid: England and Wales A to Z, then Scotland's and Northern Ireland's.
+    const links = page.locator(".pyramid-list a, [data-pyramid-country] a");
     expect(await links.count()).toBe(await page.locator("#pyramid-councils option").count());
     await page.getByLabel("Find a council").fill("Burnley");
     await page.getByRole("button", { name: "Open its pyramid" }).click();

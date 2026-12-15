@@ -1,5 +1,5 @@
 import type { APIRoute, GetStaticPaths } from "astro";
-import { ENGLAND_AND_WALES, UK_PYRAMID_CODES, pyramidCodes, pyramidJson, pyramidSlug } from "../../../lib/age-pyramid";
+import { ENGLAND_AND_WALES, UK_COUNCIL_CODES, UK_PYRAMID_CODES, pyramidCodes, pyramidJson, pyramidSlug } from "../../../lib/age-pyramid";
 
 export const prerender = true;
 
@@ -10,7 +10,7 @@ export const prerender = true;
  * so no page carries another area's figures.
  */
 export const getStaticPaths: GetStaticPaths = () =>
-  [ENGLAND_AND_WALES, ...UK_PYRAMID_CODES, ...pyramidCodes()].map((code) => ({ params: { slug: pyramidSlug(code) }, props: { code } }));
+  [ENGLAND_AND_WALES, ...UK_PYRAMID_CODES, ...pyramidCodes(), ...UK_COUNCIL_CODES].map((code) => ({ params: { slug: pyramidSlug(code) }, props: { code } }));
 
 export const GET: APIRoute = ({ props }) =>
   new Response(JSON.stringify(pyramidJson((props as { code: string }).code)), { headers: { "Content-Type": "application/json; charset=utf-8" } });

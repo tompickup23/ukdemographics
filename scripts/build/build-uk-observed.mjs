@@ -22,7 +22,14 @@
  *     two editions that disagree;
  *   - every Scottish and Northern Irish council's MYEB1 total equals its MYEB3 population,
  *     in every year (the second table of the same release);
- *   - every MYEB4 country or union row equals the sum of its councils in MYEB1, cell for cell.
+ *   - every MYEB4 country or union row equals the sum of its councils in MYEB1, cell for cell;
+ *   - every MYEB4 row's total equals the same area's population in MYEB5, every year;
+ *   - for Scotland and Northern Ireland, the councils' MYEB3 populations add up to the
+ *     country's MYEB5 population, every year (stage 2, December 2026).
+ *
+ * Each Scottish and Northern Irish council carries where its figures sit in the workbook
+ * (`locators`: its MYEB3 row and its first and last MYEB1 rows), so the place CSV can
+ * name the cell of every figure.
  *
  * Components of change keep the rule of build-population-change.mjs: a row is written only
  * if population at the start + births - deaths + internal net + international net + other
@@ -60,7 +67,7 @@ const years = [];
 for (let y = Number(span[1]); y <= Number(span[2]); y++) years.push(y);
 const later = years.slice(1);
 
-const wb = XLSX.read(bytes, { sheets: ["Cover sheet", "Contents", "Notes", "MYEB3", "MYEB4", "MYEB5"] });
+const wb = XLSX.read(bytes, { sheets: ["Cover sheet", "Contents", "Notes", "MYEB1", "MYEB3", "MYEB4", "MYEB5"] });
 const sheet = (name) => {
   if (!wb.Sheets[name]) throw new Error(`sheet ${name} missing`);
   return XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, blankrows: false });
@@ -115,6 +122,30 @@ function table(name, first) {
 }
 
 const { areas: myeb1 } = readMyeb1(rawPath, years);
+
+/** Spreadsheet row numbers of each code in a sheet's code column, read from the cells themselves. */
+function rowNumbers(name, headerText) {
+  const ws = wb.Sheets[name] ?? fail(`sheet ${name} missing`);
+  const range = XLSX.utils.decode_range(ws["!ref"]);
+  let col = -1;
+  let headerRow = -1;
+  for (let r = range.s.r; r <= Math.min(range.e.r, range.s.r + 20) && col < 0; r++) {
+    for (let c = range.s.c; c <= range.e.c; c++) {
+      if (clean(ws[XLSX.utils.encode_cell({ r, c })]?.v).toLowerCase() === headerText) { col = c; headerRow = r; break; }
+    }
+  }
+  if (col < 0) fail(`${name}: no column headed "${headerText}"`);
+  const out = new Map();
+  for (let r = headerRow + 1; r <= range.e.r; r++) {
+    const v = clean(ws[XLSX.utils.encode_cell({ r, c: col })]?.v);
+    if (!v) continue;
+    if (!out.has(v)) out.set(v, []);
+    out.get(v).push(r + 1);
+  }
+  return out;
+}
+const b1Rows = rowNumbers("MYEB1", "ladcode23");
+const b3Rows = rowNumbers("MYEB3", "ladcode23");
 const b3 = table("MYEB3", "ladcode23");
 const b4 = table("MYEB4", "code");
 const b5 = table("MYEB5", "code");
@@ -216,6 +247,16 @@ for (const [code, letters] of Object.entries(COUNTRY_MEMBERS)) {
   }
   const b5row = b5.rows.find((r) => clean(r[b5.col("code")]) === code) ?? fail(`MYEB5 has no row for ${code}`);
   out.totals = years.map((y) => whole(b5row[b5.col(`population_${y}`)], `MYEB5 ${code} ${y}`));
+  years.forEach((y, yi) => {
+    const fromB4 = sum(out.M[yi]) + sum(out.F[yi]);
+    if (fromB4 !== out.totals[yi]) fail(`${code} mid-${y}: MYEB4 sums to ${fromB4}, MYEB5 gives ${out.totals[yi]}`);
+  });
+  if (code === "S92000003" || code === "N92000002") {
+    years.forEach((y, yi) => {
+      const fromB3 = sum(members.map((c) => (b3ByCode.get(c) ?? fail(`MYEB3 has no row for ${c}`))[b3.col(`population_${y}`)]));
+      if (fromB3 !== out.totals[yi]) fail(`${code} mid-${y}: its councils in MYEB3 sum to ${fromB3}, MYEB5 gives ${out.totals[yi]}`);
+    });
+  }
   countries[code] = { name: out.name, sourceName: out.sourceName, totals: out.totals, M: out.M, F: out.F };
 }
 for (const sex of ["M", "F"]) {
@@ -297,19 +338,28 @@ const source = {
 const pyramids = {
   source: { ...source, tables: { councils: `MYEB1: ${contents.MYEB1}`, countries: `MYEB4: ${contents.MYEB4}` } },
   usage:
-    "Estimated usual resident population at 30 June of each year, by sex and single year of age. Each row holds 91 whole numbers: ages 0 to 89, then 90 and over. Rows follow the order of `years`. Values are exactly as published. `totals` is the same area's all-ages population for each year from a second table of the release (MYEB3 for a council, MYEB5 for a country or union), carried so the rows can be checked against it. `areas` holds the Scottish and Northern Irish councils only: the councils of England and Wales are in age-pyramids.json, which this file was checked against cell for cell. `countries` are ONS's own rows from MYEB4; each was checked to equal the sum of its councils in MYEB1.",
+    "Estimated usual resident population at 30 June of each year, by sex and single year of age. Each row holds 91 whole numbers: ages 0 to 89, then 90 and over. Rows follow the order of `years`. Values are exactly as published. `totals` is the same area's all-ages population for each year from a second table of the release (MYEB3 for a council, MYEB5 for a country or union), carried so the rows can be checked against it. A council's `locators` give its row in MYEB3 and its first and last rows in MYEB1 (spreadsheet row numbers). `areas` holds the Scottish and Northern Irish councils only: the councils of England and Wales are in age-pyramids.json, which this file was checked against cell for cell. `countries` are ONS's own rows from MYEB4; each was checked to equal the sum of its councils in MYEB1.",
   generatedBy: "scripts/build/build-uk-observed.mjs",
   years,
   reconciliation: {
     englandAndWalesCellsCheckedAgainstAgePyramidsJson: pyramidCells,
     englandAndWalesValuesCheckedAgainstPopulationChangeJson: changeValues,
     councilTotalsCheckedAgainstMyeb3: snCodes.length * years.length,
-    countryRowsCheckedAgainstCouncilSums: Object.keys(countries).length
+    countryRowsCheckedAgainstCouncilSums: Object.keys(countries).length,
+    countryRowsCheckedAgainstMyeb5: Object.keys(countries).length,
+    countriesWhoseCouncilMyeb3TotalsWereCheckedAgainstMyeb5: ["S92000003", "N92000002"]
   },
   countries,
   areas: Object.fromEntries(snCodes.map((code) => [code, {
     name: myeb1.get(code).name,
     totals: years.map((y) => b3ByCode.get(code)[b3.col(`population_${y}`)]),
+    locators: (() => {
+      const r3 = b3Rows.get(code) ?? [];
+      const r1 = b1Rows.get(code) ?? [];
+      if (r3.length !== 1) fail(`MYEB3: ${code} on ${r3.length} rows`);
+      if (r1.length !== 182 || r1[181] - r1[0] !== 181) fail(`MYEB1: ${code} not on 182 consecutive rows`);
+      return { myeb3Row: r3[0], myeb1Rows: [r1[0], r1[181]] };
+    })(),
     M: rowsFor(code, "M"),
     F: rowsFor(code, "F")
   }]))

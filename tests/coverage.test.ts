@@ -6,7 +6,11 @@ import {
   COUNTY_COUNT,
   PCON_COUNT,
   PCON_UNIVERSE,
+  OBSERVED_COUNCIL_COUNT,
   PLACE_COUNT,
+  UK_ONLY_COUNCIL_COUNT,
+  formatObservedCouncilCount,
+  formatPlacesMenuLine,
   formatPconCount,
   formatPlaceCount
 } from "../src/lib/coverage";
@@ -82,6 +86,14 @@ describe("coverage counts", () => {
   it("derives the local authority count from the projections dataset", () => {
     expect(PLACE_COUNT).toBe(318);
     expect(PLACE_COUNT).toBe(getPublicPlaceAreas().length);
+  });
+
+  it("counts 361 councils with an observed estimate: the 318 with a profile and 43 in Scotland and Northern Ireland", () => {
+    expect(UK_ONLY_COUNCIL_COUNT).toBe(43);
+    expect(OBSERVED_COUNCIL_COUNT).toBe(361);
+    expect(OBSERVED_COUNCIL_COUNT).toBe(PLACE_COUNT + UK_ONLY_COUNCIL_COUNT);
+    expect(formatObservedCouncilCount()).toBe("361 councils");
+    expect(formatPlacesMenuLine()).toBe("318 full profiles; 43 in Scotland and NI, population and age");
   });
 
   it("derives the constituency count from the PCON dataset", () => {

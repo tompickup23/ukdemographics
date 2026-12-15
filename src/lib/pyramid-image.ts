@@ -22,7 +22,9 @@ import {
   PYRAMID_HUB_PATH,
   PYRAMID_INK,
   PYRAMID_LATEST_YEAR,
+  UK_COUNCIL_CODES,
   UK_PYRAMID_CODES,
+  ukCouncilName,
   pyramidCodes,
   pyramidFor,
   pyramidOnsName,
@@ -60,19 +62,19 @@ export const PYRAMID_IMAGE_PALETTE = 256;
 export const PYRAMID_IMAGE_MEASURE = "Population pyramid: residents by single year of age and sex";
 export const PYRAMID_IMAGE_CREDIT = "Chart: UK Demographics";
 
-/** Every area with a pyramid image: England and Wales first, then each council, then the UK layer areas. */
+/** Every area with a pyramid image: England and Wales first, then each council, then the UK layer areas, then the Scottish and Northern Irish councils. */
 export function pyramidImageCodes(): string[] {
-  return [ENGLAND_AND_WALES, ...pyramidCodes(), ...UK_PYRAMID_CODES];
+  return [ENGLAND_AND_WALES, ...pyramidCodes(), ...UK_PYRAMID_CODES, ...UK_COUNCIL_CODES];
 }
 
 const slugFor = (code: string) =>
-  code === ENGLAND_AND_WALES ? "england-and-wales" : slugifyAreaName(ukPyramidName(code) ?? pyramidOnsName(code)!);
+  code === ENGLAND_AND_WALES ? "england-and-wales" : slugifyAreaName(ukPyramidName(code) ?? ukCouncilName(code) ?? pyramidOnsName(code)!);
 
 export const pyramidImageFile = (code: string) => `${slugFor(code)}-population-pyramid-${PYRAMID_LATEST_YEAR}.png`;
 export const pyramidImagePath = (code: string) => `/media/pyramids/${pyramidImageFile(code)}`;
 /** The page the image belongs to, whose address is printed on it. */
 export const pyramidImagePage = (code: string) =>
-  code === ENGLAND_AND_WALES ? PYRAMID_HUB_PATH : ukPyramidName(code) ? ukPyramidPath(code) : pyramidPath(pyramidOnsName(code)!);
+  code === ENGLAND_AND_WALES ? PYRAMID_HUB_PATH : ukPyramidName(code) ? ukPyramidPath(code) : pyramidPath(ukCouncilName(code) ?? pyramidOnsName(code)!);
 
 /** Alt text and caption for the image sitemap, read from the same figures the chart draws. */
 export function pyramidImageText(code: string): { title: string; caption: string } {

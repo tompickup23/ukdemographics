@@ -25,6 +25,12 @@ export const RELEASES_DESCRIPTION =
 const ENTRIES: ReleaseEntry[] = [
   {
     date: "2026-12-15",
+    title: "Scotland's and Northern Ireland's councils: population and age",
+    summary: `Each of the 32 council areas of Scotland and the 11 local government districts of Northern Ireland now has a short page of its own and a population pyramid. The page gives ONS's mid-2025 estimate, the population every year from mid-2011 as a chart and a table, the age bands and the median age, with a CSV that names the source table and row of every figure. The pyramid has the same controls as every other: a year slider, comparison with another area and a cohort to follow. The figures are ONS's, from its UK detailed time series (tables MYEB1 and MYEB3, published ${UK_PYRAMID_PUBLISHED_DAY}), produced by National Records of Scotland and the Northern Ireland Statistics and Research Agency; each country's councils add up to ONS's own figure for the country in every year. These councils have no ethnic group, Census or projection figures on this site, and no population change page, and they are not in the council lists, the maps or the comparisons, which cover England and Wales only.`,
+    sourceUrl: "https://ukdemographics.co.uk/places/"
+  },
+  {
+    date: "2026-12-15",
     title: "Projected years on the county and region maps, and the site menu on the maps page",
     summary: "The county and region pages now show the White British share projected for 2031 and 2041 by model v8.1, as the national map and the place pages have since model v8.1 was published on 14 December 2026: one map with a switch between the two years, and a table of every council, A to Z, with the Census 2021 share and each projected year's central figure and range. Every projected map says it is a projection, names the model and states the year, inside a dashed frame. The share cards stay on the Census years: a card is an image that travels without its page and does not carry the range. The national map's table now gives each council's range on a projected year. Outside London, ranges built from how far the method missed when it projected 2021 from 2011 held the Census 2021 figure in 80 per cent of councils for 2031; London's boroughs and the later year carry no stated level. The maps page now uses the site's own header, menu, search and footer. Sources: ONS Census 2021, table TS021; UK Demographics model v8.1.",
     sourceUrl: "https://ukdemographics.co.uk/maps/"

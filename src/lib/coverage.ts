@@ -29,7 +29,8 @@
  * agree, so the equivalence is enforced rather than assumed.
  */
 import rawProjections from "../data/live/ethnic-projections.json";
-import { countyCouncilAreas } from "./areas/registry";
+import rawUk from "../data/live/age-pyramids-uk.json";
+import { allCouncils, countyCouncilAreas } from "./areas/registry";
 import { getAllPcons } from "./pcon-data";
 
 /** County council areas (E10), from the area registry. */
@@ -43,6 +44,20 @@ export const PLACE_COUNT = Object.keys(
   (rawProjections as unknown as { areas: Record<string, unknown> }).areas
 ).length;
 
+/** The Scottish and Northern Irish councils with a short page (population and age only), from age-pyramids-uk.json. */
+export const UK_ONLY_COUNCIL_COUNT = Object.keys((rawUk as unknown as { areas: Record<string, unknown> }).areas).length;
+
+/**
+ * Every council in the UK with observed ONS estimates on this site: the 318 profiles in
+ * England and Wales and the short pages for Scotland and Northern Ireland. It must equal
+ * the councils in the area registry, or the build stops: a council with no page would
+ * make "every council in the UK" untrue.
+ */
+export const OBSERVED_COUNCIL_COUNT = PLACE_COUNT + UK_ONLY_COUNCIL_COUNT;
+if (OBSERVED_COUNCIL_COUNT !== allCouncils().length) {
+  throw new Error(`coverage: ${OBSERVED_COUNCIL_COUNT} councils have pages, the area registry holds ${allCouncils().length}`);
+}
+
 /** Constituencies with a /constituencies/ page, counted from the PCON dataset. */
 export const PCON_COUNT = getAllPcons().length;
 
@@ -52,6 +67,20 @@ export const PCON_COUNT = getAllPcons().length;
  */
 export function formatPlaceCount(noun = "local authorities"): string {
   return `${PLACE_COUNT} ${noun}`;
+}
+
+/** "361 councils": every council in the UK, with the population estimates and pyramid. */
+export function formatObservedCouncilCount(noun = "councils"): string {
+  return `${OBSERVED_COUNCIL_COUNT} ${noun}`;
+}
+
+/**
+ * The menu line under "Places": the full profiles for England and Wales and the
+ * shorter population and age pages for Scotland and Northern Ireland, kept apart so
+ * the 43 are not read as full profiles. Short enough for the mobile menu.
+ */
+export function formatPlacesMenuLine(): string {
+  return `${PLACE_COUNT} full profiles; ${UK_ONLY_COUNCIL_COUNT} in Scotland and NI, population and age`;
 }
 
 /**

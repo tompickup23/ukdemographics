@@ -5,7 +5,7 @@
  * a kind already here is indexed without an edit: councils from getPublicPlaceAreas(),
  * regions and county council areas from change-areas.ts, combined authorities and
  * ceremonial counties from grouped-areas.ts, the four UK pyramid pages from
- * age-pyramid.ts, constituencies from pcon-data.ts and findings from the collection the
+ * age-pyramid.ts, the Scottish and Northern Irish councils from uk-councils.ts, constituencies from pcon-data.ts and findings from the collection the
  * route passes in. A council's pyramid and population change pages, and a region's or
  * county's population change page, are held under the area as sub pages rather than as
  * entries of their own; the search shows them as links under the area, and as results of
@@ -30,6 +30,7 @@ import { getPconPopulation, PCON_POPULATION_LABEL, PCON_POPULATION_PUBLISHED_DAY
 import { coveredSeries, MYE_LATEST_YEAR, MYE_SOURCE_LINE, placeEstimate } from "./population-headline";
 import { plainPlaceName, schemaAlternateNames } from "./place-names";
 import { buildPlacePath, getPublicPlaceAreas } from "./site";
+import { UK_COUNCIL_TOTAL_SOURCE_LINE, ukCouncils } from "./uk-councils";
 import { BIRTHS_HUB_PATH, TENURE_HUB_PATH } from "./dataset-hub-paths";
 import { CHANGE_LIST_PATH, DENSITY_LIST_PATH, MEDIAN_AGE_LIST_PATH, POPULATION_LIST_PATH } from "./council-list-paths";
 import type { SearchEntry, SearchIndex, SearchSource, SearchSub } from "./search-match";
@@ -69,7 +70,7 @@ interface StaticPage { path: string; name: string; type: string; words?: string 
  */
 export const STATIC_PAGES: StaticPage[] = [
   { path: "/", name: "UK Demographics home", type: "section", words: "home overview" },
-  { path: "/places/", name: "Council profiles", type: "section", words: "places local authorities councils a to z directory" },
+  { path: "/places/", name: "Council profiles", type: "section", words: "places local authorities councils a to z directory scotland northern ireland" },
   { path: "/places/counties/", name: "County council areas", type: "section", words: "counties county profiles" },
   { path: COMBINED_INDEX_PATH, name: "Combined authorities", type: "section", words: "combined county authorities mayoral" },
   { path: CEREMONIAL_INDEX_PATH, name: "Ceremonial counties", type: "section", words: "lieutenancy counties" },
@@ -143,6 +144,7 @@ export function searchSources(): Record<string, SearchSource> {
   };
   const ukYears = pyramidFor(UK_PYRAMID_CODES[0])!.years;
   sources.uk = { label: `mid-${ukYears[ukYears.length - 1]}`, publisher: "ONS", line: `The UK and its countries: ${UK_PYRAMID_SOURCE.line}.` };
+  sources["uk-council"] = { label: `mid-${ukYears[ukYears.length - 1]}`, publisher: "ONS", line: `Councils in Scotland and Northern Ireland: ${UK_COUNCIL_TOTAL_SOURCE_LINE}.` };
   if (PCON_POPULATION_SOURCE && PCON_POPULATION_LABEL) {
     const s = PCON_POPULATION_SOURCE;
     sources.pcon = {
@@ -181,6 +183,14 @@ export function buildSearchIndex(findings: readonly FindingInput[] = []): Search
       sub: ["pyramid", "change"],
       ...(estimate ? { pop: [estimate.population, "mye"] as [number, string] } : {}),
     });
+  }
+
+  // Scottish and Northern Irish councils: a short page with population and age, and a
+  // pyramid under it (src/lib/uk-councils.ts). No population change page.
+  for (const c of ukCouncils()) {
+    councilIndex.set(c.code, entries.length);
+    const latest = c.series[c.series.length - 1];
+    add({ path: c.path, name: c.name, type: "council", where: c.country, codes: [c.code], sub: ["pyramid"], pop: [latest.population, "uk-council"] });
   }
 
   for (const r of changeRegions()) {

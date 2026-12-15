@@ -63,3 +63,30 @@ export function populationQuestion(name: string, population: number, year = ANSW
   sentences.push(`This site does not make an estimate of its own for ${year}.`);
   return { heading: `What is the population of ${name} in ${year}?`, sentences };
 }
+
+/**
+ * The same question for a Scottish or Northern Irish council (src/lib/uk-councils.ts),
+ * whose latest figure is ONS's UK edition, table MYEB3, not table MYE4. The next edition
+ * is given in the workbook's own words, from its cover sheet (the held file, checked by
+ * sha256), or said to be unannounced. No figure here is the site's own.
+ */
+export function ukPopulationQuestion(
+  name: string,
+  population: number,
+  opts: { latestYear: number; sourceWords: string; nextStated: string | null; published: string },
+  year = ANSWER_YEAR
+): PopulationQuestion {
+  if (!(year > opts.latestYear)) {
+    throw new Error(`ukPopulationQuestion: asked about ${year}, but the UK edition already holds mid-${opts.latestYear}`);
+  }
+  const nextYear = opts.latestYear + 1;
+  const sentences = [
+    `ONS has not published an estimate of the population of ${name} for ${year}, nor for any other council.`,
+    `The latest official figure is the mid-${opts.latestYear} estimate: ${population.toLocaleString("en-GB")} residents (${opts.sourceWords}).`,
+    opts.nextStated
+      ? `The next is the mid-${nextYear} estimate. ONS has not given a date for it: its UK workbook${opts.published ? `, published ${opts.published},` : ""} says only that the next publication is scheduled for ${opts.nextStated}.`
+      : `The next is the mid-${nextYear} estimate. ONS has not announced when it will be published.`,
+    `This site does not make an estimate of its own for ${year}.`,
+  ];
+  return { heading: `What is the population of ${name} in ${year}?`, sentences };
+}
