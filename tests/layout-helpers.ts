@@ -15,18 +15,32 @@ export async function waitForFonts(page: Page) {
   });
 }
 
+const NO_MOTION_CSS = `
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+`;
+
+// Specs call this in beforeEach, before page.goto. A style tag added then belongs to the
+// blank page and is gone once the spec navigates, so links kept their colour transition and
+// axe could read a contrast part-way through a change of colour scheme. The init script adds
+// the same rule to every page the test loads; the style tag covers a page already open.
 export async function disableMotion(page: Page) {
-  await page.addStyleTag({
-    content: `
-      *,
-      *::before,
-      *::after {
-        animation: none !important;
-        transition: none !important;
-        scroll-behavior: auto !important;
-      }
-    `
-  });
+  await page.addInitScript((css) => {
+    const add = () => {
+      const style = document.createElement("style");
+      style.setAttribute("data-test-no-motion", "");
+      style.textContent = css;
+      document.head.appendChild(style);
+    };
+    if (document.head) add();
+    else document.addEventListener("DOMContentLoaded", add, { once: true });
+  }, NO_MOTION_CSS);
+  await page.addStyleTag({ content: NO_MOTION_CSS });
 }
 
 export async function limitToTopOfPage(page: Page, keepTopLevelNodes = 5) {
