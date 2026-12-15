@@ -25,6 +25,12 @@ export const RELEASES_DESCRIPTION =
 const ENTRIES: ReleaseEntry[] = [
   {
     date: "2026-12-15",
+    title: "Scotland's and Northern Ireland's councils: population and age",
+    summary: `Each of the 32 council areas of Scotland and the 11 local government districts of Northern Ireland now has a short page of its own and a population pyramid. The page gives ONS's mid-2025 estimate, the population every year from mid-2011 as a chart and a table, the age bands and the median age, with a CSV that names the source table and row of every figure. The pyramid has the same controls as every other: a year slider, comparison with another area and a cohort to follow. The figures are ONS's, from its UK detailed time series (tables MYEB1 and MYEB3, published ${UK_PYRAMID_PUBLISHED_DAY}), produced by National Records of Scotland and the Northern Ireland Statistics and Research Agency; each country's councils add up to ONS's own figure for the country in every year. These councils have no ethnic group, Census or projection figures on this site, and no population change page, and they are not in the council lists, the maps or the comparisons, which cover England and Wales only.`,
+    sourceUrl: "https://ukdemographics.co.uk/places/"
+  },
+  {
+    date: "2026-12-15",
     title: "Population pyramids: compare with another area and follow a cohort",
     summary: `Every population pyramid now has two new controls. "Compare with area" draws any other area with a pyramid, a council, England and Wales, the United Kingdom, Great Britain, Scotland or Northern Ireland, as a dashed outline for the year on the slider, each age as a share of that area's own residents, with a table of both; the choice is kept in the page address so it can be shared. It replaces the England and Wales outline checkbox. "Follow a cohort" marks the people born in a span of years and keeps them marked as the years step on, with their number in the year shown and in the first year. The marked people are those of the right ages living in the area each year, mostly but not all the same people, because people move in and out and some die; the 90 and over group cannot be followed. Source: ONS, Population estimates and components of population change, detailed time series 2011 to 2025, table MYEB1 (published ${PYRAMID_PUBLISHED_DAY}), and the UK edition, table MYEB4 (published ${UK_PYRAMID_PUBLISHED_DAY}).`,
     sourceUrl: "https://ukdemographics.co.uk/population-pyramids/"
