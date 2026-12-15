@@ -4,6 +4,7 @@ import StatCard from "../components/StatCard.astro";
 import DistributionChart from "../components/DistributionChart.astro";
 import { slugifyAreaName } from "../lib/site";
 import housingDemand from "../data/live/housing-demand.json";
+import { TENURE_HUB_PATH } from "../lib/dataset-hub-paths";
 
 const hd = housingDemand as any;
 const areasWithData = Object.entries(hd.areas)
@@ -20,6 +21,7 @@ const risingDemand = areasWithData.filter(a => (a.socialRentChangePp ?? 0) > 0).
 >
   <h1>Housing demand projections</h1>
   <p class="desc">Census 2021 tenure patterns (ownership, social rent, private rent) by ethnic group, projected forward using demographic composition changes. {areasWithData.length} areas.</p>
+  <p class="desc">The Census figures behind these projections: <a href={TENURE_HUB_PATH}>home ownership and renting by ethnic group, Census 2021</a>, for every council, with a CSV.</p>
 
   <div class="stat-card-row">
     <StatCard value={areasWithData.length.toString()} label="Areas modelled" accent="var(--accent)" />
