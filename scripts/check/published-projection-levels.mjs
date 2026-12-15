@@ -8,6 +8,10 @@
 // 3. A page shows a simulation band or "Monte Carlo". Model v8.1 withdrew them. A dated
 //    correction (a blockquote, or the section with id "correction") and the release
 //    history (/releases/ and the feed) record them and are left out.
+//    ONS's 95% confidence intervals on observed life expectancy are not projection ranges:
+//    the life expectancy section of a page (id "life-expectancy") and the life
+//    expectancy list and its CSV (/life-expectancy/, /data/life-expectancy-by-council.csv)
+//    are left out of rules 1 to 3.
 // 4. The publish-date token (src/lib/v81-publish.ts) reaches a built page unfilled.
 //
 // Levels are read in clauses (text between . ; : ! ?), so a sentence that gives the
@@ -50,6 +54,11 @@ function walk(dir, out = []) {
   return out;
 }
 
+/** The page with ONS's observed life expectancy section taken out. */
+function withoutObserved(html) {
+  return html.replace(/<section\b[^>]*\bid="life-expectancy"[^>]*>[\s\S]*?<\/section>/gi, ' ');
+}
+
 /** The page with dated corrections taken out: blockquotes and the correction section. */
 function withoutCorrections(html) {
   return html
@@ -68,15 +77,16 @@ for (const file of files) {
     pages++;
     const html = fs.readFileSync(file, 'utf8');
     if (html.includes(TOKEN)) fail(file, 'publish-date token not filled', TOKEN);
-    const text = visibleText(html);
+    const text = visibleText(withoutObserved(html));
     const placeSlug = /^places\/([^/]+)\/index\.html$/.exec(rel)?.[1];
     for (const c of clauses(text)) {
       if (placeSlug && LONDON.has(placeSlug) && RANGE_WORD.test(c) && LEVEL.test(c)) fail(file, 'London range with a stated level', c);
       if (/\b2041\b/.test(c) && LEVEL.test(c)) fail(file, '2041 with a stated level', c);
     }
     const history = rel === 'releases/index.html';
-    if (!history) {
-      for (const c of clauses(visibleText(withoutCorrections(html)))) {
+    const observed = rel.startsWith('life-expectancy/');
+    if (!history && !observed) {
+      for (const c of clauses(visibleText(withoutCorrections(withoutObserved(html))))) {
         if (SIMULATION.test(c)) fail(file, 'simulation band or Monte Carlo outside a correction', c);
       }
     }
@@ -94,7 +104,7 @@ for (const file of files) {
       if (level !== 'none' && /stratum=london/.test(line)) fail(file, 'London stratum row with a stated level', line);
       if (level !== 'none' && yearAt >= 0 && cells[yearAt] === '2041') fail(file, '2041 CSV row with a stated level', line);
     }
-    if (SIMULATION.test(lines.join('\n'))) fail(file, 'simulation band or Monte Carlo in a CSV', 'csv');
+    if (rel !== 'data/life-expectancy-by-council.csv' && SIMULATION.test(lines.join('\n'))) fail(file, 'simulation band or Monte Carlo in a CSV', 'csv');
   } else if (/\.(xml|txt|json)$/.test(file)) {
     const body = fs.readFileSync(file, 'utf8');
     if (body.includes(TOKEN)) fail(file, 'publish-date token not filled', TOKEN);

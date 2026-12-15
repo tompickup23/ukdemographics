@@ -76,7 +76,7 @@ export const GET: APIRoute = async () => {
     "src/pages/places/regions/[region].astro",
     "src/lib/search-listing.ts",
   ]));
-  const countyDate = lastCommitDate(["src/pages/places/counties", "src/components/GroupMaps.astro", "src/data/live/county-census.json", "src/data/live/population-estimates.json"]);
+  const countyDate = lastCommitDate(["src/pages/places/counties", "src/lib/council-lists.ts", "src/components/GroupMaps.astro", "src/data/live/county-census.json", "src/data/live/population-estimates.json"]);
   const pconDate = latest(pconDatasetDate(), lastCommitDate([
     "src/pages/constituencies/[slug].astro",
     "src/lib/search-listing.ts",

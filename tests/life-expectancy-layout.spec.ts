@@ -33,6 +33,8 @@ test.describe("life expectancy", () => {
   });
 
   test("the list has both charts, a row for every council in the CSV and no horizontal scroll", async ({ page, request }) => {
+    // Axe over the 316-row table in two colour schemes takes most of a minute.
+    test.setTimeout(180000);
     await page.goto(LIST, { waitUntil: "networkidle" });
     await expect(page.locator("h1")).toContainText("Life expectancy");
     await expect(page.locator(".dist-chart svg")).toHaveCount(2);
