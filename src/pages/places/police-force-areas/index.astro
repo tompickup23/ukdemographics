@@ -1,0 +1,66 @@
+---
+/**
+ * Every police force area in England and Wales in ONS's lookup, A to Z, each linking to
+ * the one page that shows its councils: its own, or another area's with the same councils
+ * (src/lib/grouped-areas.ts). Population only: nothing here is about policing or crime.
+ */
+import { fitDescription } from "../../../lib/meta-description";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import { buildAbsoluteUrl, buildHubStructuredData } from "../../../lib/site";
+import { CHANGE_BASE_YEAR, CHANGE_HUB_PATH, CHANGE_LATEST_YEAR, CHANGE_SOURCE } from "../../../lib/population-change";
+import { METRO_INDEX_PATH, POLICE_INDEX_PATH, POLICE_SOURCE, policeEntries } from "../../../lib/grouped-areas";
+
+const entries = policeEntries();
+const own = entries.filter((e) => e.shownOn.how === "own").length;
+const description = fitDescription([
+  `Births, deaths and migration from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR} for the ${entries.length} police force areas of England and Wales, each the sum of its councils.`,
+  `Population only.`,
+]);
+const structuredData = buildHubStructuredData({
+  canonicalUrl: buildAbsoluteUrl(POLICE_INDEX_PATH),
+  name: "Police force areas",
+  description,
+  trail: [{ name: "Places", path: "/places/" }, { name: "Police force areas", path: POLICE_INDEX_PATH }],
+  items: entries.map((e) => ({ name: e.words.replace(/^the /, ""), path: e.shownOn.path }))
+});
+---
+<BaseLayout title="Police force areas: population change by area | UK Demographics" description={description} structuredData={structuredData}>
+  <article class="shell grouped-index">
+    <Breadcrumbs items={[{ label: "Places", href: "/places/" }, { label: "Police force areas" }]} />
+    <h1>Police force areas</h1>
+    <p data-police-basis>
+      Population change from mid-{CHANGE_BASE_YEAR} to mid-{CHANGE_LATEST_YEAR} for each of the {entries.length} police force areas of England and
+      Wales in ONS's {POLICE_SOURCE.title}: births, deaths, moves to and from the rest of the UK and international migration, each the ONS
+      figures for the area's councils added together (table {CHANGE_SOURCE.table}). These pages count the people who live in each area and
+      hold nothing about policing or crime.
+    </p>
+    <p>
+      Each is listed once, with the page that shows it. Where another page already covers exactly the same councils (a county council area,
+      a combined authority, a ceremonial county, a metropolitan county or a single council), that page covers the police force area, so no
+      second page repeats the same figures; {own} have a page of their own.
+    </p>
+    <h2>A to Z</h2>
+    <ul class="grouped-list">
+      {entries.map((e) => (
+        <li>
+          <a href={e.shownOn.path}>{e.name}</a>
+          <span class="grouped-meta">
+            {" "}{e.memberCount === 1 ? "1 council" : `${e.memberCount} councils`}.{e.shownOn.how === "own" ? "" : e.shownOn.how === "council" ? ` The same area as the council, shown on its population change page.` : ` The same councils as ${e.shownOn.words}, shown on that page.`}
+          </span>
+        </li>
+      ))}
+    </ul>
+    <p>
+      See also <a href={METRO_INDEX_PATH}>metropolitan counties</a> and <a href={CHANGE_HUB_PATH}>population change for England and Wales, every region, county and council</a>.
+    </p>
+  </article>
+</BaseLayout>
+<style>
+  .grouped-index { padding-block: var(--space-6, 1.5rem) var(--space-8, 3rem); }
+  .grouped-index p { max-width: 70ch; }
+  .grouped-list { padding-left: 1.2rem; }
+  .grouped-list li { margin-block: 0.75rem; }
+  .grouped-list a { display: inline-block; min-height: 24px; }
+  .grouped-meta { color: var(--muted); }
+</style>

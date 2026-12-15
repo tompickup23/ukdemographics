@@ -1,0 +1,29 @@
+{
+  "dataset": "commons_ge2024_candidacies",
+  "publisher": "House of Commons Library",
+  "title": "UK Parliament election results: general election of 4 July 2024, candidacies",
+  "landing": "https://electionresults.parliament.uk/general-elections/6",
+  "cadence": "once (results are fixed; corrections are rare)",
+  "note": "Read by scripts/build/build-pcon-dataset.mjs for the vote of every candidate in src/data/live/pcon-dataset.json.",
+  "current": {
+    "fileName": "commons-ge2024-candidacies.csv",
+    "fileSha256": "ad3b5a0a9970f54742bcaf771f2c2770cdcb55b67801a9e85ac44f7dae5188ad",
+    "sizeBytes": 3537368,
+    "sourceUrl": "https://electionresults.parliament.uk/general-elections/6/candidacies.csv"
+  },
+  "attempts": [
+    {
+      "url": "https://electionresults.parliament.uk/general-elections/6/candidacies.csv",
+      "attempted_at": "2026-12-15T11:49:46.150Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "allowed",
+      "blob_sha256": "ad3b5a0a9970f54742bcaf771f2c2770cdcb55b67801a9e85ac44f7dae5188ad",
+      "bytes": 3537368,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "commons-ge2024-candidacies.csv",
+      "etag": "W/\"ad3b5a0a9970f54742bcaf771f2c2770\"",
+      "last_modified": null
+    }
+  ]
+}

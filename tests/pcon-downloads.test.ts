@@ -10,7 +10,7 @@ import { buildConstituencyStructuredData } from "../src/lib/site";
 
 // Search plan action 8 (2 December 2026). Every value is re-read from the files the
 // page itself draws on: pcon-dataset.json and pip-pcon.json. Nothing is typed here.
-const pcons = (rawPcon as unknown as { pcons: Record<string, { ge2024: { shares: Record<string, number>; totalVotes: number | null; winnerSharePct: number; majorityPp: number | null; winner: string | null } }> }).pcons;
+const pcons = (rawPcon as unknown as { pcons: Record<string, { ge2024: { results: Array<{ party: string; share: number; votes: number }>; totalVotes: number | null; winnerSharePct: number; majorityPp: number | null; winner: string | null } }> }).pcons;
 const pip = (rawPip as unknown as { byPconCode: Record<string, { claimants: number }>; lastUpdated: string }).byPconCode;
 const template = fs.readFileSync("src/pages/constituencies/[slug].astro", "utf8");
 const BANNED = [/—/, /–/, / - /, /&mdash;|&ndash;/];
@@ -38,9 +38,9 @@ describe("constituency CSV", { timeout: 30000 }, () => {
       if (ge.majorityPp != null) expect(one("general_election_majority")[0].value).toBe(Number(ge.majorityPp.toFixed(1)));
       if (ge.winnerSharePct > 0) expect(one("general_election_winning_share")[0].value).toBe(Number(ge.winnerSharePct.toFixed(1)));
       const shares = one("general_election_vote_share");
-      const drawn = Object.entries(ge.shares).filter(([, v]) => v > 0.001);
-      expect(shares.length).toBe(drawn.length);
-      for (const [party, v] of drawn) expect(shares.find((r) => r.category === party)?.value).toBe(Number((v * 100).toFixed(1)));
+      // In the page's order, one row per candidate drawn, so two independents are two rows.
+      const drawn = ge.results.filter((r) => r.share > 0.001);
+      expect(shares.map((r) => [r.category, r.value])).toEqual(drawn.map((r) => [r.party, Number((r.share * 100).toFixed(1))]));
       const claimants = one("pip_claimants");
       if (pip[p.code]) expect(claimants[0].value).toBe(pip[p.code].claimants);
       else expect(claimants).toEqual([]);
@@ -66,7 +66,7 @@ describe("constituency CSV", { timeout: 30000 }, () => {
   });
 
   it("writes a parseable CSV that quotes party names with commas", () => {
-    const p = getAllPcons().find((x) => Object.keys(x.ge2024.shares).some((k) => k.includes(",")));
+    const p = getAllPcons().find((x) => x.ge2024.results.some((r) => r.party.includes(",")));
     const body = toCsv([...PCON_CSV_COLUMNS], pconCsvRows(p ?? getAllPcons()[0]));
     expect(body.split("\n")[0]).toBe(PCON_CSV_COLUMNS.join(","));
     expect(body.endsWith("\n")).toBe(true);

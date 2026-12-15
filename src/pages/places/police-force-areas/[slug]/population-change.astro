@@ -1,0 +1,14 @@
+---
+/**
+ * Population change for each grouped area of this kind, as the exact sum of its whole
+ * councils (src/lib/grouped-areas.ts).
+ */
+import type { GetStaticPaths } from "astro";
+import GroupedAreaChange from "../../../../components/GroupedAreaChange.astro";
+import { policeForceAreas, type GroupedArea } from "../../../../lib/grouped-areas";
+
+export const getStaticPaths: GetStaticPaths = () => policeForceAreas().map((area) => ({ params: { slug: area.slug }, props: { area } }));
+const { area } = Astro.props as { area: GroupedArea };
+---
+
+<GroupedAreaChange area={area} />
