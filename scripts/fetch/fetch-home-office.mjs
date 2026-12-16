@@ -66,7 +66,7 @@ const SOURCES = [
   { stem: "settlement-datasets", dir: "ho_visas_extra", consumed: false },
   { stem: "extensions-datasets", dir: "ho_visas_extra", consumed: false },
   { stem: "family-reunion-visa-grants-datasets", dir: "ho_visas_extra", consumed: false },
-  { stem: "electronic-travel-authorisation-datasets", dir: "ho_visas_extra", consumed: false },
+  { stem: "electronic-travel-authorisations-datasets", dir: "ho_visas_extra", consumed: false },
   { stem: "passenger-arrivals-summary", dir: "ho_visas_extra", consumed: false }
 ];
 

@@ -50,13 +50,37 @@ LA_NAME_TO_PCON_NAME = {
 }
 
 
-def main():
-    cube = json.loads(SRC.read_text())
+def read_cube(cube):
+    """Month label, constituency field and one value per constituency, all claimants.
+
+    From the October 2026 cube Stat-Xplore returns a second dimension, Ownership
+    (DWP Ownership, Devolved to Scotland, Total), between month and constituency.
+    The published figure has always been all claimants, so this reads the Total row
+    and stops if there is none.
+    """
     fields = cube["fields"]
     date_field = fields[0]
-    pcon_field = fields[1]
-    latest_month_label = date_field["items"][0]["labels"][0]
+    pcon_field = fields[-1]
+    if date_field["label"] != "Month" or "Constituency" not in pcon_field["label"]:
+        raise SystemExit(f"Unexpected cube fields: {[f['label'] for f in fields]}")
+    if len(date_field["items"]) != 1:
+        raise SystemExit("Expected one month in the cube.")
     values = cube["cubes"][list(cube["cubes"].keys())[0]]["values"][0]
+    if len(fields) == 3:
+        ownership = [i["labels"][0] for i in fields[1]["items"]]
+        if fields[1]["label"] != "Ownership" or "Total" not in ownership:
+            raise SystemExit(f"Unexpected middle dimension: {fields[1]['label']} {ownership}")
+        values = values[ownership.index("Total")]
+    elif len(fields) != 2:
+        raise SystemExit(f"Unexpected cube fields: {[f['label'] for f in fields]}")
+    if len(values) != len(pcon_field["items"]):
+        raise SystemExit("Cube values do not line up with the constituency list.")
+    return date_field["items"][0]["labels"][0], pcon_field, values
+
+
+def main():
+    cube = json.loads(SRC.read_text())
+    latest_month_label, pcon_field, values = read_cube(cube)
 
     by_pcon_name = {}
     by_pcon_code = {}
