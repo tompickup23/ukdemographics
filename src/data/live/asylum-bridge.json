@@ -1,14 +1,14 @@
 {
-  "source": "Home Office Immigration Statistics, year ending June 2026: Asy_D01 (claims), Ret_D01 (returns), and asylum-grant-rates.json (lifted from asylumstats, derived from Asy_D02 with appeal uplift from FT-IAC outcomes). Joined with DWP Stat-Xplore NINo flow rolling year ending Q4 2025.",
-  "lastUpdated": "2026-08-27",
+  "source": "Home Office Immigration Statistics, year ending September 2026: Asy_D01 (claims), Ret_D01 (returns), and asylum-grant-rates.json (lifted from asylumstats, derived from Asy_D02 with appeal uplift from FT-IAC outcomes). Joined with DWP Stat-Xplore NINo flow rolling year ending Q4 2025.",
+  "lastUpdated": "2026-11-26",
   "caveat": "Each metric comes from a different concept and they cannot be summed or netted. NINo flow is who registered to work or claim. Asylum claims are who applied for protection. Grant rate is on substantive initial decisions (the cohort being decided in the recent period, not the same individuals as 2025 claimants). Returns include enforced removals AND voluntary departures AND port refusals \u2014 three distinct flows surfaced separately. The bridge does not produce a per-individual story; it shows the aggregate composition of each flow per nationality.",
   "nationalTotals": {
     "asylumClaims2025": 101911,
-    "returns2025": 58069,
+    "returns2025": 58365,
     "returns2025_byType": {
-      "Enforced return": 9908,
-      "Refused entry at port and subsequently departed": 18354,
-      "Voluntary return": 29807
+      "Enforced return": 9911,
+      "Refused entry at port and subsequently departed": 18357,
+      "Voluntary return": 30097
     },
     "ninoUk_rollingYearTotal": 569659
   },
@@ -77,63 +77,63 @@
   "topReturnNationalities2025": [
     {
       "country": "India",
-      "returns": 10446
+      "returns": 10475
     },
     {
       "country": "Brazil",
-      "returns": 7540
+      "returns": 7573
     },
     {
       "country": "Romania",
-      "returns": 7516
+      "returns": 7557
     },
     {
       "country": "Albania",
-      "returns": 4975
+      "returns": 5008
     },
     {
       "country": "Nigeria",
-      "returns": 1524
+      "returns": 1526
     },
     {
       "country": "China",
-      "returns": 1446
+      "returns": 1456
     },
     {
       "country": "Bulgaria",
-      "returns": 1443
+      "returns": 1453
     },
     {
       "country": "Pakistan",
-      "returns": 1428
+      "returns": 1446
     },
     {
       "country": "Poland",
-      "returns": 1240
+      "returns": 1242
     },
     {
       "country": "United States",
-      "returns": 789
+      "returns": 794
     },
     {
       "country": "Colombia",
-      "returns": 749
+      "returns": 754
     },
     {
       "country": "Turkey",
-      "returns": 615
+      "returns": 618
     },
     {
       "country": "France",
-      "returns": 597
+      "returns": 604
     },
     {
       "country": "Iraq",
-      "returns": 575
+      "returns": 578
     },
     {
       "country": "Portugal",
-      "returns": 536
+      "returns": 537
     }
   ],
   "bridge": [
@@ -145,11 +145,11 @@
       "asylumGrantRateIncludingAppealsPct": 7.6,
       "appealUpliftPp": 4.4,
       "asylumClaimsAllTime_total": 22183,
-      "returns2025_total": 10446,
+      "returns2025_total": 10475,
       "returns2025_byType": {
-        "Enforced return": 781,
+        "Enforced return": 782,
         "Refused entry at port and subsequently departed": 593,
-        "Voluntary return": 9072
+        "Voluntary return": 9100
       }
     },
     {
@@ -160,11 +160,11 @@
       "asylumGrantRateIncludingAppealsPct": 49.8,
       "appealUpliftPp": 14,
       "asylumClaimsAllTime_total": 34540,
-      "returns2025_total": 1428,
+      "returns2025_total": 1446,
       "returns2025_byType": {
         "Enforced return": 136,
         "Refused entry at port and subsequently departed": 100,
-        "Voluntary return": 1192
+        "Voluntary return": 1210
       }
     },
     {
@@ -175,11 +175,11 @@
       "asylumGrantRateIncludingAppealsPct": 44.3,
       "appealUpliftPp": 13.8,
       "asylumClaimsAllTime_total": 11872,
-      "returns2025_total": 1524,
+      "returns2025_total": 1526,
       "returns2025_byType": {
         "Enforced return": 101,
-        "Refused entry at port and subsequently departed": 149,
-        "Voluntary return": 1274
+        "Refused entry at port and subsequently departed": 148,
+        "Voluntary return": 1277
       }
     },
     {
@@ -190,11 +190,11 @@
       "asylumGrantRateIncludingAppealsPct": 22.9,
       "appealUpliftPp": 10.5,
       "asylumClaimsAllTime_total": 8608,
-      "returns2025_total": 1446,
+      "returns2025_total": 1456,
       "returns2025_byType": {
-        "Enforced return": 161,
+        "Enforced return": 160,
         "Refused entry at port and subsequently departed": 258,
-        "Voluntary return": 1027
+        "Voluntary return": 1038
       }
     },
     {
@@ -205,11 +205,11 @@
       "asylumGrantRateIncludingAppealsPct": 5.9,
       "appealUpliftPp": 3,
       "asylumClaimsAllTime_total": 3553,
-      "returns2025_total": 368,
+      "returns2025_total": 370,
       "returns2025_byType": {
         "Enforced return": 53,
         "Refused entry at port and subsequently departed": 11,
-        "Voluntary return": 304
+        "Voluntary return": 306
       }
     },
     {
@@ -220,11 +220,11 @@
       "asylumGrantRateIncludingAppealsPct": 28.6,
       "appealUpliftPp": 11.9,
       "asylumClaimsAllTime_total": 25141,
-      "returns2025_total": 378,
+      "returns2025_total": 380,
       "returns2025_byType": {
         "Enforced return": 43,
         "Refused entry at port and subsequently departed": 35,
-        "Voluntary return": 300
+        "Voluntary return": 302
       }
     },
     {
@@ -235,11 +235,11 @@
       "asylumGrantRateIncludingAppealsPct": 13.9,
       "appealUpliftPp": 5.4,
       "asylumClaimsAllTime_total": 573,
-      "returns2025_total": 789,
+      "returns2025_total": 794,
       "returns2025_byType": {
         "Enforced return": 91,
         "Refused entry at port and subsequently departed": 522,
-        "Voluntary return": 176
+        "Voluntary return": 181
       }
     },
     {
@@ -250,11 +250,11 @@
       "asylumGrantRateIncludingAppealsPct": 57.1,
       "appealUpliftPp": 14,
       "asylumClaimsAllTime_total": 3856,
-      "returns2025_total": 341,
+      "returns2025_total": 349,
       "returns2025_byType": {
         "Enforced return": 3,
         "Refused entry at port and subsequently departed": 162,
-        "Voluntary return": 176
+        "Voluntary return": 184
       }
     },
     {
@@ -265,11 +265,11 @@
       "asylumGrantRateIncludingAppealsPct": 85.8,
       "appealUpliftPp": 19.1,
       "asylumClaimsAllTime_total": 48049,
-      "returns2025_total": 378,
+      "returns2025_total": 381,
       "returns2025_byType": {
         "Enforced return": 25,
-        "Refused entry at port and subsequently departed": 232,
-        "Voluntary return": 121
+        "Refused entry at port and subsequently departed": 233,
+        "Voluntary return": 123
       }
     },
     {
@@ -294,11 +294,11 @@
       "asylumGrantRateIncludingAppealsPct": 79.1,
       "appealUpliftPp": 12.2,
       "asylumClaimsAllTime_total": 39520,
-      "returns2025_total": 224,
+      "returns2025_total": 225,
       "returns2025_byType": {
         "Enforced return": 64,
         "Refused entry at port and subsequently departed": 82,
-        "Voluntary return": 78
+        "Voluntary return": 79
       }
     },
     {
@@ -309,11 +309,11 @@
       "asylumGrantRateIncludingAppealsPct": null,
       "appealUpliftPp": null,
       "asylumClaimsAllTime_total": null,
-      "returns2025_total": 112,
+      "returns2025_total": 111,
       "returns2025_byType": {
-        "Enforced return": 8,
         "Refused entry at port and subsequently departed": 62,
-        "Voluntary return": 42
+        "Voluntary return": 42,
+        "Enforced return": 7
       }
     },
     {
@@ -339,11 +339,11 @@
       "asylumGrantRateIncludingAppealsPct": 28.5,
       "appealUpliftPp": 10.5,
       "asylumClaimsAllTime_total": 1961,
-      "returns2025_total": 452,
+      "returns2025_total": 454,
       "returns2025_byType": {
         "Enforced return": 49,
         "Refused entry at port and subsequently departed": 46,
-        "Voluntary return": 357
+        "Voluntary return": 359
       }
     },
     {
@@ -354,10 +354,10 @@
       "asylumGrantRateIncludingAppealsPct": 97.6,
       "appealUpliftPp": 13.6,
       "asylumClaimsAllTime_total": 21954,
-      "returns2025_total": 390,
+      "returns2025_total": 388,
       "returns2025_byType": {
-        "Refused entry at port and subsequently departed": 342,
-        "Voluntary return": 27,
+        "Refused entry at port and subsequently departed": 339,
+        "Voluntary return": 28,
         "Enforced return": 21
       }
     },
@@ -369,11 +369,11 @@
       "asylumGrantRateIncludingAppealsPct": 60.1,
       "appealUpliftPp": 33.2,
       "asylumClaimsAllTime_total": 9939,
-      "returns2025_total": 306,
+      "returns2025_total": 307,
       "returns2025_byType": {
         "Enforced return": 12,
         "Refused entry at port and subsequently departed": 26,
-        "Voluntary return": 268
+        "Voluntary return": 269
       }
     },
     {
@@ -384,11 +384,11 @@
       "asylumGrantRateIncludingAppealsPct": 54.2,
       "appealUpliftPp": 13.2,
       "asylumClaimsAllTime_total": 13142,
-      "returns2025_total": 615,
+      "returns2025_total": 618,
       "returns2025_byType": {
         "Enforced return": 39,
-        "Refused entry at port and subsequently departed": 100,
-        "Voluntary return": 476
+        "Refused entry at port and subsequently departed": 101,
+        "Voluntary return": 478
       }
     },
     {
@@ -399,11 +399,11 @@
       "asylumGrantRateIncludingAppealsPct": 17,
       "appealUpliftPp": 10.7,
       "asylumClaimsAllTime_total": 1907,
-      "returns2025_total": 358,
+      "returns2025_total": 361,
       "returns2025_byType": {
         "Enforced return": 12,
         "Refused entry at port and subsequently departed": 54,
-        "Voluntary return": 292
+        "Voluntary return": 295
       }
     },
     {
@@ -414,11 +414,11 @@
       "asylumGrantRateIncludingAppealsPct": 0.8,
       "appealUpliftPp": 0,
       "asylumClaimsAllTime_total": 300,
-      "returns2025_total": 7516,
+      "returns2025_total": 7557,
       "returns2025_byType": {
-        "Enforced return": 1819,
-        "Refused entry at port and subsequently departed": 5236,
-        "Voluntary return": 461
+        "Enforced return": 1817,
+        "Refused entry at port and subsequently departed": 5237,
+        "Voluntary return": 503
       }
     },
     {
@@ -429,10 +429,10 @@
       "asylumGrantRateIncludingAppealsPct": 53.4,
       "appealUpliftPp": 18,
       "asylumClaimsAllTime_total": 295,
-      "returns2025_total": 49,
+      "returns2025_total": 50,
       "returns2025_byType": {
         "Refused entry at port and subsequently departed": 26,
-        "Voluntary return": 14,
+        "Voluntary return": 15,
         "Enforced return": 9
       }
     },
@@ -444,11 +444,11 @@
       "asylumGrantRateIncludingAppealsPct": 57,
       "appealUpliftPp": 26.1,
       "asylumClaimsAllTime_total": 29532,
-      "returns2025_total": 575,
+      "returns2025_total": 578,
       "returns2025_byType": {
         "Enforced return": 47,
-        "Refused entry at port and subsequently departed": 207,
-        "Voluntary return": 321
+        "Refused entry at port and subsequently departed": 206,
+        "Voluntary return": 325
       }
     },
     {
@@ -474,11 +474,11 @@
       "asylumGrantRateIncludingAppealsPct": 48.8,
       "appealUpliftPp": 24.9,
       "asylumClaimsAllTime_total": 1156,
-      "returns2025_total": 192,
+      "returns2025_total": 193,
       "returns2025_byType": {
         "Enforced return": 24,
         "Refused entry at port and subsequently departed": 12,
-        "Voluntary return": 156
+        "Voluntary return": 157
       }
     },
     {
@@ -489,11 +489,11 @@
       "asylumGrantRateIncludingAppealsPct": null,
       "appealUpliftPp": null,
       "asylumClaimsAllTime_total": null,
-      "returns2025_total": 597,
+      "returns2025_total": 604,
       "returns2025_byType": {
         "Enforced return": 46,
-        "Refused entry at port and subsequently departed": 534,
-        "Voluntary return": 17
+        "Refused entry at port and subsequently departed": 537,
+        "Voluntary return": 21
       }
     },
     {
@@ -519,11 +519,11 @@
       "asylumGrantRateIncludingAppealsPct": null,
       "appealUpliftPp": null,
       "asylumClaimsAllTime_total": null,
-      "returns2025_total": 375,
+      "returns2025_total": 374,
       "returns2025_byType": {
         "Enforced return": 93,
-        "Refused entry at port and subsequently departed": 231,
-        "Voluntary return": 51
+        "Refused entry at port and subsequently departed": 229,
+        "Voluntary return": 52
       }
     },
     {
@@ -549,11 +549,11 @@
       "asylumGrantRateIncludingAppealsPct": null,
       "appealUpliftPp": null,
       "asylumClaimsAllTime_total": null,
-      "returns2025_total": 47,
+      "returns2025_total": 48,
       "returns2025_byType": {
         "Enforced return": 13,
         "Refused entry at port and subsequently departed": 23,
-        "Voluntary return": 11
+        "Voluntary return": 12
       }
     },
     {
@@ -564,11 +564,11 @@
       "asylumGrantRateIncludingAppealsPct": null,
       "appealUpliftPp": null,
       "asylumClaimsAllTime_total": null,
-      "returns2025_total": 421,
+      "returns2025_total": 425,
       "returns2025_byType": {
         "Enforced return": 75,
         "Refused entry at port and subsequently departed": 292,
-        "Voluntary return": 54
+        "Voluntary return": 58
       }
     }
   ]

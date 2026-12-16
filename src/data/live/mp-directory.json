@@ -1,6 +1,6 @@
 {
   "source": "Parliament Members API",
-  "lastUpdated": "2026-10-21",
+  "lastUpdated": "2026-12-16",
   "totalMPs": 650,
   "members": [
     {
@@ -987,7 +987,7 @@
     {
       "memberId": 5208,
       "mpName": "Perran Moon",
-      "party": "Independent",
+      "party": "Labour",
       "constituencyName": "Camborne and Redruth",
       "photoUrl": "https://members-api.parliament.uk/api/Members/5208/Thumbnail",
       "majority": null,
@@ -1374,7 +1374,7 @@
     {
       "memberId": 4786,
       "mpName": "Zarah Sultana",
-      "party": "Your Party",
+      "party": "Independent",
       "constituencyName": "Coventry South",
       "photoUrl": "https://members-api.parliament.uk/api/Members/4786/Thumbnail",
       "majority": null,
@@ -5361,7 +5361,7 @@
     {
       "memberId": 4857,
       "mpName": "Carla Lockhart",
-      "party": "DUP",
+      "party": "Independent",
       "constituencyName": "Upper Bann",
       "photoUrl": "https://members-api.parliament.uk/api/Members/4857/Thumbnail",
       "majority": null,
@@ -5863,6 +5863,14 @@
       "publishedValue": "Independent",
       "recorded": "2026-10-04",
       "reason": "The API reports Joani Reid as Labour. Wikipedia (Joani Reid, retrieved 4 October 2026) records her resigning the Labour whip on 5 March 2026 and no restoration. Unconfirmed, so the published value stands."
+    },
+    {
+      "constituencyName": "Tewkesbury",
+      "field": "party",
+      "apiValue": "Liberal Democrats",
+      "publishedValue": "Independent",
+      "recorded": "2026-12-16",
+      "reason": "The API reports Cameron Thomas as Liberal Democrat from 16 December 2026; on 15 December it reported Independent. A web search on 16 December 2026 found reports of the whip being suspended in June 2026 and none of it being restored. Unconfirmed, so the published value stands."
     }
   ]
 }

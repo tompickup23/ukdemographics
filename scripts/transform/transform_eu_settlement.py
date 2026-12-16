@@ -34,6 +34,7 @@ import openpyxl
 # while reading an older release than the one published.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from newest_release import newest_release  # noqa: E402
+from sheet_header import header_row  # noqa: E402
 from source_dates import home_office_period, published_date  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -60,7 +61,8 @@ def main():
     # ---- D02: Outcomes by year ----
     ws = wb["Data_EUSS_D02"]
     rows = list(ws.iter_rows(values_only=True))
-    headers = [str(c).strip() if c else "" for c in rows[2]]
+    h2 = header_row(rows, "Outcome year", f"Data_EUSS_D02 in {XLSX.name}")
+    headers = [str(c).strip() if c else "" for c in rows[h2]]
     cm = col_map(headers)
     print(f"D02 headers: {headers[:10]}")
 
@@ -73,7 +75,7 @@ def main():
     c_count = cm.get("Count of applications concluded")
     c_nat = cm.get("Nationality")
 
-    for r in rows[3:]:
+    for r in rows[h2 + 1:]:
         try:
             year = int(float(str(r[c_year])))
         except (TypeError, ValueError):
@@ -90,7 +92,8 @@ def main():
     # ---- D03: Outcomes by application type ----
     ws = wb["Data_EUSS_D03"]
     rows3 = list(ws.iter_rows(values_only=True))
-    headers3 = [str(c).strip() if c else "" for c in rows3[2]]
+    h3 = header_row(rows3, "Outcome year", f"Data_EUSS_D03 in {XLSX.name}")
+    headers3 = [str(c).strip() if c else "" for c in rows3[h3]]
     cm3 = col_map(headers3)
     print(f"D03 headers: {headers3[:10]}")
 
@@ -100,7 +103,7 @@ def main():
     c_type3 = cm3.get("Application type")
     c_count3 = cm3.get("Count of applications concluded")
 
-    for r in rows3[3:]:
+    for r in rows3[h3 + 1:]:
         try:
             year = int(float(str(r[c_year3])))
         except (TypeError, ValueError):
