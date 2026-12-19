@@ -20,8 +20,8 @@ Everything here is plain CSS, plain modules and Astro components with no depende
 
 ## How a site adopts it
 
-1. **Copy it in.** From the kit: `node scripts/vendor-base.mjs ~/<site>/src/vendor/estate-kit`. That writes `base/` and a `VERSION` file with the kit commit and a hash of every file.
-2. **Guard the copy.** Add `node src/vendor/estate-kit/base/verify-vendor.mjs` to the site's build. A hand edit to the copy fails there; change the kit and vendor again.
+1. **Copy it in.** From the kit: `npm run vendor -- ~/<site>/src/vendor/estate-kit --parts base` (with any other parts the site takes, for example `--parts charts,base,tokens`). That writes `base/` and a `VERSION` file with the kit commit, the tag and a hash of every file. The command stops if the site's `.gitignore` would leave any of the copy out.
+2. **Guard the copy.** Add `node src/vendor/estate-kit/verify-vendor.mjs` to the site's build (`base/verify-vendor.mjs` still works, for a site that already runs it). A hand edit to the copy fails there; change the kit and vendor again.
 3. **Import the layer** before the site's own stylesheet: `import "../vendor/estate-kit/base/base.css";` (or the parts one at a time).
 4. **Layer the reset.** If the site has an unlayered universal reset (`* { margin: 0; padding: 0 }`), wrap it in `@layer reset { ... }`. Unlayered rules beat every layer, so an unlayered reset would strip the layer's padding. Nothing else in the site changes meaning: unlayered rules still beat the reset.
 5. **Map the contract** if the site does not use the estate token names. One block, outside any layer:

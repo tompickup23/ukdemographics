@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks a vendored copy of the base layer against the VERSION file written
-// beside it by the kit's scripts/vendor-base.mjs: every recorded file present
+// beside it by the kit's vendor command (npm run vendor): every recorded file present
 // and unchanged, and no stray file. A site runs this in its build, so a hand
 // edit to the vendored copy fails there and is made in the kit instead.
 //
