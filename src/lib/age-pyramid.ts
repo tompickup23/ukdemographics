@@ -350,8 +350,8 @@ export const PYRAMID_GEOMETRY = {
 /** Light-mode colours, written into the SVG so a saved image stands alone. The page's stylesheet overrides them with the tokens of the same name. */
 export const PYRAMID_INK = {
   ground: "#ffffff",
-  males: "#1a6ba8",
-  females: "#b45309",
+  males: "#166ea5",
+  females: "#b6550f",
   text: "#171b1f",
   muted: "#545c63",
   grid: "#dbdfe3"
