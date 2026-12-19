@@ -58,7 +58,8 @@ export function suggest(path, pages, limit = 3) {
 /**
  * The first retired section an address falls under.
  * @param {string} path
- * @param {{prefix: string}[]} retired
+ * @param {{prefix: string, message: string, href?: string, label?: string}[]} retired
+ * @returns {{prefix: string, message: string, href?: string, label?: string} | null}
  */
 export function retiredFor(path, retired) {
   return retired.find((r) => path === r.prefix || path.startsWith(r.prefix.endsWith("/") ? r.prefix : `${r.prefix}/`)) ?? null;

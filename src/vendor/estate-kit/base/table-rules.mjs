@@ -1,12 +1,15 @@
 // I061. The rules the table recipe applies, shared by the rehype plugin
 // (Markdown and raw HTML tables) and DataTable.astro.
 
-const EMPTY = /^(|n\/a|na|none|nil|not published|not held|–|—|-|\.\.|:)$/i; // dash-ok: published tables use these marks for no value
+// Published tables use these marks for no value, the two long dash marks among them, written
+// as escapes so that no dash character sits in the file a site vendors.
+const EMPTY = /^(|n\/a|na|none|nil|not published|not held|\u2013|\u2014|-|\.\.|:)$/i;
 
 // A cell is numeric when, footnote marks aside, it is one number with an
 // optional sign, currency, unit or range end: 1,204  £3.2m  -4.1%  (12)  2025/26.
 const NUMBER = /^\(?[-+−]?\s*[£$€]?\s*\d[\d,]*(\.\d+)?\s*(%|p|pp|m|bn|k|x|million|billion|trillion|per cent)?\)?$/i;
-const YEAR_SPAN = /^\d{4}[/–-]\d{2,4}$/; // dash-ok: a financial year may be typed with either mark
+// A financial year may be typed with a hyphen or with the short dash mark, written as an escape.
+const YEAR_SPAN = /^\d{4}[/\u2013-]\d{2,4}$/;
 // A bracketed mark counts only after a value: "(5)" alone is an accounting negative.
 const MARKS = /[*†‡§]+$|\[\d+\]$|(?<=\S\s*)\(\w\)$/;
 
