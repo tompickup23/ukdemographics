@@ -300,7 +300,7 @@ export function certaintyFor(code: string): Certainty | null {
 
 export const CHANGE_INK = {
   ground: "#ffffff",
-  part: "#1a6ba8",
+  part: "#166ea5",
   total: "#171b1f",
   text: "#171b1f",
   muted: "#545c63",
