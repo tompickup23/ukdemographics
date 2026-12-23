@@ -35,8 +35,9 @@ import {
   ukPyramidPath,
   pyramidHowSentences
 } from "../lib/age-pyramid";
-import { listYears, ukChangeAddsUp, ukChangeFailingYears, ukChangeMissAmount, ukChangeMisses, ukCouncilsRefused } from "../lib/uk-observed";
+import { listYears, ukChangeAddsUp, ukChangeFailingYears, ukChangeMissAmount } from "../lib/uk-observed";
 import { totalsInTens, ukCouncil } from "../lib/uk-councils";
+import { NOT_HELD, hasPubChange, pubChangeFor } from "../lib/publisher-change";
 import { NORTHERN_IRELAND, SCOTLAND } from "../lib/areas/registry";
 import { fitDescription } from "../lib/meta-description";
 import { topicTitle } from "../lib/area-headline";
@@ -66,13 +67,14 @@ const isUnion = code.startsWith("K");
 const prose = pyramid.prose ?? name;
 const producer = council ? council.producer.prose : code === SCOTLAND ? "National Records of Scotland" : code === NORTHERN_IRELAND ? "the Northern Ireland Statistics and Research Agency" : null;
 const smallNumbers = council ? smallNumbersNote(pyramid) : null;
-const scotRefused = ukCouncilsRefused["Scotland"];
-// Why there is no change page, from the refusals the build recorded: the years in which ONS's
-// own parts (table MYEB5) do not give the change in population, and by how much.
+// Births, deaths and migration from the country's own publisher, where this site holds them.
+const pubChange = hasPubChange(code) ? pubChangeFor(code) : null;
+// Why there is no change page: Scotland and its councils wait for National Records of
+// Scotland's own tables (NOT_HELD). Any other area without one falls back to the refusals the
+// build recorded from ONS's table MYEB5.
 const missYears = ukChangeFailingYears(code);
 const missBy = ukChangeMissAmount(code);
-const sameAsScotland = code !== SCOTLAND &&
-  JSON.stringify(ukChangeMisses(code).map((m) => [m.year, m.parts - m.table])) === JSON.stringify(ukChangeMisses(SCOTLAND).map((m) => [m.year, m.parts - m.table]));
+const notHeld = NOT_HELD[council ? (council.country === "Scotland" ? SCOTLAND : "") : code] ?? null;
 // Read from the data: Scotland's totals come out as whole hundreds although its single years of age do not.
 const totalsInHundreds = code === SCOTLAND && pyramid.years.every((y) => summarise(pyramid, y).population % 100 === 0);
 const trail = council
@@ -181,18 +183,20 @@ const how = pyramidHowSentences({ measure: "people", year: PYRAMID_LATEST_YEAR, 
           <li>Scotland's total in every year of this table is a whole number of hundreds, though its counts for single years of age are not.</li>
         )}
         <li>The top bar is everyone aged 90 and over, so it is longer than the single years of age below it.</li>
-        {council ? (
-          <li>
-            {council.country === "Scotland"
-              ? `This site shows births, deaths and migration only where ONS's published parts add up exactly to the change in population. For Scotland's councils they do not: in ONS's table MYEB3 the parts miss the change for ${scotRefused.councils === scotRefused.of ? `all ${scotRefused.of}` : `${scotRefused.councils} of ${scotRefused.of}`} councils, in ${scotRefused.councilYears} of ${scotRefused.of * (PYRAMID_LATEST_YEAR - PYRAMID_BASE_YEAR)} council-years, so there is no population change page for ${name}.`
-              : `ONS publishes births, deaths and migration for Northern Ireland's councils in table MYEB3, but this site has no population change page for ${name} yet.`}
+        {pubChange ? (
+          <li data-change-link>
+            For births, deaths and migration each year, from {pubChange.publisher.source.short}'s own tables, see <a href={pubChange.path}>{name} population change</a>.
           </li>
+        ) : notHeld ? (
+          <li data-change-not-held>{notHeld}</li>
+        ) : council ? (
+          <li>ONS publishes births, deaths and migration for Northern Ireland's councils in table MYEB3, but this site has no population change page for {name} yet.</li>
         ) : (
-        <li>
-          {ukChangeAddsUp(code)
-            ? `This site shows births, deaths and migration only where ONS's published parts add up exactly to the change in population. ${name}'s do, but this site has no population change page for ${name} yet.`
-            : `This site shows births, deaths and migration only where ONS's published parts add up exactly to the change in population. For ${prose}, the sum of ONS's births, deaths, migration and other changes (table MYEB5) differs from the change in population${missBy ? ` ${missBy}` : ""} in the years to ${listYears(missYears)}${sameAsScotland ? ", the same years and amounts as for Scotland" : ""}, so there is no population change page for ${prose}.`}
-        </li>
+          <li>
+            {ukChangeAddsUp(code)
+              ? `${name}'s births, deaths and migration in ONS's table MYEB5 add up exactly to the change in population, but this site has no population change page for ${name} yet.`
+              : `For ${prose}, the sum of ONS's births, deaths, migration and other changes (table MYEB5) differs from the change in population${missBy ? ` ${missBy}` : ""} in the years to ${listYears(missYears)}, so there is no population change page for ${prose}.`}
+          </li>
         )}
         <li>
           <a href={csvPath} download>Download every year for {prose} (CSV)</a>, or see

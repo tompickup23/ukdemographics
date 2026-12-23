@@ -143,6 +143,35 @@ The build writes nothing unless all 575 seats have 91 ages for both sexes, each 
 
 Until the build has run the file says `"status": "awaiting"` and constituency pages are unchanged. Once it has, each English and Welsh constituency page shows the ONS figure in place of the snapshot estimated from council figures (Tom's decision, 27 November 2026). Scottish seats are not in the release. Ynys Môn (W07000112) is in the release and has had a page since PR 179 (merged 10 December 2026).
 
+## Population change for Northern Ireland and Scotland: the publishers' own tables
+
+`src/data/live/population-change-publishers.json` holds births, deaths, migration and other changes as each country's own publisher gives them. It is built by `scripts/build/build-uk-components.mjs`. It is not part of the weekly run. The raw workbooks stay out of git, held through `data/model/INPUTS.json`.
+
+The build writes nothing unless three checks pass for every publisher. (a) Every area's account adds up exactly in every year, using the publisher's own other changes. (b) Every start and end population equals the ONS figure the site already shows (`age-pyramids-uk.json`). (c) The councils sum to the publisher's country row within its stated rounding. The internal flows are the one exception, because moves between councils cancel in the country row. If a check fails on a new edition, find out why before publishing anything. Run `node scripts/build/build-uk-components.mjs --check` first to see the counts without writing.
+
+**Northern Ireland (NISRA).** Each summer NISRA publishes its mid-year estimates:
+
+```sh
+node scripts/fetch/fetch-nisra-components.mjs
+```
+
+The script reads NISRA's robots.txt, finds the "Components of Population Change" workbook on the publication page and records any correction notice the page gives. On 17 December 2026 NISRA replaced the mid-2025 file with `MYE25-COC_NI_LGD_REVISED.xlsx` and said so on the page. Put the printed hash in the `nisra_components_2025` entry of `INPUTS.json` (or add a new entry for a new edition and point `readNisra()` at it). Then run the build and `npm test`.
+
+**Scotland (NRS): one browser download per workbook.** NRS's robots.txt says `Disallow: /media` for all agents (read 23 December 2026). Both workbooks are under `/media/`, so no script requests them. Someone downloads each in a browser from its publication page:
+
+1. The rebased series, mid-2011 to mid-2022: "Rebased population estimates, Scotland, mid-2011 to mid-2021", data table 2 (components of change by administrative area), on `nrscotland.gov.uk/publications/rebased-population-estimates-scotland-mid-2011-to-mid-2021/`.
+2. The latest years, mid-2022 to mid-2025: the "Mid-Year Population Estimates for Scotland: Mid-2025" data workbook (Table 2, Annex A, Annex B), on `nrscotland.gov.uk/publications/mid-2025-population-estimates/`.
+
+Then record each file. The script makes no request:
+
+```sh
+node scripts/fetch/adopt-nrs-components.mjs --adopt <file.xlsx> --which rebased \
+  --source-url <the file's address> --title "<title as the page gives it>" \
+  --edition "<edition>" --downloaded-at <iso time of the download> --downloaded-by "<who, and how>"
+```
+
+Run it with `--which mid2025` for the second file. Add both to `INPUTS.json` (ids `nrs_components_rebased` and `nrs_components_mid2025`) with the printed hashes. Then add a `readNrs()` reader beside `readNisra()` in the build script, and add Scotland to the country refusal in `src/lib/publisher-change.ts`. NRS rounds council populations and migration to the nearest 10, and its other changes include the effect of rounding. Set the reader's `countryTolerance` from NRS's own notes and state it on the page. Codes and spellings of council names change between NRS editions, so match each one to the area registry and check the match.
+
 ## Northern Ireland constituencies: NISRA estimates and the 2024 result
 
 `src/data/live/ni-pcon-dataset.json` holds Northern Ireland's 18 Westminster constituencies (since 23 December 2026), built by `scripts/build/build-ni-pcon-dataset.mjs`. It is not part of the weekly run. Great Britain's 632 seats are in `pcon-dataset.json` and are not touched by any step here.
