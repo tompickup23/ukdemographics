@@ -4,6 +4,7 @@ import path from "node:path";
 
 import { getAllPcons } from "./pcon-data";
 import rawUkPyramids from "../data/live/age-pyramids-uk.json";
+import rawPublisherChange from "../data/live/population-change-publishers.json";
 import { countyCouncilOf, getCouncil, getGroup } from "./areas/registry";
 import { formatPlaceCount } from "./coverage";
 import { schemaAlternateNames, placeSameAs, plainPlaceName } from "./place-names";
@@ -276,6 +277,9 @@ export function getIndexableSitePaths(): string[] {
   // The UK observed layer, stage 2: a short page and a pyramid for each Scottish and
   // Northern Irish council (src/lib/uk-councils.ts builds the same addresses).
   for (const path of ukCouncilPagePaths()) paths.add(path);
+  // Population change from the publishers of Northern Ireland (and later Scotland), for the
+  // country and its councils (src/lib/publisher-change.ts builds the same addresses).
+  for (const path of publisherChangePaths()) paths.add(path);
 
   return [...paths].sort((a, b) => a.localeCompare(b));
 }
@@ -289,6 +293,14 @@ export function ukCouncilPagePaths(): string[] {
       const slug = slugifyAreaName(areas[code].name);
       return [`/places/${slug}/`, `/places/${slug}/population-pyramid/`];
     });
+}
+
+/** The population change page of each area with its own publisher's components, in code order. */
+export function publisherChangePaths(): string[] {
+  const areas = (rawPublisherChange as unknown as { areas: Record<string, { name: string }> }).areas;
+  return Object.keys(areas)
+    .sort()
+    .map((code) => `/places/${slugifyAreaName(areas[code].name)}/population-change/`);
 }
 
 /** The pages of the UK observed layer, stage 1, in ONS code order. */

@@ -64,6 +64,9 @@ test.describe("Scottish and Northern Irish council pages", () => {
       const row = csv.split("\n").find((l) => l.includes(`population_estimate,all persons,mid-${latest[0]},${latest[1]},`));
       expect(row).toMatch(/,ons-myeb3-uk,sheet=MYEB3;row=\d+;column=population_\d{4}\r?$/);
       await expect(page.locator(`a[href="${path}population-pyramid/"]`).first()).toBeVisible();
+      // Northern Irish districts link to their change page, from NISRA; Scottish councils have none yet.
+      const changeLink = page.locator(`[data-change-link] a[href="${path}population-change/"]`);
+      await expect(changeLink).toHaveCount(path.includes("glasgow") || path.includes("eileanan") ? 0 : 1);
     }
     await context.close();
   });

@@ -32,8 +32,10 @@ import { PYRAMID_HUB_PATH } from "../../lib/age-pyramid";
 import { formatPlaceCount } from "../../lib/coverage";
 import { CHANGE_LIST_PATH, LISTS } from "../../lib/council-lists";
 import { buildAbsoluteUrl, type StructuredDataNode } from "../../lib/site";
+import { pubChangeCouncils, pubChangeFor } from "../../lib/publisher-change";
 
 const national = changeFor(ENGLAND_AND_WALES)!;
+const pubCountry = pubChangeFor("N92000002");
 const councils = changeCodes()
   .map((code) => ({ name: changeFor(code)!.name, href: changePath(changeOnsName(code)!) }))
   .sort((a, b) => a.name.localeCompare(b.name));
@@ -145,6 +147,15 @@ const structuredData: StructuredDataNode[] = [
     </section>
 
     <p class="change-how">Every council's change in one table, from mid-{CHANGE_LATEST_YEAR - 1} and from mid-{CHANGE_BASE_YEAR}: <a href={CHANGE_LIST_PATH}>{LISTS.change.heading}</a>.</p>
+    <section class="change-list" aria-labelledby="change-pub-heading" data-pub-change-links>
+      <h2 id="change-pub-heading">Northern Ireland</h2>
+      <p class="change-how">From {pubCountry.publisher.source.short}'s own tables, with its own categories of migration, so these pages are not set beside England and Wales.</p>
+      <ul>
+        <li><a href={pubCountry.path}>{pubCountry.name}</a></li>
+        {pubChangeCouncils(pubCountry.code).map((c) => <li><a href={c.path}>{c.name}</a></li>)}
+      </ul>
+    </section>
+
     <section class="change-list" aria-labelledby="change-list-heading">
       <h2 id="change-list-heading">Every council, A to Z</h2>
       {letters.map((letter) => (

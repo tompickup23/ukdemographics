@@ -37,6 +37,7 @@ import {
 } from "../lib/age-pyramid";
 import { listYears, ukChangeAddsUp, ukChangeFailingYears, ukChangeMissAmount, ukChangeMisses, ukCouncilsRefused } from "../lib/uk-observed";
 import { totalsInTens, ukCouncil } from "../lib/uk-councils";
+import { hasPubChange, pubChangeFor } from "../lib/publisher-change";
 import { NORTHERN_IRELAND, SCOTLAND } from "../lib/areas/registry";
 import { fitDescription } from "../lib/meta-description";
 import { topicTitle } from "../lib/area-headline";
@@ -67,6 +68,8 @@ const prose = pyramid.prose ?? name;
 const producer = council ? council.producer.prose : code === SCOTLAND ? "National Records of Scotland" : code === NORTHERN_IRELAND ? "the Northern Ireland Statistics and Research Agency" : null;
 const smallNumbers = council ? smallNumbersNote(pyramid) : null;
 const scotRefused = ukCouncilsRefused["Scotland"];
+// Births, deaths and migration from the country's own publisher, where this site holds them.
+const pubChange = hasPubChange(code) ? pubChangeFor(code) : null;
 // Why there is no change page, from the refusals the build recorded: the years in which ONS's
 // own parts (table MYEB5) do not give the change in population, and by how much.
 const missYears = ukChangeFailingYears(code);
@@ -181,7 +184,11 @@ const how = pyramidHowSentences({ measure: "people", year: PYRAMID_LATEST_YEAR, 
           <li>Scotland's total in every year of this table is a whole number of hundreds, though its counts for single years of age are not.</li>
         )}
         <li>The top bar is everyone aged 90 and over, so it is longer than the single years of age below it.</li>
-        {council ? (
+        {pubChange ? (
+          <li data-change-link>
+            For births, deaths and migration each year, from {pubChange.publisher.source.short}'s own tables, see <a href={pubChange.path}>{name} population change</a>.
+          </li>
+        ) : council ? (
           <li>
             {council.country === "Scotland"
               ? `This site shows births, deaths and migration only where ONS's published parts add up exactly to the change in population. For Scotland's councils they do not: in ONS's table MYEB3 the parts miss the change for ${scotRefused.councils === scotRefused.of ? `all ${scotRefused.of}` : `${scotRefused.councils} of ${scotRefused.of}`} councils, in ${scotRefused.councilYears} of ${scotRefused.of * (PYRAMID_LATEST_YEAR - PYRAMID_BASE_YEAR)} council-years, so there is no population change page for ${name}.`
