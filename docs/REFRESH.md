@@ -172,6 +172,20 @@ node scripts/fetch/adopt-nrs-components.mjs --adopt <file.xlsx> --which rebased 
 
 Run it with `--which mid2025` for the second file. Add both to `INPUTS.json` (ids `nrs_components_rebased` and `nrs_components_mid2025`) with the printed hashes. Then add a `readNrs()` reader beside `readNisra()` in the build script, and add Scotland to the country refusal in `src/lib/publisher-change.ts`. NRS rounds council populations and migration to the nearest 10, and its other changes include the effect of rounding. Set the reader's `countryTolerance` from NRS's own notes and state it on the page. Codes and spellings of council names change between NRS editions, so match each one to the area registry and check the match.
 
+## Northern Ireland constituencies: NISRA estimates and the 2024 result
+
+`src/data/live/ni-pcon-dataset.json` holds Northern Ireland's 18 Westminster constituencies (since 23 December 2026), built by `scripts/build/build-ni-pcon-dataset.mjs`. It is not part of the weekly run. Great Britain's 632 seats are in `pcon-dataset.json` and are not touched by any step here.
+
+Population and age come from NISRA, *Mid-Year Population Estimates for Small Geographical Areas within Northern Ireland*, tables MYE01T023 (single year of age and sex), MYE01T019 (median age) and MYE01T021 (totals, rounded and unrounded), by Assembly Area (2024), which in Northern Ireland are the 2024 Westminster constituencies. `scripts/fetch/fetch-nisra-pc2024-estimates.mjs` reads them from NISRA's data portal API (`ws-data.nisra.gov.uk`, which serves no robots.txt) into the `ukd` store, with a record in `data/raw/manifests/nisra_mye_pc2024_*.json`; their hashes are in `data/model/INPUTS.json`.
+
+NISRA publishes each edition first as workbooks on nisra.gov.uk, whose robots.txt disallows `*.xlsx`, and puts it on the portal months later (mid-2024: published 11 December 2025, on the portal 6 May 2026). Mid-2025 was published on 17 December 2026 and was not on the portal on 23 December 2026. Each year, in December and again in the spring:
+
+1. Run `node scripts/fetch/fetch-nisra-pc2024-estimates.mjs`. If a table comes back `replaced_upstream`, the portal has a new edition: put the new hashes in `INPUTS.json`, then run the build. It stops if a table holds the year named in `NEWER_EDITION` at the top of the build script; set that to `null`, change the release date the build checks in NISRA's note, and build again.
+2. If the portal still has the old edition and the page should move sooner, Tom downloads "All areas - Population by sex and single year of age", "All areas - Median age" and "All areas - Population totals" from the NISRA publication page in a browser and records each with `node scripts/fetch/adopt-nisra-pc-workbooks.mjs --adopt <file.xlsx> --edition <yyyy> --landing <page> --retrieved-at <iso> --retrieved-by "<who, and how>"`. No build reads the workbooks yet: write a reader that records sheet and cell for every figure, with the same checks, before publishing from them.
+3. `node scripts/build/build-ni-pcon-dataset.mjs`, then `npm run build` and `npx vitest run tests/ni-pcon.test.ts`, and update the pinned NISRA cells in that test from the new tables.
+
+The build refuses to write unless every seat's single years of age add to its all ages figure for each sex and year, that figure equals MYE01T021's unrounded total, and the 18 seats add to NISRA's Northern Ireland figure in every year. The 2024 result (House of Commons Library candidacies, as for Great Britain) and the council lookup (the ONS Postcode Directory counts in UK Elections' crosswalk) do not change between general elections. A sitting MP listed under a different party from the one that won the seat needs an entry in `src/data/lookups/ni-mp-party-changes.json`, from the Members API's own party record, or `tests/ni-pcon.test.ts` fails.
+
 ## Datasets that need a key
 
 The workflow sets no secrets and none of the steps below runs in it today. Adding a repository secret on its own changes nothing: a workflow step that reads it has to be added as well.

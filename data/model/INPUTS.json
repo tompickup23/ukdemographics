@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "description": "Every file the UK Demographics projection model reads that is not in git. Each input names the repo path a script reads, the store that holds the bytes and their sha256. scripts/model/link_inputs.mjs links them into a checkout and fails on a missing file or a changed hash. Committed files under src/data/live are not listed: git pins those.",
-  "updated": "2026-12-15",
+  "updated": "2026-12-23",
   "stores": {
     "asylumstats": {
       "default": "~/asylumstats/data",
@@ -905,6 +905,63 @@
         "scripts/build/build-pcon-dataset.mjs"
       ],
       "note": "Not a model input. The 2024 result on every constituency page is built from these candidate votes. PR 205 recorded a different sha256 for this address on 10 December 2026 (50e7705f...); that file was not held, so the difference is not explained."
+    },
+    {
+      "id": "nisra_mye_pc2024_single_year",
+      "path": "data/raw/nisra_mye_pc2024/MYE01T023.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_mye_pc2024/MYE01T023.json",
+      "sha256": "2f819d20dac4e0c067e0216ca98e24470d622c467439fe0e02878890396e099d",
+      "bytes": 270397,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+      "title": "2024 Mid-Year Population Estimates for Small Geographical Areas within Northern Ireland, published 11 December 2025: Mid-year population estimates, by Assembly Area (2024), single year of age and sex, mid-2021 to mid-2024 (table MYE01T023), JSON-stat 2.0 from the NISRA data portal",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/MYE01T023/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_mye_pc2024_single_year.json",
+      "obtained": "scripts/fetch/fetch-nisra-pc2024-estimates.mjs, 23 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-ni-pcon-dataset.mjs"
+      ],
+      "note": "Not a model input. In Northern Ireland the Assembly Areas of 2024 are the Westminster constituencies of 2024 (N05000001 to N05000018); NISRA's note calls these the estimates for Parliamentary Constituencies. The spreadsheet copy on nisra.gov.uk is not fetched: that site's robots.txt disallows *.xlsx."
+    },
+    {
+      "id": "nisra_mye_pc2024_median_age",
+      "path": "data/raw/nisra_mye_pc2024/MYE01T019.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_mye_pc2024/MYE01T019.json",
+      "sha256": "56348a200d654ddca82356903142488eb4b069b56c9f9c724bd99d5b9220102f",
+      "bytes": 9771,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+      "title": "2024 Mid-Year Population Estimates for Small Geographical Areas within Northern Ireland, published 11 December 2025: Median age, by Assembly Area (2024) and sex, mid-2021 to mid-2024 (table MYE01T019), JSON-stat 2.0 from the NISRA data portal",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/MYE01T019/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_mye_pc2024_median_age.json",
+      "obtained": "scripts/fetch/fetch-nisra-pc2024-estimates.mjs, 23 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-ni-pcon-dataset.mjs"
+      ],
+      "note": "Not a model input. In Northern Ireland the Assembly Areas of 2024 are the Westminster constituencies of 2024 (N05000001 to N05000018); NISRA's note calls these the estimates for Parliamentary Constituencies. The spreadsheet copy on nisra.gov.uk is not fetched: that site's robots.txt disallows *.xlsx."
+    },
+    {
+      "id": "nisra_mye_pc2024_totals",
+      "path": "data/raw/nisra_mye_pc2024/MYE01T021.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_mye_pc2024/MYE01T021.json",
+      "sha256": "8ddb36cb895c996c7e794538a49765069578d293cf2a024897fe1e1b8eac46b1",
+      "bytes": 9790,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+      "title": "2024 Mid-Year Population Estimates for Small Geographical Areas within Northern Ireland, published 11 December 2025: Population totals, by Assembly Area (2024), rounded and unrounded, mid-2021 to mid-2024 (table MYE01T021), JSON-stat 2.0 from the NISRA data portal",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/MYE01T021/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_mye_pc2024_totals.json",
+      "obtained": "scripts/fetch/fetch-nisra-pc2024-estimates.mjs, 23 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-ni-pcon-dataset.mjs"
+      ],
+      "note": "Not a model input. In Northern Ireland the Assembly Areas of 2024 are the Westminster constituencies of 2024 (N05000001 to N05000018); NISRA's note calls these the estimates for Parliamentary Constituencies. The spreadsheet copy on nisra.gov.uk is not fetched: that site's robots.txt disallows *.xlsx."
     },
     {
       "id": "ons_life_expectancy_local_areas_2023_2025",

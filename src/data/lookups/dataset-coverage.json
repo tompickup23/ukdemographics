@@ -265,6 +265,11 @@
    "level": "none",
    "extent": null
   },
+  "ni-pcon-dataset": {
+   "level": "constituency",
+   "extent": "N92000002",
+   "note": "Northern Ireland's 18 Westminster constituencies (N05 codes): the 2024 result from the House of Commons Library and NISRA's mid-2024 estimates for the seats; council codes are the Northern Ireland districts each seat overlaps. Never added to a Great Britain figure."
+  },
   "nino-dashboard": {
    "level": "council",
    "extent": "E92000001",
@@ -322,7 +327,7 @@
   "pcon-dataset": {
    "level": "constituency",
    "extent": "K03000001",
-   "note": "One record per constituency in Great Britain; council codes are the councils each seat overlaps. Northern Ireland has no record."
+   "note": "One record per constituency in Great Britain; council codes are the councils each seat overlaps. Northern Ireland's 18 seats are in ni-pcon-dataset."
   },
   "pcon-population": {
    "level": "constituency",

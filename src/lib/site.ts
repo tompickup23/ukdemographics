@@ -2,7 +2,7 @@ import { publicCounties, countyPath } from "./counties";
 import fs from "node:fs";
 import path from "node:path";
 
-import { getAllPcons } from "./pcon-data";
+import { getAllPcons, getNiPconEntries } from "./pcon-data";
 import rawUkPyramids from "../data/live/age-pyramids-uk.json";
 import rawPublisherChange from "../data/live/population-change-publishers.json";
 import { countyCouncilOf, getCouncil, getGroup } from "./areas/registry";
@@ -256,6 +256,10 @@ export function getIndexableSitePaths(): string[] {
   // They were absent from the sitemap until 20 Aug 2026, which left 632 of the
   // site's 999 pages advertised nowhere and reachable only by crawl.
   for (const pcon of getAllPcons()) {
+    paths.add(`/constituencies/${pcon.slug}/`);
+  }
+  // Northern Ireland's 18, from [seat].astro since 23 December 2026.
+  for (const pcon of getNiPconEntries()) {
     paths.add(`/constituencies/${pcon.slug}/`);
   }
 

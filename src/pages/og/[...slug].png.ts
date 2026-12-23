@@ -20,6 +20,7 @@ import { Resvg } from "@resvg/resvg-js";
 import { getCollection } from "astro:content";
 import { getPublicPlaceAreas } from "../../lib/site";
 import { getAllPcons } from "../../lib/pcon-data";
+import { getNiPcons } from "../../lib/ni-pcon";
 import { generalElectionYear } from "../../lib/search-listing";
 import {
   BRAND_NAME,
@@ -94,6 +95,17 @@ export const getStaticPaths: GetStaticPaths = async () => {
     }
   }));
 
+  // Northern Ireland's 18 seats (ni-pcon.ts), on the same card as Great Britain's.
+  const niPconPaths = getNiPcons().map((p) => ({
+    params: { slug: `constituencies/${p.slug}` },
+    props: {
+      title: `${p.name} constituency`,
+      stat: `${p.ge2024.winnerSharePct.toFixed(1)}%`,
+      statLabel: `${p.ge2024.winner} vote share${geYear != null ? `, ${geYear} general election` : ""}`,
+      verdict: "info"
+    }
+  }));
+
   return [
     {
       params: { slug: "home" },
@@ -105,7 +117,8 @@ export const getStaticPaths: GetStaticPaths = async () => {
       }
     },
     ...findingPaths,
-    ...pconPaths
+    ...pconPaths,
+    ...niPconPaths
   ];
 };
 

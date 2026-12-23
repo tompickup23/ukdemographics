@@ -1,0 +1,17 @@
+---
+/**
+ * /constituencies/<slug>/ for Northern Ireland's 18 seats: src/components/NiConstituencyPage.astro,
+ * from ni-pcon-dataset.json (23 December 2026). Great Britain's 632 seats are drawn by
+ * [slug].astro from pcon-dataset.json; the two files hold different seats, and
+ * tests/coverage.test.ts checks no slug is in both.
+ */
+import type { GetStaticPaths } from "astro";
+import NiConstituencyPage from "../../components/NiConstituencyPage.astro";
+import { getNiPcons, type NiPconEntry } from "../../lib/ni-pcon";
+
+export const getStaticPaths: GetStaticPaths = () => getNiPcons().map((pcon) => ({ params: { seat: pcon.slug }, props: { pcon } }));
+
+const { pcon } = Astro.props as { pcon: NiPconEntry };
+---
+
+<NiConstituencyPage pcon={pcon} />

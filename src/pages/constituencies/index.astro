@@ -1,12 +1,12 @@
 ---
 import { fitDescription } from "../../lib/meta-description";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getAllPcons } from "../../lib/pcon-data";
-import { PCON_COUNT, PCON_UNIVERSE, formatPconCount } from "../../lib/coverage";
+import { getUkPcons } from "../../lib/pcon-data";
+import { NI_PCON_COUNT, formatPconCount } from "../../lib/coverage";
 import { buildAbsoluteUrl, buildHubStructuredData } from "../../lib/site";
 import { partyColour } from "../../lib/party-colours";
 
-const all = getAllPcons();
+const all = getUkPcons();
 
 // Group by country for the index.
 const byCountry: Record<string, typeof all> = {};
@@ -28,7 +28,7 @@ for (const p of all) {
 const sortedWinners = Object.entries(winnerCounts).sort(([, a], [, b]) => b - a);
 
 const hubDescription = fitDescription([
-  `Profiles of ${PCON_COUNT} of the ${PCON_UNIVERSE} UK parliamentary constituencies: the 2024 general election result, sitting MP and PIP claimants.`,
+  `Profiles of ${formatPconCount("UK parliamentary constituencies")}: the 2024 general election result and sitting MP, with population and age outside Scotland.`,
   `With the councils that make up each seat.`,
 ]);
 // ItemList of every constituency page, by country then A to Z, as listed below.
@@ -50,8 +50,9 @@ const structuredData = buildHubStructuredData({
   <h1>Find your seat and what sits underneath it</h1>
   <p class="desc">
     Every constituency joined to the councils it covers, so the 2024 result, the sitting
-    MP and the demographic rollup are on one page. Nineteen Northern Ireland seats have no
-    PIP figures because DWP publishes none, and those pages say so rather than estimating.
+    MP and, outside Scotland, the population are on one page. Northern Ireland's {NI_PCON_COUNT} seats
+    take their population and age from NISRA, not ONS, and have no PIP figures, because DWP's
+    statistics cover Great Britain only; those pages say so rather than estimating.
   </p>
 
   <section class="stats-grid">

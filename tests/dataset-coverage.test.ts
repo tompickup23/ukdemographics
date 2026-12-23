@@ -6,6 +6,7 @@ import {
   ENGLAND,
   ENGLAND_AND_WALES,
   GREAT_BRITAIN,
+  NORTHERN_IRELAND,
   SCOTLAND,
   UNITED_KINGDOM,
   getCouncil,
@@ -46,7 +47,15 @@ describe("dataset coverage: declarations", () => {
     }
     if (cover.level === "constituency") {
       // Constituency files cover Great Britain, except a release that covers England
-      // and Wales only, which may carry no Scottish seat (S14 code).
+      // and Wales only, which may carry no Scottish seat (S14 code), and Northern
+      // Ireland's own file, which carries only its seats (N05) and districts.
+      if (cover.extent === NORTHERN_IRELAND) {
+        const text = fs.readFileSync(`${LIVE}/${name}.json`, "utf8");
+        expect(text).not.toMatch(/"[EWS]\d{8}"/);
+        const ni = new Set(siteMembersOf(NORTHERN_IRELAND));
+        for (const code of current) expect(ni.has(code), code).toBe(true);
+        return;
+      }
       expect([GREAT_BRITAIN, ENGLAND_AND_WALES]).toContain(cover.extent);
       if (cover.extent === ENGLAND_AND_WALES) {
         expect(fs.readFileSync(`${LIVE}/${name}.json`, "utf8")).not.toMatch(/"S14\d{6}"/);

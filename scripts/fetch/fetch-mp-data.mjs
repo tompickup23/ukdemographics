@@ -29,6 +29,8 @@ import { fileURLToPath } from "url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT_PATH = join(__dirname, "../../src/data/live/mp-directory.json");
 const PCON_PATH = join(__dirname, "../../src/data/live/pcon-dataset.json");
+// Northern Ireland's 18 seats, in a file of their own since 23 December 2026.
+const NI_PCON_PATH = join(__dirname, "../../src/data/live/ni-pcon-dataset.json");
 const HOLDS_PATH = join(__dirname, "mp-holds.json");
 const API = "https://members-api.parliament.uk/api";
 
@@ -130,7 +132,7 @@ export function foldConstituencyName(name) {
 }
 
 async function findVacancies(mps) {
-  const pcons = JSON.parse(readFileSync(PCON_PATH, "utf8")).pcons;
+  const pcons = { ...JSON.parse(readFileSync(PCON_PATH, "utf8")).pcons, ...JSON.parse(readFileSync(NI_PCON_PATH, "utf8")).pcons };
   const held = new Set(mps.map((m) => foldConstituencyName(m.constituencyName)));
   const vacancies = [];
   for (const p of Object.values(pcons)) {

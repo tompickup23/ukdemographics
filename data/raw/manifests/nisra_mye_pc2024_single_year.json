@@ -1,0 +1,42 @@
+{
+  "dataset": "nisra_mye_pc2024_single_year",
+  "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+  "title": "2024 Mid-Year Population Estimates for Small Geographical Areas within Northern Ireland: Mid-year population estimates, by Assembly Area (2024), single year of age and sex (table MYE01T023)",
+  "landing": "https://www.nisra.gov.uk/publications/2024-mid-year-population-estimates-small-geographical-areas-within-northern-ireland",
+  "cadence": "yearly, in December (the small area release follows the Northern Ireland estimates of the autumn)",
+  "note": "Read by scripts/build/build-ni-pcon-dataset.mjs for src/data/live/ni-pcon-dataset.json.",
+  "current": {
+    "fileName": "MYE01T023.json",
+    "fileSha256": "2f819d20dac4e0c067e0216ca98e24470d622c467439fe0e02878890396e099d",
+    "sizeBytes": 270397,
+    "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/MYE01T023/JSON-stat/2.0/en"
+  },
+  "attempts": [
+    {
+      "url": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/MYE01T023/JSON-stat/2.0/en",
+      "attempted_at": "2026-12-23T16:29:43.445Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "2f819d20dac4e0c067e0216ca98e24470d622c467439fe0e02878890396e099d",
+      "bytes": 270397,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "MYE01T023.json",
+      "etag": null,
+      "last_modified": null
+    },
+    {
+      "url": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/MYE01T023/JSON-stat/2.0/en",
+      "attempted_at": "2026-12-23T16:29:46.471Z",
+      "outcome": "unchanged",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "2f819d20dac4e0c067e0216ca98e24470d622c467439fe0e02878890396e099d",
+      "bytes": 270397,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "MYE01T023.json",
+      "etag": null,
+      "last_modified": null
+    }
+  ]
+}

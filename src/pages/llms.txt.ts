@@ -39,7 +39,7 @@ Observed figures (ONS, DfE, DWP, Home Office, DHSC) and projections are labelled
 
 - [Places](${SITE_URL}/places/): ${formatPlaceCount()} in England and Wales, one full profile each, and ${UK_ONLY_COUNCIL_COUNT} councils in Scotland and Northern Ireland, one short page each with the population every year from mid-${PYRAMID_BASE_YEAR}, age bands and the median age
 - [Counties](${SITE_URL}/places/counties/): county pages built from published county Census rows
-- [Constituencies](${SITE_URL}/constituencies/): ${formatPconCount()}
+- [Constituencies](${SITE_URL}/constituencies/): ${formatPconCount()}, each with the 2024 result, the sitting MP and the councils it covers; population and age from ONS for seats in England and Wales and from NISRA for Northern Ireland's, and PIP claimants for Great Britain's
 - [Maps](${SITE_URL}/maps/): population change and Census composition maps
 - [Population pyramids](${SITE_URL}/population-pyramids/): population by single year of age and sex for each of the ${formatObservedCouncilCount()} in the UK and for the UK and its countries, every year from mid-${PYRAMID_BASE_YEAR} to mid-${PYRAMID_LATEST_YEAR}
 - [Population change](${SITE_URL}/population-change/): births, deaths, moves within the UK and international migration for each council in England and Wales, every year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}, adding up to the ONS estimate

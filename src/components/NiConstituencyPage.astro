@@ -1,0 +1,271 @@
+---
+/**
+ * /constituencies/<slug>/ for Northern Ireland's 18 seats (23 December 2026), drawn from
+ * src/lib/ni-pcon.ts. Great Britain's 632 seats have src/pages/constituencies/[slug].astro,
+ * which this page follows in layout; it holds only what a published source gives for the
+ * seat itself, and says what it does not have, and why, as the short council pages do
+ * (UkCouncilPage.astro).
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CiteThisPage from "./CiteThisPage.astro";
+import StatCard from "./StatCard.astro";
+import RaceBar from "./RaceBar.astro";
+import MiniMap from "./MiniMap.astro";
+import { constituencyCitation } from "../lib/cite";
+import { getGeneralElectionDate, getMpDirectoryDate, getMpForPcon, getVacancyForPcon } from "../lib/pcon-data";
+import { partyColour } from "../lib/party-colours";
+import { PCON_POPULATION_LABEL } from "../lib/pcon-population";
+import {
+  NI_NEWER_EDITION,
+  NI_PCON_CITE_SOURCES,
+  NI_PCON_SOURCES,
+  NI_POPULATION,
+  NI_POPULATION_DAY,
+  NI_POPULATION_LABEL,
+  NI_POPULATION_PUBLISHED_DAY,
+  NI_POPULATION_TABLES,
+  niConstituentDistricts,
+  niPartyChange,
+  niPconCsvLatestDate,
+  niPconCsvPath,
+  niPconDescription,
+  niPconStructuredData,
+  niPconTitle,
+  sharePct1,
+  type NiPconEntry,
+} from "../lib/ni-pcon";
+import { buildAbsoluteUrl } from "../lib/site";
+
+interface Props { pcon: NiPconEntry }
+const { pcon } = Astro.props;
+
+const mp = getMpForPcon(pcon.name);
+const vacancy = mp ? null : getVacancyForPcon(pcon.name);
+const mpCheckedOn = getMpDirectoryDate();
+const generalElectionDate = getGeneralElectionDate();
+const partyChange = niPartyChange(pcon, mp);
+const electedAtByElection = !!(mp?.electedDate && generalElectionDate && mp.electedDate.slice(0, 10) > generalElectionDate);
+const formatDate = (iso: string | null | undefined): string | null =>
+  iso ? new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null;
+
+const ge = pcon.ge2024;
+const pop = pcon.population;
+const ni = NI_POPULATION;
+const districts = niConstituentDistricts(pcon);
+const raceBarSegments = ge.results
+  .filter((r) => r.share > 0.001)
+  .map((r) => ({ label: r.party, pct: r.share, colour: partyColour(r.party) }));
+const AGE_BANDS = [
+  { key: "0-17", label: "Aged 0 to 17" },
+  { key: "18-64", label: "Aged 18 to 64" },
+  { key: "65+", label: "Aged 65 and over" },
+] as const;
+
+const pageTitle = niPconTitle(pcon);
+const pageDescription = niPconDescription(pcon, !!mp);
+const canonicalUrl = buildAbsoluteUrl(`/constituencies/${pcon.slug}/`);
+const csvPath = niPconCsvPath(pcon.slug);
+const tables = NI_POPULATION_TABLES;
+// The year ONS's UK edition gives the district pages (UkCouncilPage.astro).
+const districtYear = districts[0].council.series.at(-1)!.year;
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  image={`/og/constituencies/${pcon.slug}.png`}
+  structuredData={niPconStructuredData(pcon, pageDescription)}
+>
+  <a class="back-link" href="/constituencies/">&larr; All constituencies</a>
+  <div class="pcon-header">
+    <div class="pcon-identity">
+      <h1>{pcon.name}</h1>
+      <p class="meta">
+        <span class="meta-tag">Northern Ireland</span>
+        <span class="meta-tag">PCON {pcon.code}</span>
+      </p>
+      <p class="lead" data-ni-lead>
+        {pcon.name} had {pop.population.toLocaleString("en-GB")} residents at {NI_POPULATION_LABEL}, NISRA's estimate.
+        {" "}At the 2024 general election the seat was won by the {ge.winner} candidate, with {ge.winnerSharePct.toFixed(1)}% of the vote.
+        {" "}This page has the result, the MP, the population and its age: see <a href="#ni-not-here">what it does not have</a>.
+      </p>
+    </div>
+    <MiniMap
+      focalCode={pcon.code}
+      focalName={pcon.name}
+      focalKind="pcon"
+      focalColour={partyColour(ge.winner)}
+      contextColour="#243049"
+      contextStroke="#4a5b7e"
+      width={260}
+      height={170}
+      padding={1.6}
+      ariaLabel={`Location map showing the ${pcon.name} constituency.`}
+    />
+  </div>
+
+  {mp && (
+    <section class="section" id="mp">
+      <h2>Sitting MP</h2>
+      <div class="mp-card">
+        {mp.photoUrl && <img src={mp.photoUrl} alt={mp.mpName} class="mp-photo" loading="lazy" width="80" height="80" />}
+        <div class="mp-info">
+          <span class="mp-name">{mp.mpName}</span>
+          <span class="mp-party"><span class="party-swatch" style={`background: ${partyColour(mp.party, "var(--muted)")}`}></span>{mp.party}</span>
+          {mp.electedDate && <span class="mp-elected">Elected {formatDate(mp.electedDate)}</span>}
+        </div>
+      </div>
+      <p class="section-note">Source: UK Parliament Members API{mpCheckedOn ? `, checked ${formatDate(mpCheckedOn)}` : ""}.{mp.photoUrl && <> Photograph: UK Parliament, loaded from members-api.parliament.uk when this page opens (<a href="/privacy/#mp-photos">privacy</a>).</>}</p>
+      {partyChange && (
+        <p class="section-note" data-ni-party-change>
+          Won the seat in 2024 as the {partyChange.wonFor} candidate. Parliament has listed {partyChange.mpName} as {partyChange.nowListedAs} since {formatDate(partyChange.since)} (UK Parliament Members API, party record, read {formatDate(partyChange.read)}).
+        </p>
+      )}
+      {electedAtByElection && (
+        <p class="section-note">Elected at a by-election on {formatDate(mp.electedDate)}. The result below is from the general election of {formatDate(generalElectionDate)}.</p>
+      )}
+    </section>
+  )}
+
+  {vacancy && (
+    <section class="section" id="mp">
+      <h2>Sitting MP</h2>
+      <p class="mp-vacant">
+        <strong>Vacant.</strong>
+        {vacancy.previousMemberEnded
+          ? ` No MP has sat for ${pcon.name} since ${formatDate(vacancy.previousMemberEnded)}.`
+          : ` Parliament lists no MP for ${pcon.name} at present.`}
+      </p>
+      <p class="section-note">Source: UK Parliament Members API{mpCheckedOn ? `, checked ${formatDate(mpCheckedOn)}` : ""}.</p>
+    </section>
+  )}
+
+  <section class="section" id="ge2024">
+    <h2>2024 General Election result</h2>
+    <div class="stat-card-row">
+      <StatCard value={ge.winner} label="Winner" />
+      <StatCard value={`${ge.winnerSharePct.toFixed(1)}%`} label="Winning share" />
+      <StatCard value={`${ge.majorityPp.toFixed(1)}pp`} label={`Majority over ${ge.runnerUp}`} note={`${ge.majorityVotes.toLocaleString("en-GB")} votes`} />
+      <StatCard value={ge.totalVotes.toLocaleString("en-GB")} label="Valid votes cast" />
+    </div>
+    <RaceBar
+      segments={raceBarSegments}
+      title="Vote share of each candidate, by party"
+      ariaLabel={`2024 General Election vote shares in ${pcon.name}`}
+      height={56}
+    />
+    <p class="section-note">
+      Source: {NI_PCON_SOURCES.election.publisher}, UK Parliament election results, general election of 4 July 2024, candidate votes. Party names as that file prints them. Each independent candidate is shown on their own, labelled Independent; candidates under 0.1% of the vote are left out of the bar.
+    </p>
+  </section>
+
+  <section class="section" id="population">
+    <h2>Population and age, {NI_POPULATION_LABEL}</h2>
+    <p class="section-desc">
+      NISRA's estimate for this constituency of the people usually living here on {NI_POPULATION_DAY}, with Northern Ireland beside it.
+    </p>
+    <div class="stat-card-row">
+      <StatCard value={pop.population.toLocaleString("en-GB")} label={`Residents, ${NI_POPULATION_LABEL}`} note="NISRA estimate" />
+      <StatCard value={pop.medianAge.toFixed(1)} label="Median age" compare={`Northern Ireland: ${ni.medianAge.toFixed(1)}`} />
+      {AGE_BANDS.map((b) => (
+        <StatCard
+          value={sharePct1(pop.bands[b.key], pop.population)}
+          label={b.label}
+          compare={`Northern Ireland: ${sharePct1(ni.bands[b.key], ni.population)}`}
+        />
+      ))}
+    </div>
+    <p class="section-note">
+      Source: {NI_PCON_SOURCES.population.publisher}, <a href={NI_PCON_SOURCES.population.landing}><cite>{NI_PCON_SOURCES.population.title}</cite></a>, published {NI_POPULATION_PUBLISHED_DAY}, tables {tables.map((t) => t.matrix).join(", ")} on the NISRA data portal: estimates for the Assembly Areas of 2024, which in Northern Ireland are the 2024 Westminster constituencies.
+    </p>
+    <p class="section-note">
+      The count is of people usually resident in the constituency. The median age is NISRA's; the three age bands are worked out here from NISRA's single years of age. NISRA's note on the totals: "{NI_PCON_SOURCES.population.precisionNote}" NISRA's rounded figure for the seat is {pop.populationRounded.toLocaleString("en-GB")}.
+    </p>
+  </section>
+
+  <section class="section" id="constituent-las">
+    <h2>Councils in this constituency</h2>
+    <p class="section-desc">Each Northern Ireland district the seat overlaps, by its share of the constituency's postcodes, from the ONS Postcode Directory. The district pages hold ONS's mid-{districtYear} estimates for the districts, a different publisher and year from this page's.</p>
+    <div class="la-grid">
+      {districts.map((l) => (
+        <a class="la-card" href={l.council.path}>
+          <span class="la-name">{l.council.name}</span>
+          <span class="la-share">{(l.postcodeShare * 100).toFixed(1)}% of postcodes</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" id="ni-not-here" aria-labelledby="ni-not-title">
+    <h2 id="ni-not-title">What this page does not have, and why</h2>
+    <ul class="not-here">
+      <li>
+        <strong>Personal Independence Payment.</strong> The constituency counts on the Great Britain pages come from DWP's
+        Stat-Xplore, which covers Great Britain. In Northern Ireland PIP is run by the Department for Communities, so DWP's
+        statistics hold no figure for this seat.
+      </li>
+      <li>
+        <strong>Ethnicity, Census topics, projections and the estimated snapshot.</strong> The site's projection model and its
+        Census tables cover England and Wales only, from ONS's Census 2021 tables, and the snapshot on the Great Britain pages is
+        built from those council profiles. Northern Ireland's census is published by NISRA, and none of it is on this page.
+      </li>
+      <li>
+        <strong>A later year.</strong>
+        {NI_NEWER_EDITION
+          ? <>NISRA published its <a href={NI_NEWER_EDITION.landing}>mid-{NI_NEWER_EDITION.year} estimates</a> for the constituencies on {formatDate(NI_NEWER_EDITION.published)}, as spreadsheets that nisra.gov.uk asks automated tools not to download; its data portal, which this site reads, still ends at {NI_POPULATION_LABEL}. This page will move to mid-{NI_NEWER_EDITION.year} when the figures are on the portal or the spreadsheet has been downloaded by hand and checked.</>
+          : <>{NI_POPULATION_LABEL[0].toUpperCase()}{NI_POPULATION_LABEL.slice(1)} is the latest year NISRA publishes for the constituencies.</>}
+        {" "}The pages for seats in England and Wales show ONS's {PCON_POPULATION_LABEL} estimates, from a different publisher, so the two are not set side by side.
+      </li>
+    </ul>
+  </section>
+
+  <CiteThisPage
+    citation={constituencyCitation({ title: pageTitle, url: canonicalUrl, year: niPconCsvLatestDate().slice(0, 4), sources: NI_PCON_CITE_SOURCES, csvPath }).text}
+    csvPath={csvPath}
+    placeName={pcon.name}
+    csvNote="The CSV holds the election result, NISRA population and age figures and postcode shares shown above, with a source and date for each row"
+  />
+</BaseLayout>
+
+<style>
+  .back-link { display: inline-block; margin-bottom: 1rem; font-size: 0.85rem; color: var(--muted); text-decoration: none; }
+  .back-link:hover { color: var(--accent); }
+  h1 { font-family: var(--font-display); font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 600; margin: 0 0 0.5rem; }
+  .meta { display: flex; gap: 0.5rem; margin: 0 0 1rem; }
+  .lead { margin: 0 0 1.5rem; max-width: 60ch; color: var(--ink); }
+  .pcon-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+  .pcon-identity { min-width: 0; flex: 1 1 20rem; }
+  .pcon-header :global(.mini-map) {
+    margin: 0;
+    padding: 0.4rem;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    line-height: 0;
+    flex: 0 0 auto;
+    width: 272px;
+  }
+  .pcon-header :global(.mini-map svg) { display: block; width: 100%; height: auto; }
+  @media (max-width: 600px) {
+    .pcon-header :global(.mini-map) { width: 100%; max-width: 280px; }
+  }
+  .meta-tag { display: inline-block; font-size: 0.78rem; padding: 0.2rem 0.55rem; background: var(--panel); border: 1px solid var(--border); border-radius: 999px; color: var(--muted); }
+  .section { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+  .section h2 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; margin: 0 0 0.75rem; }
+  .section-desc { color: var(--muted); font-size: 0.92rem; margin: 0 0 1rem; max-width: 700px; }
+  .section-note { font-size: 0.82rem; color: var(--muted); margin-top: 0.75rem; max-width: 80ch; }
+  .mp-card { display: flex; gap: 1rem; align-items: center; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.85rem 1.1rem; max-width: 460px; }
+  .mp-photo { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; }
+  .mp-info { display: flex; flex-direction: column; gap: 0.15rem; }
+  .mp-name { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; color: var(--ink); }
+  .mp-party { font-size: 0.92rem; font-weight: 600; color: var(--ink); display: inline-flex; align-items: center; gap: 0.4rem; }
+  .party-swatch { flex: none; width: 0.7rem; height: 0.7rem; border-radius: 2px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent); }
+  .mp-elected { font-size: 0.78rem; color: var(--muted); }
+  .mp-vacant { margin: 0; max-width: 60ch; color: var(--ink); }
+  .la-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.5rem; }
+  .la-card { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.7rem 0.85rem; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; text-decoration: none; color: var(--ink); transition: background 120ms; }
+  .la-card:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .la-name { font-weight: 600; font-size: 0.92rem; }
+  .la-share { font-size: 0.78rem; color: var(--muted); }
+  .not-here { margin: 0; padding-left: 1.2rem; max-width: 70ch; display: grid; gap: 0.6rem; font-size: 0.92rem; }
+</style>

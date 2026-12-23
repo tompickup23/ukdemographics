@@ -1,0 +1,17 @@
+{
+  "_doc": "Northern Ireland seats whose sitting MP is listed by the UK Parliament Members API under a different party from the one they won the seat for in 2024, with the party record the API gives for the member (api/Members/<id>/Biography, partyAffiliations). Read by src/lib/ni-pcon.ts for a note on the seat's page, and by tests/ni-pcon.test.ts, which fails when a seat's winner and its MP's party differ with no entry here. Add an entry only from the API's own record; remove it if the API reverts.",
+  "changes": [
+    {
+      "code": "N05000017",
+      "constituency": "Upper Bann",
+      "memberId": 4857,
+      "mpName": "Carla Lockhart",
+      "wonFor": "Democratic Unionist Party",
+      "nowListedAs": "Independent",
+      "since": "2026-11-02",
+      "source": "UK Parliament Members API, api/Members/4857/Biography, partyAffiliations: Democratic Unionist Party from 12 December 2019 to 2 November 2026, Independent from 2 November 2026",
+      "read": "2026-12-23",
+      "corroboration": "Confirmed in a news report when the MP list was refreshed on 16 December 2026 (release entry of that date, src/lib/release-entries/2026-12-16-01-home-office-pip-and-mp-data-brought-up-to-date.ts)."
+    }
+  ]
+}

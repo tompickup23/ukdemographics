@@ -42,6 +42,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { parseCsv } from "../lib/csv-parser.mjs";
 import { majorityFromShares } from "../lib/pcon-majority.mjs";
 import { resultsFromCandidates } from "../lib/pcon-results.mjs";
+import { slugifyConstituency } from "../lib/pcon-slug.mjs";
 import { heldPath, loadManifest } from "../model/lib/inputs.mjs";
 
 const UKE = "/Users/tompickup/ukelections";
@@ -81,21 +82,11 @@ const pipByCode = JSON.parse(
   readFileSync("src/data/live/pip-pcon.json", "utf8"),
 ).byPconCode;
 
-// Build a slug → code lookup from PIP. PIP uses E14XXXXXXX codes (English),
-// S14/W14/N06 for Scotland/Wales/Northern Ireland.
-function slugify(name) {
-  // Accents are folded to their base letter first, so "Ynys Môn" gives
-  // "ynys-mon", the slug UK Elections uses. Without this the ô became a hyphen,
-  // the seat matched nothing and it was left out (found 27 November 2026).
-  return name
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/&/g, "and")
-    .replace(/[''.,]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
+// Build a slug → code lookup from PIP: E14, W07 and S14 codes, Great Britain only.
+// DWP's Stat-Xplore PIP covers Great Britain, so Northern Ireland's 18 seats (N05)
+// are not in it and match nothing here; scripts/build/build-ni-pcon-dataset.mjs
+// builds them into src/data/live/ni-pcon-dataset.json.
+const slugify = slugifyConstituency;
 
 const slugToCode = {};
 const codeToName = {};

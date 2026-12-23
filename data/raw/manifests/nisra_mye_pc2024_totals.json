@@ -1,0 +1,42 @@
+{
+  "dataset": "nisra_mye_pc2024_totals",
+  "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+  "title": "2024 Mid-Year Population Estimates for Small Geographical Areas within Northern Ireland: Population totals, by Assembly Area (2024), rounded and unrounded (table MYE01T021)",
+  "landing": "https://www.nisra.gov.uk/publications/2024-mid-year-population-estimates-small-geographical-areas-within-northern-ireland",
+  "cadence": "yearly, in December (the small area release follows the Northern Ireland estimates of the autumn)",
+  "note": "Read by scripts/build/build-ni-pcon-dataset.mjs for src/data/live/ni-pcon-dataset.json.",
+  "current": {
+    "fileName": "MYE01T021.json",
+    "fileSha256": "8ddb36cb895c996c7e794538a49765069578d293cf2a024897fe1e1b8eac46b1",
+    "sizeBytes": 9790,
+    "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/MYE01T021/JSON-stat/2.0/en"
+  },
+  "attempts": [
+    {
+      "url": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/MYE01T021/JSON-stat/2.0/en",
+      "attempted_at": "2026-12-23T16:29:44.251Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "8ddb36cb895c996c7e794538a49765069578d293cf2a024897fe1e1b8eac46b1",
+      "bytes": 9790,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "MYE01T021.json",
+      "etag": null,
+      "last_modified": null
+    },
+    {
+      "url": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/MYE01T021/JSON-stat/2.0/en",
+      "attempted_at": "2026-12-23T16:29:47.271Z",
+      "outcome": "unchanged",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "8ddb36cb895c996c7e794538a49765069578d293cf2a024897fe1e1b8eac46b1",
+      "bytes": 9790,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "MYE01T021.json",
+      "etag": null,
+      "last_modified": null
+    }
+  ]
+}
