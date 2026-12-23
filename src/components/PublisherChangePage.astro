@@ -253,7 +253,7 @@ const structuredData: StructuredDataNode[] = [
             <li data-pub-rounding>
               In {gapYears.length === 1 ? "one year" : `${["two", "three", "four", "five"][gapYears.length - 2] ?? gapYears.length} years`} {s.short}'s births, deaths, migration and other changes for {c.prose} do not add up to the change in population:{" "}
               {gapYears.map((g) => `in the year to mid-${g.to} the change is ${n(Math.abs(g.gap))} ${g.gap > 0 ? "more" : "less"} than the parts`).join("; ")}.{" "}
-              The difference comes from Scotland, whose migration figures in this table are rounded to the nearest hundred. {s.roundedSentence}{" "}
+              The difference is in Scotland's figures. {s.roundedSentence}{" "}
               Scotland's own row in the table misses its change by the same amount in the same years; the rows for England and Wales and for Northern Ireland add up exactly.{" "}
               {s.short} says of the table that "{s.consistentWith!.replace(/^The estimates contained here are /, "the estimates contained here are ").replace(/\.$/, "")}".
               So that the tables on this page add up, the difference has a line of its own, "{GAP_LABEL}", which this site works out as the population at the end of the year minus the population at the start and the parts. It is not a figure {s.short} publishes.

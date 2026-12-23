@@ -158,7 +158,7 @@ const structuredData: StructuredDataNode[] = [
     <p class="change-how">Every council's change in one table, from mid-{CHANGE_LATEST_YEAR - 1} and from mid-{CHANGE_BASE_YEAR}: <a href={CHANGE_LIST_PATH}>{LISTS.change.heading}</a>.</p>
     <section class="change-list" aria-labelledby="change-ons-heading" data-ons-change-links>
       <h2 id="change-ons-heading">The United Kingdom and Great Britain</h2>
-      <p class="change-how">From ONS's own table for the countries of the UK. Scotland's migration figures in it are rounded to the nearest hundred, so in three years the parts miss the change by 100; each page shows that difference as a line of its own.</p>
+      <p class="change-how">From ONS's own table for the countries of the UK. Every migration figure for Scotland in it is a whole number of hundreds, and in three years the parts miss the change by 100; each page shows that difference as a line of its own.</p>
       <div class="change-letter">
         <ul>
           {onsLinks.map((c) => <li><a href={c.href}>{c.name}</a></li>)}
