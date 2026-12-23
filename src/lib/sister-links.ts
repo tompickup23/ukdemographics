@@ -23,6 +23,8 @@ interface LinksFile {
   snapshot_accessed_on: string;
   snapshot_max_age_days: number;
   constituencies: Record<string, { code: string } & Partial<Record<SisterSite, string | null>>>;
+  /** UK Elections council page by council code, for the place pages. */
+  councils: Record<string, string>;
   unmatched: Array<{ slug: string; code: string; name: string; site: SisterSite; reason: string }>;
 }
 
@@ -70,6 +72,15 @@ export function snapshotUsable(today?: string): boolean {
     return false;
   }
   return true;
+}
+
+/** The UK Elections page for a council, or null where the snapshot holds none. */
+export function councilElectionsUrl(code: string, today?: string): string | null {
+  if (!snapshotUsable(today)) return null;
+  const url = linksFile.councils[code];
+  if (!url) return null;
+  if (new URL(url).hostname !== SISTER_HOSTS.ukelections) throw new Error(`sister link ${url} is not on ${SISTER_HOSTS.ukelections}`);
+  return url;
 }
 
 export function constituencySisterLinks(slug: string, name: string, today?: string): SisterLink[] {

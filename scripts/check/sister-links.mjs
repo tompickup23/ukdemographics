@@ -30,6 +30,11 @@ function htmlFiles(dir) {
 export function checkDist(distDir, snapshotPath = "src/data/live/sister-sites-snapshot.json") {
   const snapshot = JSON.parse(readFileSync(snapshotPath, "utf8"));
   const scopes = Object.values(snapshot.sites).map((s) => ({ prefix: `${s.origin}${s.keep}`, known: new Set(s.urls), host: new URL(s.origin).host }));
+  const elections = snapshot.sites.ukelections;
+  if (elections?.council_urls) {
+    const host = new URL(elections.origin).host;
+    scopes.push({ prefix: `${elections.origin}${elections.council_prefix}`, known: new Set(elections.council_urls), host });
+  }
   const problems = [];
   const counts = {};
   for (const file of htmlFiles(distDir)) {

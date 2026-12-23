@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   constituencySisterLinks,
+  councilElectionsUrl,
   loadSisterLinks,
   SISTER_HOSTS,
   SISTER_NOTE,
@@ -11,12 +12,12 @@ import {
   snapshotAgeDays,
   snapshotUsable,
 } from "../src/lib/sister-links";
-import { robotsAllows, sitemapLocs, SOURCES, USER_AGENT } from "../scripts/fetch/fetch-sister-snapshots.mjs";
-import { buildSisterLinks, SNAPSHOT_MAX_AGE_DAYS } from "../scripts/build/build-sister-links.mjs";
+import { isCouncilAddress, robotsAllows, sitemapLocs, SOURCES, USER_AGENT } from "../scripts/fetch/fetch-sister-snapshots.mjs";
+import { buildCouncilLinks, buildSisterLinks, placeCouncils, SNAPSHOT_MAX_AGE_DAYS } from "../scripts/build/build-sister-links.mjs";
 import { checkDist } from "../scripts/check/sister-links.mjs";
 import { getAllPcons } from "../src/lib/pcon-data";
 // The links cover Great Britain's seats (pcon-dataset.json); Northern Ireland's 18 have none yet.
-import { GB_PCON_COUNT } from "../src/lib/coverage";
+import { GB_PCON_COUNT, PLACE_COUNT } from "../src/lib/coverage";
 
 const snapshot = JSON.parse(readFileSync("src/data/live/sister-sites-snapshot.json", "utf8"));
 const links = loadSisterLinks() as any;
@@ -212,5 +213,39 @@ describe("rendered link check", () => {
   it("fails a constituency address outside the snapshot", () => {
     const dist = fakeDist({ "constituencies/bath": `<a href="https://ukplaces.co.uk/constituencies/not-a-seat/">a</a><a href="https://ukelections.co.uk/seats/parliament/not-a-seat/">b</a>` });
     expect(checkDist(dist).problems).toHaveLength(2);
+  });
+});
+
+describe("UK Elections council pages", () => {
+  const elections = snapshot.sites.ukelections;
+
+  it("keeps council pages only: one segment under /seats/, never the parliament index or a ward", () => {
+    const prefix = "https://ukelections.co.uk/seats/";
+    for (const u of elections.council_urls) expect(isCouncilAddress(u, prefix)).toBe(true);
+    expect(isCouncilAddress(`${prefix}parliament/`, prefix)).toBe(false);
+    expect(isCouncilAddress(`${prefix}birmingham/shard-end/`, prefix)).toBe(false);
+    expect(isCouncilAddress(prefix, prefix)).toBe(false);
+  });
+
+  it("is what the join gives, and every address is in the snapshot", () => {
+    expect(links.councils).toEqual(buildCouncilLinks(snapshot, placeCouncils()));
+    const known = new Set(elections.council_urls);
+    for (const url of Object.values<string>(links.councils)) expect(known.has(url)).toBe(true);
+    expect(links.council_counts).toEqual({ council_pages: PLACE_COUNT, ukelections: Object.keys(links.councils).length });
+  });
+
+  it("builds no address: a council whose slug the sitemap does not hold gets no link", () => {
+    const fake = { sites: { ukelections: { origin: "https://ukelections.co.uk", council_prefix: "/seats/", council_urls: ["https://ukelections.co.uk/seats/city-of-somewhere/"] } } };
+    expect(buildCouncilLinks(fake, [{ code: "E1", slug: "somewhere", plainSlug: null }])).toEqual({});
+    expect(councilElectionsUrl("E07000117")).toBe("https://ukelections.co.uk/seats/burnley/");
+    expect(councilElectionsUrl("E00000000")).toBeNull();
+  });
+
+  it("withholds the link once the snapshot is past the limit, and checks it in the built site", () => {
+    const later = new Date(Date.parse(links.snapshot_accessed_on) + (SNAPSHOT_MAX_AGE_DAYS + 1) * 86_400_000).toISOString().slice(0, 10);
+    expect(councilElectionsUrl("E07000117", later)).toBeNull();
+    const dir = mkdtempSync(join(tmpdir(), "ukd-elections-"));
+    writeFileSync(join(dir, "index.html"), `<a href="https://ukelections.co.uk/seats/burnley/">a</a><a href="https://ukelections.co.uk/seats/not-a-council/">b</a>`);
+    expect(checkDist(dir).problems).toHaveLength(1);
   });
 });

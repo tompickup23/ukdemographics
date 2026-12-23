@@ -21,6 +21,13 @@ import { getCollection } from "astro:content";
 import { getPublicPlaceAreas } from "../../lib/site";
 import { getAllPcons } from "../../lib/pcon-data";
 import { getNiPcons } from "../../lib/ni-pcon";
+import {
+  PYRAMID_CARD_CHART,
+  pyramidCardChartSvg,
+  pyramidCardCodes,
+  pyramidCardParam,
+  pyramidCardText
+} from "../../lib/pyramid-card";
 import { generalElectionYear } from "../../lib/search-listing";
 import {
   BRAND_NAME,
@@ -106,6 +113,15 @@ export const getStaticPaths: GetStaticPaths = async () => {
     }
   }));
 
+  // Population pyramid pages (pyramid-card.ts): the same layout with the bars beside it.
+  const pyramidPaths = pyramidCardCodes().map((code) => {
+    const { title, stat, statLabel, source } = pyramidCardText(code);
+    return {
+      params: { slug: pyramidCardParam(code) },
+      props: { title, stat, statLabel, verdict: "info", source, pyramid: code }
+    };
+  });
+
   return [
     {
       params: { slug: "home" },
@@ -118,21 +134,105 @@ export const getStaticPaths: GetStaticPaths = async () => {
     },
     ...findingPaths,
     ...pconPaths,
-    ...niPconPaths
+    ...niPconPaths,
+    ...pyramidPaths
   ];
 };
 
 export const GET: APIRoute = async ({ props }) => {
   ensureFonts();
 
-  const { title, stat, statLabel, verdict } = props as {
+  const { title, stat, statLabel, verdict, source, pyramid } = props as {
     title: string;
     stat: string;
     statLabel: string;
     verdict: string;
+    source?: string;
+    pyramid?: string;
   };
 
   const statColor = verdictColor[verdict] ?? COLORS.accent;
+
+  const heroText = (width?: string) => ({
+    type: "div",
+    props: {
+      style: {
+        display: "flex",
+        flexDirection: "column",
+        gap: "20px",
+        justifyContent: "center",
+        ...(width ? { width } : { flex: 1 })
+      },
+      children: [
+        {
+          type: "div",
+          props: {
+            style: {
+              fontFamily: FONT_SERIF,
+              fontSize: "96px",
+              fontWeight: 600,
+              color: statColor,
+              lineHeight: 1,
+              letterSpacing: "-0.03em"
+            },
+            children: stat
+          }
+        },
+        { type: "div", props: { style: { ...OG_EYEBROW_STYLE }, children: statLabel } },
+        {
+          type: "div",
+          props: {
+            style: {
+              fontFamily: FONT_SERIF,
+              fontSize: "36px",
+              fontWeight: 600,
+              color: COLORS.text,
+              lineHeight: 1.15,
+              maxWidth: "900px"
+            },
+            children: title
+          }
+        },
+        ...(source
+          ? [{ type: "div", props: { style: { fontSize: "16px", color: COLORS.muted, lineHeight: 1.3 }, children: source } }]
+          : [])
+      ]
+    }
+  });
+
+  const pyramidChart = (code: string) => ({
+    type: "div",
+    props: {
+      style: { display: "flex", flexDirection: "column", width: `${PYRAMID_CARD_CHART.width}px`, gap: "8px" },
+      children: [
+        {
+          type: "div",
+          props: {
+            style: { display: "flex", justifyContent: "space-between", fontSize: "14px", color: COLORS.muted },
+            children: [
+              { type: "span", props: { children: "Males" } },
+              { type: "span", props: { children: "Females" } }
+            ]
+          }
+        },
+        {
+          type: "img",
+          props: {
+            src: `data:image/svg+xml;base64,${Buffer.from(pyramidCardChartSvg(code)).toString("base64")}`,
+            width: PYRAMID_CARD_CHART.width,
+            height: PYRAMID_CARD_CHART.height
+          }
+        },
+        {
+          type: "div",
+          props: {
+            style: { display: "flex", justifyContent: "center", fontSize: "13px", color: COLORS.muted },
+            children: "By age: 0 at the bottom, 90 and over at the top"
+          }
+        }
+      ]
+    }
+  });
 
   const svg = await satori(
     {
@@ -205,55 +305,14 @@ export const GET: APIRoute = async ({ props }) => {
             }
           },
           // Hero block, stat (Source Serif 4 at 96, the bright accent) + label + title.
-          {
+          // A pyramid card puts the same text in a narrower column, with the bars to its right.
+          pyramid ? {
             type: "div",
             props: {
-              style: {
-                display: "flex",
-                flexDirection: "column",
-                gap: "20px",
-                flex: 1,
-                justifyContent: "center"
-              },
-              children: [
-                {
-                  type: "div",
-                  props: {
-                    style: {
-                      fontFamily: FONT_SERIF,
-                      fontSize: "96px",
-                      fontWeight: 600,
-                      color: statColor,
-                      lineHeight: 1,
-                      letterSpacing: "-0.03em"
-                    },
-                    children: stat
-                  }
-                },
-                {
-                  type: "div",
-                  props: {
-                    style: { ...OG_EYEBROW_STYLE },
-                    children: statLabel
-                  }
-                },
-                {
-                  type: "div",
-                  props: {
-                    style: {
-                      fontFamily: FONT_SERIF,
-                      fontSize: "36px",
-                      fontWeight: 600,
-                      color: COLORS.text,
-                      lineHeight: 1.15,
-                      maxWidth: "900px"
-                    },
-                    children: title
-                  }
-                }
-              ]
+              style: { display: "flex", alignItems: "center", justifyContent: "space-between", flex: 1 },
+              children: [heroText("620px"), pyramidChart(pyramid)]
             }
-          },
+          } : heroText(),
           // Single-line footer, URL (brand colour) + tagline (muted).
           {
             type: "div",

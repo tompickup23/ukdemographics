@@ -19,7 +19,8 @@
  * with its URL, access time, HTTP status, byte length and the sha256 of the
  * bytes served, so a reader can tell which copy a link was checked against.
  * The snapshot keeps only the constituency addresses from each sitemap (the
- * prefixes in SOURCES), with the count of every address the file listed.
+ * prefixes in SOURCES) and, for UK Elections, the council page addresses, with
+ * the count of every address the file listed.
  *
  * Importing this file (the tests read SOURCES and robotsAllows) fetches
  * nothing: main() runs only when the file is invoked directly.
@@ -46,6 +47,8 @@ export const SOURCES = {
     origin: "https://ukelections.co.uk",
     sitemaps: ["/sitemap.xml"],
     keep: "/seats/parliament/",
+    /** Council pages sit one segment below this prefix (/seats/burnley/). */
+    councils: "/seats/",
   },
   ukplaces: {
     name: "UK Places",
@@ -54,6 +57,11 @@ export const SOURCES = {
     keep: "/constituencies/",
   },
 };
+
+/** Whether `url` is a council page: one segment under `prefix`, ending in a slash, and not the parliament index. */
+export function isCouncilAddress(url, prefix) {
+  return url.startsWith(prefix) && /^(?!parliament\/)[a-z0-9-]+\/$/.test(url.slice(prefix.length));
+}
 
 /**
  * Whether robots.txt lets `agent` fetch `path`. The groups for the agent's
@@ -137,6 +145,7 @@ async function main() {
     const queue = source.sitemaps.map((p) => `${source.origin}${p}`);
     const seen = new Set();
     const kept = new Set();
+    const councilPages = new Set();
     let listed = 0;
     while (queue.length) {
       const url = queue.shift();
@@ -151,15 +160,22 @@ async function main() {
         for (const loc of locs) if (loc.startsWith(`${source.origin}/`)) queue.push(loc);
       } else {
         listed += locs.length;
-        for (const loc of locs) if (loc.startsWith(`${source.origin}${source.keep}`)) kept.add(loc);
+        for (const loc of locs) {
+          if (loc.startsWith(`${source.origin}${source.keep}`)) kept.add(loc);
+          if (source.councils && isCouncilAddress(loc, `${source.origin}${source.councils}`)) councilPages.add(loc);
+        }
       }
     }
     if (kept.size < 100) throw new Error(`${key}: only ${kept.size} addresses under ${source.keep}`);
     sites[key] = { name: source.name, origin: source.origin, keep: source.keep, listed_url_count: listed, url_count: kept.size, urls: [...kept].sort() };
+    if (source.councils) {
+      if (councilPages.size < 100) throw new Error(`${key}: only ${councilPages.size} council addresses under ${source.councils}`);
+      Object.assign(sites[key], { council_prefix: source.councils, council_urls: [...councilPages].sort() });
+    }
   }
 
   const snapshot = {
-    note: "UK Elections and UK Places sitemaps as served on the access date, constituency addresses only. A link to either site is published only when its address is in this file. Written by scripts/fetch/fetch-sister-snapshots.mjs; read by scripts/build/build-sister-links.mjs.",
+    note: "UK Elections and UK Places sitemaps as served on the access date, constituency addresses and UK Elections council pages only. A link to either site is published only when its address is in this file. Written by scripts/fetch/fetch-sister-snapshots.mjs; read by scripts/build/build-sister-links.mjs.",
     accessed_on: files.map((f) => f.accessed_at.slice(0, 10)).sort()[0],
     user_agent: USER_AGENT,
     files,

@@ -213,7 +213,7 @@ describe("projection figures ledger: a moved figure is caught", () => {
     const failing = claims.filter((c) => c.status === "current" && !supports(c, derive(m, c.derivation!)));
     const quotes = failing.map((c) => c.quote);
     for (const q of [
-      'headline: "Birmingham: 43% White British today, projected 16% by 2051"',
+      'headline: "Birmingham: 43% White British in 2021, projected 16% by 2051"',
       'stat_value: "43% → 16%"',
       "Hamilton-Perry model v8.1 projects 15.7% by 2051",
       "| 2051 | 15.7% |",

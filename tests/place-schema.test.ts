@@ -110,9 +110,19 @@ describe("redirect stubs", () => {
   );
   const placePaths = new Set(places.map((p) => `/places/${slugifyAreaName(p.areaName)}/`));
 
+  // The parents of the council lists that hold nothing else.
+  const listStubs = ["population", "median-age", "population-density", "life-expectancy"].map((p) => [`/${p}/`, `/${p}/by-council/`]);
+
+  it("sends each council list's parent path to the list, which is a page of the site", () => {
+    for (const [from, to] of listStubs) {
+      expect(redirects[from]).toBe(to);
+      expect(fs.existsSync(path.resolve(`src/pages${to.replace(/\/$/, "")}.astro`)), to).toBe(true);
+    }
+  });
+
   it("every stub's canonical target is a page the site builds", () => {
     expect(Object.keys(redirects).length).toBeGreaterThanOrEqual(8);
-    for (const [from, to] of Object.entries(redirects)) {
+    for (const [from, to] of Object.entries(redirects).filter(([f]) => !listStubs.some(([l]) => l === f))) {
       expect(placePaths.has(to) || findingPaths.has(to), `${from} to ${to}`).toBe(true);
       expect(placePaths.has(from) || findingPaths.has(from), from).toBe(false);
     }

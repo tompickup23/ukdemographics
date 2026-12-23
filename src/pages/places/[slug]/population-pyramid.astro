@@ -13,6 +13,7 @@ import AgePyramid from "../../../components/AgePyramid.astro";
 import CiteThisPage from "../../../components/CiteThisPage.astro";
 import UkPyramidPage from "../../../components/UkPyramidPage.astro";
 import { changePath } from "../../../lib/population-change";
+import { pyramidCardPath, pyramidCardText } from "../../../lib/pyramid-card";
 import {
   PYRAMID_ACCURACY_NOTE,
   PYRAMID_BASE_YEAR,
@@ -113,7 +114,7 @@ const how = pyramidHowSentences({ measure: "people", year: PYRAMID_LATEST_YEAR, 
 ---
 
 {ukCouncilPage ? <UkPyramidPage code={code} /> : (
-<BaseLayout title={pageTitle} description={description} structuredData={structuredData}>
+<BaseLayout title={pageTitle} description={description} structuredData={structuredData} image={pyramidCardPath(code)} imageAlt={pyramidCardText(code).alt}>
   <article class="pyramid-page shell">
     <Breadcrumbs items={[
       { label: "Places", href: "/places/" },

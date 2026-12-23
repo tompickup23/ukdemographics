@@ -30,6 +30,12 @@ export default defineConfig({
   markdown: { processor: satteri({ mdastPlugins: [publishDatePlugin] }) },
 
   redirects: {
+    // Parent paths that hold nothing but one council list. A stub, not a thin index page.
+    "/population/": "/population/by-council/",
+    "/median-age/": "/median-age/by-council/",
+    "/population-density/": "/population-density/by-council/",
+    "/life-expectancy/": "/life-expectancy/by-council/",
+
     // The body of this finding was corrected to 86 on 13 August 2026, but the
     // slug still said 109 and the slug is what gets shared, linked and indexed.
     // A reader arriving from a search result or a pasted link saw a URL making

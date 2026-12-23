@@ -1,5 +1,6 @@
 ---
 import { taxSiteLineParts, taxSiteLinks } from "../../lib/tax-site-links";
+import { councilElectionsUrl } from "../../lib/sister-links";
 import { densityAnswerLines, getAreaDensity } from "../../lib/area-density";
 import { LIST_COUNCILS, councilListLinks } from "../../lib/council-lists";
 import { buildPublicPlaceRegionPath } from "../../lib/site";
@@ -110,6 +111,7 @@ const { area } = Astro.props as { area: DemographicAreaSummary };
 const displayName = plainPlaceName(area.areaCode, area.areaName);
 const taxLinks = taxSiteLinks(area.areaCode, area.areaName);
 const taxCopy = taxLinks ? taxSiteLineParts(displayName, taxLinks.year) : null;
+const electionsUrl = councilElectionsUrl(area.areaCode);
 const displayCouncil = councilName(area.areaCode);
 const projData = (rawProjections as any).areas?.[area.areaCode];
 type UkPlacesRecord = {
@@ -1970,6 +1972,15 @@ const contentsGroups = SECTION_GROUPS
     </div>
   )}
 
+  {electionsUrl && (
+    <div class="as-cross-link" data-elections-link>
+      <div class="as-cross-inner">
+        <span class="as-cross-label">Council elections</span>
+        <span class="as-cross-desc">Election results for the council: <a href={electionsUrl}>{displayName} on UK Elections</a>.</span>
+      </div>
+    </div>
+  )}
+
   <CiteThisPage citation={citation.text} csvPath={citation.csvPath} placeName={displayName} />
 
   <DataFreshness
@@ -1980,7 +1991,8 @@ const contentsGroups = SECTION_GROUPS
 </BaseLayout>
 
 <style>
-  [data-tax-site-links] a { color: var(--accent); }
+  [data-tax-site-links] a,
+  [data-elections-link] a { color: var(--accent); }
   /* The lead (R622 and the 12 December 2026 audit). On a phone the name, the mid-year
      estimate and its source come first, then the profile line, then the share button;
      the outline map is left to the map section further down. On a wide screen the name

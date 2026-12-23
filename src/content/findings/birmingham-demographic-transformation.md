@@ -1,5 +1,5 @@
 ---
-headline: "Birmingham: 43% White British today, projected 16% by 2051"
+headline: "Birmingham: 43% White British in 2021, projected 16% by 2051"
 date: "2026-04-14"
 updated: "{{v81-publish-date}}"
 model_version: "v8.1"
