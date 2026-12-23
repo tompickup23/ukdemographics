@@ -55,6 +55,14 @@ const walk = (dir: string): string[] =>
     return e.isDirectory() ? walk(rel) : [rel];
   });
 
+describe("NINo layout spec markers", () => {
+  it("writes out the same markers as nino-caveat.ts", () => {
+    const spec = fs.readFileSync(path.resolve("tests/nino-caveat-layout.spec.ts"), "utf8");
+    expect(spec).toContain(`const NINO_TOTALS_MARKER = ${JSON.stringify(NINO_TOTALS_MARKER)};`);
+    expect(spec).toContain(`const NINO_BREAKDOWN_MARKER = ${JSON.stringify(NINO_BREAKDOWN_MARKER)};`);
+  });
+});
+
 describe("NINo totals note", () => {
   it("pins the bulletins to the periods the site holds", () => {
     // A refresh that adds 2026 or a later year ending breaks this, so the note cannot

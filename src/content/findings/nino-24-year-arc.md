@@ -17,7 +17,7 @@ summary: "DWP NINo data 2002 to 2025: 15.8 million adult arrivals registered for
 > now DWP's Stat-Xplore count for the year taken as one figure, with no nationality
 > split, retrieved on 23 December 2026 (DWP, Stat-Xplore, NINo registrations to adult
 > overseas nationals entering the UK, data to March 2026). 2025 is now **606,228**,
-> which DWP rounds to 610,000, and 2024 is **677,476**, which DWP rounds to 680,000
+> where DWP gives 610,000, rounded, and 2024 is **677,476**, where DWP gives 680,000
 > (DWP,
 > [National Insurance numbers allocated to adult overseas nationals to December 2025](https://www.gov.uk/government/statistics/national-insurance-numbers-allocated-to-adult-overseas-nationals-to-december-2025/national-insurance-numbers-allocated-to-adult-overseas-nationals-to-december-2025),
 > section 1, published 26 February 2026). Every year from 2002 to 2022 is within 7

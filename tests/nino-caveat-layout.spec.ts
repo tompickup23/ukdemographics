@@ -1,6 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { NINO_BREAKDOWN_MARKER, NINO_TOTALS_MARKER } from "../src/lib/nino-caveat";
 import { disableMotion, stabilizePage } from "./layout-helpers";
 
 // NINo note on place pages (PR 194, 12 December 2026; rewritten 23 December 2026, when
@@ -8,6 +7,11 @@ import { disableMotion, stabilizePage } from "./layout-helpers";
 // council, which has no #nino section. The note sits inside each section, below its
 // figures, says the total is one DWP count, and where a section breaks the total down
 // says the parts need not add up to it.
+// The same strings as NINO_TOTALS_MARKER and NINO_BREAKDOWN_MARKER in src/lib/nino-caveat.ts,
+// written out because Playwright cannot load that module's JSON import
+// (tests/nino-caveat.test.ts holds them equal).
+const NINO_TOTALS_MARKER = "one DWP Stat-Xplore count for the area";
+const NINO_BREAKDOWN_MARKER = "so they need not add up to the total";
 const PLACES = [
   { slug: "birmingham", sections: ["nino", "nino-history", "nino-demographic"] },
   { slug: "ribble-valley", sections: ["nino", "nino-history", "nino-demographic"] },
