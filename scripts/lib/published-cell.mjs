@@ -11,6 +11,10 @@
  * tests/fiscal-observed-lines.test.ts, so the build and the check read cells one way.
  */
 import XLSX from "xlsx";
+import * as xlsxFs from "node:fs";
+
+// The ESM build of xlsx 0.20 reads files only through the fs module it is given.
+XLSX.set_fs(xlsxFs);
 
 export function readPublished(sheet, ref) {
   const cell = sheet[ref];

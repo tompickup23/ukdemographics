@@ -23,6 +23,10 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import XLSX from "xlsx";
+import * as xlsxFs from "node:fs";
+
+// The ESM build of xlsx 0.20 reads files only through the fs module it is given.
+XLSX.set_fs(xlsxFs);
 
 const OUT = path.resolve("src/data/live/money-sent-abroad.json");
 const MANIFEST = "data/raw/manifests/money_sent_abroad.json";
