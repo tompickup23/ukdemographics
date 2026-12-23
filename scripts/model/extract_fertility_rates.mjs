@@ -21,6 +21,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import xlsx from "xlsx";
+import * as xlsxFs from "node:fs";
+
+// The ESM build of xlsx 0.20 reads files only through the fs module it is given.
+xlsx.set_fs(xlsxFs);
 
 const BIRTHS_2024 = path.resolve("data/raw/ons_births/2024birthslinked.xlsx");
 const BASE_POP = path.resolve("data/model/base_single_year_2021.json");

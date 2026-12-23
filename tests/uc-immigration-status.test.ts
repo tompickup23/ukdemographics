@@ -106,7 +106,13 @@ describe("Universal Credit by immigration status file", () => {
 
   it.runIf(haveRaw)("re-reads every count from the raw workbook with a second reader", () => {
     const wb = XLSX.read(fs.readFileSync(rawPath), { cellDates: true });
-    const grid = (name: string) => XLSX.utils.sheet_to_json<any[]>(wb.Sheets[name], { header: 1, raw: true, defval: null });
+    const grid = (name: string) => {
+      const ws = wb.Sheets[name];
+      // DWP styles some text headers with a date format. xlsx 0.20 sheet_to_json reads any
+      // cell with a date format as a date, so a text cell would come back null: drop the format.
+      for (const [ref, cell] of Object.entries<any>(ws)) if (ref[0] !== "!" && cell?.t === "s") delete cell.z;
+      return XLSX.utils.sheet_to_json<any[]>(ws, { header: 1, raw: true, defval: null });
+    };
     const ym = (v: any) => {
       if (v instanceof Date) {
         // SheetJS gives midnight local time for a date-only cell; add half a day before reading the month.
