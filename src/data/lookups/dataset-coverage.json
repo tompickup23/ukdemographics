@@ -273,9 +273,9 @@
   "nino-dashboard": {
    "level": "council",
    "extent": "E92000001",
-   "councils": "partial",
-   "count": 295,
-   "note": "English councils only in this extract; Isles of Scilly has no row."
+   "councils": "all",
+   "count": 296,
+   "note": "English councils only in this extract."
   },
   "nino-demographic-profile": {
    "level": "council",
@@ -295,6 +295,13 @@
    "extent": "K02000001",
    "councils": "all",
    "count": 361
+  },
+  "nino-totals": {
+   "level": "council",
+   "extent": "K02000001",
+   "councils": "all",
+   "count": 361,
+   "note": "DWP Stat-Xplore NINo registration totals with no nationality dimension, one cell per council and period, with the UK, Abroad and Unknown rows."
   },
   "obr-fiscal-profiles": {
    "level": "none",

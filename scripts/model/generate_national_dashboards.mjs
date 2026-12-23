@@ -21,7 +21,11 @@
  * rates. This site does not set nationality or immigration data against crime
  * (decision D7, 12 October 2026); tests/no-crime-correlation.test.ts keeps it so.
  *
- * Run: node scripts/model/generate_national_dashboards.mjs
+ * Run: node scripts/model/generate_national_dashboards.mjs [--only <file>.json]
+ *
+ * --only writes that one output and leaves the others as committed (added 23 December
+ * 2026, so school-pressure.json could move to the School Census edition the model reads
+ * without regenerating the six other files, last written on 7 September 2026).
  */
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -37,7 +41,14 @@ function readJSON(name) {
   return JSON.parse(readFileSync(p, 'utf8'));
 }
 
+const onlyArg = process.argv.indexOf('--only');
+const ONLY = onlyArg >= 0 ? process.argv[onlyArg + 1] : null;
+
 function writeJSON(name, data) {
+  if (ONLY && name !== ONLY) {
+    console.log(`  - ${name} (not written: --only ${ONLY})`);
+    return;
+  }
   writeFileSync(resolve(DATA_DIR, name), JSON.stringify(data, null, 2));
   console.log(`  ✓ ${name}`);
 }
@@ -189,13 +200,18 @@ console.log('2. Generating school-pressure.json...');
     };
   }
 
+  const schoolYears = [...new Set(Object.values(areas).filter((a) => a.dataAvailable).map((a) => a.year))].sort();
+  if (schoolYears.length !== 1) {
+    console.error(`ERROR: school-pressure.json would mix School Census editions: ${schoolYears.join(', ')}`);
+    process.exit(1);
+  }
   writeJSON('school-pressure.json', {
-    source: 'DfE School Census 2024/25 via ethnic-projections.json',
+    source: `DfE School Census ${schoolYears[0]} via ethnic-projections.json`,
     methodology: 'School ethnic composition from DfE data, projected minority growth from Hamilton-Perry model',
     lastUpdated: NOW,
     totalAreas: areaCodes.length,
     areasWithData: withData,
-    caveat: 'School data available for 126 areas with DfE calibration. Others pending data expansion.',
+    caveat: `School data available for ${withData} areas with DfE calibration. Others pending data expansion.`,
     areas
   });
 }

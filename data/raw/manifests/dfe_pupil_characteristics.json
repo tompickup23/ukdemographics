@@ -8,10 +8,10 @@
     "publication": "Schools, pupils and their characteristics",
     "title": "Academic year 2025/26",
     "yearTitle": "2025/26",
-    "releaseVersionId": "420ab305-b770-4dfa-89a0-ac899f34ac46",
+    "releaseVersionId": "3169400e-e208-4e6c-be15-77f49efcb9c0",
     "published": "2026-06-04",
-    "lastUpdated": "2026-07-14",
-    "updateCount": 4,
+    "lastUpdated": "2026-10-16",
+    "updateCount": 5,
     "page": "https://explore-education-statistics.service.gov.uk/find-statistics/school-pupils-and-their-characteristics/2025-26"
   },
   "current": {
@@ -25,7 +25,7 @@
       "fileName": "spc_school_level_underlying_data_2026.csv",
       "fileSha256": "14fd1d59157b3495da7d5caabbcb28ecd2f8048525b25b47ebc93ac57c058c93",
       "sizeBytes": 23590236,
-      "sourceUrl": "https://content.explore-education-statistics.service.gov.uk/api/releases/420ab305-b770-4dfa-89a0-ac899f34ac46/files/3d6359e3-0733-4a4c-a829-66aec003966d"
+      "sourceUrl": "https://content.explore-education-statistics.service.gov.uk/api/releases/3169400e-e208-4e6c-be15-77f49efcb9c0/files/3d6359e3-0733-4a4c-a829-66aec003966d"
     }
   },
   "attempts": [
@@ -63,6 +63,32 @@
       "file_name": "spc_school_level_underlying_data_2026.csv",
       "title": "School level underlying data 2026",
       "release_version_id": "420ab305-b770-4dfa-89a0-ac899f34ac46",
+      "blob_sha256": "14fd1d59157b3495da7d5caabbcb28ecd2f8048525b25b47ebc93ac57c058c93",
+      "bytes": 23590236
+    },
+    {
+      "url": "https://explore-education-statistics.service.gov.uk/data-catalogue/data-set/fa1b1709-09cf-4ab4-a510-f5bdab7d97aa/csv",
+      "attempted_at": "2026-12-23T21:01:05.719Z",
+      "outcome": "unchanged",
+      "http_status": 200,
+      "robots_status": "allowed",
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "spc_pupils_ethnicity_and_language_2025-26.csv",
+      "title": "Pupil characteristics - number of pupils by ethnicity and language",
+      "release_version_id": "3169400e-e208-4e6c-be15-77f49efcb9c0",
+      "blob_sha256": "7d64ef841b0fcc1e770145206a8be5c153632977b546ad2f04ed3525ef1876d3",
+      "bytes": 60703845
+    },
+    {
+      "url": "https://content.explore-education-statistics.service.gov.uk/api/releases/3169400e-e208-4e6c-be15-77f49efcb9c0/files/3d6359e3-0733-4a4c-a829-66aec003966d",
+      "attempted_at": "2026-12-23T21:01:09.390Z",
+      "outcome": "unchanged",
+      "http_status": 200,
+      "robots_status": "absent",
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "spc_school_level_underlying_data_2026.csv",
+      "title": "School level underlying data 2026",
+      "release_version_id": "3169400e-e208-4e6c-be15-77f49efcb9c0",
       "blob_sha256": "14fd1d59157b3495da7d5caabbcb28ecd2f8048525b25b47ebc93ac57c058c93",
       "bytes": 23590236
     }

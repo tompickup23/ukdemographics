@@ -9,6 +9,11 @@ Inputs:
 
 Output:
   src/data/live/nino-demographic-profile.json
+
+Totals (23 December 2026): each council's total and the UK's are read from
+src/data/live/nino-totals.json (one Stat-Xplore cell for the year ending in the cube's
+last quarter). Age band and sex counts come from this cube and each share is a count
+over that total; DWP's random error means the counts need not add up to it.
 """
 import json
 import sys
@@ -20,6 +25,7 @@ from source_dates import held_copy_date, rolling_year  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "data/raw/supplementary/nino-demographic-cube.json"
 OUT = ROOT / "src/data/live/nino-demographic-profile.json"
+TOTALS = ROOT / "src/data/live/nino-totals.json"
 
 # Order from valueset; "Unknown" usually trivial
 AGE_BAND_ORDER = [
@@ -43,11 +49,17 @@ def main():
     if n_qtr != 4:
         sys.exit(f"ERROR: the cube holds {n_qtr} quarters; this transform sums a rolling year of 4")
     period = rolling_year(cube)
+    totals = json.loads(TOTALS.read_text())
+    ending = totals["yearEnding"][-1]
+    if [it["labels"][0] for it in qtr_field["items"]] != ending["quarters"]:
+        sys.exit(f"ERROR: the cube's quarters are not nino-totals.json's {ending['label']}")
+    other_rows = {"XXZZZZZZZ": totals["abroad"], "ZZXXXXXXX": totals["unknown"]}
 
     areas = {}
     national_age = {a: 0 for a in age_labels}
     national_sex = {s: 0 for s in sex_labels}
-    national_total = 0
+    national_cell_sum = 0
+    national_total = totals["uk"]["yearEnding"][ending["key"]]
 
     for li, la_item in enumerate(la_field["items"]):
         la_label = la_item["labels"][0]
@@ -70,9 +82,17 @@ def main():
 
         if la_total == 0:
             continue
+        t = totals["areas"].get(la_code) or other_rows.get(la_code)
+        if t is None:
+            sys.exit(f"ERROR: {la_code} {la_label} is not in nino-totals.json")
+        cube_sum = la_total
+        la_total = t["yearEnding"][ending["key"]]
+        if la_total <= 0:
+            sys.exit(f"ERROR: {la_code} has age and sex counts but a total of {la_total}")
         areas[la_code] = {
             "areaName": la_label,
             "rollingYearTotal": la_total,
+            "ageSexCellSum": cube_sum,
             "byAgeBand": [
                 {"band": a, "count": by_age[a],
                  "sharePct": round(by_age[a] / la_total * 100, 1)}
@@ -88,13 +108,19 @@ def main():
             national_age[a] += by_age[a]
         for s in sex_labels:
             national_sex[s] += by_sex[s]
-        national_total += la_total
+        national_cell_sum += cube_sum
 
     out = {
         "source": (
             f"DWP Stat-Xplore Ninos cube, LA × Age band × Sex, {period['phrase']} "
             f"({period['months']}). Counts are NEW NINo registrations to adult "
             "overseas nationals."
+        ),
+        "period": ending["label"],
+        "totalsNote": (
+            "Each total is one Stat-Xplore cell for the area and the period, read from nino-totals.json. "
+            "Age band and sex counts are cells of the table by age band, sex and quarter, which DWP alters "
+            "with random error, so they need not add up to the total; each share is a count over the total."
         ),
         # The cube JSON carries no release date, so this is the retrieval date of the
         # held copy (the date the file was written), not a DWP publication date.
@@ -110,6 +136,7 @@ def main():
         "ageBandsOrder": AGE_BAND_ORDER,
         "national": {
             "rollingYearTotal": national_total,
+            "ageSexCellSum": national_cell_sum,
             "byAgeBand": [
                 {"band": a, "count": national_age[a],
                  "sharePct": round(national_age[a] / national_total * 100, 1)}

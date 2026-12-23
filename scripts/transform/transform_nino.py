@@ -21,6 +21,12 @@ We collapse to: per-LA totals over the most recent 4 quarters (rolling year),
 plus top-N nationalities per LA, plus year-on-year growth on the rolling-year
 total. LA codes from `GEOG_LAUA` are ONS LAD codes (E06xxxxxx etc).
 
+Totals (23 December 2026): the rolling-year total and the year before it are read from
+src/data/live/nino-totals.json, where each is one Stat-Xplore cell for the council and
+the year ending in the cube's latest quarter. The nationality cube gives the nationality
+counts only, each shown as a share of that total; DWP's random error means they need
+not add up to it.
+
 Outputs: src/data/live/nino-dashboard.json
 """
 from pathlib import Path
@@ -34,6 +40,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "data/raw/supplementary/nino-statxplore-cube.json"
 OUT = ROOT / "src/data/live/nino-dashboard.json"
 EP = ROOT / "src/data/live/ethnic-projections.json"
+TOTALS = ROOT / "src/data/live/nino-totals.json"
 
 TOP_N_NATIONALITIES = 10
 
@@ -114,6 +121,16 @@ def main():
     recent_dates = list(range(max(0, n_dates - 4), n_dates))
     prior_dates = list(range(max(0, n_dates - 8), max(0, n_dates - 4)))
 
+    totals = json.loads(TOTALS.read_text())
+    latest_end, prior_end = totals["yearEnding"][-1], (totals["yearEnding"][-2] if len(totals["yearEnding"]) > 1 else None)
+    recent_labels = [date_items[d][0] for d in recent_dates]
+    if recent_labels != latest_end["quarters"]:
+        print(f"ERROR: the nationality cube's latest four quarters {recent_labels} are not nino-totals.json's {latest_end['quarters']}")
+        return 2
+    if prior_end and [date_items[d][0] for d in prior_dates] != prior_end["quarters"]:
+        print(f"ERROR: the nationality cube's prior four quarters are not nino-totals.json's {prior_end['quarters']}")
+        return 2
+
     # Per-LA aggregation
     ep = json.loads(EP.read_text())
     ep_codes = set(ep["areas"].keys())
@@ -142,8 +159,7 @@ def main():
     # Aggregate
     areas = {}
     for gi, la in geog_to_la.items():
-        recent_total = 0.0
-        prior_total = 0.0
+        recent_sum = 0.0
         nat_recent = {}  # ni → count over recent period
         for ni, (nat_label, nat_code) in enumerate(nat_items):
             if nat_label in ("Total", "All", ""):  # skip aggregate rows
@@ -151,13 +167,15 @@ def main():
             for di in recent_dates:
                 v = counts.get((gi, ni, di))
                 if v:
-                    recent_total += v
+                    recent_sum += v
                     nat_recent[ni] = nat_recent.get(ni, 0) + v
-            for di in prior_dates:
-                v = counts.get((gi, ni, di))
-                if v:
-                    prior_total += v
 
+        t = totals["areas"].get(la)
+        if t is None:
+            print(f"ERROR: {la} is in the nationality cube but not in nino-totals.json")
+            return 2
+        recent_total = t["yearEnding"][latest_end["key"]]
+        prior_total = t["yearEnding"][prior_end["key"]] if prior_end else 0
         if recent_total <= 0:
             continue
 
@@ -179,7 +197,7 @@ def main():
 
         areas[la] = {
             "areaName": ep["areas"].get(la, {}).get("areaName") or geog_label_by_idx[gi],
-            "totalRollingYear": int(round(recent_total)),
+            "totalRollingYear": int(recent_total),
             "yearOnYearChangePct": round(yoy, 1) if yoy is not None else None,
             "byNationality": by_nationality,
             "periodEnd": date_items[recent_dates[-1]][0] if recent_dates else None,
@@ -190,11 +208,17 @@ def main():
             "DWP National Insurance number allocations to adult overseas nationals "
             f"(Stat-Xplore NINO database), {rolling_year(cube)['phrase']}."
         ),
-        "methodology": "Per-LA NINo registrations summed over the four most-recent quarters in the cube (rolling year). Year-on-year is the rolling-year total vs the four quarters before that. Top nationalities by registrations over the recent rolling year. Counts are rounded to the nearest 10 in the Stat-Xplore output and small cells suppressed.",
-        # The cube JSON carries no release date, so this is the retrieval date of the
-        # held copy (the date the file was written), not a DWP publication date.
-        "lastUpdated": held_copy_date(SRC).isoformat(),
-        "caveat": "NINo registrations measure new arrivals into the National Insurance system, not total foreign-born population. A NINo is allocated when an overseas national requests one, usually to start work or claim benefits, so the figure misses students and dependants who never enter the labour market. Small (LA × nationality) cells are suppressed by Stat-Xplore for disclosure control.",
+        "period": latest_end["label"],
+        "priorPeriod": prior_end["label"] if prior_end else None,
+        "methodology": (
+            f"Each council's total is one Stat-Xplore cell for the {latest_end['label']}, read from nino-totals.json; "
+            f"year on year compares it with the same cell for the {prior_end['label'] if prior_end else 'year before'}. "
+            "Nationalities are the ten largest counts in the table by nationality and quarter for the same four quarters, "
+            "each shown as a share of the total. DWP alters every cell with random error, so the nationality counts need not add up to the total."
+        ),
+        # The retrieval date of the extract (the cube JSON carries no release date).
+        "lastUpdated": totals["source"]["retrieved"],
+        "caveat": "NINo registrations measure new arrivals into the National Insurance system, not total foreign-born population. A NINo is allocated when an overseas national requests one, usually to start work or claim benefits, so the figure misses students and dependants who never enter the labour market.",
         "areas": dict(sorted(areas.items())),
     }
     OUT.write_text(json.dumps(out, indent=2))

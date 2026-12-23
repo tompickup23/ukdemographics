@@ -202,9 +202,9 @@
     "dfe-spc": {
       "label": "DfE schools, pupils and their characteristics, 2025/26",
       "publisher": "DfE",
-      "lastUpdated": "2026-07-14",
+      "lastUpdated": "2026-10-16",
       "lastUpdatedNote": "first published 4 June 2026",
-      "editionFrom": "data/raw/manifests/dfe_pupil_characteristics.json release.lastUpdated",
+      "editionFrom": "data/raw/manifests/dfe_pupil_characteristics.json release.lastUpdated; the files used here were fetched again on 2026-12-23 and are unchanged by the 16 October 2026 update",
       "sourceUrl": "https://explore-education-statistics.service.gov.uk/find-statistics/school-pupils-and-their-characteristics/2025-26",
       "next": {
         "stated": "June 2027",
@@ -212,35 +212,7 @@
         "status": "month only",
         "url": "https://explore-education-statistics.service.gov.uk/find-statistics/school-pupils-and-their-characteristics/2025-26",
         "quote": "Latest release Next release June 2027 All releases in this series",
-        "accessed": "2026-11-04"
-      },
-      "newerEdition": {
-        "label": "an update adding FSM6 and cross-border data",
-        "published": "2026-10-16",
-        "url": "https://explore-education-statistics.service.gov.uk/find-statistics/school-pupils-and-their-characteristics/2025-26/updates",
-        "accessed": "2026-11-04"
-      }
-    },
-    "dfe-spc-2024-25": {
-      "label": "DfE schools, pupils and their characteristics, 2024/25",
-      "publisher": "DfE",
-      "lastUpdated": "2025-09-25",
-      "lastUpdatedNote": "first published 5 June 2025",
-      "editionFrom": "Explore Education Statistics release page, 'Published 5 June 2025 Last updated 25 September 2025', read 2026-11-04; the held file data/raw/dfe_schools/spc_pupils_ethnicity_and_language.csv (not in git, runs to 2024/25) was downloaded on 28 April 2026, after that update; src/data/live/school-pressure.json names the 2024/25 School Census",
-      "sourceUrl": "https://explore-education-statistics.service.gov.uk/find-statistics/school-pupils-and-their-characteristics/2024-25",
-      "newerEdition": {
-        "label": "the 2025/26 edition",
-        "published": "2026-06-04",
-        "url": "https://explore-education-statistics.service.gov.uk/find-statistics/school-pupils-and-their-characteristics/2025-26",
-        "accessed": "2026-11-04"
-      },
-      "next": {
-        "stated": "June 2027",
-        "isoDate": null,
-        "status": "month only",
-        "url": "https://explore-education-statistics.service.gov.uk/find-statistics/school-pupils-and-their-characteristics/2025-26",
-        "quote": "Latest release Next release June 2027 All releases in this series",
-        "accessed": "2026-11-04"
+        "accessed": "2026-12-23"
       }
     },
     "dhsc-asc-activity": {
@@ -273,24 +245,18 @@
       }
     },
     "dwp-nino": {
-      "label": "DWP National Insurance numbers allocated to adult overseas nationals, to December 2025",
+      "label": "DWP National Insurance numbers allocated to adult overseas nationals, to March 2026",
       "publisher": "DWP",
-      "lastUpdated": "2026-02-26",
-      "editionFrom": "gov.uk release page, 'Published 26 February 2026', read 2026-11-04; the cube behind src/data/live/nino-dashboard.json runs to Q4 2025",
-      "sourceUrl": "https://www.gov.uk/government/statistics/national-insurance-numbers-allocated-to-adult-overseas-nationals-to-december-2025",
-      "newerEdition": {
-        "label": "the figures to March 2026",
-        "published": "2026-05-21",
-        "url": "https://www.gov.uk/government/statistics/national-insurance-numbers-allocated-to-adult-overseas-nationals-to-march-2026",
-        "accessed": "2026-11-04"
-      },
+      "lastUpdated": "2026-05-21",
+      "editionFrom": "gov.uk release page, National Insurance numbers allocated to adult overseas nationals to March 2026, published 21 May 2026, read 2026-12-23; the Stat-Xplore extracts behind src/data/live/nino-totals.json, nino-dashboard.json and nino-demographic-profile.json were retrieved on 2026-12-23 and run to January to March 2026",
+      "sourceUrl": "https://www.gov.uk/government/statistics/national-insurance-numbers-allocated-to-adult-overseas-nationals-to-march-2026",
       "next": {
         "stated": "September 2027",
         "isoDate": null,
         "status": "month only",
         "url": "https://www.gov.uk/government/collections/national-insurance-number-allocations-to-adult-overseas-nationals-entering-the-uk",
         "quote": "the release schedule for the “National Insurance Numbers Allocated to Overseas Nationals” statistics will change to annual. The next release will be September 2027.",
-        "accessed": "2026-11-04"
+        "accessed": "2026-12-23"
       }
     },
     "dwp-pip": {
@@ -397,9 +363,9 @@
       }
     },
     "ons-pfa-crime": {
-      "label": "ONS police force area data tables, year ending March 2026",
+      "label": "ONS police force area data tables, year ending June 2026",
       "publisher": "ONS",
-      "lastUpdated": "2026-07-23",
+      "lastUpdated": "2026-10-22",
       "editionFrom": "data/raw/manifests/ons_pfa_crime.json current.pageReleaseDate",
       "sourceUrl": "https://www.ons.gov.uk/peoplepopulationandcommunity/crimeandjustice/datasets/policeforceareadatatables",
       "next": {
@@ -408,13 +374,7 @@
         "status": "confirmed",
         "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/crimeandjustice/datasets/policeforceareadatatables",
         "quote": "Release date: 22 October 2026 Next release: 28 January 2027",
-        "accessed": "2026-11-04"
-      },
-      "newerEdition": {
-        "label": "the year ending June 2026 tables",
-        "published": "2026-10-22",
-        "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/crimeandjustice/datasets/policeforceareadatatables",
-        "accessed": "2026-11-04"
+        "accessed": "2026-12-23"
       }
     },
     "ons-snpp": {
@@ -563,7 +523,7 @@
       "ukd-projection"
     ],
     "schools": [
-      "dfe-spc-2024-25",
+      "dfe-spc",
       "ukd-projection"
     ],
     "constituencies": [

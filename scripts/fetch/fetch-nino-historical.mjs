@@ -13,6 +13,7 @@
  */
 import { mkdirSync, writeFileSync, existsSync, statSync } from "node:fs";
 import path from "node:path";
+import { GEOGRAPHY } from "../lib/statxplore-nino-totals.mjs";
 
 const KEY = process.env.STATXPLORE_API_KEY;
 if (!KEY) {
@@ -43,7 +44,7 @@ function buildRequest(year) {
     database: "str:database:Ninos",
     measures: ["str:count:Ninos:V_F_NINOS"],
     dimensions: [
-      ["str:valueset:Ninos:V_F_NINOS:UK_COA:V_C_MASTERGEOG11_LA_TO_REGION_NI"],
+      [GEOGRAPHY],
       ["str:valueset:Ninos:V_F_NINOS:NEWNAT:C_NINO_COUNTRY"],
       [QTR_FIELD],
     ],

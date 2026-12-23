@@ -253,11 +253,15 @@ describe("Birmingham finding against the projection and Census files", () => {
     expect(year).toBe(b.schoolEthnicity.year);
     const [arrived] = grab(text, /([\d.]+)% of the population had moved to it from outside the UK/, "arrivals");
     expect(Number(arrived)).toBe((migrationEthnicity as any).areas.E08000025.internationalMigrantsPct);
-    const nino = (ninoDashboard as any).areas.E08000025;
-    const [share] = grab(text, /Pakistan and India together account for ([\d.]+)%/, "NINo");
-    const byNat = Object.fromEntries(nino.byNationality.map((x: any) => [x.nationality, x.count]));
-    expect(share).toBe(pct(byNat.Pakistan + byNat.India, nino.totalRollingYear));
-    expect(nino.byNationality.slice(0, 6).map((x: any) => x.nationality)).toEqual(["Pakistan", "India", "Nigeria", "Bangladesh", "China", "Eritrea"]);
+    // Calendar 2025 (corrected 23 December 2026): the nationality counts over DWP's one-cell
+    // total for the year, from nino-nationality-history.json.
+    const hist = (ninoNationality as any).areas.E08000025;
+    const top2025 = hist.topNationalitiesByYear["2025"];
+    const total2025 = hist.totalByYear[(ninoNationality as any).years.indexOf(2025)];
+    const [share] = grab(text, /Pakistan and India together account for ([\d.]+)% of National Insurance registrations to overseas nationals in Birmingham in 2025/, "NINo");
+    const byNat = Object.fromEntries(top2025.map((x: any) => [x.nationality, x.count]));
+    expect(share).toBe(pct(byNat.Pakistan + byNat.India, total2025));
+    expect(top2025.slice(0, 6).map((x: any) => x.nationality)).toEqual(["Pakistan", "India", "Nigeria", "Bangladesh", "China", "Eritrea"]);
     const [mus, chr] = grab(text, /Muslim population: ([\d.]+)% in 2021\. Christian: ([\d.]+)%/, "religion");
     expect(mus).toBe(r(b.religion["2021"].Muslim));
     expect(chr).toBe(r(b.religion["2021"].Christian));
@@ -560,7 +564,7 @@ describe("NINo finding: the year table and the nationality table", () => {
     expect(Math.max(...years.map(total))).toBe(total(2023));
   });
 
-  it("gives each 2025 nationality count and its share of the summed total", () => {
+  it("gives each 2025 nationality count and its share of the total", () => {
     const top = H.national.topNationalitiesByYear["2025"];
     const rows = [...text.matchAll(/\| (India|Pakistan|Nigeria|China|Nepal) \| ([\d,]+) \| ([\d.]+)% \|/g)];
     expect(rows.map((x) => x[1])).toEqual(top.slice(0, 5).map((x: any) => x.nationality));
@@ -604,15 +608,17 @@ const findingSlugs = fs.readdirSync(path.resolve("src/content/findings")).filter
 const rewrittenElsewhere = ["family-visa-29k-lockout", "british-emigration-180k-undercount", "care-worker-collapse-2026", "india-tops-every-table-2025", "euss-7-3-million"];
 
 describe("headlines and cards corrected on 13 December 2026", () => {
-  it("NINo: more than a fifth of the summed 24 years in 2022 to 2025, and no run after 2019 holds a third", () => {
+  it("NINo: more than a fifth of the 24 years in 2022 to 2025, and no run after 2019 holds a third", () => {
     const h = ninoHistorical as any;
     const t = (y: number) => h.national.totalByYear[h.years.indexOf(y)];
     const total = h.national.totalByYear.reduce((s: number, x: number) => s + x, 0);
+    // Since 23 December 2026 each total is one Stat-Xplore cell, so the councils (with
+    // Abroad and Unknown) add up to the UK only within DWP's random error.
     const byCouncil = Object.values(h.areas).reduce((s: number, a: any) => s + a.totalByYear.reduce((u: number, x: number) => u + (x ?? 0), 0), 0);
-    expect(byCouncil).toBe(total);
+    expect(Math.abs(byCouncil - total)).toBeLessThanOrEqual(100 * h.years.length);
     const window = [2022, 2023, 2024, 2025].reduce((s, y) => s + t(y), 0);
     const headline = front("nino-24-year-arc", "headline");
-    expect(headline).toBe(`24 years of NINo registrations to overseas nationals: ${r(total / 1e6)} million summed by nationality, ${r((100 * window) / total, 0)}% of them in 2022 to 2025`);
+    expect(headline).toBe(`24 years of NINo registrations to overseas nationals: ${r(total / 1e6)} million, ${r((100 * window) / total, 0)}% of them in 2022 to 2025`);
     expect(window / total).toBeGreaterThan(0.2);
     expect(window / total).toBeLessThan(0.25);
     for (let from = 2020; from <= 2025; from++) {

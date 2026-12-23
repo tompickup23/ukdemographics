@@ -6,11 +6,11 @@
   "landing": "https://www.ons.gov.uk/peoplepopulationandcommunity/crimeandjustice/datasets/policeforceareadatatables",
   "note": "Tables C1, C2 and C5 hold the Community Safety Partnership and local authority rows. The period is read from the workbook's table titles by scripts/transform/transform_crime.py, never from this manifest or the file name. page_release_date is what the dataset page showed when the file was fetched.",
   "current": {
-    "fileName": "pfatablesyemarch2026.xlsx",
-    "fileSha256": "27d7884ef0e07dad01e602e48a430871ea2db1f558dbaa496e1f1f22e06c307f",
-    "sizeBytes": 656967,
-    "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/crimeandjustice/datasets/policeforceareadatatables/yearendingmarch2026/pfatablesyemarch2026.xlsx",
-    "pageReleaseDate": "23 July 2026"
+    "fileName": "pfatablesyejune2026.xlsx",
+    "fileSha256": "d28f75222ae1395cda4c415a20056251744d3b090fdd63c6802de893c2304ef3",
+    "sizeBytes": 657875,
+    "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/crimeandjustice/datasets/policeforceareadatatables/yearendingjune2026/pfatablesyejune2026.xlsx",
+    "pageReleaseDate": "22 October 2026"
   },
   "attempts": [
     {
@@ -28,6 +28,22 @@
       "page_next_release": "22 October 2026",
       "blob_sha256": "27d7884ef0e07dad01e602e48a430871ea2db1f558dbaa496e1f1f22e06c307f",
       "bytes": 656967
+    },
+    {
+      "url": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/crimeandjustice/datasets/policeforceareadatatables/yearendingjune2026/pfatablesyejune2026.xlsx",
+      "attempted_at": "2026-12-23T21:02:54.918Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "etag": "\"fe86aaa08c401fa365f5ea39b46ae54c1fb25d0e--gzip\"",
+      "last_modified": null,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "pfatablesyejune2026.xlsx",
+      "edition_slug": "yearendingjune2026",
+      "page_release_date": "22 October 2026",
+      "page_next_release": "28 January 2027",
+      "blob_sha256": "d28f75222ae1395cda4c415a20056251744d3b090fdd63c6802de893c2304ef3",
+      "bytes": 657875
     }
   ]
 }

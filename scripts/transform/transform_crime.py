@@ -275,6 +275,14 @@ def note_matching(notes: dict[int, str], pattern: str) -> tuple[int, str]:
     return hits[0]
 
 
+def note_matching_optional(notes: dict[int, str], pattern: str):
+    """A note ONS may drop from one edition to the next: None if absent, never two."""
+    hits = [(n, t) for n, t in notes.items() if re.search(pattern, t, re.I)]
+    if len(hits) > 1:
+        fail(f"expected at most one CSP note matching {pattern!r}, found {len(hits)}")
+    return hits[0] if hits else None
+
+
 def iso_from_page_date(text: str) -> str:
     return datetime.strptime(text, "%d %B %Y").date().isoformat()
 
@@ -326,16 +334,24 @@ def main() -> None:
         fail(f"Tables P1 and P4 cover {p1_period} and {p4_period}, not {period} and {prev_period}")
 
     unassigned_note = note_matching(notes, r"unassigned CSP group from \d{4} onwards")
-    derbyshire_note = note_matching(notes, r"Derbyshire.*unassigned")
+    # The Derbyshire note was in the year ending March 2026 edition and is not in the year
+    # ending June 2026 edition; where it is absent no Derbyshire figure is withheld for it.
+    derbyshire_note = note_matching_optional(notes, r"Derbyshire.*unassigned")
     city_note = note_matching(notes, r"not presented for City of London")
-    # The Derbyshire note names a year; read it rather than assume it.
-    m = re.search(r"year ending (\w+ \d{4})", derbyshire_note[1], re.I)
-    if not m:
-        fail(f"Derbyshire note {derbyshire_note[0]} names no 'year ending' period")
-    derbyshire_year = m.group(1)
-    # Quarterly editions cover rolling years, so test for any overlap, not an exact match.
-    derbyshire_hits_prev = years_overlap(m.group(1), prev_period)
-    derbyshire_hits_curr = years_overlap(m.group(1), period)
+    # A force whose own row cites a note saying more of its records than usual sit under
+    # "unassigned" this edition (Humberside, note 4, year ending June 2026): its area
+    # counts are short by an amount ONS does not give, so they are withheld like Kent's.
+    unassigned_rise_note = note_matching_optional(notes, r"increased number of crime records.*unassigned")
+    derbyshire_year, derbyshire_hits_prev, derbyshire_hits_curr = None, False, False
+    if derbyshire_note:
+        # The Derbyshire note names a year; read it rather than assume it.
+        m = re.search(r"year ending (\w+ \d{4})", derbyshire_note[1], re.I)
+        if not m:
+            fail(f"Derbyshire note {derbyshire_note[0]} names no 'year ending' period")
+        derbyshire_year = m.group(1)
+        # Quarterly editions cover rolling years, so test for any overlap, not an exact match.
+        derbyshire_hits_prev = years_overlap(m.group(1), prev_period)
+        derbyshire_hits_curr = years_overlap(m.group(1), period)
 
     pop_file = json.loads(POP.read_text())
     pop = {code: a["population"] for code, a in pop_file["areas"].items()}
@@ -373,6 +389,9 @@ def main() -> None:
     for fcode, force in c2.items():
         prev_force = c5.get(fcode) or fail(f"force {fcode} is in Table C2 but not C5")
         is_derbyshire = force["name"].lower() == "derbyshire"
+        unassigned_rise = bool(unassigned_rise_note) and unassigned_rise_note[0] in force["notes"]
+        if unassigned_rise_note and unassigned_rise_note[0] in prev_force["notes"] and not unassigned_rise:
+            fail(f"force {fcode} cites note {unassigned_rise_note[0]} in Table C5 but not in Table C2")
         assigned = 0
         unassigned_count = 0
         no_area = []
@@ -394,6 +413,8 @@ def main() -> None:
                 suppress = f"Withheld: ONS note {unassigned_note[0]} says this area's offences are recorded under an unassigned group, so the published count is not a count for the area. ONS's words: \"{unassigned_note[1]}\""
             elif c["laCode"] == "E09000001":
                 suppress = f"Withheld: ONS does not publish a rate for City of London. ONS's words: \"{city_note[1]}\""
+            elif unassigned_rise:
+                suppress = f"Withheld: ONS note {unassigned_rise_note[0]}, cited on the {force['name']} force row, says more of the force's records than usual are filed under an unassigned group in this edition, so the published count is short for the area. ONS's words: \"{unassigned_rise_note[1]}\""
             elif is_derbyshire and derbyshire_hits_curr:
                 suppress = f"Withheld: ONS note {derbyshire_note[0]} says some Derbyshire areas were recorded as unassigned in this year without naming them. ONS's words: \"{derbyshire_note[1]}\""
             if suppress:
@@ -642,7 +663,8 @@ def main() -> None:
                         "districts under their successors, the counts are summed. Where one partnership covers several "
                         "authorities (Table C1), the partnership's rate is shown on each member and labelled as a "
                         "partnership figure; nothing is apportioned. Areas whose offences ONS records under an "
-                        "unassigned group, and City of London, are withheld."),
+                        "unassigned group, areas in a force whose row ONS marks as having more unassigned records "
+                        "than usual in the edition, and City of London, are withheld."),
         "denominator": (f"ONS mid-{pop_year} population estimates ({pop_file['source']['title']}, "
                         f"published {published_date(pop_file['source']['published'])}), taken from "
                         "src/data/live/population-estimates.json. "
@@ -670,10 +692,12 @@ def main() -> None:
             "hateCrime": "Hate crime is not in these tables; hateCrimeCount is blank.",
             "unassigned": f"ONS CSP note 2: \"{notes.get(2, '')}\"",
             "kent": f"ONS CSP note {unassigned_note[0]}: \"{unassigned_note[1]}\"",
-            "derbyshire": f"ONS CSP note {derbyshire_note[0]}: \"{derbyshire_note[1]}\"",
+            **({"derbyshire": f"ONS CSP note {derbyshire_note[0]}: \"{derbyshire_note[1]}\""} if derbyshire_note else {}),
+            **({"unassignedRise": f"ONS CSP note {unassigned_rise_note[0]}: \"{unassigned_rise_note[1]}\""} if unassigned_rise_note else {}),
             "cityOfLondon": f"ONS CSP note {city_note[0]}: \"{city_note[1]}\"",
-            "sourceAnomaly": ("In the year ending March 2026 edition some unassigned rows carry a neighbouring force's "
-                              "code; rows are filed to the force block they sit in. See forces[*].rowsFiledUnderAnotherForceCode."),
+            **({"sourceAnomaly": (f"In the year ending {period} edition some unassigned rows carry a neighbouring force's "
+                                  "code; rows are filed to the force block they sit in. See forces[*].rowsFiledUnderAnotherForceCode.")}
+               if any(f["rowsFiledUnderAnotherForceCode"] for f in forces_out.values()) else {}),
         },
         "counts": dict(sorted(counts.items())),
         "geographyCheck": {

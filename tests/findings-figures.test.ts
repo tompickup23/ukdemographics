@@ -282,8 +282,9 @@ describe("cohort-component figures against modelSpread2051", () => {
 // decades. Every finding now gives a projected crossing as the decade between two
 // projection years.
 describe("NINo 24-year finding against nino-historical.json", () => {
-  // Every figure here is the site's sum of DWP's perturbed Stat-Xplore cells (see the
-  // finding's correction of 3 December 2026), so it is checked against that sum.
+  // Since 23 December 2026 every yearly figure is one Stat-Xplore cell (nino-totals.json;
+  // the finding's correction of that date), so the UK row is checked as given and the
+  // councils add up to it only within DWP's random error (tests/nino-totals.test.ts).
   // Corrected 12 December 2026: the 2002 to 2019 row, point 2 and point 3.
   const text = prose(read("nino-24-year-arc"));
   const H = ninoHistory as any;
@@ -293,10 +294,10 @@ describe("NINo 24-year finding against nino-historical.json", () => {
   const total = sum(2002, 2025);
   const pct = (x: number) => Math.round((1000 * x) / total) / 10;
 
-  it("sums the councils to the UK series it quotes", () => {
+  it("sums the councils to the UK series it quotes, within DWP's random error", () => {
     for (const [i, y] of years.entries()) {
       const councils = Object.values(H.areas).reduce((s: number, a: any) => s + a.totalByYear[i], 0);
-      expect(councils, String(y)).toBe(byYear.get(y));
+      expect(Math.abs(councils - byYear.get(y)!), String(y)).toBeLessThanOrEqual(100);
     }
   });
 
@@ -335,16 +336,16 @@ describe("NINo 24-year finding against nino-historical.json", () => {
     const rows = Object.entries(H.areas).map(([code, a]: [string, any]) => [code, a.totalByYear[i]] as [string, number]);
     const notCouncil = (c: string) => c === "XXZZZZZZZ" || c === "ZZXXXXXXX";
     const councils = rows.filter(([c]) => !notCouncil(c)).map(([, v]) => v).sort((a, b) => b - a);
-    const all = rows.reduce((s, [, v]) => s + v, 0);
+    // The UK cell for 2024, not the sum of the rows (they differ by DWP's random error).
+    const all = byYear.get(2024)!;
     const [top, denom, share, toHalf, abroad, unknown] = grab(
       text,
-      /The 20 councils with the most registrations in 2024 took ([\d,]+) of the ([\d,]+) summed registrations, ([\d.]+)%\. It takes (\d+) councils to reach half\. A further ([\d,]+) registrations were recorded as abroad and ([\d,]+) with no known area/,
+      /The 20 councils with the most registrations in 2024 took ([\d,]+) of the ([\d,]+) registrations, ([\d.]+)%\. It takes (\d+) councils to reach half\. A further ([\d,]+) registrations were recorded as abroad and ([\d,]+) with no known area/,
       "point 3",
     );
     const top20 = councils.slice(0, 20).reduce((s, v) => s + v, 0);
     expect(n(top)).toBe(top20);
     expect(n(denom)).toBe(all);
-    expect(n(denom)).toBe(byYear.get(2024));
     expect(Number(share)).toBe(Math.round((1000 * top20) / all) / 10);
     let k = 0;
     for (let acc = 0; acc < all / 2; k++) acc += councils[k];

@@ -44,12 +44,12 @@ import { getTopEthnicGroupsByTenure } from "../../lib/census-tenure";
 import { getTopEthnicGroupsByHealth } from "../../lib/census-health";
 import { getPconsForLa } from "../../lib/pcon-data";
 import { describePostcodeShare, pipConstituenciesForArea, pipEnglandAndWalesRate, pipMonthLabel } from "../../lib/pip-data";
-import { getNinoProfile, getNinoTotalPercentile, getNinoSource, getNinoCaveat } from "../../lib/nino-data";
+import { getNinoPeriod, getNinoProfile, getNinoTotalPercentile, getNinoSource, getNinoCaveat } from "../../lib/nino-data";
 import { getVisaRouteMix, getVisaRoutesSource, getVisaRoutesCaveat, getVisaRoutesYear } from "../../lib/visa-routes-data";
 import { getNinoHistorical, getNinoHistoricalYears, getNinoHistoricalNational, getNinoHistoricalSource, getNinoHistoricalCaveat } from "../../lib/nino-historical-data";
 import NinoHistoricalChart from "../../components/NinoHistoricalChart.astro";
-import { getNinoDemographic, getNinoDemographicNational, getNinoDemographicSource, getNinoDemographicCaveat } from "../../lib/nino-demographic-data";
-import { DWP_NINO_BULLETIN, DWP_NINO_METHODOLOGY, DWP_STATXPLORE_CONFIDENTIALITY, ninoCaveatText, ninoDemographicCaveatText, ninoTwoCountsText } from "../../lib/nino-caveat";
+import { getNinoDemographic, getNinoDemographicNational, getNinoDemographicPeriod, getNinoDemographicSource, getNinoDemographicCaveat } from "../../lib/nino-demographic-data";
+import { DWP_NINO_BULLETIN, DWP_NINO_BULLETIN_DECEMBER, DWP_NINO_METHODOLOGY, DWP_STATXPLORE_CONFIDENTIALITY, NINO_LATEST_YEAR, ninoBreakdownText, ninoPeriodTotalsText, ninoTotalsText } from "../../lib/nino-caveat";
 import { getEconPassport, getEconPassportSource, getEconPassportCaveat, getEconPassportGroupsOrder } from "../../lib/econ-passport-data";
 import cobChange1121 from "../../data/live/country-of-birth-change-2011-2021.json";
 import pipPcon from "../../data/live/pip-pcon.json";
@@ -194,19 +194,18 @@ const ninoHistoricalNational = getNinoHistoricalNational();
 // Demographic profile of NINo arrivals (age × sex)
 const ninoDemog = getNinoDemographic(area.areaCode);
 const ninoDemogNational = getNinoDemographicNational();
-// Two counts of the same 2025 registrations can sit on this page: the sum of the table by
-// nationality (#nino, or the 2025 row of #nino-history where #nino is absent, as in Wales)
-// and the sum of the table by age and sex (#nino-demographic). Say why they differ.
-const ninoNationality2025 = (() => {
-  if (nino && nino.totalRollingYear > 0) return { n: nino.totalRollingYear, where: "under New arrivals" };
-  const i = ninoHistoricalYears.indexOf(DWP_NINO_BULLETIN.year);
-  const v = i >= 0 ? ninoHistorical?.totalByYear[i] : null;
-  return v != null && v > 0 ? { n: v, where: `for ${DWP_NINO_BULLETIN.year} under Arrivals over the last 24 years` } : null;
-})();
-const ninoTwoCounts =
-  ninoDemog && ninoDemog.rollingYearTotal > 0 && ninoNationality2025 && ninoNationality2025.n !== ninoDemog.rollingYearTotal
-    ? ninoTwoCountsText(area.areaName, ninoNationality2025.n, ninoDemog.rollingYearTotal, ninoNationality2025.where)
-    : null;
+// Two periods of NINo registrations sit on this page: the newest year ending March
+// (#nino and #nino-demographic, the same one count) and calendar years to the latest
+// whole year (#nino-history). Each total is one Stat-Xplore count (nino-totals.json), so
+// a page never shows two different counts for the same months; the notes say which
+// period each section covers.
+const ninoPeriod = getNinoPeriod();
+const ninoDemogPeriod = getNinoDemographicPeriod();
+if (ninoPeriod !== ninoDemogPeriod) throw new Error(`NINo periods differ: ${ninoPeriod} and ${ninoDemogPeriod}`);
+if (nino && ninoDemog && nino.totalRollingYear !== ninoDemog.rollingYearTotal) {
+  throw new Error(`${area.areaName}: two NINo totals for the ${ninoPeriod}: ${nino.totalRollingYear} and ${ninoDemog.rollingYearTotal}`);
+}
+const ninoHistoryVsPeriod = `The total under New arrivals and Who is arriving is for the ${ninoPeriod}, a different 12 months from the calendar years here.`;
 
 // District-level school EAL
 const ealDistrict = (schoolEalDistrict as any).areas?.[area.areaCode];
@@ -1160,13 +1159,13 @@ const contentsGroups = SECTION_GROUPS
     <section class="section" id="nino">
       <h2>New arrivals (NINo registrations)</h2>
       <p class="section-desc">
-        Adults from overseas registering for a National Insurance number, rolling year ending {nino.periodEnd}.
+        Adults from overseas registering for a National Insurance number, {ninoPeriod}.
         {ninoPercentile != null && (
           <> Among {comparisonPhrase("nino-dashboard")}, {area.areaName} ranks {describeRank(ninoPercentile).lead}<strong>{describeRank(ninoPercentile).emphasis}</strong> for total NINo registrations.</>
         )}
       </p>
       <div class="data-grid">
-        <div class="data-item"><span class="data-label">Registrations (rolling year)</span><span class="data-value">{nino.totalRollingYear.toLocaleString()}</span></div>
+        <div class="data-item"><span class="data-label">Registrations, {ninoPeriod}</span><span class="data-value">{nino.totalRollingYear.toLocaleString()}</span></div>
         {nino.yearOnYearChangePct != null && (
           <div class="data-item">
             <span class="data-label">Year-on-year</span>
@@ -1194,7 +1193,7 @@ const contentsGroups = SECTION_GROUPS
         </details>
       )}
       <p class="section-note">{getNinoSource().replace(/\.?$/, ".")} {getNinoCaveat()}</p>
-      <p class="section-note nino-caveat">{ninoCaveatText(`${area.areaName}'s total`)} Read the <a href={DWP_NINO_BULLETIN.url}>DWP bulletin</a> and the <a href={DWP_NINO_METHODOLOGY.url}>methodology note</a>.</p>
+      <p class="section-note nino-caveat">{ninoPeriodTotalsText(`${area.areaName}'s total`)} {ninoBreakdownText("by nationality")} Read the <a href={DWP_NINO_BULLETIN.url}>DWP bulletin</a> and the <a href={DWP_NINO_METHODOLOGY.url}>methodology note</a>.</p>
       <SectionDates section="nino" />
     </section>
   )}
@@ -1223,7 +1222,7 @@ const contentsGroups = SECTION_GROUPS
         troughValue={ninoHistorical.troughValue}
       />
       <p class="section-note">{getNinoHistoricalSource()} {getNinoHistoricalCaveat()}</p>
-      <p class="section-note nino-caveat">{ninoCaveatText("Each yearly total here")} Read the <a href={DWP_NINO_BULLETIN.url}>DWP bulletin</a> and the <a href={DWP_NINO_METHODOLOGY.url}>methodology note</a>.</p>
+      <p class="section-note nino-caveat">{ninoTotalsText("Each yearly total here")}{(nino || ninoDemog) && <> {ninoHistoryVsPeriod}</>} Read the <a href={DWP_NINO_BULLETIN_DECEMBER.url}>DWP bulletin</a> and the <a href={DWP_NINO_METHODOLOGY.url}>methodology note</a>.</p>
       <SectionDates section="nino-history" />
     </section>
   )}
@@ -1233,7 +1232,7 @@ const contentsGroups = SECTION_GROUPS
     <section class="section" id="nino-demographic">
       <h2>Who is arriving</h2>
       <p class="section-desc">
-        Age and sex profile of {ninoDemog.rollingYearTotal.toLocaleString()} NINo registrations to adults from overseas in {area.areaName} in 2025. National comparison shown alongside.
+        Age and sex profile of {ninoDemog.rollingYearTotal.toLocaleString()} NINo registrations to adults from overseas in {area.areaName} in the {ninoPeriod}. National comparison shown alongside.
       </p>
 
       <div class="demog-grid">
@@ -1294,8 +1293,9 @@ const contentsGroups = SECTION_GROUPS
 
       <p class="section-note">{getNinoDemographicSource()} {getNinoDemographicCaveat()}</p>
       <p class="section-note nino-caveat">
-        {ninoDemographicCaveatText("This total")}
-        {ninoTwoCounts && <> {ninoTwoCounts}</>}
+        {ninoPeriodTotalsText("This total")}
+        {" "}{ninoBreakdownText("by age band and sex")}
+        {ninoHistorical && <> The yearly series under Arrivals over the last 24 years runs by calendar year to {NINO_LATEST_YEAR}, so its last figure covers different months.</>}
         {" "}Read <a href={DWP_STATXPLORE_CONFIDENTIALITY.url}>DWP's note on random error</a>.
       </p>
       <SectionDates section="nino-demographic" />

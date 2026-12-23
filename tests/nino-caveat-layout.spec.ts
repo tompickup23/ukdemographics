@@ -2,10 +2,16 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { disableMotion, stabilizePage } from "./layout-helpers";
 
-// NINo caveat on place pages (PR 194, 12 December 2026): a large city, a small
-// district and a Welsh council, which has no #nino section and carries the caveat in
-// #nino-history. The caveat sits inside each section, below its figures, and the age
-// and sex section says why its 2025 count differs from the nationality count.
+// NINo note on place pages (PR 194, 12 December 2026; rewritten 23 December 2026, when
+// every total became one Stat-Xplore count): a large city, a small district and a Welsh
+// council, which has no #nino section. The note sits inside each section, below its
+// figures, says the total is one DWP count, and where a section breaks the total down
+// says the parts need not add up to it.
+// The same strings as NINO_TOTALS_MARKER and NINO_BREAKDOWN_MARKER in src/lib/nino-caveat.ts,
+// written out because Playwright cannot load that module's JSON import
+// (tests/nino-caveat.test.ts holds them equal).
+const NINO_TOTALS_MARKER = "one DWP Stat-Xplore count for the area";
+const NINO_BREAKDOWN_MARKER = "so they need not add up to the total";
 const PLACES = [
   { slug: "birmingham", sections: ["nino", "nino-history", "nino-demographic"] },
   { slug: "ribble-valley", sections: ["nino", "nino-history", "nino-demographic"] },
@@ -14,19 +20,21 @@ const PLACES = [
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 for (const p of PLACES) {
-  test(`${p.slug}: each NINo section carries the caveat below its figures, within the screen`, async ({ page }) => {
+  test(`${p.slug}: each NINo section carries the totals note below its figures, within the screen`, async ({ page }) => {
     await stabilizePage(page);
     await page.goto(`/places/${p.slug}/`, { waitUntil: "networkidle" });
     if (!p.sections.includes("nino" as never)) await expect(page.locator("#nino")).toHaveCount(0);
     for (const id of p.sections) {
       const caveat = page.locator(`#${id} .nino-caveat`);
       await expect(caveat, id).toHaveCount(1);
-      await expect(caveat, id).toContainText("so it is not DWP's own total");
+      await expect(caveat, id).toContainText(NINO_TOTALS_MARKER);
+      if (id !== "nino-history") await expect(caveat, id).toContainText(NINO_BREAKDOWN_MARKER);
       const desc = (await page.locator(`#${id} .section-desc`).boundingBox())!;
       const box = (await caveat.boundingBox())!;
       expect(box.y, id).toBeGreaterThan(desc.y + desc.height);
     }
-    await expect(page.locator("#nino-demographic .nino-caveat")).toContainText("from two DWP tables");
+    await expect(page.locator("#nino-demographic .nino-caveat")).not.toContainText("from two DWP tables");
+    await expect(page.locator("#nino-demographic .nino-caveat")).toContainText("covers different months");
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   });
 

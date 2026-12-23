@@ -25,6 +25,12 @@ Outputs:
 
 Sized to fit within an Astro static-data file (per-LA totals are 24 ints,
 top-10 entries per year keep the JSON readable for chart libraries).
+
+Totals (23 December 2026): every total, the UK's and each council's, is read from
+src/data/live/nino-totals.json (scripts/transform/transform_nino_totals.py), where each
+is one Stat-Xplore cell. The year cubes by nationality give only the nationality counts,
+and each share is that count over the total. DWP alters every cell with random error, so
+the nationality counts need not add up to the total, and the sums are no longer used.
 """
 import json
 import sys
@@ -38,6 +44,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC_DIR = ROOT / "data/raw/supplementary/nino-by-year"
 OUT_COMPACT = ROOT / "src/data/live/nino-historical.json"
 OUT_DETAIL = ROOT / "src/data/live/nino-nationality-history.json"
+TOTALS = ROOT / "src/data/live/nino-totals.json"
 
 YEARS = list(range(2002, 2026))
 
@@ -86,7 +93,18 @@ def parse_year_cube(year):
     return la_year
 
 
+def load_totals():
+    t = json.loads(TOTALS.read_text())
+    if t["years"] != YEARS:
+        sys.exit(f"ERROR: nino-totals.json covers {t['years'][0]} to {t['years'][-1]}, this transform {YEARS[0]} to {YEARS[-1]}")
+    by_code = {code: a["totalByYear"] for code, a in t["areas"].items()}
+    for key, code in (("abroad", "XXZZZZZZZ"), ("unknown", "ZZXXXXXXX")):
+        by_code[code] = t[key]["totalByYear"]
+    return t, by_code
+
+
 def main():
+    totals_file, totals = load_totals()
     # Collect per-year data
     per_year_data = {}
     for year in YEARS:
@@ -133,14 +151,17 @@ def main():
             if not la:
                 areas[code]["totalByYear"].append(None)
                 continue
-            areas[code]["totalByYear"].append(la["total"])
-            # top 10 nationalities for this LA in this year
+            if code not in totals:
+                sys.exit(f"ERROR: {code} {la['name']} is in the {year} nationality cube but not in nino-totals.json")
+            total = totals[code][YEARS.index(year)]
+            areas[code]["totalByYear"].append(total)
+            # top 10 nationalities for this LA in this year, each a share of the one-cell total
             top = sorted(la["byNat"].items(), key=lambda kv: -kv[1])[:10]
             areas[code]["topNationalitiesByYear"][str(year)] = [
                 {
                     "nationality": n,
                     "count": c,
-                    "sharePct": round(c / la["total"] * 100, 1) if la["total"] else 0,
+                    "sharePct": round(c / total * 100, 1) if total else 0,
                 }
                 for n, c in top
             ]
@@ -154,9 +175,8 @@ def main():
             national_totals_by_year.append(None)
             continue
         nat_totals = defaultdict(int)
-        year_total = 0
+        year_total = totals_file["uk"]["totalByYear"][YEARS.index(year)]
         for la in las:
-            year_total += la["total"]
             for nat, c in la["byNat"].items():
                 nat_totals[nat] += c
         national_totals_by_year.append(year_total)
@@ -191,10 +211,17 @@ def main():
     # the newest held year file (the date it was written), not a DWP publication date.
     held_on = held_copy_date(*(SRC_DIR / f"{y}.json" for y in per_year_data)).isoformat()
 
+    src = totals_file["source"]
     SOURCE = (
-        "DWP Stat-Xplore, NINO Registrations to Adult Overseas Nationals "
-        "Entering the UK (Ninos cube), aggregated per calendar year by "
-        "summing the four constituent quarters. Geography: ONS LA codes."
+        f"DWP, Stat-Xplore, NINo registrations to adult overseas nationals entering the UK, "
+        f"{src['edition']}, retrieved {src['retrieved']}: each yearly total is one Stat-Xplore cell "
+        "for the council (or the UK) and the calendar year. Nationality counts are from the same "
+        "database by nationality and quarter, retrieved April 2026."
+    )
+    NATIONALITY_NOTE = (
+        "DWP alters every Stat-Xplore cell with random error to protect confidentiality, so the "
+        "counts by nationality need not add up to the total; each share is the nationality's "
+        "count over the total."
     )
     CAVEAT = (
         "Counts are NEW NINo registrations per calendar year. A NINo is "
@@ -224,7 +251,9 @@ def main():
         }
     compact = {
         "source": SOURCE,
-        "lastUpdated": held_on,
+        "nationalityNote": NATIONALITY_NOTE,
+        "lastUpdated": totals_file["source"]["retrieved"],
+        "nationalityRetrieved": held_on,
         "years": YEARS,
         "caveat": CAVEAT,
         "national": {
@@ -244,7 +273,9 @@ def main():
     # Loaded lazily by analysis pages, NOT by the default place page.
     detail = {
         "source": SOURCE,
-        "lastUpdated": held_on,
+        "nationalityNote": NATIONALITY_NOTE,
+        "lastUpdated": totals_file["source"]["retrieved"],
+        "nationalityRetrieved": held_on,
         "years": YEARS,
         "caveat": CAVEAT,
         "national": {

@@ -192,14 +192,25 @@ The workflow sets no secrets and none of the steps below runs in it today. Addin
 
 ### DWP Stat-Xplore: `STATXPLORE_API_KEY`
 
-Four fetch scripts read this environment variable and stop with exit 2 when it is missing.
+Five fetch scripts read this environment variable and stop with exit 2 when it is missing.
 
 | Fetch | Raw file | Transform | Output |
 |---|---|---|---|
+| `fetch-nino-totals.mjs` | `data/raw/supplementary/nino-totals/nino-{geography,uk}-by-{quarter,period}-<from>-<to>.json` | `transform_nino_totals.py` | `nino-totals.json` |
 | `fetch-nino.mjs` | `data/raw/supplementary/nino-statxplore-cube.json` | `transform_nino.py` | `nino-dashboard.json` |
 | `fetch-nino-demographic.mjs` | `data/raw/supplementary/nino-demographic-cube.json` | `transform_nino_demographic.py` | `nino-demographic-profile.json` |
 | `fetch-nino-historical.mjs` | `data/raw/supplementary/nino-by-year/<year>.json` | `transform_nino_historical.py` | `nino-historical.json`, `nino-nationality-history.json` |
 | `fetch-pip-pcon.mjs` | `data/raw/supplementary/pip-pcon-latest.json` | `transform_pip_pcon.py` | `pip-pcon.json` |
+
+#### NINo registrations: totals first, then the breakdowns
+
+Every NINo total on the site comes from `nino-totals.json`: one Stat-Xplore cell per area and period from a query with no nationality dimension. DWP alters every cell with small random error, so a total summed from nationality, age or sex cells falls short of DWP's own count; that was the error corrected on 23 December 2026. The breakdown transforms read `nino-totals.json` and take every total and share from it, so run them in this order after DWP's release (annual since 2026; the next is due September 2027, per the DWP collection page):
+
+1. `node scripts/fetch/fetch-nino-totals.mjs --to <last calendar year> --last-quarter <yyyymm>`, for example `--to 2025 --last-quarter 202603`. It writes four files to `data/raw/supplementary/nino-totals/` (geography and UK, by quarter and by period: each calendar year, and the latest year ending and the one before, as recode groups so each period is one cell) and records each with its sha256 in `data/raw/manifests/dwp_nino_totals.json`. Geography is `MASTERGEOG21_LA_TO_REGION_NI`; DWP retired the 2011 valueset in 2026 and requests for it return 422.
+2. `uv run python scripts/transform/transform_nino_totals.py`. It stops if any period is not four consecutive quarters, any UK cell is zero, any council is zero in every period, or the councils with Abroad and Unknown miss the UK cell by more than 100.
+3. Check the UK cells against DWP's bulletin (section 1, rounded to two significant figures) and run `npx vitest run tests/nino-totals.test.ts`; update the bulletin figures in `src/lib/nino-caveat.ts` and the test.
+4. The breakdowns, each with the same `--last-quarter`: `fetch-nino.mjs`, `fetch-nino-demographic.mjs`, `fetch-nino-historical.mjs` for any new year, then `transform_nino.py`, `transform_nino_demographic.py` and `transform_nino_historical.py`. Each stops if its quarters do not match the totals.
+5. `transform_visa_routes.py` and `transform_asylum_bridge.py`, which read the nationality cube, then the `dwp-nino` series in `src/data/lookups/release-calendar.json`.
 
 To create the key:
 
@@ -209,7 +220,7 @@ To create the key:
 
 To store it, open the repository's Settings, then Secrets and variables, then Actions. Choose New repository secret, name it `STATXPLORE_API_KEY` and paste the key. Nobody else needs to see the value, and it should never be printed in a log or a file.
 
-Once the secret exists, a step can pass it to these four scripts with `env: STATXPLORE_API_KEY: ${{ secrets.STATXPLORE_API_KEY }}`. Wire each one as a secondary ingest like the six above: a fetch, a transform and a restore step, all listed in the ingest-failed issue step. Before they run weekly, these four scripts should be moved onto the shared fetch helper. They do not yet send the neutral user agent or write a manifest.
+Once the secret exists, a step can pass it to these five scripts with `env: STATXPLORE_API_KEY: ${{ secrets.STATXPLORE_API_KEY }}`. Wire each one as a secondary ingest like the six above: a fetch, a transform and a restore step, all listed in the ingest-failed issue step. Before they run weekly, these scripts should be moved onto the shared fetch helper. They do not yet send the neutral user agent or write a manifest.
 
 ### Companies House: no key name
 
