@@ -322,6 +322,20 @@
         "note": "The 59th Parliament, summoned 9 July 2024, shows no dissolution date; no official date for the next general election is published."
       }
     },
+    "nisra-mye-pc2024": {
+      "label": "NISRA mid-year population estimates for parliamentary constituencies (2024 boundaries), mid-2024",
+      "publisher": "NISRA",
+      "lastUpdated": "2025-12-11",
+      "lastUpdatedNote": "2024 Mid-Year Population Estimates for Small Geographical Areas within Northern Ireland",
+      "editionFrom": "NISRA data portal, tables MYE01T023, MYE01T019 and MYE01T021, note: 'Mid-2021 to mid-2024 population estimates for Parliamentary Constituencies and Health and Social Care Trusts in Northern Ireland were published on 11th December 2025', read 2026-12-23; built into src/data/live/ni-pcon-dataset.json",
+      "sourceUrl": "https://www.nisra.gov.uk/publications/2024-mid-year-population-estimates-small-geographical-areas-within-northern-ireland",
+      "next": null,
+      "nextChecked": {
+        "url": "https://www.nisra.gov.uk/statistics/population/population-estimates-small-areas",
+        "accessed": "2026-12-23",
+        "note": "NISRA's page lists the 2025 edition, 'Date published: 17 December 2026', as workbooks only; nisra.gov.uk's robots.txt disallows *.xlsx, and the data portal tables this site reads still end at 2024 (read 23 December 2026). The 2024 tables reached the portal on 6 May 2026, five months after their release."
+      }
+    },
     "hmrc-payroll": {
       "label": "HMRC payrolled employments by nationality, region and industry, to December 2025",
       "publisher": "HMRC",
@@ -553,7 +567,8 @@
       "ukd-projection"
     ],
     "constituencies": [
-      "ge-2024"
+      "ge-2024",
+      "nisra-mye-pc2024"
     ]
   }
 }

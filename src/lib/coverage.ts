@@ -13,11 +13,14 @@
  * tests/coverage.test.ts fails the build if a hard-coded count comes back.
  *
  * 650 is the size of the House of Commons, not a count of anything in the data,
- * so it stays a literal here. 632 of those 650 have a page because the PCON
- * dataset is built from the seats the GE 2024 join resolves: every seat in
- * Great Britain. The 18 in Northern Ireland are not in the DWP list the join
- * takes its codes from. It was 631 until 27 November 2026, when Ynys Môn was
- * found to have been dropped by a slug rule that turned its ô into a hyphen.
+ * so it stays a literal here. Every one of the 650 has a page since 23 December
+ * 2026: Great Britain's 632 from pcon-dataset.json, built from the seats the GE 2024
+ * join resolves against DWP's list, and Northern Ireland's 18 from
+ * ni-pcon-dataset.json, which DWP's list does not hold (PIP there is run by the
+ * Department for Communities). PCON_COUNT counts both files, so a seat lost from
+ * either shows here. It was 631 until 27 November 2026, when Ynys Môn was found to
+ * have been dropped by a slug rule that turned its ô into a hyphen, and 632 until
+ * the Northern Ireland seats were added.
  *
  * This module reads ethnic-projections.json rather than calling
  * getPublicPlaceAreas() from src/lib/site.ts, because site.ts imports this
@@ -31,7 +34,7 @@
 import rawProjections from "../data/live/ethnic-projections.json";
 import rawUk from "../data/live/age-pyramids-uk.json";
 import { allCouncils, countyCouncilAreas } from "./areas/registry";
-import { getAllPcons } from "./pcon-data";
+import { getAllPcons, getNiPconEntries, getUkPcons } from "./pcon-data";
 
 /** County council areas (E10), from the area registry. */
 export const COUNTY_COUNT = countyCouncilAreas().length;
@@ -58,8 +61,12 @@ if (OBSERVED_COUNCIL_COUNT !== allCouncils().length) {
   throw new Error(`coverage: ${OBSERVED_COUNCIL_COUNT} councils have pages, the area registry holds ${allCouncils().length}`);
 }
 
-/** Constituencies with a /constituencies/ page, counted from the PCON dataset. */
-export const PCON_COUNT = getAllPcons().length;
+/** Constituencies with a /constituencies/ page: both nations' files. */
+export const PCON_COUNT = getUkPcons().length;
+
+/** Great Britain's seats (pcon-dataset.json) and Northern Ireland's (ni-pcon-dataset.json), counted apart. */
+export const GB_PCON_COUNT = getAllPcons().length;
+export const NI_PCON_COUNT = getNiPconEntries().length;
 
 /**
  * "318 local authorities". Pass a different noun where the surrounding copy
@@ -85,9 +92,16 @@ export function formatPlacesMenuLine(): string {
 }
 
 /**
- * The count with its denominator, "632 of 650" plus the noun. The denominator
- * is always shown, because 632 on its own reads as a claim to cover every seat.
+ * The count against the Commons: "all" and the size of the Commons when every seat
+ * has a page, as since 23 December 2026, and "<count> of <size>" if any is ever
+ * missing again, so a short count can never read as a claim to cover every seat.
  */
 export function formatPconCount(noun = "seats"): string {
-  return `${PCON_COUNT} of ${PCON_UNIVERSE} ${noun}`;
+  return PCON_COUNT === PCON_UNIVERSE ? `all ${PCON_UNIVERSE} ${noun}` : `${PCON_COUNT} of ${PCON_UNIVERSE} ${noun}`;
+}
+
+/** The menu line under "Constituencies": the count, capitalised, and what each page holds. */
+export function formatPconMenuLine(): string {
+  const count = formatPconCount();
+  return `${count[0].toUpperCase()}${count.slice(1)}: 2024 result and MP`;
 }

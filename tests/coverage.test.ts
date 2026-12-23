@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   COUNTY_COUNT,
+  GB_PCON_COUNT,
+  NI_PCON_COUNT,
   PCON_COUNT,
   PCON_UNIVERSE,
   OBSERVED_COUNCIL_COUNT,
@@ -12,10 +14,11 @@ import {
   formatObservedCouncilCount,
   formatPlacesMenuLine,
   formatPconCount,
+  formatPconMenuLine,
   formatPlaceCount
 } from "../src/lib/coverage";
 import { getPublicPlaceAreas } from "../src/lib/site";
-import { getAllPcons } from "../src/lib/pcon-data";
+import { getAllPcons, getNiPconEntries, getUkPcons } from "../src/lib/pcon-data";
 
 const SRC_ROOT = path.resolve("src");
 const PUBLIC_ROOT = path.resolve("public");
@@ -96,34 +99,47 @@ describe("coverage counts", () => {
     expect(formatPlacesMenuLine()).toBe("318 full profiles; 43 in Scotland and NI: population, age");
   });
 
-  it("derives the constituency count from the PCON dataset", () => {
+  it("derives the constituency count from both nations' files", () => {
     // 631 until 27 November 2026: Ynys Môn was missing (build-pcon-dataset.mjs slug rule).
-    expect(PCON_COUNT).toBe(632);
-    expect(PCON_COUNT).toBe(getAllPcons().length);
+    // 632 until 23 December 2026, when Northern Ireland's 18 seats were added.
+    expect(PCON_COUNT).toBe(650);
+    expect(GB_PCON_COUNT).toBe(632);
+    expect(NI_PCON_COUNT).toBe(18);
+    expect(PCON_COUNT).toBe(GB_PCON_COUNT + NI_PCON_COUNT);
+    expect(PCON_COUNT).toBe(getUkPcons().length);
+    expect(GB_PCON_COUNT).toBe(getAllPcons().length);
   });
 
-  it("has a page for every seat in Great Britain, and leaves out only Northern Ireland", () => {
+  it("has a page for every seat in Great Britain from DWP's list, and Northern Ireland's from the Commons file", () => {
     // DWP's list (pip-pcon.json) names every seat in England, Wales and Scotland.
     // A seat on that list with no page was dropped by the join, as Ynys Môn was.
     const read = (p: string) => JSON.parse(fs.readFileSync(path.resolve(p), "utf8"));
     const listed = Object.keys(read("src/data/live/pip-pcon.json").byPconCode).filter((c) => /^(E14|W07|S14)\d{6}$/.test(c));
     const dataset = read("src/data/live/pcon-dataset.json");
     expect(listed.filter((c) => !dataset.pcons[c])).toEqual([]);
-    expect(listed).toHaveLength(PCON_COUNT);
-    expect(dataset.unmatchedSlugs).toHaveLength(PCON_UNIVERSE - PCON_COUNT);
+    expect(listed).toHaveLength(GB_PCON_COUNT);
+    // The 18 the GB join leaves unmatched are exactly the 18 Northern Ireland seats.
+    expect(dataset.unmatchedSlugs).toHaveLength(NI_PCON_COUNT);
+    expect([...dataset.unmatchedSlugs].sort()).toEqual(getNiPconEntries().map((p) => p.slug).sort());
+    expect(getNiPconEntries().every((p) => /^N05\d{6}$/.test(p.code))).toBe(true);
     expect(getAllPcons().find((p) => p.code === "W07000112")?.slug).toBe("ynys-mon");
+    // No seat in both files, and no address twice.
+    const slugs = getUkPcons().map((p) => p.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    expect(new Set(getUkPcons().map((p) => p.code)).size).toBe(PCON_UNIVERSE);
   });
 
-  it("keeps the Commons at 650 seats and the coverage below it", () => {
+  it("keeps the Commons at 650 seats, every one with a page", () => {
     expect(PCON_UNIVERSE).toBe(650);
-    expect(PCON_COUNT).toBeLessThan(PCON_UNIVERSE);
+    expect(PCON_COUNT).toBe(PCON_UNIVERSE);
   });
 
   it("formats both counts for copy", () => {
     expect(formatPlaceCount()).toBe("318 local authorities");
     expect(formatPlaceCount("councils")).toBe("318 councils");
-    expect(formatPconCount()).toBe("632 of 650 seats");
-    expect(formatPconCount("UK seats")).toBe("632 of 650 UK seats");
+    expect(formatPconCount()).toBe("all 650 seats");
+    expect(formatPconCount("constituencies")).toBe("all 650 constituencies");
+    expect(formatPconMenuLine()).toBe("All 650 seats: 2024 result and MP");
   });
 
   it("has no hard-coded coverage counts left in src or public", () => {

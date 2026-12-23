@@ -4,7 +4,7 @@ import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import { COLUMNS, SOURCES, placeColumns, placeCodes, placeCsvPath, type PlaceColumn } from "../../lib/place-downloads";
 import { projectionRanges, projectionRangesSource } from "../../lib/projection-ranges";
 import { SITE_URL, buildAbsoluteUrl } from "../../lib/site";
-import { formatPlaceCount } from "../../lib/coverage";
+import { formatPconCount, formatPlaceCount } from "../../lib/coverage";
 import rawProjections from "../../data/live/ethnic-projections.json";
 import { BIRTHS_CSV_PATH, BIRTHS_HUB_PATH, TENURE_CSV_PATH, TENURE_HUB_PATH } from "../../lib/dataset-hub-paths";
 import { LISTS, LIST_KEYS } from "../../lib/council-lists";
@@ -104,6 +104,7 @@ const structuredData = [
       <li><a href="/data/places.csv" download>places.csv</a>: every place in England and Wales in one file.</li>
       <li><a href="/data/sources.csv" download>sources.csv</a>: one row per source table.</li>
       <li>One file per place, listed below.</li>
+      <li>One file per constituency, for {formatPconCount("seats in the Commons")}, linked from each <a href="/constituencies/">constituency page</a> at <code>/data/constituencies/&lt;seat&gt;.csv</code>: the 2024 result, council postcode shares and, where the page shows them, population and age (ONS for seats in England and Wales, NISRA for Northern Ireland's) and PIP claimants (DWP, Great Britain only).</li>
     </ul>
     <p class="note">
       Contains public sector information licensed under the

@@ -170,7 +170,8 @@ describe("hub ItemList", () => {
     const src = fs.readFileSync("src/pages/sitemap.xml.ts", "utf8");
     expect(src).toMatch(/"\/places\/": latest\(placeDate, ukCouncilDate\)/);
     expect(src).toMatch(/"\/places\/counties\/": countyDate/);
-    expect(src).toMatch(/"\/constituencies\/": pconDate/);
+    // Great Britain's seats and Northern Ireland's, each by its own rule (23 December 2026).
+    expect(src).toMatch(/"\/constituencies\/": latest\(pconDate, niPconDate\)/);
     expect(src).toMatch(/lastmod\.set\("\/findings\/", newestFinding\)/);
   });
 });

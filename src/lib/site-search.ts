@@ -26,6 +26,7 @@ import { changeCounties, changeRegions } from "./change-areas";
 import { CEREMONIAL_INDEX_PATH, COMBINED_INDEX_PATH, METRO_INDEX_PATH, POLICE_INDEX_PATH, ceremonialEntries, groupedAreas, setEntries } from "./grouped-areas";
 import { pyramidFor, summarise, UK_PYRAMID_CODES, UK_PYRAMID_SOURCE, ukPyramidName, ukPyramidPath } from "./age-pyramid";
 import { getAllPcons } from "./pcon-data";
+import { NI_POPULATION_LABEL, NI_POPULATION_SOURCE_LINE, getNiPcons } from "./ni-pcon";
 import { getPconPopulation, PCON_POPULATION_LABEL, PCON_POPULATION_PUBLISHED_DAY, PCON_POPULATION_SOURCE } from "./pcon-population";
 import { coveredSeries, MYE_LATEST_YEAR, MYE_SOURCE_LINE, placeEstimate } from "./population-headline";
 import { plainPlaceName, schemaAlternateNames } from "./place-names";
@@ -158,6 +159,11 @@ export function searchSources(): Record<string, SearchSource> {
       line: `Constituencies in England and Wales: ${s.publisher}, ${s.title}, dataset ${s.datasetReference} on Nomis${PCON_POPULATION_PUBLISHED_DAY ? `, published ${PCON_POPULATION_PUBLISHED_DAY}` : ""}. ONS publishes no constituency estimate for Scotland.`,
     };
   }
+  sources["ni-pcon"] = {
+    label: NI_POPULATION_LABEL,
+    publisher: "NISRA",
+    line: `Constituencies in Northern Ireland: ${NI_POPULATION_SOURCE_LINE}.`,
+  };
   return sources;
 }
 
@@ -249,6 +255,20 @@ export function buildSearchIndex(findings: readonly FindingInput[] = []): Search
       codes: [pcon.code],
       ...(councils.length ? { councils } : {}),
       ...(population && PCON_POPULATION_LABEL ? { pop: [population.population, "pcon"] as [number, string] } : {}),
+    });
+  }
+
+  // Northern Ireland's 18 seats, with NISRA's figure for the seat (src/lib/ni-pcon.ts).
+  for (const pcon of getNiPcons()) {
+    const councils = [...new Set(pcon.constituentLas.map((l) => councilIndex.get(l.ladCode)).filter((i): i is number => i != null))];
+    add({
+      path: `/constituencies/${pcon.slug}/`,
+      name: pcon.name,
+      type: "constituency",
+      where: pcon.country,
+      codes: [pcon.code],
+      ...(councils.length ? { councils } : {}),
+      pop: [pcon.population.population, "ni-pcon"],
     });
   }
 

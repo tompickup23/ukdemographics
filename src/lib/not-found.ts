@@ -12,7 +12,7 @@
  * council's own page when its name is close.
  */
 import { publicCounties, countyPath } from "./counties";
-import { getAllPcons } from "./pcon-data";
+import { getUkPcons } from "./pcon-data";
 import { CEREMONIAL_INDEX_PATH, COMBINED_INDEX_PATH, METRO_INDEX_PATH, POLICE_INDEX_PATH, groupedAreas } from "./grouped-areas";
 import { buildPlacePath, buildPublicPlaceRegionPath, getIndexableSitePaths, getPublicPlaceAreas, getPublicPlaceRegions } from "./site";
 
@@ -73,7 +73,7 @@ export function notFoundPages(findings: readonly SuggestPage[] = []): SuggestPag
   for (const a of getPublicPlaceAreas()) names.set(buildPlacePath(a), `${a.areaName} demographics`);
   for (const r of getPublicPlaceRegions()) names.set(buildPublicPlaceRegionPath(r.regionName), `${r.regionName} region`);
   for (const c of publicCounties) names.set(countyPath(c.name), `${c.name} county`);
-  for (const p of getAllPcons()) names.set(`/constituencies/${p.slug}/`, `${p.name} constituency`);
+  for (const p of getUkPcons()) names.set(`/constituencies/${p.slug}/`, `${p.name} constituency`);
   names.set(COMBINED_INDEX_PATH, "Combined authorities");
   names.set(CEREMONIAL_INDEX_PATH, "Ceremonial counties");
   names.set(METRO_INDEX_PATH, "Metropolitan counties");

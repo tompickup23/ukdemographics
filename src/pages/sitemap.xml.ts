@@ -4,6 +4,7 @@ import { buildAbsoluteUrl, getIndexableSitePaths, UK_PYRAMID_PAGE_PATHS, ukCounc
 import { getCollection } from "astro:content";
 import rawProjections from "../data/live/ethnic-projections.json";
 import { pconDatasetDate } from "../lib/search-listing";
+import { NI_PCON_BUILT, getNiPcons } from "../lib/ni-pcon";
 import { PYRAMID_HUB_PATH, PYRAMID_PUBLISHED_ISO, UK_PYRAMID_PUBLISHED_ISO } from "../lib/age-pyramid";
 import { CHANGE_HUB_PATH, CHANGE_PUBLISHED_ISO } from "../lib/population-change";
 import { DATASET_HUB_FILES, DATASET_HUB_PATHS } from "../lib/dataset-hub-paths";
@@ -81,6 +82,16 @@ export const GET: APIRoute = async () => {
     "src/pages/constituencies/[slug].astro",
     "src/lib/search-listing.ts",
   ]));
+  // Northern Ireland's 18 seats have their own rule (23 December 2026), so adding them
+  // did not re-date the 632: NISRA's release or the dataset's build, or the last commit
+  // to the code and data that draw them, whichever is later.
+  const niPconDate = latest(NI_PCON_BUILT, lastCommitDate([
+    "src/pages/constituencies/[seat].astro",
+    "src/components/NiConstituencyPage.astro",
+    "src/lib/ni-pcon.ts",
+    "src/data/live/ni-pcon-dataset.json",
+  ]));
+  const niPconPaths = new Set(getNiPcons().map((p) => `/constituencies/${p.slug}/`));
   // Age pyramids are dated by the ONS edition they draw, or by the last change to
   // what they show if that is later. The council pages share their code with the hub
   // and the UK layer pages, so a commit to that code need not change them: their date
@@ -159,7 +170,7 @@ export const GET: APIRoute = async () => {
   const hubDate: Record<string, string | null> = {
     "/places/": latest(placeDate, ukCouncilDate),
     "/places/counties/": countyDate,
-    "/constituencies/": pconDate,
+    "/constituencies/": latest(pconDate, niPconDate),
   };
   // Hub and static pages: the last commit to the page's own file, the data files it
   // reads and the modules that hold its words (src/lib/static-page-sources.ts).
@@ -183,6 +194,7 @@ export const GET: APIRoute = async () => {
       : (DATASET_HUB_PATHS as readonly string[]).includes(path) ? lastCommitDate(DATASET_HUB_FILES)
       : (COUNCIL_LIST_PATHS as readonly string[]).includes(path) ? councilListDate
       : /^\/places\/[^/]+\/$/.test(path) ? placeDate
+      : niPconPaths.has(path) ? niPconDate
       : /^\/constituencies\/[^/]+\/$/.test(path) ? pconDate
       : staticDate(path);
     if (date) lastmod.set(path, date);

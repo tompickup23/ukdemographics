@@ -26,6 +26,13 @@ export const PARTY_COLOURS: Record<string, string> = {
   "Alliance Party of Northern Ireland": "#f6cb2f",
   SDLP: "#2c6b3d",
   "Social Democratic and Labour Party": "#2c6b3d",
+  // The name the House of Commons Library file prints for the SDLP, which the Northern
+  // Ireland constituency pages show (23 December 2026): the same token as SDLP above.
+  "Social Democratic & Labour Party": "#2c6b3d",
+  // No token until 23 December 2026, when the Northern Ireland seats were added (North
+  // Antrim's MP). The colour is the party's backgroundColour in the UK Parliament
+  // Members API (api/Parties/GetActive/Commons), read that day.
+  "Traditional Unionist Voice": "#0c3a6a",
 };
 
 export function partyColour(party: string | null | undefined, fallback = "var(--accent)"): string {

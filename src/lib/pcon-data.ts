@@ -1,4 +1,5 @@
 import rawPcon from "../data/live/pcon-dataset.json";
+import rawNiPcon from "../data/live/ni-pcon-dataset.json";
 import rawMps from "../data/live/mp-directory.json";
 import rawPip from "../data/live/pip-pcon.json";
 
@@ -76,9 +77,35 @@ export function foldConstituencyName(name: string): string {
 const mpsByName = new Map<string, MpRow>();
 for (const m of mpData) mpsByName.set(foldConstituencyName(m.constituencyName), m);
 
+/**
+ * Great Britain's 632 seats, the records of pcon-dataset.json. The name predates
+ * Northern Ireland's seats: src/pages/constituencies/[slug].astro draws these, and its
+ * sitemap date is the last commit to that file, so it is left as it was when the 18
+ * were added on 23 December 2026. Use getUkPcons() for every seat in the Commons.
+ */
 export function getAllPcons(): PconEntry[] {
   return Object.values(pconData.pcons);
 }
+
+/** Great Britain's 632 seats: the same list as getAllPcons(), under the name that says so. */
+export const getGbPcons = getAllPcons;
+
+const niPcons = Object.values((rawNiPcon as unknown as { pcons: Record<string, PconEntry> }).pcons);
+
+/**
+ * Northern Ireland's 18 seats (ni-pcon-dataset.json), in the fields they share with
+ * Great Britain's. The page, CSV and population figures read src/lib/ni-pcon.ts.
+ */
+export function getNiPconEntries(): PconEntry[] {
+  return niPcons;
+}
+
+/** Every seat in the House of Commons: Great Britain's, then Northern Ireland's. */
+export function getUkPcons(): PconEntry[] {
+  return [...getAllPcons(), ...niPcons];
+}
+
+export const isNiPcon = (p: { country: string }): boolean => p.country === "Northern Ireland";
 
 export function getPconByCode(code: string): PconEntry | null {
   return pconData.pcons[code] ?? null;

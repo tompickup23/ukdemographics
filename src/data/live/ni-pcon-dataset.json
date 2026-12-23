@@ -1,0 +1,2487 @@
+{
+  "sources": {
+    "election": {
+      "publisher": "House of Commons Library",
+      "title": "UK Parliament election results: general election of 4 July 2024, candidacies",
+      "url": "https://electionresults.parliament.uk/general-elections/6/candidacies.csv",
+      "sha256": "ad3b5a0a9970f54742bcaf771f2c2770cdcb55b67801a9e85ac44f7dae5188ad",
+      "secondSource": {
+        "publisher": "UK Elections (ukelections.co.uk)",
+        "file": "data/features/la-ge2024-shares.json",
+        "sha256": "5c52d981511e823749c24ed1ace384811210b85c37d6d727ac911f55511d1918"
+      }
+    },
+    "population": {
+      "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+      "title": "2024 Mid-Year Population Estimates for Small Geographical Areas within Northern Ireland",
+      "published": "2025-12-11",
+      "landing": "https://www.nisra.gov.uk/publications/2024-mid-year-population-estimates-small-geographical-areas-within-northern-ireland",
+      "tables": {
+        "nisra_mye_pc2024_single_year": {
+          "matrix": "MYE01T023",
+          "updated": "2026-05-06T9:30:00.000Z",
+          "url": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/MYE01T023/JSON-stat/2.0/en",
+          "sha256": "2f819d20dac4e0c067e0216ca98e24470d622c467439fe0e02878890396e099d"
+        },
+        "nisra_mye_pc2024_median_age": {
+          "matrix": "MYE01T019",
+          "updated": "2026-05-06T9:30:00.000Z",
+          "url": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/MYE01T019/JSON-stat/2.0/en",
+          "sha256": "56348a200d654ddca82356903142488eb4b069b56c9f9c724bd99d5b9220102f"
+        },
+        "nisra_mye_pc2024_totals": {
+          "matrix": "MYE01T021",
+          "updated": "2026-05-06T9:30:00.000Z",
+          "url": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/MYE01T021/JSON-stat/2.0/en",
+          "sha256": "8ddb36cb895c996c7e794538a49765069578d293cf2a024897fe1e1b8eac46b1"
+        }
+      },
+      "geography": "Assembly Area (2024), the same areas as the 2024 Westminster constituencies",
+      "precisionNote": "In general the precision of the population estimates could be considered to be no better than to the nearest 100.",
+      "newerEdition": {
+        "year": 2025,
+        "published": "2026-12-17",
+        "landing": "https://www.nisra.gov.uk/publications/2025-mid-year-population-estimates-small-geographical-areas-within-northern-ireland",
+        "read": "2026-12-23"
+      }
+    },
+    "lookup": {
+      "publisher": "ONS",
+      "title": "ONS Open Geography Online ONS Postcode Directory Live",
+      "method": "ArcGIS grouped count of live postcodes by Westminster constituency 2024 and local authority district 2025.",
+      "takenAt": "2026-04-22T14:35:08.641Z",
+      "file": "UK Elections data/ons-pcon24-lad25-postcode-crosswalk.json",
+      "sha256": "e3cef54c3e1ef7419bc648aef752258552d0f86545b847c912140f0ba5a5bb13"
+    }
+  },
+  "generatedAt": "2026-12-23",
+  "constituencyCount": 18,
+  "northernIreland": {
+    "year": 2024,
+    "referenceDate": "2024-06-30",
+    "population": 1927855,
+    "populationRounded": 1927900,
+    "females": 978065,
+    "males": 949790,
+    "medianAge": 40.3,
+    "bands": {
+      "0-17": 435536,
+      "18-64": 1143125,
+      "65+": 349194
+    },
+    "locators": {
+      "population": {
+        "table": "MYE01T023",
+        "index": 20975,
+        "STATISTIC": "MYE",
+        "TLIST(A1)": "2024",
+        "AA2024": "N92000002",
+        "Age": "All",
+        "Sex": "All"
+      },
+      "populationRounded": {
+        "table": "MYE01T021",
+        "index": 150,
+        "STATISTIC": "PopTot",
+        "TLIST(A1)": "2024",
+        "AA2024": "N92000002",
+        "rounded_unrounded": "Rounded"
+      },
+      "females": {
+        "table": "MYE01T023",
+        "index": 20973,
+        "STATISTIC": "MYE",
+        "TLIST(A1)": "2024",
+        "AA2024": "N92000002",
+        "Age": "All",
+        "Sex": "1"
+      },
+      "males": {
+        "table": "MYE01T023",
+        "index": 20974,
+        "STATISTIC": "MYE",
+        "TLIST(A1)": "2024",
+        "AA2024": "N92000002",
+        "Age": "All",
+        "Sex": "2"
+      },
+      "medianAge": {
+        "table": "MYE01T019",
+        "index": 227,
+        "STATISTIC": "MedAge",
+        "TLIST(A1)": "2024",
+        "AA2024": "N92000002",
+        "Sex": "All"
+      },
+      "bands": "MYE01T023: sum of the single years of age in each band, AA2024 N92000002, year 2024, Sex All"
+    }
+  },
+  "pcons": {
+    "N05000001": {
+      "code": "N05000001",
+      "name": "Belfast East",
+      "slug": "belfast-east",
+      "country": "Northern Ireland",
+      "ge2024": {
+        "results": [
+          {
+            "party": "Democratic Unionist Party",
+            "share": 0.4658361822694703,
+            "votes": 19894
+          },
+          {
+            "party": "Alliance",
+            "share": 0.4031751978644687,
+            "votes": 17218
+          },
+          {
+            "party": "Traditional Unionist Voice",
+            "share": 0.04491172200627547,
+            "votes": 1918
+          },
+          {
+            "party": "Ulster Unionist Party",
+            "share": 0.042570130660797074,
+            "votes": 1818
+          },
+          {
+            "party": "Green Party Northern Ireland",
+            "share": 0.02521893879080223,
+            "votes": 1077
+          },
+          {
+            "party": "Social Democratic & Labour Party",
+            "share": 0.014494450428511217,
+            "votes": 619
+          },
+          {
+            "party": "Independent",
+            "share": 0.003793377979674987,
+            "votes": 162
+          }
+        ],
+        "totalVotes": 42706,
+        "electorate": 72917,
+        "resultSummary": "DUP hold",
+        "winner": "Democratic Unionist Party",
+        "winnerSharePct": 46.58,
+        "runnerUp": "Alliance",
+        "runnerUpSharePct": 40.32,
+        "majorityPp": 6.3,
+        "majorityVotes": 2676,
+        "winnerMemberId": 4360
+      },
+      "constituentLas": [
+        {
+          "ladCode": "N09000003",
+          "postcodeShare": 0.8187830687830688,
+          "postcodeCount": 1857
+        },
+        {
+          "ladCode": "N09000007",
+          "postcodeShare": 0.17989417989417988,
+          "postcodeCount": 408
+        },
+        {
+          "ladCode": "N09000011",
+          "postcodeShare": 0.0013227513227513227,
+          "postcodeCount": 3
+        }
+      ],
+      "population": {
+        "year": 2024,
+        "referenceDate": "2024-06-30",
+        "population": 103393,
+        "populationRounded": 103400,
+        "females": 52872,
+        "males": 50521,
+        "medianAge": 39.7,
+        "bands": {
+          "0-17": 21434,
+          "18-64": 64422,
+          "65+": 17537
+        },
+        "locators": {
+          "population": {
+            "table": "MYE01T023",
+            "index": 16007,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000001",
+            "Age": "All",
+            "Sex": "All"
+          },
+          "populationRounded": {
+            "table": "MYE01T021",
+            "index": 114,
+            "STATISTIC": "PopTot",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000001",
+            "rounded_unrounded": "Rounded"
+          },
+          "females": {
+            "table": "MYE01T023",
+            "index": 16005,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000001",
+            "Age": "All",
+            "Sex": "1"
+          },
+          "males": {
+            "table": "MYE01T023",
+            "index": 16006,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000001",
+            "Age": "All",
+            "Sex": "2"
+          },
+          "medianAge": {
+            "table": "MYE01T019",
+            "index": 173,
+            "STATISTIC": "MedAge",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000001",
+            "Sex": "All"
+          },
+          "bands": "MYE01T023: sum of the single years of age in each band, AA2024 N05000001, year 2024, Sex All"
+        }
+      }
+    },
+    "N05000002": {
+      "code": "N05000002",
+      "name": "Belfast North",
+      "slug": "belfast-north",
+      "country": "Northern Ireland",
+      "ge2024": {
+        "results": [
+          {
+            "party": "Sinn Féin",
+            "share": 0.43691288440620984,
+            "votes": 17674
+          },
+          {
+            "party": "Democratic Unionist Party",
+            "share": 0.298180559675665,
+            "votes": 12062
+          },
+          {
+            "party": "Alliance",
+            "share": 0.10565608622565015,
+            "votes": 4274
+          },
+          {
+            "party": "Traditional Unionist Voice",
+            "share": 0.07112132898249778,
+            "votes": 2877
+          },
+          {
+            "party": "Social Democratic & Labour Party",
+            "share": 0.0349302877484426,
+            "votes": 1413
+          },
+          {
+            "party": "Green Party Northern Ireland",
+            "share": 0.02981311183625037,
+            "votes": 1206
+          },
+          {
+            "party": "People Before Profit Alliance",
+            "share": 0.023385741125284288,
+            "votes": 946
+          }
+        ],
+        "totalVotes": 40452,
+        "electorate": 74240,
+        "resultSummary": "SF hold",
+        "winner": "Sinn Féin",
+        "winnerSharePct": 43.69,
+        "runnerUp": "Democratic Unionist Party",
+        "runnerUpSharePct": 29.82,
+        "majorityPp": 13.9,
+        "majorityVotes": 5612,
+        "winnerMemberId": 4823
+      },
+      "constituentLas": [
+        {
+          "ladCode": "N09000003",
+          "postcodeShare": 0.6979627989371124,
+          "postcodeCount": 1576
+        },
+        {
+          "ladCode": "N09000001",
+          "postcodeShare": 0.3020372010628875,
+          "postcodeCount": 682
+        }
+      ],
+      "population": {
+        "year": 2024,
+        "referenceDate": "2024-06-30",
+        "population": 108643,
+        "populationRounded": 108600,
+        "females": 55605,
+        "males": 53038,
+        "medianAge": 37.9,
+        "bands": {
+          "0-17": 24659,
+          "18-64": 66595,
+          "65+": 17389
+        },
+        "locators": {
+          "population": {
+            "table": "MYE01T023",
+            "index": 16283,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000002",
+            "Age": "All",
+            "Sex": "All"
+          },
+          "populationRounded": {
+            "table": "MYE01T021",
+            "index": 116,
+            "STATISTIC": "PopTot",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000002",
+            "rounded_unrounded": "Rounded"
+          },
+          "females": {
+            "table": "MYE01T023",
+            "index": 16281,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000002",
+            "Age": "All",
+            "Sex": "1"
+          },
+          "males": {
+            "table": "MYE01T023",
+            "index": 16282,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000002",
+            "Age": "All",
+            "Sex": "2"
+          },
+          "medianAge": {
+            "table": "MYE01T019",
+            "index": 176,
+            "STATISTIC": "MedAge",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000002",
+            "Sex": "All"
+          },
+          "bands": "MYE01T023: sum of the single years of age in each band, AA2024 N05000002, year 2024, Sex All"
+        }
+      }
+    },
+    "N05000003": {
+      "code": "N05000003",
+      "name": "Belfast South and Mid Down",
+      "slug": "belfast-south-and-mid-down",
+      "country": "Northern Ireland",
+      "ge2024": {
+        "results": [
+          {
+            "party": "Social Democratic & Labour Party",
+            "share": 0.4907911981789336,
+            "votes": 21345
+          },
+          {
+            "party": "Alliance",
+            "share": 0.20323745142673197,
+            "votes": 8839
+          },
+          {
+            "party": "Democratic Unionist Party",
+            "share": 0.15771079073831368,
+            "votes": 6859
+          },
+          {
+            "party": "Ulster Unionist Party",
+            "share": 0.061001126669885726,
+            "votes": 2653
+          },
+          {
+            "party": "Traditional Unionist Voice",
+            "share": 0.05099905727621807,
+            "votes": 2218
+          },
+          {
+            "party": "Green Party Northern Ireland",
+            "share": 0.036260375709917,
+            "votes": 1577
+          }
+        ],
+        "totalVotes": 43491,
+        "electorate": 74749,
+        "resultSummary": "SDLP hold",
+        "winner": "Social Democratic & Labour Party",
+        "winnerSharePct": 49.08,
+        "runnerUp": "Alliance",
+        "runnerUpSharePct": 20.32,
+        "majorityPp": 28.8,
+        "majorityVotes": 12506,
+        "winnerMemberId": 4827
+      },
+      "constituentLas": [
+        {
+          "ladCode": "N09000003",
+          "postcodeShare": 0.7135549872122762,
+          "postcodeCount": 1953
+        },
+        {
+          "ladCode": "N09000007",
+          "postcodeShare": 0.2433321154548776,
+          "postcodeCount": 666
+        },
+        {
+          "ladCode": "N09000010",
+          "postcodeShare": 0.043112897332846185,
+          "postcodeCount": 118
+        }
+      ],
+      "population": {
+        "year": 2024,
+        "referenceDate": "2024-06-30",
+        "population": 124323,
+        "populationRounded": 124300,
+        "females": 62500,
+        "males": 61823,
+        "medianAge": 34.5,
+        "bands": {
+          "0-17": 21466,
+          "18-64": 84106,
+          "65+": 18751
+        },
+        "locators": {
+          "population": {
+            "table": "MYE01T023",
+            "index": 16559,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000003",
+            "Age": "All",
+            "Sex": "All"
+          },
+          "populationRounded": {
+            "table": "MYE01T021",
+            "index": 118,
+            "STATISTIC": "PopTot",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000003",
+            "rounded_unrounded": "Rounded"
+          },
+          "females": {
+            "table": "MYE01T023",
+            "index": 16557,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000003",
+            "Age": "All",
+            "Sex": "1"
+          },
+          "males": {
+            "table": "MYE01T023",
+            "index": 16558,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000003",
+            "Age": "All",
+            "Sex": "2"
+          },
+          "medianAge": {
+            "table": "MYE01T019",
+            "index": 179,
+            "STATISTIC": "MedAge",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000003",
+            "Sex": "All"
+          },
+          "bands": "MYE01T023: sum of the single years of age in each band, AA2024 N05000003, year 2024, Sex All"
+        }
+      }
+    },
+    "N05000004": {
+      "code": "N05000004",
+      "name": "Belfast West",
+      "slug": "belfast-west",
+      "country": "Northern Ireland",
+      "ge2024": {
+        "results": [
+          {
+            "party": "Sinn Féin",
+            "share": 0.5286213924464686,
+            "votes": 21009
+          },
+          {
+            "party": "People Before Profit Alliance",
+            "share": 0.1270160783030974,
+            "votes": 5048
+          },
+          {
+            "party": "Social Democratic & Labour Party",
+            "share": 0.10864806380997911,
+            "votes": 4318
+          },
+          {
+            "party": "Democratic Unionist Party",
+            "share": 0.10829580051833027,
+            "votes": 4304
+          },
+          {
+            "party": "Traditional Unionist Voice",
+            "share": 0.050574944015298294,
+            "votes": 2010
+          },
+          {
+            "party": "Alliance",
+            "share": 0.02709911179327177,
+            "votes": 1077
+          },
+          {
+            "party": "Aontú",
+            "share": 0.02274614397503963,
+            "votes": 904
+          },
+          {
+            "party": "Ulster Unionist Party",
+            "share": 0.011599526960722643,
+            "votes": 461
+          },
+          {
+            "party": "Green Party Northern Ireland",
+            "share": 0.011347910323830611,
+            "votes": 451
+          },
+          {
+            "party": "Independent",
+            "share": 0.004051027853961704,
+            "votes": 161
+          }
+        ],
+        "totalVotes": 39743,
+        "electorate": 75346,
+        "resultSummary": "SF hold",
+        "winner": "Sinn Féin",
+        "winnerSharePct": 52.86,
+        "runnerUp": "People Before Profit Alliance",
+        "runnerUpSharePct": 12.7,
+        "majorityPp": 40.2,
+        "majorityVotes": 15961,
+        "winnerMemberId": 4245
+      },
+      "constituentLas": [
+        {
+          "ladCode": "N09000003",
+          "postcodeShare": 0.9546157813305828,
+          "postcodeCount": 1851
+        },
+        {
+          "ladCode": "N09000007",
+          "postcodeShare": 0.04538421866941723,
+          "postcodeCount": 88
+        }
+      ],
+      "population": {
+        "year": 2024,
+        "referenceDate": "2024-06-30",
+        "population": 103341,
+        "populationRounded": 103300,
+        "females": 54043,
+        "males": 49298,
+        "medianAge": 37.6,
+        "bands": {
+          "0-17": 25680,
+          "18-64": 61564,
+          "65+": 16097
+        },
+        "locators": {
+          "population": {
+            "table": "MYE01T023",
+            "index": 16835,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000004",
+            "Age": "All",
+            "Sex": "All"
+          },
+          "populationRounded": {
+            "table": "MYE01T021",
+            "index": 120,
+            "STATISTIC": "PopTot",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000004",
+            "rounded_unrounded": "Rounded"
+          },
+          "females": {
+            "table": "MYE01T023",
+            "index": 16833,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000004",
+            "Age": "All",
+            "Sex": "1"
+          },
+          "males": {
+            "table": "MYE01T023",
+            "index": 16834,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000004",
+            "Age": "All",
+            "Sex": "2"
+          },
+          "medianAge": {
+            "table": "MYE01T019",
+            "index": 182,
+            "STATISTIC": "MedAge",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000004",
+            "Sex": "All"
+          },
+          "bands": "MYE01T023: sum of the single years of age in each band, AA2024 N05000004, year 2024, Sex All"
+        }
+      }
+    },
+    "N05000005": {
+      "code": "N05000005",
+      "name": "East Antrim",
+      "slug": "east-antrim",
+      "country": "Northern Ireland",
+      "ge2024": {
+        "results": [
+          {
+            "party": "Democratic Unionist Party",
+            "share": 0.2888972904851922,
+            "votes": 11462
+          },
+          {
+            "party": "Alliance",
+            "share": 0.2559798361688721,
+            "votes": 10156
+          },
+          {
+            "party": "Ulster Unionist Party",
+            "share": 0.23884057971014494,
+            "votes": 9476
+          },
+          {
+            "party": "Traditional Unionist Voice",
+            "share": 0.10422180214240706,
+            "votes": 4135
+          },
+          {
+            "party": "Sinn Féin",
+            "share": 0.07526149968494014,
+            "votes": 2986
+          },
+          {
+            "party": "Social Democratic & Labour Party",
+            "share": 0.022482671707624448,
+            "votes": 892
+          },
+          {
+            "party": "Green Party Northern Ireland",
+            "share": 0.014316320100819156,
+            "votes": 568
+          }
+        ],
+        "totalVotes": 39675,
+        "electorate": 73302,
+        "resultSummary": "DUP hold",
+        "winner": "Democratic Unionist Party",
+        "winnerSharePct": 28.89,
+        "runnerUp": "Alliance",
+        "runnerUpSharePct": 25.6,
+        "majorityPp": 3.3,
+        "majorityVotes": 1306,
+        "winnerMemberId": 1593
+      },
+      "constituentLas": [
+        {
+          "ladCode": "N09000008",
+          "postcodeShare": 0.8389589263928426,
+          "postcodeCount": 2063
+        },
+        {
+          "ladCode": "N09000001",
+          "postcodeShare": 0.13257421716144774,
+          "postcodeCount": 326
+        },
+        {
+          "ladCode": "N09000004",
+          "postcodeShare": 0.028466856445709638,
+          "postcodeCount": 70
+        }
+      ],
+      "population": {
+        "year": 2024,
+        "referenceDate": "2024-06-30",
+        "population": 97516,
+        "populationRounded": 97500,
+        "females": 49636,
+        "males": 47880,
+        "medianAge": 44.5,
+        "bands": {
+          "0-17": 19570,
+          "18-64": 57511,
+          "65+": 20435
+        },
+        "locators": {
+          "population": {
+            "table": "MYE01T023",
+            "index": 17111,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000005",
+            "Age": "All",
+            "Sex": "All"
+          },
+          "populationRounded": {
+            "table": "MYE01T021",
+            "index": 122,
+            "STATISTIC": "PopTot",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000005",
+            "rounded_unrounded": "Rounded"
+          },
+          "females": {
+            "table": "MYE01T023",
+            "index": 17109,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000005",
+            "Age": "All",
+            "Sex": "1"
+          },
+          "males": {
+            "table": "MYE01T023",
+            "index": 17110,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000005",
+            "Age": "All",
+            "Sex": "2"
+          },
+          "medianAge": {
+            "table": "MYE01T019",
+            "index": 185,
+            "STATISTIC": "MedAge",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000005",
+            "Sex": "All"
+          },
+          "bands": "MYE01T023: sum of the single years of age in each band, AA2024 N05000005, year 2024, Sex All"
+        }
+      }
+    },
+    "N05000006": {
+      "code": "N05000006",
+      "name": "East Londonderry",
+      "slug": "east-londonderry",
+      "country": "Northern Ireland",
+      "ge2024": {
+        "results": [
+          {
+            "party": "Democratic Unionist Party",
+            "share": 0.27875087821304845,
+            "votes": 11506
+          },
+          {
+            "party": "Sinn Féin",
+            "share": 0.2744143227463236,
+            "votes": 11327
+          },
+          {
+            "party": "Social Democratic & Labour Party",
+            "share": 0.1274317416478911,
+            "votes": 5260
+          },
+          {
+            "party": "Traditional Unionist Voice",
+            "share": 0.1057005111805606,
+            "votes": 4363
+          },
+          {
+            "party": "Alliance",
+            "share": 0.09046200062989074,
+            "votes": 3734
+          },
+          {
+            "party": "Ulster Unionist Party",
+            "share": 0.08266104610315672,
+            "votes": 3412
+          },
+          {
+            "party": "Aontú",
+            "share": 0.025268309227899313,
+            "votes": 1043
+          },
+          {
+            "party": "Green Party Northern Ireland",
+            "share": 0.010780822249678999,
+            "votes": 445
+          },
+          {
+            "party": "Conservative",
+            "share": 0.0045303680015505,
+            "votes": 187
+          }
+        ],
+        "totalVotes": 41277,
+        "electorate": 75707,
+        "resultSummary": "DUP hold",
+        "winner": "Democratic Unionist Party",
+        "winnerSharePct": 27.88,
+        "runnerUp": "Sinn Féin",
+        "runnerUpSharePct": 27.44,
+        "majorityPp": 0.4,
+        "majorityVotes": 179,
+        "winnerMemberId": 1409
+      },
+      "constituentLas": [
+        {
+          "ladCode": "N09000004",
+          "postcodeShare": 0.9136363636363637,
+          "postcodeCount": 2613
+        },
+        {
+          "ladCode": "N09000005",
+          "postcodeShare": 0.08636363636363636,
+          "postcodeCount": 247
+        }
+      ],
+      "population": {
+        "year": 2024,
+        "referenceDate": "2024-06-30",
+        "population": 103583,
+        "populationRounded": 103600,
+        "females": 52534,
+        "males": 51049,
+        "medianAge": 43,
+        "bands": {
+          "0-17": 22349,
+          "18-64": 60124,
+          "65+": 21110
+        },
+        "locators": {
+          "population": {
+            "table": "MYE01T023",
+            "index": 17387,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000006",
+            "Age": "All",
+            "Sex": "All"
+          },
+          "populationRounded": {
+            "table": "MYE01T021",
+            "index": 124,
+            "STATISTIC": "PopTot",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000006",
+            "rounded_unrounded": "Rounded"
+          },
+          "females": {
+            "table": "MYE01T023",
+            "index": 17385,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000006",
+            "Age": "All",
+            "Sex": "1"
+          },
+          "males": {
+            "table": "MYE01T023",
+            "index": 17386,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000006",
+            "Age": "All",
+            "Sex": "2"
+          },
+          "medianAge": {
+            "table": "MYE01T019",
+            "index": 188,
+            "STATISTIC": "MedAge",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000006",
+            "Sex": "All"
+          },
+          "bands": "MYE01T023: sum of the single years of age in each band, AA2024 N05000006, year 2024, Sex All"
+        }
+      }
+    },
+    "N05000007": {
+      "code": "N05000007",
+      "name": "Fermanagh and South Tyrone",
+      "slug": "fermanagh-and-south-tyrone",
+      "country": "Northern Ireland",
+      "ge2024": {
+        "results": [
+          {
+            "party": "Sinn Féin",
+            "share": 0.48641240504346467,
+            "votes": 24844
+          },
+          {
+            "party": "Ulster Unionist Party",
+            "share": 0.3969183178009241,
+            "votes": 20273
+          },
+          {
+            "party": "Alliance",
+            "share": 0.04738037434411465,
+            "votes": 2420
+          },
+          {
+            "party": "Social Democratic & Labour Party",
+            "share": 0.04671469966324693,
+            "votes": 2386
+          },
+          {
+            "party": "Cross-Community Labour Alternative",
+            "share": 0.012217088260631215,
+            "votes": 624
+          },
+          {
+            "party": "Aontú",
+            "share": 0.010357114887618452,
+            "votes": 529
+          }
+        ],
+        "totalVotes": 51076,
+        "electorate": 77828,
+        "resultSummary": "SF hold",
+        "winner": "Sinn Féin",
+        "winnerSharePct": 48.64,
+        "runnerUp": "Ulster Unionist Party",
+        "runnerUpSharePct": 39.69,
+        "majorityPp": 8.9,
+        "majorityVotes": 4571,
+        "winnerMemberId": 5261
+      },
+      "constituentLas": [
+        {
+          "ladCode": "N09000006",
+          "postcodeShare": 0.7442667180574292,
+          "postcodeCount": 3862
+        },
+        {
+          "ladCode": "N09000009",
+          "postcodeShare": 0.22566968587396416,
+          "postcodeCount": 1171
+        },
+        {
+          "ladCode": "N09000002",
+          "postcodeShare": 0.030063596068606667,
+          "postcodeCount": 156
+        }
+      ],
+      "population": {
+        "year": 2024,
+        "referenceDate": "2024-06-30",
+        "population": 112838,
+        "populationRounded": 112800,
+        "females": 55922,
+        "males": 56916,
+        "medianAge": 40.7,
+        "bands": {
+          "0-17": 27489,
+          "18-64": 64437,
+          "65+": 20912
+        },
+        "locators": {
+          "population": {
+            "table": "MYE01T023",
+            "index": 17663,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000007",
+            "Age": "All",
+            "Sex": "All"
+          },
+          "populationRounded": {
+            "table": "MYE01T021",
+            "index": 126,
+            "STATISTIC": "PopTot",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000007",
+            "rounded_unrounded": "Rounded"
+          },
+          "females": {
+            "table": "MYE01T023",
+            "index": 17661,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000007",
+            "Age": "All",
+            "Sex": "1"
+          },
+          "males": {
+            "table": "MYE01T023",
+            "index": 17662,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000007",
+            "Age": "All",
+            "Sex": "2"
+          },
+          "medianAge": {
+            "table": "MYE01T019",
+            "index": 191,
+            "STATISTIC": "MedAge",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000007",
+            "Sex": "All"
+          },
+          "bands": "MYE01T023: sum of the single years of age in each band, AA2024 N05000007, year 2024, Sex All"
+        }
+      }
+    },
+    "N05000008": {
+      "code": "N05000008",
+      "name": "Foyle",
+      "slug": "foyle",
+      "country": "Northern Ireland",
+      "ge2024": {
+        "results": [
+          {
+            "party": "Social Democratic & Labour Party",
+            "share": 0.4079201209656395,
+            "votes": 15647
+          },
+          {
+            "party": "Sinn Féin",
+            "share": 0.2993117472235257,
+            "votes": 11481
+          },
+          {
+            "party": "Democratic Unionist Party",
+            "share": 0.1020647583294228,
+            "votes": 3915
+          },
+          {
+            "party": "People Before Profit Alliance",
+            "share": 0.06371552218572397,
+            "votes": 2444
+          },
+          {
+            "party": "Independent",
+            "share": 0.03960060482819751,
+            "votes": 1519
+          },
+          {
+            "party": "Ulster Unionist Party",
+            "share": 0.03707179727827311,
+            "votes": 1422
+          },
+          {
+            "party": "Alliance",
+            "share": 0.03305698941550654,
+            "votes": 1268
+          },
+          {
+            "party": "Aontú",
+            "share": 0.01725845977371083,
+            "votes": 662
+          }
+        ],
+        "totalVotes": 38358,
+        "electorate": 73496,
+        "resultSummary": "SDLP hold",
+        "winner": "Social Democratic & Labour Party",
+        "winnerSharePct": 40.79,
+        "runnerUp": "Sinn Féin",
+        "runnerUpSharePct": 29.93,
+        "majorityPp": 10.9,
+        "majorityVotes": 4166,
+        "winnerMemberId": 4846
+      },
+      "constituentLas": [
+        {
+          "ladCode": "N09000005",
+          "postcodeShare": 1,
+          "postcodeCount": 1937
+        }
+      ],
+      "population": {
+        "year": 2024,
+        "referenceDate": "2024-06-30",
+        "population": 99212,
+        "populationRounded": 99200,
+        "females": 51113,
+        "males": 48099,
+        "medianAge": 39.2,
+        "bands": {
+          "0-17": 23407,
+          "18-64": 59519,
+          "65+": 16286
+        },
+        "locators": {
+          "population": {
+            "table": "MYE01T023",
+            "index": 17939,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000008",
+            "Age": "All",
+            "Sex": "All"
+          },
+          "populationRounded": {
+            "table": "MYE01T021",
+            "index": 128,
+            "STATISTIC": "PopTot",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000008",
+            "rounded_unrounded": "Rounded"
+          },
+          "females": {
+            "table": "MYE01T023",
+            "index": 17937,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000008",
+            "Age": "All",
+            "Sex": "1"
+          },
+          "males": {
+            "table": "MYE01T023",
+            "index": 17938,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000008",
+            "Age": "All",
+            "Sex": "2"
+          },
+          "medianAge": {
+            "table": "MYE01T019",
+            "index": 194,
+            "STATISTIC": "MedAge",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000008",
+            "Sex": "All"
+          },
+          "bands": "MYE01T023: sum of the single years of age in each band, AA2024 N05000008, year 2024, Sex All"
+        }
+      }
+    },
+    "N05000009": {
+      "code": "N05000009",
+      "name": "Lagan Valley",
+      "slug": "lagan-valley",
+      "country": "Northern Ireland",
+      "ge2024": {
+        "results": [
+          {
+            "party": "Alliance",
+            "share": 0.37933212444734216,
+            "votes": 18618
+          },
+          {
+            "party": "Democratic Unionist Party",
+            "share": 0.3190440292577576,
+            "votes": 15659
+          },
+          {
+            "party": "Ulster Unionist Party",
+            "share": 0.22731810680303988,
+            "votes": 11157
+          },
+          {
+            "party": "Traditional Unionist Voice",
+            "share": 0.04453861983252175,
+            "votes": 2186
+          },
+          {
+            "party": "Social Democratic & Labour Party",
+            "share": 0.02094496852142377,
+            "votes": 1028
+          },
+          {
+            "party": "Green Party Northern Ireland",
+            "share": 0.008822151137914876,
+            "votes": 433
+          }
+        ],
+        "totalVotes": 49081,
+        "electorate": 82201,
+        "resultSummary": "APNI gain from DUP",
+        "winner": "Alliance",
+        "winnerSharePct": 37.93,
+        "runnerUp": "Democratic Unionist Party",
+        "runnerUpSharePct": 31.9,
+        "majorityPp": 6,
+        "majorityVotes": 2959,
+        "winnerMemberId": 5125
+      },
+      "constituentLas": [
+        {
+          "ladCode": "N09000007",
+          "postcodeShare": 0.7920569501686024,
+          "postcodeCount": 2114
+        },
+        {
+          "ladCode": "N09000002",
+          "postcodeShare": 0.20794304983139753,
+          "postcodeCount": 555
+        }
+      ],
+      "population": {
+        "year": 2024,
+        "referenceDate": "2024-06-30",
+        "population": 113533,
+        "populationRounded": 113500,
+        "females": 57312,
+        "males": 56221,
+        "medianAge": 41.1,
+        "bands": {
+          "0-17": 25915,
+          "18-64": 66781,
+          "65+": 20837
+        },
+        "locators": {
+          "population": {
+            "table": "MYE01T023",
+            "index": 18215,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000009",
+            "Age": "All",
+            "Sex": "All"
+          },
+          "populationRounded": {
+            "table": "MYE01T021",
+            "index": 130,
+            "STATISTIC": "PopTot",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000009",
+            "rounded_unrounded": "Rounded"
+          },
+          "females": {
+            "table": "MYE01T023",
+            "index": 18213,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000009",
+            "Age": "All",
+            "Sex": "1"
+          },
+          "males": {
+            "table": "MYE01T023",
+            "index": 18214,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000009",
+            "Age": "All",
+            "Sex": "2"
+          },
+          "medianAge": {
+            "table": "MYE01T019",
+            "index": 197,
+            "STATISTIC": "MedAge",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000009",
+            "Sex": "All"
+          },
+          "bands": "MYE01T023: sum of the single years of age in each band, AA2024 N05000009, year 2024, Sex All"
+        }
+      }
+    },
+    "N05000010": {
+      "code": "N05000010",
+      "name": "Mid Ulster",
+      "slug": "mid-ulster",
+      "country": "Northern Ireland",
+      "ge2024": {
+        "results": [
+          {
+            "party": "Sinn Féin",
+            "share": 0.5299812960721751,
+            "votes": 24085
+          },
+          {
+            "party": "Democratic Unionist Party",
+            "share": 0.20160633733083946,
+            "votes": 9162
+          },
+          {
+            "party": "Social Democratic & Labour Party",
+            "share": 0.08190119925184289,
+            "votes": 3722
+          },
+          {
+            "party": "Traditional Unionist Voice",
+            "share": 0.06552976124986247,
+            "votes": 2978
+          },
+          {
+            "party": "Ulster Unionist Party",
+            "share": 0.04992848498184619,
+            "votes": 2269
+          },
+          {
+            "party": "Alliance",
+            "share": 0.044031246561777974,
+            "votes": 2001
+          },
+          {
+            "party": "Aontú",
+            "share": 0.023038838156012764,
+            "votes": 1047
+          },
+          {
+            "party": "Independent",
+            "share": 0.003982836395643085,
+            "votes": 181
+          }
+        ],
+        "totalVotes": 45445,
+        "electorate": 74000,
+        "resultSummary": "SF hold",
+        "winner": "Sinn Féin",
+        "winnerSharePct": 53,
+        "runnerUp": "Democratic Unionist Party",
+        "runnerUpSharePct": 20.16,
+        "majorityPp": 32.8,
+        "majorityVotes": 14923,
+        "winnerMemberId": 5153
+      },
+      "constituentLas": [
+        {
+          "ladCode": "N09000009",
+          "postcodeShare": 0.9896833866951263,
+          "postcodeCount": 2782
+        },
+        {
+          "ladCode": "N09000002",
+          "postcodeShare": 0.01031661330487371,
+          "postcodeCount": 29
+        }
+      ],
+      "population": {
+        "year": 2024,
+        "referenceDate": "2024-06-30",
+        "population": 106815,
+        "populationRounded": 106800,
+        "females": 53359,
+        "males": 53456,
+        "medianAge": 38.7,
+        "bands": {
+          "0-17": 27127,
+          "18-64": 62351,
+          "65+": 17337
+        },
+        "locators": {
+          "population": {
+            "table": "MYE01T023",
+            "index": 18491,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000010",
+            "Age": "All",
+            "Sex": "All"
+          },
+          "populationRounded": {
+            "table": "MYE01T021",
+            "index": 132,
+            "STATISTIC": "PopTot",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000010",
+            "rounded_unrounded": "Rounded"
+          },
+          "females": {
+            "table": "MYE01T023",
+            "index": 18489,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000010",
+            "Age": "All",
+            "Sex": "1"
+          },
+          "males": {
+            "table": "MYE01T023",
+            "index": 18490,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000010",
+            "Age": "All",
+            "Sex": "2"
+          },
+          "medianAge": {
+            "table": "MYE01T019",
+            "index": 200,
+            "STATISTIC": "MedAge",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000010",
+            "Sex": "All"
+          },
+          "bands": "MYE01T023: sum of the single years of age in each band, AA2024 N05000010, year 2024, Sex All"
+        }
+      }
+    },
+    "N05000011": {
+      "code": "N05000011",
+      "name": "Newry and Armagh",
+      "slug": "newry-and-armagh",
+      "country": "Northern Ireland",
+      "ge2024": {
+        "results": [
+          {
+            "party": "Sinn Féin",
+            "share": 0.48537286143398195,
+            "votes": 22299
+          },
+          {
+            "party": "Social Democratic & Labour Party",
+            "share": 0.1481433111314266,
+            "votes": 6806
+          },
+          {
+            "party": "Democratic Unionist Party",
+            "share": 0.1284227939575987,
+            "votes": 5900
+          },
+          {
+            "party": "Traditional Unionist Voice",
+            "share": 0.08922119193766052,
+            "votes": 4099
+          },
+          {
+            "party": "Ulster Unionist Party",
+            "share": 0.06910887640938575,
+            "votes": 3175
+          },
+          {
+            "party": "Alliance",
+            "share": 0.05859562056506029,
+            "votes": 2692
+          },
+          {
+            "party": "Aontú",
+            "share": 0.019328718819380957,
+            "votes": 888
+          },
+          {
+            "party": "Conservative",
+            "share": 0.0018066257455052021,
+            "votes": 83
+          }
+        ],
+        "totalVotes": 45942,
+        "electorate": 78244,
+        "resultSummary": "SF hold",
+        "winner": "Sinn Féin",
+        "winnerSharePct": 48.54,
+        "runnerUp": "Social Democratic & Labour Party",
+        "runnerUpSharePct": 14.81,
+        "majorityPp": 33.7,
+        "majorityVotes": 15493,
+        "winnerMemberId": 5292
+      },
+      "constituentLas": [
+        {
+          "ladCode": "N09000010",
+          "postcodeShare": 0.5072708826513358,
+          "postcodeCount": 1500
+        },
+        {
+          "ladCode": "N09000002",
+          "postcodeShare": 0.4927291173486642,
+          "postcodeCount": 1457
+        }
+      ],
+      "population": {
+        "year": 2024,
+        "referenceDate": "2024-06-30",
+        "population": 112425,
+        "populationRounded": 112400,
+        "females": 56755,
+        "males": 55670,
+        "medianAge": 39.1,
+        "bands": {
+          "0-17": 28735,
+          "18-64": 64694,
+          "65+": 18996
+        },
+        "locators": {
+          "population": {
+            "table": "MYE01T023",
+            "index": 18767,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000011",
+            "Age": "All",
+            "Sex": "All"
+          },
+          "populationRounded": {
+            "table": "MYE01T021",
+            "index": 134,
+            "STATISTIC": "PopTot",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000011",
+            "rounded_unrounded": "Rounded"
+          },
+          "females": {
+            "table": "MYE01T023",
+            "index": 18765,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000011",
+            "Age": "All",
+            "Sex": "1"
+          },
+          "males": {
+            "table": "MYE01T023",
+            "index": 18766,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000011",
+            "Age": "All",
+            "Sex": "2"
+          },
+          "medianAge": {
+            "table": "MYE01T019",
+            "index": 203,
+            "STATISTIC": "MedAge",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000011",
+            "Sex": "All"
+          },
+          "bands": "MYE01T023: sum of the single years of age in each band, AA2024 N05000011, year 2024, Sex All"
+        }
+      }
+    },
+    "N05000012": {
+      "code": "N05000012",
+      "name": "North Antrim",
+      "slug": "north-antrim",
+      "country": "Northern Ireland",
+      "ge2024": {
+        "results": [
+          {
+            "party": "Traditional Unionist Voice",
+            "share": 0.282675731455627,
+            "votes": 11642
+          },
+          {
+            "party": "Democratic Unionist Party",
+            "share": 0.271749423333738,
+            "votes": 11192
+          },
+          {
+            "party": "Sinn Féin",
+            "share": 0.1873012018938934,
+            "votes": 7714
+          },
+          {
+            "party": "Alliance",
+            "share": 0.10897171300230667,
+            "votes": 4488
+          },
+          {
+            "party": "Ulster Unionist Party",
+            "share": 0.0947189510744203,
+            "votes": 3901
+          },
+          {
+            "party": "Social Democratic & Labour Party",
+            "share": 0.0403302173121282,
+            "votes": 1661
+          },
+          {
+            "party": "Aontú",
+            "share": 0.010950588806604346,
+            "votes": 451
+          },
+          {
+            "party": "Independent",
+            "share": 0.0033021731212820203,
+            "votes": 136
+          }
+        ],
+        "totalVotes": 41185,
+        "electorate": 74697,
+        "resultSummary": "TUV gain from DUP",
+        "winner": "Traditional Unionist Voice",
+        "winnerSharePct": 28.27,
+        "runnerUp": "Democratic Unionist Party",
+        "runnerUpSharePct": 27.17,
+        "majorityPp": 1.1,
+        "majorityVotes": 450,
+        "winnerMemberId": 5356
+      },
+      "constituentLas": [
+        {
+          "ladCode": "N09000004",
+          "postcodeShare": 0.508406432748538,
+          "postcodeCount": 1391
+        },
+        {
+          "ladCode": "N09000008",
+          "postcodeShare": 0.49159356725146197,
+          "postcodeCount": 1345
+        }
+      ],
+      "population": {
+        "year": 2024,
+        "referenceDate": "2024-06-30",
+        "population": 104384,
+        "populationRounded": 104400,
+        "females": 52871,
+        "males": 51513,
+        "medianAge": 42.6,
+        "bands": {
+          "0-17": 22903,
+          "18-64": 60542,
+          "65+": 20939
+        },
+        "locators": {
+          "population": {
+            "table": "MYE01T023",
+            "index": 19043,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000012",
+            "Age": "All",
+            "Sex": "All"
+          },
+          "populationRounded": {
+            "table": "MYE01T021",
+            "index": 136,
+            "STATISTIC": "PopTot",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000012",
+            "rounded_unrounded": "Rounded"
+          },
+          "females": {
+            "table": "MYE01T023",
+            "index": 19041,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000012",
+            "Age": "All",
+            "Sex": "1"
+          },
+          "males": {
+            "table": "MYE01T023",
+            "index": 19042,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000012",
+            "Age": "All",
+            "Sex": "2"
+          },
+          "medianAge": {
+            "table": "MYE01T019",
+            "index": 206,
+            "STATISTIC": "MedAge",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000012",
+            "Sex": "All"
+          },
+          "bands": "MYE01T023: sum of the single years of age in each band, AA2024 N05000012, year 2024, Sex All"
+        }
+      }
+    },
+    "N05000013": {
+      "code": "N05000013",
+      "name": "North Down",
+      "slug": "north-down",
+      "country": "Northern Ireland",
+      "ge2024": {
+        "results": [
+          {
+            "party": "Independent",
+            "share": 0.4830238359201774,
+            "votes": 20913
+          },
+          {
+            "party": "Alliance",
+            "share": 0.3143015521064302,
+            "votes": 13608
+          },
+          {
+            "party": "Ulster Unionist Party",
+            "share": 0.1559959349593496,
+            "votes": 6754
+          },
+          {
+            "party": "Green Party Northern Ireland",
+            "share": 0.028801736881005173,
+            "votes": 1247
+          },
+          {
+            "party": "Social Democratic & Labour Party",
+            "share": 0.015174611973392461,
+            "votes": 657
+          },
+          {
+            "party": "Independent",
+            "share": 0.0027023281596452327,
+            "votes": 117
+          }
+        ],
+        "totalVotes": 43296,
+        "electorate": 73885,
+        "resultSummary": "Ind gain from APNI",
+        "winner": "Independent",
+        "winnerSharePct": 48.3,
+        "runnerUp": "Alliance",
+        "runnerUpSharePct": 31.43,
+        "majorityPp": 16.9,
+        "majorityVotes": 7305,
+        "winnerMemberId": 5262
+      },
+      "constituentLas": [
+        {
+          "ladCode": "N09000011",
+          "postcodeShare": 0.9573756790639365,
+          "postcodeCount": 2291
+        },
+        {
+          "ladCode": "N09000003",
+          "postcodeShare": 0.04262432093606352,
+          "postcodeCount": 102
+        }
+      ],
+      "population": {
+        "year": 2024,
+        "referenceDate": "2024-06-30",
+        "population": 98549,
+        "populationRounded": 98500,
+        "females": 50771,
+        "males": 47778,
+        "medianAge": 45.5,
+        "bands": {
+          "0-17": 19608,
+          "18-64": 55335,
+          "65+": 23606
+        },
+        "locators": {
+          "population": {
+            "table": "MYE01T023",
+            "index": 19319,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000013",
+            "Age": "All",
+            "Sex": "All"
+          },
+          "populationRounded": {
+            "table": "MYE01T021",
+            "index": 138,
+            "STATISTIC": "PopTot",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000013",
+            "rounded_unrounded": "Rounded"
+          },
+          "females": {
+            "table": "MYE01T023",
+            "index": 19317,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000013",
+            "Age": "All",
+            "Sex": "1"
+          },
+          "males": {
+            "table": "MYE01T023",
+            "index": 19318,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000013",
+            "Age": "All",
+            "Sex": "2"
+          },
+          "medianAge": {
+            "table": "MYE01T019",
+            "index": 209,
+            "STATISTIC": "MedAge",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000013",
+            "Sex": "All"
+          },
+          "bands": "MYE01T023: sum of the single years of age in each band, AA2024 N05000013, year 2024, Sex All"
+        }
+      }
+    },
+    "N05000014": {
+      "code": "N05000014",
+      "name": "South Antrim",
+      "slug": "south-antrim",
+      "country": "Northern Ireland",
+      "ge2024": {
+        "results": [
+          {
+            "party": "Ulster Unionist Party",
+            "share": 0.38013890183648735,
+            "votes": 16311
+          },
+          {
+            "party": "Democratic Unionist Party",
+            "share": 0.20506665423697212,
+            "votes": 8799
+          },
+          {
+            "party": "Sinn Féin",
+            "share": 0.18723781113079146,
+            "votes": 8034
+          },
+          {
+            "party": "Alliance",
+            "share": 0.10660016780087629,
+            "votes": 4574
+          },
+          {
+            "party": "Traditional Unionist Voice",
+            "share": 0.06276218886920854,
+            "votes": 2693
+          },
+          {
+            "party": "Social Democratic & Labour Party",
+            "share": 0.03703272117087723,
+            "votes": 1589
+          },
+          {
+            "party": "Green Party Northern Ireland",
+            "share": 0.012608371399272863,
+            "votes": 541
+          },
+          {
+            "party": "Aontú",
+            "share": 0.008553183555514123,
+            "votes": 367
+          }
+        ],
+        "totalVotes": 42908,
+        "electorate": 77058,
+        "resultSummary": "UUP gain from DUP",
+        "winner": "Ulster Unionist Party",
+        "winnerSharePct": 38.01,
+        "runnerUp": "Democratic Unionist Party",
+        "runnerUpSharePct": 20.51,
+        "majorityPp": 17.5,
+        "majorityVotes": 7512,
+        "winnerMemberId": 5319
+      },
+      "constituentLas": [
+        {
+          "ladCode": "N09000001",
+          "postcodeShare": 0.9192688499619193,
+          "postcodeCount": 2414
+        },
+        {
+          "ladCode": "N09000007",
+          "postcodeShare": 0.07958872810357959,
+          "postcodeCount": 209
+        },
+        {
+          "ladCode": "N09000008",
+          "postcodeShare": 0.0011424219345011425,
+          "postcodeCount": 3
+        }
+      ],
+      "population": {
+        "year": 2024,
+        "referenceDate": "2024-06-30",
+        "population": 108523,
+        "populationRounded": 108500,
+        "females": 55009,
+        "males": 53514,
+        "medianAge": 40.7,
+        "bands": {
+          "0-17": 24568,
+          "18-64": 64971,
+          "65+": 18984
+        },
+        "locators": {
+          "population": {
+            "table": "MYE01T023",
+            "index": 19595,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000014",
+            "Age": "All",
+            "Sex": "All"
+          },
+          "populationRounded": {
+            "table": "MYE01T021",
+            "index": 140,
+            "STATISTIC": "PopTot",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000014",
+            "rounded_unrounded": "Rounded"
+          },
+          "females": {
+            "table": "MYE01T023",
+            "index": 19593,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000014",
+            "Age": "All",
+            "Sex": "1"
+          },
+          "males": {
+            "table": "MYE01T023",
+            "index": 19594,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000014",
+            "Age": "All",
+            "Sex": "2"
+          },
+          "medianAge": {
+            "table": "MYE01T019",
+            "index": 212,
+            "STATISTIC": "MedAge",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000014",
+            "Sex": "All"
+          },
+          "bands": "MYE01T023: sum of the single years of age in each band, AA2024 N05000014, year 2024, Sex All"
+        }
+      }
+    },
+    "N05000015": {
+      "code": "N05000015",
+      "name": "South Down",
+      "slug": "south-down",
+      "country": "Northern Ireland",
+      "ge2024": {
+        "results": [
+          {
+            "party": "Sinn Féin",
+            "share": 0.4353822690802997,
+            "votes": 19698
+          },
+          {
+            "party": "Social Democratic & Labour Party",
+            "share": 0.2302676657162434,
+            "votes": 10418
+          },
+          {
+            "party": "Democratic Unionist Party",
+            "share": 0.16243396768560883,
+            "votes": 7349
+          },
+          {
+            "party": "Alliance",
+            "share": 0.0704418363061689,
+            "votes": 3187
+          },
+          {
+            "party": "Traditional Unionist Voice",
+            "share": 0.04184072674225847,
+            "votes": 1893
+          },
+          {
+            "party": "Ulster Unionist Party",
+            "share": 0.03118714497270296,
+            "votes": 1411
+          },
+          {
+            "party": "Aontú",
+            "share": 0.017615984793227683,
+            "votes": 797
+          },
+          {
+            "party": "Green Party Northern Ireland",
+            "share": 0.009813672833366488,
+            "votes": 444
+          },
+          {
+            "party": "Conservative",
+            "share": 0.0010167318701235551,
+            "votes": 46
+          }
+        ],
+        "totalVotes": 45243,
+        "electorate": 76248,
+        "resultSummary": "SF hold",
+        "winner": "Sinn Féin",
+        "winnerSharePct": 43.54,
+        "runnerUp": "Social Democratic & Labour Party",
+        "runnerUpSharePct": 23.03,
+        "majorityPp": 20.5,
+        "majorityVotes": 9280,
+        "winnerMemberId": 4636
+      },
+      "constituentLas": [
+        {
+          "ladCode": "N09000010",
+          "postcodeShare": 0.8451190065539841,
+          "postcodeCount": 2450
+        },
+        {
+          "ladCode": "N09000002",
+          "postcodeShare": 0.1541911003794412,
+          "postcodeCount": 447
+        },
+        {
+          "ladCode": "N09000007",
+          "postcodeShare": 0.0006898930665746809,
+          "postcodeCount": 2
+        }
+      ],
+      "population": {
+        "year": 2024,
+        "referenceDate": "2024-06-30",
+        "population": 106164,
+        "populationRounded": 106200,
+        "females": 53623,
+        "males": 52541,
+        "medianAge": 40.7,
+        "bands": {
+          "0-17": 26148,
+          "18-64": 60784,
+          "65+": 19232
+        },
+        "locators": {
+          "population": {
+            "table": "MYE01T023",
+            "index": 19871,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000015",
+            "Age": "All",
+            "Sex": "All"
+          },
+          "populationRounded": {
+            "table": "MYE01T021",
+            "index": 142,
+            "STATISTIC": "PopTot",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000015",
+            "rounded_unrounded": "Rounded"
+          },
+          "females": {
+            "table": "MYE01T023",
+            "index": 19869,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000015",
+            "Age": "All",
+            "Sex": "1"
+          },
+          "males": {
+            "table": "MYE01T023",
+            "index": 19870,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000015",
+            "Age": "All",
+            "Sex": "2"
+          },
+          "medianAge": {
+            "table": "MYE01T019",
+            "index": 215,
+            "STATISTIC": "MedAge",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000015",
+            "Sex": "All"
+          },
+          "bands": "MYE01T023: sum of the single years of age in each band, AA2024 N05000015, year 2024, Sex All"
+        }
+      }
+    },
+    "N05000016": {
+      "code": "N05000016",
+      "name": "Strangford",
+      "slug": "strangford",
+      "country": "Northern Ireland",
+      "ge2024": {
+        "results": [
+          {
+            "party": "Democratic Unionist Party",
+            "share": 0.39988177542470893,
+            "votes": 15559
+          },
+          {
+            "party": "Alliance",
+            "share": 0.26800997198591586,
+            "votes": 10428
+          },
+          {
+            "party": "Ulster Unionist Party",
+            "share": 0.10128761983088745,
+            "votes": 3941
+          },
+          {
+            "party": "Traditional Unionist Voice",
+            "share": 0.08077822611735073,
+            "votes": 3143
+          },
+          {
+            "party": "Sinn Féin",
+            "share": 0.0717828779973785,
+            "votes": 2793
+          },
+          {
+            "party": "Social Democratic & Labour Party",
+            "share": 0.045824873422601456,
+            "votes": 1783
+          },
+          {
+            "party": "Green Party Northern Ireland",
+            "share": 0.018067799223829964,
+            "votes": 703
+          },
+          {
+            "party": "Independent",
+            "share": 0.006579454624893983,
+            "votes": 256
+          },
+          {
+            "party": "Independent",
+            "share": 0.004035056156673263,
+            "votes": 157
+          },
+          {
+            "party": "Conservative",
+            "share": 0.00375234521575985,
+            "votes": 146
+          }
+        ],
+        "totalVotes": 38909,
+        "electorate": 74525,
+        "resultSummary": "DUP hold",
+        "winner": "Democratic Unionist Party",
+        "winnerSharePct": 39.99,
+        "runnerUp": "Alliance",
+        "runnerUpSharePct": 26.8,
+        "majorityPp": 13.2,
+        "majorityVotes": 5131,
+        "winnerMemberId": 4131
+      },
+      "constituentLas": [
+        {
+          "ladCode": "N09000011",
+          "postcodeShare": 0.7007963594994312,
+          "postcodeCount": 1848
+        },
+        {
+          "ladCode": "N09000010",
+          "postcodeShare": 0.29806598407281,
+          "postcodeCount": 786
+        },
+        {
+          "ladCode": "N09000007",
+          "postcodeShare": 0.0011376564277588168,
+          "postcodeCount": 3
+        }
+      ],
+      "population": {
+        "year": 2024,
+        "referenceDate": "2024-06-30",
+        "population": 99379,
+        "populationRounded": 99400,
+        "females": 50719,
+        "males": 48660,
+        "medianAge": 44.7,
+        "bands": {
+          "0-17": 20662,
+          "18-64": 56973,
+          "65+": 21744
+        },
+        "locators": {
+          "population": {
+            "table": "MYE01T023",
+            "index": 20147,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000016",
+            "Age": "All",
+            "Sex": "All"
+          },
+          "populationRounded": {
+            "table": "MYE01T021",
+            "index": 144,
+            "STATISTIC": "PopTot",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000016",
+            "rounded_unrounded": "Rounded"
+          },
+          "females": {
+            "table": "MYE01T023",
+            "index": 20145,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000016",
+            "Age": "All",
+            "Sex": "1"
+          },
+          "males": {
+            "table": "MYE01T023",
+            "index": 20146,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000016",
+            "Age": "All",
+            "Sex": "2"
+          },
+          "medianAge": {
+            "table": "MYE01T019",
+            "index": 218,
+            "STATISTIC": "MedAge",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000016",
+            "Sex": "All"
+          },
+          "bands": "MYE01T023: sum of the single years of age in each band, AA2024 N05000016, year 2024, Sex All"
+        }
+      }
+    },
+    "N05000017": {
+      "code": "N05000017",
+      "name": "Upper Bann",
+      "slug": "upper-bann",
+      "country": "Northern Ireland",
+      "ge2024": {
+        "results": [
+          {
+            "party": "Democratic Unionist Party",
+            "share": 0.456987203851514,
+            "votes": 21642
+          },
+          {
+            "party": "Sinn Féin",
+            "share": 0.30060391063811814,
+            "votes": 14236
+          },
+          {
+            "party": "Alliance",
+            "share": 0.13349381308332278,
+            "votes": 6322
+          },
+          {
+            "party": "Ulster Unionist Party",
+            "share": 0.07732590058701803,
+            "votes": 3662
+          },
+          {
+            "party": "Social Democratic & Labour Party",
+            "share": 0.031589171840027026,
+            "votes": 1496
+          }
+        ],
+        "totalVotes": 47358,
+        "electorate": 81249,
+        "resultSummary": "DUP hold",
+        "winner": "Democratic Unionist Party",
+        "winnerSharePct": 45.7,
+        "runnerUp": "Sinn Féin",
+        "runnerUpSharePct": 30.06,
+        "majorityPp": 15.6,
+        "majorityVotes": 7406,
+        "winnerMemberId": 4857
+      },
+      "constituentLas": [
+        {
+          "ladCode": "N09000002",
+          "postcodeShare": 1,
+          "postcodeCount": 2578
+        }
+      ],
+      "population": {
+        "year": 2024,
+        "referenceDate": "2024-06-30",
+        "population": 125032,
+        "populationRounded": 125000,
+        "females": 63025,
+        "males": 62007,
+        "medianAge": 39,
+        "bands": {
+          "0-17": 30040,
+          "18-64": 74453,
+          "65+": 20539
+        },
+        "locators": {
+          "population": {
+            "table": "MYE01T023",
+            "index": 20423,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000017",
+            "Age": "All",
+            "Sex": "All"
+          },
+          "populationRounded": {
+            "table": "MYE01T021",
+            "index": 146,
+            "STATISTIC": "PopTot",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000017",
+            "rounded_unrounded": "Rounded"
+          },
+          "females": {
+            "table": "MYE01T023",
+            "index": 20421,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000017",
+            "Age": "All",
+            "Sex": "1"
+          },
+          "males": {
+            "table": "MYE01T023",
+            "index": 20422,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000017",
+            "Age": "All",
+            "Sex": "2"
+          },
+          "medianAge": {
+            "table": "MYE01T019",
+            "index": 221,
+            "STATISTIC": "MedAge",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000017",
+            "Sex": "All"
+          },
+          "bands": "MYE01T023: sum of the single years of age in each band, AA2024 N05000017, year 2024, Sex All"
+        }
+      }
+    },
+    "N05000018": {
+      "code": "N05000018",
+      "name": "West Tyrone",
+      "slug": "west-tyrone",
+      "country": "Northern Ireland",
+      "ge2024": {
+        "results": [
+          {
+            "party": "Sinn Féin",
+            "share": 0.5197619864973109,
+            "votes": 22711
+          },
+          {
+            "party": "Democratic Unionist Party",
+            "share": 0.15548689781439523,
+            "votes": 6794
+          },
+          {
+            "party": "Social Democratic & Labour Party",
+            "share": 0.1332189037647328,
+            "votes": 5821
+          },
+          {
+            "party": "Ulster Unionist Party",
+            "share": 0.06140290651104245,
+            "votes": 2683
+          },
+          {
+            "party": "Traditional Unionist Voice",
+            "share": 0.05790136171186635,
+            "votes": 2530
+          },
+          {
+            "party": "Alliance",
+            "share": 0.05234008467788077,
+            "votes": 2287
+          },
+          {
+            "party": "Aontú",
+            "share": 0.017805240874241905,
+            "votes": 778
+          },
+          {
+            "party": "Conservative",
+            "share": 0.00208261814852958,
+            "votes": 91
+          }
+        ],
+        "totalVotes": 43695,
+        "electorate": 74269,
+        "resultSummary": "SF hold",
+        "winner": "Sinn Féin",
+        "winnerSharePct": 51.98,
+        "runnerUp": "Democratic Unionist Party",
+        "runnerUpSharePct": 15.55,
+        "majorityPp": 36.4,
+        "majorityVotes": 15917,
+        "winnerMemberId": 4697
+      },
+      "constituentLas": [
+        {
+          "ladCode": "N09000006",
+          "postcodeShare": 0.5663234403391884,
+          "postcodeCount": 1870
+        },
+        {
+          "ladCode": "N09000005",
+          "postcodeShare": 0.4003634161114476,
+          "postcodeCount": 1322
+        },
+        {
+          "ladCode": "N09000009",
+          "postcodeShare": 0.03331314354936402,
+          "postcodeCount": 110
+        }
+      ],
+      "population": {
+        "year": 2024,
+        "referenceDate": "2024-06-30",
+        "population": 100202,
+        "populationRounded": 100200,
+        "females": 50396,
+        "males": 49806,
+        "medianAge": 40.9,
+        "bands": {
+          "0-17": 23776,
+          "18-64": 57963,
+          "65+": 18463
+        },
+        "locators": {
+          "population": {
+            "table": "MYE01T023",
+            "index": 20699,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000018",
+            "Age": "All",
+            "Sex": "All"
+          },
+          "populationRounded": {
+            "table": "MYE01T021",
+            "index": 148,
+            "STATISTIC": "PopTot",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000018",
+            "rounded_unrounded": "Rounded"
+          },
+          "females": {
+            "table": "MYE01T023",
+            "index": 20697,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000018",
+            "Age": "All",
+            "Sex": "1"
+          },
+          "males": {
+            "table": "MYE01T023",
+            "index": 20698,
+            "STATISTIC": "MYE",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000018",
+            "Age": "All",
+            "Sex": "2"
+          },
+          "medianAge": {
+            "table": "MYE01T019",
+            "index": 224,
+            "STATISTIC": "MedAge",
+            "TLIST(A1)": "2024",
+            "AA2024": "N05000018",
+            "Sex": "All"
+          },
+          "bands": "MYE01T023: sum of the single years of age in each band, AA2024 N05000018, year 2024, Sex All"
+        }
+      }
+    }
+  }
+}

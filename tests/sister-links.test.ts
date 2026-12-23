@@ -15,7 +15,8 @@ import { robotsAllows, sitemapLocs, SOURCES, USER_AGENT } from "../scripts/fetch
 import { buildSisterLinks, SNAPSHOT_MAX_AGE_DAYS } from "../scripts/build/build-sister-links.mjs";
 import { checkDist } from "../scripts/check/sister-links.mjs";
 import { getAllPcons } from "../src/lib/pcon-data";
-import { PCON_COUNT } from "../src/lib/coverage";
+// The links cover Great Britain's seats (pcon-dataset.json); Northern Ireland's 18 have none yet.
+import { GB_PCON_COUNT } from "../src/lib/coverage";
 
 const snapshot = JSON.parse(readFileSync("src/data/live/sister-sites-snapshot.json", "utf8"));
 const links = loadSisterLinks() as any;
@@ -91,7 +92,7 @@ describe("generated links", () => {
   });
 
   it("gives every constituency a link or a recorded reason, on each site", () => {
-    expect(Object.keys(links.constituencies)).toHaveLength(PCON_COUNT);
+    expect(Object.keys(links.constituencies)).toHaveLength(GB_PCON_COUNT);
     for (const p of pcons) {
       const row = links.constituencies[p.slug];
       expect(row?.code).toBe(p.code);
@@ -115,7 +116,7 @@ describe("generated links", () => {
     const n = (site: string) => Object.values(links.constituencies).filter((r: any) => r[site]).length;
     expect(links.counts.ukelections).toBe(n("ukelections"));
     expect(links.counts.ukplaces).toBe(n("ukplaces"));
-    expect(links.counts.constituency_pages).toBe(PCON_COUNT);
+    expect(links.counts.constituency_pages).toBe(GB_PCON_COUNT);
   });
 
   it("joins by exact slug when the snapshot carries no codes, and the slug is this site's", () => {

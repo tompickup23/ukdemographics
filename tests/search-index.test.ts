@@ -87,7 +87,8 @@ describe("search index figures", () => {
     for (const e of index.entries.filter((x) => x.pop)) {
       const s = index.sources[e.pop![1]];
       expect(s, e.path).toBeTruthy();
-      expect(s.line).toMatch(/ONS|Office for National Statistics/);
+      // ONS for every figure but Northern Ireland's constituencies, which are NISRA's.
+      expect(s.line).toMatch(e.pop![1] === "ni-pcon" ? /^Constituencies in Northern Ireland: Northern Ireland Statistics and Research Agency \(NISRA\)/ : /ONS|Office for National Statistics/);
       expect(s.line).toContain(s.label.replace("mid-", ""));
       expect(figureText(index, e)).toContain(s.label);
     }
