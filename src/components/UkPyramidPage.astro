@@ -9,6 +9,7 @@
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
+import { pyramidCardPath, pyramidCardText } from "../lib/pyramid-card";
 import AgePyramid from "./AgePyramid.astro";
 import CiteThisPage from "./CiteThisPage.astro";
 import {
@@ -118,7 +119,7 @@ const structuredData: StructuredDataNode[] = [
 const how = pyramidHowSentences({ measure: "people", year: PYRAMID_LATEST_YEAR, outlineYear: PYRAMID_BASE_YEAR, area: null });
 ---
 
-<BaseLayout title={pageTitle} description={description} structuredData={structuredData}>
+<BaseLayout title={pageTitle} description={description} structuredData={structuredData} image={pyramidCardPath(code)} imageAlt={pyramidCardText(code).alt}>
   <article class="pyramid-page shell">
     <Breadcrumbs items={trail} />
 

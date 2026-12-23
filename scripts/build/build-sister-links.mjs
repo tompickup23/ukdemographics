@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Writes src/data/live/sister-links.json: the UK Elections and UK Places page
- * each constituency page links to, every one checked against the dated
+ * each constituency page links to, and the UK Elections council page each
+ * place page links to, every one checked against the dated
  * sitemap snapshot in src/data/live/sister-sites-snapshot.json.
  *
  *   node scripts/build/build-sister-links.mjs
@@ -115,6 +116,46 @@ export function buildSisterLinks(snapshot, pcons) {
   };
 }
 
+/**
+ * The council join, for the UK Elections council page linked from each place
+ * page. Same two tests as the constituency join: the slug in the address must
+ * equal one of this site's own slugs for the council exactly (the place page's,
+ * else the plain name's), and the address must be in the snapshot. `councils`
+ * is { code, slug, plainSlug? }. A council with no such address gets no link.
+ */
+export function buildCouncilLinks(snapshot, councils) {
+  const s = snapshot.sites?.ukelections;
+  if (!s?.council_urls) throw new Error("snapshot has no UK Elections council addresses");
+  const known = new Set(s.council_urls);
+  const out = {};
+  const claimed = new Map();
+  for (const c of [...councils].sort((a, b) => a.slug.localeCompare(b.slug))) {
+    const url = [c.slug, c.plainSlug]
+      .filter(Boolean)
+      .map((slug) => `${s.origin}${s.council_prefix}${slug}/`)
+      .find((u) => known.has(u));
+    if (!url) continue;
+    if (claimed.has(url)) throw new Error(`${url} passes for both ${claimed.get(url)} and ${c.slug}`);
+    claimed.set(url, c.slug);
+    out[c.code] = url;
+  }
+  return out;
+}
+
+/** This site's council pages, with the slugs buildCouncilLinks() joins on. */
+export function placeCouncils() {
+  const read = (file) => JSON.parse(readFileSync(file, "utf8"));
+  const { areas } = read("src/data/live/ethnic-projections.json");
+  const { plainNames } = read("src/data/lookups/place-identities.json");
+  // The same rule as slugifyAreaName() in src/lib/site.ts.
+  const slugify = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+  return Object.entries(areas).map(([code, a]) => ({
+    code,
+    slug: slugify(a.areaName),
+    plainSlug: plainNames[code] ? slugify(plainNames[code].plainName) : null,
+  }));
+}
+
 function main() {
   const snapshot = JSON.parse(readFileSync("src/data/live/sister-sites-snapshot.json", "utf8"));
   const pcons = Object.values(JSON.parse(readFileSync("src/data/live/pcon-dataset.json", "utf8")).pcons)
@@ -124,6 +165,9 @@ function main() {
     throw new Error(`snapshot of ${snapshot.accessed_on} is ${age} days old (limit ${SNAPSHOT_MAX_AGE_DAYS}); run scripts/fetch/fetch-sister-snapshots.mjs`);
   }
   const out = buildSisterLinks(snapshot, pcons);
+  const councils = placeCouncils();
+  out.councils = buildCouncilLinks(snapshot, councils);
+  out.council_counts = { council_pages: councils.length, ukelections: Object.keys(out.councils).length };
   writeFileSync(LINKS_PATH, `${JSON.stringify(out, null, 1)}\n`);
   console.log(JSON.stringify(out.counts));
   console.log(`unmatched rows: ${out.unmatched.length}`);
