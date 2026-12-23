@@ -40,14 +40,17 @@ import { DASHES } from "../src/lib/map";
 const raw = JSON.parse(fs.readFileSync("src/data/live/population-change-publishers.json", "utf8"));
 const ukObserved = JSON.parse(fs.readFileSync("src/data/live/age-pyramids-uk.json", "utf8"));
 const NI = "N92000002";
+// NISRA's areas; the United Kingdom and Great Britain (ONS) have tests/uk-gb-change.test.ts.
+const nisraCodes = () => pubChangeCodes().filter((c) => raw.areas[c].publisher === "nisra");
 
 describe("publisher population change: coverage", () => {
-  it("holds Northern Ireland and its 11 districts, and no Scottish, GB or UK figure", () => {
-    expect(pubChangeCountryCodes()).toEqual([NI]);
+  it("holds Northern Ireland and its 11 districts from NISRA, the UK and Great Britain from ONS, and no Scottish figure", () => {
+    expect(pubChangeCountryCodes()).toEqual(["K02000001", "K03000001", NI]);
+    expect(pubChangeCodes().filter((c) => raw.areas[c].publisher === "ons")).toEqual(["K02000001", "K03000001"]);
     const ni = UK_COUNCIL_CODES.filter((c) => c.startsWith("N09"));
     expect(pubChangeCouncilCodes()).toEqual(ni);
     expect(ni).toHaveLength(11);
-    for (const code of pubChangeCodes()) expect(code).toMatch(/^N(09|92)/);
+    for (const code of nisraCodes()) expect(code).toMatch(/^N(09|92)/);
     expect(Object.keys(NOT_HELD)).toEqual(["S92000003"]);
     for (const code of pubChangeCouncilCodes()) expect(canReport("population-change-publishers", code).ok).toBe(true);
   });
@@ -67,7 +70,7 @@ describe("publisher population change: the build's checks, again", () => {
 
   it("(a) every account adds up in every year, with NISRA's own other changes", () => {
     let n = 0;
-    for (const code of pubChangeCodes()) {
+    for (const code of nisraCodes()) {
       const v = raw.areas[code].values;
       v.start.forEach((start: number, i: number) => {
         const sum = start + p.account.add.reduce((t: number, k: string) => t + v[k][i], 0) - p.account.subtract.reduce((t: number, k: string) => t + v[k][i], 0);
@@ -86,7 +89,7 @@ describe("publisher population change: the build's checks, again", () => {
 
   it("(b) every start and end population equals ONS's UK workbook", () => {
     let n = 0;
-    for (const code of pubChangeCodes()) {
+    for (const code of nisraCodes()) {
       const totals = code === NI ? ukObserved.countries[code].totals : ukCouncilTotals(code);
       const v = raw.areas[code].values;
       raw.toMidYears.forEach((to: number, i: number) => {
@@ -174,7 +177,7 @@ describe("publisher population change: pinned cells", () => {
     }
     const labels = Object.fromEntries(raw.publishers.nisra.categories.map((c: { key: string; label: string }) => [c.key, c.label]));
     let n = 0;
-    for (const code of pubChangeCodes()) {
+    for (const code of nisraCodes()) {
       const a = raw.areas[code];
       for (const [k, series] of Object.entries(a.values) as Array<[string, number[]]>) {
         series.forEach((value, i) => {

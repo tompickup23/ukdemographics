@@ -1,16 +1,20 @@
 ---
 /**
- * The population change page for an area whose components come from its own country's
- * publisher (src/lib/publisher-change.ts): Northern Ireland and its 11 local government
- * districts, from NISRA. The publisher's own categories, as published; two charts drawn at
- * build time, each with tables, so the page needs no script. No comparison with England
- * and Wales: the categories are not the same.
+ * The population change page for an area whose components come from its own publisher
+ * (src/lib/publisher-change.ts): Northern Ireland and its 11 local government districts,
+ * from NISRA, and the United Kingdom and Great Britain, from ONS's table MYEB5. The
+ * publisher's own categories, as published; two charts drawn at build time, each with
+ * tables, so the page needs no script. No comparison with England and Wales on NISRA's
+ * pages: the categories are not the same. On ONS's pages the difference left by rounding
+ * has a line of its own in every table where a year has one.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
 import ChartActions from "./ChartActions.astro";
 import CiteThisPage from "./CiteThisPage.astro";
 import {
+  GAP_KEY,
+  GAP_LABEL,
   flowsFor,
   grossNetGaps,
   labelOf,
@@ -27,8 +31,10 @@ import {
   pubYearParts,
   pubYearSentences,
   renderPubYearSvg,
-  renderPubYearsSvg
+  renderPubYearsSvg,
+  roundingGaps
 } from "../lib/publisher-change";
+import { CHANGE_HUB_PATH } from "../lib/population-change";
 import { signed } from "../lib/population-change";
 import { topicTitle } from "../lib/area-headline";
 import { fitDescription } from "../lib/meta-description";
@@ -48,7 +54,10 @@ const rows = pubYearParts(c);
 const first = rows[0];
 const year = renderPubYearSvg(c, p);
 const years = renderPubYearsSvg(c);
-const ledger = ledgerRows(c);
+const ledger = ledgerRows(c, p);
+const isOns = c.publisher.id === "ons";
+const gapYears = roundingGaps(c);
+const nameOf = (key: string) => (key === GAP_KEY ? "worked out by this site" : labelOf(c, key));
 const flows = flowsFor(c);
 const n = (v: number) => v.toLocaleString("en-GB");
 const span = `${first.from} to ${p.to}`;
@@ -75,6 +84,8 @@ const trail = council
   ? [{ label: "Places", href: "/places/" }, { label: c.name, href: council.path }, { label: "Population change" }]
   : [{ label: "Population change", href: "/population-change/" }, { label: c.name }];
 const flowWord = (key: string) => c.view.flows.find((f) => f.net === key)?.noun ?? key;
+// The other of ONS's two rows, linked from each.
+const otherUnion = isOns ? (c.publisher.countries ?? []).filter((x) => x !== code).map(pubChangeFor)[0] ?? null : null;
 
 const structuredData: StructuredDataNode[] = [
   {
@@ -129,11 +140,11 @@ const structuredData: StructuredDataNode[] = [
         <summary>Table: how mid-{p.from} becomes mid-{p.to}</summary>
         <div class="pc-scroll" tabindex="0" role="region" aria-label={`How mid-${p.from} becomes mid-${p.to}, table`}>
           <table class="pc-table">
-            <caption>{c.name}, twelve months to 30 June {p.to}. The parts add up exactly to the change. Source: {sourceLine}.</caption>
+            <caption>{c.name}, twelve months to 30 June {p.to}. {p.gap === 0 ? "The parts add up exactly to the change." : `With the difference left by rounding, the parts add up to the change.`} Source: {sourceLine}.</caption>
             <thead><tr><th scope="col">Part</th><th scope="col">{s.short}'s name</th><th scope="col">People</th></tr></thead>
             <tbody>
               <tr><th scope="row">Mid-{p.from} population</th><td>{labelOf(c, "start")}</td><td>{n(p.start)}</td></tr>
-              {ledger.map((r) => <tr><th scope="row">{r.label}</th><td>{labelOf(c, r.key)}</td><td>{signed(r.value(p))}</td></tr>)}
+              {ledger.map((r) => <tr><th scope="row">{r.label}</th><td>{nameOf(r.key)}</td><td>{signed(r.value(p))}</td></tr>)}
               <tr class="pc-sum"><th scope="row">Total change</th><td></td><td>{signed(p.change)}</td></tr>
               <tr class="pc-sum"><th scope="row">Mid-{p.to} population</th><td>{labelOf(c, "end")}</td><td>{n(p.end)}</td></tr>
             </tbody>
@@ -157,11 +168,17 @@ const structuredData: StructuredDataNode[] = [
         <summary>Table: the net parts of each year</summary>
         <div class="pc-scroll" tabindex="0" role="region" aria-label="Net parts of each year, table">
           <table class="pc-table">
-            <caption>{c.name}, each twelve months to 30 June. Each net figure is {s.short}'s own. Source: {sourceLine}.</caption>
+            <caption>
+              {c.name}, each twelve months to 30 June. Each net figure is {s.short}'s own.
+              {c.gap && ` ${GAP_LABEL} is worked out by this site as the population at the end minus the population at the start and the parts, so that each row adds up; it is not an ${s.short} figure.`}
+              {" "}Source: {sourceLine}.
+            </caption>
             <thead>
               <tr>
                 <th scope="col">Year to mid</th>
-                {panelsFor(c).map((x) => <th scope="col">{x.label}</th>)}
+                {panelsFor(c).filter((x) => !x.total).map((x) => <th scope="col">{x.label}</th>)}
+                {c.gap && <th scope="col">{GAP_LABEL}</th>}
+                <th scope="col">Total change</th>
                 <th scope="col">Population at mid-year</th>
               </tr>
             </thead>
@@ -169,7 +186,9 @@ const structuredData: StructuredDataNode[] = [
               {rows.map((r) => (
                 <tr>
                   <th scope="row">{r.to}</th>
-                  {panelsFor(c).map((x) => <td>{signed(x.value(r))}</td>)}
+                  {panelsFor(c).filter((x) => !x.total).map((x) => <td>{signed(x.value(r))}</td>)}
+                  {c.gap && <td data-gap={r.gap !== 0 ? "" : undefined}>{signed(r.gap)}</td>}
+                  <td>{signed(r.change)}</td>
                   <td>{n(r.end)}</td>
                 </tr>
               ))}
@@ -187,7 +206,7 @@ const structuredData: StructuredDataNode[] = [
                 <th scope="col">Year to mid</th>
                 <th scope="col">{labelOf(c, "births")}</th>
                 <th scope="col">{labelOf(c, "deaths")}</th>
-                {flows.flatMap((f) => [<th scope="col">{labelOf(c, f.in)}</th>, <th scope="col">{labelOf(c, f.out)}</th>])}
+                {flows.filter((f) => f.in && f.out).flatMap((f) => [<th scope="col">{labelOf(c, f.in!)}</th>, <th scope="col">{labelOf(c, f.out!)}</th>])}
                 <th scope="col">{labelOf(c, "other")}</th>
               </tr>
             </thead>
@@ -197,7 +216,7 @@ const structuredData: StructuredDataNode[] = [
                   <th scope="row">{r.to}</th>
                   <td>{n(r.births)}</td>
                   <td>{n(r.deaths)}</td>
-                  {r.flows.flatMap((f) => [<td>{n(f.in)}</td>, <td>{n(f.out)}</td>])}
+                  {r.flows.filter((f) => f.in !== null && f.out !== null).flatMap((f) => [<td>{n(f.in!)}</td>, <td>{n(f.out!)}</td>])}
                   <td>{signed(r.other)}</td>
                 </tr>
               ))}
@@ -207,7 +226,7 @@ const structuredData: StructuredDataNode[] = [
       </details>
     </section>
 
-    {isCountry && (
+    {isCountry && councils.length > 0 && (
       <section class="change-span" aria-labelledby="pub-councils-heading">
         <h2 id="pub-councils-heading">The {c.view.councilWords}</h2>
         <p>
@@ -223,55 +242,103 @@ const structuredData: StructuredDataNode[] = [
     <section class="change-notes" aria-labelledby="pub-notes-heading">
       <h2 id="pub-notes-heading">About these figures</h2>
       <ul>
-        <li>
-          Source: {s.publisher}, {s.title}, sheet {s.sheet} of the workbook {s.fileName}, every year from mid-{first.from} to mid-{p.to}.{" "}
-          {s.publishedSentence} Licensed under the <a href={s.licenceUrl}>{s.licence}</a>.{" "}
-          <a href={s.landing} target="_blank" rel="noopener">Source data</a>
-        </li>
-        <li data-pub-correction>
-          {s.short} corrected this table on {s.corrected}, after first publishing it. On its publication page it says: "{s.correctionNotice}" The figures here are from the corrected file.
-        </li>
-        <li data-pub-onspop>
-          The population at the start and end of every year is the same figure ONS gives for {c.name} in its UK edition of the mid-year estimates, the figure on the {isCountry ? "Northern Ireland" : `${c.name}`} pyramid page. This site checked all {checks.populations.toLocaleString("en-GB")} start and end populations across Northern Ireland and its districts and found no difference.
-        </li>
-        <li>
-          Each year runs from 1 July to 30 June. The parts add up exactly to the change in population in every year, using {s.short}'s own other changes: this site checked all {checks.accounts} area-years.
-        </li>
-        {isCountry ? (
-          <li data-pub-not-summed>
-            Moves within Northern Ireland are moves between its districts. {s.short}'s Northern Ireland row counts none: "{c.view.internalDefinition.text}" So for Northern Ireland as a whole this page shows moves to and from the rest of the UK and the rest of the world only. The districts' own totals of moves in and out ({notSummedKeys.map((k) => `"${labelOf(c, k)}"`).join(", ")}) include moves between districts, so they add up to more than Northern Ireland's; this page gives {s.short}'s Northern Ireland row.
-          </li>
-        ) : (
+        {isOns ? (
+          <>
           <li>
-            Moves within Northern Ireland are moves to or from another of its districts. {s.short}: "{c.view.internalDefinition.text}"
+            Source: {s.publisher}, {s.title}, table {s.sheet} ("{s.tableTitle}") of the workbook {s.fileName}, {s.release?.replace(/^Release number: /, "release ")}, every year from mid-{first.from} to mid-{p.to}.{" "}
+            {s.publishedSentence} Licensed under the <a href={s.licenceUrl}>{s.licence}</a>.{" "}
+            <a href={s.landing} target="_blank" rel="noopener">Source data</a>
           </li>
-        )}
-        {isCountry ? (
-          <li>For Northern Ireland, {s.short}'s other changes equal the sum of its districts' other changes in every year.</li>
-        ) : (
+          {gapYears.length > 0 && (
+            <li data-pub-rounding>
+              In {gapYears.length === 1 ? "one year" : `${["two", "three", "four", "five"][gapYears.length - 2] ?? gapYears.length} years`} {s.short}'s births, deaths, migration and other changes for {c.prose} do not add up to the change in population:{" "}
+              {gapYears.map((g) => `in the year to mid-${g.to} the change is ${n(Math.abs(g.gap))} ${g.gap > 0 ? "more" : "less"} than the parts`).join("; ")}.{" "}
+              The difference comes from Scotland, whose migration figures in this table are rounded to the nearest hundred. {s.roundedSentence}{" "}
+              Scotland's own row in the table misses its change by the same amount in the same years; the rows for England and Wales and for Northern Ireland add up exactly.{" "}
+              {s.short} says of the table that "{s.consistentWith!.replace(/^The estimates contained here are /, "the estimates contained here are ").replace(/\.$/, "")}".
+              So that the tables on this page add up, the difference has a line of its own, "{GAP_LABEL}", which this site works out as the population at the end of the year minus the population at the start and the parts. It is not a figure {s.short} publishes.
+              This site publishes an account like this only where the difference is no more than the rounding, {n(s.rounding)}; anything larger it leaves out.{" "}
+              {s.short}'s note {s.quotedNotes!.countryNotSum.number} on the workbook (sheet {s.quotedNotes!.countryNotSum.sheet}, cell {s.quotedNotes!.countryNotSum.cell}) reads: "{s.quotedNotes!.countryNotSum.text}"
+            </li>
+          )}
+          <li data-pub-internal>
+            {s.short} gives moves within the UK for {c.prose} only as a net figure: its cells for moves in and out read "NO DATA".{" "}
+            {code === "K02000001"
+              ? `Moves within the UK start and end inside it, but ${s.short} prints a net figure for the United Kingdom all the same, and this page shows it as printed.`
+              : `For Great Britain the net is the sum of ${s.short}'s nets for England and Wales and for Scotland, so it holds moves between Great Britain and Northern Ireland, with the differences that ${s.short}'s note on internal migration describes.`}{" "}
+            {s.short}'s note {s.quotedNotes!.internalMigration.number} (sheet {s.quotedNotes!.internalMigration.sheet}, cell {s.quotedNotes!.internalMigration.cell}) reads: "{s.quotedNotes!.internalMigration.text}"
+          </li>
+          <li data-pub-union>
+            Every figure on this page equals the sum of {s.short}'s rows for {code === "K02000001" ? "England and Wales, Scotland and Northern Ireland" : "England and Wales and Scotland"} in the same table, year by year, other changes included: this site checked all {(checks.unionCells ?? 0).toLocaleString("en-GB")} published figures in the rows for the United Kingdom and Great Britain and found no difference.
+          </li>
+          <li data-pub-onspop>
+            The population at the start and end of every year is the figure on the <a href={pyramidPath}>{c.name} population pyramid</a> page, from table MYEB4 of the same workbook. This site checked all {checks.populations.toLocaleString("en-GB")} start and end populations for the United Kingdom and Great Britain and found no difference.
+          </li>
           <li>
-            Other changes are {s.short}'s. Its methodology paper says: "{c.view.otherDefinition.text}" (<a href={c.view.otherDefinition.url}>{s.short} methodology paper for the 2025 estimates</a>, section 3, read {c.view.otherDefinition.read}).
+            Each year runs from 1 July to 30 June. The parts add up exactly to the change in population in {rows.length - gapYears.length} of the {rows.length} years{gapYears.length > 0 ? ", and with the difference left by rounding in the others" : ""}.
           </li>
-        )}
-        {gaps.length > 0 && (
-          <li data-pub-gross-net>
-            In {gaps.length === 1 ? "one year" : `${gaps.length} years`} {s.short}'s net figure differs from its moves in minus its moves out:{" "}
-            {gaps.map((g) => `${flowWord(g.flow)} in the year to mid-${g.to} (moves in minus moves out ${signed(g.inMinusOut)}, ${s.short}'s net ${signed(g.net)})`).join("; ")}.{" "}
-            The account and the charts use {s.short}'s net. {s.short} notes: "{s.notes.mayNotSum}"
+          <li>{s.short} notes that "{s.quotedNotes!.comparing.text.replace(/^Comparing mid-year population estimates changes:\s*/, "")}" (sheet {s.quotedNotes!.comparing.sheet}, cell {s.quotedNotes!.comparing.cell}).</li>
+          <li>{s.nextPublication}</li>
+          <li>
+            <a href={c.csvPath} download>Download every year for {c.prose} (CSV)</a>, with the sheet and cell of every figure, or see{" "}
+            <a href={pyramidPath}>the {c.name} population pyramid</a>,{" "}
+            {otherUnion && <><a href={otherUnion.path}>population change for {otherUnion.prose}</a>,{" "}</>}
+            and <a href={CHANGE_HUB_PATH}>population change for England and Wales, Northern Ireland and every council</a>.
           </li>
+          </>
+        ) : (
+          <>
+          <li>
+            Source: {s.publisher}, {s.title}, sheet {s.sheet} of the workbook {s.fileName}, every year from mid-{first.from} to mid-{p.to}.{" "}
+            {s.publishedSentence} Licensed under the <a href={s.licenceUrl}>{s.licence}</a>.{" "}
+            <a href={s.landing} target="_blank" rel="noopener">Source data</a>
+          </li>
+          <li data-pub-correction>
+            {s.short} corrected this table on {s.corrected}, after first publishing it. On its publication page it says: "{s.correctionNotice}" The figures here are from the corrected file.
+          </li>
+          <li data-pub-onspop>
+            The population at the start and end of every year is the same figure ONS gives for {c.name} in its UK edition of the mid-year estimates, the figure on the {isCountry ? "Northern Ireland" : `${c.name}`} pyramid page. This site checked all {checks.populations.toLocaleString("en-GB")} start and end populations across Northern Ireland and its districts and found no difference.
+          </li>
+          <li>
+            Each year runs from 1 July to 30 June. The parts add up exactly to the change in population in every year, using {s.short}'s own other changes: this site checked all {checks.accounts} area-years.
+          </li>
+          {isCountry ? (
+            <li data-pub-not-summed>
+              Moves within Northern Ireland are moves between its districts. {s.short}'s Northern Ireland row counts none: "{c.view.internalDefinition!.text}" So for Northern Ireland as a whole this page shows moves to and from the rest of the UK and the rest of the world only. The districts' own totals of moves in and out ({notSummedKeys.map((k) => `"${labelOf(c, k)}"`).join(", ")}) include moves between districts, so they add up to more than Northern Ireland's; this page gives {s.short}'s Northern Ireland row.
+            </li>
+          ) : (
+            <li>
+              Moves within Northern Ireland are moves to or from another of its districts. {s.short}: "{c.view.internalDefinition!.text}"
+            </li>
+          )}
+          {isCountry ? (
+            <li>For Northern Ireland, {s.short}'s other changes equal the sum of its districts' other changes in every year.</li>
+          ) : (
+            <li>
+              Other changes are {s.short}'s. Its methodology paper says: "{c.view.otherDefinition!.text}" (<a href={c.view.otherDefinition!.url}>{s.short} methodology paper for the 2025 estimates</a>, section 3, read {c.view.otherDefinition!.read}).
+            </li>
+          )}
+          {gaps.length > 0 && (
+            <li data-pub-gross-net>
+              In {gaps.length === 1 ? "one year" : `${gaps.length} years`} {s.short}'s net figure differs from its moves in minus its moves out:{" "}
+              {gaps.map((g) => `${flowWord(g.flow)} in the year to mid-${g.to} (moves in minus moves out ${signed(g.inMinusOut)}, ${s.short}'s net ${signed(g.net)})`).join("; ")}.{" "}
+              The account and the charts use {s.short}'s net. {s.short} notes: "{s.notes!.mayNotSum}"
+            </li>
+          )}
+          <li>{s.short} on its figures: "{s.notes!.rounded}" and "{s.notes!.precision}"</li>
+          <li>{s.short} on migration: "{s.migrationNote}"</li>
+          <li>
+            These are {s.short}'s categories, which are not the ones ONS uses for England and Wales, so this page has no comparison with England and Wales or with any council there.
+          </li>
+          <li>{s.nextPublication}</li>
+          <li>
+            <a href={c.csvPath} download>Download every year for {c.name} (CSV)</a>, with the sheet and row of every figure, or see{" "}
+            {placePath && <><a href={placePath}>the {c.name} page</a>,{" "}</>}
+            <a href={pyramidPath}>the {c.name} population pyramid</a>
+            {!isCountry && <>{" "}and <a href={country.path}>population change for Northern Ireland</a></>}.
+          </li>
+          </>
         )}
-        <li>{s.short} on its figures: "{s.notes.rounded}" and "{s.notes.precision}"</li>
-        <li>{s.short} on migration: "{s.migrationNote}"</li>
-        <li>
-          These are {s.short}'s categories, which are not the ones ONS uses for England and Wales, so this page has no comparison with England and Wales or with any council there.
-        </li>
-        <li>{s.nextPublication}</li>
-        <li>
-          <a href={c.csvPath} download>Download every year for {c.name} (CSV)</a>, with the sheet and row of every figure, or see{" "}
-          {placePath && <><a href={placePath}>the {c.name} page</a>,{" "}</>}
-          <a href={pyramidPath}>the {c.name} population pyramid</a>
-          {!isCountry && <>{" "}and <a href={country.path}>population change for Northern Ireland</a></>}.
-        </li>
       </ul>
     </section>
 

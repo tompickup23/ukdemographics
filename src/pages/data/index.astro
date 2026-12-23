@@ -56,7 +56,9 @@ const movesFiles = movesCodes()
 // Scotland and Northern Ireland: population and age only, one CSV per council.
 const ukCountries = ukCouncilsByCountry();
 // Population change from each country's own publisher: the country, then its councils A to Z.
-const pubChangeFiles = pubChangeCountryCodes().map((code) => ({ country: pubChangeFor(code), councils: pubChangeCouncils(code) }));
+const pubChangeFiles = pubChangeCountryCodes().map((code) => ({ country: pubChangeFor(code), councils: pubChangeCouncils(code) })).filter((f) => f.councils.length > 0);
+// The United Kingdom and Great Britain, from ONS's table MYEB5: no councils under them here.
+const onsChangeFiles = pubChangeCountryCodes().map(pubChangeFor).filter((c) => c.publisher.id === "ons");
 
 const title = "Download the data";
 const description = `ONS population estimates and Census ethnic groups in CSV for ${PLACE_COUNT} councils in England and Wales; population and age for ${UK_ONLY_COUNCIL_COUNT} in Scotland and Northern Ireland.`;
@@ -162,6 +164,18 @@ const structuredData = [
         </ul>
       </>
     ))}
+  </section>
+
+  <section class="dl-section" aria-labelledby="dl-ons-change">
+    <h2 id="dl-ons-change">Population change: the United Kingdom and Great Britain</h2>
+    <p>
+      One file for each: every figure ONS gives for each year from mid-{onsChangeFiles[0].toYears[0] - 1}, one row each, under ONS's own column name and with its sheet and cell.
+      In the three years in which Scotland's rounded migration leaves the parts short of the change or over it, one more row holds the difference, marked as worked out by this site.
+      Source: {pubSourceLine(onsChangeFiles[0])}. These files have the same columns as the Northern Ireland files.
+    </p>
+    <ul class="dl-places">
+      {onsChangeFiles.map((u) => <li><a href={u.csvPath} download>{u.name}</a></li>)}
+    </ul>
   </section>
 
   <section class="dl-section">

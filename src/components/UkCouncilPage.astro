@@ -30,8 +30,8 @@ import {
   ukCouncil
 } from "../lib/uk-councils";
 import { ukPopulationQuestion } from "../lib/population-question";
-import { ukCouncilsRefused } from "../lib/uk-observed";
-import { hasPubChange, pubChangeFor } from "../lib/publisher-change";
+import { NOT_HELD, hasPubChange, pubChangeFor } from "../lib/publisher-change";
+import { SCOTLAND } from "../lib/areas/registry";
 import { fitDescription } from "../lib/meta-description";
 import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../lib/site";
 
@@ -63,7 +63,6 @@ const changeWords = f.change === 0
   : `${count(Math.abs(f.change))} ${f.change > 0 ? "more" : "fewer"} than at mid-${f.base.year} (${f.change > 0 ? "up" : "down"} ${Math.abs(f.changePct).toFixed(1)}%)`;
 const chartLabel = `Column chart of the population of ${c.name} at 30 June each year from ${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}: ${count(f.base.population)} in ${f.base.year} and ${count(f.latest.population)} in ${f.latest.year}. The axis starts at zero. Source: ${UK_COUNCIL_TOTAL_SOURCE_LINE}.`;
 const bands = Object.keys(BAND_LABELS) as Array<keyof typeof BAND_LABELS>;
-const scotRefused = ukCouncilsRefused["Scotland"];
 const citeYear = UK_COUNCIL_PUBLISHED_ISO?.slice(0, 4) ?? String(PYRAMID_LATEST_YEAR + 1);
 const citation = `UK Demographics (${citeYear}) ${pageTitle.replace(/ \| UK Demographics$/, "")}. Data: ${UK_PYRAMID_SOURCE_DATA.publisher}, Population estimates, detailed time series ${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}, United Kingdom, tables MYEB1 and MYEB3${UK_COUNCIL_PUBLISHED_DAY ? ` (published ${UK_COUNCIL_PUBLISHED_DAY})` : ""}. Available at: ${canonicalUrl} (Accessed: [date]).`;
 const trail = [{ label: "Places", href: "/places/" }, { label: c.name }];
@@ -235,7 +234,7 @@ const structuredData: StructuredDataNode[] = [
         <li>
           <strong>Births, deaths and migration.</strong>
           {isScotland
-            ? ` This site shows them only where ONS's published parts add up exactly to the change in population. For Scotland's councils they do not: in ONS's table MYEB3 the parts miss the change for ${scotRefused.councils === scotRefused.of ? `all ${scotRefused.of}` : `${scotRefused.councils} of ${scotRefused.of}`} councils, in ${scotRefused.councilYears} of ${scotRefused.of * (PYRAMID_LATEST_YEAR - PYRAMID_BASE_YEAR)} council-years.`
+            ? ` ${NOT_HELD[SCOTLAND]}`
             : " ONS publishes them for Northern Ireland's councils in table MYEB3, but this site has no population change page for them yet."}
         </li>
         )}

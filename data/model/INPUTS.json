@@ -730,9 +730,10 @@
       "manifest": "data/raw/manifests/ons_mye_uk_timeseries.json",
       "obtained": "scripts/fetch/fetch-projection-inputs.mjs --dataset ons_mye_uk_timeseries, 12 Dec 2026",
       "usedBy": [
-        "scripts/build/build-uk-observed.mjs"
+        "scripts/build/build-uk-observed.mjs",
+        "scripts/build/build-uk-components.mjs"
       ],
-      "note": "Not a model input. Read for the Scottish and Northern Irish councils and the country rows of the UK observed layer."
+      "note": "Not a model input. Read for the Scottish and Northern Irish councils and the country rows of the UK observed layer, and table MYEB5's United Kingdom and Great Britain rows for their population change pages."
     },
     {
       "id": "ons_internal_migration_2012_2021",

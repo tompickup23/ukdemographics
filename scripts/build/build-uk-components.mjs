@@ -11,13 +11,23 @@
  *   nisra  Northern Ireland Statistics and Research Agency, "Mid-2025 population
  *          estimates: components of population change", sheet Flat, Northern Ireland and
  *          its 11 local government districts (scripts/fetch/fetch-nisra-components.mjs).
+ *   ons    Office for National Statistics, the UK detailed time series (release MYE25UK),
+ *          table MYEB5, the rows for the United Kingdom and Great Britain only. ONS is the
+ *          only publisher of these two accounts. Scotland's migration figures in MYEB5 are
+ *          whole hundreds, so the UK and Great Britain accounts miss the change in
+ *          population by 100 in three years; Tom decided on 23 December 2026 to publish an
+ *          account whose gap is within the publisher's stated rounding, with the gap shown
+ *          as its own line, and to refuse anything larger.
  *   nrs    National Records of Scotland: not built yet. NRS's robots.txt disallows /media
  *          for all agents, so its workbooks are adopted from a browser download
  *          (scripts/fetch/adopt-nrs-components.mjs); a reader goes here once they are held.
  *
  * The file is written only if, for every publisher:
- *   (a) every area's account adds up exactly in every year, with the publisher's own
- *       "other changes": start + births - deaths + net migration + other = end;
+ *   (a) every area's account adds up in every year, with the publisher's own "other
+ *       changes": start + births - deaths + net migration + other = end, exactly for
+ *       NISRA; for ONS's UK and Great Britain rows within 100, and only where the same
+ *       gap is in ONS's Scotland row and every Scottish migration figure is a whole
+ *       hundred. The gap (end minus start and the parts) is written as its own series;
  *   (b) every start and end population equals the figure the site already publishes for
  *       that area and year, from ONS's UK workbook (src/data/live/age-pyramids-uk.json,
  *       table MYEB3 for councils, MYEB4 for countries), so no area has two populations;
@@ -25,6 +35,9 @@
  *       rounding, in every category that is a flow across the country's boundary.
  *       Moves between councils cancel in the country row, so the internal flows and the
  *       gross totals that include them are recorded as not summed, with the differences.
+ *       For ONS, every published cell of the UK row equals England and Wales plus
+ *       Scotland plus Northern Ireland, and of the Great Britain row England and Wales
+ *       plus Scotland, in the same table.
  * It also records where a publisher's gross in minus out differs from its own net.
  *
  *   node scripts/build/build-uk-components.mjs [--check]
@@ -200,11 +213,193 @@ function readNisra() {
 const FIRST_TO = 2012;
 
 // ---------------------------------------------------------------------------------------
+// ONS, table MYEB5 of the UK detailed time series: the UK and Great Britain rows.
+// ---------------------------------------------------------------------------------------
+
+const ONS_CATEGORIES = [
+  // key, ONS's column name stem
+  ["start", "population"],
+  ["births", "births"],
+  ["deaths", "deaths"],
+  ["natural", "natchange"],
+  ["internalNet", "internal_net"],
+  ["internationalIn", "international_in"],
+  ["internationalOut", "international_out"],
+  ["internationalNet", "international_net"],
+  ["other", "other_change"],
+  ["end", "population"]
+];
+const UK = "K02000001";
+const GB = "K03000001";
+const EW = "K04000001";
+const SCOTLAND = "S92000003";
+const NI = "N92000002";
+// Scotland's migration figures in MYEB5 are whole hundreds: the most an account holding
+// them can miss its change by, and the most this build accepts.
+const ONS_ROUNDING = 100;
+
+function readOnsMyeb5() {
+  const manifestFile = "data/raw/manifests/ons_mye_uk_timeseries.json";
+  const input = inputs.inputs.find((i) => i.id === "ons_mye_uk_timeseries");
+  if (!input) throw new Error("INPUTS.json has no input ons_mye_uk_timeseries");
+  const manifest = JSON.parse(readFileSync(path.resolve(manifestFile), "utf8"));
+  if (manifest.current?.fileSha256 !== input.sha256) throw new Error(`${manifestFile} and INPUTS.json name different files`);
+  const bytes = readFileSync(heldPath(inputs, input));
+  const sha = createHash("sha256").update(bytes).digest("hex");
+  if (sha !== input.sha256) throw new Error(`${input.path}: bytes do not match INPUTS.json`);
+  if (ukObserved.source.fileSha256 !== sha) throw new Error("age-pyramids-uk.json was built from another edition of the UK workbook");
+  const wb = XLSX.read(bytes, { sheets: ["Cover sheet", "Contents", "Notes", "MYEB5"] });
+  const ws = (name) => wb.Sheets[name] ?? (() => { throw new Error(`ONS: sheet ${name} missing`); })();
+  const cell = (name, r, c) => ws(name)[XLSX.utils.encode_cell({ r, c })]?.v;
+
+  // The notes this page quotes, found by their number in column A, with the cell of the text.
+  const notesWs = ws("Notes");
+  const notesRange = XLSX.utils.decode_range(notesWs["!ref"]);
+  const note = (n, startsWith) => {
+    for (let r = notesRange.s.r; r <= notesRange.e.r; r++) {
+      if (String(cell("Notes", r, 0) ?? "").trim() !== String(n)) continue;
+      const text = clean(cell("Notes", r, 1));
+      if (!text.startsWith(startsWith)) throw new Error(`ONS: note ${n} does not start "${startsWith}"`);
+      return { number: n, text, sheet: "Notes", cell: XLSX.utils.encode_cell({ r, c: 1 }) };
+    }
+    throw new Error(`ONS: no note ${n}`);
+  };
+  const countryNotSum = note(12, "Inconsistency between country level and aggregated local authority estimates:");
+  const internalMigration = note(13, "Internal migration:");
+  const comparing = note(7, "Comparing mid-year population estimates changes:");
+
+  const cover = XLSX.utils.sheet_to_json(ws("Cover sheet"), { header: 1, defval: null }).map((r) => clean(r[0])).filter(Boolean);
+  const title = String(cell("Cover sheet", 0, 0)).split(/\r?\n/).map((l) => l.trim()).filter(Boolean).join(". ");
+  if (title !== ukObserved.source.title) throw new Error(`ONS: cover title "${title}" is not the one age-pyramids-uk.json gives`);
+  const publishedSentence = cover.find((l) => /originally published/i.test(l));
+  const nextPublication = cover.find((l) => /next publication/i.test(l));
+  const consistentWith = cover.find((l) => /^The estimates contained here are consistent with/i.test(l));
+  if (!publishedSentence || !nextPublication || !consistentWith) throw new Error("ONS: cover sheet sentences missing");
+  const published = /(\d{1,2} [A-Z][a-z]+ \d{4})/.exec(publishedSentence)?.[1];
+  if (!published) throw new Error("ONS: no publication date");
+  const contents = XLSX.utils.sheet_to_json(ws("Contents"), { header: 1, defval: null }).find((r) => clean(r[0]) === "MYEB5");
+  if (!contents) throw new Error("ONS: Contents has no MYEB5");
+
+  // MYEB5: one row per country or union, a column per category and year.
+  const range = XLSX.utils.decode_range(ws("MYEB5")["!ref"]);
+  let headerRow = -1;
+  for (let r = range.s.r; r <= range.s.r + 10 && headerRow < 0; r++) if (clean(cell("MYEB5", r, 0)) === "Code") headerRow = r;
+  if (headerRow < 0) throw new Error("ONS: MYEB5 has no header row");
+  const header = [];
+  for (let c = range.s.c; c <= range.e.c; c++) header[c] = clean(cell("MYEB5", headerRow, c));
+  const colOf = (name) => {
+    const c = header.indexOf(name);
+    if (c < 0) throw new Error(`ONS: MYEB5 has no column ${name}`);
+    return c;
+  };
+  const rowOf = new Map();
+  for (let r = headerRow + 1; r <= range.e.r; r++) {
+    const code = clean(cell("MYEB5", r, 0));
+    if (code) rowOf.set(code, r);
+  }
+  for (const code of [UK, GB, EW, SCOTLAND, NI]) if (!rowOf.has(code)) throw new Error(`ONS: MYEB5 has no row ${code}`);
+  const lastTo = Number(/(\d{4})$/.exec(header.filter(Boolean).at(-1))?.[1]);
+  const tos = [];
+  for (let to = FIRST_TO; to <= lastTo; to++) tos.push(to);
+  const columnFor = (key, stem, to) => `${stem}_${key === "start" ? to - 1 : to}`;
+  const value = (code, column) => cell("MYEB5", rowOf.get(code), colOf(column));
+
+  const areas = {};
+  for (const code of [UK, GB]) {
+    const r = rowOf.get(code);
+    const a = (areas[code] = { sourceName: clean(cell("MYEB5", r, 1)), group: "MYEB5", byYear: {} });
+    for (const to of tos) {
+      const y = (a.byYear[to] = {});
+      for (const [key, stem] of ONS_CATEGORIES) {
+        const column = columnFor(key, stem, to);
+        const v = value(code, column);
+        if (!Number.isInteger(v)) throw new Error(`ONS: MYEB5 ${code} ${column} is ${v}, not a whole number`);
+        y[key] = { value: v, row: r + 1, cell: XLSX.utils.encode_cell({ r, c: colOf(column) }) };
+      }
+      // ONS gives no gross internal moves for the UK or Great Britain: the cells say so.
+      for (const stem of ["internal_in", "internal_out"]) {
+        const v = value(code, `${stem}_${to}`);
+        if (v !== "NO DATA") throw new Error(`ONS: MYEB5 ${code} ${stem}_${to} is ${v}; this build expects "NO DATA"`);
+      }
+    }
+  }
+
+  // (c) for ONS: the unions are the sums of the countries in every published cell.
+  const unionChecks = { cells: 0, failures: 0 };
+  const members = { [UK]: [EW, SCOTLAND, NI], [GB]: [EW, SCOTLAND] };
+  for (const [code, parts] of Object.entries(members)) {
+    for (let c = 2; c < header.length; c++) {
+      if (!header[c]) continue;
+      const u = value(code, header[c]);
+      if (u === "NO DATA") continue;
+      const s = parts.reduce((t, p) => t + value(p, header[c]), 0);
+      unionChecks.cells++;
+      if (s !== u) {
+        unionChecks.failures++;
+        failures.push(`(c) ons ${code} ${header[c]}: ONS gives ${u}, its countries give ${s}`);
+      }
+    }
+  }
+
+  // The reason the rounding is 100: every Scottish migration figure is a whole hundred, and
+  // Scotland's own row misses its change in the same years and by the same amounts.
+  const scotMigration = header.filter((h) => /^(internal|international)_(in|out|net)_\d{4}$/.test(h));
+  const notHundreds = scotMigration.filter((h) => value(SCOTLAND, h) % ONS_ROUNDING !== 0);
+  if (notHundreds.length) failures.push(`(a) ons: Scotland's migration in MYEB5 is not all whole hundreds (${notHundreds.join(", ")}), so a gap of ${ONS_ROUNDING} is not its rounding`);
+  const scotlandGap = Object.fromEntries(tos.map((to) => {
+    const v = (stem) => value(SCOTLAND, `${stem}_${to}`);
+    return [to, value(SCOTLAND, `population_${to}`) - (value(SCOTLAND, `population_${to - 1}`) + v("births") - v("deaths") + v("internal_net") + v("international_net") + v("other_change"))];
+  }));
+
+  return {
+    id: "ons",
+    countryCode: UK,
+    councilPrefix: null,
+    countries: [UK, GB],
+    source: {
+      publisher: "Office for National Statistics",
+      short: "ONS",
+      title: "Population estimates, detailed time series 2011 to 2025, United Kingdom",
+      workbookTitle: title,
+      tableTitle: clean(contents[1]),
+      sheet: "MYEB5",
+      fileName: manifest.current.fileName,
+      fileSha256: sha,
+      sourceUrl: manifest.current.sourceUrl,
+      landing: manifest.landing,
+      licence: "Open Government Licence v3.0",
+      licenceUrl: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      release: ukObserved.source.release,
+      published,
+      publishedSentence,
+      nextPublication,
+      consistentWith,
+      quotedNotes: { countryNotSum, internalMigration, comparing },
+      rounding: ONS_ROUNDING,
+      roundedArea: SCOTLAND,
+      roundedSentence: `Every migration figure for Scotland in table MYEB5, moves in, moves out and net, within the UK and to and from outside it, in every year, is a whole number of hundreds.`
+    },
+    // ONS's own column names, without the year: "population" heads both the start and the end.
+    categories: ONS_CATEGORIES.map(([key, stem]) => ({ key, label: stem })),
+    account: { add: ["births", "internalNet", "internationalNet", "other"], subtract: ["deaths"] },
+    flows: [["internationalIn", "internationalOut", "internationalNet"]],
+    derived: [["natural", ["births"], ["deaths"]]],
+    notSummed: [],
+    countryTolerance: 0,
+    gapTolerance: ONS_ROUNDING,
+    scotlandGap,
+    unionChecks,
+    areas,
+    years: tos
+  };
+}
+
+// ---------------------------------------------------------------------------------------
 // Checks, the same for every publisher.
 // ---------------------------------------------------------------------------------------
 
-const publishers = [readNisra()];
 const failures = [];
+const publishers = [readNisra(), readOnsMyeb5()];
 const out = { publishers: {}, areas: {} };
 const checks = {};
 let years = null;
@@ -217,24 +412,32 @@ for (const p of publishers) {
   if (years && JSON.stringify(years) !== JSON.stringify(ys)) throw new Error(`${p.id}: years differ from the other publishers'`);
   years = ys;
   const keys = p.categories.map((c) => c.key);
-  const c = { accounts: 0, accountFailures: 0, derived: 0, derivedFailures: 0, populations: 0, populationFailures: 0, countrySums: 0, countrySumFailures: 0, notSummed: [], grossNet: [], continuity: 0 };
+  const c = { accounts: 0, accountFailures: 0, derived: 0, derivedFailures: 0, populations: 0, populationFailures: 0, countrySums: 0, countrySumFailures: 0, notSummed: [], grossNet: [], continuity: 0, gaps: [] };
+  if (p.unionChecks) c.unionCells = p.unionChecks.cells, c.unionFailures = p.unionChecks.failures;
 
   const codes = Object.keys(p.areas).sort();
   if (!codes.includes(p.countryCode)) throw new Error(`${p.id}: no country row ${p.countryCode}`);
-  const councils = codes.filter((k) => k.startsWith(p.councilPrefix));
-  const ukCouncils = Object.keys(ukObserved.areas).filter((k) => k.startsWith(p.councilPrefix)).sort();
-  if (JSON.stringify(councils) !== JSON.stringify(ukCouncils)) {
-    throw new Error(`${p.id}: councils ${councils.join(",")} differ from age-pyramids-uk.json's ${ukCouncils.join(",")}`);
+  const countryCodes = p.countries ?? [p.countryCode];
+  // A publisher with no councils here (ONS's UK and Great Britain rows) has only its countries.
+  const councils = p.councilPrefix ? codes.filter((k) => k.startsWith(p.councilPrefix)) : [];
+  if (p.councilPrefix) {
+    const ukCouncils = Object.keys(ukObserved.areas).filter((k) => k.startsWith(p.councilPrefix)).sort();
+    if (JSON.stringify(councils) !== JSON.stringify(ukCouncils)) {
+      throw new Error(`${p.id}: councils ${councils.join(",")} differ from age-pyramids-uk.json's ${ukCouncils.join(",")}`);
+    }
   }
-  if (codes.length !== councils.length + 1) throw new Error(`${p.id}: areas other than the country and its councils: ${codes.join(",")}`);
+  if (codes.length !== councils.length + countryCodes.length) throw new Error(`${p.id}: areas other than the countries and councils: ${codes.join(",")}`);
 
   for (const code of codes) {
     const a = p.areas[code];
-    const ons = code === p.countryCode ? ukObserved.countries[code] : ukObserved.areas[code];
+    const isCountry = countryCodes.includes(code);
+    const ons = isCountry ? ukObserved.countries[code] : ukObserved.areas[code];
     if (!ons) throw new Error(`${p.id}: ${code} is not in age-pyramids-uk.json`);
     if (clean(a.sourceName).toLowerCase() !== ons.name.toLowerCase()) throw new Error(`${p.id}: ${code} is "${a.sourceName}", ONS calls it "${ons.name}"`);
     const values = Object.fromEntries(keys.map((k) => [k, []]));
     const rowsOf = Object.fromEntries(keys.map((k) => [k, []]));
+    const cellsOf = Object.fromEntries(keys.map((k) => [k, []]));
+    const gap = [];
     for (const to of tos) {
       const y = a.byYear[to];
       if (!y) throw new Error(`${p.id}: ${code} has no year to mid-${to}`);
@@ -242,12 +445,19 @@ for (const p of publishers) {
         if (!y[k]) throw new Error(`${p.id}: ${code} to mid-${to} has no ${k}`);
         values[k].push(y[k].value);
         rowsOf[k].push(y[k].row);
+        if (y[k].cell) cellsOf[k].push(y[k].cell);
       }
       const v = (k) => y[k].value;
       // (a) the account.
       const sum = v("start") + p.account.add.reduce((t, k) => t + v(k), 0) - p.account.subtract.reduce((t, k) => t + v(k), 0);
       c.accounts++;
-      if (sum !== v("end")) {
+      const g = v("end") - sum;
+      gap.push(g);
+      // A gap is accepted only within the publisher's stated rounding, and for ONS only where
+      // Scotland's own row has the same gap in the same year.
+      const withinRounding = g !== 0 && p.gapTolerance > 0 && Math.abs(g) <= p.gapTolerance && p.scotlandGap?.[to] === g;
+      if (withinRounding) c.gaps.push({ code, name: ons.name, to, gap: g });
+      else if (g !== 0) {
         c.accountFailures++;
         failures.push(`(a) ${p.id} ${code} to mid-${to}: the parts give ${sum}, the end population is ${v("end")}`);
       }
@@ -279,12 +489,16 @@ for (const p of publishers) {
       c.continuity++;
       if (values.start[i] !== values.end[i - 1]) failures.push(`(a) ${p.id} ${code}: mid-${tos[i] - 1} ends at ${values.end[i - 1]}, the next year starts at ${values.start[i]}`);
     }
-    out.areas[code] = { publisher: p.id, name: ons.name, sourceName: a.sourceName, kind: code === p.countryCode ? "country" : "council", values, rows: rowsOf };
+    out.areas[code] = { publisher: p.id, name: ons.name, sourceName: a.sourceName, kind: isCountry ? "country" : "council", values, rows: rowsOf };
+    if (Object.values(cellsOf).some((x) => x.length)) out.areas[code].cells = cellsOf;
+    // The gap, worked out here as the end population minus the start and the parts: only
+    // for a publisher whose accounts may miss by its rounding. It is not a published figure.
+    if (p.gapTolerance > 0) out.areas[code].gap = gap;
   }
 
   // (c) the councils against the country row.
   const country = out.areas[p.countryCode];
-  for (const k of keys) {
+  for (const k of councils.length ? keys : []) {
     tos.forEach((to, i) => {
       const s = councils.reduce((t, code) => t + out.areas[code].values[k][i], 0);
       const d = s - country.values[k][i];
@@ -300,17 +514,20 @@ for (const p of publishers) {
     });
   }
   // The country row's internal flows are nil: moves between councils stay inside it.
-  for (const k of ["internalIn", "internalOut", "internalNet"]) {
+  // ONS's UK row prints an internal net, which its note 13 explains, so this holds for councils' countries only.
+  if (councils.length) for (const k of ["internalIn", "internalOut", "internalNet"]) {
     if (country.values[k]?.some((v) => v !== 0)) failures.push(`(c) ${p.id}: the country row has internal moves`);
   }
 
-  const { areas: _a, years: _y, ...rest } = p;
+  const { areas: _a, years: _y, unionChecks: _u, ...rest } = p;
   out.publishers[p.id] = { ...rest, councils: councils.length };
   checks[p.id] = c;
   console.log(`${p.id}: (a) ${c.accounts} area-years, ${c.accountFailures} fail; ${c.derived} published totals, ${c.derivedFailures} fail; ${c.continuity} year joins`);
   console.log(`${p.id}: (b) ${c.populations} populations against ONS, ${c.populationFailures} differ`);
   console.log(`${p.id}: (c) ${c.countrySums} country sums within ${p.countryTolerance}, ${c.countrySumFailures} outside; ${c.notSummed.length} not-summed year-categories differ, as expected`);
   console.log(`${p.id}: gross in minus out differs from the published net in ${c.grossNet.length} area-year-flows`);
+  if (p.gapTolerance > 0) console.log(`${p.id}: ${c.gaps.length} area-years miss the change within ${p.gapTolerance}: ${c.gaps.map((g) => `${g.code} ${g.to} ${g.gap}`).join(", ")}`);
+  if (p.unionChecks) console.log(`${p.id}: (c) ${p.unionChecks.cells} union cells against the countries' sum, ${p.unionChecks.failures} differ`);
 }
 
 if (failures.length) {
@@ -321,7 +538,7 @@ if (failures.length) {
 const file = {
   dataset: "population_change_publishers",
   generatedBy: "scripts/build/build-uk-components.mjs",
-  note: "Components of population change from each country's own publisher, as published, for the areas whose parts add up exactly in every year and whose populations equal ONS's UK workbook. values hold the publisher's figures, rows the sheet row of each figure, both one entry per year in toMidYears.",
+  note: "Components of population change from each country's own publisher, as published, for the areas whose parts add up in every year (exactly, or for ONS's UK and Great Britain rows within the 100 to which Scotland's migration is rounded) and whose populations equal ONS's UK workbook. values hold the publisher's figures, rows the sheet row of each figure and cells, where given, its cell; gap, where given, is end minus start and the parts, worked out by this build. Each is one entry per year in toMidYears.",
   years,
   toMidYears: years.slice(1),
   publishers: out.publishers,

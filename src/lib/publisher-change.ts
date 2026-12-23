@@ -1,9 +1,16 @@
 /**
- * Components of population change from each country's own publisher (December 2026):
- * Northern Ireland and its 11 local government districts from NISRA. Scotland is not
+ * Components of population change from each area's own publisher (December 2026):
+ * Northern Ireland and its 11 local government districts from NISRA, and the United
+ * Kingdom and Great Britain from ONS's table MYEB5, their only source. Scotland is not
  * here yet: NRS's robots.txt disallows the folder its workbooks are in, so they wait for a
- * browser download (docs/REFRESH.md). The UK and Great Britain stay refused: ONS's MYEB5
- * is their only source and its parts miss the change by 100 in three years.
+ * browser download (docs/REFRESH.md).
+ *
+ * ONS's UK and Great Britain accounts miss the change in population by 100 in the years to
+ * mid-2012, mid-2017 and mid-2020, because Scotland's migration figures in MYEB5 are whole
+ * hundreds. Tom decided on 23 December 2026 that an account may be published where its gap
+ * is within the publisher's stated rounding, with the gap shown as its own line so the
+ * tables add up; the build refuses anything larger. The gap is worked out by the build
+ * (`gap` on the area), never published as an ONS figure.
  *
  * The figures are read from src/data/live/population-change-publishers.json, built by
  * scripts/build/build-uk-components.mjs, which writes nothing unless (a) every account
@@ -26,6 +33,8 @@ import { slugifyAreaName } from "./site";
 
 type Series = number[];
 
+export interface QuotedNote { number: number; text: string; sheet: string; cell: string }
+
 interface RawPublisher {
   id: string;
   countryCode: string;
@@ -41,23 +50,35 @@ interface RawPublisher {
     fileSha256: string;
     sourceUrl: string;
     landing: string;
-    methodologyUrl: string;
     licence: string;
     licenceUrl: string;
     published: string;
     publishedSentence: string;
-    corrected: string;
-    correctionNotice: string;
     nextPublication: string;
-    notes: { rounded: string; mayNotSum: string; precision: string };
-    migrationNote: string;
     rounding: number;
+    // NISRA only.
+    methodologyUrl?: string;
+    corrected?: string;
+    correctionNotice?: string;
+    notes?: { rounded: string; mayNotSum: string; precision: string };
+    migrationNote?: string;
+    // ONS only.
+    release?: string;
+    tableTitle?: string;
+    consistentWith?: string;
+    quotedNotes?: Record<"countryNotSum" | "internalMigration" | "comparing", QuotedNote>;
+    roundedArea?: string;
+    roundedSentence?: string;
   };
   categories: Array<{ key: string; label: string }>;
   account: { add: string[]; subtract: string[] };
   flows: Array<[string, string, string]>;
   notSummed: string[];
   countryTolerance: number;
+  /** ONS only: the most an account may miss its change by, and only for this reason. */
+  gapTolerance?: number;
+  /** ONS only: the countries this publisher's rows are shown for. */
+  countries?: string[];
 }
 interface RawArea {
   publisher: string;
@@ -66,6 +87,10 @@ interface RawArea {
   kind: "country" | "council";
   values: Record<string, Series>;
   rows: Record<string, number[]>;
+  /** ONS only: the cell of each figure. */
+  cells?: Record<string, string[]>;
+  /** ONS only: end minus start and the parts, worked out by the build. */
+  gap?: Series;
 }
 interface GrossNet { code: string; name: string; to: number; flow: string; inMinusOut: number; net: number }
 interface RawChecks {
@@ -73,6 +98,9 @@ interface RawChecks {
   countrySums: number; countrySumFailures: number;
   notSummed: Array<{ key: string; to: number; councils: number; country: number }>;
   grossNet: GrossNet[];
+  gaps: Array<{ code: string; name: string; to: number; gap: number }>;
+  unionCells?: number;
+  unionFailures?: number;
 }
 
 const data = raw as unknown as {
@@ -94,9 +122,9 @@ export const PUB_LATEST_YEAR = data.years[data.years.length - 1];
 // ---------------------------------------------------------------------------
 
 export interface FlowView {
-  /** The publisher's keys for moves in, moves out and its net. */
-  in: string;
-  out: string;
+  /** The publisher's keys for moves in, moves out and its net; null where it gives only the net. */
+  in: string | null;
+  out: string | null;
   net: string;
   /** "Moves between districts, net": the chart and table label. */
   label: string;
@@ -117,9 +145,9 @@ export interface PublisherView {
   councilWords: string;
   flows: FlowView[];
   /** The publisher's own words for what its other changes are, with where they come from. */
-  otherDefinition: { text: string; url: string; read: string; appliesTo: "councils" | "all" };
+  otherDefinition?: { text: string; url: string; read: string; appliesTo: "councils" | "all" };
   /** The publisher's own words for what its internal moves are. */
-  internalDefinition: { text: string; url: string; read: string };
+  internalDefinition?: { text: string; url: string; read: string };
 }
 
 export const PUBLISHER_VIEWS: Record<string, PublisherView> = {
@@ -148,10 +176,25 @@ export const PUBLISHER_VIEWS: Record<string, PublisherView> = {
   }
 };
 
+PUBLISHER_VIEWS.ons = {
+  country: "the United Kingdom",
+  councilWord: "council",
+  councilWords: "councils",
+  flows: [
+    // ONS gives only the net for the UK and Great Britain: its moves in and out read "NO DATA".
+    { in: null, out: null, net: "internalNet", label: "Moves within the UK, net", noun: "internal migration", from: "from elsewhere in the UK", to: "to elsewhere in the UK", councilsOnly: false },
+    { in: "internationalIn", out: "internationalOut", net: "internationalNet", label: "Moves to and from outside the UK, net", noun: "international migration", from: "from outside the UK", to: "to outside the UK", councilsOnly: false }
+  ]
+};
+
+/** The line for the gap left by rounding, in tables, charts and the CSV. */
+export const GAP_LABEL = "Difference left by rounding";
+export const GAP_KEY = "rounding_difference";
+
 /** Countries whose publisher's components this site does not hold, and why, in the page's words. */
 export const NOT_HELD: Record<string, string> = {
   S92000003:
-    "National Records of Scotland publishes births, deaths and migration for Scotland and its council areas in tables that add up, but its website asks automated programs not to fetch them, so this site does not hold them yet.",
+    "National Records of Scotland publishes births, deaths and migration for Scotland and its council areas in its own tables, but its website asks automated programs not to fetch them, so this site does not hold them yet.",
 };
 
 // ---------------------------------------------------------------------------
@@ -161,12 +204,17 @@ export const NOT_HELD: Record<string, string> = {
 export interface PubChange {
   code: string;
   name: string;
+  /** The name in running text: "the United Kingdom", as on its pyramid page. */
+  prose: string;
   slug: string;
   kind: "country" | "council";
   publisher: RawPublisher;
   view: PublisherView;
   values: Record<string, Series>;
   rows: Record<string, number[]>;
+  cells: Record<string, string[]> | null;
+  /** End minus start and the parts, each year; null where the accounts add up exactly. */
+  gap: Series | null;
   /** One entry per year: the twelve months to mid-`to`. */
   toYears: number[];
   path: string;
@@ -191,16 +239,20 @@ export function pubChangeFor(code: string): PubChange {
   return {
     code,
     name: a.name,
+    prose: code === "K02000001" ? `the ${a.name}` : a.name,
     slug: slugifyAreaName(a.name),
     kind: a.kind,
     publisher,
     view,
     values: a.values,
     rows: a.rows,
+    cells: a.cells ?? null,
+    gap: a.gap ?? null,
     toYears: data.toMidYears,
     path: pubChangePath(a.name),
     csvPath: pubChangeCsvPath(a.name),
-    countryCode: publisher.countryCode,
+    // A country is its own country: the UK and Great Britain are both ONS's.
+    countryCode: a.kind === "country" ? code : publisher.countryCode,
   };
 }
 
@@ -237,8 +289,10 @@ export interface PubParts {
   deaths: number;
   natural: number;
   other: number;
+  /** End minus start and the parts: 0 unless the publisher's rounding leaves a gap. */
+  gap: number;
   change: number;
-  flows: Array<{ view: FlowView; in: number; out: number; net: number; publishedNet: boolean }>;
+  flows: Array<{ view: FlowView; in: number | null; out: number | null; net: number; publishedNet: boolean }>;
 }
 
 export function partsFor(c: PubChange, to: number): PubParts {
@@ -258,17 +312,28 @@ export function partsFor(c: PubChange, to: number): PubParts {
     deaths: v("deaths"),
     natural: v("births") - v("deaths"),
     other: v("other"),
+    gap: c.gap ? c.gap[i] : 0,
     change: v("end") - v("start"),
-    flows: flowsFor(c).map((f) => ({ view: f, in: v(f.in), out: v(f.out), net: v(f.net), publishedNet: v(f.in) - v(f.out) !== v(f.net) }))
+    flows: flowsFor(c).map((f) => {
+      const inV = f.in ? v(f.in) : null;
+      const outV = f.out ? v(f.out) : null;
+      return { view: f, in: inV, out: outV, net: v(f.net), publishedNet: inV !== null && outV !== null && inV - outV !== v(f.net) };
+    })
   };
+  if (p.gap !== 0 && Math.abs(p.gap) > c.publisher.source.rounding) throw new Error(`${c.code}: gap ${p.gap} to mid-${to} is more than the publisher's rounding`);
   // The build refused any account that does not add up, so this cannot fail on built data.
-  const sum = p.natural + p.flows.reduce((t, f) => t + f.net, 0) + p.other;
+  const sum = p.natural + p.flows.reduce((t, f) => t + f.net, 0) + p.other + p.gap;
   if (sum !== p.change) throw new Error(`${c.code}: parts to mid-${to} do not add up`);
   return p;
 }
 
 export const pubYearParts = (c: PubChange): PubParts[] => c.toYears.map((to) => partsFor(c, to));
 export const pubLatestParts = (c: PubChange): PubParts => partsFor(c, c.toYears[c.toYears.length - 1]);
+
+/** The years in which the publisher's parts miss the change, and by how much. */
+export function roundingGaps(c: PubChange): Array<{ to: number; gap: number }> {
+  return c.gap ? c.toYears.map((to, i) => ({ to, gap: c.gap![i] })).filter((g) => g.gap !== 0) : [];
+}
 
 /** Every year in which the publisher's net differs from its moves in minus out, for this area. */
 export function grossNetGaps(c: PubChange): GrossNet[] {
@@ -294,14 +359,19 @@ function movement(p: { start: number; end: number; change: number }, name: strin
 /** The sentences for one year, in the order the chart reads. */
 export function pubYearSentences(c: PubChange, p: PubParts = pubLatestParts(c)): string[] {
   const out = [
-    `Between mid-${p.from} and mid-${p.to} ${movement(p, c.name)}, ${c.publisher.source.short} estimates.`,
+    `Between mid-${p.from} and mid-${p.to} ${movement(p, c.prose)}, ${c.publisher.source.short} estimates.`,
     `There were ${count(p.births)} births and ${count(p.deaths)} deaths, so ${naturalWords(p)}.`
   ];
   for (const f of p.flows) {
+    if (f.in === null || f.out === null) {
+      out.push(`${c.publisher.source.short} gives ${f.view.noun} only as a net figure: ${netWords(f.net)}.`);
+      continue;
+    }
     const gap = f.publishedNet ? `; ${c.publisher.source.short} gives the net as ${signed(f.net)}, which differs from moves in minus moves out` : "";
-    out.push(`There were ${count(f.in)} moves into ${c.name} ${f.view.from} and ${count(f.out)} moves out ${f.view.to}, ${netWords(f.net)}${gap}.`);
+    out.push(`There were ${count(f.in)} moves into ${c.prose} ${f.view.from} and ${count(f.out)} moves out ${f.view.to}, ${netWords(f.net)}${gap}.`);
   }
   out.push(otherWords(p.other));
+  if (p.gap !== 0) out.push(`Rounding left a difference of ${signed(p.gap)} between the parts and the change.`);
   return out;
 }
 
@@ -313,11 +383,13 @@ export function pubSpanSentences(c: PubChange): string[] {
   const total = (f: (p: PubParts) => number) => rows.reduce((t, p) => t + f(p), 0);
   const natural = total((p) => p.natural);
   const other = total((p) => p.other);
+  const gap = total((p) => p.gap);
   const change = last.end - first.start;
   const net = (v: number) => (v > 0 ? `added ${count(v)}` : v < 0 ? `took away ${count(-v)}` : "made no difference");
   const parts = [...flowsFor(c).map((f, i) => `${f.noun} ${net(total((p) => p.flows[i].net))}`), `other changes ${net(other)}`];
+  if (gap !== 0) parts.push(`the difference left by rounding ${net(gap)}`);
   return [
-    `From mid-${first.from} to mid-${last.to} ${movement({ start: first.start, end: last.end, change }, c.name)}.`,
+    `From mid-${first.from} to mid-${last.to} ${movement({ start: first.start, end: last.end, change }, c.prose)}.`,
     `Over those ${last.to - first.from} years ${naturalWords({ natural })}, ${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}.`
   ];
 }
@@ -330,11 +402,15 @@ const PAD = CHART_PAD;
 
 /** "NISRA, Mid-2025 population estimates: components of population change, sheet Flat, corrected 17 December 2026". */
 export const pubSourceLine = (c: PubChange) =>
-  `${c.publisher.source.short}, ${c.publisher.source.title}, sheet ${c.publisher.source.sheet}, published ${c.publisher.source.published}, corrected ${c.publisher.source.corrected}`;
+  `${c.publisher.source.short}, ${c.publisher.source.title}, ${tableWord(c)} ${c.publisher.source.sheet}, published ${c.publisher.source.published}${c.publisher.source.corrected ? `, corrected ${c.publisher.source.corrected}` : ""}`;
+
+/** NISRA calls its sheet a sheet; ONS calls MYEB5 a table. */
+const tableWord = (c: PubChange) => (c.publisher.id === "ons" ? "table" : "sheet");
 
 /** The source under a chart, wrapped by measured width; returns the y below the last line. */
 function sourceLines(k: Canvas, c: PubChange, y: number, tail = ""): number {
-  const words = `Source: ${c.publisher.source.short}, ${c.publisher.source.title}, sheet ${c.publisher.source.sheet}, corrected ${c.publisher.source.corrected}.${tail}`.split(" ");
+  const s = c.publisher.source;
+  const words = `Source: ${s.short}, ${s.title}, ${tableWord(c)} ${s.sheet}, ${s.corrected ? `corrected ${s.corrected}` : `published ${s.published}`}.${tail}`.split(" ");
   const room = CHART_WIDTH - 2 * PAD;
   let line = "";
   for (const w of words) {
@@ -351,14 +427,19 @@ function sourceLines(k: Canvas, c: PubChange, y: number, tail = ""): number {
 
 export interface LedgerRow { key: string; label: string; value: (p: PubParts) => number }
 
-/** Births, deaths, each net flow and other changes, as the ledger and its table give them. */
-export function ledgerRows(c: PubChange): LedgerRow[] {
-  return [
-    { key: "births", label: "Births", value: (p) => p.births },
-    { key: "deaths", label: "Deaths", value: (p) => -p.deaths },
-    ...flowsFor(c).map((f, i) => ({ key: f.net, label: f.label, value: (p: PubParts) => p.flows[i].net })),
-    { key: "other", label: "Other changes", value: (p) => p.other }
+/**
+ * Births, deaths, each net flow and other changes, as the ledger and its table give them,
+ * and the difference left by rounding where the year has one.
+ */
+export function ledgerRows(c: PubChange, p?: PubParts): LedgerRow[] {
+  const rows: LedgerRow[] = [
+    { key: "births", label: "Births", value: (x) => x.births },
+    { key: "deaths", label: "Deaths", value: (x) => -x.deaths },
+    ...flowsFor(c).map((f, i) => ({ key: f.net, label: f.label, value: (x: PubParts) => x.flows[i].net })),
+    { key: "other", label: "Other changes", value: (x) => x.other }
   ];
+  if (p && p.gap !== 0) rows.push({ key: GAP_KEY, label: GAP_LABEL, value: (x) => x.gap });
+  return rows;
 }
 
 export function renderPubYearSvg(c: PubChange, p: PubParts = pubLatestParts(c), id = "pc-year"): Drawn {
@@ -378,7 +459,7 @@ export function renderPubYearSvg(c: PubChange, p: PubParts = pubLatestParts(c), 
   k.line(PAD, y, CHART_WIDTH - PAD, y, "pc-rule", CHANGE_INK.grid);
   y += 6;
 
-  const rows = ledgerRows(c);
+  const rows = ledgerRows(c, p);
   const values = [...rows.map((r) => r.value(p)), p.change];
   const pos = Math.max(0, ...values);
   const neg = Math.max(0, ...values.map((v) => -v));
@@ -470,7 +551,7 @@ export function renderPubYearsSvg(c: PubChange, id = "pc-years"): Drawn {
   y += 10;
   const height = sourceLines(k, c, y, " Each year runs to 30 June.") + 11;
   const title = `${c.name}: components of population change in each year from mid-${rows[0].from} to mid-${lastTo}`;
-  const alt = `${panels.length} panels of columns on one scale, one column for each year to mid-${rows[0].to} through mid-${lastTo}: ${panels.map((p) => p.label.toLowerCase()).join(", ")}. Every value is in the tables below the chart. Source: ${pubSourceLine(c)}.`;
+  const alt = `${panels.length} panels of columns on one scale, one column for each year to mid-${rows[0].to} through mid-${lastTo}: ${panels.map((p) => p.label.charAt(0).toLowerCase() + p.label.slice(1)).join(", ")}. Every value is in the tables below the chart. Source: ${pubSourceLine(c)}.`;
   return { svg: wrapSvg(id, title, alt, height, k, "pc-years"), width: CHART_WIDTH, height, texts: k.texts, marks: k.marks, alt };
 }
 
@@ -482,11 +563,16 @@ export const PUB_CSV_COLUMNS = ["area_code", "area_name", "from_mid_year", "to_m
 export type PubCsvRow = Record<(typeof PUB_CSV_COLUMNS)[number], string | number>;
 export const pubSourceId = (c: PubChange) => `${c.publisher.id}-components`;
 
-/** Every figure the publisher gives for the area, one row each, with its sheet and row. */
+/**
+ * Every figure the publisher gives for the area, one row each, with its sheet and row (and
+ * cell, for ONS). Where rounding leaves a gap, one more row that year holds it, marked as
+ * worked out here.
+ */
 export function pubCsvRows(c: PubChange): PubCsvRow[] {
   const out: PubCsvRow[] = [];
   c.toYears.forEach((to, i) => {
     for (const cat of c.publisher.categories) {
+      const cell = c.cells?.[cat.key]?.[i];
       out.push({
         area_code: c.code,
         area_name: c.name,
@@ -497,7 +583,21 @@ export function pubCsvRows(c: PubChange): PubCsvRow[] {
         value: c.values[cat.key][i],
         unit: "persons",
         source_id: pubSourceId(c),
-        source_locator: `file=${c.publisher.source.fileName};sheet=${c.publisher.source.sheet};row=${c.rows[cat.key][i]}`
+        source_locator: `file=${c.publisher.source.fileName};sheet=${c.publisher.source.sheet};row=${c.rows[cat.key][i]}${cell ? `;cell=${cell}` : ""}`
+      });
+    }
+    if (c.gap && c.gap[i] !== 0) {
+      out.push({
+        area_code: c.code,
+        area_name: c.name,
+        from_mid_year: to - 1,
+        to_mid_year: to,
+        category: GAP_KEY,
+        publisher_category: "",
+        value: c.gap[i],
+        unit: "persons",
+        source_id: pubSourceId(c),
+        source_locator: `worked out by UK Demographics: population at the end minus population at the start and the parts, from file=${c.publisher.source.fileName};sheet=${c.publisher.source.sheet};row=${c.rows.end[i]}; not a figure ${c.publisher.source.short} publishes`
       });
     }
   });
@@ -506,19 +606,33 @@ export function pubCsvRows(c: PubChange): PubCsvRow[] {
 
 export function pubCitation(c: PubChange, opts: { title: string; url: string }): string {
   const s = c.publisher.source;
-  return `UK Demographics (${s.corrected.slice(-4)}) ${opts.title}. Data: ${s.publisher}, ${s.title}, sheet ${s.sheet} (published ${s.published}, corrected ${s.corrected}). Available at: ${opts.url} (Accessed: [date]).`;
+  const date = s.corrected ?? s.published;
+  return `UK Demographics (${date.slice(-4)}) ${opts.title}. Data: ${s.publisher}, ${s.title}, ${tableWord(c)} ${s.sheet} (published ${s.published}${s.corrected ? `, corrected ${s.corrected}` : ""}). Available at: ${opts.url} (Accessed: [date]).`;
 }
 
-/** ISO date of the publisher's correction, for the sitemap and schema. */
+/** ISO date of the publisher's correction, or of its publication where it made none, for the sitemap and schema. */
 export function pubSourceIso(c: PubChange): string {
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  const m = /^(\d{1,2}) ([A-Z][a-z]+) (\d{4})$/.exec(c.publisher.source.corrected);
-  if (!m || MONTHS.indexOf(m[2]) < 0) throw new Error(`${c.code}: cannot read the date ${c.publisher.source.corrected}`);
+  const date = c.publisher.source.corrected ?? c.publisher.source.published;
+  const m = /^(\d{1,2}) ([A-Z][a-z]+) (\d{4})$/.exec(date);
+  if (!m || MONTHS.indexOf(m[2]) < 0) throw new Error(`${c.code}: cannot read the date ${date}`);
   return `${m[3]}-${String(MONTHS.indexOf(m[2]) + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}`;
 }
 
-/** The latest correction date of any publisher held here, for the sitemap. */
-export const PUB_CHANGE_ISO: string = pubChangeCountryCodes()
-  .map((code) => pubSourceIso(pubChangeFor(code)))
-  .sort()
-  .at(-1)!;
+/** The latest correction date of a publisher's countries, for the sitemap: each publisher's pages are dated apart. */
+export const pubChangeIsoFor = (publisherId: string): string =>
+  pubChangeCountryCodes()
+    .map(pubChangeFor)
+    .filter((c) => c.publisher.id === publisherId)
+    .map(pubSourceIso)
+    .sort()
+    .at(-1)!;
+
+/** NISRA's pages: Northern Ireland and its districts. */
+export const PUB_CHANGE_ISO: string = pubChangeIsoFor("nisra");
+/** ONS's pages: the United Kingdom and Great Britain. */
+export const ONS_CHANGE_ISO: string = pubChangeIsoFor("ons");
+
+/** The paths of one publisher's pages, in code order. */
+export const pubChangePathsFor = (publisherId: string): string[] =>
+  pubChangeCodes().map(pubChangeFor).filter((c) => c.publisher.id === publisherId).map((c) => c.path);
