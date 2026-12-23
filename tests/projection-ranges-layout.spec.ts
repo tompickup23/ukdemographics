@@ -99,18 +99,19 @@ test.describe("projection ranges", () => {
     }
   }
 
-  test("the place CSV carries low and high for 2031 and 2041, and 2051 with none", async ({ request }, testInfo) => {
+  test("the place CSV carries low and high for 2031 and 2041, and 2051 and 2061 with none", async ({ request }, testInfo) => {
     test.skip(!testInfo.project.name.startsWith("mobile"), "one check is enough");
     const read = async (slug: string) => (await (await request.get(`/data/places/${slug}.csv`)).text()).trim().split("\n");
     const header = (lines: string[]) => lines[0].split(",");
     const burnley = await read("burnley");
     expect(header(burnley).slice(-2)).toEqual(["low", "high"]);
-    // The ranged rows are 2031 and 2041; the six 2051 rows give the central share only.
-    const projected = (lines: string[]) => lines.filter((l) => l.includes(",projected_ethnic_group_share,") && !l.includes(",2051 projection,"));
+    // The ranged rows are 2031 and 2041; the six 2051 rows and six 2061 rows give the central share only.
+    const centralOnly = (l: string) => l.includes(",2051 projection,") || l.includes(",2061 projection,");
+    const projected = (lines: string[]) => lines.filter((l) => l.includes(",projected_ethnic_group_share,") && !centralOnly(l));
     const ranged = projected(burnley);
     expect(ranged).toHaveLength(12);
-    const central = burnley.filter((l) => l.includes(",2051 projection,"));
-    expect(central).toHaveLength(6);
+    const central = burnley.filter(centralOnly);
+    expect(central).toHaveLength(12);
     for (const l of central) expect(l).toMatch(/stratum=rest;level=none;range=none,,$/);
     // Only 2031 states a level; 2041 is an assumption with none.
     for (const l of ranged) expect(l).toMatch(/,(2031 projection,.*stratum=rest;level=80|2041 projection,.*stratum=rest;level=none)(;low=floor)?,\d+(\.\d+)?,\d+(\.\d+)?$/);
