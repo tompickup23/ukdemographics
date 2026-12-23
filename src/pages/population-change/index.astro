@@ -40,6 +40,12 @@ const councils = changeCodes()
   .map((code) => ({ name: changeFor(code)!.name, href: changePath(changeOnsName(code)!) }))
   .sort((a, b) => a.name.localeCompare(b.name));
 const letters = [...new Set(councils.map((c) => c.name[0].toUpperCase()))];
+// Northern Ireland and its districts, from NISRA: listed apart below, and found by the finder too.
+const pubLinks = [
+  { name: pubCountry.name, href: pubCountry.path },
+  ...pubChangeCouncils(pubCountry.code).map((c) => ({ name: c.name, href: c.path }))
+];
+const findable = [...councils, ...pubLinks].sort((a, b) => a.name.localeCompare(b.name));
 const span = `${CHANGE_BASE_YEAR} to ${CHANGE_LATEST_YEAR}`;
 const pageTitle = `Population change: births, deaths and migration, ${span} | UK Demographics`;
 const description = fitDescription([
@@ -86,7 +92,7 @@ const structuredData: StructuredDataNode[] = [
       <label for="change-council">Find a council</label>
       <input id="change-council" type="search" list="change-councils" autocomplete="off" placeholder="Start typing a council name" />
       <datalist id="change-councils">
-        {councils.map((c) => <option value={c.name} data-href={c.href} />)}
+        {findable.map((c) => <option value={c.name} data-href={c.href} />)}
       </datalist>
       <button type="submit">Open its page</button>
       <p class="change-find-status" role="status" aria-live="polite" data-change-find-status></p>
@@ -150,10 +156,11 @@ const structuredData: StructuredDataNode[] = [
     <section class="change-list" aria-labelledby="change-pub-heading" data-pub-change-links>
       <h2 id="change-pub-heading">Northern Ireland</h2>
       <p class="change-how">From {pubCountry.publisher.source.short}'s own tables, with its own categories of migration, so these pages are not set beside England and Wales.</p>
-      <ul>
-        <li><a href={pubCountry.path}>{pubCountry.name}</a></li>
-        {pubChangeCouncils(pubCountry.code).map((c) => <li><a href={c.path}>{c.name}</a></li>)}
-      </ul>
+      <div class="change-letter">
+        <ul>
+          {pubLinks.map((c) => <li><a href={c.href}>{c.name}</a></li>)}
+        </ul>
+      </div>
     </section>
 
     <section class="change-list" aria-labelledby="change-list-heading">

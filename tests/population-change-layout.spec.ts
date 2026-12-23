@@ -118,6 +118,12 @@ test.describe("population change", () => {
     await page.getByLabel("Find a council").fill("Burnley");
     await page.getByRole("button", { name: "Open its page" }).click();
     await expect(page).toHaveURL(/\/places\/burnley\/population-change\/$/);
+    // Northern Ireland and its 11 districts are listed apart, and the finder finds them too.
+    await page.goto(HUB, { waitUntil: "networkidle" });
+    await expect(page.locator("[data-pub-change-links] a")).toHaveCount(12);
+    await page.getByLabel("Find a council").fill("Belfast");
+    await page.getByRole("button", { name: "Open its page" }).click();
+    await expect(page).toHaveURL(/\/places\/belfast\/population-change\/$/);
   });
 
   test("the download holds every year the page tables", async ({ page, request }) => {
