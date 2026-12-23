@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CENTRAL_ONLY_YEAR, COLUMNS, SOURCES, placeCodes, placeCsvPath, placeRows, toCsv } from "../src/lib/place-downloads";
+import { CENTRAL_ONLY_YEARS, COLUMNS, SOURCES, placeCodes, placeCsvPath, placeRows, toCsv } from "../src/lib/place-downloads";
 import { publishableValue } from "../src/lib/projection-plausibility";
 import { RANGE_GROUPS } from "../src/lib/projection-ranges";
 import { PLACE_COUNT } from "../src/lib/coverage";
@@ -27,11 +27,11 @@ describe("place CSV downloads", () => {
       for (const r of rows) {
         if (r.measure === "projected_ethnic_group_share") {
           // The one projection: 2031 and 2041, each with its range (src/lib/projection-ranges.ts),
-          // and the central 2051 share the place page shows, with no range.
+          // and the central 2051 and 2061 shares the place page shows, with no range.
           expect(r.source_id).toBe("ukd-projection-ranges");
-          expect(["2031 projection", "2041 projection", "2051 projection"]).toContain(r.period);
+          expect(["2031 projection", "2041 projection", "2051 projection", "2061 projection"]).toContain(r.period);
           const { low, high } = r as typeof r & { low?: number; high?: number };
-          if (r.period === "2051 projection") {
+          if (r.period === "2051 projection" || r.period === "2061 projection") {
             expect(low).toBeUndefined();
             expect(high).toBeUndefined();
             expect(String(r.source_locator)).toMatch(/;level=none;range=none$/);
@@ -61,22 +61,27 @@ describe("place CSV downloads", () => {
     }
   });
 
-  it("gives the central 2051 share for six groups wherever the place page shows 2051, and only there", () => {
+  it("gives the central 2051 and 2061 shares for six groups wherever the place page shows that year, and only there", () => {
     const areas = (rawProjections as unknown as { areas: Record<string, Parameters<typeof publishableValue>[0] & { projections: Record<string, Record<string, number>> }> }).areas;
-    let withheld = 0;
-    for (const code of placeCodes()) {
-      const rows = placeRows(code).filter((r) => r.period === `${CENTRAL_ONLY_YEAR} projection`);
-      const shown = publishableValue(areas[code], CENTRAL_ONLY_YEAR, areas[code].projections[String(CENTRAL_ONLY_YEAR)]?.white_british);
-      if (shown == null) {
-        withheld++;
-        expect(rows, code).toEqual([]);
-        continue;
+    const withheld: Record<number, number> = {};
+    for (const year of CENTRAL_ONLY_YEARS) {
+      withheld[year] = 0;
+      for (const code of placeCodes()) {
+        const rows = placeRows(code).filter((r) => r.period === `${year} projection`);
+        const shown = publishableValue(areas[code], year, areas[code].projections[String(year)]?.white_british);
+        if (shown == null) {
+          withheld[year]++;
+          expect(rows, `${code} ${year}`).toEqual([]);
+          continue;
+        }
+        expect(rows.map((r) => r.value)).toEqual(RANGE_GROUPS.map((g) => areas[code].projections[String(year)][g]));
+        expect(rows.find((r) => r.category === "White British")?.value).toBe(shown);
       }
-      expect(rows.map((r) => r.value)).toEqual(RANGE_GROUPS.map((g) => areas[code].projections[String(CENTRAL_ONLY_YEAR)][g]));
-      expect(rows.find((r) => r.category === "White British")?.value).toBe(shown);
     }
-    // Barnet, Enfield, Hackney and Haringey on model v8.1.
-    expect(withheld).toBe(4);
+    // Model v8.1: 2051 is withheld for Barnet, Enfield, Hackney and Haringey; 2061 for
+    // those four and Brent, Camden, Dartford, Ealing, Harrow, Hounslow, Islington,
+    // Lambeth, Southwark and Swindon.
+    expect(withheld).toEqual({ 2051: 4, 2061: 14 });
   });
 
   it("writes no dashes and no unquoted commas", () => {
