@@ -923,6 +923,26 @@
         "scripts/build/build-life-expectancy.mjs"
       ],
       "note": "Not a model input. Table 1 is read for life expectancy at birth and at 65 by sex, with 95% confidence intervals, for 2023 to 2025. ONS calls this edition provisional and says the final dataset follows in January 2027."
+    },
+    {
+      "id": "nisra_components_2025",
+      "path": "data/raw/nisra_components/MYE25-COC_NI_LGD_REVISED.xlsx",
+      "store": "ukd",
+      "storePath": "raw/nisra_components/MYE25-COC_NI_LGD_REVISED.xlsx",
+      "sha256": "973f73119258f503f04409337f88bf2c4ab6f1a39116292c25ecaca1bad51fde",
+      "bytes": 365145,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "Mid-2025 population estimates: components of population change, Northern Ireland and local government districts, mid-2001 to mid-2025 (published 24 September 2026, corrected 17 December 2026)",
+      "edition": "Mid-2025, as corrected on 17 December 2026",
+      "sourceUrl": "https://www.nisra.gov.uk/system/files/statistics/2026-12/MYE25-COC_NI_LGD_REVISED.xlsx",
+      "manifest": "data/raw/manifests/nisra_components.json",
+      "obtained": "scripts/fetch/fetch-nisra-components.mjs, 23 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-uk-components.mjs"
+      ],
+      "note": "Not a model input. Read for the Northern Ireland population change pages."
     }
   ]
 }
