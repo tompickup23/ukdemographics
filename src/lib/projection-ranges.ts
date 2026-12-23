@@ -285,7 +285,7 @@ export function projectionRangesSource(meta: RangesMeta) {
       "The 2041 range is the same rule taken twice as far, an assumption with no stated level. " +
       `London boroughs carry a range calibrated on the ${london.areas} ${london.calibratedOn} with no stated level in either year: the back-test missed London by more and cannot support one. ` +
       `Where low is 0 and source_locator carries ${CSV_FLOOR_MARK}, the range as worked out went below zero and is cut at 0: read it as up to the high figure. ` +
-      "The 2051 rows give the central share only, as the place page does: no range is published past 2041, so low and high are empty and source_locator carries range=none. Councils whose page withholds 2051 have no 2051 row. " +
+      "The 2051 and 2061 rows give the central share only, as the place page does: no range is published past 2041, so low and high are empty and source_locator carries range=none. A council whose page withholds 2051 or 2061 has no row for that year. " +
       "Modelled figures, not observed ones."
   };
 }

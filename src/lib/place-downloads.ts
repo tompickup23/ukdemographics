@@ -11,7 +11,8 @@
  *
  * The one exception (src/lib/projection-ranges.ts): the model's projected share for each
  * group in 2031 and 2041 with its low and high, in two extra columns that only those rows
- * fill, and the central share for 2051, as the place page shows it, with those columns empty.
+ * fill, and the central share for 2051 and 2061, as the place page shows them, with those
+ * columns empty.
  */
 import rawProjections from "../data/live/ethnic-projections.json";
 import rawMye from "../data/live/population-estimates.json";
@@ -117,8 +118,8 @@ export const SOURCES: DownloadSource[] = [
 export const COLUMNS = ["area_code", "area_name", "measure", "category", "period", "value", "unit", "source_id", "source_locator"] as const;
 export type DownloadRow = Record<(typeof COLUMNS)[number], string | number>;
 
-/** The one projected year a place CSV gives as a central figure only, with no range. */
-export const CENTRAL_ONLY_YEAR = 2051;
+/** The projected years a place CSV gives as a central figure only, with no range. */
+export const CENTRAL_ONLY_YEARS = [2051, 2061] as const;
 
 /** The range columns. */
 export const RANGE_COLUMNS = ["low", "high"] as const;
@@ -224,28 +225,30 @@ export function placeRows(code: string): DownloadRow[] {
     }
   }
 
-  // The central 2051 share the place page shows (its White British 2051 figure and the
-  // chart table), for the same six groups. The site states no range past 2041, so low
-  // and high are empty and the locator says so. A council whose page withholds 2051
-  // (projection-plausibility.ts: Barnet, Enfield, Hackney and Haringey on model v8.1)
-  // gets no 2051 row either.
-  if (r && publishableYears(c, [CENTRAL_ONLY_YEAR]).length === 1) {
+  // The central 2051 and 2061 shares the place page shows (its White British 2051 figure
+  // and the chart table), for the same six groups. The site states no range past 2041, so
+  // low and high are empty and the locator says so. A year the page withholds
+  // (projection-plausibility.ts: 2051 for Barnet, Enfield, Hackney and Haringey on model
+  // v8.1, 2061 for those four and ten more) gets no row either.
+  if (r) {
     const label = new Map(ETHNIC_PALETTE.map((g) => [g.key, g.label]));
-    const year = String(CENTRAL_ONLY_YEAR);
-    for (const g of RANGE_GROUPS) {
-      const central = c.projections?.[year]?.[g];
-      if (central == null) continue;
-      rows.push({
-        area_code: code,
-        area_name: name,
-        measure: "projected_ethnic_group_share",
-        category: label.get(g) ?? g,
-        period: `${year} projection`,
-        value: central,
-        unit: "per cent of residents",
-        source_id: "ukd-projection-ranges",
-        source_locator: `stratum=${r.stratum};level=none;range=none`
-      } as DownloadRow);
+    for (const y of publishableYears(c, CENTRAL_ONLY_YEARS)) {
+      const year = String(y);
+      for (const g of RANGE_GROUPS) {
+        const central = c.projections?.[year]?.[g];
+        if (central == null) continue;
+        rows.push({
+          area_code: code,
+          area_name: name,
+          measure: "projected_ethnic_group_share",
+          category: label.get(g) ?? g,
+          period: `${year} projection`,
+          value: central,
+          unit: "per cent of residents",
+          source_id: "ukd-projection-ranges",
+          source_locator: `stratum=${r.stratum};level=none;range=none`
+        } as DownloadRow);
+      }
     }
   }
   return rows;

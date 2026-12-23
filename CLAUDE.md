@@ -10,7 +10,7 @@ Population data for every community. Ethnic projections, school data, housing de
 **Domain:** ukdemographics.co.uk.
 **Data:** ONS Census 2021 tables held as committed JSON (TS012, TS029, RM134, RM043, RM192, RM021; the Nomis dataset API is not used since 12 October 2026, see below), DWP NINo + PIP (Stat-Xplore), ONS births, MHCLG CTB1, DfE School Census, ONS Open Geography Portal LAD24↔CTY24 + PCON24↔LAD25 crosswalks, UKE GE 2024 shares, Parliament Members API.
 
-**Cross-repo data dependency (10 Aug 2026):** `scripts/transform/transform_asylum_bridge.py` reads `/Users/tompickup/asylumstats/data/raw/uk_routes/*.xlsx` directly off disk — a hardcoded absolute path, not an API. Local-only (not in CI); output gets committed. Only works on this Mac with `asylumstats` present at that exact path.
+**Asylum bridge inputs (corrected 23 Dec 2026):** `scripts/transform/transform_asylum_bridge.py` reads the newest Home Office `asylum-claims-datasets-<mon>-<yyyy>.xlsx` and `returns-datasets-<mon>-<yyyy>.xlsx` from `data/raw/uk_routes/` in this repo (picked by `scripts/lib/newest_release.py`), plus `data/raw/supplementary/nino-statxplore-cube.json` and the committed `src/data/live/asylum-grant-rates.json`. It no longer reads the asylumstats checkout (the absolute path went on 27 August 2026). The raw inputs are git-ignored, so it runs locally, not in CI, and its output `src/data/live/asylum-bridge.json` is committed.
 
 ## Key surfaces
 
