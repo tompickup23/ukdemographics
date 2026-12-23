@@ -31,6 +31,7 @@ import { coveredSeries, MYE_LATEST_YEAR, MYE_SOURCE_LINE, placeEstimate } from "
 import { plainPlaceName, schemaAlternateNames } from "./place-names";
 import { buildPlacePath, getPublicPlaceAreas } from "./site";
 import { UK_COUNCIL_TOTAL_SOURCE_LINE, ukCouncils } from "./uk-councils";
+import { hasPubChange, pubChangeCountryCodes, pubChangeFor } from "./publisher-change";
 import { BIRTHS_HUB_PATH, TENURE_HUB_PATH } from "./dataset-hub-paths";
 import { CHANGE_LIST_PATH, DENSITY_LIST_PATH, LIFE_EXPECTANCY_LIST_PATH, MEDIAN_AGE_LIST_PATH, POPULATION_LIST_PATH } from "./council-list-paths";
 import type { SearchEntry, SearchIndex, SearchSource, SearchSub } from "./search-match";
@@ -49,6 +50,7 @@ export const SEARCH_TYPES: Record<string, string> = {
   "metropolitan-county": "Metropolitan county",
   "police-force-area": "Police force area",
   "uk-pyramid": "Population pyramid",
+  "uk-change": "Population change",
   constituency: "Constituency",
   section: "Section",
   dashboard: "Dashboard",
@@ -191,11 +193,12 @@ export function buildSearchIndex(findings: readonly FindingInput[] = []): Search
   }
 
   // Scottish and Northern Irish councils: a short page with population and age, and a
-  // pyramid under it (src/lib/uk-councils.ts). No population change page.
+  // pyramid under it (src/lib/uk-councils.ts), and a population change page where this
+  // site holds the publisher's own components (src/lib/publisher-change.ts).
   for (const c of ukCouncils()) {
     councilIndex.set(c.code, entries.length);
     const latest = c.series[c.series.length - 1];
-    add({ path: c.path, name: c.name, type: "council", where: c.country, codes: [c.code], sub: ["pyramid"], pop: [latest.population, "uk-council"] });
+    add({ path: c.path, name: c.name, type: "council", where: c.country, codes: [c.code], sub: hasPubChange(c.code) ? ["pyramid", "change"] : ["pyramid"], pop: [latest.population, "uk-council"] });
   }
 
   for (const r of changeRegions()) {
@@ -236,6 +239,12 @@ export function buildSearchIndex(findings: readonly FindingInput[] = []): Search
     const p = pyramidFor(code)!;
     const latest = summarise(p, p.years[p.years.length - 1]);
     add({ path: ukPyramidPath(code), name: ukPyramidName(code)!, type: "uk-pyramid", codes: [code], pop: [latest.population, "uk"] });
+  }
+
+  // A country's population change page, from its own publisher.
+  for (const code of pubChangeCountryCodes()) {
+    const c = pubChangeFor(code);
+    add({ path: c.path, name: c.name, type: "uk-change", codes: [code], pop: [c.values.end[c.values.end.length - 1], "uk"] });
   }
 
   for (const pcon of getAllPcons()) {

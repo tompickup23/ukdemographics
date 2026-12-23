@@ -32,7 +32,12 @@ test.describe("UK observed layer pyramids", () => {
       const residents = /had ([\d,]+) residents/.exec(answer)![1];
       await expect(svg.locator('[data-ap="sub-now"]')).toContainText(`${residents} residents`);
       await expect(page.locator(".pyramid-notes")).toContainText("MYEB4");
-      await expect(page.locator(".pyramid-notes")).toContainText("no population change page");
+      // Northern Ireland's change page is built from NISRA's own tables; the other three stay refused.
+      if (path.includes("northern-ireland")) {
+        await expect(page.locator('.pyramid-notes [data-change-link] a[href="/places/northern-ireland/population-change/"]')).toBeVisible();
+      } else {
+        await expect(page.locator(".pyramid-notes")).toContainText("no population change page");
+      }
       const csv = page.locator('.pyramid-notes a[download]');
       const res = await page.request.get(await csv.getAttribute("href") as string);
       expect(res.status()).toBe(200);

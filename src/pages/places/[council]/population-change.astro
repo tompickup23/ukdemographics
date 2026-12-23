@@ -1,0 +1,19 @@
+---
+/**
+ * /places/<slug>/population-change/ for the 11 local government districts of Northern
+ * Ireland, from NISRA's own components of population change (src/lib/publisher-change.ts).
+ * The 318 councils of England and Wales have theirs in ../[slug]/population-change.astro,
+ * from ONS; the two routes give different addresses, and tests/publisher-change.test.ts
+ * checks no slug is shared.
+ */
+import type { GetStaticPaths } from "astro";
+import PublisherChangePage from "../../../components/PublisherChangePage.astro";
+import { pubChangeCouncilCodes, pubChangeFor } from "../../../lib/publisher-change";
+
+export const getStaticPaths: GetStaticPaths = () =>
+  pubChangeCouncilCodes().map((code) => ({ params: { council: pubChangeFor(code).slug }, props: { code } }));
+
+const { code } = Astro.props as { code: string };
+---
+
+<PublisherChangePage code={code} />

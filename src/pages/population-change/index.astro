@@ -32,12 +32,20 @@ import { PYRAMID_HUB_PATH } from "../../lib/age-pyramid";
 import { formatPlaceCount } from "../../lib/coverage";
 import { CHANGE_LIST_PATH, LISTS } from "../../lib/council-lists";
 import { buildAbsoluteUrl, type StructuredDataNode } from "../../lib/site";
+import { pubChangeCouncils, pubChangeFor } from "../../lib/publisher-change";
 
 const national = changeFor(ENGLAND_AND_WALES)!;
+const pubCountry = pubChangeFor("N92000002");
 const councils = changeCodes()
   .map((code) => ({ name: changeFor(code)!.name, href: changePath(changeOnsName(code)!) }))
   .sort((a, b) => a.name.localeCompare(b.name));
 const letters = [...new Set(councils.map((c) => c.name[0].toUpperCase()))];
+// Northern Ireland and its districts, from NISRA: listed apart below, and found by the finder too.
+const pubLinks = [
+  { name: pubCountry.name, href: pubCountry.path },
+  ...pubChangeCouncils(pubCountry.code).map((c) => ({ name: c.name, href: c.path }))
+];
+const findable = [...councils, ...pubLinks].sort((a, b) => a.name.localeCompare(b.name));
 const span = `${CHANGE_BASE_YEAR} to ${CHANGE_LATEST_YEAR}`;
 const pageTitle = `Population change: births, deaths and migration, ${span} | UK Demographics`;
 const description = fitDescription([
@@ -84,7 +92,7 @@ const structuredData: StructuredDataNode[] = [
       <label for="change-council">Find a council</label>
       <input id="change-council" type="search" list="change-councils" autocomplete="off" placeholder="Start typing a council name" />
       <datalist id="change-councils">
-        {councils.map((c) => <option value={c.name} data-href={c.href} />)}
+        {findable.map((c) => <option value={c.name} data-href={c.href} />)}
       </datalist>
       <button type="submit">Open its page</button>
       <p class="change-find-status" role="status" aria-live="polite" data-change-find-status></p>
@@ -145,6 +153,16 @@ const structuredData: StructuredDataNode[] = [
     </section>
 
     <p class="change-how">Every council's change in one table, from mid-{CHANGE_LATEST_YEAR - 1} and from mid-{CHANGE_BASE_YEAR}: <a href={CHANGE_LIST_PATH}>{LISTS.change.heading}</a>.</p>
+    <section class="change-list" aria-labelledby="change-pub-heading" data-pub-change-links>
+      <h2 id="change-pub-heading">Northern Ireland</h2>
+      <p class="change-how">From {pubCountry.publisher.source.short}'s own tables, with its own categories of migration, so these pages are not set beside England and Wales.</p>
+      <div class="change-letter">
+        <ul>
+          {pubLinks.map((c) => <li><a href={c.href}>{c.name}</a></li>)}
+        </ul>
+      </div>
+    </section>
+
     <section class="change-list" aria-labelledby="change-list-heading">
       <h2 id="change-list-heading">Every council, A to Z</h2>
       {letters.map((letter) => (

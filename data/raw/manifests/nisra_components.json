@@ -1,0 +1,33 @@
+{
+  "dataset": "nisra_components",
+  "publisher": "Northern Ireland Statistics and Research Agency",
+  "cadence": "annual, with the mid-year estimates",
+  "landing": "https://www.nisra.gov.uk/publications/2025-mid-year-population-estimates-northern-ireland-and-estimates-population-aged-85",
+  "note": "All areas: Components of Population Change, Northern Ireland and its 11 local government districts, mid-2001 to mid-2025, as corrected by NISRA on 17 December 2026. Read by scripts/build/build-uk-components.mjs.",
+  "current": {
+    "MYE25-COC_NI_LGD_REVISED.xlsx": {
+      "fileSha256": "973f73119258f503f04409337f88bf2c4ab6f1a39116292c25ecaca1bad51fde",
+      "sizeBytes": 365145,
+      "sourceUrl": "https://www.nisra.gov.uk/system/files/statistics/2026-12/MYE25-COC_NI_LGD_REVISED.xlsx",
+      "heldAt": "~/ukdemographics/data/raw/nisra_components",
+      "pageNotice": "An error was identified within the spreadsheet 'All areas – Components of Population Change'. A processing issue resulted in minor errors in the Local Government Districts figures in both the 'Flat' and the ‘Tabular’ worksheet. This has been amended and no other outputs were impacted. We apologise to users for any inconvenience caused (17 December 2026)."
+    }
+  },
+  "attempts": [
+    {
+      "url": "https://www.nisra.gov.uk/system/files/statistics/2026-12/MYE25-COC_NI_LGD_REVISED.xlsx",
+      "attempted_at": "2026-12-23T15:32:01.771Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "allowed",
+      "etag": null,
+      "last_modified": "Thu, 17 Dec 2026 09:35:10 GMT",
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "MYE25-COC_NI_LGD_REVISED.xlsx",
+      "held_at": "~/ukdemographics/data/raw/nisra_components",
+      "page_notice": "An error was identified within the spreadsheet 'All areas – Components of Population Change'. A processing issue resulted in minor errors in the Local Government Districts figures in both the 'Flat' and the ‘Tabular’ worksheet. This has been amended and no other outputs were impacted. We apologise to users for any inconvenience caused (17 December 2026).",
+      "blob_sha256": "973f73119258f503f04409337f88bf2c4ab6f1a39116292c25ecaca1bad51fde",
+      "bytes": 365145
+    }
+  ]
+}

@@ -1,11 +1,12 @@
 import type { APIRoute } from "astro";
 import { execFileSync } from "node:child_process";
-import { buildAbsoluteUrl, getIndexableSitePaths, UK_PYRAMID_PAGE_PATHS, ukCouncilPagePaths } from "../lib/site";
+import { buildAbsoluteUrl, getIndexableSitePaths, publisherChangePaths, UK_PYRAMID_PAGE_PATHS, ukCouncilPagePaths } from "../lib/site";
 import { getCollection } from "astro:content";
 import rawProjections from "../data/live/ethnic-projections.json";
 import { pconDatasetDate } from "../lib/search-listing";
 import { PYRAMID_HUB_PATH, PYRAMID_PUBLISHED_ISO, UK_PYRAMID_PUBLISHED_ISO } from "../lib/age-pyramid";
 import { CHANGE_HUB_PATH, CHANGE_PUBLISHED_ISO } from "../lib/population-change";
+import { PUB_CHANGE_ISO } from "../lib/publisher-change";
 import { DATASET_HUB_FILES, DATASET_HUB_PATHS } from "../lib/dataset-hub-paths";
 import { COUNCIL_LIST_FILES, COUNCIL_LIST_PATHS } from "../lib/council-list-paths";
 import { PUBLISHED_ISO as LIST_PUBLISHED_ISO } from "../lib/council-lists";
@@ -117,6 +118,17 @@ export const GET: APIRoute = async () => {
     "src/data/live/life-expectancy.json",
   ]));
   const ukCouncilPaths = new Set(ukCouncilPagePaths());
+  // Population change from each country's own publisher (src/lib/publisher-change.ts): the
+  // publisher's correction date, or the last commit to their own code and data. Kept apart
+  // from changeDate so these pages do not re-date the 318 England and Wales change pages.
+  const publisherChangeSet = new Set(publisherChangePaths());
+  const publisherChangeDate = latest(PUB_CHANGE_ISO, lastCommitDate([
+    "src/components/PublisherChangePage.astro",
+    "src/lib/publisher-change.ts",
+    "src/data/live/population-change-publishers.json",
+    "src/pages/places/[council]/population-change.astro",
+    "src/pages/places/northern-ireland/population-change.astro",
+  ]));
   // Population change pages are dated by what each one draws, so adding a kind of page
   // (or a link on the hub) does not re-date pages whose output is unchanged. The council
   // pages draw their region through change-areas.ts; the hub lists every kind.
@@ -171,6 +183,7 @@ export const GET: APIRoute = async () => {
     const date = path in hubDate ? hubDate[path]
       : (UK_PYRAMID_PAGE_PATHS as readonly string[]).includes(path) ? ukPyramidDate
       : ukCouncilPaths.has(path) ? ukCouncilDate
+      : publisherChangeSet.has(path) ? publisherChangeDate
       : path === FLOWS_HUB_PATH ? flowsHubDate
       : /^\/places\/(regions|counties)\/[^/]+\/population-change\/$/.test(path) ? changeGroupDate
       : (GROUPED_INDEX_PATHS as readonly string[]).includes(path) || isGroupedChangePath(path) ? groupedDate

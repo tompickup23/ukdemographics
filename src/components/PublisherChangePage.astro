@@ -1,0 +1,320 @@
+---
+/**
+ * The population change page for an area whose components come from its own country's
+ * publisher (src/lib/publisher-change.ts): Northern Ireland and its 11 local government
+ * districts, from NISRA. The publisher's own categories, as published; two charts drawn at
+ * build time, each with tables, so the page needs no script. No comparison with England
+ * and Wales: the categories are not the same.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
+import ChartActions from "./ChartActions.astro";
+import CiteThisPage from "./CiteThisPage.astro";
+import {
+  flowsFor,
+  grossNetGaps,
+  labelOf,
+  ledgerRows,
+  panelsFor,
+  pubChangeCouncils,
+  pubChangeFor,
+  pubChecks,
+  pubCitation,
+  pubLatestParts,
+  pubSourceIso,
+  pubSourceLine,
+  pubSpanSentences,
+  pubYearParts,
+  pubYearSentences,
+  renderPubYearSvg,
+  renderPubYearsSvg
+} from "../lib/publisher-change";
+import { signed } from "../lib/population-change";
+import { topicTitle } from "../lib/area-headline";
+import { fitDescription } from "../lib/meta-description";
+import { ukCouncil } from "../lib/uk-councils";
+import { ukPyramidPath } from "../lib/age-pyramid";
+import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../lib/site";
+
+interface Props { code: string }
+const { code } = Astro.props;
+const c = pubChangeFor(code);
+const s = c.publisher.source;
+const isCountry = c.kind === "country";
+const council = isCountry ? null : ukCouncil(code);
+const country = pubChangeFor(c.countryCode);
+const p = pubLatestParts(c);
+const rows = pubYearParts(c);
+const first = rows[0];
+const year = renderPubYearSvg(c, p);
+const years = renderPubYearsSvg(c);
+const ledger = ledgerRows(c);
+const flows = flowsFor(c);
+const n = (v: number) => v.toLocaleString("en-GB");
+const span = `${first.from} to ${p.to}`;
+const pageTitle = topicTitle(c.name, "population change", "births, deaths and migration", span);
+const canonicalUrl = buildAbsoluteUrl(c.path);
+const lead = pubYearSentences(c, p);
+const description = fitDescription([
+  lead[0],
+  [`Births, deaths and migration each year since mid-${first.from}, from ${s.short}'s own tables.`, `Each year since mid-${first.from}, from ${s.short}.`],
+]);
+const citation = pubCitation(c, { title: pageTitle.replace(/ \| UK Demographics$/, ""), url: canonicalUrl });
+const sourceLine = pubSourceLine(c);
+const iso = pubSourceIso(c);
+const checks = pubChecks(c.publisher.id);
+const gaps = grossNetGaps(c);
+const placePath = council ? council.path : null;
+const pyramidPath = council ? council.pyramidPath : ukPyramidPath(code);
+// Where the districts' totals differ from the country row: only the flows that hold moves
+// between districts, read from the build's record.
+const notSummedKeys = [...new Set(checks.notSummed.map((x) => x.key))];
+const councils = isCountry ? pubChangeCouncils(code) : [];
+const imageName = `${c.slug}-population-change`;
+const trail = council
+  ? [{ label: "Places", href: "/places/" }, { label: c.name, href: council.path }, { label: "Population change" }]
+  : [{ label: "Population change", href: "/population-change/" }, { label: c.name }];
+const flowWord = (key: string) => c.view.flows.find((f) => f.net === key)?.noun ?? key;
+
+const structuredData: StructuredDataNode[] = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [{ label: "Home", href: "/" }, ...trail].map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.label, item: buildAbsoluteUrl(t.href ?? c.path) }))
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: `${c.name}: components of population change, mid-${first.from} to mid-${p.to}`,
+    description,
+    url: canonicalUrl,
+    identifier: code,
+    isAccessibleForFree: true,
+    license: DATA_LICENCE_URL,
+    dateModified: iso,
+    temporalCoverage: `${first.from}/${p.to}`,
+    spatialCoverage: { "@type": "AdministrativeArea", name: c.name, identifier: code },
+    variableMeasured: c.publisher.categories.map((x) => x.label),
+    isBasedOn: s.landing,
+    includedInDataCatalog: { "@type": "DataCatalog", name: "UK Demographics data downloads", url: buildAbsoluteUrl("/data/") },
+    distribution: [{ "@type": "DataDownload", name: `${c.name}: components of population change by year`, encodingFormat: "text/csv", contentUrl: buildAbsoluteUrl(c.csvPath), license: DATA_LICENCE_URL, dateModified: iso }],
+    creator: { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` }
+  }
+];
+---
+
+<BaseLayout title={pageTitle} description={description} structuredData={structuredData}>
+  <article class="change-page pub-change shell" data-publisher={c.publisher.id}>
+    <Breadcrumbs items={trail} />
+
+    <header class="change-header">
+      <p class="eyebrow">Births, deaths and migration, mid-{first.from} to mid-{p.to}</p>
+      <h1>{c.name} population change</h1>
+      <p class="lede" data-change-answer>{lead.join(" ")}</p>
+      {placePath && (
+        <p class="sub-place-link" data-place-link>
+          The latest estimate and the population each year: <a href={placePath}>{c.name} population</a>.
+        </p>
+      )}
+    </header>
+
+    <section class="pop-change" aria-labelledby={`${imageName}-year-heading`}>
+      <h2 id={`${imageName}-year-heading`} class="pc-heading">Mid-{p.from} to mid-{p.to}</h2>
+      <figure class="pc-figure">
+        <div class="pc-plot" style={`aspect-ratio: ${year.width} / ${year.height}`} set:html={year.svg} />
+        <ChartActions source={sourceLine} sourceUrl={s.landing} downloadFilename={`${imageName}-${p.to}`} />
+      </figure>
+      <details class="pc-details">
+        <summary>Table: how mid-{p.from} becomes mid-{p.to}</summary>
+        <div class="pc-scroll" tabindex="0" role="region" aria-label={`How mid-${p.from} becomes mid-${p.to}, table`}>
+          <table class="pc-table">
+            <caption>{c.name}, twelve months to 30 June {p.to}. The parts add up exactly to the change. Source: {sourceLine}.</caption>
+            <thead><tr><th scope="col">Part</th><th scope="col">{s.short}'s name</th><th scope="col">People</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Mid-{p.from} population</th><td>{labelOf(c, "start")}</td><td>{n(p.start)}</td></tr>
+              {ledger.map((r) => <tr><th scope="row">{r.label}</th><td>{labelOf(c, r.key)}</td><td>{signed(r.value(p))}</td></tr>)}
+              <tr class="pc-sum"><th scope="row">Total change</th><td></td><td>{signed(p.change)}</td></tr>
+              <tr class="pc-sum"><th scope="row">Mid-{p.to} population</th><td>{labelOf(c, "end")}</td><td>{n(p.end)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section class="change-span" aria-labelledby="change-span-heading">
+      <h2 id="change-span-heading">Since mid-{first.from}</h2>
+      <p data-change-span>{pubSpanSentences(c).join(" ")}</p>
+    </section>
+
+    <section class="pop-change" aria-labelledby={`${imageName}-years-heading`}>
+      <h2 id={`${imageName}-years-heading`} class="pc-heading">Every year since mid-{first.from}</h2>
+      <figure class="pc-figure">
+        <div class="pc-plot" style={`aspect-ratio: ${years.width} / ${years.height}`} set:html={years.svg} />
+        <ChartActions source={sourceLine} sourceUrl={s.landing} downloadFilename={`${imageName}-${first.from}-${p.to}`} />
+      </figure>
+      <details class="pc-details">
+        <summary>Table: the net parts of each year</summary>
+        <div class="pc-scroll" tabindex="0" role="region" aria-label="Net parts of each year, table">
+          <table class="pc-table">
+            <caption>{c.name}, each twelve months to 30 June. Each net figure is {s.short}'s own. Source: {sourceLine}.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Year to mid</th>
+                {panelsFor(c).map((x) => <th scope="col">{x.label}</th>)}
+                <th scope="col">Population at mid-year</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr>
+                  <th scope="row">{r.to}</th>
+                  {panelsFor(c).map((x) => <td>{signed(x.value(r))}</td>)}
+                  <td>{n(r.end)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <details class="pc-details">
+        <summary>Table: births, deaths and moves in and out, each year</summary>
+        <div class="pc-scroll" tabindex="0" role="region" aria-label="Births, deaths and moves each year, table">
+          <table class="pc-table">
+            <caption>{c.name}, each twelve months to 30 June, under {s.short}'s own names. Source: {sourceLine}.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Year to mid</th>
+                <th scope="col">{labelOf(c, "births")}</th>
+                <th scope="col">{labelOf(c, "deaths")}</th>
+                {flows.flatMap((f) => [<th scope="col">{labelOf(c, f.in)}</th>, <th scope="col">{labelOf(c, f.out)}</th>])}
+                <th scope="col">{labelOf(c, "other")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr>
+                  <th scope="row">{r.to}</th>
+                  <td>{n(r.births)}</td>
+                  <td>{n(r.deaths)}</td>
+                  {r.flows.flatMap((f) => [<td>{n(f.in)}</td>, <td>{n(f.out)}</td>])}
+                  <td>{signed(r.other)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    {isCountry && (
+      <section class="change-span" aria-labelledby="pub-councils-heading">
+        <h2 id="pub-councils-heading">The {c.view.councilWords}</h2>
+        <p>
+          Population change for each of Northern Ireland's {councils.length} {c.view.councilWords}, from the same {s.short} table.
+          In every category except moves within Northern Ireland, the districts add up exactly to {s.short}'s Northern Ireland row, year by year.
+        </p>
+        <ul class="pub-council-list" data-pub-councils>
+          {councils.map((x) => <li><a href={x.path}>{x.name}</a></li>)}
+        </ul>
+      </section>
+    )}
+
+    <section class="change-notes" aria-labelledby="pub-notes-heading">
+      <h2 id="pub-notes-heading">About these figures</h2>
+      <ul>
+        <li>
+          Source: {s.publisher}, {s.title}, sheet {s.sheet} of the workbook {s.fileName}, every year from mid-{first.from} to mid-{p.to}.{" "}
+          {s.publishedSentence} Licensed under the <a href={s.licenceUrl}>{s.licence}</a>.{" "}
+          <a href={s.landing} target="_blank" rel="noopener">Source data</a>
+        </li>
+        <li data-pub-correction>
+          {s.short} corrected this table on {s.corrected}, after first publishing it. On its publication page it says: "{s.correctionNotice}" The figures here are from the corrected file.
+        </li>
+        <li data-pub-onspop>
+          The population at the start and end of every year is the same figure ONS gives for {c.name} in its UK edition of the mid-year estimates, the figure on the {isCountry ? "Northern Ireland" : `${c.name}`} pyramid page. This site checked all {checks.populations.toLocaleString("en-GB")} start and end populations across Northern Ireland and its districts and found no difference.
+        </li>
+        <li>
+          Each year runs from 1 July to 30 June. The parts add up exactly to the change in population in every year, using {s.short}'s own other changes: this site checked all {checks.accounts} area-years.
+        </li>
+        {isCountry ? (
+          <li data-pub-not-summed>
+            Moves within Northern Ireland are moves between its districts. {s.short}'s Northern Ireland row counts none: "{c.view.internalDefinition.text}" So for Northern Ireland as a whole this page shows moves to and from the rest of the UK and the rest of the world only. The districts' own totals of moves in and out ({notSummedKeys.map((k) => `"${labelOf(c, k)}"`).join(", ")}) include moves between districts, so they add up to more than Northern Ireland's; this page gives {s.short}'s Northern Ireland row.
+          </li>
+        ) : (
+          <li>
+            Moves within Northern Ireland are moves to or from another of its districts. {s.short}: "{c.view.internalDefinition.text}"
+          </li>
+        )}
+        {isCountry ? (
+          <li>For Northern Ireland, {s.short}'s other changes equal the sum of its districts' other changes in every year.</li>
+        ) : (
+          <li>
+            Other changes are {s.short}'s. Its methodology paper says: "{c.view.otherDefinition.text}" (<a href={c.view.otherDefinition.url}>{s.short} methodology paper for the 2025 estimates</a>, section 3, read {c.view.otherDefinition.read}).
+          </li>
+        )}
+        {gaps.length > 0 && (
+          <li data-pub-gross-net>
+            In {gaps.length === 1 ? "one year" : `${gaps.length} years`} {s.short}'s net figure differs from its moves in minus its moves out:{" "}
+            {gaps.map((g) => `${flowWord(g.flow)} in the year to mid-${g.to} (moves in minus moves out ${signed(g.inMinusOut)}, ${s.short}'s net ${signed(g.net)})`).join("; ")}.{" "}
+            The account and the charts use {s.short}'s net. {s.short} notes: "{s.notes.mayNotSum}"
+          </li>
+        )}
+        <li>{s.short} on its figures: "{s.notes.rounded}" and "{s.notes.precision}"</li>
+        <li>{s.short} on migration: "{s.migrationNote}"</li>
+        <li>
+          These are {s.short}'s categories, which are not the ones ONS uses for England and Wales, so this page has no comparison with England and Wales or with any council there.
+        </li>
+        <li>{s.nextPublication}</li>
+        <li>
+          <a href={c.csvPath} download>Download every year for {c.name} (CSV)</a>, with the sheet and row of every figure, or see{" "}
+          {placePath && <><a href={placePath}>the {c.name} page</a>,{" "}</>}
+          <a href={pyramidPath}>the {c.name} population pyramid</a>
+          {!isCountry && <>{" "}and <a href={country.path}>population change for Northern Ireland</a></>}.
+        </li>
+      </ul>
+    </section>
+
+    <CiteThisPage citation={citation} csvPath={c.csvPath} placeName={`${c.name} population change`} publisher={s.short} />
+  </article>
+</BaseLayout>
+
+<style is:global>
+  .pub-change { padding-block: var(--space-6, 1.5rem) var(--space-8, 3rem); }
+  .pub-change .change-header h1 { margin: 0 0 0.75rem; }
+  .pub-change .change-header .eyebrow { margin: 1rem 0 0.35rem; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); }
+  .pub-change .change-header .lede { max-width: 46rem; }
+  .pub-change .sub-place-link { margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--muted); }
+  .pub-change .change-span { margin-top: 2rem; max-width: 46rem; }
+  .pub-change .change-span h2, .pub-change .change-notes h2 { font-size: 1.25rem; }
+  .pub-change .change-notes { margin-top: 2rem; max-width: 46rem; }
+  .pub-change .change-notes ul, .pub-change .pub-council-list { padding-left: 1.2rem; }
+  .pub-change .change-notes li { margin: 0 0 0.5rem; }
+  .pub-change .pub-council-list { columns: 2 14rem; }
+  .pub-change .pub-council-list li { margin: 0 0 0.4rem; }
+  .pub-change .pub-council-list a { display: inline-block; min-height: 24px; }
+  .pub-change .pop-change { margin: var(--space-6, 1.5rem) 0; }
+  .pub-change .pc-heading { font-size: 1.25rem; margin: 0 0 0.75rem; }
+  .pub-change .pc-figure { margin: 0; min-width: 0; max-width: 34rem; }
+  .pub-change .pc-figure .chart-source { opacity: 1; }
+  .pub-change .pc-plot svg { display: block; width: 100%; height: 100%; }
+  .pub-change .pc-ground { fill: transparent; }
+  .pub-change .pc-t { fill: var(--text); }
+  .pub-change :is(.pc-sub, .pc-tick, .pc-source) { fill: var(--text-muted); }
+  .pub-change .pc-part { fill: var(--series-1); }
+  .pub-change .pc-total { fill: var(--text); }
+  .pub-change :is(.pc-rule, .pc-grid) { stroke: var(--border); }
+  .pub-change .pc-zero { stroke: var(--text); }
+  .pub-change .pc-details { margin-top: 1rem; max-width: 46rem; }
+  .pub-change .pc-details summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 0.6rem 0; min-height: 44px; }
+  .pub-change .pc-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pub-change .pc-scroll { overflow-x: auto; max-width: 100%; }
+  .pub-change .pc-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pub-change .pc-table { border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .pub-change .pc-table caption { caption-side: bottom; text-align: left; font-size: 0.8rem; color: var(--text-muted); padding-top: 0.5rem; }
+  .pub-change .pc-table th, .pub-change .pc-table td { padding: 0.3rem 0.6rem; border-bottom: 1px solid var(--border); text-align: right; vertical-align: bottom; }
+  .pub-change .pc-table tbody th, .pub-change .pc-table thead th:first-child { text-align: left; font-weight: 400; }
+  .pub-change .pc-table thead th { color: var(--text-muted); font-weight: 600; font-size: 0.85rem; }
+  .pub-change .pc-table .pc-sum th, .pub-change .pc-table .pc-sum td { font-weight: 600; }
+  @media print { .pub-change .pc-details { display: block; } }
+</style>

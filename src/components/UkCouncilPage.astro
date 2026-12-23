@@ -31,6 +31,7 @@ import {
 } from "../lib/uk-councils";
 import { ukPopulationQuestion } from "../lib/population-question";
 import { ukCouncilsRefused } from "../lib/uk-observed";
+import { hasPubChange, pubChangeFor } from "../lib/publisher-change";
 import { fitDescription } from "../lib/meta-description";
 import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../lib/site";
 
@@ -43,6 +44,8 @@ const pageTitle = councilTitle(c);
 const canonicalUrl = buildAbsoluteUrl(c.path);
 const lead = leadSentence(c);
 const isScotland = c.country === "Scotland";
+// Births, deaths and migration from the country's own publisher, where this site holds them.
+const pubChange = hasPubChange(code) ? pubChangeFor(code) : null;
 const description = fitDescription([
   `${c.name} population: ${headlineFigure(c)}, ONS's estimate (table MYEB3, published ${UK_COUNCIL_PUBLISHED_DAY}).`,
   `Every year from mid-${PYRAMID_BASE_YEAR}, age bands and the median age.`,
@@ -228,12 +231,14 @@ const structuredData: StructuredDataNode[] = [
             ? " Scotland's census was held in 2022, a year later, and is published by National Records of Scotland, not ONS."
             : " Northern Ireland's Census 2021 is published by the Northern Ireland Statistics and Research Agency in its own tables, which this site does not hold."}
         </li>
+        {!pubChange && (
         <li>
           <strong>Births, deaths and migration.</strong>
           {isScotland
             ? ` This site shows them only where ONS's published parts add up exactly to the change in population. For Scotland's councils they do not: in ONS's table MYEB3 the parts miss the change for ${scotRefused.councils === scotRefused.of ? `all ${scotRefused.of}` : `${scotRefused.councils} of ${scotRefused.of}`} councils, in ${scotRefused.councilYears} of ${scotRefused.of * (PYRAMID_LATEST_YEAR - PYRAMID_BASE_YEAR)} council-years.`
             : " ONS publishes them for Northern Ireland's councils in table MYEB3, but this site has no population change page for them yet."}
         </li>
+        )}
         <li><strong>Council lists, maps and comparisons.</strong> The lists of every council on one measure, the maps and the comparison pages cover England and Wales only.</li>
       </ul>
     </section>
@@ -242,6 +247,7 @@ const structuredData: StructuredDataNode[] = [
       <h2 id="ukc-more-title">More on {c.name} and {c.country}</h2>
       <ul class="ukc-links">
         <li><a href={c.pyramidPath}>{c.name} population pyramid</a>: age and sex, every year from mid-{PYRAMID_BASE_YEAR}</li>
+        {pubChange && <li data-change-link><a href={pubChange.path}>{c.name} population change</a>: births, deaths and migration each year, from {pubChange.publisher.source.short}'s own tables</li>}
         <li><a href={c.countryPyramidPath}>{c.country} population pyramid</a></li>
         <li><a href={PYRAMID_HUB_PATH}>Population pyramids for every council in the UK</a></li>
         <li><a href={c.producer.url} target="_blank" rel="noopener">{c.producer.urlLabel}</a>, the national statistics body for {c.country}</li>
