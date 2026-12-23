@@ -2,8 +2,10 @@
  * Addresses of the dataset hubs (search plan of 2 December 2026, action 5):
  * one page each for births by mother's country of birth and tenure by ethnic group,
  * every council on one page. The third proposed hub, National Insurance number
- * registrations, is held back: the held Stat-Xplore extract zeroes small cells, so its
- * council totals fall short of DWP's own (610,000 published for 2025 against 569,659).
+ * registrations, was held back because its council totals were sums of perturbed
+ * nationality cells and fell short of DWP's own (610,000 published for 2025 against
+ * 569,659). Since 23 December 2026 each total is one Stat-Xplore cell
+ * (src/data/live/nino-totals.json), so that reason no longer holds; the hub is not built.
  *
  * This module imports nothing, so src/lib/site.ts and the sitemap can read it
  * without the import cycle that src/lib/coverage.ts describes.

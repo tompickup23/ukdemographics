@@ -12,6 +12,14 @@ source_label: "Census 2021 + Hamilton-Perry v8.1 projection model"
 summary: "Birmingham fell from 53% White British in 2011 to 43% in 2021. Hamilton-Perry model v8.1 projects 15.7% by 2051. The fall slows but does not stop."
 ---
 
+> **Correction, 23 December 2026.** The piece said Pakistan and India together
+> accounted for 42.3% of National Insurance registrations to overseas nationals in
+> Birmingham. That share was taken over a total summed from DWP's counts by
+> nationality, which DWP alters with random error, and the sum fell short of DWP's
+> own count. Over DWP's count for Birmingham in 2025, 20,398 registrations (DWP,
+> Stat-Xplore, retrieved 23 December 2026), the same 8,568 registrations are
+> **42.0%**. The sentence now names the year.
+
 > **Correction, {{v81-publish-date}}.** The headline said Birmingham was
 > projected under 15% White British by 2051. Model v8.1, which replaces model
 > v8.0 and now projects every council in England and Wales from one run,
@@ -92,7 +100,7 @@ Four things drive this.
 
 **White flight.** Birmingham gained 71,877 residents between the two Censuses and lost 79,006 White British ones, from 570,217 to 491,211. Every other broad group grew. Census 2021 origin-destination data is not in this site's dataset, so this piece names no destination.
 
-**International settlement.** Birmingham is a major settlement city. 1.2% of the population had moved to it from outside the UK in the year before Census 2021. South Asian and African countries dominate the recent flow: Pakistan and India together account for 42.3% of National Insurance registrations to overseas nationals in Birmingham, with Nigeria, Bangladesh, China and Eritrea behind them.
+**International settlement.** Birmingham is a major settlement city. 1.2% of the population had moved to it from outside the UK in the year before Census 2021. South Asian and African countries dominate the recent flow: Pakistan and India together account for 42.0% of National Insurance registrations to overseas nationals in Birmingham in 2025, with Nigeria, Bangladesh, China and Eritrea behind them.
 
 **The models agree on direction.** The Hamilton-Perry model projects 15.7% White British by 2051. It was revised up from 10.7% when the model was recalibrated on 13 August 2026, because the settings it used before were projecting change too fast, and to 15.7% from 14.9% when model v8.1 replaced model v8.0 on {{v81-publish-date}}. The cohort-component model, which assumes ethnic fertility rates converge partway to the national mean, projects 20.6% on the same year. The gap between them, 4.9 points, is how much the answer depends on the method. Both agree Birmingham passed majority non-White-British years ago; the question is how fast it continues.
 

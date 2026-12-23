@@ -1,12 +1,22 @@
 /**
- * DWP Stat-Xplore NINo cube — LA × Age band × Sex, rolling year ending
- * Q4 2025 (4 quarters summed).
+ * DWP Stat-Xplore NINo cube: LA by age band by sex, the rolling year ending in
+ * --last-quarter (YYYYMM, the newest quarter DWP publishes), four quarters.
+ *
+ *   node scripts/fetch/fetch-nino-demographic.mjs --last-quarter 202603
  *
  * Cells: 363 LAs × 11 age bands × 2 sex × 4 quarters = 31,944 cells.
  * Comfortably under the 1M-cell Stat-Xplore limit.
  */
 import { mkdirSync, writeFileSync, existsSync, statSync } from "node:fs";
 import path from "node:path";
+import { GEOGRAPHY, quarterCodes } from "../lib/statxplore-nino-totals.mjs";
+
+const lastArg = process.argv.indexOf("--last-quarter");
+const lastQuarter = lastArg >= 0 ? process.argv[lastArg + 1] : undefined;
+if (!lastQuarter) {
+  console.error("Give --last-quarter YYYYMM, the newest quarter DWP publishes.");
+  process.exit(2);
+}
 
 const KEY = process.env.STATXPLORE_API_KEY;
 if (!KEY) {
@@ -25,14 +35,14 @@ const cubeRequest = {
   database: "str:database:Ninos",
   measures: ["str:count:Ninos:V_F_NINOS"],
   dimensions: [
-    ["str:valueset:Ninos:V_F_NINOS:UK_COA:V_C_MASTERGEOG11_LA_TO_REGION_NI"],
+    [GEOGRAPHY],
     ["str:valueset:Ninos:V_F_NINOS:AGE_CODE:C_NINO_AGE_BAND"],
     ["str:valueset:Ninos:V_F_NINOS:CCSEX_CODE:C_NINO_CCSEX"],
     [QTR_FIELD],
   ],
   recodes: {
     [QTR_FIELD]: {
-      map: ["202503", "202506", "202509", "202512"].map((q) => [`${QTR_VALUE_PREFIX}${q}`]),
+      map: quarterCodes(2002, Number(lastQuarter.slice(0, 4)), lastQuarter).slice(-4).map((q) => [`${QTR_VALUE_PREFIX}${q}`]),
       total: false,
     },
   },

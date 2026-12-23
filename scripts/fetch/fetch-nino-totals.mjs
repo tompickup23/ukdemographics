@@ -2,13 +2,19 @@
  * Fetch DWP NINo registration totals with no nationality split: every geography row by
  * quarter, and the UK by quarter, from Stat-Xplore.
  *
- * New on 3 December 2026 and not yet run. It is the extract the audit's option 2 needs
- * (Reports repo, Website_Audits/ukd_nino_live_check_2026-12-02.md, section 6): the site's
- * totals are sums of nationality cells that DWP perturbs, and fall short of DWP's own.
- * Nothing reads its output yet; the transforms that would (transform_nino.py and
- * transform_nino_historical.py) are unchanged. It is not in any workflow.
+ * Written on 3 December 2026 and first run on 23 December 2026. It is the extract the
+ * audit's option 2 needs (Reports repo, Website_Audits/ukd_nino_live_check_2026-12-02.md,
+ * section 6): the site's totals had been sums of nationality cells that DWP perturbs, and
+ * fell short of DWP's own. scripts/transform/transform_nino_totals.py reads its output
+ * into src/data/live/nino-totals.json, which every NINo total on the site now reads.
+ * It is not in any workflow.
  *
- *   node scripts/fetch/fetch-nino-totals.mjs [--from 2002] [--to 2025] [--dry-run]
+ *   node scripts/fetch/fetch-nino-totals.mjs --to 2026 --last-quarter 202603 [--from 2002] [--dry-run]
+ *
+ * Four requests: geography by quarter, UK by quarter, and, the ones the site reads,
+ * geography and UK by period, where each calendar year (to the last whole one) and each
+ * year ending in the last quarter's month (this year and last) is one recode item, so
+ * DWP returns it as one cell, perturbed once.
  *
  * Needs STATXPLORE_API_KEY in the environment (named, never printed). --dry-run prints the
  * request bodies and cell counts and needs no key. Each body is recorded in the manifest
@@ -25,10 +31,14 @@ import { USER_AGENT, loadManifest, robotsStatus, safeTarget, sha256, writeManife
 import {
   FIRST_YEAR,
   STATXPLORE_TABLE_URL,
+  calendarYearGroups,
   cellCount,
+  councilByPeriodBody,
   councilByQuarterBody,
   requireStatXploreKey,
-  ukByQuarterBody
+  ukByPeriodBody,
+  ukByQuarterBody,
+  yearEndingGroup
 } from "../lib/statxplore-nino-totals.mjs";
 
 const args = process.argv.slice(2);
@@ -39,10 +49,23 @@ const argValue = (flag) => {
 const dryRun = args.includes("--dry-run");
 const fromYear = Number(argValue("--from") ?? FIRST_YEAR);
 const toYear = Number(argValue("--to") ?? 2025);
+const lastQuarter = argValue("--last-quarter") ?? `${toYear}12`;
+if (!lastQuarter.startsWith(String(toYear))) {
+  console.error(`--last-quarter ${lastQuarter} is not in --to ${toYear}`);
+  process.exit(2);
+}
+
+// Whole calendar years only: a year is in the list when its December quarter is.
+const lastWholeYear = lastQuarter.endsWith("12") ? toYear : toYear - 1;
+const prevYearEnd = `${Number(lastQuarter.slice(0, 4)) - 1}${lastQuarter.slice(4)}`;
+const periods = [...calendarYearGroups(fromYear, lastWholeYear), yearEndingGroup(prevYearEnd), yearEndingGroup(lastQuarter)];
+const tag = `${fromYear}-${lastQuarter}`;
 
 const requests = [
-  { fileName: `nino-geography-by-quarter-${fromYear}-${toYear}.json`, body: councilByQuarterBody(fromYear, toYear) },
-  { fileName: `nino-uk-by-quarter-${fromYear}-${toYear}.json`, body: ukByQuarterBody(fromYear, toYear) }
+  { fileName: `nino-geography-by-quarter-${tag}.json`, body: councilByQuarterBody(fromYear, toYear, lastQuarter) },
+  { fileName: `nino-uk-by-quarter-${tag}.json`, body: ukByQuarterBody(fromYear, toYear, lastQuarter) },
+  { fileName: `nino-geography-by-period-${tag}.json`, body: councilByPeriodBody(periods) },
+  { fileName: `nino-uk-by-period-${tag}.json`, body: ukByPeriodBody(periods) }
 ];
 
 if (dryRun) {
@@ -65,7 +88,7 @@ const META = {
   landing: "https://stat-xplore.dwp.gov.uk/",
   note:
     "Geography by quarter and UK by quarter, with no nationality dimension, so each total is one perturbed cell. " +
-    "Corroborate the UK and largest council rows against DWP's bulletin National Insurance numbers allocated to adult overseas nationals to December 2025 (sections 1 and 7) before any published figure changes."
+    "Corroborate the UK and largest council rows against DWP's bulletins (section 1 for the UK, section 7 for regions and the top ten councils) before any published figure changes."
 };
 
 const u = new URL(STATXPLORE_TABLE_URL);

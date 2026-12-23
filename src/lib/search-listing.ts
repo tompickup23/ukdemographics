@@ -16,6 +16,7 @@
  */
 import rawProjections from "../data/live/ethnic-projections.json";
 import cobChange from "../data/live/country-of-birth-change-2011-2021.json";
+import census2011Successors from "../data/live/census-2011-successors.json";
 import rawPcon from "../data/live/pcon-dataset.json";
 import { plausibleThrough } from "./projection-plausibility";
 import { fitDescription } from "./meta-description";
@@ -310,9 +311,10 @@ export function placeDirectAnswerSentences(areaCode: string): string[] | null {
   const top2021 = topGroups(area.current?.census_groups ?? area.current?.groups, 3);
 
   // Change since 2011, from the Census population change in the country of
-  // birth file. The eleven unitaries formed after 2011 are not in that file and
-  // their projection base is 2021, so for them the paragraph says so rather
-  // than reaching for a figure on different boundaries.
+  // birth file. The eleven councils formed after 2011 are not in that file, so no
+  // change is given for them; the site does hold their 2011 figures, as exact sums of
+  // the 2011 districts they absorbed (census-2011-successors.json), so the paragraph
+  // no longer says it holds none (removed 23 December 2026).
   const change = cob.areas[areaCode];
   const baseYear = area.baseline?.year;
   const hasPopulationChange = !!(change?.population2011 && change.populationChangePct != null && baseYear);
@@ -328,7 +330,8 @@ export function placeDirectAnswerSentences(areaCode: string): string[] | null {
   }
   const prov = modelProvenance();
   const earlierCensus = prov.censuses.find((y) => y < year);
-  if (!hasPopulationChange && earlierCensus) {
+  const summed2011 = areaCode in (census2011Successors as { areas: Record<string, unknown> }).areas;
+  if (!hasPopulationChange && earlierCensus && !summed2011) {
     sentences.push(`This site holds no ${earlierCensus} figure for these boundaries, so no change since ${earlierCensus} is shown.`);
   }
 

@@ -13,10 +13,14 @@
  *   3. export STATXPLORE_API_KEY=...
  *   4. node scripts/fetch/fetch-nino.mjs
  *
- * Outputs: data/raw/supplementary/nino-statxplore-cube.json
+ *   node scripts/fetch/fetch-nino.mjs --last-quarter 202603
+ *
+ * --last-quarter is the newest quarter DWP publishes (YYYYMM); the cube holds it and the
+ * seven before it. Outputs: data/raw/supplementary/nino-statxplore-cube.json
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { GEOGRAPHY, quarterCodes } from "../lib/statxplore-nino-totals.mjs";
 
 const KEY = process.env.STATXPLORE_API_KEY;
 if (!KEY) {
@@ -39,16 +43,19 @@ const outPath = path.join(rawDir, "nino-statxplore-cube.json");
 // exactly what the transform consumes.
 const QTR_FIELD = "str:field:Ninos:F_NINO_QTR:QTR_NAME";
 const QTR_VALUE_PREFIX = "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:";
-const recentQuarters = [
-  "202403", "202406", "202409", "202412",
-  "202503", "202506", "202509", "202512",
-];
+const lastArg = process.argv.indexOf("--last-quarter");
+const lastQuarter = lastArg >= 0 ? process.argv[lastArg + 1] : undefined;
+if (!lastQuarter) {
+  console.error("Give --last-quarter YYYYMM, the newest quarter DWP publishes.");
+  process.exit(2);
+}
+const recentQuarters = quarterCodes(2002, Number(lastQuarter.slice(0, 4)), lastQuarter).slice(-8);
 
 const cubeRequest = {
   database: "str:database:Ninos",
   measures: ["str:count:Ninos:V_F_NINOS"],
   dimensions: [
-    ["str:valueset:Ninos:V_F_NINOS:UK_COA:V_C_MASTERGEOG11_LA_TO_REGION_NI"],
+    [GEOGRAPHY],
     ["str:valueset:Ninos:V_F_NINOS:NEWNAT:C_NINO_COUNTRY"],
     [QTR_FIELD],
   ],

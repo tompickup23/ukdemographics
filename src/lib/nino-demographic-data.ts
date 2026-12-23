@@ -21,6 +21,8 @@ export interface NinoDemographicProfile {
 
 interface DemoFile {
   source: string;
+  /** "year ending March 2026". */
+  period: string;
   caveat: string;
   ageBandsOrder: string[];
   national: NinoDemographicProfile;
@@ -35,6 +37,10 @@ export function getNinoDemographic(areaCode: string): NinoDemographicProfile | n
 
 export function getNinoDemographicNational(): NinoDemographicProfile {
   return data.national;
+}
+
+export function getNinoDemographicPeriod(): string {
+  return data.period;
 }
 
 export function getNinoDemographicSource(): string {

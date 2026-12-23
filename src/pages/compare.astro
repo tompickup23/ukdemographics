@@ -5,7 +5,7 @@ import { formatPlaceCount } from "../lib/coverage";
 import rawProjections from "../data/live/ethnic-projections.json";
 import ninoDashboard from "../data/live/nino-dashboard.json";
 import ninoHistorical from "../data/live/nino-historical.json";
-import { DWP_NINO_BULLETIN, DWP_NINO_METHODOLOGY, ninoCaveatText } from "../lib/nino-caveat";
+import { DWP_NINO_BULLETIN, DWP_NINO_METHODOLOGY, ninoBreakdownText, ninoPeriodTotalsText } from "../lib/nino-caveat";
 import cob from "../data/live/country-of-birth.json";
 import cobChange from "../data/live/country-of-birth-change-2011-2021.json";
 import birthsByMother from "../data/live/births-by-mother-cob.json";
@@ -97,7 +97,9 @@ for (const a of areas) {
   };
 }
 
-const indexJson = JSON.stringify({ baseYear: MYE_BASE_YEAR, latestYear: MYE_LATEST_YEAR, areas: indexBySlug });
+const ninoPeriod = (ninoDashboard as any).period as string;
+const ninoPriorPeriod = (ninoDashboard as any).priorPeriod as string;
+const indexJson = JSON.stringify({ baseYear: MYE_BASE_YEAR, latestYear: MYE_LATEST_YEAR, ninoPeriod, ninoPriorPeriod, areas: indexBySlug });
 
 // Crime is shown in its own block, never in the table that holds population,
 // migration and nationality rows (12 October 2026; tests/compare-crime-separate.test.ts).
@@ -152,7 +154,7 @@ const crimePeriod = (crimeDashboard as any).period as string;
 
   <div id="cmp-results" class="cmp-results"></div>
   <p class="cmp-source">Population and median age rows: {MYE_SOURCE_LINE}. The Census 2021 row is the count on Census day, 21 March 2021.</p>
-  <p class="cmp-source nino-caveat">NINo rows: {ninoCaveatText("each council total")} The top nationality share is a share of that sum. Read the <a href={DWP_NINO_BULLETIN.url}>DWP bulletin</a> and the <a href={DWP_NINO_METHODOLOGY.url}>methodology note</a>.</p>
+  <p class="cmp-source nino-caveat">NINo rows: {ninoPeriodTotalsText("each council total")} {ninoBreakdownText("by nationality")} The cumulative row sums each calendar year's count from 2002 to 2025. Read the <a href={DWP_NINO_BULLETIN.url}>DWP bulletin</a> and the <a href={DWP_NINO_METHODOLOGY.url}>methodology note</a>.</p>
 
   <section class="cmp-section" aria-labelledby="cmp-safety-heading">
     <h2 id="cmp-safety-heading">Local services and safety</h2>
@@ -179,6 +181,8 @@ const crimePeriod = (crimeDashboard as any).period as string;
   const data = payload.areas;
   const baseYear = payload.baseYear;
   const latestYear = payload.latestYear;
+  const ninoPeriod = payload.ninoPeriod;
+  const ninoPriorPeriod = payload.ninoPriorPeriod;
   const chartBox = document.getElementById("cmp-chart");
   const pickerA = document.getElementById("picker-a");
   const pickerB = document.getElementById("picker-b");
@@ -357,10 +361,10 @@ const crimePeriod = (crimeDashboard as any).period as string;
     appendRow(tbody, "Non-UK-born 2011 (%)", pct(a.cobNonUkPct2011), pct(b.cobNonUkPct2011), deltaSpan(a.cobNonUkPct2011, b.cobNonUkPct2011, { suffix2: "pp" }));
     appendRow(tbody, "Non-UK-born 2021 (%)", pct(a.cobNonUkPct2021), pct(b.cobNonUkPct2021), deltaSpan(a.cobNonUkPct2021, b.cobNonUkPct2021, { suffix2: "pp" }));
     appendRow(tbody, "Non-UK-born change 2011→2021", num(a.cobNonUkChange), num(b.cobNonUkChange), deltaSpan(a.cobNonUkChange, b.cobNonUkChange, { decimals: 0 }));
-    appendRow(tbody, "NINo registrations 2025", num(a.ninoLatest), num(b.ninoLatest), deltaSpan(a.ninoLatest, b.ninoLatest, { decimals: 0 }));
-    appendRow(tbody, "NINo YoY change 2024→2025", pct(a.ninoYoYPct), pct(b.ninoYoYPct), deltaSpan(a.ninoYoYPct, b.ninoYoYPct, { suffix2: "pp" }));
+    appendRow(tbody, "NINo registrations, " + ninoPeriod, num(a.ninoLatest), num(b.ninoLatest), deltaSpan(a.ninoLatest, b.ninoLatest, { decimals: 0 }));
+    appendRow(tbody, "NINo change on the " + ninoPriorPeriod + " (%)", pct(a.ninoYoYPct), pct(b.ninoYoYPct), deltaSpan(a.ninoYoYPct, b.ninoYoYPct, { suffix2: "pp" }));
     appendRow(tbody, "Cumulative NINo 2002-2025", num(a.ninoCumulative24y), num(b.ninoCumulative24y), deltaSpan(a.ninoCumulative24y, b.ninoCumulative24y, { decimals: 0 }));
-    appendRow(tbody, "Top arriving nationality 2025", topNatLabel(a), topNatLabel(b), null);
+    appendRow(tbody, "Top arriving nationality, " + ninoPeriod, topNatLabel(a), topNatLabel(b), null);
     appendRow(tbody, `Births ${a.birthsYear}`, num(a.birthsTotal), num(b.birthsTotal), null);
     appendRow(tbody, `Births to non-UK-born mother ${a.birthsYear} (%)`, pct(a.birthsNonUkPct), pct(b.birthsNonUkPct), deltaSpan(a.birthsNonUkPct, b.birthsNonUkPct, { suffix2: "pp" }));
     appendRow(tbody, "Schools EAL share (%)" + ((a.ealParentLA || b.ealParentLA) ? " *" : ""), pct(a.ealPct), pct(b.ealPct), deltaSpan(a.ealPct, b.ealPct, { suffix2: "pp" }));

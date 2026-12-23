@@ -11,14 +11,20 @@ const areasWithData = Object.entries(sp.areas)
   .map(([code, d]: any) => ({ code, ...d }))
   .sort((a, b) => a.areaName.localeCompare(b.areaName));
 const withGap = areasWithData.filter((a) => typeof a.ealDemandGrowthPp === "number").length;
+// The School Census edition, read from the data: "2025/26". Its census day is in January
+// of the second year, so the years apart from Census 2021 are that year less 2021.
+const schoolYear: string = /(\d{4}\/\d{2})/.exec(sp.source)?.[1] ?? "";
+if (!schoolYear || areasWithData.some((a) => a.year !== schoolYear)) throw new Error(`school-pressure.json: edition ${schoolYear} does not match every area`);
+const YEARS_WORDS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+const yearsApart = YEARS_WORDS[2000 + Number(schoolYear.slice(5)) - 2021] ?? String(2000 + Number(schoolYear.slice(5)) - 2021);
 ---
 
 <BaseLayout
   title="School demographic pressure"
-  description={`School ethnic composition across ${areasWithData.length} local authorities. DfE School Census 2024/25 data with projected growth.`}
+  description={`School ethnic composition across ${areasWithData.length} local authorities. DfE School Census ${schoolYear} data with projected growth.`}
 >
   <h1>School demographic pressure</h1>
-  <p class="desc">DfE School Census 2024/25: pupil ethnic composition by local authority. {areasWithData.length} areas with school data. Listed A to Z.</p>
+  <p class="desc">DfE School Census {schoolYear}: pupil ethnic composition by local authority. {areasWithData.length} areas with school data. Listed A to Z.</p>
 
   <div class="stat-card-row">
     <StatCard value={areasWithData.length.toString()} label="Areas with school data" accent="var(--accent)" />
@@ -37,8 +43,8 @@ const withGap = areasWithData.filter((a) => typeof a.ealDemandGrowthPp === "numb
     unit="pp"
     noun="councils"
     markers={[{ at: 10, label: "10pp flag line" }]}
-    source="DfE School Census 2024/25 pupil ethnicity by local authority, against the Census 2021 resident share; src/data/live/school-pressure.json"
-    note={`Pupils and residents are different populations, counted four years apart, so the gap is not a projection.${withGap < areasWithData.length ? ` ${withGap} of the ${areasWithData.length} areas with school data carry this figure.` : ""} Each bar counts councils; none is named or ranked.`}
+    source={`DfE School Census ${schoolYear} pupil ethnicity by local authority, against the Census 2021 resident share; src/data/live/school-pressure.json`}
+    note={`Pupils and residents are different populations, counted ${yearsApart} years apart, so the gap is not a projection.${withGap < areasWithData.length ? ` ${withGap} of the ${areasWithData.length} areas with school data carry this figure.` : ""} Each bar counts councils; none is named or ranked.`}
   />
 
   <div class="area-table">
