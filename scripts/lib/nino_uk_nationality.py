@@ -37,6 +37,12 @@ def retrieved():
     return dt.date.fromisoformat(data["source"]["retrieved"])
 
 
+def nationality_names() -> list[str]:
+    """Every DWP nationality name in the file, Other / unknown included."""
+    data, _ = _load()
+    return [n["nationality"] for n in data["nationalities"]]
+
+
 def uk_by_nationality(period: str) -> tuple[dict[str, int], dict]:
     """({nationality: count}, period record) for a period key: '2025' or '2026-03'."""
     data, _ = _load()

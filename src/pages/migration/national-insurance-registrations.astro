@@ -1,0 +1,270 @@
+---
+/**
+ * National Insurance number registrations to adult overseas nationals: the UK in every
+ * year from 2002, the UK by nationality, and every council, from DWP Stat-Xplore. Figures
+ * are read from src/data/live/nino-totals.json and nino-uk-by-nationality.json through
+ * src/lib/nino-hub.ts; each is one Stat-Xplore cell. Councils are listed A to Z.
+ */
+import { fitDescription } from "../../lib/meta-description";
+import DatasetHub from "../../components/DatasetHub.astro";
+import MigrationNav from "../../components/MigrationNav.astro";
+import NinoUkChart from "../../components/NinoUkChart.astro";
+import StatCard from "../../components/StatCard.astro";
+import { MIGRATION_SECTION, migrationBreadcrumbNode, siteDatasetFields, sourceWork } from "../../lib/migration-section";
+import {
+  NATIONALITY_COUNT,
+  NATIONALITY_PERIOD,
+  NATIONALITY_THRESHOLD,
+  NINO_CAVEAT,
+  NINO_CONFIDENTIALITY,
+  NINO_COUNCIL_COUNT,
+  NINO_CSV_PATH,
+  NINO_DATABASE,
+  NINO_FIRST_YEAR,
+  NINO_HUB_PATH,
+  NINO_LAST_YEAR,
+  NINO_LATEST_PERIOD,
+  NINO_NATIONALITY_CSV_PATH,
+  NINO_NATIONALITY_SOURCE,
+  NINO_PUBLISHER_NOTES,
+  NINO_SHORT_SOURCE,
+  NINO_TOTALS_SOURCE,
+  NINO_YEAR_ENDING,
+  councilRows,
+  fmt,
+  nationalitiesOverThreshold,
+  nationalityCheck,
+  nationalityRows,
+  ninoAnswer,
+  ninoOtherRows,
+  ukCalendarRows,
+  ukTotal,
+  ukYearEndingRows,
+  unknownNationality
+} from "../../lib/nino-hub";
+import { DWP_NINO_BULLETIN, DWP_NINO_BULLETIN_DECEMBER, DWP_NINO_METHODOLOGY } from "../../lib/nino-caveat";
+import { DATA_LICENCE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../../lib/site";
+
+const heading = "National Insurance number registrations to adult overseas nationals";
+const title = `National Insurance numbers to overseas nationals, UK and councils, ${NINO_FIRST_YEAR} to ${NINO_LAST_YEAR} | UK Demographics`;
+const description = fitDescription([
+  `National Insurance number registrations to adult overseas nationals in the UK every year from ${NINO_FIRST_YEAR}, by nationality and for every council.`,
+  `From DWP Stat-Xplore, to March 2026.`,
+]);
+const url = buildAbsoluteUrl(NINO_HUB_PATH);
+const citation = `UK Demographics (2026) National Insurance number registrations to adult overseas nationals, UK, by nationality and council. Data: ${NINO_TOTALS_SOURCE.line}. Available at: ${url} (Accessed: [date]).`;
+
+const p = NINO_LATEST_PERIOD;
+const calendar = ukCalendarRows();
+const yearEnding = ukYearEndingRows();
+const councils = councilRows();
+const [abroad, unknown] = ninoOtherRows();
+const over = nationalitiesOverThreshold();
+const unk = unknownNationality();
+const allNationalities = nationalityRows();
+const natCheck = nationalityCheck();
+const latestCalendar = calendar[calendar.length - 1];
+const latestCheck = yearEnding[yearEnding.length - 1];
+const natPeriodLabel = NATIONALITY_PERIOD.label;
+const yeKeys = NINO_YEAR_ENDING.map((x) => x.key);
+const yeLabel = (k: string) => NINO_YEAR_ENDING.find((x) => x.key === k)!.label;
+const gapWords = (n: number) => (n === 0 ? "exactly" : `${fmt(Math.abs(n))} ${n > 0 ? "more" : "fewer"}`);
+
+const structuredData: StructuredDataNode[] = [
+  migrationBreadcrumbNode(NINO_HUB_PATH, heading),
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: `National Insurance number registrations to adult overseas nationals, United Kingdom, by nationality and council, ${NINO_FIRST_YEAR} to ${NINO_LAST_YEAR} and years ending March`,
+    description,
+    ...siteDatasetFields(NINO_HUB_PATH),
+    license: DATA_LICENCE_URL,
+    dateModified: NINO_NATIONALITY_SOURCE.retrieved,
+    temporalCoverage: `${NINO_FIRST_YEAR}-01/2026-03`,
+    spatialCoverage: { "@type": "Place", name: "United Kingdom" },
+    variableMeasured: ["National Insurance number registrations to adult overseas nationals", "Registrations by nationality", "Registrations by local authority of residence"],
+    isBasedOn: sourceWork(NINO_TOTALS_SOURCE.publisher, `Stat-Xplore, ${NINO_DATABASE}`, NINO_TOTALS_SOURCE.url),
+    distribution: [
+      { "@type": "DataDownload", name: "Registrations by year, UK and every council", encodingFormat: "text/csv", contentUrl: buildAbsoluteUrl(NINO_CSV_PATH), license: DATA_LICENCE_URL, dateModified: NINO_TOTALS_SOURCE.retrieved },
+      { "@type": "DataDownload", name: "Registrations by nationality, UK", encodingFormat: "text/csv", contentUrl: buildAbsoluteUrl(NINO_NATIONALITY_CSV_PATH), license: DATA_LICENCE_URL, dateModified: NINO_NATIONALITY_SOURCE.retrieved }
+    ]
+  }
+];
+---
+
+<DatasetHub
+  title={title}
+  description={description}
+  heading={heading}
+  eyebrow={`DWP, Stat-Xplore, edition ${NINO_TOTALS_SOURCE.edition}`}
+  section={MIGRATION_SECTION}
+  answer={ninoAnswer()}
+  citation={citation}
+  csvPath={NINO_CSV_PATH}
+  csvLabel="National Insurance number registrations by year and council,"
+  publisher="DWP"
+  structuredData={structuredData}
+>
+  <div class="stat-card-row" data-nino-cards>
+    <StatCard value={fmt(ukTotal(p.key))} label={`UK registrations, ${p.label}`} note="DWP Stat-Xplore" />
+    <StatCard value={fmt(latestCalendar.uk)} label={`UK registrations, calendar year ${NINO_LAST_YEAR}`} note="DWP Stat-Xplore" />
+  </div>
+
+  <h2>The UK, every year from {NINO_FIRST_YEAR}</h2>
+  <NinoUkChart
+    id="nino-uk-chart"
+    title={`National Insurance number registrations to adult overseas nationals, UK, ${NINO_FIRST_YEAR} to ${NINO_LAST_YEAR}`}
+    years={calendar.map((r) => Number(r.key))}
+    values={calendar.map((r) => r.uk)}
+    source={NINO_TOTALS_SOURCE.line}
+  />
+  <div class="ds-scroll" tabindex="0" role="region" aria-label="UK registrations by year, table">
+    <table class="ds-table" data-nino-uk-table>
+      <caption>Registrations by period. The UK column is one Stat-Xplore count; Abroad and Unknown are the two rows DWP gives beside the councils, under those names. {NINO_SHORT_SOURCE}.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Period</th>
+          <th scope="col">UK</th>
+          <th scope="col">Abroad</th>
+          <th scope="col">Unknown</th>
+        </tr>
+      </thead>
+      <tbody>
+        {[...calendar, ...yearEnding].map((r) => (
+          <tr data-period={r.key}>
+            <th scope="row">{r.kind === "calendar" ? r.label : r.label.charAt(0).toUpperCase() + r.label.slice(1)}</th>
+            <td>{fmt(r.uk)}</td>
+            <td>{fmt(r.abroad)}</td>
+            <td>{fmt(r.unknown)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="ds-intro">
+    DWP's bulletin rounds the same totals: {fmt(DWP_NINO_BULLETIN.ukTotals[p.key])} for the {p.label} ({DWP_NINO_BULLETIN.title}, {DWP_NINO_BULLETIN.section}, published {DWP_NINO_BULLETIN.published})
+    and {fmt(DWP_NINO_BULLETIN_DECEMBER.ukTotals[String(NINO_LAST_YEAR)])} for {NINO_LAST_YEAR} ({DWP_NINO_BULLETIN_DECEMBER.title}, published {DWP_NINO_BULLETIN_DECEMBER.published}).
+  </p>
+
+  <h2>The UK by nationality, {natPeriodLabel}</h2>
+  <p class="ds-intro">
+    Every nationality with {fmt(NATIONALITY_THRESHOLD)} or more registrations in the {natPeriodLabel}, in order of registrations.
+    The share is the nationality's count over the UK count of {fmt(ukTotal(NATIONALITY_PERIOD.key))}, worked out by this site.
+    All {NATIONALITY_COUNT} of DWP's nationality categories are in the list below the table and in the <a href={NINO_NATIONALITY_CSV_PATH} download>nationality CSV</a>, for every period.
+  </p>
+  <div class="ds-scroll" tabindex="0" role="region" aria-label="UK registrations by nationality, table">
+    <table class="ds-table" data-nino-nationality-table>
+      <caption>Registrations by nationality, UK, {natPeriodLabel}. {NINO_SHORT_SOURCE}.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Nationality</th>
+          <th scope="col">Registrations</th>
+          <th scope="col">Share of UK, %</th>
+        </tr>
+      </thead>
+      <tbody>
+        {over.map((r) => (
+          <tr>
+            <th scope="row">{r.nationality}</th>
+            <td>{fmt(r.count)}</td>
+            <td>{r.sharePct.toFixed(1)}</td>
+          </tr>
+        ))}
+        <tr class="ds-unknown">
+          <th scope="row">{unk.nationality} (DWP's category)</th>
+          <td>{fmt(unk.count)}</td>
+          <td>{unk.sharePct.toFixed(1)}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="ds-intro" data-nino-nationality-gap>
+    DWP's {NATIONALITY_COUNT} nationality counts for the {natPeriodLabel} add up to {fmt(natCheck.nationalitiesSum)}, which is {gapWords(natCheck.sumLessUk)} than the UK count of {fmt(natCheck.uk)}.
+    Each is a separate count, and DWP alters every count with a small random error, so they need not add up to the UK count.
+  </p>
+  <details class="ds-details">
+    <summary>Every nationality, A to Z, {natPeriodLabel}</summary>
+    <div class="ds-scroll" tabindex="0" role="region" aria-label="Every nationality, table">
+      <table class="ds-table" data-nino-nationality-all>
+        <caption>Registrations by nationality, UK, {natPeriodLabel}, every DWP category. {NINO_SHORT_SOURCE}.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Nationality</th>
+            <th scope="col">Registrations</th>
+            <th scope="col">Share of UK, %</th>
+          </tr>
+        </thead>
+        <tbody>
+          {allNationalities.map((r) => (
+            <tr>
+              <th scope="row">{r.nationality}</th>
+              <td>{fmt(r.count)}</td>
+              <td>{r.sharePct.toFixed(1)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <h2>Every council, A to Z</h2>
+  <p class="ds-intro">
+    Registrations by council of residence, as DWP records it, for all {fmt(NINO_COUNCIL_COUNT)} councils in the UK. Each council's name opens its page.
+    Every year from {NINO_FIRST_YEAR} is in the <a href={NINO_CSV_PATH} download>CSV</a>.
+  </p>
+  <div class="ds-scroll" tabindex="0" role="region" aria-label="Registrations by council, table">
+    <table class="ds-table" data-nino-council-table>
+      <caption>Registrations by council. {NINO_SHORT_SOURCE}.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Council</th>
+          <th scope="col">{NINO_LAST_YEAR}</th>
+          {yeKeys.map((k) => <th scope="col">{yeLabel(k).replace("year ending", "Year ending")}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="ds-total">
+          <th scope="row">United Kingdom</th>
+          <td>{fmt(latestCalendar.uk)}</td>
+          {yeKeys.map((k) => <td>{fmt(ukTotal(k))}</td>)}
+        </tr>
+        {councils.map((c) => (
+          <tr>
+            <th scope="row"><a href={c.href}>{c.name}</a></th>
+            <td>{fmt(c.byYear.at(-1)!)}</td>
+            {yeKeys.map((k) => <td>{fmt(c.yearEnding[k])}</td>)}
+          </tr>
+        ))}
+        {[abroad, unknown].map((o) => (
+          <tr class="ds-unknown">
+            <th scope="row">{o.label} (DWP's row)</th>
+            <td>{fmt(o.totalByYear.at(-1)!)}</td>
+            {yeKeys.map((k) => <td>{fmt(o.yearEnding[k])}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="ds-intro" data-nino-council-gap>
+    The councils with the Abroad and Unknown rows add up to {gapWords(latestCheck.rowsLessUk)} than the UK count in the {latestCheck.label},
+    and {gapWords(latestCalendar.rowsLessUk)} in {NINO_LAST_YEAR}: each is a separate count with its own random error.
+  </p>
+
+  <h2>What these figures count</h2>
+  <ul class="ds-notes">
+    <li>{NINO_CAVEAT}</li>
+    <li>Each figure on this page is one count from DWP's Stat-Xplore for the area and the period, with the four quarters of the period asked for together, not a sum of smaller counts. DWP alters every count with a small random error to protect confidentiality. Its Stat-Xplore note says: "{NINO_CONFIDENTIALITY.quote}" (<a href={NINO_CONFIDENTIALITY.url} rel="noopener">{NINO_CONFIDENTIALITY.publisher}, {NINO_CONFIDENTIALITY.title}</a>; see also the <a href={DWP_NINO_METHODOLOGY.url} rel="noopener">methodology note</a>, {DWP_NINO_METHODOLOGY.section}).</li>
+    <li>DWP's note on nationality: "{NINO_PUBLISHER_NOTES.III}"</li>
+    <li>DWP's note on short periods: "{NINO_PUBLISHER_NOTES.II}" This page gives whole years only.</li>
+    <li>Councils are DWP's residence based geography, which the Stat-Xplore table names "Local Authority (Geography, residence based, UK)". A registration is counted once, so a person counted in one council may live in another now.</li>
+    <li>Sources: <a href={NINO_TOTALS_SOURCE.url} rel="noopener">{NINO_TOTALS_SOURCE.line}</a>; and {NINO_NATIONALITY_SOURCE.line}. The page of each council in England and Wales has a section on its own registrations; see also <a href="/migration/arrivals-and-departures/">arrivals and departures</a>.</li>
+  </ul>
+  <MigrationNav current={NINO_HUB_PATH} />
+</DatasetHub>
+
+<style>
+  .stat-card-row { margin: 0.5rem 0 1rem; }
+  .ds-details { margin-top: 1rem; max-width: 46rem; }
+  .ds-details summary { cursor: pointer; font-weight: 600; }
+  :global(.ds-table tr.ds-unknown th), :global(.ds-table tr.ds-unknown td) { color: var(--muted); }
+</style>

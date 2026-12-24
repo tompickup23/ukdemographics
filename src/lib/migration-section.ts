@@ -20,6 +20,7 @@ export const MIGRATION_PAGES: readonly MigrationPage[] = [
   { path: "/migration/", label: "Net migration" },
   { path: "/migration/arrivals-and-departures/", label: "Arrivals and departures" },
   { path: "/migration/by-region/", label: "Moves in and out by region" },
+  { path: "/migration/national-insurance-registrations/", label: "National Insurance numbers to overseas nationals" },
   { path: "/migration/births-by-mothers-country-of-birth/", label: "Births by mother's country of birth" },
   { path: "/migration/money-sent-abroad/", label: "Money sent abroad" },
   { path: "/migration/state-pension-paid-abroad/", label: "State Pension paid abroad" },

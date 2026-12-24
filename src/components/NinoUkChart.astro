@@ -1,0 +1,76 @@
+---
+/**
+ * UK National Insurance number registrations to adult overseas nationals, one bar per
+ * calendar year, drawn at build time as inline SVG. Every value comes from the caller
+ * (src/lib/nino-hub.ts) and the same values are in the table beneath it on the page.
+ * Text is 13 units on a 480-unit viewBox, about 10 px on a 390 px phone.
+ */
+import { roundAxis } from "../lib/chart-axis";
+
+interface Props {
+  id: string;
+  title: string;
+  years: number[];
+  values: number[];
+  source: string;
+}
+
+const { id, title, years, values, source } = Astro.props;
+
+const W = 480;
+const H = 270;
+const pad = { top: 16, right: 8, bottom: 44, left: 46 };
+const plotW = W - pad.left - pad.right;
+const plotH = H - pad.top - pad.bottom;
+const axis = roundAxis(0, Math.max(...values), { intervals: 4, floor: 0 });
+const y = (v: number) => pad.top + plotH - (v / axis.hi) * plotH;
+const slot = plotW / years.length;
+const barW = slot * 0.72;
+const x = (i: number) => pad.left + i * slot + (slot - barW) / 2;
+const last = years.length - 1;
+// Every fourth year from the first, and the last year, unless it sits too close.
+const labelled = years.map((_, i) => i % 4 === 0 || i === last).map((on, i) => on && !(i !== last && last - i < 3));
+const thousands = (v: number) => new Intl.NumberFormat("en-GB").format(v / 1000);
+const aria = `${title}. Bar chart of ${years.length} years, ${years[0]} to ${years[last]}; every value is in the table below.`;
+---
+
+<figure class="nino-chart" id={id}>
+  <figcaption class="nino-chart-title">{title}</figcaption>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria}>
+    <g class="nino-grid">
+      {axis.ticks.map((t) => (
+        <g>
+          <line x1={pad.left} x2={W - pad.right} y1={y(t)} y2={y(t)} />
+          <text x={pad.left - 6} y={y(t) + 4} text-anchor="end">{thousands(t)}</text>
+        </g>
+      ))}
+    </g>
+    <g>
+      {values.map((v, i) => (
+        <rect class="nino-bar" x={x(i)} y={y(v)} width={barW} height={Math.max(0, pad.top + plotH - y(v))}>
+          <title>{years[i]}: {new Intl.NumberFormat("en-GB").format(v)}</title>
+        </rect>
+      ))}
+    </g>
+    <line class="nino-axis" x1={pad.left} x2={W - pad.right} y1={pad.top + plotH} y2={pad.top + plotH} />
+    <g class="nino-years">
+      {years.map((yr, i) => labelled[i] && (
+        <text x={x(i) + barW / 2} y={pad.top + plotH + 18} text-anchor="middle">{yr}</text>
+      ))}
+    </g>
+    <text class="nino-axis-title" x={pad.left} y={H - 6}>Registrations, thousands</text>
+  </svg>
+  <p class="nino-chart-source">Source: {source}.</p>
+</figure>
+
+<style>
+  .nino-chart { margin: 1rem 0 0; max-width: 46rem; }
+  .nino-chart-title { font-weight: 600; margin-bottom: 0.5rem; }
+  .nino-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .nino-grid line { stroke: var(--border); stroke-width: 1; }
+  .nino-grid text, .nino-years text, .nino-axis-title { fill: var(--muted); font-size: 13px; }
+  .nino-axis { stroke: var(--border-strong); stroke-width: 1; }
+  .nino-bar { fill: var(--accent); }
+  .nino-bar:hover { fill: color-mix(in srgb, var(--accent) 75%, var(--ink)); }
+  .nino-chart-source { color: var(--muted); font-size: 0.85rem; margin-top: 0.4rem; }
+</style>

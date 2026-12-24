@@ -6,7 +6,7 @@ import { projectionRanges, projectionRangesSource } from "../../lib/projection-r
 import { SITE_URL, buildAbsoluteUrl } from "../../lib/site";
 import { formatPconCount, formatPlaceCount } from "../../lib/coverage";
 import rawProjections from "../../data/live/ethnic-projections.json";
-import { BIRTHS_CSV_PATH, BIRTHS_HUB_PATH, TENURE_CSV_PATH, TENURE_HUB_PATH } from "../../lib/dataset-hub-paths";
+import { BIRTHS_CSV_PATH, BIRTHS_HUB_PATH, NINO_CSV_PATH, NINO_HUB_PATH, NINO_NATIONALITY_CSV_PATH, TENURE_CSV_PATH, TENURE_HUB_PATH } from "../../lib/dataset-hub-paths";
 import { LISTS, LIST_KEYS } from "../../lib/council-lists";
 import { SP_ABROAD_CSV_PATH, SP_ABROAD_PATH } from "../../lib/state-pension-abroad";
 import { MOVES_LATEST_YEAR, MOVES_SOURCE_LINE, MOVES_YEARS, movesCodes, movesCsvPath } from "../../lib/internal-migration";
@@ -131,6 +131,7 @@ const structuredData = [
   <section class="dl-section" aria-labelledby="dl-uk">
     <h2 id="dl-uk">UK tables</h2>
     <ul class="dl-files">
+      <li><a href={NINO_HUB_PATH}>National Insurance number registrations to adult overseas nationals</a>, from DWP Stat-Xplore, the UK and every council by year (<a href={NINO_CSV_PATH} download>CSV</a>) and the UK by nationality (<a href={NINO_NATIONALITY_CSV_PATH} download>CSV</a>), each figure one Stat-Xplore count.</li>
       <li><a href={SP_ABROAD_PATH}>State Pension paid abroad</a>, from DWP, every year and every country of residence as DWP prints them, each figure with its sheet and cell (<a href={SP_ABROAD_CSV_PATH} download>CSV</a>).</li>
     </ul>
   </section>

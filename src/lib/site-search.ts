@@ -33,7 +33,7 @@ import { plainPlaceName, schemaAlternateNames } from "./place-names";
 import { buildPlacePath, getPublicPlaceAreas } from "./site";
 import { UK_COUNCIL_TOTAL_SOURCE_LINE, ukCouncils } from "./uk-councils";
 import { hasPubChange, pubChangeCountryCodes, pubChangeFor } from "./publisher-change";
-import { BIRTHS_HUB_PATH, TENURE_HUB_PATH } from "./dataset-hub-paths";
+import { BIRTHS_HUB_PATH, NINO_HUB_PATH, TENURE_HUB_PATH } from "./dataset-hub-paths";
 import { CHANGE_LIST_PATH, DENSITY_LIST_PATH, LIFE_EXPECTANCY_LIST_PATH, MEDIAN_AGE_LIST_PATH, POPULATION_LIST_PATH } from "./council-list-paths";
 import type { SearchEntry, SearchIndex, SearchSource, SearchSub } from "./search-match";
 
@@ -95,6 +95,7 @@ export const STATIC_PAGES: StaticPage[] = [
   { path: "/housing/", name: "Housing", type: "dashboard", words: "social housing rent demand" },
   { path: TENURE_HUB_PATH, name: "Housing tenure by ethnic group", type: "dataset", words: "home ownership renting census rm134" },
   { path: BIRTHS_HUB_PATH, name: "Births by mother's country of birth", type: "dataset", words: "births mothers born outside uk table 6a" },
+  { path: NINO_HUB_PATH, name: "National Insurance number registrations to overseas nationals", type: "dataset", words: "nino national insurance numbers nationality dwp stat-xplore overseas workers" },
   { path: POPULATION_LIST_PATH, name: "Population by local authority", type: "dataset", words: "every council population mid-year estimate mye4 list table" },
   { path: CHANGE_LIST_PATH, name: "Population change by local authority", type: "dataset", words: "every council growth change since 2011 list table" },
   { path: DENSITY_LIST_PATH, name: "Population density by local authority", type: "dataset", words: "every council people per square kilometre land area mye5 list table" },
