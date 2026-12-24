@@ -55,6 +55,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from newest_release import newest_release  # noqa: E402
 from source_dates import home_office_period, newest, published_date  # noqa: E402
 import nino_uk_nationality as nino_uk  # noqa: E402
+import nationality_names  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 ASY_XLSX = newest_release(ROOT / "data/raw/uk_routes", "asylum-claims-datasets")
@@ -110,13 +111,11 @@ def load_grant_rates():
 
 
 
-# Map between datasets where names differ. NINo and HO Asylum/Returns
-# both use country-style names but a few canonicalisations differ.
-NINO_TO_HO = {
-    "United States": "United States",
-    "Russia": "Russia",
-    "Other / unknown": None,
-}
+# Home Office and DWP spell some nationalities differently: the pairs, and the Home
+# Office names with no DWP match, are held by hand in
+# src/data/lookups/home-office-dwp-nationality-names.json (scripts/lib/nationality_names.py),
+# shared with transform_visa_routes.py.
+DWP_UNKNOWN = "Other / unknown"
 
 
 def main():
@@ -142,10 +141,12 @@ def main():
     # Build bridge: top-30 NINo × asylum claims × grant rate × returns
     top_nino = sorted(nino.items(), key=lambda x: -x[1])[:30]
     bridge = []
+    dwp_names = set(nino_uk.nationality_names())
+    dwp_to_ho = nationality_names.dwp_to_ho_map(set(claims) | set(returns), dwp_names)
     for nino_name, nino_count in top_nino:
-        ho_name = NINO_TO_HO.get(nino_name, nino_name)
-        if ho_name is None:
+        if nino_name == DWP_UNKNOWN:
             continue
+        ho_name = dwp_to_ho.get(nino_name, nino_name)
         c = claims.get(ho_name, 0)
         r = returns.get(ho_name, {})
         gr = grant_rates.get(ho_name, {})

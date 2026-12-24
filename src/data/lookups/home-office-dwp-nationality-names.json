@@ -1,0 +1,30 @@
+{
+  "dataset": "home_office_dwp_nationality_names",
+  "note": "Home Office nationality names (Immigration system statistics: Vis_D02, Asy_D01, Ret_D01) that differ from DWP's Stat-Xplore nationality names (National Insurance Number Allocations to Adult Overseas Nationals). Each pair is one Home Office name and one DWP name for plainly the same country or territory. A Home Office name that is spelt the same as a DWP name needs no entry. A Home Office name with no plainly matching DWP name is listed under unmatched with the reason, and is never joined to a DWP count. Read by scripts/lib/nationality_names.py, which stops a transform on any Home Office name that is in none of the three; tests/nationality-names.test.ts holds visa-routes.json to it. Held by hand, 24 December 2026.",
+  "homeOfficeToDwp": {
+    "Anguilla (British)": "Anguilla",
+    "Bahamas, The": "Bahamas",
+    "Cayman Islands (British)": "Cayman Islands",
+    "Czechia": "Czech Republic",
+    "Dominican Republic": "Dominican Rep",
+    "Eswatini": "Swaziland",
+    "Gambia, The": "Gambia",
+    "Myanmar (Burma)": "Burma",
+    "North Macedonia": "Macedonia",
+    "St Vincent and the Grenadines": "St Vincent & Grenadines",
+    "Trinidad and Tobago": "Trinidad & Tobago"
+  },
+  "unmatched": {
+    "Antigua and Barbuda": "DWP counts Antigua and Barbuda as two nationalities, so no one DWP name matches.",
+    "British overseas citizens": "A class of British nationality, not a country; DWP has no such category.",
+    "Cyprus (Northern part of)": "DWP has Cyprus only; the Home Office counts the northern part apart from it.",
+    "Former Yugoslavia": "A former state; DWP's nearest name, Serbia & Montenegro, is not the same area.",
+    "Gibraltar (British)": "DWP has no Gibraltar.",
+    "Kiribati": "DWP has no Kiribati.",
+    "Other and unknown": "A residual category; the transforms drop DWP's own Other / unknown as well.",
+    "Palestine": "DWP has no Palestine.",
+    "Refugee": "A status, not a nationality; DWP has no such category.",
+    "South Sudan": "DWP has Sudan only, and South Sudan is a separate country.",
+    "Stateless": "Not a nationality; DWP has no such category."
+  }
+}

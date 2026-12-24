@@ -58,6 +58,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from newest_release import newest_release  # noqa: E402
 from source_dates import home_office_period, newest, published_date  # noqa: E402
 import nino_uk_nationality as nino_uk  # noqa: E402
+import nationality_names  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 XLSX = newest_release(ROOT / "data/raw/ho_visas", "entry-clearance-visa-outcomes-datasets")
@@ -129,20 +130,12 @@ def load_humanitarian_totals():
 
 
 
-# Map between HO Vis_D02 nationality strings and DWP NINo nationality
-# strings where they differ. Most match exactly. Deltas listed below.
-NINO_TO_VISA_NAME = {
-    "United States": "United States of America",
-    "Korea (South)": "Korea (South)",
-    "Korea (North)": "Korea (North)",
-    "The Gambia": "Gambia, The",
-    "Bahamas": "Bahamas, The",
-    "Republic of the Congo": "Congo (Republic)",
-    "Democratic Republic of the Congo": "Congo (Democratic Republic)",
-    "St. Vincent": "St Vincent and the Grenadines",
-    "Russia": "Russian Federation",
-    "Other / unknown": None,
-}
+# Home Office and DWP spell some nationalities differently. The pairs, and the Home
+# Office names that match no DWP name, are held by hand in
+# src/data/lookups/home-office-dwp-nationality-names.json (scripts/lib/nationality_names.py).
+# Until 24 December 2026 a list here sent "United States" and "Russia" to Home Office
+# names the workbook does not use, and left 19 Home Office names joined to 0 registrations.
+DWP_UNKNOWN = "Other / unknown"
 
 
 def main():
@@ -165,24 +158,16 @@ def main():
     # We exclude Visitor from the displayed mix because Visitor visas don't
     # lead to NINo registrations and would dwarf the work/study split.
     workshare_groups = ["Work", "Study", "Family", "Other"]
-    # Build entries for the union of (NINo nationalities) and (visa-data nationalities)
-    # so any LA's top-5 lookup will find a match. Lookup is keyed by NINo-style
-    # nationality name; HO uses subtly different naming for a few countries.
-    VISA_TO_NINO = {v: k for k, v in NINO_TO_VISA_NAME.items() if v is not None}
-    all_nino_nats = set(nino.keys())
-    all_visa_nats = set(visa_by_nat.keys())
-    # Translate visa names back to NINo names where mapping exists
-    visa_nats_as_nino = set()
-    for v in all_visa_nats:
-        visa_nats_as_nino.add(VISA_TO_NINO.get(v, v))
-    union_nats = all_nino_nats | visa_nats_as_nino
-    union_nats.discard("Other / unknown")
+    # One entry per DWP nationality, keyed by DWP's name (place pages look nationalities
+    # up by it), with the Home Office row that matches it, if any.
+    dwp_names = set(nino_uk.nationality_names())
+    dwp_to_ho = nationality_names.dwp_to_ho_map(visa_by_nat.keys(), dwp_names)
+    union_nats = set(nino.keys()) | set(dwp_to_ho.keys())
+    union_nats.discard(DWP_UNKNOWN)
 
     bridge = []
-    for nino_name in union_nats:
-        visa_name = NINO_TO_VISA_NAME.get(nino_name, nino_name)
-        if visa_name is None:
-            continue
+    for nino_name in sorted(union_nats):
+        visa_name = dwp_to_ho.get(nino_name, nino_name)
         nat_routes = visa_by_nat.get(visa_name, {})
         ws_total = sum(nat_routes.get(g, 0) for g in workshare_groups)
         mix = {g: nat_routes.get(g, 0) for g in workshare_groups}
@@ -199,7 +184,18 @@ def main():
             "visaRouteMixCounts": mix,
             "visaRouteMixPct_workShareBasis": mix_pct,
         })
-    bridge.sort(key=lambda r: -r["ninoFlowRollingYear_UK"])
+    # Home Office rows with no DWP nationality: listed with their grants, never given a NINo count.
+    unmatched = [
+        {
+            "homeOfficeName": ho,
+            "reason": nationality_names.UNMATCHED[ho],
+            "visaGrants2025_total_workShareRoutes": sum(visa_by_nat[ho].get(g, 0) for g in workshare_groups),
+            "visaGrants2025_total_visitor": visa_by_nat[ho].get("Visitor", 0),
+        }
+        for ho in sorted(visa_by_nat)
+        if nationality_names.to_dwp(ho, dwp_names) is None
+    ]
+    bridge.sort(key=lambda r: (-r["ninoFlowRollingYear_UK"], r["country"]))
 
     # Top nationalities by total 2025 visa grants (across work-share routes)
     top_visa = sorted(
@@ -235,6 +231,7 @@ def main():
             {"country": n, "totalGrants": c} for n, c in top_visa
         ],
         "bridge": bridge,
+        "homeOfficeNationalitiesWithoutDwpMatch": unmatched,
     }
     OUT.write_text(json.dumps(out, indent=2))
     print(f"Wrote {OUT}")
