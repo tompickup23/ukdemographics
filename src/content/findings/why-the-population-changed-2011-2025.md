@@ -1,5 +1,5 @@
 ---
-headline: "Why the population changed: net international migration added 4.4 million of England and Wales's 5.8 million growth from 2011 to 2025"
+headline: "Net international migration added 4.4 million of England and Wales's 5.8 million growth, 2011 to 2025"
 date: "2026-12-24"
 category: demographics
 stat_value: "4,410,427"
