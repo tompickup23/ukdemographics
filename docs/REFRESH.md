@@ -197,6 +197,7 @@ Five fetch scripts read this environment variable and stop with exit 2 when it i
 | Fetch | Raw file | Transform | Output |
 |---|---|---|---|
 | `fetch-nino-totals.mjs` | `data/raw/supplementary/nino-totals/nino-{geography,uk}-by-{quarter,period}-<from>-<to>.json` | `transform_nino_totals.py` | `nino-totals.json` |
+| `fetch-nino-uk-nationality.mjs` | `data/raw/supplementary/nino-totals/nino-uk-nationality-by-period-<from>-<to>.json` | `transform_nino_uk_nationality.py` | `nino-uk-by-nationality.json` |
 | `fetch-nino.mjs` | `data/raw/supplementary/nino-statxplore-cube.json` | `transform_nino.py` | `nino-dashboard.json` |
 | `fetch-nino-demographic.mjs` | `data/raw/supplementary/nino-demographic-cube.json` | `transform_nino_demographic.py` | `nino-demographic-profile.json` |
 | `fetch-nino-historical.mjs` | `data/raw/supplementary/nino-by-year/<year>.json` | `transform_nino_historical.py` | `nino-historical.json`, `nino-nationality-history.json` |
@@ -210,7 +211,8 @@ Every NINo total on the site comes from `nino-totals.json`: one Stat-Xplore cell
 2. `uv run python scripts/transform/transform_nino_totals.py`. It stops if any period is not four consecutive quarters, any UK cell is zero, any council is zero in every period, or the councils with Abroad and Unknown miss the UK cell by more than 100.
 3. Check the UK cells against DWP's bulletin (section 1, rounded to two significant figures) and run `npx vitest run tests/nino-totals.test.ts`; update the bulletin figures in `src/lib/nino-caveat.ts` and the test.
 4. The breakdowns, each with the same `--last-quarter`: `fetch-nino.mjs`, `fetch-nino-demographic.mjs`, `fetch-nino-historical.mjs` for any new year, then `transform_nino.py`, `transform_nino_demographic.py` and `transform_nino_historical.py`. Each stops if its quarters do not match the totals.
-5. `transform_visa_routes.py` and `transform_asylum_bridge.py`, which read the nationality cube, then the `dwp-nino` series in `src/data/lookups/release-calendar.json`.
+5. The UK by nationality, with the same arguments: `node scripts/fetch/fetch-nino-uk-nationality.mjs --to <last calendar year> --last-quarter <yyyymm>`, then `uv run python scripts/transform/transform_nino_uk_nationality.py`. It asks for the UK with no geography, each nationality and period one cell, and stops unless every period's nationalities add up to the UK cell in `nino-totals.json` within 100. Check the five largest against DWP's bulletin (sections 5 and 6, two significant figures) and update `tests/nino-uk-by-nationality.test.ts`.
+6. The transforms that join NINo by nationality to other sources read `nino-uk-by-nationality.json` (through `scripts/lib/nino_uk_nationality.py`) for the latest year ending, never the council cube: `transform_visa_routes.py`, `transform_asylum_bridge.py` and `transform_payroll_by_nationality.py` (`uv run --with pandas --with openpyxl --with odfpy python ...`; payroll needs the HMRC workbook from `fetch-hmrc-payroll.mjs`). Then `transform_country_of_birth.py`, which reads `nino-dashboard.json`, and the `dwp-nino` series in `src/data/lookups/release-calendar.json`.
 
 To create the key:
 
@@ -229,3 +231,7 @@ No script reads a Companies House key. `scripts/fetch_transform_companies_house_
 ### HM Land Registry: no key name
 
 No script in this repository fetches from HM Land Registry, so there is no key name to set. If one is added, the script sets the secret's name and this page should list it.
+
+### Withheld projection years in `ethnic-projections.json`
+
+`node scripts/model/publish_v81.mjs --publish` adds the flag itself. After any other change to `src/lib/projection-plausibility.ts`, run `node scripts/model/annotate_withheld_years.mjs` (exits 1 if the file is out of date) and then with `--write`; it adds `withheldYears`, `withheldBecause`, `withholding` and the `other_group_carry_forward` limitation, refuses unless the file without them is byte for byte the run's published file, and records itself under `annotations` in `docs/model/v81-publish-record.json`. `tests/projection-withheld.test.ts` fails if the file and the rule disagree. The note for sister sites is `docs/projection-withheld-years.md`.
