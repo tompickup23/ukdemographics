@@ -11,8 +11,8 @@ Inputs:
   data/raw/hmrc_rti/Payrolled_employments_in_the_UK_by_nationality__region_and_industry__
     from_July_2014_to_<Month>_<year>.ods, newest edition, resolved by stem
     (scripts/fetch/fetch-hmrc-payroll.mjs downloads it)
-  data/raw/supplementary/nino-statxplore-cube.json (NINo flow summed across LAs; this
-    refresh leaves it at the data it holds)
+  src/data/live/nino-uk-by-nationality.json (NINo registrations for the UK by nationality,
+    each one Stat-Xplore cell; until 24 December 2026 summed from the held council cube)
 
 Output:
   src/data/live/payroll-by-nationality.json
@@ -29,7 +29,7 @@ Caveats:
   - 47 nationalities are published. Smaller cohorts appear only in the UK, EU and non-EU
     totals of the industry tables.
   - National only at this granularity; there is no local authority RTI by nationality.
-  - Not in the weekly refresh: the NINo cube needs a Stat-Xplore key.
+  - Not in the weekly refresh: the NINo extract needs a Stat-Xplore key.
 """
 import json
 import re
@@ -41,10 +41,10 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import hmrc_payroll_workbook as wbk  # noqa: E402
+import nino_uk_nationality as nino_uk  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = ROOT / "data/raw/hmrc_rti"
-NINO_CUBE = ROOT / "data/raw/supplementary/nino-statxplore-cube.json"
 OUT = ROOT / "src/data/live/payroll-by-nationality.json"
 
 TABLE_TITLE = r"^Monthly counts of payrolled employments in the UK, by nationality$"
@@ -55,44 +55,6 @@ HMRC_TO_NINO = {
     "Czechia": "Czech Republic",
 }
 
-MONTH_ABBR = {m: i for i, m in enumerate(
-    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], start=1)}
-MONTH_NAMES = ["", "January", "February", "March", "April", "May", "June", "July",
-               "August", "September", "October", "November", "December"]
-
-
-def quarter_bounds(label: str):
-    """'Jan-25 to Mar-25' -> ('January 2025', 'March 2025')."""
-    m = re.fullmatch(r"(\w{3})-(\d{2}) to (\w{3})-(\d{2})", label.strip())
-    if not m:
-        raise RuntimeError(f"unrecognised NINo quarter label {label!r}")
-    a = f"{MONTH_NAMES[MONTH_ABBR[m.group(1).lower()]]} 20{m.group(2)}"
-    b = f"{MONTH_NAMES[MONTH_ABBR[m.group(3).lower()]]} 20{m.group(4)}"
-    return a, b
-
-
-def load_nino_uk_totals():
-    """NINo registrations by nationality, summed over the cube's latest four quarters."""
-    cube = json.loads(NINO_CUBE.read_text())
-    fields = cube["fields"]
-    nat_field = next(f for f in fields if f.get("label") == "Nationality")
-    qtr_field = next(f for f in fields if f.get("label") == "Quarter of Registration")
-    if fields.index(nat_field) != 1 or fields.index(qtr_field) != 2:
-        raise RuntimeError("NINo cube field order has changed; values are indexed [area][nationality][quarter]")
-    n_qtr = len(qtr_field["items"])
-    recent4 = list(range(n_qtr - 4, n_qtr))
-    values = cube["cubes"][list(cube["cubes"].keys())[0]]["values"]
-    t = defaultdict(int)
-    for la_slice in values:
-        for ni in range(len(nat_field["items"])):
-            cell = la_slice[ni]
-            for qi in recent4:
-                v = cell[qi] if qi < len(cell) else 0
-                if v:
-                    t[nat_field["items"][ni]["labels"][0]] += int(v)
-    first, _ = quarter_bounds(qtr_field["items"][recent4[0]]["labels"][0])
-    _, last = quarter_bounds(qtr_field["items"][recent4[-1]]["labels"][0])
-    return dict(t), f"{first} to {last}"
 
 
 def main():
@@ -116,7 +78,10 @@ def main():
         raise RuntimeError(f"sheet {sheet}: no row five years before {latest_date}")
     five_y_back_date = wbk.norm(five_y_back["Date"])
 
-    nino, nino_period = load_nino_uk_totals()
+    # NINo registrations for the latest four quarters (the latest year ending in the
+    # extract): each nationality one Stat-Xplore cell (src/data/live/nino-uk-by-nationality.json).
+    nino, nino_rec = nino_uk.uk_by_nationality(nino_uk.latest_year_ending())
+    nino_period = nino_uk.phrase(nino_rec)
 
     nationalities = []
     for col in nationality_cols:

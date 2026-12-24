@@ -8,10 +8,10 @@ composition.
 Inputs:
   data/raw/ho_visas/entry-clearance-visa-outcomes-datasets-<mon>-<yyyy>.xlsx
   data/raw/ho_visas/safe-legal-routes-summary-tables-<mon>-<yyyy>.ods (used
-    only to surface humanitarian-route national totals — these are NOT
+    only to surface humanitarian-route national totals; these are NOT
     nationality-disaggregated in this transform)
-  data/raw/supplementary/nino-statxplore-cube.json (UK NINo flow summed
-    across LAs)
+  src/data/live/nino-uk-by-nationality.json (NINo registrations for the UK by nationality,
+    each one Stat-Xplore cell; until 24 December 2026 summed from the held council cube)
 
 Output:
   src/data/live/visa-routes.json
@@ -56,12 +56,12 @@ import pandas as pd
 # while reading an older release than the one published.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from newest_release import newest_release  # noqa: E402
-from source_dates import held_copy_date, home_office_period, newest, published_date, rolling_year  # noqa: E402
+from source_dates import home_office_period, newest, published_date  # noqa: E402
+import nino_uk_nationality as nino_uk  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 XLSX = newest_release(ROOT / "data/raw/ho_visas", "entry-clearance-visa-outcomes-datasets")
 HUM_ODS = newest_release(ROOT / "data/raw/ho_visas", "safe-legal-routes-summary-tables")
-NINO_CUBE = ROOT / "data/raw/supplementary/nino-statxplore-cube.json"
 OUT = ROOT / "src/data/live/visa-routes.json"
 
 YEAR = 2025
@@ -128,24 +128,6 @@ def load_humanitarian_totals():
     return totals
 
 
-def load_nino_uk_totals():
-    cube = json.loads(NINO_CUBE.read_text())
-    fields = cube["fields"]
-    nat_field = fields[1]
-    qtr_field = fields[2]
-    n_qtr = len(qtr_field["items"])
-    recent4 = list(range(n_qtr - 4, n_qtr))
-    values = cube["cubes"][list(cube["cubes"].keys())[0]]["values"]
-    totals = defaultdict(int)
-    for la_slice in values:
-        for ni in range(len(nat_field["items"])):
-            cell = la_slice[ni]
-            for qi in recent4:
-                v = cell[qi] if qi < len(cell) else 0
-                if v:
-                    totals[nat_field["items"][ni]["labels"][0]] += int(v)
-    return totals
-
 
 # Map between HO Vis_D02 nationality strings and DWP NINo nationality
 # strings where they differ. Most match exactly. Deltas listed below.
@@ -164,9 +146,13 @@ NINO_TO_VISA_NAME = {
 
 
 def main():
-    nino_period = rolling_year(json.loads(NINO_CUBE.read_text()))["phrase"]
+    # NINo registrations for the latest four quarters (the latest year ending in the
+    # extract): each nationality one Stat-Xplore cell (src/data/live/nino-uk-by-nationality.json).
+    nino, nino_rec = nino_uk.uk_by_nationality(nino_uk.latest_year_ending())
+    nino_period = nino_uk.phrase(nino_rec)
+    # Nationalities with no registrations in the period are left out, as the summed cube left them.
+    nino = {k: v for k, v in nino.items() if v}
     visa_by_nat = load_visa_grants()
-    nino = load_nino_uk_totals()
     hum_totals = load_humanitarian_totals()
 
     # National totals across all nationalities, per route
@@ -226,11 +212,11 @@ def main():
         "source": (
             f"Home Office, Immigration system statistics, {home_office_period(XLSX)}; "
             "Vis_D02 (Entry clearance visa outcomes by nationality, visa type, and "
-            f"outcome). Joined with DWP Stat-Xplore NINo registrations {nino_period}."
+            f"outcome). Joined with DWP Stat-Xplore NINo registrations for the UK by nationality, {nino_period}, each one cell."
         ),
         # Newest of: the two Home Office workbooks' cover-sheet publication dates, and
         # the retrieval date of the held NINo cube (the cube carries no release date).
-        "lastUpdated": newest(published_date(XLSX), published_date(HUM_ODS), held_copy_date(NINO_CUBE)),
+        "lastUpdated": newest(published_date(XLSX), published_date(HUM_ODS), nino_uk.retrieved()),
         "caveat": (
             "Visa grants are issued at the point of entry-clearance application "
             "and are NOT the same population as NINo registrations. Visitor visas "

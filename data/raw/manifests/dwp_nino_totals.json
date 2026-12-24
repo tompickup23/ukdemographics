@@ -6,9 +6,9 @@
   "landing": "https://stat-xplore.dwp.gov.uk/",
   "note": "Geography by quarter and UK by quarter, with no nationality dimension, so each total is one perturbed cell. Corroborate the UK and largest council rows against DWP's bulletins (section 1 for the UK, section 7 for regions and the top ten councils) before any published figure changes.",
   "current": {
-    "fileName": "nino-uk-by-period-2002-202603.json",
-    "fileSha256": "8cc9fb8b3d455be2e6762400698dd175f660d49c1f5dbf566f02f165f9ad1d6b",
-    "sizeBytes": 17472,
+    "fileName": "nino-uk-nationality-by-period-2002-202603.json",
+    "fileSha256": "7d9a6515004324c6457c653bbf882f9fe63b9a7c58b64809b83bea8a58c4a67b",
+    "sizeBytes": 95215,
     "sourceUrl": "https://stat-xplore.dwp.gov.uk/webapi/rest/v1/table"
   },
   "attempts": [
@@ -1883,6 +1883,195 @@
           "str:count:Ninos:V_F_NINOS"
         ],
         "dimensions": [
+          [
+            "str:field:Ninos:F_NINO_QTR:QTR_NAME"
+          ]
+        ],
+        "recodes": {
+          "str:field:Ninos:F_NINO_QTR:QTR_NAME": {
+            "map": [
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200203",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200206",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200209",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200212"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200303",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200306",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200309",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200312"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200403",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200406",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200409",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200412"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200503",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200506",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200509",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200512"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200603",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200606",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200609",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200612"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200703",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200706",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200709",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200712"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200803",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200806",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200809",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200812"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200903",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200906",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200909",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:200912"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201003",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201006",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201009",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201012"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201103",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201106",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201109",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201112"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201203",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201206",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201209",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201212"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201303",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201306",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201309",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201312"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201403",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201406",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201409",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201412"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201503",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201506",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201509",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201512"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201603",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201606",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201609",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201612"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201703",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201706",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201709",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201712"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201803",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201806",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201809",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201812"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201903",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201906",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201909",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:201912"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202003",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202006",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202009",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202012"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202103",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202106",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202109",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202112"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202203",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202206",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202209",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202212"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202303",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202306",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202309",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202312"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202403",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202406",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202409",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202412"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202503",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202506",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202509",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202512"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202406",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202409",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202412",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202503"
+              ],
+              [
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202506",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202509",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202512",
+                "str:value:Ninos:F_NINO_QTR:QTR_NAME:C_NINO_QTR:202603"
+              ]
+            ],
+            "total": false
+          }
+        }
+      }
+    },
+    {
+      "url": "https://stat-xplore.dwp.gov.uk/webapi/rest/v1/table",
+      "attempted_at": "2026-12-24T00:29:36.240Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "7d9a6515004324c6457c653bbf882f9fe63b9a7c58b64809b83bea8a58c4a67b",
+      "bytes": 95215,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "nino-uk-nationality-by-period-2002-202603.json",
+      "request_method": "POST",
+      "request_body": {
+        "database": "str:database:Ninos",
+        "measures": [
+          "str:count:Ninos:V_F_NINOS"
+        ],
+        "dimensions": [
+          [
+            "str:valueset:Ninos:V_F_NINOS:NEWNAT:C_NINO_COUNTRY"
+          ],
           [
             "str:field:Ninos:F_NINO_QTR:QTR_NAME"
           ]

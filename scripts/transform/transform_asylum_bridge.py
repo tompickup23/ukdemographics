@@ -5,7 +5,7 @@ Build a national-level NINo × Asylum × Returns bridge.
 For each top-N NINo arriving nationality, surface:
   - Claims lodged in 2025 (Asy_D01)
   - Initial-decision grant rate (from asylum-grant-rates.json, lifted from
-    asylumstats — Asy_D02-derived, recent-period substantive grant rate
+    asylumstats, Asy_D02-derived, recent-period substantive grant rate
     plus appeal uplift)
   - Returns from the UK in 2025, split into enforced / voluntary /
     refused-entry / port-refusal categories (Ret_D01)
@@ -14,15 +14,16 @@ Inputs:
   data/raw/uk_routes/asylum-claims-datasets-<mon>-<yyyy>.xlsx (sheet Data_Asy_D01)
   data/raw/uk_routes/returns-datasets-<mon>-<yyyy>.xlsx (sheet Data_Ret_D01)
   src/data/live/asylum-grant-rates.json (already lifted)
-  data/raw/supplementary/nino-statxplore-cube.json (NINo flow summed
-    across LAs)
+  src/data/live/nino-uk-by-nationality.json (NINo registrations by nationality for the UK,
+    each one Stat-Xplore cell) and src/data/live/nino-totals.json (the UK total, one cell).
+    Until 24 December 2026 both were summed from the held council by nationality cube.
 
 Output:
   src/data/live/asylum-bridge.json
 
 Dates: the Home Office period and publication dates are read from each workbook's
-cover sheet, and the NINo period from the cube's quarter labels
-(scripts/lib/source_dates.py). lastUpdated is the newest of the inputs' dates.
+cover sheet (scripts/lib/source_dates.py), and the NINo period is the latest year ending in
+nino-uk-by-nationality.json (the latest four quarters). lastUpdated is the newest of the inputs' dates.
 
 Caveats encoded in the output:
   - The four numbers come from different concepts and should not be
@@ -52,13 +53,13 @@ import pandas as pd
 # while reading an older release than the one published.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from newest_release import newest_release  # noqa: E402
-from source_dates import held_copy_date, home_office_period, newest, published_date, rolling_year  # noqa: E402
+from source_dates import home_office_period, newest, published_date  # noqa: E402
+import nino_uk_nationality as nino_uk  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 ASY_XLSX = newest_release(ROOT / "data/raw/uk_routes", "asylum-claims-datasets")
 RET_XLSX = newest_release(ROOT / "data/raw/uk_routes", "returns-datasets")
 GRANT_RATES = ROOT / "src/data/live/asylum-grant-rates.json"
-NINO_CUBE = ROOT / "data/raw/supplementary/nino-statxplore-cube.json"
 OUT = ROOT / "src/data/live/asylum-bridge.json"
 
 YEAR = 2025
@@ -108,24 +109,6 @@ def load_grant_rates():
     return out
 
 
-def load_nino_uk_totals():
-    cube = json.loads(NINO_CUBE.read_text())
-    fields = cube["fields"]
-    nat_field = fields[1]
-    qtr_field = fields[2]
-    n_qtr = len(qtr_field["items"])
-    recent4 = list(range(n_qtr - 4, n_qtr))
-    values = cube["cubes"][list(cube["cubes"].keys())[0]]["values"]
-    totals = defaultdict(int)
-    for la_slice in values:
-        for ni in range(len(nat_field["items"])):
-            cell = la_slice[ni]
-            for qi in recent4:
-                v = cell[qi] if qi < len(cell) else 0
-                if v:
-                    totals[nat_field["items"][ni]["labels"][0]] += int(v)
-    return dict(totals)
-
 
 # Map between datasets where names differ. NINo and HO Asylum/Returns
 # both use country-style names but a few canonicalisations differ.
@@ -137,11 +120,16 @@ NINO_TO_HO = {
 
 
 def main():
-    nino_period = rolling_year(json.loads(NINO_CUBE.read_text()))["phrase"]
+    # NINo registrations for the latest four quarters (the latest year ending in the
+    # extract): each nationality one Stat-Xplore cell (src/data/live/nino-uk-by-nationality.json),
+    # the UK total one cell (nino-totals.json).
+    nino_key = nino_uk.latest_year_ending()
+    nino, nino_rec = nino_uk.uk_by_nationality(nino_key)
+    nino_period = nino_uk.phrase(nino_rec)
+    nino_retrieved = nino_uk.retrieved()
     claims = load_claims_2025()
     returns = load_returns_2025()
     grant_rates = load_grant_rates()
-    nino = load_nino_uk_totals()
 
     # National totals
     total_claims_2025 = sum(claims.values())
@@ -185,12 +173,13 @@ def main():
             f"Home Office Immigration Statistics, {home_office_period(ASY_XLSX)}: "
             "Asy_D01 (claims), Ret_D01 (returns), and asylum-grant-rates.json "
             "(lifted from asylumstats, derived from Asy_D02 with appeal uplift "
-            "from FT-IAC outcomes). Joined with DWP Stat-Xplore NINo flow "
-            f"{nino_period}."
+            "from FT-IAC outcomes). Joined with DWP Stat-Xplore NINo registrations "
+            f"by nationality for the UK, {nino_period}, each one cell "
+            "(nino-uk-by-nationality.json), and the UK total from nino-totals.json."
         ),
         # Newest of: the two Home Office workbooks' cover-sheet publication dates, and
-        # the retrieval date of the held NINo cube (the cube carries no release date).
-        "lastUpdated": newest(published_date(ASY_XLSX), published_date(RET_XLSX), held_copy_date(NINO_CUBE)),
+        # the retrieval date of the NINo extract (Stat-Xplore carries no release date).
+        "lastUpdated": newest(published_date(ASY_XLSX), published_date(RET_XLSX), nino_retrieved),
         "caveat": (
             "Each metric comes from a different concept and they cannot be "
             "summed or netted. NINo flow is who registered to work or claim. "
@@ -198,7 +187,7 @@ def main():
             "substantive initial decisions (the cohort being decided in the "
             "recent period, not the same individuals as 2025 claimants). "
             "Returns include enforced removals AND voluntary departures AND "
-            "port refusals — three distinct flows surfaced separately. The "
+            "port refusals: three distinct flows, shown separately. The "
             "bridge does not produce a per-individual story; it shows the "
             "aggregate composition of each flow per nationality."
         ),
@@ -206,7 +195,7 @@ def main():
             "asylumClaims2025": total_claims_2025,
             "returns2025": total_returns_2025,
             "returns2025_byType": dict(total_returns_by_type),
-            "ninoUk_rollingYearTotal": sum(nino.values()),
+            "ninoUk_rollingYearTotal": nino_uk.uk_total(nino_key),
         },
         "topClaimNationalities2025": [
             {"country": n, "claims": c} for n, c in top_claims
@@ -229,7 +218,7 @@ def main():
     print(f"\nTop 10 return nationalities 2025:")
     for n, c in top_returns[:10]:
         print(f"  {n:30s} {c:>7,}")
-    print(f"\nBridge — top 12 NINo nationalities × asylum × returns:")
+    print(f"\nBridge: top 12 NINo nationalities × asylum × returns:")
     print(f"  {'Country':<18s} {'NINo':>8s} {'Claims':>7s} {'Grant%':>7s} {'+Appeals%':>10s} {'Returns':>8s}")
     for r in bridge[:12]:
         gr_pct = r['asylumGrantRatePctRecent']
