@@ -29,14 +29,21 @@ interface Props {
   pyramid: Pyramid;
   /** Heading level for the figures panel: 2 on a page of its own. */
   headingLevel?: 2 | 3;
+  /**
+   * The chart, the figures and the table only, with no controls and no script: for a page
+   * that shows more than one pyramid (the how to read page). The default is the full chart.
+   */
+  staticOnly?: boolean;
+  /** id prefix for the chart's title and description, so two charts on one page differ. */
+  idPrefix?: string;
 }
 
-const { pyramid, headingLevel = 2 } = Astro.props;
+const { pyramid, headingLevel = 2, staticOnly = false, idPrefix } = Astro.props;
 const year = PYRAMID_LATEST_YEAR;
 const base = PYRAMID_BASE_YEAR;
 const now = summarise(pyramid, year);
 const then = summarise(pyramid, base);
-const svg = renderPyramidSvg(pyramid, { year, compareYear: base });
+const svg = renderPyramidSvg(pyramid, { year, compareYear: base, ...(idPrefix ? { idPrefix } : {}) });
 const source = sourceOf(pyramid);
 const i = yearIndex(pyramid, year);
 const n = (v: number) => v.toLocaleString("en-GB");
@@ -62,7 +69,8 @@ const cohortMin = base - (OPEN_AGE - 1);
 const prose = pyramid.prose ?? pyramid.name;
 ---
 
-<section class="age-pyramid" data-age-pyramid aria-label={`${pyramid.name} age pyramid`}>
+<section class:list={["age-pyramid", { "ap-static": staticOnly }]} data-age-pyramid={staticOnly ? undefined : ""} aria-label={`${pyramid.name} age pyramid`}>
+  {!staticOnly && (<>
   <div class="ap-controls" data-ap="controls">
     <div class="ap-control ap-year">
       <label for="ap-year">Year</label>
@@ -126,6 +134,7 @@ const prose = pyramid.prose ?? pyramid.name;
       <>{k > 0 && " or "}<a href={s.path}>{s.prose}</a></>
     ))}, or for any council from <a href={`${PYRAMID_HUB_PATH}#pyramid-list-heading`}>the list of every population pyramid</a>.
   </p>
+  </>)}
 
   <div class="ap-layout">
     <figure class="ap-figure">
@@ -157,12 +166,12 @@ const prose = pyramid.prose ?? pyramid.name;
       </dl>
       <p class="ap-note">Median age is calculated from the single years of age. Changes are measured from the outline year, or from mid-{base} when no outline is shown.</p>
 
-      <div class="ap-reader" data-ap="reader">
+      {!staticOnly && <div class="ap-reader" data-ap="reader">
         <label for="ap-age">Read one age</label>
         <input id="ap-age" type="range" min="0" max={OPEN_AGE} step="1" value={startAge} data-ap="age" />
         <output for="ap-age" data-ap="age-out" role="status" aria-live="polite">Age {startAge}: {n(pyramid.M[i][startAge])} males, {n(pyramid.F[i][startAge])} females</output>
         <button type="button" class="ap-button ap-follow" data-ap="follow-age">Follow the people of this age</button>
-      </div>
+      </div>}
     </div>
   </div>
 
@@ -186,6 +195,7 @@ const prose = pyramid.prose ?? pyramid.name;
     </div>
   </details>
 
+  {!staticOnly && (<>
   <details class="ap-details" data-ap="area-details" hidden>
     <summary>Table: <span data-ap="at-summary"></span></summary>
     <div class="ap-scroll" tabindex="0" role="region" aria-label="Table of both areas, which scrolls sideways on a narrow screen">
@@ -198,9 +208,10 @@ const prose = pyramid.prose ?? pyramid.name;
   </details>
 
   <script type="application/json" data-ap="data" is:inline set:html={JSON.stringify(pyramidClientData(pyramid))} />
+  </>)}
 </section>
 
-<script is:inline src="/scripts/age-pyramid.js" defer></script>
+{!staticOnly && <script is:inline src="/scripts/age-pyramid.js" defer></script>}
 
 <style is:global>
   .age-pyramid { margin: var(--space-6, 1.5rem) 0; }

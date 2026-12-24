@@ -232,6 +232,8 @@ export function pyramidOnsName(code: string): string | null {
 export const pyramidPath = (onsName: string) => `/places/${slugifyAreaName(onsName)}/population-pyramid/`;
 export const pyramidCsvPath = (onsName: string) => `/data/pyramids/${slugifyAreaName(onsName)}.csv`;
 export const PYRAMID_HUB_PATH = "/population-pyramids/";
+/** How to read a population pyramid (R956), linked from the hub and every pyramid page. */
+export const PYRAMID_EXPLAINER_PATH = "/population-pyramids/how-to-read/";
 
 const sum = (row: number[]) => row.reduce((a, b) => a + b, 0);
 
