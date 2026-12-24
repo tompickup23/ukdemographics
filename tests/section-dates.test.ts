@@ -125,6 +125,21 @@ describe("edition dates agree with the manifests and data files the site keeps",
     expect(seriesDates("dfe-spc").lastUpdated).toBe((spc as any).release.lastUpdated);
     expect(seriesDates("dfe-spc").lastUpdatedNote).toContain(formatDay((spc as any).release.published));
   });
+  it("DfE pupil characteristics: the edition and dates DfE's release page states, and the edition model v8.1 reads", () => {
+    // Read on 24 December 2026 at the release page in the manifest: "Academic year 2025/26",
+    // "Published 4 June 2026", "Last updated 16 October 2026".
+    expect((spc as any).release.page).toBe("https://explore-education-statistics.service.gov.uk/find-statistics/school-pupils-and-their-characteristics/2025-26");
+    expect((spc as any).release.yearTitle).toBe("2025/26");
+    expect((spc as any).release.published).toBe("2026-06-04");
+    expect((spc as any).release.lastUpdated).toBe("2026-10-16");
+    expect(seriesDates("dfe-spc").lastUpdated).toBe("2026-10-16");
+    // The edition in the calendar label is the one data/model/INPUTS.json names for the model.
+    const inputs = JSON.parse(fs.readFileSync("data/model/INPUTS.json", "utf8"));
+    const used = inputs.inputs.find((i: any) => i.id === inputs.editions.schoolCensus);
+    expect(used.edition).toBe("2025/26");
+    expect(used.published).toBe((spc as any).release.published);
+    expect((calendar as any).series["dfe-spc"].label).toContain(used.edition);
+  });
   it("DfE special educational needs: send-dashboard.json", () => {
     expect(seriesDates("dfe-sen").lastUpdated).toBe((send as any).lastUpdated);
   });

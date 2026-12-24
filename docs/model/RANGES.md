@@ -122,4 +122,4 @@ Rayer, S., Smith, S.K. and Tayman, J. (2009) 'Empirical prediction intervals for
 
 Simpson, L., Wilson, T. and Shalley, F. (2020) 'The shelf life of official sub-national population forecasts in England', *Applied Spatial Analysis and Policy*, 13(3), pp. 715-737. doi:10.1007/s12061-019-09325-3.
 
-Each reference was checked against its Crossref record (deposited by the publisher) on 14 December 2026. Not yet checked: which table of Rayer, Smith and Tayman (2009) shows error by horizon (PR 217 cites Table 2), and which table of Hauer (2019) compares ratios with differences (PR 217 cites Table 3); the article pages could not be read.
+Each reference was checked against its Crossref record (deposited by the publisher) on 14 December 2026. Not yet checked: which table of Rayer, Smith and Tayman (2009) shows error by horizon (PR 217 cites Table 2); the article page could not be read. Hauer (2019) was read on 24 December 2026 at https://pmc.ncbi.nlm.nih.gov/articles/PMC6362894/ : Table 3 is the comparison of ratios, differences and the blend for county totals, as PR 217 cites.

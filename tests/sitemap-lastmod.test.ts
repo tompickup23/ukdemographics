@@ -1,0 +1,56 @@
+/**
+ * Every address in the built sitemap carries a lastmod (register row R625).
+ *
+ * Dates come from src/pages/sitemap.xml.ts: the data release behind a page, or the last
+ * commit to the page's own code, data and words (src/lib/static-page-sources.ts), never
+ * the build date. With no git history (a shallow clone) the git-dated pages go without a
+ * lastmod, so this test fails there: the deploy and site-check workflows check out with
+ * full history. Reads dist/, so it runs after a build and is skipped without one.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+/**
+ * Addresses allowed to go without a lastmod, each with the reason no honest date exists.
+ * Empty since 24 December 2026: every address has a rule.
+ */
+const NO_LASTMOD: Record<string, string> = {};
+
+const SITEMAP = path.join("dist", "sitemap.xml");
+const built = fs.existsSync(SITEMAP);
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+function entries(xml: string): Array<{ loc: string; lastmod: string | null }> {
+  return [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => ({
+    loc: m[1].match(/<loc>([^<]+)<\/loc>/)![1].replace(/^https:\/\/ukdemographics\.co\.uk/, ""),
+    lastmod: m[1].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1] ?? null,
+  }));
+}
+
+describe.skipIf(!built)("sitemap lastmod on the built site", () => {
+  const list = built ? entries(fs.readFileSync(SITEMAP, "utf8")) : [];
+
+  it("reads a sitemap of real size", () => {
+    expect(list.length).toBeGreaterThan(1000);
+  });
+
+  it("gives every address a lastmod, outside the named allow-list", () => {
+    const missing = list.filter((e) => e.lastmod === null && !(e.loc in NO_LASTMOD)).map((e) => e.loc);
+    expect(missing).toEqual([]);
+  });
+
+  it("writes every lastmod as a calendar date no later than today", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const bad = list.filter((e) => e.lastmod !== null && (!ISO.test(e.lastmod) || e.lastmod > today)).map((e) => `${e.loc} ${e.lastmod}`);
+    expect(bad).toEqual([]);
+  });
+
+  it("keeps the allow-list to addresses the sitemap still lists and still leaves undated", () => {
+    const byLoc = new Map(list.map((e) => [e.loc, e.lastmod]));
+    for (const loc of Object.keys(NO_LASTMOD)) {
+      expect(byLoc.has(loc), loc).toBe(true);
+      expect(byLoc.get(loc), loc).toBeNull();
+    }
+  });
+});

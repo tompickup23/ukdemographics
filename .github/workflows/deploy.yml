@@ -54,6 +54,8 @@ jobs:
       - run: node scripts/check/site-reach.mjs
       - name: Meta descriptions on the built site (70 to 160 characters, none shared within a template)
         run: npx vitest run tests/meta-descriptions.test.ts
+      - name: Sitemap lastmod on every address (named allow-list only)
+        run: npx vitest run tests/sitemap-lastmod.test.ts
       - run: node scripts/check/published-dashes.mjs
       - run: node scripts/check/published-spacing.mjs
       - run: node scripts/check/published-anonymity.mjs
