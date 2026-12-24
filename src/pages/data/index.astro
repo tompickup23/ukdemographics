@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import { COLUMNS, SOURCES, placeColumns, placeCodes, placeCsvPath, type PlaceColumn } from "../../lib/place-downloads";
+import { longHorizonCaution } from "../../lib/long-horizon-caution";
 import { projectionRanges, projectionRangesSource } from "../../lib/projection-ranges";
 import { SITE_URL, buildAbsoluteUrl } from "../../lib/site";
 import { formatPconCount, formatPlaceCount } from "../../lib/coverage";
@@ -34,6 +35,7 @@ const COLUMN_NOTES: Record<(typeof COLUMNS)[number], string> = {
 
 // Model v8.1 projection ranges (src/lib/projection-ranges.ts).
 const ranges = projectionRanges();
+const caution = longHorizonCaution(2061)!;
 const columns = placeColumns();
 const dataScope = "\nThese files hold observed figures, the projected share of each group for 2031 and 2041 with the low and high of its range, and the central share for 2051 and 2061 with no range.\n";
 const rangeSources = [projectionRangesSource(ranges.meta)];
@@ -41,7 +43,7 @@ const columnNotes: Record<PlaceColumn, string> = {
       ...COLUMN_NOTES,
       measure: `${COLUMN_NOTES.measure.replace(" or census_ethnic_group.", ", census_ethnic_group or projected_ethnic_group_share.")} projected_ethnic_group_share is modelled, not observed.`,
       period: `${COLUMN_NOTES.period} For projected_ethnic_group_share, the projection year.`,
-      value: `${COLUMN_NOTES.value} For projected_ethnic_group_share, the model's central projection.`,
+      value: `${COLUMN_NOTES.value} For projected_ethnic_group_share, the model's central projection. ${caution.lead} ${caution.reason}`,
       unit: COLUMN_NOTES.unit.replace("persons per square kilometre.", "persons per square kilometre, or per cent of residents."),
       source_locator: `${COLUMN_NOTES.source_locator} For projected_ethnic_group_share, the stratum of the range and its level: rest with the stated level, or london with none. The 2051 and 2061 rows add range=none.`,
       low: "projected_ethnic_group_share only: the low end of the projection range for 2031 or 2041. Blank on 2051 and 2061 rows and on every other row.",

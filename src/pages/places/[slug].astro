@@ -84,6 +84,7 @@ import {
   modelProvenance,
 } from "../../lib/search-listing";
 import { placeRange } from "../../lib/projection-ranges";
+import { longHorizonCaution } from "../../lib/long-horizon-caution";
 import outOfSampleRaw from "../../data/live/out-of-sample-validation.json";
 import { fix2 } from "../../lib/model-evidence";
 import { describeRank } from "../../lib/percentile";
@@ -402,6 +403,7 @@ const publishableTimeline = (ethnicTimeline ?? []).filter(
 // Model v8.1 projection ranges (src/lib/projection-ranges.ts): 2031 and 2041 only, never
 // past the area's horizon.
 const projRange = placeRange(area.areaCode, projHorizon);
+const projCaution = longHorizonCaution(projHorizon);
 
 const ethChartLines = publishableTimeline.length > 0
   ? (Object.keys(GROUP_LABELS) as Array<keyof typeof GROUP_LABELS>)
@@ -971,6 +973,11 @@ const contentsGroups = SECTION_GROUPS
       </div>{projRange && (
         <p class="section-note projection-range-note" data-range-stratum={projRange.stratum}>
           <strong>{projRange.wording.label}.</strong> {projRange.wording.sentence} {projRange.horizonRule}
+        </p>
+      )}
+      {projCaution && (
+        <p class="section-note projection-caution" data-caution-years={projCaution.years.join(" ")}>
+          <strong>{projCaution.lead}</strong> {projCaution.reason} See <a href="/methodology/#limitations">the limitations</a>.
         </p>
       )}
       {publishableTimeline.length > 0 && (
