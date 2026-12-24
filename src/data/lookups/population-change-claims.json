@@ -1,0 +1,2560 @@
+{
+  "description": "Every figure in src/content/findings/why-the-population-changed-2011-2025.md, with the rule that derives it from src/data/live/population-change.json (ONS MYEB3). Written by scripts/build/build-population-change-claims.py, the first derivation path; tests/population-change-claims.test.ts derives each figure again through src/lib/population-change.ts and checks that every number in the finding is covered by a claim. Rules: ew.population (the England and Wales population at a year), ew.part (a part of change summed over mid-from to mid-to), ew.share (a part as a percentage of the change), council.part (the same for one council), councils.count (councils passing a named test over the run), councils.total and successors.count. Formats: count, abs (the size of a negative figure, printed as 'took away'), signed (a minus sign for negatives), pct1, millions1.",
+  "created": "2026-12-24",
+  "file": "src/content/findings/why-the-population-changed-2011-2025.md",
+  "claims": [
+    {
+      "id": "why-change-001",
+      "quote": "added 4.4 million of",
+      "printed": "4.4",
+      "value": 4410427,
+      "of": "net international migration, England and Wales, mid-2011 to mid-2025, millions",
+      "rule": "ew.part",
+      "params": {
+        "part": "internationalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "millions1"
+    },
+    {
+      "id": "why-change-002",
+      "quote": "Wales's 5.8 million growth",
+      "printed": "5.8",
+      "value": 5839066,
+      "of": "change in population, England and Wales, mid-2011 to mid-2025, millions",
+      "rule": "ew.part",
+      "params": {
+        "part": "change",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "millions1"
+    },
+    {
+      "id": "why-change-003",
+      "quote": "stat_value: \"4,410,427\"",
+      "printed": "4,410,427",
+      "value": 4410427,
+      "of": "net international migration, England and Wales, mid-2011 to mid-2025",
+      "rule": "ew.part",
+      "params": {
+        "part": "internationalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-004",
+      "quote": "Wales grew by 5,839,066 people from mid-2011 to mid-2025. Net",
+      "printed": "5,839,066",
+      "value": 5839066,
+      "of": "change in population, England and Wales, mid-2011 to mid-2025",
+      "rule": "ew.part",
+      "params": {
+        "part": "change",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-005",
+      "quote": "Net international migration added 4,410,427 and",
+      "printed": "4,410,427",
+      "value": 4410427,
+      "of": "net international migration, mid-2011 to mid-2025",
+      "rule": "ew.part",
+      "params": {
+        "part": "internationalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-006",
+      "quote": "births less deaths 1,553,036.",
+      "printed": "1,553,036",
+      "value": 1553036,
+      "of": "births less deaths, mid-2011 to mid-2025",
+      "rule": "ew.part",
+      "params": {
+        "part": "natural",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-007",
+      "quote": "births outnumbered deaths by 19,624",
+      "printed": "19,624",
+      "value": 19624,
+      "of": "births less deaths, year to mid-2025",
+      "rule": "ew.part",
+      "params": {
+        "part": "natural",
+        "from": 2024,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-008",
+      "quote": "and 180 of the 318 councils",
+      "printed": "180",
+      "value": 180,
+      "of": "councils with more deaths than births, year to mid-2025",
+      "rule": "councils.count",
+      "params": {
+        "test": "naturalNegative",
+        "from": 2024,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-009",
+      "quote": "180 of the 318 councils",
+      "printed": "318",
+      "value": 318,
+      "of": "councils in population-change.json",
+      "rule": "councils.total",
+      "params": {},
+      "format": "count"
+    },
+    {
+      "id": "why-change-010",
+      "quote": "grew by 5,839,066 people from mid-2011 to mid-2025, from",
+      "printed": "5,839,066",
+      "value": 5839066,
+      "of": "change in population",
+      "rule": "ew.part",
+      "params": {
+        "part": "change",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-011",
+      "quote": "from 56,170,927 to",
+      "printed": "56,170,927",
+      "value": 56170927,
+      "of": "population, mid-2011",
+      "rule": "ew.population",
+      "params": {
+        "year": 2011
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-012",
+      "quote": "to 62,009,993. Net",
+      "printed": "62,009,993",
+      "value": 62009993,
+      "of": "population, mid-2025",
+      "rule": "ew.population",
+      "params": {
+        "year": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-013",
+      "quote": "Net international migration added 4,410,427, equal",
+      "printed": "4,410,427",
+      "value": 4410427,
+      "of": "net international migration, mid-2011 to mid-2025",
+      "rule": "ew.part",
+      "params": {
+        "part": "internationalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-014",
+      "quote": "equal to 75.5% of the growth",
+      "printed": "75.5",
+      "value": 75.53309039493645,
+      "of": "net international migration as a percentage of the change in population",
+      "rule": "ew.share",
+      "params": {
+        "part": "internationalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "pct1"
+    },
+    {
+      "id": "why-change-015",
+      "quote": "Births less deaths added 1,553,036.",
+      "printed": "1,553,036",
+      "value": 1553036,
+      "of": "births less deaths, mid-2011 to mid-2025",
+      "rule": "ew.part",
+      "params": {
+        "part": "natural",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-016",
+      "quote": "Ireland took away 122,431",
+      "printed": "122,431",
+      "value": -122431,
+      "of": "net moves to and from Scotland and Northern Ireland, mid-2011 to mid-2025 (negative)",
+      "rule": "ew.part",
+      "params": {
+        "part": "internalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "abs"
+    },
+    {
+      "id": "why-change-017",
+      "quote": "other changes took away 1,966.",
+      "printed": "1,966",
+      "value": -1966,
+      "of": "ONS other changes, mid-2011 to mid-2025 (negative)",
+      "rule": "ew.part",
+      "params": {
+        "part": "other",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "abs"
+    },
+    {
+      "id": "why-change-018",
+      "quote": "| 2012 | 729,408 | 493,637 | 235,771 | 162,513 | 61 |",
+      "printed": "729,408",
+      "value": 729408,
+      "of": "England and Wales births, year to mid-2012",
+      "rule": "ew.part",
+      "params": {
+        "part": "births",
+        "from": 2011,
+        "to": 2012
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-019",
+      "quote": "| 2012 | 729,408 | 493,637 | 235,771 | 162,513 | 61 |",
+      "printed": "493,637",
+      "value": 493637,
+      "of": "England and Wales deaths, year to mid-2012",
+      "rule": "ew.part",
+      "params": {
+        "part": "deaths",
+        "from": 2011,
+        "to": 2012
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-020",
+      "quote": "| 2012 | 729,408 | 493,637 | 235,771 | 162,513 | 61 |",
+      "printed": "235,771",
+      "value": 235771,
+      "of": "England and Wales natural, year to mid-2012",
+      "rule": "ew.part",
+      "params": {
+        "part": "natural",
+        "from": 2011,
+        "to": 2012
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-021",
+      "quote": "| 2012 | 729,408 | 493,637 | 235,771 | 162,513 | 61 |",
+      "printed": "162,513",
+      "value": 162513,
+      "of": "England and Wales internationalNet, year to mid-2012",
+      "rule": "ew.part",
+      "params": {
+        "part": "internationalNet",
+        "from": 2011,
+        "to": 2012
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-022",
+      "quote": "| 2012 | 729,408 | 493,637 | 235,771 | 162,513 | 61 |",
+      "printed": "61",
+      "value": 61,
+      "of": "councils with more deaths than births, year to mid-2012",
+      "rule": "councils.count",
+      "params": {
+        "test": "naturalNegative",
+        "from": 2011,
+        "to": 2012
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-023",
+      "quote": "| 2013 | 710,990 | 513,738 | 197,252 | 213,533 | 82 |",
+      "printed": "710,990",
+      "value": 710990,
+      "of": "England and Wales births, year to mid-2013",
+      "rule": "ew.part",
+      "params": {
+        "part": "births",
+        "from": 2012,
+        "to": 2013
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-024",
+      "quote": "| 2013 | 710,990 | 513,738 | 197,252 | 213,533 | 82 |",
+      "printed": "513,738",
+      "value": 513738,
+      "of": "England and Wales deaths, year to mid-2013",
+      "rule": "ew.part",
+      "params": {
+        "part": "deaths",
+        "from": 2012,
+        "to": 2013
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-025",
+      "quote": "| 2013 | 710,990 | 513,738 | 197,252 | 213,533 | 82 |",
+      "printed": "197,252",
+      "value": 197252,
+      "of": "England and Wales natural, year to mid-2013",
+      "rule": "ew.part",
+      "params": {
+        "part": "natural",
+        "from": 2012,
+        "to": 2013
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-026",
+      "quote": "| 2013 | 710,990 | 513,738 | 197,252 | 213,533 | 82 |",
+      "printed": "213,533",
+      "value": 213533,
+      "of": "England and Wales internationalNet, year to mid-2013",
+      "rule": "ew.part",
+      "params": {
+        "part": "internationalNet",
+        "from": 2012,
+        "to": 2013
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-027",
+      "quote": "| 2013 | 710,990 | 513,738 | 197,252 | 213,533 | 82 |",
+      "printed": "82",
+      "value": 82,
+      "of": "councils with more deaths than births, year to mid-2013",
+      "rule": "councils.count",
+      "params": {
+        "test": "naturalNegative",
+        "from": 2012,
+        "to": 2013
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-028",
+      "quote": "| 2014 | 697,136 | 485,460 | 211,676 | 239,347 | 70 |",
+      "printed": "697,136",
+      "value": 697136,
+      "of": "England and Wales births, year to mid-2014",
+      "rule": "ew.part",
+      "params": {
+        "part": "births",
+        "from": 2013,
+        "to": 2014
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-029",
+      "quote": "| 2014 | 697,136 | 485,460 | 211,676 | 239,347 | 70 |",
+      "printed": "485,460",
+      "value": 485460,
+      "of": "England and Wales deaths, year to mid-2014",
+      "rule": "ew.part",
+      "params": {
+        "part": "deaths",
+        "from": 2013,
+        "to": 2014
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-030",
+      "quote": "| 2014 | 697,136 | 485,460 | 211,676 | 239,347 | 70 |",
+      "printed": "211,676",
+      "value": 211676,
+      "of": "England and Wales natural, year to mid-2014",
+      "rule": "ew.part",
+      "params": {
+        "part": "natural",
+        "from": 2013,
+        "to": 2014
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-031",
+      "quote": "| 2014 | 697,136 | 485,460 | 211,676 | 239,347 | 70 |",
+      "printed": "239,347",
+      "value": 239347,
+      "of": "England and Wales internationalNet, year to mid-2014",
+      "rule": "ew.part",
+      "params": {
+        "part": "internationalNet",
+        "from": 2013,
+        "to": 2014
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-032",
+      "quote": "| 2014 | 697,136 | 485,460 | 211,676 | 239,347 | 70 |",
+      "printed": "70",
+      "value": 70,
+      "of": "councils with more deaths than births, year to mid-2014",
+      "rule": "councils.count",
+      "params": {
+        "test": "naturalNegative",
+        "from": 2013,
+        "to": 2014
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-033",
+      "quote": "| 2015 | 695,477 | 533,321 | 162,156 | 277,191 | 110 |",
+      "printed": "695,477",
+      "value": 695477,
+      "of": "England and Wales births, year to mid-2015",
+      "rule": "ew.part",
+      "params": {
+        "part": "births",
+        "from": 2014,
+        "to": 2015
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-034",
+      "quote": "| 2015 | 695,477 | 533,321 | 162,156 | 277,191 | 110 |",
+      "printed": "533,321",
+      "value": 533321,
+      "of": "England and Wales deaths, year to mid-2015",
+      "rule": "ew.part",
+      "params": {
+        "part": "deaths",
+        "from": 2014,
+        "to": 2015
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-035",
+      "quote": "| 2015 | 695,477 | 533,321 | 162,156 | 277,191 | 110 |",
+      "printed": "162,156",
+      "value": 162156,
+      "of": "England and Wales natural, year to mid-2015",
+      "rule": "ew.part",
+      "params": {
+        "part": "natural",
+        "from": 2014,
+        "to": 2015
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-036",
+      "quote": "| 2015 | 695,477 | 533,321 | 162,156 | 277,191 | 110 |",
+      "printed": "277,191",
+      "value": 277191,
+      "of": "England and Wales internationalNet, year to mid-2015",
+      "rule": "ew.part",
+      "params": {
+        "part": "internationalNet",
+        "from": 2014,
+        "to": 2015
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-037",
+      "quote": "| 2015 | 695,477 | 533,321 | 162,156 | 277,191 | 110 |",
+      "printed": "110",
+      "value": 110,
+      "of": "councils with more deaths than births, year to mid-2015",
+      "rule": "councils.count",
+      "params": {
+        "test": "naturalNegative",
+        "from": 2014,
+        "to": 2015
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-038",
+      "quote": "| 2016 | 701,348 | 519,667 | 181,681 | 308,493 | 92 |",
+      "printed": "701,348",
+      "value": 701348,
+      "of": "England and Wales births, year to mid-2016",
+      "rule": "ew.part",
+      "params": {
+        "part": "births",
+        "from": 2015,
+        "to": 2016
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-039",
+      "quote": "| 2016 | 701,348 | 519,667 | 181,681 | 308,493 | 92 |",
+      "printed": "519,667",
+      "value": 519667,
+      "of": "England and Wales deaths, year to mid-2016",
+      "rule": "ew.part",
+      "params": {
+        "part": "deaths",
+        "from": 2015,
+        "to": 2016
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-040",
+      "quote": "| 2016 | 701,348 | 519,667 | 181,681 | 308,493 | 92 |",
+      "printed": "181,681",
+      "value": 181681,
+      "of": "England and Wales natural, year to mid-2016",
+      "rule": "ew.part",
+      "params": {
+        "part": "natural",
+        "from": 2015,
+        "to": 2016
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-041",
+      "quote": "| 2016 | 701,348 | 519,667 | 181,681 | 308,493 | 92 |",
+      "printed": "308,493",
+      "value": 308493,
+      "of": "England and Wales internationalNet, year to mid-2016",
+      "rule": "ew.part",
+      "params": {
+        "part": "internationalNet",
+        "from": 2015,
+        "to": 2016
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-042",
+      "quote": "| 2016 | 701,348 | 519,667 | 181,681 | 308,493 | 92 |",
+      "printed": "92",
+      "value": 92,
+      "of": "councils with more deaths than births, year to mid-2016",
+      "rule": "councils.count",
+      "params": {
+        "test": "naturalNegative",
+        "from": 2015,
+        "to": 2016
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-043",
+      "quote": "| 2017 | 685,201 | 533,177 | 152,024 | 191,173 | 116 |",
+      "printed": "685,201",
+      "value": 685201,
+      "of": "England and Wales births, year to mid-2017",
+      "rule": "ew.part",
+      "params": {
+        "part": "births",
+        "from": 2016,
+        "to": 2017
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-044",
+      "quote": "| 2017 | 685,201 | 533,177 | 152,024 | 191,173 | 116 |",
+      "printed": "533,177",
+      "value": 533177,
+      "of": "England and Wales deaths, year to mid-2017",
+      "rule": "ew.part",
+      "params": {
+        "part": "deaths",
+        "from": 2016,
+        "to": 2017
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-045",
+      "quote": "| 2017 | 685,201 | 533,177 | 152,024 | 191,173 | 116 |",
+      "printed": "152,024",
+      "value": 152024,
+      "of": "England and Wales natural, year to mid-2017",
+      "rule": "ew.part",
+      "params": {
+        "part": "natural",
+        "from": 2016,
+        "to": 2017
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-046",
+      "quote": "| 2017 | 685,201 | 533,177 | 152,024 | 191,173 | 116 |",
+      "printed": "191,173",
+      "value": 191173,
+      "of": "England and Wales internationalNet, year to mid-2017",
+      "rule": "ew.part",
+      "params": {
+        "part": "internationalNet",
+        "from": 2016,
+        "to": 2017
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-047",
+      "quote": "| 2017 | 685,201 | 533,177 | 152,024 | 191,173 | 116 |",
+      "printed": "116",
+      "value": 116,
+      "of": "councils with more deaths than births, year to mid-2017",
+      "rule": "councils.count",
+      "params": {
+        "test": "naturalNegative",
+        "from": 2016,
+        "to": 2017
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-048",
+      "quote": "| 2018 | 668,629 | 550,158 | 118,471 | 207,672 | 129 |",
+      "printed": "668,629",
+      "value": 668629,
+      "of": "England and Wales births, year to mid-2018",
+      "rule": "ew.part",
+      "params": {
+        "part": "births",
+        "from": 2017,
+        "to": 2018
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-049",
+      "quote": "| 2018 | 668,629 | 550,158 | 118,471 | 207,672 | 129 |",
+      "printed": "550,158",
+      "value": 550158,
+      "of": "England and Wales deaths, year to mid-2018",
+      "rule": "ew.part",
+      "params": {
+        "part": "deaths",
+        "from": 2017,
+        "to": 2018
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-050",
+      "quote": "| 2018 | 668,629 | 550,158 | 118,471 | 207,672 | 129 |",
+      "printed": "118,471",
+      "value": 118471,
+      "of": "England and Wales natural, year to mid-2018",
+      "rule": "ew.part",
+      "params": {
+        "part": "natural",
+        "from": 2017,
+        "to": 2018
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-051",
+      "quote": "| 2018 | 668,629 | 550,158 | 118,471 | 207,672 | 129 |",
+      "printed": "207,672",
+      "value": 207672,
+      "of": "England and Wales internationalNet, year to mid-2018",
+      "rule": "ew.part",
+      "params": {
+        "part": "internationalNet",
+        "from": 2017,
+        "to": 2018
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-052",
+      "quote": "| 2018 | 668,629 | 550,158 | 118,471 | 207,672 | 129 |",
+      "printed": "129",
+      "value": 129,
+      "of": "councils with more deaths than births, year to mid-2018",
+      "rule": "councils.count",
+      "params": {
+        "test": "naturalNegative",
+        "from": 2017,
+        "to": 2018
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-053",
+      "quote": "| 2019 | 648,402 | 520,585 | 127,817 | 206,295 | 126 |",
+      "printed": "648,402",
+      "value": 648402,
+      "of": "England and Wales births, year to mid-2019",
+      "rule": "ew.part",
+      "params": {
+        "part": "births",
+        "from": 2018,
+        "to": 2019
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-054",
+      "quote": "| 2019 | 648,402 | 520,585 | 127,817 | 206,295 | 126 |",
+      "printed": "520,585",
+      "value": 520585,
+      "of": "England and Wales deaths, year to mid-2019",
+      "rule": "ew.part",
+      "params": {
+        "part": "deaths",
+        "from": 2018,
+        "to": 2019
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-055",
+      "quote": "| 2019 | 648,402 | 520,585 | 127,817 | 206,295 | 126 |",
+      "printed": "127,817",
+      "value": 127817,
+      "of": "England and Wales natural, year to mid-2019",
+      "rule": "ew.part",
+      "params": {
+        "part": "natural",
+        "from": 2018,
+        "to": 2019
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-056",
+      "quote": "| 2019 | 648,402 | 520,585 | 127,817 | 206,295 | 126 |",
+      "printed": "206,295",
+      "value": 206295,
+      "of": "England and Wales internationalNet, year to mid-2019",
+      "rule": "ew.part",
+      "params": {
+        "part": "internationalNet",
+        "from": 2018,
+        "to": 2019
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-057",
+      "quote": "| 2019 | 648,402 | 520,585 | 127,817 | 206,295 | 126 |",
+      "printed": "126",
+      "value": 126,
+      "of": "councils with more deaths than births, year to mid-2019",
+      "rule": "councils.count",
+      "params": {
+        "test": "naturalNegative",
+        "from": 2018,
+        "to": 2019
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-058",
+      "quote": "| 2020 | 631,240 | 593,883 | 37,357 | 96,602 | 171 |",
+      "printed": "631,240",
+      "value": 631240,
+      "of": "England and Wales births, year to mid-2020",
+      "rule": "ew.part",
+      "params": {
+        "part": "births",
+        "from": 2019,
+        "to": 2020
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-059",
+      "quote": "| 2020 | 631,240 | 593,883 | 37,357 | 96,602 | 171 |",
+      "printed": "593,883",
+      "value": 593883,
+      "of": "England and Wales deaths, year to mid-2020",
+      "rule": "ew.part",
+      "params": {
+        "part": "deaths",
+        "from": 2019,
+        "to": 2020
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-060",
+      "quote": "| 2020 | 631,240 | 593,883 | 37,357 | 96,602 | 171 |",
+      "printed": "37,357",
+      "value": 37357,
+      "of": "England and Wales natural, year to mid-2020",
+      "rule": "ew.part",
+      "params": {
+        "part": "natural",
+        "from": 2019,
+        "to": 2020
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-061",
+      "quote": "| 2020 | 631,240 | 593,883 | 37,357 | 96,602 | 171 |",
+      "printed": "96,602",
+      "value": 96602,
+      "of": "England and Wales internationalNet, year to mid-2020",
+      "rule": "ew.part",
+      "params": {
+        "part": "internationalNet",
+        "from": 2019,
+        "to": 2020
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-062",
+      "quote": "| 2020 | 631,240 | 593,883 | 37,357 | 96,602 | 171 |",
+      "printed": "171",
+      "value": 171,
+      "of": "councils with more deaths than births, year to mid-2020",
+      "rule": "councils.count",
+      "params": {
+        "test": "naturalNegative",
+        "from": 2019,
+        "to": 2020
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-063",
+      "quote": "| 2021 | 609,227 | 576,744 | 32,483 | 211,740 | 171 |",
+      "printed": "609,227",
+      "value": 609227,
+      "of": "England and Wales births, year to mid-2021",
+      "rule": "ew.part",
+      "params": {
+        "part": "births",
+        "from": 2020,
+        "to": 2021
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-064",
+      "quote": "| 2021 | 609,227 | 576,744 | 32,483 | 211,740 | 171 |",
+      "printed": "576,744",
+      "value": 576744,
+      "of": "England and Wales deaths, year to mid-2021",
+      "rule": "ew.part",
+      "params": {
+        "part": "deaths",
+        "from": 2020,
+        "to": 2021
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-065",
+      "quote": "| 2021 | 609,227 | 576,744 | 32,483 | 211,740 | 171 |",
+      "printed": "32,483",
+      "value": 32483,
+      "of": "England and Wales natural, year to mid-2021",
+      "rule": "ew.part",
+      "params": {
+        "part": "natural",
+        "from": 2020,
+        "to": 2021
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-066",
+      "quote": "| 2021 | 609,227 | 576,744 | 32,483 | 211,740 | 171 |",
+      "printed": "211,740",
+      "value": 211740,
+      "of": "England and Wales internationalNet, year to mid-2021",
+      "rule": "ew.part",
+      "params": {
+        "part": "internationalNet",
+        "from": 2020,
+        "to": 2021
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-067",
+      "quote": "| 2021 | 609,227 | 576,744 | 32,483 | 211,740 | 171 |",
+      "printed": "171",
+      "value": 171,
+      "of": "councils with more deaths than births, year to mid-2021",
+      "rule": "councils.count",
+      "params": {
+        "test": "naturalNegative",
+        "from": 2020,
+        "to": 2021
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-068",
+      "quote": "| 2022 | 620,326 | 573,985 | 46,341 | 625,737 | 160 |",
+      "printed": "620,326",
+      "value": 620326,
+      "of": "England and Wales births, year to mid-2022",
+      "rule": "ew.part",
+      "params": {
+        "part": "births",
+        "from": 2021,
+        "to": 2022
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-069",
+      "quote": "| 2022 | 620,326 | 573,985 | 46,341 | 625,737 | 160 |",
+      "printed": "573,985",
+      "value": 573985,
+      "of": "England and Wales deaths, year to mid-2022",
+      "rule": "ew.part",
+      "params": {
+        "part": "deaths",
+        "from": 2021,
+        "to": 2022
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-070",
+      "quote": "| 2022 | 620,326 | 573,985 | 46,341 | 625,737 | 160 |",
+      "printed": "46,341",
+      "value": 46341,
+      "of": "England and Wales natural, year to mid-2022",
+      "rule": "ew.part",
+      "params": {
+        "part": "natural",
+        "from": 2021,
+        "to": 2022
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-071",
+      "quote": "| 2022 | 620,326 | 573,985 | 46,341 | 625,737 | 160 |",
+      "printed": "625,737",
+      "value": 625737,
+      "of": "England and Wales internationalNet, year to mid-2022",
+      "rule": "ew.part",
+      "params": {
+        "part": "internationalNet",
+        "from": 2021,
+        "to": 2022
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-072",
+      "quote": "| 2022 | 620,326 | 573,985 | 46,341 | 625,737 | 160 |",
+      "printed": "160",
+      "value": 160,
+      "of": "councils with more deaths than births, year to mid-2022",
+      "rule": "councils.count",
+      "params": {
+        "test": "naturalNegative",
+        "from": 2021,
+        "to": 2022
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-073",
+      "quote": "| 2023 | 598,393 | 597,992 | 401 | 845,921 | 185 |",
+      "printed": "598,393",
+      "value": 598393,
+      "of": "England and Wales births, year to mid-2023",
+      "rule": "ew.part",
+      "params": {
+        "part": "births",
+        "from": 2022,
+        "to": 2023
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-074",
+      "quote": "| 2023 | 598,393 | 597,992 | 401 | 845,921 | 185 |",
+      "printed": "597,992",
+      "value": 597992,
+      "of": "England and Wales deaths, year to mid-2023",
+      "rule": "ew.part",
+      "params": {
+        "part": "deaths",
+        "from": 2022,
+        "to": 2023
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-075",
+      "quote": "| 2023 | 598,393 | 597,992 | 401 | 845,921 | 185 |",
+      "printed": "401",
+      "value": 401,
+      "of": "England and Wales natural, year to mid-2023",
+      "rule": "ew.part",
+      "params": {
+        "part": "natural",
+        "from": 2022,
+        "to": 2023
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-076",
+      "quote": "| 2023 | 598,393 | 597,992 | 401 | 845,921 | 185 |",
+      "printed": "845,921",
+      "value": 845921,
+      "of": "England and Wales internationalNet, year to mid-2023",
+      "rule": "ew.part",
+      "params": {
+        "part": "internationalNet",
+        "from": 2022,
+        "to": 2023
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-077",
+      "quote": "| 2023 | 598,393 | 597,992 | 401 | 845,921 | 185 |",
+      "printed": "185",
+      "value": 185,
+      "of": "councils with more deaths than births, year to mid-2023",
+      "rule": "councils.count",
+      "params": {
+        "test": "naturalNegative",
+        "from": 2022,
+        "to": 2023
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-078",
+      "quote": "| 2024 | 596,012 | 566,030 | 29,982 | 612,519 | 171 |",
+      "printed": "596,012",
+      "value": 596012,
+      "of": "England and Wales births, year to mid-2024",
+      "rule": "ew.part",
+      "params": {
+        "part": "births",
+        "from": 2023,
+        "to": 2024
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-079",
+      "quote": "| 2024 | 596,012 | 566,030 | 29,982 | 612,519 | 171 |",
+      "printed": "566,030",
+      "value": 566030,
+      "of": "England and Wales deaths, year to mid-2024",
+      "rule": "ew.part",
+      "params": {
+        "part": "deaths",
+        "from": 2023,
+        "to": 2024
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-080",
+      "quote": "| 2024 | 596,012 | 566,030 | 29,982 | 612,519 | 171 |",
+      "printed": "29,982",
+      "value": 29982,
+      "of": "England and Wales natural, year to mid-2024",
+      "rule": "ew.part",
+      "params": {
+        "part": "natural",
+        "from": 2023,
+        "to": 2024
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-081",
+      "quote": "| 2024 | 596,012 | 566,030 | 29,982 | 612,519 | 171 |",
+      "printed": "612,519",
+      "value": 612519,
+      "of": "England and Wales internationalNet, year to mid-2024",
+      "rule": "ew.part",
+      "params": {
+        "part": "internationalNet",
+        "from": 2023,
+        "to": 2024
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-082",
+      "quote": "| 2024 | 596,012 | 566,030 | 29,982 | 612,519 | 171 |",
+      "printed": "171",
+      "value": 171,
+      "of": "councils with more deaths than births, year to mid-2024",
+      "rule": "councils.count",
+      "params": {
+        "test": "naturalNegative",
+        "from": 2023,
+        "to": 2024
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-083",
+      "quote": "| 2025 | 587,976 | 568,352 | 19,624 | 211,691 | 180 |",
+      "printed": "587,976",
+      "value": 587976,
+      "of": "England and Wales births, year to mid-2025",
+      "rule": "ew.part",
+      "params": {
+        "part": "births",
+        "from": 2024,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-084",
+      "quote": "| 2025 | 587,976 | 568,352 | 19,624 | 211,691 | 180 |",
+      "printed": "568,352",
+      "value": 568352,
+      "of": "England and Wales deaths, year to mid-2025",
+      "rule": "ew.part",
+      "params": {
+        "part": "deaths",
+        "from": 2024,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-085",
+      "quote": "| 2025 | 587,976 | 568,352 | 19,624 | 211,691 | 180 |",
+      "printed": "19,624",
+      "value": 19624,
+      "of": "England and Wales natural, year to mid-2025",
+      "rule": "ew.part",
+      "params": {
+        "part": "natural",
+        "from": 2024,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-086",
+      "quote": "| 2025 | 587,976 | 568,352 | 19,624 | 211,691 | 180 |",
+      "printed": "211,691",
+      "value": 211691,
+      "of": "England and Wales internationalNet, year to mid-2025",
+      "rule": "ew.part",
+      "params": {
+        "part": "internationalNet",
+        "from": 2024,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-087",
+      "quote": "| 2025 | 587,976 | 568,352 | 19,624 | 211,691 | 180 |",
+      "printed": "180",
+      "value": 180,
+      "of": "councils with more deaths than births, year to mid-2025",
+      "rule": "councils.count",
+      "params": {
+        "test": "naturalNegative",
+        "from": 2024,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-088",
+      "quote": "Births were 729,408 in the year",
+      "printed": "729,408",
+      "value": 729408,
+      "of": "births, year to mid-2012",
+      "rule": "ew.part",
+      "params": {
+        "part": "births",
+        "from": 2011,
+        "to": 2012
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-089",
+      "quote": "mid-2012 and 587,976 in",
+      "printed": "587,976",
+      "value": 587976,
+      "of": "births, year to mid-2025",
+      "rule": "ew.part",
+      "params": {
+        "part": "births",
+        "from": 2024,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-090",
+      "quote": "deaths were 493,637 and",
+      "printed": "493,637",
+      "value": 493637,
+      "of": "deaths, year to mid-2012",
+      "rule": "ew.part",
+      "params": {
+        "part": "deaths",
+        "from": 2011,
+        "to": 2012
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-091",
+      "quote": "and 568,352. In",
+      "printed": "568,352",
+      "value": 568352,
+      "of": "deaths, year to mid-2025",
+      "rule": "ew.part",
+      "params": {
+        "part": "deaths",
+        "from": 2024,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-092",
+      "quote": "outnumbered deaths by 401.",
+      "printed": "401",
+      "value": 401,
+      "of": "births less deaths, year to mid-2023",
+      "rule": "ew.part",
+      "params": {
+        "part": "natural",
+        "from": 2022,
+        "to": 2023
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-093",
+      "quote": "Wales grew by 224,874.",
+      "printed": "224,874",
+      "value": 224874,
+      "of": "change in population, year to mid-2025",
+      "rule": "ew.part",
+      "params": {
+        "part": "change",
+        "from": 2024,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-094",
+      "quote": "migration added 211,691 and",
+      "printed": "211,691",
+      "value": 211691,
+      "of": "net international migration, year to mid-2025",
+      "rule": "ew.part",
+      "params": {
+        "part": "internationalNet",
+        "from": 2024,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-095",
+      "quote": "births less deaths 19,624; net",
+      "printed": "19,624",
+      "value": 19624,
+      "of": "births less deaths, year to mid-2025",
+      "rule": "ew.part",
+      "params": {
+        "part": "natural",
+        "from": 2024,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-096",
+      "quote": "took away 5,940 and",
+      "printed": "5,940",
+      "value": -5940,
+      "of": "net moves to and from Scotland and Northern Ireland, year to mid-2025 (negative)",
+      "rule": "ew.part",
+      "params": {
+        "part": "internalNet",
+        "from": 2024,
+        "to": 2025
+      },
+      "format": "abs"
+    },
+    {
+      "id": "why-change-097",
+      "quote": "other changes 501.",
+      "printed": "501",
+      "value": -501,
+      "of": "other changes, year to mid-2025 (negative)",
+      "rule": "ew.part",
+      "params": {
+        "part": "other",
+        "from": 2024,
+        "to": 2025
+      },
+      "format": "abs"
+    },
+    {
+      "id": "why-change-098",
+      "quote": "of the 318 councils of England and Wales:",
+      "printed": "318",
+      "value": 318,
+      "of": "councils",
+      "rule": "councils.total",
+      "params": {},
+      "format": "count"
+    },
+    {
+      "id": "why-change-099",
+      "quote": "- 136 had more deaths",
+      "printed": "136",
+      "value": 136,
+      "of": "councils with more deaths than births, mid-2011 to mid-2025",
+      "rule": "councils.count",
+      "params": {
+        "test": "naturalNegative",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-100",
+      "quote": "- 113 lost more people",
+      "printed": "113",
+      "value": 113,
+      "of": "councils with net moves within the UK below zero",
+      "rule": "councils.count",
+      "params": {
+        "test": "internalNegative",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-101",
+      "quote": "- 309 gained more people",
+      "printed": "309",
+      "value": 309,
+      "of": "councils with net international migration above zero",
+      "rule": "councils.count",
+      "params": {
+        "test": "internationalPositive",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-102",
+      "quote": "and 9 lost more.",
+      "printed": "9",
+      "value": 9,
+      "of": "councils with net international migration below zero",
+      "rule": "councils.count",
+      "params": {
+        "test": "internationalNegative",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-103",
+      "quote": "- 305 grew",
+      "printed": "305",
+      "value": 305,
+      "of": "councils with more residents at mid-2025 than mid-2011",
+      "rule": "councils.count",
+      "params": {
+        "test": "grew",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-104",
+      "quote": "in 69 of those",
+      "printed": "69",
+      "value": 69,
+      "of": "councils that grew where net international migration exceeded the change",
+      "rule": "councils.count",
+      "params": {
+        "test": "internationalExceedsGrowth",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-105",
+      "quote": "- 13 had fewer residents",
+      "printed": "13",
+      "value": 13,
+      "of": "councils with fewer residents at mid-2025 than mid-2011",
+      "rule": "councils.count",
+      "params": {
+        "test": "fell",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-106",
+      "quote": "alone, 180 councils",
+      "printed": "180",
+      "value": 180,
+      "of": "councils with more deaths than births, year to mid-2025",
+      "rule": "councils.count",
+      "params": {
+        "test": "naturalNegative",
+        "from": 2024,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-107",
+      "quote": "and 83 lost more people",
+      "printed": "83",
+      "value": 83,
+      "of": "councils with net international migration below zero, year to mid-2025",
+      "rule": "councils.count",
+      "params": {
+        "test": "internationalNegative",
+        "from": 2024,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-108",
+      "quote": "These are the 13 councils",
+      "printed": "13",
+      "value": 13,
+      "of": "councils that fell",
+      "rule": "councils.count",
+      "params": {
+        "test": "fell",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-109",
+      "quote": "| [Blaenau Gwent](/places/blaenau-gwent/population-change/) | −2,219 | −1,824 | 1,590 | 781 | −2,766 |",
+      "printed": "−2,219",
+      "value": -2219,
+      "of": "Blaenau Gwent change, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000019",
+        "part": "change",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-110",
+      "quote": "| [Blaenau Gwent](/places/blaenau-gwent/population-change/) | −2,219 | −1,824 | 1,590 | 781 | −2,766 |",
+      "printed": "−1,824",
+      "value": -1824,
+      "of": "Blaenau Gwent natural, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000019",
+        "part": "natural",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-111",
+      "quote": "| [Blaenau Gwent](/places/blaenau-gwent/population-change/) | −2,219 | −1,824 | 1,590 | 781 | −2,766 |",
+      "printed": "1,590",
+      "value": 1590,
+      "of": "Blaenau Gwent internalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000019",
+        "part": "internalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-112",
+      "quote": "| [Blaenau Gwent](/places/blaenau-gwent/population-change/) | −2,219 | −1,824 | 1,590 | 781 | −2,766 |",
+      "printed": "781",
+      "value": 781,
+      "of": "Blaenau Gwent internationalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000019",
+        "part": "internationalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-113",
+      "quote": "| [Blaenau Gwent](/places/blaenau-gwent/population-change/) | −2,219 | −1,824 | 1,590 | 781 | −2,766 |",
+      "printed": "−2,766",
+      "value": -2766,
+      "of": "Blaenau Gwent other, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000019",
+        "part": "other",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-114",
+      "quote": "| [Caerphilly](/places/caerphilly/population-change/) | −2,704 | −1,024 | 2,756 | 201 | −4,637 |",
+      "printed": "−2,704",
+      "value": -2704,
+      "of": "Caerphilly change, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000018",
+        "part": "change",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-115",
+      "quote": "| [Caerphilly](/places/caerphilly/population-change/) | −2,704 | −1,024 | 2,756 | 201 | −4,637 |",
+      "printed": "−1,024",
+      "value": -1024,
+      "of": "Caerphilly natural, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000018",
+        "part": "natural",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-116",
+      "quote": "| [Caerphilly](/places/caerphilly/population-change/) | −2,704 | −1,024 | 2,756 | 201 | −4,637 |",
+      "printed": "2,756",
+      "value": 2756,
+      "of": "Caerphilly internalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000018",
+        "part": "internalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-117",
+      "quote": "| [Caerphilly](/places/caerphilly/population-change/) | −2,704 | −1,024 | 2,756 | 201 | −4,637 |",
+      "printed": "201",
+      "value": 201,
+      "of": "Caerphilly internationalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000018",
+        "part": "internationalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-118",
+      "quote": "| [Caerphilly](/places/caerphilly/population-change/) | −2,704 | −1,024 | 2,756 | 201 | −4,637 |",
+      "printed": "−4,637",
+      "value": -4637,
+      "of": "Caerphilly other, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000018",
+        "part": "other",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-119",
+      "quote": "| [Camden](/places/camden/population-change/) | −3,429 | 18,527 | −51,674 | 69,838 | −40,120 |",
+      "printed": "−3,429",
+      "value": -3429,
+      "of": "Camden change, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E09000007",
+        "part": "change",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-120",
+      "quote": "| [Camden](/places/camden/population-change/) | −3,429 | 18,527 | −51,674 | 69,838 | −40,120 |",
+      "printed": "18,527",
+      "value": 18527,
+      "of": "Camden natural, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E09000007",
+        "part": "natural",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-121",
+      "quote": "| [Camden](/places/camden/population-change/) | −3,429 | 18,527 | −51,674 | 69,838 | −40,120 |",
+      "printed": "−51,674",
+      "value": -51674,
+      "of": "Camden internalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E09000007",
+        "part": "internalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-122",
+      "quote": "| [Camden](/places/camden/population-change/) | −3,429 | 18,527 | −51,674 | 69,838 | −40,120 |",
+      "printed": "69,838",
+      "value": 69838,
+      "of": "Camden internationalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E09000007",
+        "part": "internationalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-123",
+      "quote": "| [Camden](/places/camden/population-change/) | −3,429 | 18,527 | −51,674 | 69,838 | −40,120 |",
+      "printed": "−40,120",
+      "value": -40120,
+      "of": "Camden other, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E09000007",
+        "part": "other",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-124",
+      "quote": "| [Ceredigion](/places/ceredigion/population-change/) | −2,597 | −3,523 | −1,066 | 3,614 | −1,622 |",
+      "printed": "−2,597",
+      "value": -2597,
+      "of": "Ceredigion change, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000008",
+        "part": "change",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-125",
+      "quote": "| [Ceredigion](/places/ceredigion/population-change/) | −2,597 | −3,523 | −1,066 | 3,614 | −1,622 |",
+      "printed": "−3,523",
+      "value": -3523,
+      "of": "Ceredigion natural, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000008",
+        "part": "natural",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-126",
+      "quote": "| [Ceredigion](/places/ceredigion/population-change/) | −2,597 | −3,523 | −1,066 | 3,614 | −1,622 |",
+      "printed": "−1,066",
+      "value": -1066,
+      "of": "Ceredigion internalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000008",
+        "part": "internalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-127",
+      "quote": "| [Ceredigion](/places/ceredigion/population-change/) | −2,597 | −3,523 | −1,066 | 3,614 | −1,622 |",
+      "printed": "3,614",
+      "value": 3614,
+      "of": "Ceredigion internationalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000008",
+        "part": "internationalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-128",
+      "quote": "| [Ceredigion](/places/ceredigion/population-change/) | −2,597 | −3,523 | −1,066 | 3,614 | −1,622 |",
+      "printed": "−1,622",
+      "value": -1622,
+      "of": "Ceredigion other, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000008",
+        "part": "other",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-129",
+      "quote": "| [Conwy](/places/conwy/population-change/) | −905 | −8,047 | 10,231 | −308 | −2,781 |",
+      "printed": "−905",
+      "value": -905,
+      "of": "Conwy change, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000003",
+        "part": "change",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-130",
+      "quote": "| [Conwy](/places/conwy/population-change/) | −905 | −8,047 | 10,231 | −308 | −2,781 |",
+      "printed": "−8,047",
+      "value": -8047,
+      "of": "Conwy natural, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000003",
+        "part": "natural",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-131",
+      "quote": "| [Conwy](/places/conwy/population-change/) | −905 | −8,047 | 10,231 | −308 | −2,781 |",
+      "printed": "10,231",
+      "value": 10231,
+      "of": "Conwy internalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000003",
+        "part": "internalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-132",
+      "quote": "| [Conwy](/places/conwy/population-change/) | −905 | −8,047 | 10,231 | −308 | −2,781 |",
+      "printed": "−308",
+      "value": -308,
+      "of": "Conwy internationalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000003",
+        "part": "internationalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-133",
+      "quote": "| [Conwy](/places/conwy/population-change/) | −905 | −8,047 | 10,231 | −308 | −2,781 |",
+      "printed": "−2,781",
+      "value": -2781,
+      "of": "Conwy other, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000003",
+        "part": "other",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-134",
+      "quote": "| [Gosport](/places/gosport/population-change/) | −51 | −42 | 375 | 718 | −1,102 |",
+      "printed": "−51",
+      "value": -51,
+      "of": "Gosport change, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E07000088",
+        "part": "change",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-135",
+      "quote": "| [Gosport](/places/gosport/population-change/) | −51 | −42 | 375 | 718 | −1,102 |",
+      "printed": "−42",
+      "value": -42,
+      "of": "Gosport natural, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E07000088",
+        "part": "natural",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-136",
+      "quote": "| [Gosport](/places/gosport/population-change/) | −51 | −42 | 375 | 718 | −1,102 |",
+      "printed": "375",
+      "value": 375,
+      "of": "Gosport internalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E07000088",
+        "part": "internalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-137",
+      "quote": "| [Gosport](/places/gosport/population-change/) | −51 | −42 | 375 | 718 | −1,102 |",
+      "printed": "718",
+      "value": 718,
+      "of": "Gosport internationalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E07000088",
+        "part": "internationalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-138",
+      "quote": "| [Gosport](/places/gosport/population-change/) | −51 | −42 | 375 | 718 | −1,102 |",
+      "printed": "−1,102",
+      "value": -1102,
+      "of": "Gosport other, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E07000088",
+        "part": "other",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-139",
+      "quote": "| [Gwynedd](/places/gwynedd/population-change/) | −1,228 | −3,662 | −1,169 | 9,768 | −6,165 |",
+      "printed": "−1,228",
+      "value": -1228,
+      "of": "Gwynedd change, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000002",
+        "part": "change",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-140",
+      "quote": "| [Gwynedd](/places/gwynedd/population-change/) | −1,228 | −3,662 | −1,169 | 9,768 | −6,165 |",
+      "printed": "−3,662",
+      "value": -3662,
+      "of": "Gwynedd natural, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000002",
+        "part": "natural",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-141",
+      "quote": "| [Gwynedd](/places/gwynedd/population-change/) | −1,228 | −3,662 | −1,169 | 9,768 | −6,165 |",
+      "printed": "−1,169",
+      "value": -1169,
+      "of": "Gwynedd internalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000002",
+        "part": "internalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-142",
+      "quote": "| [Gwynedd](/places/gwynedd/population-change/) | −1,228 | −3,662 | −1,169 | 9,768 | −6,165 |",
+      "printed": "9,768",
+      "value": 9768,
+      "of": "Gwynedd internationalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000002",
+        "part": "internationalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-143",
+      "quote": "| [Gwynedd](/places/gwynedd/population-change/) | −1,228 | −3,662 | −1,169 | 9,768 | −6,165 |",
+      "printed": "−6,165",
+      "value": -6165,
+      "of": "Gwynedd other, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000002",
+        "part": "other",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-144",
+      "quote": "| [Isle of Anglesey](/places/isle-of-anglesey/population-change/) | −1,306 | −2,983 | 2,912 | −99 | −1,136 |",
+      "printed": "−1,306",
+      "value": -1306,
+      "of": "Isle of Anglesey change, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000001",
+        "part": "change",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-145",
+      "quote": "| [Isle of Anglesey](/places/isle-of-anglesey/population-change/) | −1,306 | −2,983 | 2,912 | −99 | −1,136 |",
+      "printed": "−2,983",
+      "value": -2983,
+      "of": "Isle of Anglesey natural, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000001",
+        "part": "natural",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-146",
+      "quote": "| [Isle of Anglesey](/places/isle-of-anglesey/population-change/) | −1,306 | −2,983 | 2,912 | −99 | −1,136 |",
+      "printed": "2,912",
+      "value": 2912,
+      "of": "Isle of Anglesey internalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000001",
+        "part": "internalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-147",
+      "quote": "| [Isle of Anglesey](/places/isle-of-anglesey/population-change/) | −1,306 | −2,983 | 2,912 | −99 | −1,136 |",
+      "printed": "−99",
+      "value": -99,
+      "of": "Isle of Anglesey internationalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000001",
+        "part": "internationalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-148",
+      "quote": "| [Isle of Anglesey](/places/isle-of-anglesey/population-change/) | −1,306 | −2,983 | 2,912 | −99 | −1,136 |",
+      "printed": "−1,136",
+      "value": -1136,
+      "of": "Isle of Anglesey other, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000001",
+        "part": "other",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-149",
+      "quote": "| [Kensington and Chelsea](/places/kensington-and-chelsea/population-change/) | −12,517 | 11,161 | −35,041 | 23,277 | −11,914 |",
+      "printed": "−12,517",
+      "value": -12517,
+      "of": "Kensington and Chelsea change, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E09000020",
+        "part": "change",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-150",
+      "quote": "| [Kensington and Chelsea](/places/kensington-and-chelsea/population-change/) | −12,517 | 11,161 | −35,041 | 23,277 | −11,914 |",
+      "printed": "11,161",
+      "value": 11161,
+      "of": "Kensington and Chelsea natural, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E09000020",
+        "part": "natural",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-151",
+      "quote": "| [Kensington and Chelsea](/places/kensington-and-chelsea/population-change/) | −12,517 | 11,161 | −35,041 | 23,277 | −11,914 |",
+      "printed": "−35,041",
+      "value": -35041,
+      "of": "Kensington and Chelsea internalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E09000020",
+        "part": "internalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-152",
+      "quote": "| [Kensington and Chelsea](/places/kensington-and-chelsea/population-change/) | −12,517 | 11,161 | −35,041 | 23,277 | −11,914 |",
+      "printed": "23,277",
+      "value": 23277,
+      "of": "Kensington and Chelsea internationalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E09000020",
+        "part": "internationalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-153",
+      "quote": "| [Kensington and Chelsea](/places/kensington-and-chelsea/population-change/) | −12,517 | 11,161 | −35,041 | 23,277 | −11,914 |",
+      "printed": "−11,914",
+      "value": -11914,
+      "of": "Kensington and Chelsea other, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E09000020",
+        "part": "other",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-154",
+      "quote": "| [Merthyr Tydfil](/places/merthyr-tydfil/population-change/) | −489 | −1 | −211 | 934 | −1,211 |",
+      "printed": "−489",
+      "value": -489,
+      "of": "Merthyr Tydfil change, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000024",
+        "part": "change",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-155",
+      "quote": "| [Merthyr Tydfil](/places/merthyr-tydfil/population-change/) | −489 | −1 | −211 | 934 | −1,211 |",
+      "printed": "−1",
+      "value": -1,
+      "of": "Merthyr Tydfil natural, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000024",
+        "part": "natural",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-156",
+      "quote": "| [Merthyr Tydfil](/places/merthyr-tydfil/population-change/) | −489 | −1 | −211 | 934 | −1,211 |",
+      "printed": "−211",
+      "value": -211,
+      "of": "Merthyr Tydfil internalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000024",
+        "part": "internalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-157",
+      "quote": "| [Merthyr Tydfil](/places/merthyr-tydfil/population-change/) | −489 | −1 | −211 | 934 | −1,211 |",
+      "printed": "934",
+      "value": 934,
+      "of": "Merthyr Tydfil internationalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000024",
+        "part": "internationalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-158",
+      "quote": "| [Merthyr Tydfil](/places/merthyr-tydfil/population-change/) | −489 | −1 | −211 | 934 | −1,211 |",
+      "printed": "−1,211",
+      "value": -1211,
+      "of": "Merthyr Tydfil other, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "W06000024",
+        "part": "other",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-159",
+      "quote": "| [New Forest](/places/new-forest/population-change/) | −859 | −11,945 | 11,998 | 1,136 | −2,048 |",
+      "printed": "−859",
+      "value": -859,
+      "of": "New Forest change, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E07000091",
+        "part": "change",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-160",
+      "quote": "| [New Forest](/places/new-forest/population-change/) | −859 | −11,945 | 11,998 | 1,136 | −2,048 |",
+      "printed": "−11,945",
+      "value": -11945,
+      "of": "New Forest natural, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E07000091",
+        "part": "natural",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-161",
+      "quote": "| [New Forest](/places/new-forest/population-change/) | −859 | −11,945 | 11,998 | 1,136 | −2,048 |",
+      "printed": "11,998",
+      "value": 11998,
+      "of": "New Forest internalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E07000091",
+        "part": "internalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-162",
+      "quote": "| [New Forest](/places/new-forest/population-change/) | −859 | −11,945 | 11,998 | 1,136 | −2,048 |",
+      "printed": "1,136",
+      "value": 1136,
+      "of": "New Forest internationalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E07000091",
+        "part": "internationalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-163",
+      "quote": "| [New Forest](/places/new-forest/population-change/) | −859 | −11,945 | 11,998 | 1,136 | −2,048 |",
+      "printed": "−2,048",
+      "value": -2048,
+      "of": "New Forest other, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E07000091",
+        "part": "other",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-164",
+      "quote": "| [Staffordshire Moorlands](/places/staffordshire-moorlands/population-change/) | −445 | −5,011 | 6,655 | 217 | −2,306 |",
+      "printed": "−445",
+      "value": -445,
+      "of": "Staffordshire Moorlands change, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E07000198",
+        "part": "change",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-165",
+      "quote": "| [Staffordshire Moorlands](/places/staffordshire-moorlands/population-change/) | −445 | −5,011 | 6,655 | 217 | −2,306 |",
+      "printed": "−5,011",
+      "value": -5011,
+      "of": "Staffordshire Moorlands natural, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E07000198",
+        "part": "natural",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-166",
+      "quote": "| [Staffordshire Moorlands](/places/staffordshire-moorlands/population-change/) | −445 | −5,011 | 6,655 | 217 | −2,306 |",
+      "printed": "6,655",
+      "value": 6655,
+      "of": "Staffordshire Moorlands internalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E07000198",
+        "part": "internalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-167",
+      "quote": "| [Staffordshire Moorlands](/places/staffordshire-moorlands/population-change/) | −445 | −5,011 | 6,655 | 217 | −2,306 |",
+      "printed": "217",
+      "value": 217,
+      "of": "Staffordshire Moorlands internationalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E07000198",
+        "part": "internationalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-168",
+      "quote": "| [Staffordshire Moorlands](/places/staffordshire-moorlands/population-change/) | −445 | −5,011 | 6,655 | 217 | −2,306 |",
+      "printed": "−2,306",
+      "value": -2306,
+      "of": "Staffordshire Moorlands other, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E07000198",
+        "part": "other",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-169",
+      "quote": "| [Westminster](/places/westminster/population-change/) | −7,215 | 17,713 | −71,827 | 62,613 | −15,714 |",
+      "printed": "−7,215",
+      "value": -7215,
+      "of": "Westminster change, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E09000033",
+        "part": "change",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-170",
+      "quote": "| [Westminster](/places/westminster/population-change/) | −7,215 | 17,713 | −71,827 | 62,613 | −15,714 |",
+      "printed": "17,713",
+      "value": 17713,
+      "of": "Westminster natural, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E09000033",
+        "part": "natural",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-171",
+      "quote": "| [Westminster](/places/westminster/population-change/) | −7,215 | 17,713 | −71,827 | 62,613 | −15,714 |",
+      "printed": "−71,827",
+      "value": -71827,
+      "of": "Westminster internalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E09000033",
+        "part": "internalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-172",
+      "quote": "| [Westminster](/places/westminster/population-change/) | −7,215 | 17,713 | −71,827 | 62,613 | −15,714 |",
+      "printed": "62,613",
+      "value": 62613,
+      "of": "Westminster internationalNet, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E09000033",
+        "part": "internationalNet",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-173",
+      "quote": "| [Westminster](/places/westminster/population-change/) | −7,215 | 17,713 | −71,827 | 62,613 | −15,714 |",
+      "printed": "−15,714",
+      "value": -15714,
+      "of": "Westminster other, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E09000033",
+        "part": "other",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-174",
+      "quote": "In 10 of the 13",
+      "printed": "10",
+      "value": 10,
+      "of": "councils that fell where other changes were below the change",
+      "rule": "councils.count",
+      "params": {
+        "test": "otherExceedsFall",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-175",
+      "quote": "10 of the 13, other",
+      "printed": "13",
+      "value": 13,
+      "of": "councils that fell",
+      "rule": "councils.count",
+      "params": {
+        "test": "fell",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "count"
+    },
+    {
+      "id": "why-change-176",
+      "quote": "Camden's other changes were −40,120,",
+      "printed": "−40,120",
+      "value": -40120,
+      "of": "Camden other changes, mid-2011 to mid-2025",
+      "rule": "council.part",
+      "params": {
+        "code": "E09000007",
+        "part": "other",
+        "from": 2011,
+        "to": 2025
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-177",
+      "quote": "of which −40,099 fell",
+      "printed": "−40,099",
+      "value": -40099,
+      "of": "Camden other changes, mid-2011 to mid-2021",
+      "rule": "council.part",
+      "params": {
+        "code": "E09000007",
+        "part": "other",
+        "from": 2011,
+        "to": 2021
+      },
+      "format": "signed"
+    },
+    {
+      "id": "why-change-178",
+      "quote": "the 318 in place since April 2023",
+      "printed": "318",
+      "value": 318,
+      "of": "councils",
+      "rule": "councils.total",
+      "params": {},
+      "format": "count"
+    },
+    {
+      "id": "why-change-179",
+      "quote": "The 11 councils formed",
+      "printed": "11",
+      "value": 11,
+      "of": "councils formed by merger since 2011 (census-2011-successors.json)",
+      "rule": "successors.count",
+      "params": {},
+      "format": "count"
+    }
+  ]
+}
