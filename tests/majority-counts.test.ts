@@ -230,7 +230,7 @@ describe("the prose quotes the figures the data gives", () => {
     const [stat] = grab(front, /stat_value: "(\d+)"/, "stat_value");
     const [headline] = grab(front, /headline: "(\d+) local authorities projected minority/, "headline");
     const [summary, split] = grab(
-      front, /summary: "(\d+) local authorities in England and Wales[^"]*?(\d+) of those have a White British majority today/,
+      front, /summary: "(\d+) local authorities in England and Wales[^"]*?(\d+) of those had a White British majority at the 2021 Census/,
       "summary");
     expect(Number(stat), "stat_value").toBe(count);
     expect(Number(headline), "headline").toBe(count);
@@ -244,7 +244,7 @@ describe("the prose quotes the figures the data gives", () => {
     expect(Number(by2041), "2041").toBe(getAreasBelowWhiteBritishMajority(2041).count);
     expect(Number(by2051), "2051").toBe(count);
 
-    const [ofThe, have] = grab(body, /Of the (\d+), (\d+) have a White British majority today/, "split");
+    const [ofThe, have] = grab(body, /Of the (\d+), (\d+) had a White British majority at the 2021 Census/, "split");
     expect(Number(ofThe)).toBe(count);
     expect(Number(have)).toBe(majorityToday(areaCodes));
 

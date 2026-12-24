@@ -9,7 +9,7 @@ stat_label: "Areas WBI <50% by 2051"
 verdict: alert
 source_url: "https://www.ons.gov.uk/census"
 source_label: "Census 2021 + Hamilton-Perry v8.1 projection model"
-summary: "87 local authorities in England and Wales are projected below 50% White British by 2051 on model v8.1. 58 of those have a White British majority today."
+summary: "87 local authorities in England and Wales are projected below 50% White British by 2051 on model v8.1. 58 of those had a White British majority at the 2021 Census."
 ---
 
 > **Correction, {{v81-publish-date}}.** Model v8.1 replaces model v8.0 and
@@ -70,10 +70,10 @@ all 318 councils, and projected it 0.24 points too high on average. That test he
 each council to its actual 2021 population, so it is a best case. Read the numbers
 with that error attached rather than as point estimates.
 
-Of the 87, **58 have a White British majority today.** They cross the threshold
+Of the 87, **58 had a White British majority at the 2021 Census.** They cross the threshold
 within a generation.
 
-The ten fastest transformations among current-majority areas:
+The ten fastest transformations among areas with a White British majority in 2021:
 
 | Area | WBI 2021 | WBI 2051 | Change |
 |------|---------|---------|--------|
@@ -93,7 +93,7 @@ same test missed by more, 3.99 points on average across the 33 boroughs, and
 projected the White British share 2.71 points too low on average; outside London
 it missed by 1.11 points and projected the share 0.59 points too high.
 
-Bolton, the largest fall outside London. 68.8% White British today. Projected
+Bolton, the largest fall outside London. 68.8% White British at the 2021 Census. Projected
 30.4% by 2051. That is a 38 percentage point decline in 30 years.
 
 This is not a London story. Bolton, Pendle, Oldham, Thurrock, Broxbourne,
