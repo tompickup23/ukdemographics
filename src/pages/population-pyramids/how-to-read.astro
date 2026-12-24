@@ -1,0 +1,254 @@
+---
+/**
+ * How to read a population pyramid, written for school use (register row R956).
+ * Two real councils are drawn by AgePyramid.astro at build time, chosen by the rule in
+ * src/lib/pyramid-explainer.ts and stated on the page. Every number is read from the
+ * committed data through that module; tests/pyramid-explainer.test.ts re-derives each
+ * one from the JSON files. The page needs no script.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import AgePyramid from "../../components/AgePyramid.astro";
+import CiteThisPage from "../../components/CiteThisPage.astro";
+import {
+  OPEN_AGE,
+  PYRAMID_ACCURACY_NOTE,
+  PYRAMID_HUB_PATH,
+  PYRAMID_SOURCE,
+  PYRAMID_SOURCE_LINE,
+  pyramidCitation
+} from "../../lib/age-pyramid";
+import { EXPLAINER_PATH, explainerFigures, formatCount as n } from "../../lib/pyramid-explainer";
+import { LISTS, MEDIAN_AGE_LIST_PATH } from "../../lib/council-lists";
+import { fitDescription } from "../../lib/meta-description";
+import { DATA_LICENCE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../../lib/site";
+
+const f = explainerFigures();
+const { young, old, latest, base, span } = f;
+const mid = (y: number) => `mid-${y}`;
+const pageTitle = "How to read a population pyramid | UK Demographics";
+const heading = "How to read a population pyramid";
+const description = fitDescription([
+  `How to read a population pyramid, with ${young.name} and ${old.name} as worked examples from ONS estimates for ${mid(latest)}.`,
+  "Axes, bulges, cohorts, shares and what a pyramid cannot tell you, with questions to try.",
+]);
+const canonicalUrl = buildAbsoluteUrl(EXPLAINER_PATH);
+const citation = pyramidCitation({ title: heading, url: canonicalUrl });
+const medianSource = LISTS.medianAge.source;
+const populationSource = LISTS.population.source;
+
+const structuredData: StructuredDataNode[] = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: buildAbsoluteUrl("/") },
+      { "@type": "ListItem", position: 2, name: "Population pyramids", item: buildAbsoluteUrl(PYRAMID_HUB_PATH) },
+      { "@type": "ListItem", position: 3, name: "How to read a population pyramid", item: canonicalUrl }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    name: heading,
+    description,
+    url: canonicalUrl,
+    inLanguage: "en-GB",
+    isAccessibleForFree: true,
+    learningResourceType: "Explainer",
+    educationalLevel: "Secondary school",
+    teaches: "Reading a population pyramid",
+    license: DATA_LICENCE_URL,
+    isBasedOn: PYRAMID_SOURCE.landing
+  }
+];
+const ys = f.youngSummary;
+const os = f.oldSummary;
+const yc = f.youngCohort;
+const og = f.oldGroup;
+const op = f.oldPeak;
+const st = f.ewStep;
+// Names A to Z joined as prose: "A, B and C".
+const listWords = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
+const sameMedians = ys.medianAge.toFixed(1) === young.onsMedian.toFixed(1) && os.medianAge.toFixed(1) === old.onsMedian.toFixed(1);
+---
+
+<BaseLayout title={pageTitle} description={description} structuredData={structuredData}>
+  <article class="pyramid-explainer shell">
+    <Breadcrumbs items={[
+      { label: "Population pyramids", href: PYRAMID_HUB_PATH },
+      { label: "How to read a pyramid" }
+    ]} />
+
+    <header>
+      <p class="eyebrow">A guide for students and teachers</p>
+      <h1>{heading}</h1>
+      <p class="lede" data-explainer-lede>
+        A population pyramid shows how many people of each age live in a place, males on one side and females on the other.
+        This page explains how to read one, using two real councils in England and Wales at {mid(latest)}: {young.name}, which has a young population, and {old.name}, which has an old one.
+      </p>
+    </header>
+
+    <section aria-labelledby="hr-parts">
+      <h2 id="hr-parts">What the chart shows</h2>
+      <ul class="hr-list">
+        <li><strong>The vertical axis is age.</strong> It starts at 0 at the bottom and goes up one year at a time. Each bar is the people of one age.</li>
+        <li><strong>The horizontal axis is the number of people.</strong> It is measured outwards from the middle in both directions, so a longer bar means more people. Read the numbers along the bottom: each council's chart has its own scale.</li>
+        <li><strong>Males are on the left and females on the right.</strong> Comparing the two sides at the same age shows whether there are more men or more women of that age.</li>
+        <li>
+          <strong>The top bar is everyone aged {OPEN_AGE} and over</strong>, so it is longer than the bars just below it.
+          It is longer on the female side: in England and Wales at {mid(latest)} there were {n(f.ewOpen.females)} women and {n(f.ewOpen.males)} men aged {OPEN_AGE} and over.
+        </li>
+        <li data-explainer-band>
+          <strong>Single years or five year bands.</strong> Many textbook pyramids group ages into five year bands (0 to 4, 5 to 9 and so on). The pyramids on this site show every single year of age, which shows more detail.
+          In {young.name} at {mid(latest)}, the band aged {f.youngBand.from} to {f.youngBand.to} held {n(f.youngBand.total)} people, but the single years inside it ranged from {n(f.youngBand.smallest)} to {n(f.youngBand.largest)}.
+          A five year band can hide a sharp change from one age to the next.
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="hr-shapes">
+      <h2 id="hr-shapes">A young shape and an old shape</h2>
+      <p data-explainer-rule>
+        The two councils were chosen by one rule: of the {n(f.eligible)} councils in England and Wales with {n(f.floor)} or more residents at {mid(latest)}, {young.name} has the lowest median age and {old.name} the highest.
+        The median age is the age that splits the population in half: half the residents are younger and half are older.
+        ONS gives {young.name} a median age of {young.onsMedian.toFixed(1)} and {old.name} {old.onsMedian.toFixed(1)} ({medianSource}).
+        The population floor ({populationSource}) leaves out {f.below.length === 1 ? "one council" : `${f.below.length} councils`}, {listWords(f.below)}; in the smallest of them a single year of age holds only a few people.
+        Every council's median age is in one table: <a href={MEDIAN_AGE_LIST_PATH}>{LISTS.medianAge.heading}</a>.
+      </p>
+
+      <h3 id="hr-young">{young.name}: a young shape</h3>
+      <p data-explainer-young>
+        {young.name}'s longest bar is age {f.youngPeak.age}, with {n(f.youngPeak.people)} people, against {n(f.youngPeak.age17)} aged 17 and {n(f.youngPeak.age0)} aged 0.
+        {f.youngShares.under18} of its residents were under 18 and {f.youngShares.over65} were 65 or over.
+      </p>
+      <AgePyramid pyramid={young.pyramid} headingLevel={3} staticOnly idPrefix="hr-young" />
+      <p class="hr-more"><a href={young.path}>Open {young.name}'s full pyramid</a>, with every year from {mid(base)} and the controls described below.</p>
+
+      <h3 id="hr-old">{old.name}: an old shape</h3>
+      <p data-explainer-old>
+        {old.name}'s longest bar is age {op.latestAge}, with {n(op.latestCount)} people.
+        {f.oldShares.over65} of its residents were 65 or over and {f.oldShares.under18} were under 18{os.bands["65+"] > os.bands["0-17"] ? ": more people aged 65 and over than children" : ""}.
+        A shape that is narrow at the bottom and wide near the top is sometimes called an inverted or top heavy pyramid.
+      </p>
+      <AgePyramid pyramid={old.pyramid} headingLevel={3} staticOnly idPrefix="hr-old" />
+      <p class="hr-more"><a href={old.path}>Open {old.name}'s full pyramid</a>.</p>
+      <p class="hr-note">
+        The panel beside each chart works the median age out from the single years of age ({ys.medianAge.toFixed(1)} for {young.name}, {os.medianAge.toFixed(1)} for {old.name}).
+        {sameMedians ? "Here it matches ONS's own figure, though the two can differ by a little." : "It can differ a little from ONS's own figure above."}
+      </p>
+    </section>
+
+    <section aria-labelledby="hr-bulges">
+      <h2 id="hr-bulges">Bulges and dents, and what moves them</h2>
+      <p>A bulge is an age with more people than the ages around it; a dent is an age with fewer. Three things change the number of people of a given age in a place: how many were born in that year, how many have died, and how many have moved in or out.</p>
+      <ul class="hr-list">
+        <li data-explainer-step>
+          <strong>Births in a past year.</strong> In England and Wales at {mid(latest)} there were {n(st.youngerCount)} people aged {st.younger} but {n(st.olderCount)} aged {st.older}, the sharpest fall from one age to the next between ages 60 and {OPEN_AGE - 1}.
+          People aged {st.younger} at 30 June {latest} were born between July {st.youngerBorn.from} and June {st.youngerBorn.to}; people aged {st.older} between July {st.olderBorn.from} and June {st.olderBorn.to}.
+          A step like this often goes back to a change in the number of babies born from one year to the next. The pyramid shows the step but not its cause: for that you need records of births.
+        </li>
+        {yc && (
+          <li data-explainer-move-in>
+            <strong>People moving in.</strong> In {young.name}, the people aged 17 at {mid(yc.year)} numbered {n(yc.age17)}. The same group, aged {f.youngPeak.age} at {mid(latest)}, numbered {n(yc.now)}.
+            Nobody joins a group by being born, so a group can only grow when more people move in than move out: the bulge at age {f.youngPeak.age} comes from moves.
+            The pyramid does not say who they are or why they came: <a href={young.changePath}>{young.name}'s population change page</a> shows how many people moved in and out each year.
+          </li>
+        )}
+        {og.now > og.then && (
+          <li data-explainer-older-move>
+            <strong>Older people moving in.</strong> In {old.name}, the people aged {og.from} to {og.to} at {mid(base)} numbered {n(og.then)}. At {mid(latest)}, aged {og.nowFrom} to {og.nowTo}, the same group numbered {n(og.now)}.
+            Some of them will have died in those {span} years, and the group still grew, so more people of those ages moved in than moved out.
+            See <a href={old.changePath}>{old.name}'s population change page</a> for the moves each year.
+          </li>
+        )}
+      </ul>
+    </section>
+
+    <section aria-labelledby="hr-cohort">
+      <h2 id="hr-cohort">The same people, one year older each year</h2>
+      <p data-explainer-cohort>
+        A cohort is a group of people born in the same years. Each year every cohort moves up the pyramid by one bar, so a bulge rises slowly up the chart over time.
+        {op.sameCohort
+          ? <>In {old.name} the longest bar at {mid(base)} was age {op.baseAge}, with {n(op.baseCount)} people. At {mid(latest)}, {span} years later, the longest bar was age {op.latestAge}: the same cohort, {span} years older.</>
+          : <>In {old.name} the longest bar at {mid(base)} was age {op.baseAge} and at {mid(latest)} age {op.latestAge}.</>}
+      </p>
+      <p>
+        On each council's pyramid page, "Follow a cohort" marks the people born in a span of years and keeps them marked as you move the year slider, and "Read one age" has a button to follow the people of that age.
+        The marked group is mostly but not all the same people from one year to the next, because people move in and out and some die.
+      </p>
+    </section>
+
+    <section aria-labelledby="hr-outline">
+      <h2 id="hr-outline">The outline: then and now</h2>
+      <p>
+        The coloured bars on each pyramid show {mid(latest)}. The thin line drawn over them shows the same place at {mid(base)}, {span} years earlier.
+        Where the line is outside the bars there were more people of that age then; where it is inside, there were fewer.
+        On a council's pyramid page you can choose any year from {mid(base)} for the bars or the outline, or press Play to watch the years go by.
+      </p>
+    </section>
+
+    <section aria-labelledby="hr-share">
+      <h2 id="hr-share">Counts and shares</h2>
+      <p data-explainer-share>
+        The charts on this page count people. {young.name} had {n(ys.population)} residents at {mid(latest)} and {old.name} {n(os.population)}, and the two charts above use different scales, so their bars cannot be compared by length.
+        To compare the shape of places of different sizes, use shares: each bar as a percentage of all the residents of that place. On every pyramid page, "Share of population" switches the chart to shares, and "Compare with area" draws another place as a dashed outline on the same scale.
+        In shares, {f.youngShares.over65} of {young.name}'s residents and {f.oldShares.over65} of {old.name}'s were 65 or over.
+      </p>
+    </section>
+
+    <section aria-labelledby="hr-limits">
+      <h2 id="hr-limits">What a pyramid cannot tell you</h2>
+      <ul class="hr-list">
+        <li><strong>Why.</strong> A pyramid shows how many people of each age there are, not why. A bulge could come from births, deaths or moves, and only other data can say which.</li>
+        <li><strong>The future.</strong> These pyramids show past years only. They are not a forecast of how the population will look.</li>
+        <li><strong>Exact counts.</strong> The figures are ONS's estimates of the people who usually live in each place at 30 June, worked out from the Census and from records of births, deaths and moves. {PYRAMID_ACCURACY_NOTE}</li>
+        <li><strong>Who the people are.</strong> These pyramids show age and sex only: nothing about where people were born, their ethnic group, their jobs or their health.</li>
+        <li><strong>Small places.</strong> In a council with few residents, a single year of age can hold only a few people, so the bars jump about from one age to the next.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="hr-try" class="hr-try">
+      <h2 id="hr-try">Try it</h2>
+      <p>Each question can be answered from the pyramid pages on this site. Find a council from <a href={`${PYRAMID_HUB_PATH}#pyramid-list-heading`}>the list of every population pyramid</a>.</p>
+      <ol>
+        <li>Open the pyramid for your own council. Is it closer to {young.name}'s shape or {old.name}'s? Which age has the longest bar?</li>
+        <li>Find a council with a university. Is there a bulge in the late teens or early twenties? Use "Follow a cohort" to see what happens to that group a few years later.</li>
+        <li>On the <a href={`${PYRAMID_HUB_PATH}#england-and-wales`}>England and Wales pyramid</a>, find the step between ages {st.younger} and {st.older}. Press Play and watch where the step was at {mid(base)}.</li>
+        <li>Switch your council's pyramid to "Share of population" and compare it with England and Wales. At which ages does your council have a larger share than England and Wales?</li>
+        <li>Look at the {OPEN_AGE} and over bar for any council. Why might there be more women than men at the oldest ages? What other data would you need to check your answer?</li>
+      </ol>
+    </section>
+
+    <section class="pyramid-notes" aria-labelledby="hr-notes">
+      <h2 id="hr-notes">About these figures</h2>
+      <ul>
+        <li>Pyramids and every figure from them: {PYRAMID_SOURCE_LINE}. <a href={PYRAMID_SOURCE.landing} target="_blank" rel="noopener">Source data</a></li>
+        <li>Median ages: {medianSource}. Populations for the floor: {populationSource}.</li>
+        <li>
+          The figures are Crown copyright and published under the <a href={DATA_LICENCE_URL} rel="noopener">Open Government Licence v3.0</a>, so they can be reused, in class or anywhere else, with the source named.
+          Each council's pyramid page has a CSV of every year; <a href="/data/">all downloads</a>.
+        </li>
+      </ul>
+    </section>
+
+    <CiteThisPage citation={citation} csvPath={null} placeName="population pyramid" csvNote="Each council's pyramid page has a CSV of its figures, with a source column for each row" />
+  </article>
+</BaseLayout>
+
+<style>
+  .pyramid-explainer { padding-block: var(--space-6, 1.5rem) var(--space-8, 3rem); }
+  .pyramid-explainer h1 { margin: 0 0 0.75rem; }
+  .pyramid-explainer .eyebrow { margin: 1rem 0 0.35rem; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); }
+  .pyramid-explainer section { margin-top: 2rem; }
+  .pyramid-explainer section > p, .pyramid-explainer .hr-list, .pyramid-explainer .hr-try ol, .pyramid-explainer .lede { max-width: 46rem; }
+  .pyramid-explainer .hr-list { padding-left: 1.2rem; }
+  .pyramid-explainer .hr-list li, .pyramid-explainer .hr-try li { margin: 0 0 0.75rem; }
+  .pyramid-explainer .hr-more, .pyramid-explainer .hr-note { font-size: 0.95rem; color: var(--text-muted); }
+  .pyramid-explainer .hr-try { padding: 1rem 1.25rem; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius); }
+  .pyramid-explainer .hr-try h2 { margin-top: 0; }
+  .pyramid-explainer .pyramid-notes { max-width: 46rem; }
+  .pyramid-explainer .pyramid-notes h2 { font-size: 1.2rem; }
+  .pyramid-explainer .pyramid-notes ul { padding-left: 1.2rem; }
+  .pyramid-explainer .pyramid-notes li { margin: 0 0 0.5rem; }
+</style>

@@ -84,6 +84,7 @@ export const STATIC_PAGES: StaticPage[] = [
   { path: "/constituencies/", name: "Constituencies", type: "section", words: "westminster parliament seats mp election" },
   { path: "/findings/", name: "Findings", type: "section", words: "research articles analysis" },
   { path: "/population-pyramids/", name: "Population pyramids", type: "section", words: "age sex single year median age" },
+  { path: "/population-pyramids/how-to-read/", name: "How to read a population pyramid", type: "guide", words: "pyramid explained guide school gcse geography students teachers lesson cohort bulge" },
   { path: "/population-change/", name: "Population change", type: "section", words: "births deaths migration components" },
   { path: "/national/", name: "National picture", type: "dashboard", words: "england wales uk national insurance numbers births" },
   { path: "/regional/", name: "Regions", type: "dashboard", words: "regional english regions wales" },

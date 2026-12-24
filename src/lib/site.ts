@@ -269,6 +269,7 @@ export function getIndexableSitePaths(): string[] {
   // Age pyramids: the hub and one page per council, on the place page's slug
   // (src/lib/age-pyramid.ts builds the same addresses from the same names).
   paths.add("/population-pyramids/");
+  paths.add("/population-pyramids/how-to-read/"); // How to read a population pyramid (R956).
   // Components of population change (R628): the hub and one page per council, same slugs.
   paths.add("/population-change/");
   for (const area of getPublicPlaceAreas()) {

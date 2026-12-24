@@ -15,6 +15,7 @@ import CiteThisPage from "./CiteThisPage.astro";
 import {
   PYRAMID_ACCURACY_NOTE,
   PYRAMID_BASE_YEAR,
+  PYRAMID_EXPLAINER_PATH,
   PYRAMID_HUB_PATH,
   PYRAMID_LATEST_YEAR,
   PYRAMID_PUBLISHED_DAY,
@@ -137,6 +138,7 @@ const how = pyramidHowSentences({ measure: "people", year: PYRAMID_LATEST_YEAR, 
         <span data-how="outline">{how[1]}</span>
         These are ONS estimates of the people who usually live in {prose}, not a projection.
       </p>
+      <p class="pyramid-how" data-explainer-link>How to read this chart, with questions to try: <a href={PYRAMID_EXPLAINER_PATH}>how to read a population pyramid</a>.</p>
     </header>
 
     {smallNumbers && <p class="pyramid-small" data-pyramid-small>{smallNumbers}</p>}
