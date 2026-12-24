@@ -25,7 +25,9 @@
  *     en or em dash.
  *
  * Writes docs/model/v81-publish-record.json: the commit, every input's sha256 from
- * the run records, and every published file's sha256.
+ * the run records, and every published file's sha256. Then annotate_withheld_years.mjs
+ * adds the withheld-years flag to the projection file and records that step under
+ * annotations.
  */
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -213,6 +215,12 @@ const record = {
 };
 writeFileSync("docs/model/v81-publish-record.json", JSON.stringify(record, null, 2) + "\n", "utf8");
 console.error(`Wrote ${written.length} files to ${LIVE} and docs/model/v81-publish-record.json.`);
+
+// The withheld-years flag (src/lib/projection-plausibility.ts), added to the projection
+// file after the run's bytes are recorded; it adds fields only and records itself.
+const { annotate } = await import("./annotate_withheld_years.mjs");
+const ann = await annotate({ root, write: true });
+console.error(`Annotated withheld years: ${Object.entries(ann.counts).map(([y, n]) => `${n} at ${y}`).join(", ") || "none"}.`);
 
 function stop() {
   console.error(`Refusing to publish ${DIR}:\n  ${errs.join("\n  ")}`);

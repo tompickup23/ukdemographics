@@ -129,3 +129,32 @@ export function publishableValue(
   const through = plausibleThrough(area);
   return through !== null && year <= through ? value : null;
 }
+
+/** The six-group keys the rule tests, in the order it tests them. */
+export const WITHHOLDING_CHECKED_GROUPS: readonly string[] = CHECKED_GROUPS;
+
+/**
+ * Which projected years this area withholds, and the groups that tripped the
+ * rule in the first of them. This is the one function both the pages (through
+ * plausibleThrough) and the flag written into ethnic-projections.json (by
+ * scripts/model/annotate_withheld_years.mjs) answer from; tests/projection-withheld.test.ts
+ * fails if the file and this function ever disagree.
+ */
+export function withheldYearsFor(area: Parameters<typeof plausibleThrough>[0]): {
+  years: number[];
+  firstYear: number | null;
+  groups: string[];
+} {
+  const proj = area?.projections;
+  if (!proj) return { years: [], firstYear: null, groups: [] };
+  const through = plausibleThrough(area);
+  const years = PROJECTION_YEARS.filter(
+    (y) => proj[String(y)] && (through === null || y > through)
+  ) as number[];
+  if (years.length === 0) return { years: [], firstYear: null, groups: [] };
+  const firstYear = years[0];
+  const row = proj[String(firstYear)];
+  const base = area?.current?.groups;
+  const groups = CHECKED_GROUPS.filter((g) => yearHasDiverged({ [g]: row?.[g] }, { [g]: base?.[g] }));
+  return { years, firstYear, groups };
+}

@@ -213,5 +213,19 @@
       "from": "data/model/v81/raw/out-of-sample.json, data/model/v81/raw/band-check-total.json, data/model/v81/raw/out-of-sample-uncapped.json",
       "sha256": "72a6a34a2b9dc8cb856e907609936e427ab0106daf463b69a008f1d20608f5d6"
     }
+  ],
+  "annotations": [
+    {
+      "step": "annotate-withheld-years",
+      "script": "scripts/model/annotate_withheld_years.mjs",
+      "path": "src/data/live/ethnic-projections.json",
+      "from": "d9903ac4c74177ce48564f984019e328f65e82ff4deb45fe3d4548e5932fef55",
+      "sha256": "de75364aca7d0a2b8931d7fefadaf6b6af6ff5674e88397aa879753c8503b5f4",
+      "adds": "areas.<code>.withheldYears, areas.<code>.withheldBecause, withholding, knownLimitations entry other_group_carry_forward",
+      "councilsWithheldByYear": {
+        "2051": 4,
+        "2061": 14
+      }
+    }
   ]
 }
