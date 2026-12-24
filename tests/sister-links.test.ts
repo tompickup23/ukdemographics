@@ -13,6 +13,7 @@ import {
   snapshotUsable,
 } from "../src/lib/sister-links";
 import { isCouncilAddress, robotsAllows, sitemapLocs, SOURCES, USER_AGENT } from "../scripts/fetch/fetch-sister-snapshots.mjs";
+import aliasFile from "../src/data/lookups/ukelections-council-aliases.json";
 import { buildCouncilLinks, buildSisterLinks, placeCouncils, SNAPSHOT_MAX_AGE_DAYS } from "../scripts/build/build-sister-links.mjs";
 import { checkDist } from "../scripts/check/sister-links.mjs";
 import { getAllPcons } from "../src/lib/pcon-data";
@@ -228,7 +229,7 @@ describe("UK Elections council pages", () => {
   });
 
   it("is what the join gives, and every address is in the snapshot", () => {
-    expect(links.councils).toEqual(buildCouncilLinks(snapshot, placeCouncils()));
+    expect(links.councils).toEqual(buildCouncilLinks(snapshot, placeCouncils(), aliasFile.aliases));
     const known = new Set(elections.council_urls);
     for (const url of Object.values<string>(links.councils)) expect(known.has(url)).toBe(true);
     expect(links.council_counts).toEqual({ council_pages: PLACE_COUNT, ukelections: Object.keys(links.councils).length });
@@ -239,6 +240,18 @@ describe("UK Elections council pages", () => {
     expect(buildCouncilLinks(fake, [{ code: "E1", slug: "somewhere", plainSlug: null }])).toEqual({});
     expect(councilElectionsUrl("E07000117")).toBe("https://ukelections.co.uk/seats/burnley/");
     expect(councilElectionsUrl("E00000000")).toBeNull();
+  });
+
+  it("uses a hand-held alias only after the exact match, and only for an address in the snapshot", () => {
+    expect(links.councils.E07000138).toBe("https://ukelections.co.uk/seats/city-of-lincoln/");
+    const fake = { sites: { ukelections: { origin: "https://ukelections.co.uk", council_prefix: "/seats/", council_urls: ["https://ukelections.co.uk/seats/city-of-somewhere/", "https://ukelections.co.uk/seats/somewhere/"] } } };
+    const c = [{ code: "E1", slug: "somewhere", plainSlug: null }];
+    expect(buildCouncilLinks(fake, c, { E1: { slug: "city-of-somewhere" } })).toEqual({ E1: "https://ukelections.co.uk/seats/somewhere/" });
+    const only = { sites: { ukelections: { ...fake.sites.ukelections, council_urls: ["https://ukelections.co.uk/seats/city-of-somewhere/"] } } };
+    expect(buildCouncilLinks(only, c, { E1: { slug: "city-of-somewhere" } })).toEqual({ E1: "https://ukelections.co.uk/seats/city-of-somewhere/" });
+    expect(() => buildCouncilLinks(only, c, { E1: { slug: "nowhere" } })).toThrow(/not in the UK Elections snapshot/);
+    expect(() => buildCouncilLinks(only, c, { E9: { slug: "city-of-somewhere" } })).toThrow(/no council page/);
+    for (const a of Object.values<any>(aliasFile.aliases)) expect(JSON.stringify(a)).not.toMatch(/[\u2013\u2014]/);
   });
 
   it("withholds the link once the snapshot is past the limit, and checks it in the built site", () => {
