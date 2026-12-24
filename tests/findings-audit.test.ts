@@ -80,7 +80,7 @@ describe("86 areas: the table, the named areas and the model test", () => {
       expect(m[3], a.areaName).toBe(r(a.projections["2051"].white_british));
       expect(m[4], a.areaName).toBe(r(wb2021(a) - a.projections["2051"].white_british));
     }
-    const [now, then, fall] = grab(text, /Bolton, the largest fall outside London\. ([\d.]+)% White British today\. Projected ([\d.]+)% by 2051\. That is a (\d+) percentage point decline/, "Bolton");
+    const [now, then, fall] = grab(text, /Bolton, the largest fall outside London\. ([\d.]+)% White British at the 2021 Census\. Projected ([\d.]+)% by 2051\. That is a (\d+) percentage point decline/, "Bolton");
     const bolton = byName("Bolton");
     expect(now).toBe(r(wb2021(bolton)));
     expect(then).toBe(r(bolton.projections["2051"].white_british));

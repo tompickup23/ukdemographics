@@ -15,9 +15,9 @@
  * disk by that stable stem through scripts/lib/newest_release.py and read the period,
  * the release and every column from the workbook itself.
  *
- * Not in the weekly refresh. transform_payroll_by_nationality.py also reads the DWP
- * NINo cube (data/raw/supplementary/nino-statxplore-cube.json), which needs a Stat-Xplore
- * API key that the repository does not hold as a secret, so the pair is run by hand:
+ * Not in the weekly refresh. transform_payroll_by_nationality.py also reads DWP NINo
+ * registrations by nationality (src/data/live/nino-uk-by-nationality.json, refreshed with a
+ * Stat-Xplore API key that the repository does not hold as a secret), so the pair is run by hand:
  *
  *   node scripts/fetch/fetch-hmrc-payroll.mjs
  *   python3 scripts/transform/transform_payroll_by_nationality.py

@@ -226,14 +226,15 @@ export function getEthnicCompositionTimeline(areaCode: string): Array<{
  * times its 2021 share, the year is unconstrained composition rather than
  * demography, and the place page withholds it: Barnet's page stops at 2041 and
  * says so. A headline count that includes Enfield's 2051 while Enfield's own page
- * declines to show it is publishing under two rules at once. Six area-years are
- * withheld at 2051 and fourteen at 2061.
+ * declines to show it is publishing under two rules at once. Under model v8.1 four
+ * councils are withheld at 2051 and fourteen at 2061 (each area's withheldYears in
+ * the file, written by scripts/model/annotate_withheld_years.mjs).
  *
  * Together these give 86 areas at 2051 and 99 at 2061, which is what this site's
  * own finding has said since August and what the sister site publishes.
  *
  * `covered` is the number of areas the count could have drawn on, and it is not
- * 318: 312 areas are publishable at 2051 and 255 at 2061. A count without its
+ * 318: under model v8.1, 314 areas are publishable at 2051 and 304 at 2061. A count without its
  * denominator invites the comparison that is wrong.
  */
 export function getAreasBelowWhiteBritishMajority(year: number): {

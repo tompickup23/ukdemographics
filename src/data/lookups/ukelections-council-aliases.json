@@ -1,0 +1,10 @@
+{
+ "note": "Council code to UK Elections council slug, for councils whose UK Elections address is not the slug of the name this site shows. scripts/build/build-sister-links.mjs (buildCouncilLinks) consults it after the exact slug match fails, and throws if an alias is not in the held UK Elections snapshot. Add a council only where the UK Elections page is plainly that council: the same council code where the snapshot gives one, otherwise an unambiguous official name.",
+ "aliases": {
+  "E07000138": {
+   "slug": "city-of-lincoln",
+   "name": "Lincoln",
+   "basis": "The council for E07000138 is City of Lincoln Council; ONS names the district Lincoln. No other council has Lincoln in its name."
+  }
+ }
+}

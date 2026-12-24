@@ -33,6 +33,7 @@ import { fileURLToPath } from "node:url";
 export const SNAPSHOT_MAX_AGE_DAYS = 60;
 
 export const LINKS_PATH = "src/data/live/sister-links.json";
+export const ALIASES_PATH = "src/data/lookups/ukelections-council-aliases.json";
 export const SITES = ["ukelections", "ukplaces"];
 
 /** The last path segment of an address under `keep`, or null for the index page itself. */
@@ -123,17 +124,26 @@ export function buildSisterLinks(snapshot, pcons) {
  * else the plain name's), and the address must be in the snapshot. `councils`
  * is { code, slug, plainSlug? }. A council with no such address gets no link.
  */
-export function buildCouncilLinks(snapshot, councils) {
+export function buildCouncilLinks(snapshot, councils, aliases = {}) {
   const s = snapshot.sites?.ukelections;
   if (!s?.council_urls) throw new Error("snapshot has no UK Elections council addresses");
   const known = new Set(s.council_urls);
+  const codes = new Set(councils.map((c) => c.code));
+  for (const [code, a] of Object.entries(aliases)) {
+    const u = `${s.origin}${s.council_prefix}${a.slug}/`;
+    if (!known.has(u)) throw new Error(`alias ${code} -> ${a.slug}: ${u} is not in the UK Elections snapshot`);
+    if (!codes.has(code)) throw new Error(`alias ${code} -> ${a.slug}: no council page has code ${code}`);
+  }
   const out = {};
   const claimed = new Map();
   for (const c of [...councils].sort((a, b) => a.slug.localeCompare(b.slug))) {
-    const url = [c.slug, c.plainSlug]
-      .filter(Boolean)
-      .map((slug) => `${s.origin}${s.council_prefix}${slug}/`)
-      .find((u) => known.has(u));
+    // The exact match first, then the hand-held alias (src/data/lookups/ukelections-council-aliases.json).
+    const url =
+      [c.slug, c.plainSlug]
+        .filter(Boolean)
+        .map((slug) => `${s.origin}${s.council_prefix}${slug}/`)
+        .find((u) => known.has(u)) ??
+      (aliases[c.code] ? `${s.origin}${s.council_prefix}${aliases[c.code].slug}/` : undefined);
     if (!url) continue;
     if (claimed.has(url)) throw new Error(`${url} passes for both ${claimed.get(url)} and ${c.slug}`);
     claimed.set(url, c.slug);
@@ -166,7 +176,8 @@ function main() {
   }
   const out = buildSisterLinks(snapshot, pcons);
   const councils = placeCouncils();
-  out.councils = buildCouncilLinks(snapshot, councils);
+  const { aliases } = JSON.parse(readFileSync(ALIASES_PATH, "utf8"));
+  out.councils = buildCouncilLinks(snapshot, councils, aliases);
   out.council_counts = { council_pages: councils.length, ukelections: Object.keys(out.councils).length };
   writeFileSync(LINKS_PATH, `${JSON.stringify(out, null, 1)}\n`);
   console.log(JSON.stringify(out.counts));
