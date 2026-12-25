@@ -19,7 +19,9 @@ summary: "87 local authorities in England and Wales are projected below 50% Whit
 > Two comparisons also set different sets of councils side by side without saying so:
 > the 64 councils for 2041 count four that the 87 for 2051 leaves out, and the
 > national share for 2021 covers 318 councils against 314 for 2051. The like for like
-> figures are now given beside them. No projected figure changes.
+> figures are now given beside them. Two shares at the 2021 Census had been rounded
+> twice: Bexley's is 64.4%, not 64.5%, and Sutton's is 57.2%, not 57.3%. No projected
+> figure changes.
 
 > **Correction, {{v81-publish-date}}.** Model v8.1 replaces model v8.0 and
 > projects every council in England and Wales from one run; until now 49
@@ -91,12 +93,12 @@ The ten fastest transformations among areas with a White British majority in 202
 | Bolton | 68.8% | 30.4% | -38.4pp |
 | Thurrock | 66.2% | 30.3% | -35.9pp |
 | Broxbourne | 68.6% | 34.1% | -34.5pp |
-| Bexley | 64.5% | 30.0% | -34.4pp |
+| Bexley | 64.4% | 30.0% | -34.4pp |
 | Pendle | 66.1% | 31.8% | -34.3pp |
 | Sandwell | 52.1% | 19.1% | -33.0pp |
 | Oldham | 65.2% | 33.0% | -32.2pp |
 | Dartford | 67.3% | 35.1% | -32.2pp |
-| Sutton | 57.3% | 25.4% | -31.8pp |
+| Sutton | 57.2% | 25.4% | -31.8pp |
 
 Three of the ten are London boroughs: Havering, Bexley and Sutton. In London the
 same test missed by more, 3.99 points on average across the 33 boroughs, and

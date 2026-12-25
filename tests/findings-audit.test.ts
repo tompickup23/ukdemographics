@@ -61,6 +61,11 @@ const byName = (name: string) => {
   return hit[1];
 };
 const wb2021 = (a: any) => (a.current.census_groups ?? a.current.groups).white_british;
+/** From the Census counts, so a printed share is rounded once. census_groups is already to 0.01. */
+const wb2021FromCounts = (a: any) => {
+  const counts = a.current.groups_absolute as Record<string, number>;
+  return (100 * counts.white_british) / Object.values(counts).reduce((sum, n) => sum + n, 0);
+};
 
 describe("86 areas: the table, the named areas and the model test", () => {
   const raw = read("86-areas-minority-wbi-2051");
@@ -76,9 +81,9 @@ describe("86 areas: the table, the named areas and the model test", () => {
     const rows = [...text.matchAll(/\| ([A-Z][A-Za-z -]+) \| ([\d.]+)% \| ([\d.]+)% \| -([\d.]+)pp \|/g)];
     expect(rows.map((m) => m[1])).toEqual(ranked.map((a) => a.areaName));
     for (const [m, a] of rows.map((m, i) => [m, ranked[i]] as const)) {
-      expect(m[2], a.areaName).toBe(r(wb2021(a)));
+      expect(m[2], a.areaName).toBe(r(wb2021FromCounts(a)));
       expect(m[3], a.areaName).toBe(r(a.projections["2051"].white_british));
-      expect(m[4], a.areaName).toBe(r(wb2021(a) - a.projections["2051"].white_british));
+      expect(m[4], a.areaName).toBe(r(wb2021FromCounts(a) - a.projections["2051"].white_british));
     }
     const [now, then, fall] = grab(text, /Bolton, the largest fall outside London\. ([\d.]+)% White British at the 2021 Census\. Projected ([\d.]+)% by 2051\. That is a (\d+) percentage point decline/, "Bolton");
     const bolton = byName("Bolton");
