@@ -13,6 +13,7 @@ import {
   LIST_YEAR,
   PUBLISHED_DAY,
   PUBLISHED_ISO,
+  SORTABLE_LISTS,
   changeFigures,
   councilListLinks
 } from "../src/lib/council-lists";
@@ -57,10 +58,11 @@ describe("the councils", () => {
     }
   });
 
-  it("are A to Z by name, and nothing on the list pages orders them by a value", () => {
+  it("are built A to Z by name, with one comparison by value, in the Order control", () => {
     const names = LIST_COUNCILS.map((c) => c.name);
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
-    for (const p of [...PAGES, "src/components/CouncilListPage.astro"]) expect(fs.readFileSync(p, "utf8")).not.toMatch(/\.(sort|toSorted)\s*\(/);
+    for (const p of PAGES) expect(fs.readFileSync(p, "utf8")).not.toMatch(/\.(sort|toSorted)\s*\(/);
+    expect(fs.readFileSync("src/components/CouncilListPage.astro", "utf8").match(/\.(sort|toSorted)\s*\(/g)).toHaveLength(1);
     // The only sort in the module is by name.
     const lib = fs.readFileSync("src/lib/council-lists.ts", "utf8");
     expect(lib.match(/\.(sort|toSorted)\s*\(/g)).toHaveLength(1);
@@ -125,6 +127,26 @@ describe("every value is the data file's", () => {
     for (const k of MYE_KEYS) expect(LISTS[k].chart.values).toHaveLength(LIST_COUNCILS.length);
     expect(LISTS.medianAge.chart.values).toEqual(LIST_COUNCILS.map((c) => den.areas[c.code].medianAge));
     expect(LISTS.density.chart.values).toEqual(LIST_COUNCILS.map((c) => den.areas[c.code].densityPerSqKm / 1000));
+  });
+});
+
+describe("ordering by a value (R631, 25 December 2026)", () => {
+  it("is offered on the four neutral lists and no other", () => {
+    expect([...SORTABLE_LISTS]).toEqual(["population", "change", "density", "medianAge"]);
+    expect(LIST_KEYS.filter((k) => LISTS[k].sorts?.length)).toEqual([...SORTABLE_LISTS]);
+    expect(LISTS.lifeExpectancy.sorts).toBeUndefined();
+    expect(LIST_KEYS.flatMap((k) => (LISTS[k].sorts ?? []).map((s) => s.key))).toEqual(["population", "year", "span", "density", "median-age"]);
+  });
+
+  it("uses the figure the named column shows, read back from the table's text", () => {
+    const number = (t: string) => Number(t.replace(/[,%+]/g, "").replace("\u2212", "-"));
+    for (const k of SORTABLE_LISTS) {
+      for (const s of LISTS[k].sorts!) {
+        for (const c of LIST_COUNCILS) expect(s.value(c.code), `${k} ${s.key} ${c.name}`).toBeCloseTo(number(LISTS[k].cells(c.code)[s.column].text), 10);
+        expect(RANKING_WORDS.test(s.label)).toBe(false);
+        expect(LISTS[k].columns[s.column]).toBeDefined();
+      }
+    }
   });
 });
 

@@ -1,7 +1,8 @@
 /**
  * Addresses of the council list pages: every council in England and Wales on one
- * page for one measure (register row R632, working decision on R631 of 14 December
- * 2026: A to Z by name, with a region filter, and no ordering by value).
+ * page for one measure (register row R632), A to Z by name with a region filter. The four
+ * from the ONS mid-year estimates can also be put in order of their measure (R631, 25
+ * December 2026; SORTABLE_LISTS in council-lists.ts). Life expectancy cannot.
  *
  * This module imports nothing, so src/lib/site.ts, the sitemap and the search index
  * can read it without the import cycle that src/lib/coverage.ts describes.

@@ -2,10 +2,12 @@
  * The council list pages: every council in England and Wales on one page for one
  * neutral measure, with a distribution chart, a table and a CSV (register row R632).
  *
- * Working decision on register row R631, taken by the manager session on 14 December
- * 2026 for this draft and the owner's to change at merge: councils are listed A to Z by
- * name, with a region filter and a name filter; nothing orders them by a value and the
- * page offers no sort. tests/area-order.test.ts holds the first part.
+ * Order (register row R631, the owner's decision of 25 December 2026): every list opens A
+ * to Z by name. On the four lists from the ONS mid-year estimates (population, population
+ * change, density, median age) the reader can put the councils in order of that measure
+ * instead; SORTABLE_LISTS is the whole of that permission. No list by ethnic group or
+ * religion and not the life expectancy list may be added to it. No position is numbered.
+ * tests/council-lists.test.ts pins the four and tests/area-order.test.ts the comparison.
  *
  * Councils, their regions and the region order come from the area registry
  * (src/lib/areas/); every figure is read from the ONS files as published:
@@ -244,6 +246,20 @@ export interface ChartSpec {
   markers?: Array<{ at: number; label: string }>;
   note: string;
 }
+/** The only lists a reader may put in order of their measure (R631). */
+export const SORTABLE_LISTS: readonly ListKey[] = ["population", "change", "density", "medianAge"];
+
+/** One measure a reader can order a list by. */
+export interface SortMeasure {
+  /** The value ?order= takes before "-high" or "-low", and the row attribute's name. */
+  key: string;
+  /** The words in the Order control. */
+  label: string;
+  /** The column of the table, from 0 after the region, that shows the measure. */
+  column: number;
+  /** The figure as the table shows it, so councils shown with the same figure tie and stay A to Z. */
+  value: (code: string) => number;
+}
 export interface ListSpec {
   key: ListKey;
   path: string;
@@ -283,6 +299,8 @@ export interface ListSpec {
   temporal: string;
   /** The measure in a few words, for the /places/ line of lists. */
   linkName: string;
+  /** The measures the reader can order the list by: only for a list in SORTABLE_LISTS. */
+  sorts?: SortMeasure[];
   /** Further charts drawn after the first, for a list with more than one measure. */
   extraCharts?: ChartSpec[];
 }
@@ -298,6 +316,7 @@ const MYE_RELEASE = (temporal: string) => ({
 
 const EW = "England and Wales";
 const countsIntro = `The chart counts how many councils fall in each range; the table lists all ${formatPlaceCount("councils")} A to Z by name.`;
+const sortableIntro = (by: string) => `${countsIntro.slice(0, -1)}, and the Order control puts them in order of ${by} instead.`;
 const csvBase = (c: ListCouncil) => ({ area_code: c.code, area_name: c.name, region: c.region });
 const ewBase = () => ({ area_code: ENGLAND_AND_WALES, area_name: EW, region: "" });
 const myeLocator = (code: string) => est(code).locators.population.replace(/^v1:xlsx:/, "");
@@ -319,11 +338,12 @@ const population: ListSpec = (() => {
       [`From ONS table MYE4, published ${PUBLISHED_DAY}, with a CSV.`, "From ONS table MYE4, with a CSV."]
     ],
     eyebrow: `ONS mid-year estimates, ${MID(LIST_YEAR)}`,
-    lead: `This page gives the estimated number of people usually living in each council area in England and Wales on 30 June ${LIST_YEAR}, from table MYE4 of ${EDITION} (${PUBLISHER}), published ${PUBLISHED_DAY}. ${countsIntro}`,
+    lead: `This page gives the estimated number of people usually living in each council area in England and Wales on 30 June ${LIST_YEAR}, from table MYE4 of ${EDITION} (${PUBLISHER}), published ${PUBLISHED_DAY}. ${sortableIntro("population")}`,
     nationalSentence: `${EW}: ${fmt(ew)} people at ${MID(LIST_YEAR)} (England ${fmt(populationOf(ENGLAND))}, Wales ${fmt(populationOf(WALES))}), from ONS's own rows in table MYE4.`,
     source: MYE4,
     columns: [`Population, ${MID(LIST_YEAR)}`],
     cells: (code) => [{ text: fmt(populationOf(code)) }],
+    sorts: [{ key: "population", label: "Population", column: 0, value: populationOf }],
     chart: {
       title: `Councils by population, ${MID(LIST_YEAR)}`,
       values: LIST_COUNCILS.map((c) => populationOf(c.code) / 1000),
@@ -365,7 +385,7 @@ const change: ListSpec = (() => {
       [`From ONS table MYE4, with a CSV.`, "From ONS table MYE4."]
     ],
     eyebrow: `ONS mid-year estimates, ${MID(LIST_BASE_YEAR)} to ${MID(LIST_YEAR)}`,
-    lead: `This page gives how many more or fewer people lived in each council area in England and Wales at ${MID(LIST_YEAR)} than a year before and than at ${MID(LIST_BASE_YEAR)}, worked from the estimates in table MYE4 of ${EDITION} (${PUBLISHER}), published ${PUBLISHED_DAY}. ${countsIntro}`,
+    lead: `This page gives how many more or fewer people lived in each council area in England and Wales at ${MID(LIST_YEAR)} than a year before and than at ${MID(LIST_BASE_YEAR)}, worked from the estimates in table MYE4 of ${EDITION} (${PUBLISHER}), published ${PUBLISHED_DAY}. ${sortableIntro("percentage change")}`,
     nationalSentence: `${EW}: ${fmt(ew.now)} people at ${MID(LIST_YEAR)}, ${signed(ew.year)} (${signedPct(ew.yearPct)}) on ${MID(PREV_YEAR)} and ${signed(ew.span)} (${signedPct(ew.spanPct)}) on ${MID(LIST_BASE_YEAR)}, from ONS's own ${EW} row in table MYE4.`,
     source: MYE4,
     columns: [`Population, ${MID(LIST_YEAR)}`, `Change from ${MID(PREV_YEAR)}`, `Change from ${MID(LIST_BASE_YEAR)}`],
@@ -377,6 +397,10 @@ const change: ListSpec = (() => {
         { text: signedPct(f.spanPct), sub: `${signed(f.span)} from ${fmt(f.base)}` }
       ];
     },
+    sorts: [
+      { key: "year", label: `Change from ${MID(PREV_YEAR)}, %`, column: 1, value: (code) => changeFigures(code).yearPct },
+      { key: "span", label: `Change from ${MID(LIST_BASE_YEAR)}, %`, column: 2, value: (code) => changeFigures(code).spanPct }
+    ],
     chart: {
       title: `Councils by change in population, ${MID(PREV_YEAR)} to ${MID(LIST_YEAR)}`,
       values: LIST_COUNCILS.map((c) => changeFigures(c.code).yearPct),
@@ -444,7 +468,7 @@ const densityList: ListSpec = (() => {
       [`From ONS table MYE5, with a CSV.`, "From ONS table MYE5."]
     ],
     eyebrow: `ONS mid-year estimates, ${MID(LIST_YEAR)}`,
-    lead: `This page gives the number of usual residents per square kilometre of land in each council area in England and Wales at ${MID(LIST_YEAR)}, from table MYE5 of ${EDITION} (${PUBLISHER}), published ${PUBLISHED_DAY}. ${countsIntro}`,
+    lead: `This page gives the number of usual residents per square kilometre of land in each council area in England and Wales at ${MID(LIST_YEAR)}, from table MYE5 of ${EDITION} (${PUBLISHER}), published ${PUBLISHED_DAY}. ${sortableIntro("density")}`,
     nationalSentence: `${EW}: ${fmt(ew.densityPerSqKm)} people per square kilometre at ${MID(LIST_YEAR)} (England ${fmt(densityOf(ENGLAND))}, Wales ${fmt(densityOf(WALES))}), from ONS's own rows in table MYE5.`,
     source: MYE5,
     columns: ["People per sq km", "Land area, sq km", `Population, ${MID(LIST_YEAR)}`],
@@ -453,6 +477,7 @@ const densityList: ListSpec = (() => {
       { text: landAreaOf(code).toLocaleString("en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) },
       { text: fmt(den(code).population) }
     ],
+    sorts: [{ key: "density", label: "People per sq km", column: 0, value: densityOf }],
     chart: {
       title: `Councils by people per square kilometre, ${MID(LIST_YEAR)}`,
       values: LIST_COUNCILS.map((c) => densityOf(c.code) / 1000),
@@ -497,11 +522,12 @@ const medianAge: ListSpec = (() => {
       [`From ONS table MYE6, published ${PUBLISHED_DAY}, with a CSV.`, "From ONS table MYE6, with a CSV."]
     ],
     eyebrow: `ONS mid-year estimates, ${MID(LIST_YEAR)}`,
-    lead: `This page gives the median age of the people usually living in each council area in England and Wales at ${MID(LIST_YEAR)}: half are younger and half older. It is from table MYE6 of ${EDITION} (${PUBLISHER}), published ${PUBLISHED_DAY}. ${countsIntro}`,
+    lead: `This page gives the median age of the people usually living in each council area in England and Wales at ${MID(LIST_YEAR)}: half are younger and half older. It is from table MYE6 of ${EDITION} (${PUBLISHER}), published ${PUBLISHED_DAY}. ${sortableIntro("median age")}`,
     nationalSentence: `${EW}: a median age of ${ew.medianAge.toFixed(1)} at ${MID(LIST_YEAR)} (England ${medianAgeOf(ENGLAND).toFixed(1)}, Wales ${medianAgeOf(WALES).toFixed(1)}), from ONS's own rows in table MYE6.`,
     source: MYE6,
     columns: [`Median age, ${MID(LIST_YEAR)}, years`],
     cells: (code) => [{ text: medianAgeOf(code).toFixed(1) }],
+    sorts: [{ key: "median-age", label: "Median age", column: 0, value: medianAgeOf }],
     chart: {
       title: `Councils by median age, ${MID(LIST_YEAR)}`,
       values: LIST_COUNCILS.map((c) => medianAgeOf(c.code)),
@@ -639,6 +665,9 @@ const lifeExpectancy: ListSpec = (() => {
 
 export const LISTS: Record<ListKey, ListSpec> = { population, change, density: densityList, medianAge, lifeExpectancy };
 export const LIST_KEYS = Object.keys(LISTS) as ListKey[];
+for (const key of LIST_KEYS) {
+  if (Boolean(LISTS[key].sorts?.length) !== SORTABLE_LISTS.includes(key)) throw new Error(`council-lists: ${key} does not match SORTABLE_LISTS`);
+}
 
 export interface CouncilListLink {
   key: ListKey;

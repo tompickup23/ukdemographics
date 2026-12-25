@@ -16,6 +16,9 @@ const exceptions: Record<string, string[]> = {
     '(a, b) => b.score - a.score || (b.f.data.updated ?? b.f.data.date).localeCompare(a.f.data.updated ?? a.f.data.date)',
     '(a,b) => b[1]-a[1]',
   ],
+  // The one place a reader can put councils in order of a value: the four neutral lists in
+  // SORTABLE_LISTS (R631, 25 December 2026), pinned in tests/council-lists.test.ts.
+  'src/components/CouncilListPage.astro': ['(a, b) => sign * (a.v - b.v) || a.i - b.i'],
   'src/pages/constituencies/index.astro': ['([, a], [, b]) => b - a'],
   'src/pages/constituencies/[slug].astro': ['([, a], [, b]) => b - a', '(a, b) => a.area!.areaName.localeCompare(b.area!.areaName)'],
   'src/components/NinoHistoricalChart.astro': ['(a, b) => a - b'],
