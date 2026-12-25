@@ -1,7 +1,7 @@
 ---
 headline: "Blackburn projected minority White British by 2031. Pendle and Preston follow by 2041."
 date: "2026-04-14"
-updated: "{{v81-publish-date}}"
+updated: "2026-12-25"
 model_version: "v8.1"
 category: demographics
 stat_value: "2031"
@@ -11,6 +11,18 @@ source_url: "https://www.ons.gov.uk/census"
 source_label: "Census 2021 + Hamilton-Perry v8.1"
 summary: "Blackburn with Darwen: 56.9% White British in 2021, projected below half by 2031. Pendle and Preston follow by 2041; Burnley between 2051 and 2061."
 ---
+
+> **Correction, 25 December 2026.** The piece said the four towns share the same
+> deprivation. They do not. On the average score of the English indices of deprivation
+> 2025, Burnley ranks 3rd of 296 councils, Blackburn with Darwen 10th, Pendle 15th
+> and Preston 50th (MHCLG, File 10, local authority district summaries). The words
+> are removed. The piece also said Blackburn's larger South Asian community drives
+> higher cohort change ratios. For Indian, Pakistani and Bangladeshi residents
+> together, those ratios were lower in Blackburn with Darwen than in the other three
+> between the 2011 and 2021 Censuses (ONS, Census 2011 DC2101EW and Census 2021 custom
+> dataset), so that is removed. So are two lines that had no source: that the four
+> share an industry and a trajectory, and that Nelson and Colne are Pendle's
+> concentration points. No projected figure changes.
 
 > **Correction, {{v81-publish-date}}.** The headline said three more Lancashire
 > towns follow Blackburn with Darwen below half White British by 2051. Model
@@ -60,7 +72,7 @@ The Hamilton-Perry model projects (v8.1, tested by projecting 2021 from 2011 acr
 
 Blackburn is not alone in Lancashire.
 
-**Pendle.** 66.1% White British (2021). Projected below 50% between 2031 and 2041. Nelson and Colne are the concentration points. White British projected 31.8% by 2051.
+**Pendle.** 66.1% White British (2021). Projected below 50% between 2031 and 2041. White British projected 31.8% by 2051.
 
 **Preston.** 66.1% White British (2021). Projected below 50% between 2031 and 2041. University city. International migration pipeline. 429 on asylum support at 31 December 2025, 407 at 30 June 2026. White British projected 36.3% by 2051.
 
@@ -68,8 +80,8 @@ Blackburn is not alone in Lancashire.
 
 Burnley is the closest call. The projection for 2051 is 51.2%, just above half, and 41.5% for 2061. This site gives no range after 2041, because the back-test measured one decade. For 2041 the projection is 60.9%, and its range of 55.7% to 66.1% assumes the error grows in a straight line with the years projected. The cohort-component model gives 55.8% for 2051. Hyndburn is on the same course: 79.6% White British in 2021, projected 54.3% in 2051 and below half between 2051 and 2061.
 
-Four Lancashire mill towns. Same industry. Same deprivation. Same trajectory. Different timelines.
+Four Lancashire councils. The same direction, on different timelines.
 
-Blackburn gets there first because it started from a lower base (56.9% vs Burnley's 77.9%) and has a larger established South Asian community driving higher cohort change ratios. The dynamics are identical. Only the speed differs.
+Blackburn gets there first because it started from a lower base: 56.9% White British in 2021, against 66.1% in Pendle and Preston and 77.9% in Burnley.
 
 **Source:** Census 2021 custom dataset. Hamilton-Perry v8.1, Census 2011 DC2101EW base, held by age and sex to this site's control totals from ONS and Welsh Government estimates and projections. Ratio settings selected in August 2026 on an out-of-sample test of 285 English areas (MAE 1.56pp, bias +0.05pp); model v8.1's own back-test, across all 318 councils, MAE 1.41pp, bias +0.24pp. The model projects 2031, 2041, 2051 and 2061, so each crossing is given as the decade between two projection years, never as a single year. The backcast score previously quoted here has been withdrawn; it measured the model's own guardrails rather than its accuracy. See the methodology.

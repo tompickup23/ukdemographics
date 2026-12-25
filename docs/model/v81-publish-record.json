@@ -216,13 +216,21 @@
   ],
   "annotations": [
     {
+      "step": "nationality-double-count",
+      "script": "scripts/model/build_nationality_ethnicity_map.mjs",
+      "path": "src/data/live/nationality-ethnicity-map.json",
+      "from": "55729032293479462aa1ed716a8e45f649fcea9ad179b3f6808d76ae603ec645",
+      "sha256": "621a7c2e6049a70f088d4d9cd9fc1b38f335624504cf59adf64891a19893bf60",
+      "replaces": "censusPopulation, topLAs and columnsUsed for Bangladesh, Somalia and Myanmar, whose TS022 columns were counted twice; no ethnic distribution changes and the model reads only the distributions"
+    },
+    {
       "step": "annotate-withheld-years",
       "script": "scripts/model/annotate_withheld_years.mjs",
       "path": "src/data/live/ethnic-projections.json",
       "from": "d9903ac4c74177ce48564f984019e328f65e82ff4deb45fe3d4548e5932fef55",
-      "sha256": "7b9f5fae7d69da5616fbf576d6045a885755eff6de4b1cf6fe1d8926f1ba3807",
+      "sha256": "072d0f1c05714004290f35c606e5535cbe97144940569b4b08c962064641fd02",
       "adds": "areas.<code>.withheldYears, areas.<code>.withheldBecause, withholding, knownLimitations entry other_group_carry_forward",
-      "replaces": "areas.<code>.annualChangePp, recomputed from the file's own shares; the run's values are in docs/model/annual-change-replaced.json",
+      "replaces": "areas.<code>.annualChangePp, recomputed from the file's own Census counts; the run's values are in docs/model/annual-change-replaced.json. In methodology, \"20 ethnic groups\" to \"19 ethnic groups\"",
       "councilsWithheldByYear": {
         "2051": 4,
         "2061": 14

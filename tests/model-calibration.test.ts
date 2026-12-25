@@ -38,10 +38,9 @@ describe("out-of-sample calibration", () => {
     expect(wb.mae).toBeLessThan(2.0);
   });
 
-  it("beats NEWETHPOP, which is the only comparable out-of-sample benchmark", () => {
-    // NEWETHPOP projected 2021 from a 2011 base and scored 3.95pp.
-    expect(wb.mae).toBeLessThan(3.95);
-  });
+  // A check that this beat NEWETHPOP's 3.95pp stood here until 25 December 2026. The 3.95pp is
+  // withdrawn, and the two score different groups: White British here, and White British, Irish
+  // and Gypsy or Irish Traveller together there (src/data/live/newethpop-validation.json).
 
   it("does not buy the headline group's accuracy at another group's expense", () => {
     const total = Object.values((oos as any).summary)

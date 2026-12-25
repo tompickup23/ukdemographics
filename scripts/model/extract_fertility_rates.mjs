@@ -1,20 +1,19 @@
 /**
- * Extract empirical ethnic fertility rates from ONS Linked Births 2024.
+ * Extract births by ethnic group and deprivation from ONS Linked Births 2024.
  *
  * Extracts from two tables:
  * - Table 5: births by area of residence and ethnicity (regional level)
  * - Table 8: quarterly births by ethnicity × IMD decile × age of mother
  *
  * Produces:
- * 1. Census-derived CWRs (what the HP model uses)
- * 2. Empirical TFRs from ONS 2024 birth counts / Census 2021 female population
- * 3. Age-Specific Fertility Rates (ASFRs) from Table 8 age bands
- * 4. Fertility by IMD deprivation decile
- * 5. Regional birth distribution from Table 5
+ * 1. Child-woman ratios from Census 2021, children aged 0 to 4 (not the model's: see below)
+ * 2. Births by IMD deprivation decile
+ * 3. Regional birth distribution from Table 5
+ *
+ * It computes no fertility rate from the 2024 births: see the note further down.
  *
  * NOTE: Table 8 provides ethnicity × all, IMD × all, and age × all as separate
- * marginal summaries (not a full cross-tab). So we get empirical TFR per ethnic
- * group, ASFR by age (all ethnicities), and births by IMD (all ethnicities).
+ * marginal summaries (not a full cross-tab), so births by IMD cover all ethnic groups.
  *
  * Output: src/data/live/fertility-rates.json
  */
@@ -46,22 +45,7 @@ const BIRTH_ETH_MAP = {
   "Not stated": null
 };
 
-// Map to 20-group where possible
-const BIRTH_ETH_MAP_20 = {
-  "Bangladeshi": "BAN",
-  "Indian": "IND",
-  "Pakistani": "PAK",
-  "Any other Asian background": "OAS",
-  "Black African": "BAF",
-  "Black Caribbean": "BCA",
-  "Any other Black background": "OBL",
-  "White British": "WBI",
-  "Any other White background": "WHO",
-  "Mixed/multiple ethnic groups": "MIX",
-  "Any other ethnic group": "OOT"
-};
-
-// Age band mapping for ASFR computation
+// Age bands of the mother in Table 8
 const AGE_BAND_MAP = {
   "Under 20": { label: "15-19", midpoint: 17.5, width: 5 },
   "20 to 24": { label: "20-24", midpoint: 22.5, width: 5 },
@@ -170,12 +154,11 @@ for (const [eth, births] of Object.entries(annualBirthsByEthnicity)) {
 }
 
 // ── Load Census 2021 base population ──
-console.log("\nLoading Census 2021 female population for TFR computation...");
+console.log("\nLoading Census 2021 female population ...");
 const basePop = JSON.parse(readFileSync(BASE_POP, "utf8"));
 
 // Compute national female population by age band and ethnic group
 const femalePop = {};       // eth → total women 15-44
-const femalePopByAge = {};  // age band label → total women
 const childPop = {};        // eth → children 0-4
 
 for (const [code, area] of Object.entries(basePop.areas)) {
@@ -193,111 +176,37 @@ for (const [code, area] of Object.entries(basePop.areas)) {
       childPop[eth] += (area[eth]?.M?.[age] || 0) + (femData[age] || 0);
     }
   }
-
-  // Also compute national women by 5-year age band (all ethnicities)
-  for (const [ageBand, info] of Object.entries(AGE_BAND_MAP)) {
-    const startAge = info.midpoint - 2.5;
-    const endAge = info.midpoint + 2.5;
-    let women = 0;
-    for (const eth of basePop.ethnicGroups) {
-      const femData = area[eth]?.F;
-      if (!femData) continue;
-      for (let age = Math.round(startAge); age < Math.round(endAge); age++) {
-        women += femData[age] || 0;
-      }
-    }
-    femalePopByAge[info.label] = (femalePopByAge[info.label] || 0) + women;
-  }
 }
 
-// ── Compute Census CWRs (what model uses) ──
-console.log("\nCensus 2021 CWRs (model basis):");
+// ── Compute Census child-woman ratios ──
+// Children aged 0 to 4 over women aged 15 to 44, added up over the councils in the dataset. The
+// projection does not read these: scripts/model/lib/hp-core.mjs takes children aged 0 to 9 over
+// women aged 15 to 44, council by council. Neither is a fertility rate, because children are
+// counted by their own recorded group and women by theirs.
+console.log("\nCensus 2021 child-woman ratios (children 0 to 4 per woman 15 to 44):");
 const censusCWR = {};
 for (const eth of basePop.ethnicGroups) {
   const women = femalePop[eth] || 0;
   const children = childPop[eth] || 0;
   censusCWR[eth] = women > 0 ? Math.round(children / women * 10000) / 10000 : 0;
-  if (censusCWR[eth] > 0) {
-    const approxTFR = Math.round(censusCWR[eth] * 30 / 5 * 100) / 100;
-    console.log(`  ${eth}: CWR=${censusCWR[eth]} (approx TFR ≈ ${approxTFR})`);
-  }
+  if (censusCWR[eth] > 0) console.log(`  ${eth}: ${censusCWR[eth]}`);
 }
 
-// ── Compute empirical TFRs by ethnic group ──
-console.log("\nEmpirical TFRs from ONS 2024 births:");
-const empiricalTFR = {};
-const empiricalTFRDetail = {};
-for (const [onsEth, births] of Object.entries(annualBirthsByEthnicity)) {
-  const modelEth = BIRTH_ETH_MAP_20[onsEth];
-  if (!modelEth || !femalePop[modelEth]) {
-    // For groups that map to aggregate (MIX), skip detailed TFR
-    if (modelEth === "MIX") {
-      // Sum all mixed sub-group female pop
-      const mixedWomen = ["MWA", "MWF", "MWC", "MOM"].reduce((s, e) => s + (femalePop[e] || 0), 0);
-      if (mixedWomen > 0) {
-        const tfr = Math.round(births / mixedWomen * 30 * 100) / 100;
-        empiricalTFR["MIX"] = tfr;
-        empiricalTFRDetail["MIX"] = { births, women: Math.round(mixedWomen), tfr, onsLabel: onsEth };
-        console.log(`  ${onsEth} (MIX): ${births.toLocaleString()} / ${Math.round(mixedWomen).toLocaleString()} women = TFR ${tfr}`);
-      }
-    }
-    continue;
-  }
-
-  const women = femalePop[modelEth];
-  // TFR ≈ annual births / women(15-44) × 30 (years of childbearing window)
-  const tfr = Math.round(births / women * 30 * 100) / 100;
-  empiricalTFR[modelEth] = tfr;
-  empiricalTFRDetail[modelEth] = { births, women: Math.round(women), tfr, onsLabel: onsEth };
-  console.log(`  ${onsEth} (${modelEth}): ${births.toLocaleString()} / ${Math.round(women).toLocaleString()} women = TFR ${tfr}`);
-}
-
-// Also compute 6-group aggregate TFRs
-const sixGroupTFR = {};
-const sixGroupMap = {
-  white_british: ["WBI"],
-  white_other: ["WIR", "WGT", "WRO", "WHO"],
-  asian: ["IND", "PAK", "BAN", "CHI", "OAS"],
-  black: ["BAF", "BCA", "OBL"],
-  mixed: ["MWA", "MWF", "MWC", "MOM"],
-  other: ["ARB", "OOT"]
-};
-for (const [group, codes] of Object.entries(sixGroupMap)) {
-  // For mixed, births are reported as aggregate "MIX" not per sub-group
-  if (group === "mixed" && empiricalTFRDetail["MIX"]) {
-    sixGroupTFR[group] = empiricalTFRDetail["MIX"].tfr;
-    continue;
-  }
-  const groupBirths = codes.reduce((s, c) => s + (empiricalTFRDetail[c]?.births || 0), 0);
-  const groupWomen = codes.reduce((s, c) => s + (femalePop[c] || 0), 0);
-  if (groupWomen > 0) {
-    sixGroupTFR[group] = Math.round(groupBirths / groupWomen * 30 * 100) / 100;
-  }
-}
-console.log("\n6-group TFRs:", sixGroupTFR);
-
-// ── Compute national ASFRs by age band ──
-console.log("\nAge-Specific Fertility Rates (all ethnicities, England 2024):");
-const totalWomen15_44 = Object.values(femalePopByAge).reduce((s, v) => s + v, 0);
-const totalAnnualBirths = Object.values(annualBirthsByAge).reduce((s, v) => s + v, 0);
-const nationalASFR = {};
-let computedTFR = 0;
-for (const [ageBand, info] of Object.entries(AGE_BAND_MAP)) {
-  const births = annualBirthsByAge[ageBand] || 0;
-  const women = femalePopByAge[info.label] || 1;
-  // ASFR = births / women in that age band (annual rate)
-  const asfr = Math.round(births / women * 10000) / 10000;
-  nationalASFR[info.label] = asfr;
-  computedTFR += asfr * info.width;
-  console.log(`  ${info.label}: ${births.toLocaleString()} births / ${Math.round(women).toLocaleString()} women = ASFR ${asfr} (${(asfr * 1000).toFixed(1)} per 1000)`);
-}
-computedTFR = Math.round(computedTFR * 100) / 100;
-console.log(`  Computed national TFR: ${computedTFR}`);
+// No fertility rate is computed from the 2024 births. ONS counts them by "the baby's ethnic
+// group as defined by the mother" (cover sheet), so dividing by women of the same group
+// matches two different populations. The rates this script used to write (White British 1.31,
+// Pakistani 2.52 and others) were withdrawn on 25 December 2026. The rates by age divided 2024
+// births by women at Census 2021 and went with them: use the rates ONS publishes.
 
 // ── Births by IMD deprivation decile ──
 console.log("\nBirths by IMD deprivation decile (all ethnicities, 2024):");
 const fertilityByIMD = {};
 const totalIMDBirths = Object.values(annualBirthsByIMD).reduce((s, v) => s + v, 0);
+// Every live birth in England. The age rows leave out the births with no age stated, so they add
+// up to less; that shorter total (567,412) was published as the whole until 25 December 2026.
+if (totalIMDBirths !== totalBirths) {
+  throw new Error(`Table 8 deciles add up to ${totalIMDBirths} births and Table 5 to ${totalBirths}`);
+}
 for (const [decile, births] of Object.entries(annualBirthsByIMD)) {
   const decileNum = parseInt(decile.replace("Decile ", ""));
   const pctOfBirths = Math.round(births / totalIMDBirths * 1000) / 10;
@@ -329,24 +238,27 @@ for (const [region, eths] of Object.entries(regionalBirths)) {
 const output = {
   generatedAt: new Date().toISOString(),
   source: "ONS Births Linked 2024 (Tables 5 & 8) + Census 2021 custom dataset",
-  methodology: "Census-derived CWRs computed as Children(0-4) / Women(15-44) per ethnic group per LA. The HP model uses these directly. Empirical TFRs computed from ONS 2024 annual births / Census 2021 women(15-44) × 30. ASFRs from Table 8 age band marginals. IMD fertility gradient from Table 8 deprivation marginals.",
+  methodology: "censusCWR is children aged 0 to 4 over women aged 15 to 44 by recorded ethnic group at Census 2021, added up over the councils in the ONS custom dataset. The projection does not use it: the projection takes children aged 0 to 9 over women aged 15 to 44, council by council. Births by IMD decile from Table 8 marginals. No fertility rate is computed from the 2024 births: ONS counts them by the baby's ethnic group, not the mother's, and this file holds no 2024 count of women.",
   censusCWR,
-  empiricalTFR,
-  empiricalTFRDetail,
-  sixGroupTFR,
-  nationalASFR,
-  nationalTFR: computedTFR,
-  totalBirths2024: totalAnnualBirths,
+  totalBirths2024: totalIMDBirths,
   fertilityByIMD,
   deprivationGradient: {
     mostDeprivedQuintileBirths: q1Births,
     leastDeprivedQuintileBirths: q5Births,
-    ratio: deprivationRatio,
-    insight: `Women in the most deprived quintile have ${deprivationRatio}x more births than the least deprived. This deprivation gradient is a major driver of apparent ethnic fertility differentials — Pakistani and Bangladeshi populations are concentrated in deprived areas.`
+    // A ratio of BIRTH COUNTS, not of fertility rates. Table 8 gives births by
+    // IMD decile and no denominator, so there is no count of women aged 15-44
+    // per decile to divide by. Deprived deciles have younger age structures and
+    // therefore more women of childbearing age, so an unknown part of this ratio
+    // is age composition rather than fertility. This field previously read
+    // "women in the most deprived quintile have 1.66x more births", which is a
+    // rate claim the source cannot support, and the finding published it.
+    birthCountRatio: deprivationRatio,
+    denominator: null,
+    insight: `The most deprived quintile records ${deprivationRatio}x as many births as the least deprived. This is a ratio of birth counts and not a fertility rate: Table 8 publishes no count of women aged 15-44 per decile, so the age composition of each decile is not controlled for. Deprivation and ethnicity are strongly confounded, with Pakistani and Bangladeshi populations concentrated in deprived areas, so neither gradient can be read as the independent effect of the other.`
   },
   regionalBirthShares: regionalShares,
   onsBirths2024ByEthnicity: birthsByEthnicity,
-  note: "The v6.0 HP model uses Census-derived CWRs per LA per ethnic group — NOT hardcoded TFRs. These empirical ONS 2024 rates serve as independent validation and calibration data. Table 8 provides ethnicity, IMD, and age as separate marginals (not a full ethnicity × IMD × age cross-tab). The full cross-tab would be needed to compute ethnic-specific ASFRs by deprivation — this requires an ONS ad-hoc request or indirect estimation."
+  note: "The projection uses no figure in this file. Table 8 provides ethnicity, IMD and age as separate marginals, not a full cross-tabulation."
 };
 
 writeFileSync(OUTPUT, JSON.stringify(output, null, 2), "utf8");

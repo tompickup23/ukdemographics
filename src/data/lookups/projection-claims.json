@@ -381,7 +381,7 @@
     {
       "id": "86-areas-minority-wbi-2051-21",
       "file": "src/content/findings/86-areas-minority-wbi-2051.md",
-      "quote": "| Bexley | 64.5% | 30.0% | -34.4pp |",
+      "quote": "| Bexley | 64.4% | 30.0% | -34.4pp |",
       "printed": "30.0%",
       "value": 30.0,
       "of": "Bexley White British share, 2051",
@@ -402,7 +402,7 @@
     {
       "id": "86-areas-minority-wbi-2051-22",
       "file": "src/content/findings/86-areas-minority-wbi-2051.md",
-      "quote": "| Bexley | 64.5% | 30.0% | -34.4pp |",
+      "quote": "| Bexley | 64.4% | 30.0% | -34.4pp |",
       "printed": "-34.4pp",
       "value": -34.4,
       "of": "Bexley change in White British share, Census 2021 to 2051, percentage points",
@@ -616,7 +616,7 @@
     {
       "id": "86-areas-minority-wbi-2051-31",
       "file": "src/content/findings/86-areas-minority-wbi-2051.md",
-      "quote": "| Sutton | 57.3% | 25.4% | -31.8pp |",
+      "quote": "| Sutton | 57.2% | 25.4% | -31.8pp |",
       "printed": "25.4%",
       "value": 25.4,
       "of": "Sutton White British share, 2051",
@@ -637,7 +637,7 @@
     {
       "id": "86-areas-minority-wbi-2051-32",
       "file": "src/content/findings/86-areas-minority-wbi-2051.md",
-      "quote": "| Sutton | 57.3% | 25.4% | -31.8pp |",
+      "quote": "| Sutton | 57.2% | 25.4% | -31.8pp |",
       "printed": "-31.8pp",
       "value": -31.8,
       "of": "Sutton change in White British share, Census 2021 to 2051, percentage points",
@@ -1157,6 +1157,69 @@
       },
       "decimals": 2,
       "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-62",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "it was too high: by 7.6 points in Havering",
+      "printed": "7.6",
+      "value": 7.6,
+      "of": "v8.1 back-test, error on the White British share, Havering (projected less counted, in points)",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "areas",
+          "278",
+          "error",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-63",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "1.5 in Bexley",
+      "printed": "1.5",
+      "value": 1.5,
+      "of": "v8.1 back-test, error on the White British share, Bexley (projected less counted, in points)",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "areas",
+          "266",
+          "error",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-64",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "1.1 in Sutton",
+      "printed": "1.1",
+      "value": 1.1,
+      "of": "v8.1 back-test, error on the White British share, Sutton (projected less counted, in points)",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "areas",
+          "291",
+          "error",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
       "status": "current"
     },
     {
@@ -2776,7 +2839,7 @@
     {
       "id": "blackburn-minority-wb-2027-23",
       "file": "src/content/findings/blackburn-minority-wb-2027.md",
-      "quote": "Nelson and Colne are the concentration points. White British projected 31.8% by 2051.",
+      "quote": "White British projected 31.8% by 2051.",
       "printed": "31.8%",
       "value": 31.8,
       "of": "Pendle White British share, 2051",
@@ -3690,7 +3753,7 @@
     {
       "id": "roma-gypsy-tracking-01",
       "file": "src/content/findings/roma-gypsy-tracking.md",
-      "quote": "with 20-group detail for all 318 areas",
+      "quote": "with 19-group detail for all 318 areas",
       "printed": "318",
       "value": 318,
       "of": "count of areas with 20-group detail for 2021",

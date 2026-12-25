@@ -146,5 +146,8 @@ it("describes components without attributing them to unmeasured age or migration
   expect(SHIFT_SHARE_COMPONENT_NAMES.map(([, name]) => name)).toEqual(["national trend", "composition adjustment", "local residual"]);
   const page = readFileSync("src/pages/places/[slug].astro", "utf8");
   expect(page).toContain("It does not measure age or migration effects");
-  expect(page).not.toContain("What's driving change");
+  // The heading kept its curly apostrophe past the check for a straight one until 25 December 2026.
+  expect(page).not.toMatch(/What(?:'s|\u2019s|&rsquo;s| is) driving change/);
+  const glossary = readFileSync("src/pages/glossary.astro", "utf8");
+  expect(glossary).not.toMatch(/what is driving change|structural effect \(age/i);
 });

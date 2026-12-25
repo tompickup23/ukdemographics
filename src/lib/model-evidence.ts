@@ -198,7 +198,8 @@ export const METHODOLOGY_OPENINGS: Array<[string, RegExp]> = [
   ["estimated", /The bases of \d+ authorities are estimates/],
   ["base2011", /Census 2011 base from DC2101EW/],
   ["successors", /\d+ authorities whose code changed after 2011/],
-  ["dimensions", /91 age groups x 20 ethnic groups/],
+  // The run writes 20 groups and annotate_withheld_years.mjs corrects it to 19; read either.
+  ["dimensions", /91 age groups x \d+ ethnic groups/],
   ["control", /Control totals: /],
   ["byYear", /By year: /],
   ["extension", /After mid-2047 /],

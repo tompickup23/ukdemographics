@@ -61,6 +61,11 @@ const byName = (name: string) => {
   return hit[1];
 };
 const wb2021 = (a: any) => (a.current.census_groups ?? a.current.groups).white_british;
+/** From the Census counts, so a printed share is rounded once. census_groups is already to 0.01. */
+const wb2021FromCounts = (a: any) => {
+  const counts = a.current.groups_absolute as Record<string, number>;
+  return (100 * counts.white_british) / Object.values(counts).reduce((sum, n) => sum + n, 0);
+};
 
 describe("86 areas: the table, the named areas and the model test", () => {
   const raw = read("86-areas-minority-wbi-2051");
@@ -76,9 +81,9 @@ describe("86 areas: the table, the named areas and the model test", () => {
     const rows = [...text.matchAll(/\| ([A-Z][A-Za-z -]+) \| ([\d.]+)% \| ([\d.]+)% \| -([\d.]+)pp \|/g)];
     expect(rows.map((m) => m[1])).toEqual(ranked.map((a) => a.areaName));
     for (const [m, a] of rows.map((m, i) => [m, ranked[i]] as const)) {
-      expect(m[2], a.areaName).toBe(r(wb2021(a)));
+      expect(m[2], a.areaName).toBe(r(wb2021FromCounts(a)));
       expect(m[3], a.areaName).toBe(r(a.projections["2051"].white_british));
-      expect(m[4], a.areaName).toBe(r(wb2021(a) - a.projections["2051"].white_british));
+      expect(m[4], a.areaName).toBe(r(wb2021FromCounts(a) - a.projections["2051"].white_british));
     }
     const [now, then, fall] = grab(text, /Bolton, the largest fall outside London\. ([\d.]+)% White British at the 2021 Census\. Projected ([\d.]+)% by 2051\. That is a (\d+) percentage point decline/, "Bolton");
     const bolton = byName("Bolton");
@@ -112,7 +117,7 @@ describe("86 areas: the table, the named areas and the model test", () => {
     expect(list.replace(" and ", ", ").split(", ").sort()).toEqual(withheld);
   });
 
-  it("quotes the out-of-sample test and the White British fertility rate from the files", () => {
+  it("quotes the out-of-sample test from the file", () => {
     const s = (oos as any).summary.white_british;
     for (const [count, mae, bias] of [
       grab(text, /Model v8\.1's own back-test, across all (\d+) councils: MAE ([\d.]+)pp, bias \+([\d.]+)pp/, "source line"),
@@ -123,8 +128,6 @@ describe("86 areas: the table, the named areas and the model test", () => {
     }
     const [ceiling] = grab(text, /capped at ([\d.]+) growth per decade/, "ceiling");
     expect(Number(ceiling)).toBe((oos as any).settings.CCR_CEILING);
-    const [tfr] = grab(text, /White British crude fertility rate ([\d.]+), below replacement/, "TFR");
-    expect(Number(tfr)).toBe((fertility as any).empiricalTFR.WBI);
   });
 });
 
@@ -167,11 +170,11 @@ describe("Arab finding against the projection file", () => {
     expect(Number(held)).toBe(Object.keys(areas).length);
   });
 
-  it("quotes the child-woman ratio figures as six times the Census ratio", () => {
+  it("quotes the child-woman ratios from the Census file, as ratios", () => {
     const cwr = (fertility as any).censusCWR;
-    const [arab, wbi] = grab(text, /CWR-implied TFR for Arab population: approximately ([\d.]+) \(above White British ([\d.]+)/, "CWR");
-    expect(arab).toBe(r(cwr.ARB * 6, 2));
-    expect(wbi).toBe(r(cwr.WBI * 6, 2));
+    const [arab, wbi] = grab(text, /For children aged 0 to 4 the ratio is ([\d.]+) in the Arab group and ([\d.]+) in the White British group/, "ratios");
+    expect(arab).toBe(r(cwr.ARB, 2));
+    expect(wbi).toBe(r(cwr.WBI, 2));
   });
 });
 
@@ -196,16 +199,14 @@ describe("Roma and Gypsy or Irish Traveller finding", () => {
     }
   });
 
-  it("gives the child-woman ratio figures, and Gypsy or Irish Traveller as highest only among White groups", () => {
+  it("gives the child-woman ratios, and Gypsy or Irish Traveller as highest only among White groups", () => {
     const cwr = (fertility as any).censusCWR;
-    const [gt] = grab(text, /CWR-implied TFR of approximately ([\d.]+), the highest of any White group/, "GT");
-    const [roma] = grab(text, /Roma CWR-implied TFR: approximately (\d+\.\d+)/, "Roma");
-    expect(gt).toBe(r(cwr.WGT * 6, 2));
-    expect(roma).toBe(r(cwr.WRO * 6, 2));
+    const [gt, roma, wbi] = grab(text, /there were ([\d.]+) children aged 0 to 4 for every woman aged 15 to 44 in the Gypsy or Irish Traveller group, the highest of any White group, ([\d.]+) in the Roma group and ([\d.]+) in the White British group/, "ratios");
+    expect([gt, roma, wbi]).toEqual([r(cwr.WGT, 2), r(cwr.WRO, 2), r(cwr.WBI, 2)]);
     const white = ["WBI", "WIR", "WGT", "WRO", "WHO"];
     expect(white.every((g) => cwr[g] <= cwr.WGT)).toBe(true);
     expect(Object.keys(cwr).some((g) => cwr[g] > cwr.WGT)).toBe(true);
-    expect(text).not.toMatch(/highest CWR-implied TFR of any group/);
+    expect(text).not.toMatch(/highest (CWR-implied TFR|fertility rate) of any group/);
   });
 });
 
@@ -244,9 +245,6 @@ describe("Birmingham finding against the projection and Census files", () => {
 
   it("quotes the Pakistani share, the school roll, arrivals, NINo shares and religion from the files", () => {
     expect(grab(text, /Birmingham's Pakistani population is ([\d.]+)%/, "Pakistani")[0]).toBe(r(b.current.groups_detail.PAK));
-    const [tfrW, tfrP] = [grab(text, /fertility rate nationally: ([\d.]+) children/, "WBI TFR")[0], grab(text, /Pakistani: ([\d.]+)\. Birmingham/, "PAK TFR")[0]];
-    expect(Number(tfrW)).toBe((fertility as any).empiricalTFR.WBI);
-    expect(Number(tfrP)).toBe((fertility as any).empiricalTFR.PAK);
     const [pupils, year] = grab(text, /White British pupils are ([\d.]+)% of the city's pupils whose ethnicity is recorded in (\d{4}\/\d{2})/, "school");
     expect(text).toContain(`DfE School Census ${year}`);
     expect(Number(pupils)).toBe(b.schoolEthnicity.groups["White British"]);
@@ -326,35 +324,10 @@ describe("fertility findings against fertility-rates.json", () => {
     // England and Wales: 2024 (refreshed populations), birth registrations workbook,
     // 27 August 2025, Table_10 (England, mothers, 2024: 30 to 34 93.9, under 20 7.3, every
     // other age lower than 93.9) and Table_1 (England TFR 1.42). The site's own
-    // calculation (fertility-rates.json: 98.0, 8.1, 1.50) must not come back as ONS's.
+    // calculation (98.0, 8.1, 1.50) must not come back as ONS's.
     const [peak, teen, tfr] = grab(text, /ONS's own rates for England in 2024: ([\d.]+) live births per 1,000 women aged 30 to 34, the highest of any age group; ([\d.]+) per 1,000 women under 20; a total fertility rate of ([\d.]+) \(ONS, Births in England and Wales: 2024 \(refreshed populations\), birth registrations workbook, Tables 1 and 10, 27 August 2025\)/, "ONS rates");
     expect([peak, teen, tfr]).toEqual(["93.9", "7.3", "1.42"]);
     expect(text).not.toMatch(/National TFR|98\.0 per 1000|8\.1 per 1000/);
-    expect(r(f.nationalASFR["30-34"] * 1000)).not.toBe(peak);
-  });
-
-  it("reality check: counts, rates and ratios", () => {
-    const text = prose(read("fertility-rate-reality-check"));
-    const eth = f.onsBirths2024ByEthnicity as Record<string, number>;
-    const all = Object.values(eth).reduce((s, x) => s + x, 0);
-    const [total, stated] = grab(text, /ONS Linked Births 2024\. ([\d,]+) live births in England, ([\d,]+) of them with the mother's ethnicity stated/, "counts");
-    expect(n(total)).toBe(all);
-    expect(n(stated)).toBe(all - eth["Not stated"]);
-    const d = f.empiricalTFRDetail;
-    const [wbiBirths, women] = grab(text, /([\d,]+) births to White British mothers from a female population aged 15-44 of approximately ([\d.]+) million/, "WBI");
-    expect(n(wbiBirths)).toBe(d.WBI.births);
-    expect(women).toBe(r(d.WBI.women / 1e6, 2));
-    expect(r((d.WBI.births / d.WBI.women) * 30, 2)).toBe(String(d.WBI.tfr));
-    expect(grab(text, /Census 2021 child-woman ratios imply ([\d.]+)\./, "CWR WBI")[0]).toBe(r(f.censusCWR.WBI * 6, 2));
-    expect(grab(text, /higher than the Census CWR-implied (\d+\.\d+)/, "CWR PAK")[0]).toBe(r(f.censusCWR.PAK * 6, 2));
-    const ratios: Array<[RegExp, string]> = [
-      [/Pakistani to White British ratio: ([\d.]+)×/, "PAK"],
-      [/Black African to White British: ([\d.]+)×/, "BAF"],
-      [/Other Asian to White British: ([\d.]+)×/, "OAS"],
-      [/Indian to White British: ([\d.]+)×/, "IND"],
-      [/Black Caribbean to White British: ([\d.]+)×/, "BCA"],
-    ];
-    for (const [re, g] of ratios) expect(grab(text, re, g)[0], g).toBe(r(f.empiricalTFR[g] / f.empiricalTFR.WBI, 2));
   });
 });
 
@@ -441,9 +414,11 @@ describe("shift-share finding against the Census counts in the projection file",
     t11 += a.baseline.total_population; t21 += a.current.total_population;
   }
   const p11 = (100 * w11) / t11, p21 = (100 * w21) / t21, nat = p21 - p11;
+  // From the counts: the shares in the file are rounded to two decimals, which tips Peterborough.
+  const share = (c: any) => (100 * c.groups_absolute.white_british) / c.total_population;
   const parts = (a: any) => {
-    const total = wb2021(a) - a.baseline.groups.white_british;
-    const comp = (a.baseline.groups.white_british - p11) * (nat / p11);
+    const total = share(a.current) - share(a.baseline);
+    const comp = (share(a.baseline) - p11) * (nat / p11);
     return { total, nat, comp, res: total - nat - comp };
   };
 
@@ -464,14 +439,18 @@ describe("shift-share finding against the Census counts in the projection file",
 
   it("counts the areas each component leads, and the summed national rows", () => {
     let natLead = 0, resLead = 0, neg = 0, pos = 0;
+    const level: string[] = [];
     for (const a of Object.values(areas)) {
       const s = parts(a);
       const m = Math.max(Math.abs(s.nat), Math.abs(s.comp), Math.abs(s.res));
-      if (m === Math.abs(s.nat)) natLead++;
+      if (r(Math.abs(s.nat), 2) === r(Math.abs(s.res), 2)) level.push(a.areaName);
+      else if (m === Math.abs(s.nat)) natLead++;
       else if (m === Math.abs(s.res)) { resLead++; if (s.res < 0) neg++; else pos++; }
     }
-    const [nl, of, rl, ng, ps] = grab(text, /largest in absolute size in (\d+) of the (\d+) areas\. The residual is largest in the other (\d+)\. It is negative in (\d+) of those and positive in (\d+)/, "counts");
+    const [nl, of, rl, ng, ps] = grab(text, /largest in absolute size in (\d+) of the (\d+) areas\. The residual is largest in (\d+)\. It is negative in (\d+) of those and positive in (\d+)/, "counts");
     expect([nl, of, rl, ng, ps].map(Number)).toEqual([natLead, Object.keys(areas).length, resLead, neg, pos]);
+    expect(natLead + resLead + level.length).toBe(Object.keys(areas).length);
+    expect([grab(text, /In ([A-Z][a-z]+) the two are equal to two decimal places/, "level")[0]]).toEqual(level);
     const [tot, wb] = grab(text, /These give ([\d,]+) residents and ([\d,]+) White British residents in 2021/, "sums");
     expect(n(tot)).toBe(t21);
     expect(n(wb)).toBe(w21);
@@ -537,8 +516,8 @@ describe("Albanian finding: Census ethnicity shares from nationality-ethnicity-m
   it("gives the Albanian share and each other mapping", () => {
     const alb = m("Albania");
     expect(raw).toContain(`stat_value: "${alb.ethnicDistribution.white_other}%"`);
-    expect(text).toContain(`${alb.ethnicDistribution.white_other}% of people with Albanian heritage identify as White Other`);
-    expect(text).toContain(`Only ${alb.ethnicDistribution.other}% identify under any other category`);
+    expect(text).toContain(`${alb.ethnicDistribution.white_other}% of people who gave Albanian as their ethnic group were counted as White Other`);
+    expect(text).toContain(`The other ${alb.ethnicDistribution.other}% were counted under Other ethnic group`);
     const lines: Array<[string, string]> = [["Afghan", "Afghanistan"], ["Somali", "Somalia"], ["Iranian", "Iran"], ["Polish", "Poland"], ["Pakistani", "Pakistan"]];
     for (const [adj, nat] of lines) {
       const x = m(nat);
@@ -546,7 +525,10 @@ describe("Albanian finding: Census ethnicity shares from nationality-ethnicity-m
       expect(n(count), adj).toBe(x.censusPopulation);
       expect(text, adj).toContain(`${x.primaryGroupPct}%`);
     }
-    expect(Number(grab(text, /We mapped (\d+) asylum-relevant nationalities/, "count")[0])).toBe((ethnicityMap as any).nationalityCount);
+    // Iraq and Syria are in the file as this site's own estimates. They are not counted or printed.
+    const mapped = (ethnicityMap as any).mapping.filter((x: any) => !x.isManual);
+    expect(Number(grab(text, /We mapped (\d+) asylum-relevant nationalities/, "count")[0])).toBe(mapped.length);
+    expect(text).not.toMatch(/manual estimate|55% Other|40% Asian/);
   });
 });
 
@@ -650,7 +632,7 @@ describe("headlines and cards corrected on 13 December 2026", () => {
     expect(g.source).toContain("year ending March 2026");
     const rate = (n: string) => r(g.leagueTable.find((x: any) => x.nationality === n).grantRatePct);
     const text = prose(read("arab-population-projections"));
-    const [ye, li, sy, iq] = grab(text, /from January 2020 to March 2026 granted protection or other leave in ([\d.]+)% of decided Yemeni claims, ([\d.]+)% of Libyan, ([\d.]+)% of Syrian and ([\d.]+)% of Iraqi/, "grant rates");
+    const [ye, li, sy, iq] = grab(text, /from January 2020 to March 2026 granted protection or other leave to ([\d.]+)% of the Yemeni nationals decided, ([\d.]+)% of Libyans, ([\d.]+)% of Syrians and ([\d.]+)% of Iraqis/, "grant rates");
     expect([ye, li, sy, iq]).toEqual([rate("Yemen"), rate("Libya"), rate("Syria"), rate("Iraq")]);
     expect(text).not.toMatch(/80%\+|first model to make that link/);
   });
@@ -665,25 +647,42 @@ describe("headlines and cards corrected on 13 December 2026", () => {
     expect(prose(read("fertility-deprivation-gradient"))).not.toMatch(/Women in the (most deprived|poorest) areas have|Poverty drives fertility|concentrated in deprived areas/);
   });
 
-  it("fertility: 1.31 is called a crude rate, and the unfound academic figures stay out", () => {
+  /**
+   * Withdrawn on 25 December 2026. ONS counts births by "the baby's ethnic group as defined by
+   * the mother" (linked births 2024, cover sheet), so dividing them by women of the same group
+   * matches two different populations. The child-woman ratio times six has the same fault. No
+   * fertility rate by ethnic group may come back, in the file, the copy or the pages.
+   */
+  it("fertility: no rate by ethnic group in the file, and the finding says its rates are withdrawn", () => {
     const f = fertility as any;
-    const headline = front("fertility-rate-reality-check", "headline");
-    expect(headline).toBe(`White British crude fertility rate, 2024: ${f.empiricalTFR.WBI}, below the ${r(f.censusCWR.WBI * 6, 2)} implied by Census 2021 child-woman ratios`);
-    expect(front("fertility-rate-reality-check", "stat_value")).toBe(String(f.empiricalTFR.WBI));
-    expect(front("fertility-rate-reality-check", "stat_label")).toMatch(/crude fertility rate/);
-    const text = prose(read("fertility-rate-reality-check"));
-    expect(text).not.toMatch(/1\.55|2\.45|lower than any demographic model|Every ethnic demographic model|first opportunity|TFR: 1\.31|TFR: 2\.52/);
-    for (const slug of ["birmingham-demographic-transformation", "fertility-deprivation-gradient", "86-areas-minority-wbi-2051"]) {
-      expect(prose(read(slug)), slug).not.toMatch(/TFR:? (1\.31|2\.52)|total fertility rate nationally: 1\.31/);
+    for (const key of ["empiricalTFR", "empiricalTFRDetail", "nationalASFR"]) expect(Object.keys(f), key).not.toContain(key);
+    expect(f.totalBirths2024).toBe(Object.values(f.onsBirths2024ByEthnicity as Record<string, number>).reduce((s, x) => s + x, 0));
+    const slug = "fertility-rate-reality-check";
+    expect(front(slug, "headline")).toMatch(/is withdrawn$/);
+    expect(front(slug, "stat_value")).toBe("Withdrawn");
+    expect(front(slug, "summary")).toMatch(/withdrawn and should not be cited/);
+  });
+
+  it("fertility: no finding or page gives a fertility rate by ethnic group outside a correction notice", () => {
+    const banned = /CWR-implied|implied TFR|(crude|total) fertility rate(s)?( nationally)?:? (of )?(1\.31|2\.52)|TFR:? (1\.31|2\.52)|(1\.55|2\.45)[^.]{0,40}(White British|Pakistani)/;
+    const dir = path.resolve("src/content/findings");
+    for (const file of fs.readdirSync(dir).filter((x) => x.endsWith(".md"))) {
+      expect(prose(fs.readFileSync(path.join(dir, file), "utf8")), file).not.toMatch(banned);
+    }
+    for (const page of ["src/pages/glossary.astro", "src/pages/sources.astro", "src/lib/site.ts"]) {
+      expect(fs.readFileSync(path.resolve(page), "utf8"), page).not.toMatch(banned);
     }
   });
 
-  it("Albanian: sixth by all-time decisions, with each figure's period and edition", () => {
-    const ranking = (grantRates as any).volumeRanking.map((x: any) => x.nationality);
-    expect(ranking.indexOf("Albania")).toBe(5);
+  it("Albanian: sixth by claims, and grants and refusals kept apart from withdrawals", () => {
     const text = prose(read("albanian-white-other-finding"));
-    expect(text).toContain("57,360 initial decisions on Albanian asylum claims from 2001 to 2025, the sixth largest number of any nationality");
-    expect(text).toContain("of the substantive decisions from 2020 to 2025, 17.4% were grants (Home Office, Immigration system statistics, year ending December 2025, table Asy_D02, published 26 February 2026)");
+    expect(text).toContain("Albania is the sixth largest nationality by asylum claims in Home Office records since 2001");
+    // Asy_D02, year ending December 2025, 2001 to 2025: the 57,360 outcomes are not all decisions.
+    // The Home Office uses "initial decisions" for grants and refusals only.
+    const [decided, withdrawn, admin] = grab(text, /granted or refused ([\d,]+) Albanians at initial decision, and recorded another ([\d,]+) withdrawals and ([\d,]+) administrative outcomes/, "outcomes");
+    expect(n(decided) + n(withdrawn) + n(admin)).toBe(57_360);
+    expect(text).not.toMatch(/57,360|sixth largest number of (initial )?decisions/);
+    expect(text).toContain("Of the 16,385 granted or refused from 2020 to 2025, 17.4% were grants (year ending December 2025, table Asy_D02, published 26 February 2026)");
     expect(text).not.toMatch(/second-largest|Albanian asylum seekers don't|Albanian asylum seekers, whether granted/);
     const share = (ethnicityMap as any).mapping.find((m: any) => m.nationality === "Albania").ethnicDistribution.white_other;
     expect(front("albanian-white-other-finding", "headline")).toBe(`${r(share, 0)}% of people who gave Albanian as their ethnic group in Census 2021 were counted as White Other`);
@@ -714,7 +713,12 @@ describe("headlines and cards corrected on 13 December 2026", () => {
   });
 
   it("NEWETHPOP, Blackburn and births: removed claims stay out, the back-test caveat stays in", () => {
-    expect(prose(read("newethpop-validation-2021"))).not.toMatch(/post-2021 visa surge|Nobody else has published|the first\./);
+    const ne = read("newethpop-validation-2021");
+    expect(prose(ne)).not.toMatch(/post-2021 visa surge|Nobody else has published|the first\./);
+    // Withdrawn 25 December 2026. The 2025 report takes its rates from the Census and ONS, not
+    // from NEWETHPOP; the cause and the superlatives had no source.
+    expect(prose(ne)).not.toMatch(/inherits? (its|this|the) (assumptions|problem)|2025 report for CHSS|pre-2016|smaller in magnitude|most cited|leading academic/);
+    expect(front("newethpop-validation-2021", "headline")).not.toMatch(/leading/i);
     const bl = prose(read("blackburn-minority-wb-2027"));
     expect(bl).not.toMatch(/Daneshouse|Stoneyholme/);
     // Model v8.1 withdraws the simulation bands; the 2041 range is labelled an assumption.

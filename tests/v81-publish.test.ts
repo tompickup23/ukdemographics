@@ -26,7 +26,13 @@ describe("model v8.1 publish date", () => {
     expect(dated.length).toBeGreaterThan(0);
     for (const f of dated) {
       const text = read(f);
-      expect(text, f).toMatch(/^updated: "\{\{v81-publish-date\}\}"$/m);
+      // `updated` is the token, unless the finding was corrected again after the publish day:
+      // then it is that later date, and a notice on the page carries the same day.
+      const updated = text.match(/^updated: "(.*)"$/m)?.[1] ?? "";
+      if (updated !== V81_PUBLISH_TOKEN) {
+        expect(updated > V81_PUBLISH_DATE, `${f} updated ${updated}`).toBe(true);
+        expect(text, f).toContain(`> **Correction, ${v81PublishDay(updated)}.**`);
+      }
       expect(text, f).toContain(`> **Correction, ${V81_PUBLISH_TOKEN}.**`);
       expect(text, f).toMatch(/^model_version: "v8\.1"$/m);
     }
