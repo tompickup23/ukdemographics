@@ -20,8 +20,12 @@ summary: "87 local authorities in England and Wales are projected below 50% Whit
 > the 64 councils for 2041 count four that the 87 for 2051 leaves out, and the
 > national share for 2021 covers 318 councils against 314 for 2051. The like for like
 > figures are now given beside them. Two shares at the 2021 Census had been rounded
-> twice: Bexley's is 64.4%, not 64.5%, and Sutton's is 57.2%, not 57.3%. No projected
-> figure changes.
+> twice: Bexley's is 64.4%, not 64.5%, and Sutton's is 57.2%, not 57.3%. The source
+> note said the Census dataset gives every council by direct count. For 16 of the 318
+> it does not, and theirs are fitted to other Census tables. The piece also said the
+> White British population is "dying faster than it replaces itself" and moving out to
+> surrounding areas, with no source for either. It now gives the Census age figures and
+> says what the model carries forward. No projected figure changes.
 
 > **Correction, {{v81-publish-date}}.** Model v8.1 replaces model v8.0 and
 > projects every council in England and Wales from one run; until now 49
@@ -101,9 +105,11 @@ The ten fastest transformations among areas with a White British majority in 202
 | Sutton | 57.2% | 25.4% | -31.8pp |
 
 Three of the ten are London boroughs: Havering, Bexley and Sutton. In London the
-same test missed by more, 3.99 points on average across the 33 boroughs, and
-projected the White British share 2.71 points too low on average; outside London
-it missed by 1.11 points and projected the share 0.59 points too high.
+same test missed by more, 3.99 points on average across the 33 boroughs, counting
+the City of London, and projected the White British share 2.71 points too low on
+average. For these three it was too high: by 7.6 points in Havering, 1.5 in Bexley
+and 1.1 in Sutton. By contrast, outside London it missed by 1.11 points and projected
+the share 0.59 points too high.
 
 Bolton, the largest fall outside London. 68.8% White British at the 2021 Census. Projected
 30.4% by 2051. That is a 38 percentage point decline in 30 years.
@@ -111,9 +117,9 @@ Bolton, the largest fall outside London. 68.8% White British at the 2021 Census.
 This is not a London story. Bolton, Pendle, Oldham, Thurrock, Broxbourne,
 Sandwell, Dartford. Towns across England.
 
-**Already below 50% in 2021 (33 areas):** Birmingham (42.9%), Leicester (33.2%),
-Luton (31.8%), Slough (24.0%), Newham (14.8%), Brent (15.2%). These areas passed
-the threshold years ago.
+**Already below 50% in 2021 (33 areas, including the four left out of the 87):**
+Birmingham (42.9%), Leicester (33.2%), Luton (31.8%), Slough (24.0%), Newham
+(14.8%), Brent (15.2%). These areas passed the threshold years ago.
 
 **The national picture.** England and Wales White British share: 74.4% (Census
 2021, ONS TS021). This site's own weighting gives the same 74.4% across all 318
@@ -130,11 +136,14 @@ piece previously said they agreed to within half a point and called that a check
 on the recalibration; that agreement came from a cohort-component run with an
 error in it, and it does not hold on the corrected run.
 
-Three things drive it. Births: the model carries forward the number of young
-children per woman that each group had in the Census. Age
-structure: the White British population is older, dying faster than it replaces
-itself. Migration: selective out-migration of White British to surrounding areas,
-combined with international in-migration to cities.
+Three things go into it. Births: the model carries forward the number of young
+children per woman that each group had in the Census. Age: the White British
+population is older, so deaths take more from it. At Census 2021, 22.5% of White
+British residents of England and Wales were aged 65 or over, against 7.2% of all
+other residents (ONS, RM032). Movement: the model carries forward how each age group
+changed in each council between 2011 and 2021. That change combines deaths, moves
+within the UK, moves to and from other countries, and people recording a different
+group, and the model does not tell them apart.
 
 **Why a handful of areas are still missing from this count.** Cohort change ratios
 compound, and with the old growth ceiling of 5.0 a group could quintuple in a
@@ -147,7 +156,9 @@ withheld: Barnet, Enfield, Hackney and Haringey. Those four do not appear in the
 
 The data is on every place page on this site. Search your area.
 
-**Source:** Census 2021 custom dataset (19 ethnic groups, direct observations).
+**Source:** Census 2021 custom dataset (19 ethnic groups): direct observations for
+302 councils, and bases fitted to Census tables RM032 and TS009 for the 16 it
+suppresses, the City of London among them. The 2021 shares are from table TS021.
 Hamilton-Perry v8.1 single-year CCR model for all 318 councils in England and
 Wales, Census 2011 DC2101EW base, held by age and sex to this site's control
 totals from ONS and Welsh Government estimates and projections. Ratios shrunk

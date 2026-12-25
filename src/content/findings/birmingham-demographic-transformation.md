@@ -20,7 +20,9 @@ summary: "Birmingham fell from 53% White British in 2011 to 43% in 2021. Hamilto
 > last. That is not so. At Census 2021 the White British share in Birmingham was
 > 34.5% of residents aged 40 to 44 and 39.1% of those aged 20 to 24, and 29.3% of
 > those aged 10 to 14 and 30.0% of those aged 5 to 9 (ONS Census 2021 custom
-> dataset). The sentence is removed. No projected figure changes.
+> dataset). The sentence is removed. A paragraph headed "White flight" is now headed
+> "White British residents", because a change in numbers between two Censuses does not
+> show why people left. No projected figure changes.
 
 > **Correction, 23 December 2026.** The piece said Pakistan and India together
 > accounted for 42.3% of National Insurance registrations to overseas nationals in
@@ -102,13 +104,13 @@ The numbers going forward:
 | 2051 | 15.7% |
 | 2061 | 9.8% |
 
-Four things drive this.
+Four things to read beside those figures.
 
 **Births.** Birmingham's Pakistani population is 17.0%. The model does not use fertility rates. It carries forward the number of young children per woman that each group had in Birmingham at Census 2021, and moves older ages on by how each cohort changed between the 2011 and 2021 Censuses.
 
 **Age structure.** Birmingham's White British population skews older. The younger cohorts are already majority non-White-British. White British pupils are 24.0% of the city's pupils whose ethnicity is recorded in 2025/26, against 42.9% of the population. The demographic wave is already in the system.
 
-**White flight.** Birmingham gained 71,877 residents between the two Censuses and lost 79,006 White British ones, from 570,217 to 491,211. Every other broad group grew. Census 2021 origin-destination data is not in this site's dataset, so this piece names no destination.
+**White British residents.** Birmingham gained 71,877 residents between the two Censuses and lost 79,006 White British ones, from 570,217 to 491,211. Every other broad group grew. Census 2021 origin-destination data is not in this site's dataset, so this piece names no destination.
 
 **International settlement.** Birmingham is a major settlement city. 1.2% of the population had moved to it from outside the UK in the year before Census 2021. South Asian and African countries dominate the recent flow: Pakistan and India together account for 42.0% of National Insurance registrations to overseas nationals in Birmingham in 2025, with Nigeria, Bangladesh, China and Eritrea behind them.
 

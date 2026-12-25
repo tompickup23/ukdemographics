@@ -248,8 +248,12 @@ describe("the prose quotes the figures the data gives", () => {
     expect(Number(ofThe)).toBe(count);
     expect(Number(have)).toBe(majorityToday(areaCodes));
 
-    const [already] = grab(body, /Already below 50% in 2021 \((\d+) areas\)/, "already below");
-    expect(Number(already)).toBe(publicCodes.filter((c) => wbNow(areas[c]) < 50).length);
+    const [already, leftOut, outOf] = grab(
+      body, /Already below 50% in 2021 \((\d+) areas, including the (\w+) left out of the (\d+)\)/, "already below");
+    const below2021 = publicCodes.filter((c) => wbNow(areas[c]) < 50);
+    expect(Number(already)).toBe(below2021.length);
+    expect(num(leftOut)).toBe(below2021.filter((c) => !publishable(areas[c], 2051)).length);
+    expect(Number(outOf)).toBe(count);
 
     const withheld = publicCodes.filter(
       (c) => wb(areas[c], 2051) != null && !publishable(areas[c], 2051)).length;
