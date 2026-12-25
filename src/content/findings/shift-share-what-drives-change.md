@@ -1,7 +1,7 @@
 ---
 headline: "White British share: comparing local change with the national trend"
 date: "2026-04-11"
-updated: "2026-10-14"
+updated: "2026-12-25"
 category: demographics
 stat_value: "80%"
 stat_label: "National component of Burnley change"
@@ -10,6 +10,13 @@ source_url: "https://www.ons.gov.uk/datasets/TS021/editions/2021/versions/1"
 source_label: "ONS Census 2011 & 2021"
 summary: "A descriptive comparison covers all 318 local authorities in England and Wales. In Burnley, the national component is 80% of the observed fall in White British share. The calculation does not identify the effects of age or migration."
 ---
+
+> **Correction, 25 December 2026.** The piece said the local residual is the largest
+> component in 43 areas and negative in 28 of them. The Census counts give **42 and
+> 27**. The earlier numbers started from shares already rounded to two decimal places,
+> though the piece said they were unrounded. The difference is Peterborough, where the
+> national component and the residual are equal to two decimal places. Burnley's
+> split and the national figures do not change.
 
 > **Method correction, 14 October 2026.** Earlier versions called the
 > composition adjustment an age effect and the local residual a migration
@@ -66,10 +73,10 @@ The national component is the change in White British share across the summed co
 
 This calculation describes how local change compares with an aggregate benchmark. It uses no age or migration observations, so it cannot say how much of the change was caused by either, or what would have happened without migration.
 
-The national component is the largest in absolute size in 275 of the 318 areas. The residual is largest in the other 43. It is negative in 28 of those and positive in 15. A positive residual offsets part of the decline represented by the other components. The place pages name the largest component in the direction of the overall change and identify a larger opposing component where present.
+The national component is the largest in absolute size in 275 of the 318 areas. The residual is largest in 42. It is negative in 27 of those and positive in 15. In Peterborough the two are equal to two decimal places, at -6.06 points each. A positive residual offsets part of the decline represented by the other components. The place pages name the largest component in the direction of the overall change and identify a larger opposing component where present.
 
 **Data and method:** ONS Census 2011 table KS201EW and Census 2021 table TS021, local authorities in England and Wales, via Nomis bulk downloads. For the eleven councils created after 2011, the 2011 count is the exact sum of the districts that formed them. The national component uses the sums of those local authority rows. These give 59,597,569 residents and 44,355,040 White British residents in 2021; the published England and Wales row gives 59,597,542 and 44,355,038 respectively. Census disclosure controls mean rows at different geographic levels need not add exactly. Both yield a White British share of 74.4% when rounded to one decimal place.
 
-Percentages of Burnley's change and counts of the largest component use unrounded components. Place chart labels use the displayed one-decimal components, so ties at that precision are named equally. This is the site's descriptive share calculation, not an age-cohort decomposition.
+Percentages of Burnley's change and counts of the largest component are worked from the Census counts, before any rounding. Place chart labels use the displayed one-decimal components, so ties at that precision are named equally. This is the site's descriptive share calculation, not an age-cohort decomposition.
 
 Sources: [ONS national ethnicity bulletin](https://www.ons.gov.uk/peoplepopulationandcommunity/culturalidentity/ethnicity/bulletins/ethnicgroupenglandandwales/census2021) and [ONS Census 2021 disclosure control methodology](https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/methodologies/protectingpersonaldataincensus2021results).

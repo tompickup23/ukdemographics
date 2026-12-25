@@ -26,12 +26,44 @@
     },
     "need": {
       "fileName": "sen-api-need_2025-26.json",
-      "fileSha256": "aa323cada70512dd30abf13b1a72324966f53059acb62dbab966caf010104363",
+      "fileSha256": "00e9651f9c4712d84535bfb9bbc37fe6dcc212955a6e51e246717796e4c82de5",
       "dataSetId": "019df85c-f5a6-7217-87ff-6ef033fc1e9c"
     }
   },
-  "methodology": "Pupils with an EHC plan and DfE's percentage of pupils, all schools, 2025/26, from the provision data set (school type, phase and hospital school totals). Five-year growth compares 2025/26 with 2020/21 in the same data set. Primary need is the share of pupils with an EHC plan in each primary type of need, from the ethnicity data set at its ethnicity and phase totals, which covers state-funded and non-maintained special schools only.",
+  "methodology": "Pupils with an EHC plan and DfE's percentage of pupils, all schools, 2025/26, from the provision data set (school type, phase and hospital school totals). Five-year growth compares 2025/26 with 2020/21 in the same data set, matched on DfE's local authority number for the 5 councils whose ONS area code changed between the two years. Primary need is the share of pupils with an EHC plan in each primary type of need, from the ethnicity data set at its ethnicity and phase totals, which covers state-funded and non-maintained special schools only.",
   "caveat": "SEND is run by upper-tier councils, so district pages show their county. Figures count pupils on the January school census who have an EHC plan; plans held by children under school age, young people in further education and those not in school are not included. The autism figure is the share of pupils with an EHC plan whose primary need is autism, not a prevalence in the population. Rising numbers may reflect identification, diagnosis and parental awareness as well as need.",
+  "codeChanges": [
+    {
+      "areaName": "Buckinghamshire",
+      "dfeNumber": "825",
+      "code": "E06000060",
+      "codeFiveYearsEarlier": "E10000002"
+    },
+    {
+      "areaName": "Gateshead",
+      "dfeNumber": "390",
+      "code": "E08000037",
+      "codeFiveYearsEarlier": "E08000020"
+    },
+    {
+      "areaName": "North Yorkshire",
+      "dfeNumber": "815",
+      "code": "E06000065",
+      "codeFiveYearsEarlier": "E10000023"
+    },
+    {
+      "areaName": "Northumberland",
+      "dfeNumber": "929",
+      "code": "E06000057",
+      "codeFiveYearsEarlier": "E06000048"
+    },
+    {
+      "areaName": "Somerset",
+      "dfeNumber": "933",
+      "code": "E06000066",
+      "codeFiveYearsEarlier": "E10000027"
+    }
+  ],
   "england": {
     "areaName": "England",
     "ehcpPupils": 538547,
@@ -2024,8 +2056,8 @@
       "ehcpPupils": 3458,
       "ehcpPctOfPupils": 7.7,
       "pupilsOnRoll": 45014,
-      "fiveYearGrowthPct": null,
-      "ehcpPupilsFiveYearsEarlier": null,
+      "fiveYearGrowthPct": 85.6,
+      "ehcpPupilsFiveYearsEarlier": 1863,
       "asdPrevalencePct": 27.5,
       "primaryNeeds": [
         {
@@ -2135,8 +2167,8 @@
       "ehcpPupils": 5002,
       "ehcpPctOfPupils": 5.1,
       "pupilsOnRoll": 98299,
-      "fiveYearGrowthPct": null,
-      "ehcpPupilsFiveYearsEarlier": null,
+      "fiveYearGrowthPct": 37.3,
+      "ehcpPupilsFiveYearsEarlier": 3644,
       "asdPrevalencePct": 33.6,
       "primaryNeeds": [
         {
@@ -2320,8 +2352,8 @@
       "ehcpPupils": 4698,
       "ehcpPctOfPupils": 5.5,
       "pupilsOnRoll": 86087,
-      "fiveYearGrowthPct": null,
-      "ehcpPupilsFiveYearsEarlier": null,
+      "fiveYearGrowthPct": 76.4,
+      "ehcpPupilsFiveYearsEarlier": 2663,
       "asdPrevalencePct": 36.8,
       "primaryNeeds": [
         {
@@ -2357,8 +2389,8 @@
       "ehcpPupils": 4614,
       "ehcpPctOfPupils": 5.8,
       "pupilsOnRoll": 79343,
-      "fiveYearGrowthPct": null,
-      "ehcpPupilsFiveYearsEarlier": null,
+      "fiveYearGrowthPct": 66.5,
+      "ehcpPupilsFiveYearsEarlier": 2772,
       "asdPrevalencePct": 32.9,
       "primaryNeeds": [
         {
@@ -3689,8 +3721,8 @@
       "ehcpPupils": 1703,
       "ehcpPctOfPupils": 5.7,
       "pupilsOnRoll": 30087,
-      "fiveYearGrowthPct": null,
-      "ehcpPupilsFiveYearsEarlier": null,
+      "fiveYearGrowthPct": 45.2,
+      "ehcpPupilsFiveYearsEarlier": 1173,
       "asdPrevalencePct": 41.6,
       "primaryNeeds": [
         {

@@ -56,12 +56,15 @@ describe("published-birthplace-religion check", () => {
       "places/burnley/index.html": "<main><p>Born outside the UK (2011) 7.7%</p><p>Born outside the UK (2021) 12.7%</p></main>",
       "releases/index.html": "<p>Foreign-born 53.9% by 2051 was withdrawn.</p>",
       "data/births.csv": "code,name,year,births\nE06000055,Bedford country of birth,2025,2061\n",
-      "findings/birmingham-demographic-transformation/index.html":
-        "<p>The projection puts Muslim at 47.5% in 2041 and 53.5% in 2051, so the Muslim share passes half between 2041 and 2051.</p>",
     });
-    const r = scan(clean);
-    expect(r.failures).toEqual([]);
-    expect(r.heldSeen).toHaveLength(1);
+    expect(scan(clean).failures).toEqual([]);
+  });
+
+  it("fails the Birmingham sentence withdrawn on 25 December 2026, and passes the notice that records it", () => {
+    const sentence = "The projection puts Muslim at 47.5% in 2041 and 53.5% in 2051, so the Muslim share passes half between 2041 and 2051.";
+    const page = "findings/birmingham-demographic-transformation/index.html";
+    expect(scan(fixture({ [page]: `<p>${sentence}</p>` })).failures).toHaveLength(1);
+    expect(scan(fixture({ [page]: `<blockquote><p>${sentence}</p></blockquote>` })).failures).toEqual([]);
   });
 });
 

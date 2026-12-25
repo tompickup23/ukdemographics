@@ -381,7 +381,7 @@
     {
       "id": "86-areas-minority-wbi-2051-21",
       "file": "src/content/findings/86-areas-minority-wbi-2051.md",
-      "quote": "| Bexley | 64.5% | 30.0% | -34.4pp |",
+      "quote": "| Bexley | 64.4% | 30.0% | -34.4pp |",
       "printed": "30.0%",
       "value": 30.0,
       "of": "Bexley White British share, 2051",
@@ -402,7 +402,7 @@
     {
       "id": "86-areas-minority-wbi-2051-22",
       "file": "src/content/findings/86-areas-minority-wbi-2051.md",
-      "quote": "| Bexley | 64.5% | 30.0% | -34.4pp |",
+      "quote": "| Bexley | 64.4% | 30.0% | -34.4pp |",
       "printed": "-34.4pp",
       "value": -34.4,
       "of": "Bexley change in White British share, Census 2021 to 2051, percentage points",
@@ -616,7 +616,7 @@
     {
       "id": "86-areas-minority-wbi-2051-31",
       "file": "src/content/findings/86-areas-minority-wbi-2051.md",
-      "quote": "| Sutton | 57.3% | 25.4% | -31.8pp |",
+      "quote": "| Sutton | 57.2% | 25.4% | -31.8pp |",
       "printed": "25.4%",
       "value": 25.4,
       "of": "Sutton White British share, 2051",
@@ -637,7 +637,7 @@
     {
       "id": "86-areas-minority-wbi-2051-32",
       "file": "src/content/findings/86-areas-minority-wbi-2051.md",
-      "quote": "| Sutton | 57.3% | 25.4% | -31.8pp |",
+      "quote": "| Sutton | 57.2% | 25.4% | -31.8pp |",
       "printed": "-31.8pp",
       "value": -31.8,
       "of": "Sutton change in White British share, Census 2021 to 2051, percentage points",
@@ -1157,6 +1157,69 @@
       },
       "decimals": 2,
       "tolerance": 0.005,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-62",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "it was too high: by 7.6 points in Havering",
+      "printed": "7.6",
+      "value": 7.6,
+      "of": "v8.1 back-test, error on the White British share, Havering (projected less counted, in points)",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "areas",
+          "278",
+          "error",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-63",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "1.5 in Bexley",
+      "printed": "1.5",
+      "value": 1.5,
+      "of": "v8.1 back-test, error on the White British share, Bexley (projected less counted, in points)",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "areas",
+          "266",
+          "error",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
+      "status": "current"
+    },
+    {
+      "id": "86-areas-minority-wbi-2051-64",
+      "file": "src/content/findings/86-areas-minority-wbi-2051.md",
+      "quote": "1.1 in Sutton",
+      "printed": "1.1",
+      "value": 1.1,
+      "of": "v8.1 back-test, error on the White British share, Sutton (projected less counted, in points)",
+      "source": "out-of-sample-validation",
+      "derivation": {
+        "rule": "outOfSample",
+        "path": [
+          "areas",
+          "291",
+          "error",
+          "white_british"
+        ]
+      },
+      "decimals": 1,
+      "tolerance": 0.05,
       "status": "current"
     },
     {
@@ -2053,192 +2116,6 @@
       "status": "current"
     },
     {
-      "id": "birmingham-demographic-transformation-21",
-      "file": "src/content/findings/birmingham-demographic-transformation.md",
-      "quote": "The projection puts Muslim at 47.5% in 2041 and 53.5% in 2051",
-      "printed": "47.5%",
-      "value": 47.5,
-      "of": "Birmingham (E08000025) Muslim share, 2041 projection",
-      "source": "ethnic-projections",
-      "derivation": {
-        "rule": "areaValue",
-        "area": "E08000025",
-        "path": [
-          "religion",
-          "2041",
-          "Muslim"
-        ]
-      },
-      "decimals": 1,
-      "tolerance": 0.05,
-      "status": "current"
-    },
-    {
-      "id": "birmingham-demographic-transformation-22",
-      "file": "src/content/findings/birmingham-demographic-transformation.md",
-      "quote": "The projection puts Muslim at 47.5% in 2041 and 53.5% in 2051",
-      "printed": "53.5%",
-      "value": 53.5,
-      "of": "Birmingham (E08000025) Muslim share, 2051 projection",
-      "source": "ethnic-projections",
-      "derivation": {
-        "rule": "areaValue",
-        "area": "E08000025",
-        "path": [
-          "religion",
-          "2051",
-          "Muslim"
-        ]
-      },
-      "decimals": 1,
-      "tolerance": 0.05,
-      "status": "current"
-    },
-    {
-      "id": "birmingham-demographic-transformation-23",
-      "file": "src/content/findings/birmingham-demographic-transformation.md",
-      "quote": "so the Muslim share passes half between 2041 and 2051",
-      "printed": "2041",
-      "value": 2041,
-      "of": "Birmingham (E08000025) last projection year with Muslim share below half",
-      "source": "ethnic-projections",
-      "derivation": {
-        "rule": "religionCrossingDecade",
-        "area": "E08000025",
-        "religion": "Muslim",
-        "end": "from"
-      },
-      "decimals": 0,
-      "tolerance": 0,
-      "status": "current"
-    },
-    {
-      "id": "birmingham-demographic-transformation-24",
-      "file": "src/content/findings/birmingham-demographic-transformation.md",
-      "quote": "so the Muslim share passes half between 2041 and 2051",
-      "printed": "2051",
-      "value": 2051,
-      "of": "Birmingham (E08000025) first projection year with Muslim share at or above half",
-      "source": "ethnic-projections",
-      "derivation": {
-        "rule": "religionCrossingDecade",
-        "area": "E08000025",
-        "religion": "Muslim",
-        "end": "to"
-      },
-      "decimals": 0,
-      "tolerance": 0,
-      "status": "current"
-    },
-    {
-      "id": "birmingham-demographic-transformation-25",
-      "file": "src/content/findings/birmingham-demographic-transformation.md",
-      "quote": "Barking and Dagenham, Luton and Redbridge pass half a decade earlier, between 2031 and 2041",
-      "printed": "2031",
-      "value": 2031,
-      "of": "Barking and Dagenham (E09000002) last year with Muslim share below half",
-      "source": "ethnic-projections",
-      "derivation": {
-        "rule": "religionCrossingDecade",
-        "area": "E09000002",
-        "religion": "Muslim",
-        "end": "from"
-      },
-      "decimals": 0,
-      "tolerance": 0,
-      "status": "current"
-    },
-    {
-      "id": "birmingham-demographic-transformation-26",
-      "file": "src/content/findings/birmingham-demographic-transformation.md",
-      "quote": "Barking and Dagenham, Luton and Redbridge pass half a decade earlier, between 2031 and 2041",
-      "printed": "2041",
-      "value": 2041,
-      "of": "Barking and Dagenham (E09000002) first projection year with Muslim share at or above half",
-      "source": "ethnic-projections",
-      "derivation": {
-        "rule": "religionCrossingDecade",
-        "area": "E09000002",
-        "religion": "Muslim",
-        "end": "to"
-      },
-      "decimals": 0,
-      "tolerance": 0,
-      "status": "current"
-    },
-    {
-      "id": "birmingham-demographic-transformation-27",
-      "file": "src/content/findings/birmingham-demographic-transformation.md",
-      "quote": "Barking and Dagenham, Luton and Redbridge pass half a decade earlier, between 2031 and 2041",
-      "printed": "2031",
-      "value": 2031,
-      "of": "Luton (E06000032) last year with Muslim share below half",
-      "source": "ethnic-projections",
-      "derivation": {
-        "rule": "religionCrossingDecade",
-        "area": "E06000032",
-        "religion": "Muslim",
-        "end": "from"
-      },
-      "decimals": 0,
-      "tolerance": 0,
-      "status": "current"
-    },
-    {
-      "id": "birmingham-demographic-transformation-28",
-      "file": "src/content/findings/birmingham-demographic-transformation.md",
-      "quote": "Barking and Dagenham, Luton and Redbridge pass half a decade earlier, between 2031 and 2041",
-      "printed": "2041",
-      "value": 2041,
-      "of": "Luton (E06000032) first projection year with Muslim share at or above half",
-      "source": "ethnic-projections",
-      "derivation": {
-        "rule": "religionCrossingDecade",
-        "area": "E06000032",
-        "religion": "Muslim",
-        "end": "to"
-      },
-      "decimals": 0,
-      "tolerance": 0,
-      "status": "current"
-    },
-    {
-      "id": "birmingham-demographic-transformation-29",
-      "file": "src/content/findings/birmingham-demographic-transformation.md",
-      "quote": "Barking and Dagenham, Luton and Redbridge pass half a decade earlier, between 2031 and 2041",
-      "printed": "2031",
-      "value": 2031,
-      "of": "Redbridge (E09000026) last year with Muslim share below half",
-      "source": "ethnic-projections",
-      "derivation": {
-        "rule": "religionCrossingDecade",
-        "area": "E09000026",
-        "religion": "Muslim",
-        "end": "from"
-      },
-      "decimals": 0,
-      "tolerance": 0,
-      "status": "current"
-    },
-    {
-      "id": "birmingham-demographic-transformation-30",
-      "file": "src/content/findings/birmingham-demographic-transformation.md",
-      "quote": "Barking and Dagenham, Luton and Redbridge pass half a decade earlier, between 2031 and 2041",
-      "printed": "2041",
-      "value": 2041,
-      "of": "Redbridge (E09000026) first projection year with Muslim share at or above half",
-      "source": "ethnic-projections",
-      "derivation": {
-        "rule": "religionCrossingDecade",
-        "area": "E09000026",
-        "religion": "Muslim",
-        "end": "to"
-      },
-      "decimals": 0,
-      "tolerance": 0,
-      "status": "current"
-    },
-    {
       "id": "birmingham-demographic-transformation-31",
       "file": "src/content/findings/birmingham-demographic-transformation.md",
       "quote": "Blackburn with Darwen: White British projected below half between 2021 and 2031",
@@ -2776,7 +2653,7 @@
     {
       "id": "blackburn-minority-wb-2027-23",
       "file": "src/content/findings/blackburn-minority-wb-2027.md",
-      "quote": "Nelson and Colne are the concentration points. White British projected 31.8% by 2051.",
+      "quote": "White British projected 31.8% by 2051.",
       "printed": "31.8%",
       "value": 31.8,
       "of": "Pendle White British share, 2051",
@@ -3690,7 +3567,7 @@
     {
       "id": "roma-gypsy-tracking-01",
       "file": "src/content/findings/roma-gypsy-tracking.md",
-      "quote": "with 20-group detail for all 318 areas",
+      "quote": "with 19-group detail for all 318 areas",
       "printed": "318",
       "value": 318,
       "of": "count of areas with 20-group detail for 2021",

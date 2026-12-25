@@ -449,7 +449,6 @@ export function buildPlaceStructuredData(
         "Ethnic composition",
         "Population projections",
         "Diversity index",
-        "Fertility rates",
         "Migration patterns"
       ]
     }

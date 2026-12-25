@@ -1,15 +1,28 @@
 ---
-headline: "White British crude fertility rate, 2024: 1.31, below the 1.71 implied by Census 2021 child-woman ratios"
+headline: "The White British fertility rate of 1.31 published here is withdrawn"
 date: "2026-04-14"
-updated: "2026-12-13"
+updated: "2026-12-25"
 category: demographics
-stat_value: "1.31"
-stat_label: "White British crude fertility rate, 2024 (this site's calculation from ONS births)"
-verdict: alert
-source_url: "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths"
-source_label: "ONS Linked Births 2024"
-summary: "ONS 2024 births by ethnic group, divided by Census 2021 women aged 15 to 44 and multiplied by 30, give White British a crude fertility rate of 1.31, below the 1.71 that Census 2021 child-woman ratios imply. The same calculation gives Pakistani 2.52. The crude rate is this site's own calculation, not an ONS total fertility rate."
+stat_value: "Withdrawn"
+stat_label: "White British fertility rate of 1.31 published April 2026, withdrawn 25 December 2026"
+verdict: info
+source_url: "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths/datasets/birthsinenglandandwaleslinkedbirths"
+source_label: "ONS, Births in England and Wales: linked births, 2024, cover sheet and Table 8"
+summary: "Corrected 25 December 2026: the White British rate of 1.31 and the Pakistani rate of 2.52 given here are withdrawn and should not be cited. They divided births counted by the baby's ethnic group by women counted by their own, so they are not fertility rates for either group."
 ---
+
+> **Correction, 25 December 2026.** This piece gave crude fertility rates of
+> **1.31** for White British women and **2.52** for Pakistani women, and ratios
+> between White British and five other groups. All of them are withdrawn. They were
+> this site's own sum, and the sum was wrong. It divided births in England in 2024
+> by the number of women aged 15 to 44 in the same ethnic group at Census 2021. But
+> the ONS cover sheet says: "Ethnicity refers to the baby's ethnic group as defined
+> by the mother". A baby and its mother can be recorded in different groups, so the
+> births and the women did not match. The correction of 13 December, below, called
+> the rates crude but kept them, and it said ONS records the mother's ethnicity. The
+> headline read: "White British crude fertility rate, 2024: 1.31, below the 1.71
+> implied by Census 2021 child-woman ratios". The 1.71 is withdrawn as a fertility
+> figure too: it counts children by their own group and women by theirs.
 
 > **Correction, 13 December 2026.** This piece said ONS Linked Births 2024 had
 > **567,460** births with ethnicity recorded. 567,460 is every live birth in
@@ -31,21 +44,10 @@ summary: "ONS 2024 births by ethnic group, divided by Census 2021 women aged 15 
 > Both figures are removed, with the claims that every model overstates White
 > British fertility and that the gap is wider than any published model uses.
 
-**A crude rate from 2024 births puts White British fertility well below the Census child-woman ratio.**
+**This analysis is withdrawn.** A fertility rate divides births to a group of women by the number of women in that group. This one did not. A baby recorded as Mixed whose mother is White British was counted in the Mixed births, while the mother was counted among the White British women. The published table does not give births by the mother's own ethnic group, so the size of the error cannot be worked out from it, and no corrected rate is given here.
 
-ONS Linked Births 2024. 567,460 live births in England, 558,194 of them with the mother's ethnicity stated, allows a crude fertility rate by ethnic group from recent official data.
+The claims that rested on those rates go with them: the ratios between groups, and the claim that White British births are falling faster than the model assumes.
 
-**White British crude rate: 1.31.** Census 2021 child-woman ratios imply 1.71. The crude rate in 2024 is 1.31, below replacement (2.1). 304,244 births to White British mothers from a female population aged 15-44 of approximately 6.97 million.
+**What ONS does publish.** The total fertility rate for all women in 2024 was **1.42** children per woman in England, and **1.41** in England and Wales (ONS, [Births in England and Wales: 2024 (refreshed populations)](https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths/bulletins/birthsummarytablesenglandandwales/2024refreshedpopulations), 27 August 2025).
 
-**Pakistani crude rate: 2.52.** This is higher than the Census CWR-implied 2.15.
-
-**The gap between the two is the real story:**
-- Pakistani to White British ratio: 1.92× (each Pakistani woman has nearly twice as many children)
-- Black African to White British: 1.85×
-- Other Asian to White British: 2.00×
-- Indian to White British: 1.66×
-- Black Caribbean to White British: 0.86× (lower than WBI)
-
-**The model implication.** The HP model uses Census 2021 child-woman ratios, based on 2016-2021 births (children aged 0-4 in 2021). ONS 2024 data shows fertility has fallen further since, particularly for White British. The current projections may slightly understate the pace of diversification. WBI births are falling faster than the model's CWR-based fertility implies.
-
-**Methodology:** Crude rate = (annual births by ethnicity) / (female population aged 15-44 by ethnicity) × 30. Female population denominators from Census 2021 custom dataset. This is a simplified computation: a total fertility rate needs rates at each age. ONS births data includes age of mother, enabling precise ASFR computation in future model updates.
+**The projections do not change.** Neither of the models on this site uses these rates.

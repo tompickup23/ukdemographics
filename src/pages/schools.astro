@@ -21,17 +21,17 @@ const yearsApart = YEARS_WORDS[2000 + Number(schoolYear.slice(5)) - 2021] ?? Str
 
 <BaseLayout
   title="School demographic pressure"
-  description={`School ethnic composition across ${areasWithData.length} local authorities. DfE School Census ${schoolYear} data with projected growth.`}
+  description={`School ethnic composition across ${areasWithData.length} local authorities. DfE School Census ${schoolYear}, and how far pupils differ from residents.`}
 >
   <h1>School demographic pressure</h1>
   <p class="desc">DfE School Census {schoolYear}: pupil ethnic composition by local authority. {areasWithData.length} areas with school data. Listed A to Z.</p>
 
   <div class="stat-card-row">
     <StatCard value={areasWithData.length.toString()} label="Areas with school data" accent="var(--accent)" />
-    <StatCard value={areasWithData.filter(a => (a.minorityPupilsPct ?? 0) > 50).length.toString()} label="Minority-majority schools" accent="var(--coral)" />
-    <StatCard value={areasWithData.filter(a => (a.ealDemandGrowthPp ?? 0) > 10).length.toString()} label="Areas with 10pp+ English-as-Additional-Language growth projected" accent="var(--accent-3)" />
+    <StatCard value={areasWithData.filter(a => (a.minorityPupilsPct ?? 0) > 50).length.toString()} label="Areas where under half of pupils are White British" accent="var(--coral)" />
+    <StatCard value={areasWithData.filter(a => (a.ealDemandGrowthPp ?? 0) > 10).length.toString()} label="Areas where the minority share of pupils is over 10pp above that of residents" accent="var(--accent-3)" />
   </div>
-  <p class="caveat">EAL = English as Additional Language. White British pupils means pupils self-identified or recorded as White British in the DfE School Census.</p>
+  <p class="caveat">White British pupils means pupils self-identified or recorded as White British in the DfE School Census. Minority pupils means all other pupils whose ethnic group is recorded.</p>
 
   <DistributionChart
     id="pupil-resident-gap"
@@ -48,7 +48,7 @@ const yearsApart = YEARS_WORDS[2000 + Number(schoolYear.slice(5)) - 2021] ?? Str
   />
 
   <div class="area-table">
-    <div class="area-table-header"><span>Area</span><span>White British pupils</span><span>Minority pupils</span><span>EAL growth</span><span>Total pupils</span></div>
+    <div class="area-table-header"><span>Area</span><span>White British pupils</span><span>Minority pupils</span><span>Above residents</span><span>Total pupils</span></div>
     {areasWithData.map((a) => {
       const eal = a.ealDemandGrowthPp;
       const ealText = eal == null
