@@ -15,9 +15,8 @@
 // label alone. A CSV row fails when it names either and its period is a projected year.
 // Pages, JSON-LD, CSV rows, /llms.txt, the feed and other text files are read. Dated
 // corrections (blockquotes, the section with id "correction") and the release history
-// (/releases/, /feed.xml) record what was published and are left out. HELD lists finding
-// sentences that quote one of these figures: they are not rewritten here, they are the
-// owner's to decide, and the check prints them on every run so they are not forgotten.
+// (/releases/, /feed.xml) record what was published and are left out. No sentence is
+// exempt: the last two, in the Birmingham finding, were withdrawn on 25 December 2026.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -29,18 +28,6 @@ const FIGURE = /\d(?:\.\d+)?\s?(?:%|pp\b|per cent|percentage points?)|\bmajority
 const LABEL = /projected from the Hamilton-Perry/i;
 const TOPIC = new RegExp(TOPIC_G.source, 'i');
 const WINDOW = 80;
-
-/** Finding sentences that quote a projected religion figure, held for the owner. */
-export const HELD = [
-  {
-    page: 'findings/birmingham-demographic-transformation/index.html',
-    clause: 'The projection puts Muslim at 47.5% in 2041 and 53.5% in 2051, so the Muslim share passes half between 2041 and 2051',
-  },
-  {
-    page: 'findings/birmingham-demographic-transformation/index.html',
-    clause: 'Barking and Dagenham, Luton and Redbridge pass half a decade earlier, between 2031 and 2041',
-  },
-];
 
 const HISTORY = new Set(['releases/index.html', 'feed.xml']);
 
@@ -97,11 +84,8 @@ export function breaks(clause) {
   return null;
 }
 
-const held = (rel, clause) => HELD.some((h) => h.page === rel && clause.includes(h.clause.slice(0, 60)));
-
 export function scan(dist) {
   const failures = [];
-  const heldSeen = [];
   let pages = 0, csvs = 0, other = 0;
   for (const file of walk(dist)) {
     const rel = path.relative(dist, file).split(path.sep).join('/');
@@ -137,11 +121,10 @@ export function scan(dist) {
     for (const c of texts) {
       const rule = breaks(c);
       if (!rule) continue;
-      if (held(rel, c)) { heldSeen.push(`${rel}: "${c.slice(0, 200)}"`); continue; }
       failures.push(`${rel}: ${rule}: "${c.slice(0, 220)}"`);
     }
   }
-  return { failures, heldSeen, pages, csvs, other };
+  return { failures, pages, csvs, other };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -150,8 +133,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.error(`published-birthplace-religion: no build at ${DIST}; run npm run build first`);
     process.exit(1);
   }
-  const { failures, heldSeen, pages, csvs, other } = scan(DIST);
-  for (const h of heldSeen) console.log(`  held for the owner: ${h}`);
+  const { failures, pages, csvs, other } = scan(DIST);
   if (failures.length) {
     console.error(`published-birthplace-religion: ${failures.length} problem(s)`);
     for (const f of failures.slice(0, 50)) console.error(`  ${f}`);

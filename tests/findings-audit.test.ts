@@ -688,14 +688,10 @@ describe("headlines and cards corrected on 13 December 2026", () => {
     expect(front("albanian-white-other-finding", "headline")).toBe(`${r(share, 0)}% of people who gave Albanian as their ethnic group in Census 2021 were counted as White Other`);
   });
 
-  it("Birmingham: three areas pass half Muslim a decade earlier, and two named towns were already lower", () => {
-    const firstOver = (a: any) => ["2021", "2031", "2041", "2051"].find((y) => (a.religion?.[y]?.Muslim ?? 0) > 50);
-    const earlier = Object.values(areas).filter((a: any) => firstOver(a) && Number(firstOver(a)) < 2051).map((a: any) => a.areaName).sort();
-    expect(earlier).toEqual(["Barking and Dagenham", "Luton", "Redbridge"]);
-    expect(earlier.every((n) => firstOver(byName(n)) === "2041")).toBe(true);
-    expect(firstOver(byName("Birmingham"))).toBe("2051");
+  it("Birmingham: no projected Muslim share or crossing, and three named towns were already lower", () => {
     const text = prose(read("birmingham-demographic-transformation"));
-    expect(text).toContain("Barking and Dagenham, Luton and Redbridge pass half a decade earlier, between 2031 and 2041.");
+    expect(text).toContain("The ethnic group model does not project religion, so this piece gives no later figure.");
+    expect(text).not.toMatch(/47\.5%|53\.[56]%|Muslim (share|majority)|Barking and Dagenham/);
     expect(text).not.toMatch(/First major English city|gets there first/);
     for (const n of ["Leicester", "Luton", "Slough"]) expect(wb2021(byName(n)), n).toBeLessThan(wb2021(byName("Birmingham")));
   });

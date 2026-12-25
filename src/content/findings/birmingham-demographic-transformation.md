@@ -12,6 +12,15 @@ source_label: "Census 2021 + Hamilton-Perry v8.1 projection model"
 summary: "Birmingham fell from 53% White British in 2011 to 43% in 2021. Hamilton-Perry model v8.1 projects 15.7% by 2051. The fall slows but does not stop."
 ---
 
+> **Correction, 25 December 2026.** The piece gave projected Muslim shares for
+> Birmingham of 47.5% in 2041 and 53.5% in 2051. It said on that basis that the share
+> passes half between those years, after Barking and Dagenham, Luton and Redbridge.
+> All of this is withdrawn, including where the older notices below repeat it. The
+> figures repeated each religion's change between the 2011 and 2021 Censuses every ten
+> years, with no ages, births or deaths. Place pages stopped showing the
+> same series on 14 December 2026. The piece now gives the
+> Census 2021 shares only. No White British figure changes.
+
 > **Correction, 25 December 2026.** The piece gave crude fertility rates of 1.31 for
 > White British and 2.52 for Pakistani women and said the gap compounds every year.
 > Both rates are [withdrawn](/findings/fertility-rate-reality-check/): they divided
@@ -116,7 +125,7 @@ Four things to read beside those figures.
 
 **The models agree on direction.** The Hamilton-Perry model projects 15.7% White British by 2051. It was revised up from 10.7% when the model was recalibrated on 13 August 2026, because the settings it used before were projecting change too fast, and to 15.7% from 14.9% when model v8.1 replaced model v8.0 on {{v81-publish-date}}. The cohort-component model, which assumes ethnic fertility rates converge partway to the national mean, projects 20.6% on the same year. The gap between them, 4.9 points, is how much the answer depends on the method. Both agree Birmingham passed majority non-White-British years ago; the question is how fast it continues.
 
-**Religion.** Birmingham's Muslim population: 31.8% in 2021. Christian: 36.2%. Both are Census 2021 TS030 shares of the residents who answered the religion question, which is the scaling the place page uses. The projection puts Muslim at 47.5% in 2041 and 53.5% in 2051, so the Muslim share passes half between 2041 and 2051. Barking and Dagenham, Luton and Redbridge pass half a decade earlier, between 2031 and 2041. That series carries each religion's change between the 2011 and 2021 Censuses forward three times. It is not part of the ethnic group model, and place pages show the Census figures only.
+**Religion.** Birmingham's Muslim population: 31.8% in 2021. Christian: 36.2%. Both are Census 2021 TS030 shares of the residents who answered the religion question, which is the scaling the place page uses. The ethnic group model does not project religion, so this piece gives no later figure.
 
 Birmingham is not the exception. It is the preview. Leicester, Luton, Slough: similar trajectories. Blackburn with Darwen: White British projected below half between 2021 and 2031. The dynamics are national.
 
