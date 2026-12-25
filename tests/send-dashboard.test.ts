@@ -54,6 +54,17 @@ function problems(d: any): string[] {
   for (const c of want) if (!got.has(c)) say(`${c} has no SEND profile`);
   for (const c of got) if (!want.has(c)) say(`${c} is not a site upper-tier area`);
 
+  // Five-year growth is missing only where the council itself is new: these four came from
+  // splitting a county, so DfE has no earlier row for the same area. Any other gap means the two
+  // years were not matched, which is how five councils with a changed ONS code lost their figure.
+  const split = new Set(["E06000061", "E06000062", "E06000063", "E06000064"]);
+  for (const [code, a] of Object.entries(d.areas ?? {}) as [string, any][]) {
+    if (a?.fiveYearGrowthPct == null && !split.has(code)) say(`${code} has no five-year growth and was not created by a split`);
+  }
+  for (const c of d.codeChanges ?? []) {
+    if (c.code === c.codeFiveYearsEarlier || !got.has(c.code) || got.has(c.codeFiveYearsEarlier)) say(`${c.areaName} code change is not from an old code to a current one`);
+  }
+
   // National row equals the sum of local authorities, as DfE's tables do.
   const areas = Object.entries(d.areas ?? {}) as [string, any][];
   const sum = (k: string) => areas.reduce((s, [, a]) => s + (a[k] ?? 0), 0);
@@ -108,6 +119,7 @@ describe("send-dashboard.json", () => {
       ["unfetched file", (d) => { d.files.need.fileSha256 = "0".repeat(64); }, /need file hash/],
       ["pupils swapped with plans", (d) => { const a = first(d); [a.pupilsOnRoll, a.ehcpPupils] = [a.ehcpPupils, a.pupilsOnRoll]; }, /ONS children|percentage disagrees/],
       ["growth typed", (d) => { first(d).fiveYearGrowthPct = 1; }, /growth disagrees/],
+      ["years matched on the ONS code alone", (d) => { d.areas.E08000037.fiveYearGrowthPct = null; }, /E08000037 has no five-year growth/],
       ["needs out of order", (d) => { first(d).primaryNeeds.reverse(); }, /not in order/],
     ];
     for (const [name, plant, expected] of cases) {

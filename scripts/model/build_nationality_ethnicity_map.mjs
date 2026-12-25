@@ -1,8 +1,8 @@
 /**
  * Build nationality-to-ethnicity mapping from Census 2021 TS022.
  *
- * TS022 gives 294 detailed ethnic sub-groups at LA level, including
- * nationality-level categories: Afghan, Albanian, Somali, Eritrean, etc.
+ * TS022 gives 287 detailed ethnic groups at LA level (294 columns less the total
+ * and six subtotals), including nationality-level categories: Afghan, Albanian, Somali, Eritrean, etc.
  *
  * This is the Rosetta Stone for linking Home Office asylum data (which
  * tracks by nationality) to Census ethnic groups (which our projections use).
@@ -94,11 +94,11 @@ const NATIONALITY_COLUMNS = {
 const columnMapping = {};
 for (const [nat, patterns] of Object.entries(NATIONALITY_COLUMNS)) {
   const colIndices = [];
-  for (const pattern of patterns) {
-    for (let i = 3; i < headers.length; i++) {
-      if (headers[i].includes(pattern)) {
-        colIndices.push({ index: i, header: headers[i] });
-      }
+  // One pass per column, not per pattern: "Somalilander" contains "Somali", so a pass per
+  // pattern counted Somalilander, Bangladeshi and Burmese columns twice until 25 Dec 2026.
+  for (let i = 3; i < headers.length; i++) {
+    if (patterns.some((pattern) => headers[i].includes(pattern))) {
+      colIndices.push({ index: i, header: headers[i] });
     }
   }
   if (colIndices.length > 0) {
@@ -235,7 +235,7 @@ for (const m of mapping) {
 const siteOutput = {
   generatedAt: new Date().toISOString(),
   source: "Census 2021 TS022: Ethnic group (detailed) by lower tier local authority",
-  methodology: "Maps Home Office asylum nationality categories to Census 2021 ethnic groups using TS022's 294 detailed sub-categories. Distribution shows what % of each nationality's Census population falls into each broad ethnic group. This is self-identified ethnicity, not nationality of birth (e.g., 'Pakistani' includes UK-born British Pakistanis).",
+  methodology: "Maps Home Office asylum nationality categories to Census 2021 ethnic groups using TS022's 287 detailed groups, summed over the councils in England. Distribution shows what % of each nationality's Census population falls into each broad ethnic group. This is self-identified ethnicity, not nationality of birth (e.g., 'Pakistani' includes UK-born British Pakistanis).",
   caveat: "Census ethnicity is self-identified and includes UK-born descendants, not just recent migrants. The distribution is a proxy for mapping new asylum arrivals to their likely Census ethnic category.",
   nationalityCount: mapping.length,
   mapping

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-14T11:53:24.352Z",
+  "generatedAt": "2026-12-25T03:09:45.909Z",
   "source": "Census 2021 TS022: Ethnic group (detailed) by lower tier local authority",
-  "methodology": "Maps Home Office asylum nationality categories to Census 2021 ethnic groups using TS022's 294 detailed sub-categories. Distribution shows what % of each nationality's Census population falls into each broad ethnic group. This is self-identified ethnicity, not nationality of birth (e.g., 'Pakistani' includes UK-born British Pakistanis).",
+  "methodology": "Maps Home Office asylum nationality categories to Census 2021 ethnic groups using TS022's 287 detailed groups, summed over the councils in England. Distribution shows what % of each nationality's Census population falls into each broad ethnic group. This is self-identified ethnicity, not nationality of birth (e.g., 'Pakistani' includes UK-born British Pakistanis).",
   "caveat": "Census ethnicity is self-identified and includes UK-born descendants, not just recent migrants. The distribution is a proxy for mapping new asylum arrivals to their likely Census ethnic category.",
   "nationalityCount": 27,
   "mapping": [
@@ -123,7 +123,7 @@
     },
     {
       "nationality": "Bangladesh",
-      "censusPopulation": 1263756,
+      "censusPopulation": 631878,
       "primaryEthnicGroup": "asian",
       "primaryGroupPct": 99.6,
       "ethnicDistribution": {
@@ -133,48 +133,46 @@
       "topLAs": [
         {
           "code": "E09000030",
-          "count": 215620
+          "count": 107810
         },
         {
           "code": "E09000025",
-          "count": 111838
+          "count": 55919
         },
         {
           "code": "E08000025",
-          "count": 96802
+          "count": 48401
         },
         {
           "code": "E09000026",
-          "count": 63986
+          "count": 31993
         },
         {
           "code": "E09000002",
-          "count": 44932
+          "count": 22466
         },
         {
           "code": "E08000004",
-          "count": 43662
+          "count": 21831
         },
         {
           "code": "E06000032",
-          "count": 41382
+          "count": 20691
         },
         {
           "code": "E09000007",
-          "count": 28782
+          "count": 14391
         },
         {
           "code": "E08000032",
-          "count": 24888
+          "count": 12444
         },
         {
           "code": "E08000028",
-          "count": 22176
+          "count": 11088
         }
       ],
       "columnsUsed": [
-        "Ethnic group (detailed): Asian, Asian British or Asian Welsh: Bangladeshi, British Bangladeshi",
-        "Ethnic group (detailed): Other ethnic group: Bangladeshi, British Bangladeshi",
         "Ethnic group (detailed): Asian, Asian British or Asian Welsh: Bangladeshi, British Bangladeshi",
         "Ethnic group (detailed): Other ethnic group: Bangladeshi, British Bangladeshi"
       ]
@@ -409,7 +407,7 @@
     },
     {
       "nationality": "Somalia",
-      "censusPopulation": 218029,
+      "censusPopulation": 192282,
       "primaryEthnicGroup": "black",
       "primaryGroupPct": 93.3,
       "ethnicDistribution": {
@@ -419,43 +417,43 @@
       "topLAs": [
         {
           "code": "E08000025",
-          "count": 24092
+          "count": 21584
         },
         {
           "code": "E09000005",
-          "count": 14002
+          "count": 12610
         },
         {
           "code": "E09000009",
-          "count": 12766
+          "count": 10927
         },
         {
           "code": "E06000023",
-          "count": 11010
-        },
-        {
-          "code": "E08000003",
-          "count": 8489
+          "count": 9167
         },
         {
           "code": "E09000010",
-          "count": 8451
+          "count": 8089
         },
         {
-          "code": "E09000030",
-          "count": 8393
+          "code": "E08000003",
+          "count": 7653
         },
         {
           "code": "E09000025",
-          "count": 8366
-        },
-        {
-          "code": "E09000017",
-          "count": 7605
+          "count": 7174
         },
         {
           "code": "E06000016",
-          "count": 7178
+          "count": 6849
+        },
+        {
+          "code": "E09000017",
+          "count": 6735
+        },
+        {
+          "code": "E09000030",
+          "count": 6180
         }
       ],
       "columnsUsed": [
@@ -463,8 +461,6 @@
         "Ethnic group (detailed): Black, Black British, Black Welsh of African background: Somalilander",
         "Ethnic group (detailed): Black, Black British, Black Welsh or Caribbean background: Somali",
         "Ethnic group (detailed): Other ethnic group: Somali",
-        "Ethnic group (detailed): Other ethnic group: Somalilander",
-        "Ethnic group (detailed): Black, Black British, Black Welsh of African background: Somalilander",
         "Ethnic group (detailed): Other ethnic group: Somalilander"
       ]
     },
@@ -1257,61 +1253,6 @@
       ]
     },
     {
-      "nationality": "Myanmar",
-      "censusPopulation": 14670,
-      "primaryEthnicGroup": "asian",
-      "primaryGroupPct": 100,
-      "ethnicDistribution": {
-        "asian": 100
-      },
-      "topLAs": [
-        {
-          "code": "E09000018",
-          "count": 1046
-        },
-        {
-          "code": "E08000019",
-          "count": 564
-        },
-        {
-          "code": "E09000003",
-          "count": 496
-        },
-        {
-          "code": "E09000031",
-          "count": 432
-        },
-        {
-          "code": "E09000009",
-          "count": 402
-        },
-        {
-          "code": "E09000008",
-          "count": 380
-        },
-        {
-          "code": "E08000003",
-          "count": 328
-        },
-        {
-          "code": "E09000017",
-          "count": 326
-        },
-        {
-          "code": "E09000025",
-          "count": 312
-        },
-        {
-          "code": "E09000005",
-          "count": 268
-        }
-      ],
-      "columnsUsed": [
-        "Ethnic group (detailed): Asian, Asian British or Asian Welsh: Myanmar or Burmese",
-        "Ethnic group (detailed): Asian, Asian British or Asian Welsh: Myanmar or Burmese"
-      ]
-    },
-    {
       "nationality": "Malaysia",
       "censusPopulation": 12409,
       "primaryEthnicGroup": "asian",
@@ -1417,6 +1358,60 @@
       ],
       "columnsUsed": [
         "Ethnic group (detailed): Black, Black British, Black Welsh of African background: Sudanese"
+      ]
+    },
+    {
+      "nationality": "Myanmar",
+      "censusPopulation": 7335,
+      "primaryEthnicGroup": "asian",
+      "primaryGroupPct": 100,
+      "ethnicDistribution": {
+        "asian": 100
+      },
+      "topLAs": [
+        {
+          "code": "E09000018",
+          "count": 523
+        },
+        {
+          "code": "E08000019",
+          "count": 282
+        },
+        {
+          "code": "E09000003",
+          "count": 248
+        },
+        {
+          "code": "E09000031",
+          "count": 216
+        },
+        {
+          "code": "E09000009",
+          "count": 201
+        },
+        {
+          "code": "E09000008",
+          "count": 190
+        },
+        {
+          "code": "E08000003",
+          "count": 164
+        },
+        {
+          "code": "E09000017",
+          "count": 163
+        },
+        {
+          "code": "E09000025",
+          "count": 156
+        },
+        {
+          "code": "E09000005",
+          "count": 134
+        }
+      ],
+      "columnsUsed": [
+        "Ethnic group (detailed): Asian, Asian British or Asian Welsh: Myanmar or Burmese"
       ]
     },
     {

@@ -131,7 +131,7 @@ export async function annotate({ root = process.cwd(), write = false } = {}) {
     from: published.sha256,
     sha256: sha(next),
     adds: "areas.<code>.withheldYears, areas.<code>.withheldBecause, withholding, knownLimitations entry other_group_carry_forward",
-    replaces: `areas.<code>.annualChangePp, recomputed from the file's own shares; the run's values are in ${REPLACED}`,
+    replaces: `areas.<code>.annualChangePp, recomputed from the file's own Census counts; the run's values are in ${REPLACED}`,
     councilsWithheldByYear: data.withholding.councilsWithheldByYear,
   });
   writeFileSync(path.join(root, RECORD), JSON.stringify(record, null, 2) + "\n", "utf8");

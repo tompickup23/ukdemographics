@@ -16,7 +16,12 @@ What each figure counts:
                      all pupils on roll in those schools. Replaces ehcpRatePer10k, which
                      divided the same count by the whole Census 2021 population of every
                      age, a denominator DfE does not use.
-  fiveYearGrowthPct  change in ehcpPupils over five academic years, same table.
+  fiveYearGrowthPct  change in ehcpPupils over five academic years, same table. The two years
+                     are matched on the ONS area code, and where a council's code changed
+                     between them, on DfE's own local authority number. Matching on the code
+                     alone lost Buckinghamshire, Gateshead, North Yorkshire, Northumberland
+                     and Somerset, which DfE lists under an old code in 2020/21 and a new one
+                     in 2025/26 (corrected 25 December 2026).
   primaryNeeds,      pupils with an EHC plan by primary type of need, as a share of all
   asdPrevalencePct   pupils with an EHC plan in the same table. That table covers
                      state-funded and non-maintained special schools only, so its base is
@@ -159,6 +164,15 @@ def main() -> None:
     if int(now[:4]) - int(then[:4]) != 5:
         fail(f"growth periods {then_label} and {now_label} are not five years apart")
 
+    # The earlier year by DfE's local authority number, for councils whose ONS code changed.
+    # A council that split (Cumbria, Northamptonshire) got new numbers, so it finds no row here
+    # and keeps no five-year figure.
+    then_by_number = {}
+    for (code, period, provision), (loc, n, _) in by.items():
+        if period == then and loc["level"] == "LA" and provision == "Education, health and care plan":
+            then_by_number.setdefault(loc["oldCode"], []).append((code, n))
+    recoded = []
+
     # Primary need among pupils with an EHC plan, latest year.
     need_count_id = nm.indicator("Count of pupils")
     needs = {}
@@ -188,7 +202,14 @@ def main() -> None:
         loc, ehcp, ehcp_pct = by.get((code, now, "Education, health and care plan"), (None, None, None))
         if loc is None or ehcp is None:
             return None
-        _, prior, _ = by.get((code, then, "Education, health and care plan"), (None, None, None))
+        prior_loc, prior, _ = by.get((code, then, "Education, health and care plan"), (None, None, None))
+        if prior_loc is None and loc["level"] == "LA":
+            earlier = then_by_number.get(loc["oldCode"], [])
+            if len(earlier) > 1:
+                fail(f"DfE number {loc['oldCode']} has {len(earlier)} rows in {then_label}")
+            if earlier:
+                was, prior = earlier[0]
+                recoded.append({"areaName": loc["label"], "dfeNumber": loc["oldCode"], "code": code, "codeFiveYearsEarlier": was})
         _, pupils, _ = by.get((code, now, "Total"), (None, None, None))
         top, asd = need_profile(code)
         return {
@@ -241,7 +262,8 @@ def main() -> None:
         "methodology": (
             f"Pupils with an EHC plan and DfE's percentage of pupils, all schools, {now_label}, from the "
             f"provision data set (school type, phase and hospital school totals). Five-year growth compares "
-            f"{now_label} with {then_label} in the same data set. Primary need is the share of pupils with an "
+            f"{now_label} with {then_label} in the same data set, matched on DfE's local authority number for the "
+            f"{len(recoded)} councils whose ONS area code changed between the two years. Primary need is the share of pupils with an "
             "EHC plan in each primary type of need, from the ethnicity data set at its ethnicity and phase "
             "totals, which covers state-funded and non-maintained special schools only."
         ),
@@ -252,6 +274,7 @@ def main() -> None:
             "share of pupils with an EHC plan whose primary need is autism, not a prevalence in the population. "
             "Rising numbers may reflect identification, diagnosis and parental awareness as well as need."
         ),
+        "codeChanges": sorted(recoded, key=lambda r: r["areaName"]),
         "england": england,
         "areas": areas,
     }
