@@ -64,8 +64,9 @@ test.describe("council lists", () => {
       // One table row per council row of the CSV (the first CSV row is England and Wales).
       expect(shown.length).toBe(csv.length - 2);
       expect(shown).toEqual([...shown].sort((a, b) => a.localeCompare(b)));
-      // No sort control anywhere on the page.
-      await expect(page.locator("[data-sort], [aria-sort], button:has-text('Sort')")).toHaveCount(0);
+      // It opens A to Z whatever the control offers.
+      await expect(page.getByLabel("Order")).toHaveValue("");
+      await expect(page.locator("[aria-sort]")).toHaveCount(0);
     });
 
     test(`works with no script on ${list.path}`, async ({ browser, baseURL }) => {
@@ -80,6 +81,62 @@ test.describe("council lists", () => {
       await context.close();
     });
   }
+
+  // R631, 25 December 2026. Expected orders are worked from the CSV, not from the page's own attributes.
+  const ORDERS = [
+    { list: 0, key: "population", col: "population" },
+    { list: 1, key: "year", col: /^change_mid_2\d+_to_mid_\d+_pct$/, pick: 0 },
+    { list: 1, key: "span", col: /^change_mid_2\d+_to_mid_\d+_pct$/, pick: 1 },
+    { list: 2, key: "density", col: "people_per_sq_km" },
+    { list: 3, key: "median-age", col: "median_age" },
+  ];
+  for (const o of ORDERS) {
+    test(`orders ${LISTS[o.list].path} by ${o.key}, both ways, equal figures A to Z`, async ({ page, request }) => {
+      const { path, csv } = LISTS[o.list];
+      const lines = (await (await request.get(csv)).text()).trim().split("\n").map((l) => (l.match(/("([^"]|"")*"|[^,]*)(,|$)/g) ?? []).map((f) => f.replace(/,$/, "").replace(/^"|"$/g, "")));
+      const columns = lines[0].flatMap((h, i) => ((typeof o.col === "string" ? h === o.col : o.col.test(h)) ? [i] : []));
+      const column = columns[o.pick ?? 0];
+      const councils = lines.slice(2).map((l) => ({ name: l[1], v: Number(l[column]) }));
+      expect(councils.every((c) => Number.isFinite(c.v))).toBe(true);
+      await page.goto(path);
+      const before = await names(page);
+      for (const [way, sign] of [["high", -1], ["low", 1]] as const) {
+        await page.getByLabel("Order").selectOption(`${o.key}-${way}`);
+        const expected = [...councils].sort((a, b) => sign * (a.v - b.v) || a.name.localeCompare(b.name)).map((c) => c.name);
+        expect(await names(page)).toEqual(expected);
+        await expect(page.locator("[aria-sort]")).toHaveCount(1);
+        await expect(page.locator("[aria-sort]")).toHaveAttribute("aria-sort", way === "high" ? "descending" : "ascending");
+        await expect(page.locator("[data-cl-status]")).toContainText(way === "high" ? "high to low" : "low to high");
+        await expect(page).toHaveURL(new RegExp(`\\?order=${o.key}-${way}$`));
+      }
+      expect(await overflow(page)).toBeLessThanOrEqual(2);
+      const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+      expect(axe.violations.map((v) => v.id)).toEqual([]);
+      await page.getByLabel("Order").selectOption("");
+      expect(await names(page)).toEqual(before);
+      await expect(page.locator("[aria-sort]")).toHaveCount(0);
+      await expect(page).toHaveURL(new RegExp(`${path}$`));
+    });
+  }
+
+  test("orders within a region, from the address, and ignores an order it does not offer", async ({ page }) => {
+    await page.goto("/population/by-council/?region=wales&order=population-high");
+    await expect(page.getByLabel("Order")).toHaveValue("population-high");
+    await expect(page.getByLabel("Region")).toHaveValue("Wales");
+    const welsh = await names(page);
+    expect(welsh[0]).toBe("Cardiff");
+    const figures = (await page.locator(".cl-table tbody tr:visible td:last-child").allInnerTexts()).map((t) => Number(t.replace(/,/g, "")));
+    expect(figures).toEqual([...figures].sort((a, b) => b - a));
+    await page.getByLabel("Region").selectOption("");
+    await expect(page).toHaveURL(/\?order=population-high$/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/population\/by-council\/$/);
+    for (const value of ["density-high", "nowhere", "%3Cscript%3E", ""]) {
+      await page.goto(`/population/by-council/?order=${value}`);
+      await expect(page.getByLabel("Order")).toHaveValue("");
+      const shown = await names(page);
+      expect(shown).toEqual([...shown].sort((a, b) => a.localeCompare(b)));
+    }
+  });
 
   test("filters by region and by name, keeping A to Z order", async ({ page }) => {
     await page.goto("/population/by-council/");

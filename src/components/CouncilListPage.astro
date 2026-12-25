@@ -2,14 +2,16 @@
 /**
  * One council list page (register row R632): every council in England and Wales for one
  * measure, A to Z by name, from src/lib/council-lists.ts. The table is complete with no
- * script; a small inline script adds a region filter and a name filter, which hide rows
- * and never reorder them. Nothing on the page orders councils by a value (R631 working
- * decision, 14 December 2026) and there is no sort control.
+ * script; a small inline script adds a region filter and a name filter, which hide rows.
+ * On the lists in SORTABLE_LISTS (R631, 25 December 2026) it also adds an Order control:
+ * A to Z, or the list's measure high to low or low to high. Councils whose shown figures
+ * are equal stay A to Z, and no position is numbered. Life expectancy has no control.
  *
  * ?region=<slug, code or name> sets the region filter on load when the value is one of the
  * filter's options (LIST_REGION_OPTIONS) and is ignored otherwise; changing the region
  * writes it back with history.replaceState. The canonical URL carries no parameter, and
- * with no script every council is shown whatever the address says.
+ * with no script every council is shown whatever the address says. ?order=<measure>-high
+ * or <measure>-low works the same way on a list with the control.
  */
 import DatasetHub from "./DatasetHub.astro";
 import DistributionChart from "./DistributionChart.astro";
@@ -22,6 +24,8 @@ const spec = LISTS[Astro.props.list];
 const url = buildAbsoluteUrl(spec.path);
 const description = fitDescription(spec.descriptionParts);
 const citation = `UK Demographics (${spec.publishedIso.slice(0, 4)}) ${spec.heading}. Data: ${spec.source}. Available at: ${url} (Accessed: [date]).`;
+const sorts = spec.sorts ?? [];
+const sortAttrs = (code: string) => Object.fromEntries(sorts.map((s) => [`data-sort-${s.key}`, s.value(code)]));
 const others = LIST_KEYS.filter((k) => k !== spec.key).map((k) => LISTS[k]);
 
 const crumbs = [
@@ -105,7 +109,7 @@ const structuredData: StructuredDataNode[] = [
     />
   ))}
 
-  <h2 id="every-council">Every council, A to Z</h2>
+  <h2 id="every-council">{sorts.length ? "Every council" : "Every council, A to Z"}</h2>
   <p class="cl-national" data-national>{spec.nationalSentence}</p>
   <p class="ds-intro">
     Each council's name opens its profile{spec.key === "change" ? ", and the line beneath it opens its births, deaths and migration for every year" : ""}.
@@ -124,22 +128,34 @@ const structuredData: StructuredDataNode[] = [
       <label for={`${spec.key}-name`}>Council name</label>
       <input id={`${spec.key}-name`} type="search" autocomplete="off" data-cl-name />
     </div>
+    {sorts.length > 0 && (
+      <div class="cl-field">
+        <label for={`${spec.key}-order`}>Order</label>
+        <select id={`${spec.key}-order`} data-cl-order>
+          <option value="">Council name, A to Z</option>
+          {sorts.flatMap((s) => [
+            <option value={`${s.key}-high`} data-key={s.key} data-column={s.column}>{s.label}, high to low</option>,
+            <option value={`${s.key}-low`} data-key={s.key} data-column={s.column}>{s.label}, low to high</option>
+          ])}
+        </select>
+      </div>
+    )}
     <p class="cl-status" role="status" aria-live="polite" data-cl-status></p>
   </form>
 
   <div class="ds-scroll" tabindex="0" role="region" aria-label={`${spec.heading}, table`}>
     <table class="ds-table cl-table" data-cl-table>
-      <caption>{spec.heading}, every council A to Z. {spec.source}.</caption>
+      <caption>{spec.heading}, every council{sorts.length ? "" : " A to Z"}. {spec.source}.</caption>
       <thead>
         <tr>
           <th scope="col">Local authority</th>
           <th scope="col" class="cl-region-col">Region</th>
-          {spec.columns.map((c) => <th scope="col">{c}</th>)}
+          {spec.columns.map((c, i) => <th scope="col" data-cl-column={sorts.length ? i : undefined}>{c}</th>)}
         </tr>
       </thead>
       <tbody>
         {LIST_COUNCILS.map((c) => (
-          <tr data-region={c.region} data-name={c.name.toLowerCase()} data-code={c.code}>
+          <tr data-region={c.region} data-name={c.name.toLowerCase()} data-code={c.code} {...sortAttrs(c.code)}>
             <th scope="row">
               <span class="cl-links">
                 <a class="cl-name" href={c.href}>{c.name}</a>
@@ -178,8 +194,9 @@ const structuredData: StructuredDataNode[] = [
     if (!form || !table) return;
     var region = form.querySelector("[data-cl-region]");
     var name = form.querySelector("[data-cl-name]");
+    var order = form.querySelector("[data-cl-order]"); // only on a list that can be ordered
     var status = form.querySelector("[data-cl-status]");
-    var rows = table.querySelectorAll("tbody tr");
+    var rows = Array.from(table.querySelectorAll("tbody tr")); // A to Z, as built
     form.hidden = false;
     form.addEventListener("submit", function (e) { e.preventDefault(); });
     function apply() {
@@ -192,9 +209,31 @@ const structuredData: StructuredDataNode[] = [
         row.hidden = !ok;
         if (ok) shown++;
       }
-      status.textContent = r || typed
-        ? "Showing " + shown + " of " + rows.length + " councils, A to Z." + (shown === 0 ? " No council matches: clear the name or choose another region." : "")
-        : "";
+      var by = order && order.value ? order.options[order.selectedIndex].text : "";
+      var text = r || typed ? "Showing " + shown + " of " + rows.length + " councils" + (by ? "." : ", A to Z.") : "";
+      if (r || typed) text += shown === 0 ? " No council matches: clear the name or choose another region." : "";
+      if (by) text += (text ? " " : "") + "Order: " + by + ". Councils with the same figure are A to Z.";
+      status.textContent = text;
+    }
+    // Moves the rows; the filter's hidden rows move with them. Equal figures keep A to Z.
+    function arrange() {
+      if (!order) return;
+      var chosen = order.options[order.selectedIndex];
+      var list = rows;
+      if (chosen.value) {
+        var attr = "data-sort-" + chosen.getAttribute("data-key");
+        var sign = /-high$/.test(chosen.value) ? -1 : 1;
+        var keyed = rows.map(function (row, i) { return { row: row, i: i, v: Number(row.getAttribute(attr)) }; });
+        list = keyed.sort((a, b) => sign * (a.v-b.v) || a.i-b.i).map(function (k) { return k.row; });
+      }
+      var all = document.createDocumentFragment();
+      list.forEach(function (row) { all.appendChild(row); });
+      table.tBodies[0].appendChild(all);
+      table.querySelectorAll("[data-cl-column]").forEach(function (th) {
+        if (chosen.value && th.getAttribute("data-cl-column") === chosen.getAttribute("data-column")) {
+          th.setAttribute("aria-sort", /-high$/.test(chosen.value) ? "descending" : "ascending");
+        } else th.removeAttribute("aria-sort");
+      });
     }
     // ?region= on load: the option's slug, ONS code or name, any case; anything else is ignored.
     var wanted = "";
@@ -208,16 +247,26 @@ const structuredData: StructuredDataNode[] = [
         }
       }
     }
+    // ?order= on load, on a list with the control: one of its values, or ignored.
+    if (order) {
+      var asked = "";
+      try { asked = new URLSearchParams(location.search).get("order") || ""; } catch (e) {}
+      for (var k = 1; k < order.options.length; k++) {
+        if (order.options[k].value === asked) { order.value = asked; arrange(); break; }
+      }
+    }
     function remember() {
       if (!window.history || !history.replaceState) return;
       var params = new URLSearchParams(location.search);
       var chosen = region.options[region.selectedIndex];
       var slug = chosen && chosen.value ? chosen.getAttribute("data-slug") : "";
       if (slug) params.set("region", slug); else params.delete("region");
+      if (order) { if (order.value) params.set("order", order.value); else params.delete("order"); }
       var q = params.toString();
       history.replaceState(history.state, "", location.pathname + (q ? "?" + q : "") + location.hash);
     }
     region.addEventListener("change", function () { apply(); remember(); });
+    if (order) order.addEventListener("change", function () { arrange(); apply(); remember(); });
     name.addEventListener("input", apply);
     apply();
   })();

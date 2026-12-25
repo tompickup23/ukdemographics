@@ -46,6 +46,14 @@ test.describe("life expectancy", () => {
     await axe(page);
   });
 
+  test("the list has no order control and ignores ?order=", async ({ page }) => {
+    await page.goto(`${LIST}?order=population-high`);
+    await expect(page.locator("[data-cl-filter]")).toBeVisible();
+    await expect(page.locator("[data-cl-order], [aria-sort]")).toHaveCount(0);
+    const names = await page.locator(".cl-table tbody tr:visible th a.cl-name").allInnerTexts();
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+  });
+
   test("the list's region filter keeps A to Z order", async ({ page }) => {
     await page.goto(`${LIST}?region=wales`);
     await expect(page.getByLabel("Region")).toHaveValue("Wales");

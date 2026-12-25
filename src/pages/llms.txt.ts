@@ -58,7 +58,7 @@ Observed figures (ONS, DfE, DWP, Home Office, DHSC) and projections are labelled
 
 - [Download the data](${SITE_URL}/data/): CSV of ONS mid-year estimates and Census ethnic group counts by place, with a sources file; for Scotland's and Northern Ireland's councils, the estimates and age bands only
 - Every council in England and Wales on one page, each with a CSV: [births by mother's country of birth](${SITE_URL}${BIRTHS_HUB_PATH}) (ONS) and [tenure by ethnic group](${SITE_URL}${TENURE_HUB_PATH}) (Census 2021)
-- Every council in England and Wales on one measure, A to Z with its region, a chart of how many councils fall in each range and a CSV, from the ONS mid-year estimates: ${LIST_KEYS.filter((k) => LISTS[k].family === "mye").map((k) => `[${LISTS[k].heading.charAt(0).toLowerCase()}${LISTS[k].heading.slice(1)}](${SITE_URL}${LISTS[k].path})`).join(", ")}
+- Every council in England and Wales on one measure, A to Z with its region and an order control, a chart of how many councils fall in each range and a CSV, from the ONS mid-year estimates: ${LIST_KEYS.filter((k) => LISTS[k].family === "mye").map((k) => `[${LISTS[k].heading.charAt(0).toLowerCase()}${LISTS[k].heading.slice(1)}](${SITE_URL}${LISTS[k].path})`).join(", ")}
 - [${LISTS.lifeExpectancy.heading}](${SITE_URL}${LISTS.lifeExpectancy.path}): life expectancy at birth and at 65 for males and females in every council in England and Wales, A to Z with ONS's 95% intervals and a CSV, ${LISTS.lifeExpectancy.fromWords} (${LISTS.lifeExpectancy.source})
 - [Methodology](${SITE_URL}/methodology/): projection model, inputs and limitations
 - [Sources](${SITE_URL}/sources/): primary datasets
