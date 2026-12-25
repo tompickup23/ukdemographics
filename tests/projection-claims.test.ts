@@ -251,8 +251,7 @@ describe("projection figures ledger: a field the candidate did not write is not 
   it("does not report religion or the cohort-component endpoint as carried: their inputs are independent of the run", () => {
     const cand = rerun();
     expect(carriedField(model, cand, claims.find((c) => c.quote === "The cohort-component model gives 55.8% for 2051.")!.derivation!)).toBeNull();
-    const religion = claims.find((c) => c.derivation?.rule === "religionCrossingDecade")!;
-    expect(carriedField(model, cand, religion.derivation!)).toBeNull();
+    expect(carriedField(model, cand, { rule: "religionCrossingDecade", area: "E08000025", religion: "Muslim", end: "from" })).toBeNull();
     expect(carriedField(model, cand, { rule: "areaValue", area: "E08000025", path: ["religion", "2051", "Muslim"] })).toBeNull();
   });
 
