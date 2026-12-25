@@ -131,8 +131,9 @@ const AGES = base2021.ages;
 // moves. The new basis is also near-unbiased (+0.05pp against +1.70pp), which is
 // what makes the symmetric +/- interval defensible; see the bias warning in
 // validate_backcast.mjs. The withdrawn "beats NEWETHPOP by 33%" comparison has
-// been removed: NEWETHPOP's genuine out-of-sample error is 3.95pp over 296
-// areas, not the 2.58pp that head-to-head used.
+// been removed, and so has the 3.95pp that replaced its 2.58pp: like for like,
+// NEWETHPOP's error is 1.73 points over 316 areas, on a wider group than White
+// British alone, so it is not set beside this model's.
 // Additional uncertainty for small populations: 0.25 / sqrt(pop)
 // Horizon scaling: σ_t = σ_base * sqrt(t/10) (uncertainty compounds over time)
 const CCR_SIGMA_BASE = 0.02;

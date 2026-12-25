@@ -198,7 +198,7 @@ export const METHODOLOGY_OPENINGS: Array<[string, RegExp]> = [
   ["estimated", /The bases of \d+ authorities are estimates/],
   ["base2011", /Census 2011 base from DC2101EW/],
   ["successors", /\d+ authorities whose code changed after 2011/],
-  ["dimensions", /91 age groups x 20 ethnic groups/],
+  ["dimensions", /91 age groups x 19 ethnic groups/],
   ["control", /Control totals: /],
   ["byYear", /By year: /],
   ["extension", /After mid-2047 /],

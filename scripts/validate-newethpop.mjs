@@ -3,8 +3,9 @@
  * NEWETHPOP against Census 2021: how far the University of Leeds projection's 2021
  * year missed the share of each council's population in its WBI group.
  *
- * This is this site's own computation from NEWETHPOP's published file. NEWETHPOP did
- * not publish an error against Census 2021.
+ * This is this site's own computation from NEWETHPOP's published file. The Leeds team
+ * compared the projection with the Census for England as a whole (Rees, Norman, Price
+ * and Webb, 2024, Table 1). This scores it council by council.
  *
  * Inputs (held outside git, found through data/model/INPUTS.json and checked by sha256):
  *   newethpop_population_2021  NEWETHPOP, Population2021_LEEDS2.csv (UK Data Service
@@ -288,7 +289,7 @@ function main(argv) {
   }
   const doc = {
     source:
-      "This site's own computation: NEWETHPOP's 2021 projection (University of Leeds, LEEDS2 variant, UK Data Service ReShare 852508) against ONS Census 2021 table TS021. NEWETHPOP did not publish an error against Census 2021.",
+      "This site's own computation: NEWETHPOP's 2021 projection (University of Leeds, LEEDS2 variant, UK Data Service ReShare 852508) against ONS Census 2021 table TS021, council by council. The Leeds team compared the projection with the Census for England as a whole (Rees, Norman, Price and Webb, 2024, Table 1).",
     generated: new Date().toISOString().slice(0, 10),
     script: "scripts/validate-newethpop.mjs",
     inputs: [nepIn.input, tsIn.input].map((i) => ({ id: i.id, title: i.title, publisher: i.publisher, path: i.path, sha256: i.sha256 })),

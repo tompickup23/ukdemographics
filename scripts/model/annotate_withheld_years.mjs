@@ -13,6 +13,10 @@
  * longer matched the file's own 2011 and 2021 shares. The run's values are kept in
  * docs/model/annual-change-replaced.json.
  *
+ * And it corrects one count in the methodology text. The ONS ethnic group variable has
+ * 20 categories, and the run's text called them 20 ethnic groups, but the twentieth is
+ * "Does not apply" and holds nobody. The Census and the model have 19.
+ *
  * publish_v81.mjs runs annotate() after it writes the run's file, so a new publish
  * carries both. It refuses to write unless the file with the added fields taken out and
  * the run's annualChangePp put back serialises to exactly the bytes the publish record
@@ -30,6 +34,8 @@ export const FILE = "src/data/live/ethnic-projections.json";
 export const RECORD = "docs/model/v81-publish-record.json";
 export const LIMITATION_ID = "other_group_carry_forward";
 const STEP = "annotate-withheld-years";
+const GROUPS_IN_RUN_TEXT = "20 ethnic groups";
+const GROUPS_HELD = "19 ethnic groups";
 
 const sha = (text) => createHash("sha256").update(text).digest("hex");
 
@@ -40,13 +46,15 @@ async function rule(root) {
 }
 
 /**
- * The file with every field this step adds taken out. Given the run's annualChangePp values
- * (docs/model/annual-change-replaced.json), it is the file as the run wrote it.
+ * The file with every field this step adds taken out, and the run's own methodology text put
+ * back. Given the run's annualChangePp values (docs/model/annual-change-replaced.json), it is
+ * the file as the run wrote it.
  */
 export function strip(data, replaced = null) {
   const out = { ...data };
   delete out.withholding;
   delete out.annualChange;
+  out.methodology = String(out.methodology).replaceAll(GROUPS_HELD, GROUPS_IN_RUN_TEXT);
   if (Array.isArray(out.knownLimitations)) out.knownLimitations = out.knownLimitations.filter((l) => l.id !== LIMITATION_ID);
   out.areas = {};
   for (const [code, area] of Object.entries(data.areas)) {
@@ -72,6 +80,7 @@ const LIMITATION = {
 /** Annotate a parsed projection file in place of a copy; returns the new object and a count by year. */
 export function annotateData(data, plaus) {
   const out = strip(data);
+  out.methodology = out.methodology.replaceAll(GROUPS_IN_RUN_TEXT, GROUPS_HELD);
   const counts = {};
   for (const [code, area] of Object.entries(out.areas)) {
     area.annualChangePp = annualChangeFor(area);
@@ -131,7 +140,7 @@ export async function annotate({ root = process.cwd(), write = false } = {}) {
     from: published.sha256,
     sha256: sha(next),
     adds: "areas.<code>.withheldYears, areas.<code>.withheldBecause, withholding, knownLimitations entry other_group_carry_forward",
-    replaces: `areas.<code>.annualChangePp, recomputed from the file's own Census counts; the run's values are in ${REPLACED}`,
+    replaces: `areas.<code>.annualChangePp, recomputed from the file's own Census counts; the run's values are in ${REPLACED}. In methodology, "${GROUPS_IN_RUN_TEXT}" to "${GROUPS_HELD}"`,
     councilsWithheldByYear: data.withholding.councilsWithheldByYear,
   });
   writeFileSync(path.join(root, RECORD), JSON.stringify(record, null, 2) + "\n", "utf8");
