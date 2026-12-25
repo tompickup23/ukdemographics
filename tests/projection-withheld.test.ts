@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { plausibleThrough, publishableYears, withheldYearsFor, PROJECTION_YEARS } from "../src/lib/projection-plausibility";
 import { strip, FILE, RECORD, LIMITATION_ID } from "../scripts/model/annotate_withheld_years.mjs";
+import { REPLACED } from "../scripts/model/annual_change.mjs";
 
 const text = readFileSync(FILE, "utf8");
 const data = JSON.parse(text);
@@ -36,10 +37,10 @@ describe("withheld years in ethnic-projections.json", () => {
     expect(data.withholding.councilsWithheldByYear).toEqual({ "2051": 4, "2061": 14 });
   });
 
-  it("adds fields only: the file without the annotation is the run's published file", () => {
+  it("changes nothing else: without the added fields, and with the run's annualChangePp back, it is the run's file", () => {
     const record = JSON.parse(readFileSync(RECORD, "utf8"));
     const published = record.published.find((p: any) => p.path === FILE);
-    const run = JSON.stringify(strip(data), null, 2);
+    const run = JSON.stringify(strip(data, JSON.parse(readFileSync(REPLACED, "utf8")).areas), null, 2);
     expect(createHash("sha256").update(run).digest("hex")).toBe(published.sha256);
     const ann = record.annotations.find((a: any) => a.step === "annotate-withheld-years");
     expect(ann.from).toBe(published.sha256);
