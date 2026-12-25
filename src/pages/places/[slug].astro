@@ -1914,12 +1914,9 @@ const contentsGroups = SECTION_GROUPS
       <div class="data-grid">
         <div class="data-item"><span class="data-label">White British pupils</span><span class="data-value">{school.wbiPupilsPct != null ? `${school.wbiPupilsPct.toFixed(1)}%` : "n/a"}</span></div>
         <div class="data-item"><span class="data-label">Minority pupils</span><span class="data-value" style="color: var(--accent);">{school.minorityPupilsPct?.toFixed(1)}%</span></div>
-        {school.ealDemandGrowthPp != null && (
-          <div class="data-item"><span class="data-label">EAL growth (projected)</span><span class="data-value" style="color: var(--accent-3);">+{school.ealDemandGrowthPp.toFixed(1)}pp</span></div>
-        )}
         <div class="data-item"><span class="data-label">White British gap (school vs population)</span><span class="data-value">{school.wbiGap != null ? `${school.wbiGap.toFixed(1)}pp` : "n/a"}</span></div>
       </div>
-      {school.insight && <p class="section-note">{school.insight}</p>}
+      <p class="section-note">Pupils are from the School Census {school.year} and residents from Census 2021. They are different populations, so the gap is not a projection.</p>
       <SectionDates section="schools" omit={[school.ealDemandGrowthPp == null && "ukd-projection"]} />
     </section>
   )}
