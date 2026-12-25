@@ -26,6 +26,7 @@ const FINDINGS_DIR = join(process.cwd(), "src", "content", "findings");
 interface Finding {
   file: string;
   statValue: string;
+  headline: string;
   haystack: string;
 }
 
@@ -46,6 +47,7 @@ function parseFinding(file: string): Finding {
   return {
     file,
     statValue: field("stat_value"),
+    headline: field("headline"),
     // stat_label is deliberately not in here. It is a caption for the badge, so
     // "WBI 2021->2051" would vouch for a badge year without any prose behind it.
     haystack: [field("headline"), field("summary"), body].join("\n")
@@ -92,6 +94,12 @@ describe("findings badge integrity", () => {
   it.each(findings.map((f) => [f.file, f] as const))(
     "%s: every number in stat_value appears in the headline, summary or body",
     (_file, finding) => {
+      // A withdrawn finding has no figure left for its badge. The badge is the word, and the
+      // headline has to say the same thing.
+      if (finding.statValue === "Withdrawn") {
+        expect(finding.headline, finding.file).toMatch(/\bis withdrawn$/);
+        return;
+      }
       const tokens = numberTokens(finding.statValue);
       expect(tokens.length, `${finding.file}: stat_value "${finding.statValue}" has no number`).toBeGreaterThan(0);
       const missing = tokens.filter((t) => !tokenAppears(t, finding.haystack));

@@ -364,13 +364,9 @@ describe("projected crossings in every finding", () => {
     "i",
   );
 
-  // Years another publisher gives for its own projection are quoted as theirs.
-  const otherPublishers = [/a 2025 report for CHSS that projects a White British minority by 2063 \(Goodwin, 2025\)/];
-
   it("names no single year between projection decades", () => {
     for (const f of files) {
-      let raw = fs.readFileSync(path.resolve("src/content/findings", f), "utf8");
-      for (const q of otherPublishers) raw = raw.replace(q, "");
+      const raw = fs.readFileSync(path.resolve("src/content/findings", f), "utf8");
       const text = prose(raw.replace(/^---[\s\S]*?\n---/, (fm) => fm.replace(/^(?!(headline|summary|stat_value):).*$/gm, "")));
       expect(text, f).not.toMatch(crossing);
       expect(text, f).not.toMatch(/(middle|mid|early|late)[- ](of )?the 20[3-6]0s/i);
@@ -402,8 +398,7 @@ describe("projected crossings in every finding", () => {
   it("names a single year between projection decades in a correction only when reporting what was said", () => {
     const offending: string[] = [];
     for (const f of files) {
-      let raw = fs.readFileSync(path.resolve("src/content/findings", f), "utf8");
-      for (const q of otherPublishers) raw = raw.replace(q, "");
+      const raw = fs.readFileSync(path.resolve("src/content/findings", f), "utf8");
       for (const sentence of correctionSentences(raw)) {
         const at = yearPatterns.map((re) => sentence.search(re)).filter((i) => i >= 0);
         if (at.length === 0) continue;

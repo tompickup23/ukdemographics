@@ -1,7 +1,7 @@
 ---
 headline: "87 local authorities projected minority White British by 2051"
 date: "2026-04-14"
-updated: "{{v81-publish-date}}"
+updated: "2026-12-25"
 model_version: "v8.1"
 category: demographics
 stat_value: "87"
@@ -11,6 +11,15 @@ source_url: "https://www.ons.gov.uk/census"
 source_label: "Census 2021 + Hamilton-Perry v8.1 projection model"
 summary: "87 local authorities in England and Wales are projected below 50% White British by 2051 on model v8.1. 58 of those had a White British majority at the 2021 Census."
 ---
+
+> **Correction, 25 December 2026.** The piece gave a White British crude fertility
+> rate of 1.31 as a driver of the projection. That rate is
+> [withdrawn](/findings/fertility-rate-reality-check/): it divided births counted by
+> the baby's ethnic group by women counted by their own, and the model never used it.
+> Two comparisons also set different sets of councils side by side without saying so:
+> the 64 councils for 2041 count four that the 87 for 2051 leaves out, and the
+> national share for 2021 covers 318 councils against 314 for 2051. The like for like
+> figures are now given beside them. No projected figure changes.
 
 > **Correction, {{v81-publish-date}}.** Model v8.1 replaces model v8.0 and
 > projects every council in England and Wales from one run; until now 49
@@ -61,7 +70,8 @@ summary: "87 local authorities in England and Wales are projected below 50% Whit
 
 **87 councils. Minority White British by 2051.**
 
-64 by 2041. 87 by 2051. These are not forecasts. They are Hamilton-Perry
+64 by 2041. 87 by 2051. The 64 includes Barnet, Enfield, Hackney and Haringey, whose
+2051 figures are withheld and left out of the 87; without them it is 60. These are not forecasts. They are Hamilton-Perry
 projections extrapolating Census 2011-to-2021 cohort change ratios forward, held
 by age and sex to this site's control totals, built from ONS and Welsh Government
 estimates and projections. Projecting 2021 from 2011 with the same method, the
@@ -106,7 +116,8 @@ the threshold years ago.
 **The national picture.** England and Wales White British share: 74.4% (Census
 2021, ONS TS021). This site's own weighting gives the same 74.4% across all 318
 areas in the dataset, and **57.8% by 2051** across the 314 areas where 2051 is
-publishable, which is the figure the homepage carries. Every one of them now
+publishable, which is the figure the homepage carries. Those 314 areas were 75.3%
+White British in 2021. Every one of them now
 comes from one run of model v8.1; until {{v81-publish-date}} the figure blended
 that model with an earlier run for 49 councils. The cohort-component model, which
 assumes ethnic fertility rates converge partway to the national mean, gives 54.4%
@@ -117,7 +128,8 @@ piece previously said they agreed to within half a point and called that a check
 on the recalibration; that agreement came from a cohort-component run with an
 error in it, and it does not hold on the corrected run.
 
-Three things drive it. Fertility: White British crude fertility rate 1.31, below replacement. Age
+Three things drive it. Births: the model carries forward the number of young
+children per woman that each group had in the Census. Age
 structure: the White British population is older, dying faster than it replaces
 itself. Migration: selective out-migration of White British to surrounding areas,
 combined with international in-migration to cities.
@@ -133,7 +145,7 @@ withheld: Barnet, Enfield, Hackney and Haringey. Those four do not appear in the
 
 The data is on every place page on this site. Search your area.
 
-**Source:** Census 2021 custom dataset (20 ethnic groups, direct observations).
+**Source:** Census 2021 custom dataset (19 ethnic groups, direct observations).
 Hamilton-Perry v8.1 single-year CCR model for all 318 councils in England and
 Wales, Census 2011 DC2101EW base, held by age and sex to this site's control
 totals from ONS and Welsh Government estimates and projections. Ratios shrunk

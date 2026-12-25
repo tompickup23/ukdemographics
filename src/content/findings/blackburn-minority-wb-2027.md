@@ -1,7 +1,7 @@
 ---
 headline: "Blackburn projected minority White British by 2031. Pendle and Preston follow by 2041."
 date: "2026-04-14"
-updated: "{{v81-publish-date}}"
+updated: "2026-12-25"
 model_version: "v8.1"
 category: demographics
 stat_value: "2031"
@@ -11,6 +11,12 @@ source_url: "https://www.ons.gov.uk/census"
 source_label: "Census 2021 + Hamilton-Perry v8.1"
 summary: "Blackburn with Darwen: 56.9% White British in 2021, projected below half by 2031. Pendle and Preston follow by 2041; Burnley between 2051 and 2061."
 ---
+
+> **Correction, 25 December 2026.** The piece said the four towns share the same
+> deprivation. They do not. On the average score of the English indices of deprivation
+> 2025, Burnley ranks 3rd of 296 councils, Blackburn with Darwen 10th, Pendle 15th
+> and Preston 50th (MHCLG, File 10, local authority district summaries). The words
+> are removed. No projected figure changes.
 
 > **Correction, {{v81-publish-date}}.** The headline said three more Lancashire
 > towns follow Blackburn with Darwen below half White British by 2051. Model
@@ -68,7 +74,7 @@ Blackburn is not alone in Lancashire.
 
 Burnley is the closest call. The projection for 2051 is 51.2%, just above half, and 41.5% for 2061. This site gives no range after 2041, because the back-test measured one decade. For 2041 the projection is 60.9%, and its range of 55.7% to 66.1% assumes the error grows in a straight line with the years projected. The cohort-component model gives 55.8% for 2051. Hyndburn is on the same course: 79.6% White British in 2021, projected 54.3% in 2051 and below half between 2051 and 2061.
 
-Four Lancashire mill towns. Same industry. Same deprivation. Same trajectory. Different timelines.
+Four Lancashire mill towns. Same industry. Same trajectory. Different timelines.
 
 Blackburn gets there first because it started from a lower base (56.9% vs Burnley's 77.9%) and has a larger established South Asian community driving higher cohort change ratios. The dynamics are identical. Only the speed differs.
 

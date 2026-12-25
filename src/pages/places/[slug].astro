@@ -606,7 +606,7 @@ const SECTION_GROUPS: Array<{ title: string; items: Array<{ id: string; label: s
   { title: "Composition", items: [
     { id: "map", label: "Map" },
     { id: "ethnic-composition", label: "Ethnic trajectory" },
-    { id: "shift-share", label: "What is driving change" },
+    { id: "shift-share", label: "Components of change" },
     { id: "diversity", label: "Diversity index" },
     { id: "religion", label: "Religion" },
     { id: "nativity", label: "Country of birth" },
@@ -1023,7 +1023,7 @@ const contentsGroups = SECTION_GROUPS
   <!-- Shift-share, visual decomposition -->
   {shiftShareData && typeof shiftShareData.totalChangePp === 'number' && typeof shiftShareData.nationalEffectPp === 'number' && typeof shiftShareData.structuralEffectPp === 'number' && typeof shiftShareData.localEffectPp === 'number' && (
     <section class="section" id="shift-share">
-      <h2>What&rsquo;s driving change</h2>
+      <h2>Components of change, 2011 to 2021</h2>
       <p class="section-desc">
         This descriptive calculation splits the change in White British share into national trend,
         composition adjustment and a local residual. It does not measure age or migration effects.

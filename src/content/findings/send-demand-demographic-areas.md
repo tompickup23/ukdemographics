@@ -1,7 +1,7 @@
 ---
 headline: "Pupils with an EHC plan rose 65% in five years in England, with no link to demographic change"
 date: "2026-04-10"
-updated: "2026-10-14"
+updated: "2026-12-25"
 category: send
 stat_value: "+65.4%"
 stat_label: "Pupils with an EHC plan, England, 2020/21 to 2025/26"
@@ -10,6 +10,14 @@ source_url: "https://explore-education-statistics.service.gov.uk/find-statistics
 source_label: "DfE Special educational needs in England, 2025/26"
 summary: "Corrected 12 October 2026. Pupils with an EHC plan in England rose by 65.4% in five years, from 325,618 to 538,547. This piece originally said 42% across 25 areas, on figures that could not be traced to DfE's tables. On the published figures, growth does not follow the pace of demographic change."
 ---
+
+> **Correction, 25 December 2026.** The comparison with demographic change left out
+> five councils that have both figures: Buckinghamshire, Gateshead, North Yorkshire,
+> Northumberland and Somerset. The Department for Education (DfE) lists each of them
+> under one area code in 2020/21 and another in 2025/26, and this site had matched the
+> two years on the code alone. They are now matched on DfE's own council number. The
+> comparison covers 128 authorities, not 123, and the rank correlation is **-0.02**,
+> not -0.05. The conclusion does not change.
 
 > **Correction, 12 October 2026.** The figures in this piece came from a
 > 25-authority file typed into the site's source by hand in April 2026, with no
@@ -61,9 +69,9 @@ The areas this piece first named:
 - **North Northamptonshire**: no five-year figure, because the council was created in April 2021
 
 Growth is fast almost everywhere, and it does not track demographic change.
-Across the 123 unitary, metropolitan and London authorities with both figures,
+Across the 128 unitary, metropolitan and London authorities with both figures,
 the rank correlation between five-year growth and the 2011 to 2021 change in the
-White British share is -0.05, which is no relationship at all.
+White British share is -0.02, which is no relationship at all.
 
 Rising EHC plan numbers reflect multiple factors: improved identification practices, changing diagnostic thresholds, increased parental awareness, and genuine prevalence changes. Language barriers in areas with higher non-English-speaking populations may also affect identification timing.
 
