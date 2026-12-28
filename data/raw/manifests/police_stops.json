@@ -12,7 +12,7 @@
       "2026-08"
     ],
     "forcesListed": 32,
-    "readAt": "2026-12-21T17:44:44.360Z"
+    "readAt": "2026-12-28T18:48:48.517Z"
   },
   "runs": [
     {
@@ -114,12 +114,32 @@
       "held": 0,
       "failed": [],
       "records_stored": 71907
+    },
+    {
+      "started_at": "2026-12-28T18:48:47.198Z",
+      "user_agent": "ukdemographics-data-fetch",
+      "outcome": "complete",
+      "robots_status": "read",
+      "window": {
+        "months": [
+          "2026-10",
+          "2026-09",
+          "2026-08"
+        ],
+        "forcesListed": 32,
+        "readAt": "2026-12-28T18:48:48.517Z"
+      },
+      "files_listed": 91,
+      "stored": 91,
+      "held": 0,
+      "failed": [],
+      "records_stored": 71907
     }
   ],
   "attempts": [
     {
       "url": "https://data.police.uk/api/crimes-street-dates",
-      "attempted_at": "2026-12-21T17:44:43.970Z",
+      "attempted_at": "2026-12-28T18:48:47.832Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -129,7 +149,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=avon-and-somerset&date=2026-10",
-      "attempted_at": "2026-12-21T17:44:44.368Z",
+      "attempted_at": "2026-12-28T18:48:48.524Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -140,7 +160,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=btp&date=2026-10",
-      "attempted_at": "2026-12-21T17:44:46.143Z",
+      "attempted_at": "2026-12-28T18:48:50.123Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -151,7 +171,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=cambridgeshire&date=2026-10",
-      "attempted_at": "2026-12-21T17:44:50.040Z",
+      "attempted_at": "2026-12-28T18:48:54.292Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -162,7 +182,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=cheshire&date=2026-10",
-      "attempted_at": "2026-12-21T17:44:50.563Z",
+      "attempted_at": "2026-12-28T18:48:55.324Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -173,7 +193,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=city-of-london&date=2026-10",
-      "attempted_at": "2026-12-21T17:44:52.139Z",
+      "attempted_at": "2026-12-28T18:48:56.466Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -184,7 +204,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=cumbria&date=2026-10",
-      "attempted_at": "2026-12-21T17:44:54.287Z",
+      "attempted_at": "2026-12-28T18:48:58.638Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -195,7 +215,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=derbyshire&date=2026-10",
-      "attempted_at": "2026-12-21T17:44:56.132Z",
+      "attempted_at": "2026-12-28T18:49:01.502Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -206,7 +226,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=devon-and-cornwall&date=2026-10",
-      "attempted_at": "2026-12-21T17:44:59.151Z",
+      "attempted_at": "2026-12-28T18:49:03.233Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -217,7 +237,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=dorset&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:00.152Z",
+      "attempted_at": "2026-12-28T18:49:04.446Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -228,7 +248,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=durham&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:03.143Z",
+      "attempted_at": "2026-12-28T18:49:06.699Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -239,7 +259,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=essex&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:04.627Z",
+      "attempted_at": "2026-12-28T18:49:08.930Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -250,7 +270,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=gloucestershire&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:06.145Z",
+      "attempted_at": "2026-12-28T18:49:12.131Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -261,7 +281,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=hertfordshire&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:08.132Z",
+      "attempted_at": "2026-12-28T18:49:12.677Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -272,7 +292,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=humberside&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:11.123Z",
+      "attempted_at": "2026-12-28T18:49:15.539Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -283,7 +303,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=kent&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:12.751Z",
+      "attempted_at": "2026-12-28T18:49:16.959Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -294,7 +314,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=lancashire&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:17.841Z",
+      "attempted_at": "2026-12-28T18:49:18.469Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -305,7 +325,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=leicestershire&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:22.452Z",
+      "attempted_at": "2026-12-28T18:49:24.027Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -316,7 +336,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=merseyside&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:23.635Z",
+      "attempted_at": "2026-12-28T18:49:24.774Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -327,7 +347,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=north-wales&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:24.763Z",
+      "attempted_at": "2026-12-28T18:49:33.550Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -338,7 +358,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=northamptonshire&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:27.235Z",
+      "attempted_at": "2026-12-28T18:49:34.294Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -349,7 +369,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=northumbria&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:29.282Z",
+      "attempted_at": "2026-12-28T18:49:36.182Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -360,7 +380,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=south-yorkshire&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:31.401Z",
+      "attempted_at": "2026-12-28T18:49:38.201Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -371,7 +391,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=staffordshire&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:32.845Z",
+      "attempted_at": "2026-12-28T18:49:39.857Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -382,7 +402,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=surrey&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:35.902Z",
+      "attempted_at": "2026-12-28T18:49:41.702Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -393,7 +413,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=thames-valley&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:37.634Z",
+      "attempted_at": "2026-12-28T18:49:44.440Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -404,7 +424,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=warwickshire&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:42.556Z",
+      "attempted_at": "2026-12-28T18:49:45.715Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -415,7 +435,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=west-mercia&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:42.673Z",
+      "attempted_at": "2026-12-28T18:49:47.744Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -426,7 +446,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=west-yorkshire&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:45.585Z",
+      "attempted_at": "2026-12-28T18:49:49.705Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -437,7 +457,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=wiltshire&date=2026-10",
-      "attempted_at": "2026-12-21T17:45:46.678Z",
+      "attempted_at": "2026-12-28T18:49:55.780Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -448,7 +468,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=avon-and-somerset&date=2026-09",
-      "attempted_at": "2026-12-21T17:45:49.033Z",
+      "attempted_at": "2026-12-28T18:49:56.350Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -459,7 +479,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=btp&date=2026-09",
-      "attempted_at": "2026-12-21T17:45:50.647Z",
+      "attempted_at": "2026-12-28T18:49:59.365Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -470,7 +490,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=cambridgeshire&date=2026-09",
-      "attempted_at": "2026-12-21T17:45:54.302Z",
+      "attempted_at": "2026-12-28T18:50:02.686Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -481,7 +501,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=cheshire&date=2026-09",
-      "attempted_at": "2026-12-21T17:45:55.003Z",
+      "attempted_at": "2026-12-28T18:50:03.457Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -492,7 +512,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=city-of-london&date=2026-09",
-      "attempted_at": "2026-12-21T17:45:56.668Z",
+      "attempted_at": "2026-12-28T18:50:04.851Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -503,7 +523,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=cumbria&date=2026-09",
-      "attempted_at": "2026-12-21T17:45:58.883Z",
+      "attempted_at": "2026-12-28T18:50:07.084Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -514,7 +534,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=derbyshire&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:02.486Z",
+      "attempted_at": "2026-12-28T18:50:09.980Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -525,7 +545,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=devon-and-cornwall&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:03.327Z",
+      "attempted_at": "2026-12-28T18:50:11.710Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -536,7 +556,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=dorset&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:04.652Z",
+      "attempted_at": "2026-12-28T18:50:13.606Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -547,7 +567,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=durham&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:06.874Z",
+      "attempted_at": "2026-12-28T18:50:15.185Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -558,7 +578,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=essex&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:08.926Z",
+      "attempted_at": "2026-12-28T18:50:17.172Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -569,7 +589,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=gloucestershire&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:12.283Z",
+      "attempted_at": "2026-12-28T18:50:21.414Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -580,7 +600,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=hampshire&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:12.646Z",
+      "attempted_at": "2026-12-28T18:50:21.848Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -591,7 +611,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=hertfordshire&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:16.752Z",
+      "attempted_at": "2026-12-28T18:50:26.321Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -602,7 +622,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=humberside&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:16.844Z",
+      "attempted_at": "2026-12-28T18:50:27.976Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -613,7 +633,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=kent&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:19.323Z",
+      "attempted_at": "2026-12-28T18:50:28.933Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -624,7 +644,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=lancashire&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:24.201Z",
+      "attempted_at": "2026-12-28T18:50:30.486Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -635,7 +655,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=leicestershire&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:26.833Z",
+      "attempted_at": "2026-12-28T18:50:34.886Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -646,7 +666,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=merseyside&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:27.697Z",
+      "attempted_at": "2026-12-28T18:50:35.686Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -657,7 +677,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=north-wales&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:28.969Z",
+      "attempted_at": "2026-12-28T18:50:37.090Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -668,7 +688,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=northamptonshire&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:31.832Z",
+      "attempted_at": "2026-12-28T18:50:39.834Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -679,7 +699,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=northumbria&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:33.243Z",
+      "attempted_at": "2026-12-28T18:50:41.693Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -690,7 +710,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=south-yorkshire&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:35.507Z",
+      "attempted_at": "2026-12-28T18:50:43.035Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -701,7 +721,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=staffordshire&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:37.070Z",
+      "attempted_at": "2026-12-28T18:50:45.175Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -712,7 +732,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=surrey&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:39.545Z",
+      "attempted_at": "2026-12-28T18:50:47.037Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -723,7 +743,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=thames-valley&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:41.377Z",
+      "attempted_at": "2026-12-28T18:50:49.728Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -734,7 +754,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=warwickshire&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:44.964Z",
+      "attempted_at": "2026-12-28T18:50:51.056Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -745,7 +765,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=west-mercia&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:45.074Z",
+      "attempted_at": "2026-12-28T18:50:53.065Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -756,7 +776,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=west-yorkshire&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:47.685Z",
+      "attempted_at": "2026-12-28T18:50:55.041Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -767,7 +787,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=wiltshire&date=2026-09",
-      "attempted_at": "2026-12-21T17:46:49.071Z",
+      "attempted_at": "2026-12-28T18:50:59.625Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -778,7 +798,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=avon-and-somerset&date=2026-08",
-      "attempted_at": "2026-12-21T17:46:51.435Z",
+      "attempted_at": "2026-12-28T18:51:00.062Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -789,7 +809,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=btp&date=2026-08",
-      "attempted_at": "2026-12-21T17:46:53.055Z",
+      "attempted_at": "2026-12-28T18:51:03.448Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -800,7 +820,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=cambridgeshire&date=2026-08",
-      "attempted_at": "2026-12-21T17:46:57.279Z",
+      "attempted_at": "2026-12-28T18:51:06.413Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -811,7 +831,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=cheshire&date=2026-08",
-      "attempted_at": "2026-12-21T17:46:57.820Z",
+      "attempted_at": "2026-12-28T18:51:07.073Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -822,7 +842,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=city-of-london&date=2026-08",
-      "attempted_at": "2026-12-21T17:46:59.390Z",
+      "attempted_at": "2026-12-28T18:51:08.573Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -833,7 +853,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=cumbria&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:01.368Z",
+      "attempted_at": "2026-12-28T18:51:10.947Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -844,7 +864,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=derbyshire&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:04.041Z",
+      "attempted_at": "2026-12-28T18:51:13.728Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -855,7 +875,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=devon-and-cornwall&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:06.283Z",
+      "attempted_at": "2026-12-28T18:51:15.763Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -866,7 +886,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=dorset&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:07.377Z",
+      "attempted_at": "2026-12-28T18:51:17.699Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -877,7 +897,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=durham&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:09.674Z",
+      "attempted_at": "2026-12-28T18:51:18.888Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -888,7 +908,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=essex&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:11.900Z",
+      "attempted_at": "2026-12-28T18:51:20.944Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -899,7 +919,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=gloucestershire&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:16.005Z",
+      "attempted_at": "2026-12-28T18:51:25.534Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -910,7 +930,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=hampshire&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:16.091Z",
+      "attempted_at": "2026-12-28T18:51:25.916Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -921,7 +941,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=hertfordshire&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:21.717Z",
+      "attempted_at": "2026-12-28T18:51:30.350Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -932,7 +952,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=humberside&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:22.733Z",
+      "attempted_at": "2026-12-28T18:51:31.337Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -943,7 +963,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=kent&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:24.746Z",
+      "attempted_at": "2026-12-28T18:51:33.064Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -954,7 +974,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=lancashire&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:29.192Z",
+      "attempted_at": "2026-12-28T18:51:34.514Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -965,7 +985,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=leicestershire&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:30.057Z",
+      "attempted_at": "2026-12-28T18:51:37.560Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -976,7 +996,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=merseyside&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:32.325Z",
+      "attempted_at": "2026-12-28T18:51:39.115Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -987,7 +1007,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=north-wales&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:33.384Z",
+      "attempted_at": "2026-12-28T18:51:40.571Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -998,7 +1018,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=northamptonshire&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:36.011Z",
+      "attempted_at": "2026-12-28T18:51:42.921Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -1009,7 +1029,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=northumbria&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:37.768Z",
+      "attempted_at": "2026-12-28T18:51:44.815Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -1020,7 +1040,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=nottinghamshire&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:39.864Z",
+      "attempted_at": "2026-12-28T18:51:46.503Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -1031,7 +1051,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=south-yorkshire&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:41.996Z",
+      "attempted_at": "2026-12-28T18:51:48.971Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -1042,7 +1062,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=staffordshire&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:43.533Z",
+      "attempted_at": "2026-12-28T18:51:50.718Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -1053,7 +1073,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=surrey&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:46.546Z",
+      "attempted_at": "2026-12-28T18:51:52.508Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -1064,7 +1084,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=sussex&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:47.971Z",
+      "attempted_at": "2026-12-28T18:51:55.102Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -1075,7 +1095,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=thames-valley&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:50.863Z",
+      "attempted_at": "2026-12-28T18:51:57.914Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -1086,7 +1106,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=warwickshire&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:54.280Z",
+      "attempted_at": "2026-12-28T18:51:58.524Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -1097,7 +1117,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=west-mercia&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:54.399Z",
+      "attempted_at": "2026-12-28T18:52:00.543Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -1108,7 +1128,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=west-yorkshire&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:56.742Z",
+      "attempted_at": "2026-12-28T18:52:02.541Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
@@ -1119,7 +1139,7 @@
     },
     {
       "url": "https://data.police.uk/api/stops-force?force=wiltshire&date=2026-08",
-      "attempted_at": "2026-12-21T17:47:58.388Z",
+      "attempted_at": "2026-12-28T18:52:04.550Z",
       "outcome": "stored",
       "http_status": 200,
       "robots_status": "allowed",
