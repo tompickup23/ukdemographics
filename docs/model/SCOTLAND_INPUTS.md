@@ -109,11 +109,20 @@ Source for all three: NRS, Scotland's Census, metadata page [Ethnic group](https
 
 NRS says it advises "that users compare the sum of all African or Caribbean/Black categories when comparing 2011 and 2022 data". For the back-test that means African, Caribbean and Black as one group, or two whole sections if 2001 to 2011 supports it.
 
+## Lining the dates up: ONS has done this already
+
+ONS published UK census figures for March 2021 by moving Scotland's 2022 figures back a year ([ONS, *Quality and methods guide for census-based statistics, UK: 2021*](https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/methodologies/qualityandmethodsguideforcensusbasedstatisticsuk2021), read 30 December 2026). It took each cell, giving the example "number of females aged 40 to 44 in each ethnic group", 10/11 of the way from 2011 to 2022, then fitted the result to Scotland's population by age and sex for March 2021.
+
+- The example shows that Scotland's figures by ethnic group, sex and five year age exist for both 2011 and 2022.
+- It is a published precedent for putting Scotland on the same base year as England and Wales. It works on cells in a straight line, not on cohorts, so it is a check on our method and not the method itself.
+- ONS's own tables are for Scotland as a whole and not for councils. Its Scotland column is a ready check on the sum of the 32 council bases: [ONS, *Census-based statistics UK, 2021*](https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/censusbasedstatisticsuk2021). The ethnic group table's name and categories are not confirmed, because the workbook was not opened.
+- ONS says these are "not actual census statistics". Anything built this way is an estimate and has to be labelled as one.
+
 ## Disclosure control
 
 - **2022:** records of some households are swapped between nearby areas, and the Table Builder adds small random changes to cells ("cell key perturbation"). The same cell always gets the same change, and totals are changed separately, so parts will not add up exactly to totals. Fit to published totals; never expect an exact sum.
 - **2011:** record swapping was the main method (NRS outputs consultation, 2023, section 2.2.1).
-- **2001:** not read. To be checked before the 2001 back-test.
+- **2001:** a small number of records were swapped before the tables were made. Small cell adjustment was used only for a few workplace tables ([NRS, 2001 census: Confidentiality](https://www.scotlandscensus.gov.uk/about/2001-census/2001-census-confidentiality/), read 30 December 2026).
 
 ## If UV201a turns out to have no sex: steps in the Flexible Table Builder
 
@@ -129,4 +138,3 @@ If the tool does offer single years of age, that is worth having in its own righ
 - The contents of all three tables: age bands, labels, and how S201 differs from S235.
 - Which age by sex table has single years.
 - What is inside the NRS council projections ZIP.
-- Disclosure control for 2001.
