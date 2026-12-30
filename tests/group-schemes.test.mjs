@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { CALIBRATION_GROUPS } from "../scripts/model/lib/hp-core.mjs";
+import { NATIONS } from "../scripts/model/lib/nation-config.mjs";
 import {
   AWAITING_SOURCE, ENGLAND_AND_WALES_SCHEME, SCHEMES, UK_GROUPS, UK_NATIONS,
   defineScheme, requireScheme, rollUp, sumUk, ukGroupCoverage, withScheme,
@@ -85,9 +86,7 @@ describe("Scotland and Northern Ireland are awaiting source", () => {
     expect(() => ukGroupCoverage(scotlandOnly)).toThrow("Northern Ireland: its census category list is awaiting source");
   });
 
-  it("uses the ids and names of nation-config.mjs, where that file is present", async () => {
-    if (!existsSync("scripts/model/lib/nation-config.mjs")) return;
-    const { NATIONS } = await import("../scripts/model/lib/nation-config.mjs");
+  it("uses the ids and names of nation-config.mjs", () => {
     expect(Object.keys(NATIONS)).toEqual([...UK_NATIONS]);
     for (const id of UK_NATIONS) expect(SCHEMES[id].name).toBe(NATIONS[id].name);
   });

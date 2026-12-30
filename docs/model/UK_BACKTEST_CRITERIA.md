@@ -89,7 +89,7 @@ The typical miss as a share of the group itself, outside London: `areas[].error.
 3. **The same control.** Capped by age and sex to the actual census population (`capMode` is `age-sex`), as in England and Wales. That is a best case, so the uncapped run is reported beside it.
 4. **Every council scored.** All 32 or all 11. A council with no usable counts is listed as a gap, not filled in.
 5. **No past tables, no test, no figures.** For today's councils the run needs ethnic group by age and sex at the first two censuses, 2001 and 2011. At the last census it needs only the total for each ethnic group, to score against, and all people by age and sex, for the cap. If any of these is not published, the nation is not tested and not published.
-6. **No allowance for Scotland's longer step.** Its last two censuses are 11 years apart (2011 and 2022), not 10, while a ratio fitted on 2001 to 2011 covers 10. How the two are lined up is settled before the run. If the 2022 census is carried back to 2021, the figure scored against is an estimate built partly from 2011, not a count, and the result must say so. The limits stay as they are either way.
+6. **No allowance for Scotland's longer step.** Its last two censuses are 11 years apart (2011 and 2022), not 10, while a ratio fitted on 2001 to 2011 covers 10. How the two are lined up (`docs/model/UK_CENSUS_INTERVAL.md`) is settled before the run. If the 2022 census is carried back to 2021, the figure scored against is an estimate built partly from 2011, not a count, and the result must say so. The limits stay as they are either way.
 7. **The limits are frozen at the file named above.** A later England and Wales run does not move them.
 
 ## What each result allows
@@ -131,7 +131,7 @@ Line numbers are for the file at commit cb87455 (sha256 `b901b14e902068720ef1979
 | 376 to 410 | Changed councils, summed from their 2011 districts, for England and Wales only | Each nation's own list of boundary changes |
 | 412, 693 | Area names, from the England and Wales site file | Names from the area registry |
 | 416 to 422 | The map from the 2021 base groups to six | The nation's scheme |
-| 432 | A council counts as observed only if it has a White British share | Test the nation's own groups; as written, a nation with no White British loses every council without a message |
+| 432 | A council counts as observed only if it has a White British share | Test the nation's own groups; as written, a nation with no White British loses every council, and the only sign is the count of areas scored |
 | 466 to 481, 548 to 552, 580, 581 | A ten-year gap: age plus 10 in the fit and in the step | The gap between censuses, 11 years for Scotland from 2011 |
 | 475 | Pooled ratio of 1.0 where the cell holds 5 people or fewer | Count and print these |
 | 535 to 537, 602 to 606 | Child to woman ratio from ages 0 to 9 and women 15 to 44, divided by 10; 0.512 of births male | Follow the length of the step |

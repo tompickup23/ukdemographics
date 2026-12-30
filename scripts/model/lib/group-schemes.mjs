@@ -208,7 +208,7 @@ export function ukGroupCoverage(schemes = SCHEMES) {
  */
 export function sumUk(group, parts, schemes = SCHEMES) {
   if (isWhiteBritish(group)) {
-    throw new Error('White British is never given for the UK: not every nation is counted that way. Use "white", which is the whole of White in each nation');
+    throw new Error('White British is never given for the UK. Use "white", which is the whole of White in each nation');
   }
   if (!UK_GROUPS.includes(group)) throw new Error(`"${group}" is not a group the UK can be given in (${UK_GROUPS.join(", ")})`);
   for (const nation of Object.keys(parts ?? {})) nationName(nation);
