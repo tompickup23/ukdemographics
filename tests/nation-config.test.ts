@@ -188,6 +188,12 @@ describe("configurations are checked", () => {
     expect(() => runnableNation(eleven)).toThrow(/covers 10 years and the projection step is 11 years/);
   });
 
+  it("refuses a base whose ages stop before the open age group", () => {
+    const { base } = fixture(["N09000003"]);
+    const ctx = { base2021: base, groups: GROUPS, ages: AGES.slice(0, 86), ccrs: new Map(), cwrs: new Map(), control: null, capMode: "total", capStats: newCapStats(), nation: NORTHERN_IRELAND };
+    expect(() => projectArea("N09000003", ctx)).toThrow(/single years of age 0 to 90/);
+  });
+
   it("cannot be changed by a caller", () => {
     expect(Object.isFrozen(ENGLAND_AND_WALES)).toBe(true);
     expect(Object.isFrozen(ENGLAND_AND_WALES.projectionYears)).toBe(true);

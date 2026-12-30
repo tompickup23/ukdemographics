@@ -207,6 +207,10 @@ export function newCapStats() {
 export function projectArea(code, ctx, perturb) {
   const { base2021, groups, ages, ccrs, cwrs, control, capMode, capStats } = ctx;
   const { baseYear, projectionYears, step, openAge, openAgeSurvival } = runnableNation(ctx.nation ?? DEFAULT_NATION);
+  // Ages the base does not hold would be read as empty and the people in them lost.
+  if (ages.length !== openAge + 1 || Number(ages[openAge]) !== openAge) {
+    throw new Error(`${code}: the base must hold single years of age 0 to ${openAge}, ${openAge} meaning ${openAge} and over`);
+  }
   const timeline = {};
 
   // 2021 baseline
