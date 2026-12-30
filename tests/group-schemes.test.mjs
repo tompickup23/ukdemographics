@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { CALIBRATION_GROUPS } from "../scripts/model/lib/hp-core.mjs";
 import {
@@ -178,5 +179,137 @@ describe("a supplied category list", () => {
 
   it("is refused for a nation the UK does not have", () => {
     expect(() => defineScheme({ ...good, nation: "wales" })).toThrow('unknown nation "wales"');
+  });
+});
+
+/**
+ * docs/model/UK_BACKTEST_CRITERIA.md proposes limits for a nation from the
+ * England and Wales back-test. Every number in it is read again or worked out
+ * again here. The limits are frozen at edition v8.1, so once another edition is
+ * published there is nothing to compare and the block is skipped, not updated.
+ */
+const live = (file) => JSON.parse(readFileSync(`src/data/live/${file}`, "utf8"));
+const backTest = live("out-of-sample-validation.json");
+
+describe.skipIf(backTest.edition !== "v8.1")("the proposed back-test limits", () => {
+  const doc = readFileSync("docs/model/UK_BACKTEST_CRITERIA.md", "utf8");
+  const site = live("ethnic-projections.json");
+  const merged = live("census-2011-successors.json").areas;
+  const LABEL = { white: "White", white_british: "White British", white_other: "White Other", asian: "Asian", black: "Black", mixed: "Mixed", other: "Other" };
+  const ALL = Object.keys(LABEL), SIX = ALL.slice(1), FIVE = ALL.filter((g) => !["white_british", "white_other"].includes(g));
+
+  const withWhite = (o) => ({ ...o, white: o.white_british + o.white_other });
+  const rows = backTest.areas.map((r) => {
+    const b = merged[r.code] ?? site.areas[r.code].baseline;
+    expect(b.year).toBe(2011);
+    const was = Object.fromEntries(SIX.map((g) => [g, b.groups_absolute[g] / b.total_population * 100]));
+    return { type: r.type, error: withWhite(r.error), actual: withWhite(r.actual), was: withWhite(was), people: site.areas[r.code].current.total_population };
+  });
+  const rest = rows.filter((r) => r.type !== "London borough");
+  const london = rows.filter((r) => r.type === "London borough");
+  const wales = rows.filter((r) => r.type === "Welsh authority");
+
+  const mean = (rs, f) => rs.reduce((t, r) => t + f(r), 0) / rs.length;
+  const miss = (rs, g) => mean(rs, (r) => Math.abs(r.error[g]));
+  const lean = (rs, g) => Math.abs(mean(rs, (r) => r.error[g]));
+  const noChange = (rs, g) => mean(rs, (r) => Math.abs(r.was[g] - r.actual[g]));
+
+  function mulberry32(a) {
+    return () => {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  /** Random sets of n councils, no council twice in a set, the same every run. */
+  function randomSets(pool, n, times) {
+    const rand = mulberry32(1), order = pool.map((_r, i) => i), sets = [];
+    for (let d = 0; d < times; d++) {
+      for (let i = 0; i < n; i++) {
+        const j = i + Math.floor(rand() * (order.length - i));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      sets.push(order.slice(0, n).map((i) => pool[i]));
+    }
+    return sets;
+  }
+  const within99 = (xs) => +[...xs].sort((a, b) => a - b)[Math.floor(0.99 * xs.length)].toFixed(2);
+  const limits = Object.fromEntries([32, 11, 22].map((n) => {
+    const sets = randomSets(rest, n, 20000);
+    return [n, {
+      sets,
+      miss: Object.fromEntries(ALL.map((g) => [g, within99(sets.map((s) => miss(s, g)))])),
+      lean: Object.fromEntries(ALL.map((g) => [g, within99(sets.map((s) => lean(s, g)))])),
+    }];
+  }));
+  const passes = (set, n, groups) => groups.every((g) =>
+    miss(set, g) <= limits[n].miss[g] && lean(set, g) <= limits[n].lean[g] && miss(set, g) < noChange(set, g));
+  const rate = (sets, f) => `${(100 * sets.filter(f).length / sets.length).toFixed(1)}%`;
+
+  it("quotes the file it names", () => {
+    expect(doc).toContain(createHash("sha256").update(readFileSync("src/data/live/out-of-sample-validation.json")).digest("hex"));
+    expect([rest.length, london.length, wales.length]).toEqual([285, 33, 22]);
+  });
+
+  it("gives every published error as its JSON field holds it", () => {
+    const at = (path) => path.replace(/\["([^"]+)"\]/g, "|$1").split(/[.|]/).reduce((o, k) => o?.[k], backTest);
+    const quoted = [
+      ...[...doc.matchAll(/\| (-?[\d.]+) \| `(outsideLondon\.[\w.]+)`/g)],
+      ...[...doc.matchAll(/(-?\d+\.\d+) in [^(]*\(`([^`]+)`\)/g)],
+    ];
+    expect(quoted).toHaveLength(12 + 3);
+    for (const [, value, path] of quoted) expect(Number(value), path).toBe(at(path));
+    expect(doc).toContain(`average miss is ${miss(rest, "white").toFixed(3)} and its average lean is ${mean(rest, (r) => r.error.white).toFixed(3)}`);
+  });
+
+  it("gives the limits for 32 and 11 councils that the rule makes", () => {
+    for (const g of ALL) {
+      const cells = [limits[32].miss[g], limits[11].miss[g], limits[32].lean[g], limits[11].lean[g]].map((v) => v.toFixed(2));
+      expect(doc).toContain(`| ${LABEL[g]} | ${cells.join(" | ")} |`);
+    }
+  });
+
+  it("gives the comparison with no change", () => {
+    const ratio = (rs, g) => (miss(rs, g) / noChange(rs, g)).toFixed(2);
+    expect(doc).toContain(`no-change miss: ${ALL.map((g) => `${LABEL[g]} ${ratio(rest, g)}`).join(", ")}.`);
+    expect(doc).toContain(`White Other (${ratio(london, "white_other")}), Black (${ratio(london, "black")}) and Mixed (${ratio(london, "mixed")}), and was level for Asian (${ratio(london, "asian")})`);
+  });
+
+  it("turns London away and lets Wales through, at the rates stated", () => {
+    for (const n of [32, 11]) {
+      expect(doc).toContain(`| Random sets of ${n} councils outside London that pass | ${rate(limits[n].sets, (s) => passes(s, n, SIX))} | ${rate(limits[n].sets, (s) => passes(s, n, FIVE))} |`);
+      const boroughs = randomSets(london, n, 2000);
+      for (const groups of [SIX, FIVE]) expect(rate(boroughs, (s) => passes(s, n, groups))).toBe("0.0%");
+    }
+    expect(passes(wales, 22, SIX) && passes(wales, 22, FIVE)).toBe(true);
+    const luck = 100 * limits[11].sets.filter((s) => SIX.some((g) => miss(s, g) >= noChange(s, g))).length / limits[11].sets.length;
+    expect(luck).toBeGreaterThan(100 / 7);
+    expect(luck).toBeLessThan(100 / 5);
+  });
+
+  it("gives the range counts for 32 and 11 councils", () => {
+    const choose = (n, k) => { let c = 1; for (let i = 0; i < k; i++) c = c * (n - i) / (i + 1); return c; };
+    const atMost = (k, n) => { let t = 0; for (let i = 0; i <= k; i++) t += choose(n, i) * 0.8 ** i * 0.2 ** (n - i); return t; };
+    expect(doc).toContain("**22 of 32** councils, or **7 of 11**");
+    expect(Math.round(100 * atMost(21, 32))).toBe(4);
+    expect(Math.round(100 * atMost(6, 11))).toBe(5);
+    expect((100 * 0.025 ** (1 / 11)).toFixed(1)).toBe("71.5");
+    expect(site.rangesMeta.strata.london.level).toBeNull();
+    const held = SIX.map((g) => site.rangesMeta.evidence.rest[g].leaveOneRegionOut.pct);
+    expect(doc).toContain(`${Math.min(...held)} to ${Math.max(...held)}`);
+  });
+
+  it("gives the typical miss by the size of the group", () => {
+    const middle = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+    for (const g of SIX.slice(1)) {
+      const cells = [[0, 500], [500, 1000], [1000, 5000], [5000, Infinity]].map(([lo, hi]) => {
+        const band = rest.filter((r) => { const k = r.actual[g] / 100 * r.people; return k >= lo && k < hi; });
+        return band.length ? `${middle(band.map((r) => Math.abs(r.error[g]) / r.actual[g] * 100)).toFixed(0)}% (${band.length})` : "none";
+      });
+      expect(doc).toContain(`| ${LABEL[g]} | ${cells.join(" | ")} |`);
+    }
+    const total = (g) => 100 * rest.reduce((t, r) => t + r.error[g] * r.people, 0) / rest.reduce((t, r) => t + r.actual[g] * r.people, 0);
+    expect(doc).toContain(`${(-total("other")).toFixed(1)} per cent too low for Other and ${total("mixed").toFixed(1)} per cent too high for Mixed`);
   });
 });

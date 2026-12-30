@@ -8,7 +8,7 @@ The rule being served: figures for a nation are published only if the model, run
 
 Source: `src/data/live/out-of-sample-validation.json`, edition v8.1, sha256 `f7d2f2b400c75d0e04d97de29f157c1133b3034656fe925908a0e36c1dac1538`. Ratios fitted on 2001 to 2011, one step to 2021, scored on Census 2021. Error is predicted minus actual, in percentage points of a council's population.
 
-**The benchmark is the 285 councils outside London, never the whole 318.** London's errors are three to eight times larger in most groups, and a bar that includes them is a lower bar.
+**The benchmark is the 285 councils outside London, never the whole 318.** London's average miss is about three to eight times larger in every group, and a bar that includes it is easier to clear.
 
 | Group | Average miss | Field | Average lean | Field |
 |---|---|---|---|---|
@@ -43,7 +43,7 @@ A nation is tested in its own broad groups, against the matching row. It passes 
 
 How each limit is made: draw 20,000 random sets of 32 (or 11) councils from the 285, work out the measure for each set, and take the value that 99 in 100 sets stay within. So the limit is the England and Wales error, with an allowance for how much a small set of councils varies by luck. It reads `areas[].error.<group>` for every area whose `areas[].type` is not `London borough`. `tests/group-schemes.test.mjs` recomputes the whole table.
 
-**Test 3, better than assuming nothing changes.** The nation's average miss is smaller than the miss from simply repeating the previous census share. This is the test that matters for a small group: in a council where a group is 1 per cent of people, any guess near 1 per cent has a small error in points, so tests 1 and 2 alone prove little. Outside London the model's miss was this fraction of the no-change miss: White 0.25, White British 0.22, White Other 0.53, Asian 0.39, Black 0.54, Mixed 0.67, Other 0.65. In London it failed for White Other (1.06), Black (2.40) and Mixed (1.95), and tied for Asian (1.00). The 2011 shares are `areas[code].baseline.groups_absolute` over `areas[code].baseline.total_population` in `src/data/live/ethnic-projections.json`, and for the 11 councils formed since 2011, `areas[code]` in `src/data/live/census-2011-successors.json`.
+**Test 3, better than assuming nothing changes.** The nation's average miss is smaller than the miss from simply repeating the previous census share. This is the test that matters for a small group: in a council where a group is 1 per cent of people, any guess near 1 per cent has a small error in points, so tests 1 and 2 alone prove little. Outside London the model's miss was this fraction of the no-change miss: White 0.25, White British 0.22, White Other 0.53, Asian 0.39, Black 0.54, Mixed 0.67, Other 0.65. In London it failed for White Other (1.06), Black (2.40) and Mixed (1.95), and was level for Asian (1.00). The 2011 shares are `areas[code].baseline.groups_absolute` over `areas[code].baseline.total_population` in `src/data/live/ethnic-projections.json`, and for the 11 councils formed since 2011, `areas[code]` in `src/data/live/census-2011-successors.json`.
 
 **Test 4, the ranges hold.** Build each council's range with the England and Wales rule and numbers, unchanged: half-width = `rangesMeta.calibration.rest.<group>.q` times (the group's change over the fitting decade plus `rangesMeta.calibration.rest.<group>.backTestOffset`), both in `src/data/live/ethnic-projections.json`. The census share must fall inside in at least **22 of 32** councils, or **7 of 11**. If the true rate were 80 per cent and councils were independent, a nation would miss that mark by luck 4 times in 100 with 32 councils and 5 times in 100 with 11. This is the same test England and Wales passed by leaving out one region at a time (`rangesMeta.evidence.rest.<group>.leaveOneRegionOut.pct`, 78.9 to 81.8). White as a whole has no `q` in the file and needs one, from the same 285 councils, before the run.
 
@@ -88,8 +88,8 @@ The typical miss as a share of the group itself, outside London: `areas[].error.
 2. **One scored run for each nation, kept whether it passes or fails**, with the sha256 of every input.
 3. **The same control.** Capped by age and sex to the actual census population (`capMode` is `age-sex`), as in England and Wales. That is a best case, so the uncapped run is reported beside it.
 4. **Every council scored.** All 32 or all 11. A council with no usable counts is listed as a gap, not filled in.
-5. **No past tables, no test, no figures.** The run needs ethnic group by age and sex for today's councils at three censuses. If one is not published, the nation is not tested and not published.
-6. **No allowance for Scotland's longer step.** Its last two censuses are 11 years apart (2011 and 2022), not 10. The limits stay as they are, which is the stricter choice.
+5. **No past tables, no test, no figures.** For today's councils the run needs ethnic group by age and sex at the first two censuses, 2001 and 2011. At the last census it needs only the total for each ethnic group, to score against, and all people by age and sex, for the cap. If any of these is not published, the nation is not tested and not published.
+6. **No allowance for Scotland's longer step.** Its last two censuses are 11 years apart (2011 and 2022), not 10, while a ratio fitted on 2001 to 2011 covers 10. How the two are lined up is settled before the run. If the 2022 census is carried back to 2021, the figure scored against is an estimate built partly from 2011, not a count, and the result must say so. The limits stay as they are either way.
 7. **The limits are frozen at the file named above.** A later England and Wales run does not move them.
 
 ## What each result allows
@@ -105,12 +105,12 @@ One failing group stops the nation because the shares add to 100: a miss in one 
 ## Decisions for Tom
 
 1. The benchmark: 285 councils outside London, not all 318.
-2. The 99 in 100 limits. At 95 in 100 the limits are tighter, and a nation as good as England and Wales would fail tests 1 and 2 about 3 times in 10.
+2. The 99 in 100 limits. At 95 in 100 the limits are tighter, and a nation as good as England and Wales would fail tests 1 and 2 by luck between 2 and 3 times in 10.
 3. Test 3 as a hard test, given that it alone would turn away Northern Ireland by luck about 1 time in 6.
 4. The floor: 500 people or 1,000.
 5. No stated level for either nation, even on a full pass.
 6. One failing group stops the nation.
-7. The Other group. England and Wales itself missed it by 30.3 per cent of the group in total outside London, too low, and Mixed by 23.4 per cent, too high. "No worse than England and Wales" is a weak promise for those two.
+7. The Other group. Added up over the 285 councils, England and Wales itself came out 30.3 per cent too low for Other and 23.4 per cent too high for Mixed (`areas[].error.<group>` and `areas[].actual.<group>`, each times `areas[code].current.total_population`). "No worse than England and Wales" is a weak promise for those two.
 
 ## What is hard-coded in `validate_out_of_sample.mjs`
 
@@ -146,6 +146,6 @@ There is also nothing in the script for test 3 (no change) or for the test 4 cou
 
 ## Not done
 
-- No Scottish or Northern Irish census table was read for this note, so whether the three censuses needed for a back-test exist by age and sex for today's councils is not confirmed here.
+- No Scottish or Northern Irish census table was read for this note, so whether the tables in rule 5 exist for today's councils is not confirmed here.
 - `q` for White as a whole (test 4) is not computed. It needs the 2001 shares, which are not in a committed file.
 - The limits treat councils as if drawn at random from England and Wales. A nation's councils share its own history, so its real chance of failing is not exactly the percentages above.
