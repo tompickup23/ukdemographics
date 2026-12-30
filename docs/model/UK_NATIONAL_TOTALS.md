@@ -79,6 +79,8 @@ What this shows:
 | mid-2051 | 3,482,018 | 3,187,984 | -294,034 | -8.4 |
 | mid-2061 | 3,587,777 | 3,126,420 | -461,357 | -12.9 |
 
+By single year of age the gap after mid-2047 is much larger than the totals suggest. Women aged 72 in the 22 councils add up to 19,163 at mid-2047, against 17,823 in ONS's projection, but to 8,747 at mid-2061, against 22,994. Women aged 83 add up to 24,373 at mid-2061, against 13,656. The Welsh Government's figures end at mid-2047. After that the script carries each age's change from mid-2043 to mid-2047 forward in a straight line, so a small or large birth cohort passing through an age in those years is treated as a lasting trend. In England the national rescale puts the total at each age right. In Wales nothing does.
+
 So a UK model that keeps Wales as it is cannot add up to ONS's United Kingdom figure. A rescale would need:
 
 1. A flag, `--wales-control none|npp-level|npp-change`, beside `--england-control` and with `none` as the default, so the v8.1 output does not change by a byte unless it is asked for.
@@ -86,7 +88,8 @@ So a UK model that keeps Wales as it is cannot add up to ONS's United Kingdom fi
 3. The Wales zip as an input of that script, with the same check of its cover, a line in the record of sources, and a `models` tag on `ons_npp_2024_wales_zip` in `INPUTS.json` so `link_inputs.mjs --model` links it.
 4. The `yearSources` line that says "no national rescale" to follow the flag.
 5. A test for Wales like the England one in `tests/control-totals.test.mjs`. The present Welsh test, that each council moves as the Welsh Government projection does, holds only with the flag off.
-6. A decision first. It changes published Welsh figures, so it needs a new run, its back-test and a release note, and a choice between the Welsh Government's projection and ONS's for the level in Wales.
+6. A limit on the scaling factor, or a different extension after mid-2047. At mid-2061 a rescale by single year of age would multiply women aged 72 by 2.63 and women aged 83 by 0.56, which corrects the extension rather than the level.
+7. A decision first. It changes published Welsh figures, so it needs a new run, its back-test and a release note, and a choice between the Welsh Government's projection and ONS's for the level in Wales.
 
 ## Not done
 

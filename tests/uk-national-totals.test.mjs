@@ -120,6 +120,19 @@ describe("the register and the fetch script", () => {
     expect(new Set(Object.values(FILES).map((f) => manifest.inputs.find((i) => i.id === f.id).sha256)).size).toBe(6);
   });
 
+  it("fetch only the edition the England file is held in, and never the extra variants page", () => {
+    const base = "/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/";
+    const slug = "z5zippedpopulationprojectionsdatafilesscotland";
+    const page = [`${slug}/2026based/sc9.zip`, `${slug}/2024based/sc1.zip`, `${slug}/2022based/sc.zip`, "z5zippedpopulationprojectionsdatafilesextravariantsscotland/2024based/x.zip"].map((f) => `<a href="/file?uri=${base}${f}">`).join("\n");
+    expect([...page.matchAll(DATASETS.ons_npp_scotland.link)].map((m) => m[1])).toEqual([`/file?uri=${base}${slug}/2024based/sc1.zip`]);
+    for (const [area, file] of Object.entries(FILES)) {
+      const input = manifest.inputs.find((i) => i.id === file.id);
+      const dataset = DATASETS[input.path.split("/")[2]];
+      const uri = input.sourceUrl ?? JSON.parse(readFileSync(input.manifest, "utf8")).current.sourceUrl;
+      expect(`<a href="${uri.replace("https://www.ons.gov.uk", "")}">`, area).toMatch(new RegExp(dataset.link.source, "i"));
+    }
+  });
+
   it("leave the live v8.1 model's inputs alone", () => {
     for (const area of ["Wales", "Scotland", "Northern Ireland", "United Kingdom", "Great Britain"]) {
       expect(manifest.inputs.find((i) => i.id === FILES[area].id).models).toEqual([]);
