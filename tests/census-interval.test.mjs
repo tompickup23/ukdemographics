@@ -5,8 +5,10 @@
  */
 import { describe, expect, it } from "vitest";
 import {
-  agesFollowingAge, asPop2011, CENSUS_DAYS, censusShift, cohortRatios, cohortShares, midYear, moveCensusPair, moveCensusToBase, SEXES, steadyRateRatio, yearsBetween,
+  agesFollowingAge, asPop2011, CENSUS_DAYS, CONVERSION_METHOD, censusShift, cohortRatios, cohortShares, midYear, moveCensusPair, moveCensusToBase, SEXES, steadyRateRatio, yearsBetween,
 } from "../scripts/model/lib/census-interval.mjs";
+import { computeRatios, newCapStats, projectArea, ratioSettings } from "../scripts/model/lib/hp-core.mjs";
+import { SCOTLAND, withConvertedBase } from "../scripts/model/lib/nation-config.mjs";
 
 const AGES = Array.from({ length: 91 }, (_, a) => a);
 const MID_2011 = 2011.5;
@@ -260,6 +262,25 @@ describe("a 2001 and 2011 pair, for a back-test", () => {
     expect(notes.at1).toBe(1);
     expect(notes.at0).toBeCloseTo(0.017, 3);
     for (const g of ["big", "small"]) expect(vec(end, g).every((v) => v >= 0)).toBe(true);
+  });
+});
+
+describe("the moved pair in the engine, as Scotland", () => {
+  const groups = { big: { births: () => 1000 }, small: { births: () => 200, moved: (x, t) => 0.02 * Math.max(0, Math.min(x, t - 2005)) } };
+  const names = Object.keys(groups);
+  const { start, end } = pair(groups);
+  const nation = withConvertedBase(SCOTLAND, { baseYear: 2021, method: CONVERSION_METHOD });
+  const base2021 = { areas: end };
+  const { ccrs, cwrs } = computeRatios(base2021, asPop2011(start, AGES), ["SYN"], names, ratioSettings({}), nation);
+
+  it("gives the engine the true ten-year ratios", () => {
+    const { truth } = options(groups, "small");
+    for (let a = 4; a <= 78; a++) expect(Math.abs(ccrs.get(`SYN|small|F|${a}`) / truth[a] - 1), `age ${a}`).toBeLessThan(0.01);
+  });
+  it("runs to 2061 in the same years as the rest of the UK", () => {
+    const run = projectArea("SYN", { base2021, groups: names, ages: AGES, ccrs, cwrs, control: null, capMode: "total", capStats: newCapStats(), nation });
+    expect(Object.keys(run)).toEqual(["2021", "2031", "2041", "2051", "2061"]);
+    for (const { total } of Object.values(run)) expect(total).toBeGreaterThan(0);
   });
 });
 

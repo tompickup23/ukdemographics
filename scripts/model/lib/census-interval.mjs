@@ -317,6 +317,10 @@ export function moveCensusPair({ start, end, groups, ages, step = 10, followAge 
   return { ...out, notes };
 }
 
+/** What moveCensusPair() did, in words, for withConvertedBase() in nation-config.mjs. */
+export const CONVERSION_METHOD =
+  "both censuses moved to mid-year: sizes from the mid-year estimates by sex and single year of age, ethnic mix from the straight line between the two censuses (docs/model/UK_CENSUS_INTERVAL.md)";
+
 /** The moved start-year census in the form computeRatios() reads: "code|group|sex|age" -> count. */
 export function asPop2011(areas, ages) {
   const map = new Map();

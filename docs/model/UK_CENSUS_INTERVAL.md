@@ -78,7 +78,8 @@ Scotland alone: run it and compare with (a) interpolated to the same years.
    students. A step that spreads bands is not written.
 4. **Rounding in the engine.** `projectArea()` in `hp-core.mjs` rounds every group, sex and age cell at every
    step. A moved base is not whole numbers: twenty people spread over 182 cells are 0.11 each and all round to
-   nothing at the first step. Turn that rounding off, or round only at the end, before using this base.
+   nothing at the first step (run through the engine on 30 December 2026: 20 people in 2021, none in 2031). Turn
+   that rounding off, or round only at the end, before using this base.
 5. **Small councils.** A cohort nobody was counted in takes the mix of the nearest ages in the same council and
    sex, and `notes.borrowed` lists each one. The engine's pull towards the national ratio still does the work of
    steadying the ratios. Do not swap in the national mix here: it would add people to groups an island does not have.
@@ -109,6 +110,7 @@ Two checks of the move that do not depend on it, neither yet run:
 ## Left to do
 
 - Read real Scottish tables (none held) and confirm single years of age by sex and group by council.
-- Settle rounding with the owner of `hp-core.mjs`, then pass `start` through `asPop2011()` and `end` as the base.
+- Settle rounding with the owner of `hp-core.mjs`. The join is otherwise tested on synthetic data: `asPop2011(start)`
+  and `end` go to `computeRatios()`, with `withConvertedBase(SCOTLAND, { baseYear: 2021, method: CONVERSION_METHOD })`.
 - Write the band spreading step if only bands are published.
 - Run the back-test and both independent checks before any figure is published.
