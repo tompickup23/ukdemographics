@@ -44,7 +44,7 @@ The same table from the UK Data Service entry below, "Local authority (CA2019)",
 
 ### 5. NRS council projections, 2022-based: no browser needed
 
-- Public Health Scotland republishes these NRS figures as open data: <https://www.opendata.nhs.scot/dataset/population-projections>, "Council Area Projections", CSV. Its page says council area, "by sex and single year of age", 2022-based, 2022 to 2047. Its robots.txt bars `/api/` but not the dataset pages or their files, so a script here may fetch it. That is a job for the next wave and has not been done.
+- Public Health Scotland republishes these NRS figures as open data: <https://www.opendata.nhs.scot/dataset/population-projections>, "Council Area Projections", CSV. Its page says council area, "by sex and single year of age", 2022-based, 2022 to 2047. The file is `ca_pop_proj_01102025.csv` (<https://www.opendata.nhs.scot/dataset/9e00b589-817e-45e6-b615-46c935bbace0/resource/63d8e0b9-32e2-4847-9353-177f8d931c10/download/ca_pop_proj_01102025.csv>) and its column list has year, council area, sex and one column for each year of age from `Age0` to `Age90plus`. Its robots.txt bars `/api/` but not the dataset pages or their files, so a script here may fetch it. That is a job for the next wave and has not been done.
 - If you want NRS's own copy as a check: <https://www.nrscotland.gov.uk/publications/subnational-population-projections-2022-based/>, "File downloads", **2022-based subnational population projections: council area data** (ZIP, 6.35 MB), saved to `~/ukdemographics/data/raw/nrs_snpp_2022/`. This one needs a browser.
 - Do not wait for the 2024-based edition, and do not mix the two.
 
