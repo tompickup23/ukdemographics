@@ -13,13 +13,13 @@ Read on 30 December 2026. This note covers the 11 districts of Northern Ireland 
 
 ## What Tom needs to download
 
-The first five are enough to build and test. Save each file as published, with its own name.
+These five, with the portal tables named below, are enough to build and test. Save each file as published, with its own name.
 
 | No. | File | Where | Save to | Why a browser |
 |---|---|---|---|---|
 | 1 | DT-0035 as CSV | <https://build.nisra.gov.uk/en/standard/DT-0035>, then Download, then CSV | `data/raw/nisra_census_2021/` | See the note on DT-0035 below |
 | 2 | `SNPP22_SYA_Age_Bands.xlsx` (7 MB) | <https://www.nisra.gov.uk/publications/2022-based-population-projections-areas-within-northern-ireland>, "Local Government Districts - Population by age and sex (2022-2047)" | `data/raw/nisra_snpp_2022/` | robots.txt disallows `/*.xlsx` for all agents |
-| 3 | `census-2011-commissioned-table-ct0156ni.ods` (78 KB) | <https://datavis.nisra.gov.uk/census/2011/census-2011-commissioned-table-ct0156ni.ods> | `data/raw/nisra_census_2011/` | Outside the two downloads this task allowed |
+| 3 | `census-2011-commissioned-table-ct0156ni.ods` (78 KB) | <https://datavis.nisra.gov.uk/census/2011/census-2011-commissioned-table-ct0156ni.ods> | `data/raw/nisra_census_2011/` | Not among the two downloads this task allowed. The host publishes no robots.txt rules, so a script could fetch it |
 | 4 | `census-2011-dc2101ni-administrative-geographies.zip` (614 KB) | <https://datavis.nisra.gov.uk/census/2011/census-2011-dc2101ni-administrative-geographies.zip> | `data/raw/nisra_census_2011/` | As above |
 | 5 | `census-2001-s303-administrative-geographies.zip` (130 KB) | <https://datavis.nisra.gov.uk/census/2001/census-2001-s303-administrative-geographies.zip> | `data/raw/nisra_census_2001/` | As above |
 
@@ -121,7 +121,7 @@ NISRA also has a three way variable, `RACIAL_EQUALITY_TEO`, that divides White b
 2. C21002LGD: everyone by single year on census day, 0 to 100 and over. For the 2011 base, the 2011 single year table named above.
 3. A starting shape inside each band for each group. Best is the custom Northern Ireland table of ethnic group by single year of age, if the builder returns it. Failing that, a smooth curve through the bands. The all-person shape is mostly White's and should be the last choice for other groups.
 4. Fitting so that groups add to (2) in each single year and to (1) in each band. The two will not agree exactly, because each table is perturbed, so scale (1) to (2) first and record the change.
-5. MYE01T09 to move census day (21 March 2021) to mid-2021.
+5. MYE01T09 to move census day (21 March 2021) to mid-2021. The repo already holds the same estimates for the 11 districts, by single year of age and sex from mid-2011, in `src/data/live/age-pyramids-uk.json` (from ONS).
 
 The top group differs: DT-0035 and the projections stop at 90 and over, C21002LGD runs to 100 and over. Use 90 and over throughout. Single year figures by group made this way are modelled. They are inputs and should not be published as counts.
 
