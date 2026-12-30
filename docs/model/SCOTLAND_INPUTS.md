@@ -2,11 +2,11 @@
 
 Read on 30 December 2026. Publisher web pages only: no data file was downloaded, no account made and no terms accepted. "Confirmed" means read on the publisher's own page that day. "Not confirmed" means what it says, and nothing should be built on it.
 
-## Verdict: possible with limits, on one condition nobody has checked yet
+## Verdict: possible with limits
 
-- **The condition.** The model needs council area by ethnic group by sex by age. For 2022 the ready-made table has no sex (UV201a). The Flexible Table Builder should be able to add sex, but whether it allows this combination is **not confirmed**. NRS says some combinations are blocked and names ethnicity as an example. Only opening the tool settles it, and that means accepting its terms, which is for Tom to do. It takes about ten minutes: job 1 below.
-- **If it works**, five year age bands for all 32 councils and all 21 ethnic groups fit in one table. Single years of age would need several tables, and whether the tool offers them is not confirmed.
-- **If it is refused**, ask NRS for the table (it is free if it already exists). Do not split UV201a by sex and publish the result as a census figure.
+- **The sex question is answered by NRS's own table list.** The census site lists table **UV201a** for 2022 as "Ethnic group (21) by sex by age (20)". The UK Data Service entry for the same table leaves the word sex out of its title ("Ethnic group (21 Categories) by Age (20 categories)"), which is where the earlier doubt came from. The same list has **DC2101SC** for 2011, "Ethnic group by sex by age", and **S201** for 2001, "Sex and age by ethnic group". So all three censuses have a ready-made table and the Flexible Table Builder is not needed for a base in five year bands.
+- **What still has to be seen in the files:** the exact age bands, and that every council has every group. Nobody here has opened the files (job 1 below).
+- **Age is banded, not single year.** Twenty age groups in 2022. The model works in single years, so the bands have to be split using NRS's published council population by single year of age and sex.
 - **Groups.** England and Wales categories do not map one to one. Scotland has one Mixed group and separate African and Caribbean or Black sections, and African and Caribbean or Black can be compared between 2011 and 2022 only as whole sections.
 - **Dates.** Scotland's census was on 20 March 2022, not 21 March 2021, so the gap from 27 March 2011 is eleven years, not ten.
 - **Council control totals.** NRS 2022-based projections run to mid-2047, so 2051 and 2061 have no NRS council total. The 2024-based edition is not out: NRS gives "Winter 2026/27" with no day.
@@ -15,38 +15,28 @@ Read on 30 December 2026. Publisher web pages only: no data file was downloaded,
 
 Files go in the `ukd` store, which is not in git: `~/ukdemographics/data/raw/`. Keep each file as it arrives and do not open and save it in Excel.
 
-### 1. Check the sex question (about ten minutes, settles everything else)
+### 1. Ethnic group by sex by age, 2022, council areas
 
-1. Open <https://www.scotlandscensus.gov.uk/webapi/home>. Read the terms and accept them if you are content. Guest use is enough to try this.
-2. Open the **person** dataset ("usual residents").
-3. Add to **Row**: Council area (all 32), from Geography.
-4. Add to **Row**: Ethnic group, the **21 groups** version.
-5. Add to **Column**: Sex, from Demography.
-6. Add to **Column**: Age, the longest list offered that is still in five year bands. Note every age version the list offers, above all whether there is one by single year.
-7. Press **Retrieve data**.
+1. Open <https://www.scotlandscensus.gov.uk/search-the-census>.
+2. Choose year **2022**, topic "Ethnic group, national identity, language and religion", table **UV201a, Ethnic group (21) by sex by age (20)**.
+3. Choose **Council Area 2019** and select all 32.
+4. Download as CSV. Save to `~/ukdemographics/data/raw/nrs_census_2022/`.
+5. Check there is a Male and a Female block as well as All people. If there is not, stop and send a note back: use the Flexible Table Builder steps at the foot of this page.
 
-Then, whichever happens:
+The same table from the UK Data Service entry below, "Local authority (CA2019)", should be the same figures. Download one, not both.
 
-- **It fills in:** download it as CSV. Expect up to 26,880 cells (32 councils by 21 groups by 2 sexes by 20 age bands), under the tool's limit of 61,640. Save to `~/ukdemographics/data/raw/nrs_census_2022/`, and use Share / Save Table to keep its link in a text file beside it.
-- **Single years are offered:** also try eight councils at a time (four tables), because 32 councils at once is over the limit.
-- **It refuses:** copy the exact message, then try Ethnic group **8 groups**, and then all 21 groups without Sex. Those two results show what is being blocked. Send the message back here before trying anything else.
+### 2. Ethnic group by sex by age, 2011, council areas (for the back-test)
 
-### 2. Ethnic group by age, 2022, council areas (the table without sex)
-
-- Page: <https://www.scotlandscensus.gov.uk/search-the-census>, 2022, table **UV201a**, Ethnic group (21 categories) by age (20 categories), Council area 2019.
-- Expected file: a CSV or ZIP. Save to `~/ukdemographics/data/raw/nrs_census_2022/`.
-- Use: base if job 1 fails, and a check on job 1 if it works. The two should differ only by the noise NRS adds.
-
-### 3. Ethnic group by sex by age, 2011, council areas (for the back-test)
-
-- Page: <https://www.scotlandscensus.gov.uk/census-results/download-data/census-table-data/>, "2011 census table data", **Council Area 2011**, standard data files. The table is ethnic group by sex by age.
+- Page: <https://www.scotlandscensus.gov.uk/search-the-census>, year **2011**, table **DC2101SC, Ethnic group by sex by age**, **Council Area 2011**, all 32. Download as CSV.
+- If the page will not take all 32 at once: <https://www.scotlandscensus.gov.uk/census-results/download-data/census-table-data/>, "2011 census table data", **Council Area 2011** (every council table in one file).
 - Save to `~/ukdemographics/data/raw/nrs_census_2011/`.
 
-### 4. Ethnic group by sex by age, 2001, council areas (for the back-test)
+### 3. Ethnic group by sex by age, 2001, council areas (for the back-test)
 
-- Same page, "2001 census table data", **Council Area**. Save to `~/ukdemographics/data/raw/nrs_census_2001/`.
+- Same page, year **2001**, table **S201, Sex and age by ethnic group**, **Council Area 2003**, all 32. Download as CSV.
+- Note whether S235, which has the same title, differs. Save to `~/ukdemographics/data/raw/nrs_census_2001/`.
 
-### 5. NRS council projections, 2022-based (control totals to 2047)
+### 4. NRS council projections, 2022-based (control totals to 2047)
 
 - Page: <https://www.nrscotland.gov.uk/publications/subnational-population-projections-2022-based/>, "File downloads", **2022-based subnational population projections: council area data** (ZIP, 6.35 MB).
 - Save to `~/ukdemographics/data/raw/nrs_snpp_2022/`. Check inside that it has sex and single year of age, which the page does not say.
@@ -56,10 +46,10 @@ Then, whichever happens:
 
 | Need | Publisher, title and table | Edition and date | Where | Format | Status |
 |---|---|---|---|---|---|
-| 2022, group by age, council | NRS, Scotland's Census 2022, UV201a, Ethnic group (21 categories) by age (20 categories) | Census day 20 March 2022; catalogue entry created 6 June 2024 | [UK Data Service entry](https://statistics.ukdataservice.ac.uk/dataset/scotland-s-census-2022-uv201a-ethnic-group-21-categories-by-age-20-categories), "Local authority (CA2019)" | CSV | Confirmed. No sex |
-| 2022, group by sex by age, council | NRS, Scotland's Census 2022, Flexible Table Builder | Release 1, 27 November 2024; release 2, 26 March 2025 | [Tool](https://www.scotlandscensus.gov.uk/webapi/home), [guide](https://www.scotlandscensus.gov.uk/about/2022-census/flexible-table-builder-user-guide) | Several, chosen at download | **Not confirmed** |
-| 2011, group by sex by age | NRS, Census 2011, Release 3A, "Ethnic group by sex by age" | 27 February 2014 release; census day 27 March 2011 | [Archived release page](https://web.archive.org/web/20241126212550/https://www.nrscotland.gov.uk/news/2014/census-2011-release-3a) | Tables on the census site | Table confirmed for Scotland. Council detail, age bands and table number not confirmed |
-| 2001, group by sex by age | General Register Office for Scotland, Census 2001 | Census day 29 April 2001 | [2001 council area files](https://www.scotlandscensus.gov.uk/census-results/download-data/census-table-data/) | Standard data files | Files for councils confirmed. That they hold this table is not confirmed |
+| 2022, group by sex by age, council | NRS, Scotland's Census 2022, **UV201a**, "Ethnic group (21) by sex by age (20)" | Census day 20 March 2022 | [Census search](https://www.scotlandscensus.gov.uk/search-the-census), year 2022. Also [UK Data Service](https://statistics.ukdataservice.ac.uk/dataset/scotland-s-census-2022-uv201a-ethnic-group-21-categories-by-age-20-categories), "Local authority (CA2019)" | CSV | Title with sex confirmed in NRS's table list; council file confirmed in the UK Data Service entry. Contents not opened |
+| 2011, group by sex by age, council | NRS, Scotland's Census 2011, **DC2101SC**, "Ethnic group by sex by age" | Census day 27 March 2011, Release 3A in 2014 | Census search, year 2011. [Archived release page](https://web.archive.org/web/20241126212550/https://www.nrscotland.gov.uk/news/2014/census-2011-release-3a) | CSV | Table confirmed. Age bands and council file not opened |
+| 2001, group by sex by age, council | General Register Office for Scotland, Census 2001, **S201**, "Sex and age by ethnic group" (S235 has the same title) | Census day 29 April 2001 | Census search, year 2001 | CSV | Table confirmed. Age bands and council file not opened |
+| Any other combination, 2022 | NRS, Scotland's Census 2022, Flexible Table Builder | Release 1, 27 November 2024; release 2, 26 March 2025 | [Tool](https://www.scotlandscensus.gov.uk/webapi/home), [guide](https://www.scotlandscensus.gov.uk/about/2022-census/flexible-table-builder-user-guide) | Several | Not confirmed for this combination. Needed only for finer ages |
 | 2001, a modelled alternative | Sabater and Simpson, Population Estimates by Single Year of Age, Sex and Ethnic Group for Council Areas in Scotland, 1991-2001, SN 6044 | 2009 | [doi.org/10.5255/UKDA-SN-6044-1](https://doi.org/10.5255/UKDA-SN-6044-1) | Not read | Exists, confirmed. Needs registration and a UK university affiliation. Estimates, not census counts |
 | Council projections by sex and age | NRS, Subnational Population Projections: 2022-based | 30 September 2025, mid-2022 to mid-2047 | [Publication page](https://www.nrscotland.gov.uk/publications/subnational-population-projections-2022-based/) | XLSX 2.08 MB, ZIP 6.35 MB | Edition and files confirmed. Single year of age not confirmed |
 | The next edition | NRS, Subnational Population Projections: 2024-based | "Winter 2026/27" | [Upcoming publications](https://www.nrscotland.gov.uk/statistics-and-data/upcoming-publications/), updated 14 December 2026 | None yet | Not out, confirmed |
@@ -116,9 +106,17 @@ NRS says it advises "that users compare the sum of all African or Caribbean/Blac
 - **2011:** record swapping was the main method (NRS outputs consultation, 2023, section 2.2.1).
 - **2001:** not read. To be checked before the 2001 back-test.
 
+## If UV201a turns out to have no sex: steps in the Flexible Table Builder
+
+1. Open <https://www.scotlandscensus.gov.uk/webapi/home>. Read the terms and accept them if you are content.
+2. Open the **person** dataset. Add Council area and Ethnic group (21 groups) to **Row**, Sex and Age to **Column**. Use five year ages.
+3. Press **Retrieve data**. If it fills in, download as CSV to `~/ukdemographics/data/raw/nrs_census_2022/`, and keep the Share / Save Table link.
+4. If it refuses, copy the exact message, then try Ethnic group (8 groups), then 21 groups without Sex, and send the results back. NRS's guide says to send a special request for data the tool will not give.
+
+If the tool does offer single years of age, that is worth having in its own right: try eight councils at a time.
+
 ## Not finished
 
-- The sex question (job 1).
-- The table numbers, age bands and council coverage for 2011 and 2001.
+- The contents of all three tables: age bands, council coverage, and how S201 differs from S235.
 - What is inside the NRS council projections ZIP.
-- Whether the UK Data Service holds a fuller Scottish table.
+- Disclosure control for 2001.
