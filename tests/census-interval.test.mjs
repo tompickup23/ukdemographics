@@ -248,6 +248,21 @@ describe("a wave of arrivals between mid-2021 and census day", () => {
   });
 });
 
+describe("a 2001 and 2011 pair, for a back-test", () => {
+  // The small group all but disappears, so carrying the line past 2011 would go below zero.
+  const groups = { big: { births: () => 1000 }, small: { births: () => 50, moved: (x, t) => -0.8 * Math.max(0, Math.min(x, t - 2001)) } };
+  const side = (year) => {
+    const shift = censusShift(midYear(year), CENSUS_DAYS.S[year]);
+    return { census: areaOf(at(groups, year + 0.5 + shift)), estimates: estimateOf(at(groups, year + 0.5)), baseDate: midYear(year), censusDay: CENSUS_DAYS.S[year] };
+  };
+  it("stops at the later census, reads no later one and stays above zero", () => {
+    const { end, notes } = moveCensusPair({ start: side(2001), end: side(2011), groups: ["big", "small"], ages: AGES });
+    expect(notes.at1).toBe(1);
+    expect(notes.at0).toBeCloseTo(0.017, 3);
+    for (const g of ["big", "small"]) expect(vec(end, g).every((v) => v >= 0)).toBe(true);
+  });
+});
+
 describe("agesFollowingAge", () => {
   it("lists nothing where cohorts keep their mix and each new cohort differs", () => {
     const groups = { big: { births: () => 1000 }, small: { births: (t) => 40 * Math.exp(0.06 * (t - 2000)) } };

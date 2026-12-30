@@ -274,8 +274,11 @@ export function moveCensusPair({ start, end, groups, ages, step = 10, followAge 
   const codes = Object.keys(start.census);
   if (codes.length !== Object.keys(end.census).length || codes.some((c) => !end.census[c])) throw new Error("the two censuses cover different areas");
   // Where each base date falls on the line from the first observation (0) to the second (1).
-  const at0 = -shift0 / gap;
-  const at1 = end.arrivals ? 1 : 1 - shift1 / gap;
+  // A base date outside the two censuses (mid-2011 after a 2001 and 2011 pair) is
+  // held at the nearer one: carrying the line on could take a mix below zero.
+  const within = (x) => Math.min(1, Math.max(0, x));
+  const at0 = within(-shift0 / gap);
+  const at1 = end.arrivals ? 1 : within(1 - shift1 / gap);
   const listed = followAge ?? (end.arrivals ? [] : agesFollowingAge({ start: start.census, end: end.census, groups, ages, lag: Math.round(gap) }));
 
   const last = ages.length - 1;
