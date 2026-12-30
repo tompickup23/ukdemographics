@@ -28,13 +28,13 @@ Two custom tables would help and can only be made in a browser, because robots.t
 - Northern Ireland, `ETHNIC_GROUP_INTERMEDIATE` by `AGE_SYOA` by `UR_SEX`. This would give the shape within each five year band. **Not confirmed** that the builder's disclosure checks will return it. Try it by `LGD14` as well.
 - `LGD93` (the 26 older districts) by `ETHNIC_GROUP_INTERMEDIATE` by `AGE_BAND_5YR` by `UR_SEX`, for a back-test wholly on the older districts.
 
-**Note on DT-0035.** Its only CSV link is `https://build.nisra.gov.uk/en/custom/table.csv?d=PEOPLE&v=LGD14&v=ETHNIC_GROUP_INTERMEDIATE&v=AGE_BAND_5YR&v=UR_SEX`. The robots.txt of build.nisra.gov.uk names eight paths under `/en/custom/` for all agents (dataset, level, geography, variables, categories, pivotdata, viewdata, rules) and ends `Allow: /`. It does not name `table.csv`, so read literally that path is allowed. The brief for this task said `/en/custom` paths were disallowed, so the file was left alone and the point is one to decide.
+**Note on DT-0035.** Its only CSV link is `https://build.nisra.gov.uk/en/custom/table.csv?d=PEOPLE&v=LGD14&v=ETHNIC_GROUP_INTERMEDIATE&v=AGE_BAND_5YR&v=UR_SEX`. The robots.txt of build.nisra.gov.uk names eight paths under `/en/custom/` for all agents (dataset, level, geography, variables, categories, pivotdata, viewdata, rules) and ends `Allow: /`. It does not name `table.csv`, so read literally that path is allowed. The brief for this task said `/en/custom` paths were disallowed, so the file was left alone and the point is one to decide. The ready-made page itself redirects to `/en/custom/data`, which robots.txt does not name either; it was opened once to read the table description.
 
 **Note on file 2.** The same release is in the NISRA data portal as PPMY01T06, whose host sets no bar to automated reading. A fetch script like `scripts/fetch/fetch-nisra-pc2024-estimates.mjs` could take it, which would make the browser download a cross-check and not a need.
 
 ## Sources, one by one
 
-Publisher is the Northern Ireland Statistics and Research Agency (NISRA) unless stated. All were read on 30 December 2026. "Portal" is <https://data.nisra.gov.uk/>, read through its metadata service; only descriptions were read, never the counts.
+Publisher is the Northern Ireland Statistics and Research Agency (NISRA) unless stated. All were read on 30 December 2026. "Portal" is <https://data.nisra.gov.uk/>, read through its metadata service; only descriptions were read, not the counts.
 
 | Table | Exact title | Edition and date | Geography | Format | Status |
 |---|---|---|---|---|---|
