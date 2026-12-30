@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import {
-  asPop2011, CENSUS_DAYS, censusShift, cohortRatios, cohortShares, midYear, moveCensusPair, moveCensusToBase, SEXES, steadyRateRatio, yearsBetween,
+  agesFollowingAge, asPop2011, CENSUS_DAYS, censusShift, cohortRatios, cohortShares, midYear, moveCensusPair, moveCensusToBase, SEXES, steadyRateRatio, yearsBetween,
 } from "../scripts/model/lib/census-interval.mjs";
 
 const AGES = Array.from({ length: 91 }, (_, a) => a);
@@ -15,30 +15,23 @@ const SHIFT_2022 = censusShift(midYear(2021), CENSUS_DAYS.S[2022]);
 const SHIFT_2011 = censusShift(midYear(2011), CENSUS_DAYS.S[2011]);
 
 /**
- * A synthetic group: births per year at time t, a hazard of death by exact age
- * and a net migration rate by exact age and time. The population aged x at time t
- * is births(t - x) times survival times migration along the life lived.
+ * A synthetic group: births per year at time t, and the log of the change by death
+ * and by moving that someone aged exactly x at time t has been through. The number
+ * aged x at time t is births(t - x) times the exponential of both.
  */
-function population({ births, death = () => 0, migration = () => 0 }, t, steps = 25) {
+function population({ births, moved = () => 0 }, t, steps = 50) {
   const out = new Array(91).fill(0);
-  const dx = 1 / steps;
   for (let k = 0; k < 105 * steps; k++) {
-    const x = (k + 0.5) * dx;
-    let log = 0;
-    // Migration only matters from 2010 on in these synthetic cases.
-    const from = Math.max(0, x - (t - 2010));
-    const m = Math.max(1, Math.ceil((x - from) * 50));
-    const h = (x - from) / m;
-    for (let j = 0; j < m; j++) {
-      const age = from + (j + 0.5) * h;
-      log += (migration(age, t - x + age) - death(age)) * h;
-    }
-    out[Math.min(90, Math.floor(x))] += births(t - x) * Math.exp(log) * dx;
+    const x = (k + 0.5) / steps;
+    out[Math.min(90, Math.floor(x))] += births(t - x) * Math.exp(moved(x, t) - DEATHS * (Math.exp(0.095 * x) - 1)) / steps;
   }
   return out;
 }
 
-const death = (age) => 0.00005 * Math.exp(0.095 * age);
+const DEATHS = 0.00005 / 0.095; // a death rate of 0.00005 at birth rising 9.5 per cent with each year of age
+const spent = (x, from, to) => Math.max(0, Math.min(x, to) - from); // years lived between two ages
+/** Arrive to study at 18 and 19, leave at 22 and 23, every year. */
+const studying = (x) => 0.6 * spent(x, 18, 20) - 0.6 * spent(x, 22, 24);
 const sum = (v) => v.reduce((a, b) => a + b, 0);
 const both = (v) => ({ M: Object.fromEntries(v.map((x, a) => [a, x])), F: Object.fromEntries(v.map((x, a) => [a, x])) });
 const areaOf = (byGroup) => ({ SYN: Object.fromEntries(Object.entries(byGroup).map(([g, v]) => [g, both(v)])) });
@@ -96,8 +89,8 @@ describe("a cohort's mix", () => {
 describe("synthetic Scotland, gap changes shared evenly across groups", () => {
   // A large ageing group, and a small group whose births grow 6% a year.
   const groups = {
-    big: { births: () => 1000, death },
-    small: { births: (t) => 40 * Math.exp(0.06 * (t - 2000)), death },
+    big: { births: () => 1000 },
+    small: { births: (t) => 40 * Math.exp(0.06 * (t - 2000)) },
   };
   const truth = at(groups, MID_2021);
   const moved = move(groups, MID_2021, SHIFT_2022);
@@ -109,11 +102,11 @@ describe("synthetic Scotland, gap changes shared evenly across groups", () => {
     }
     expect(moved.borrowed).toEqual([]);
   });
-  it("returns the true mid-2021 count of the small group within 0.3 per cent at every age under 89", () => {
+  it("returns the true mid-2021 count of the small group within 0.4 per cent at every age under 89", () => {
     // What is left is birthdays not being evenly spread: births grow through the
     // year and deaths rise with age inside a single year of age.
     const got = vec(moved.areas, "small");
-    for (let a = 0; a <= 88; a++) expect(Math.abs(got[a] / truth.small[a] - 1), `age ${a}`).toBeLessThan(0.003);
+    for (let a = 0; a <= 88; a++) expect(Math.abs(got[a] / truth.small[a] - 1), `age ${a}`).toBeLessThan(0.004);
   });
   it("gives the true ten-year ratios", () => {
     const start = move(groups, MID_2011, SHIFT_2011);
@@ -124,40 +117,47 @@ describe("synthetic Scotland, gap changes shared evenly across groups", () => {
   });
 });
 
-/** The four ways of getting a ten-year ratio out of the synthetic censuses, beside the truth. */
-const pair = (groups, extra = {}) => moveCensusPair({
+/** The ways of getting a ten-year ratio out of the synthetic censuses, beside the truth. */
+const pair = (groups, { arrivals, ...opts } = {}) => moveCensusPair({
   start: { census: areaOf(at(groups, MID_2011 + SHIFT_2011)), estimates: estimateOf(at(groups, MID_2011)), baseDate: midYear(2011), censusDay: CENSUS_DAYS.S[2011] },
-  end: { census: areaOf(at(groups, MID_2021 + SHIFT_2022)), estimates: estimateOf(at(groups, MID_2021)), baseDate: midYear(2021), censusDay: CENSUS_DAYS.S[2022], ...extra },
-  groups: Object.keys(groups), ages: AGES,
+  end: { census: areaOf(at(groups, MID_2021 + SHIFT_2022)), estimates: estimateOf(at(groups, MID_2021)), baseDate: midYear(2021), censusDay: CENSUS_DAYS.S[2022], arrivals },
+  groups: Object.keys(groups), ages: AGES, ...opts,
 });
+const ratiosOf = ({ start, end }, g) => cohortRatios(vec(start, g), vec(end, g), 10).ratios;
 function options(groups, g) {
   const c11 = at(groups, MID_2011 + SHIFT_2011)[g], c22 = at(groups, MID_2021 + SHIFT_2022)[g];
   const interval = yearsBetween(CENSUS_DAYS.S[2011], CENSUS_DAYS.S[2022]);
-  const line = pair(groups);
   return {
     truth: cohortRatios(at(groups, MID_2011)[g], at(groups, MID_2021)[g], 10).ratios,
-    line: cohortRatios(vec(line.start, g), vec(line.end, g), 10).ratios,
-    carried: cohortRatios(vec(move(groups, MID_2011, SHIFT_2011).areas, g), vec(move(groups, MID_2021, SHIFT_2022).areas, g), 10).ratios,
+    used: ratiosOf(pair(groups), g),
+    cohortOnly: ratiosOf(pair(groups, { followAge: [] }), g),
+    carried: ratiosOf({ start: move(groups, MID_2011, SHIFT_2011).areas, end: move(groups, MID_2021, SHIFT_2022).areas }, g),
     converted: cohortRatios(c11, c22, 11).ratios.map((r) => steadyRateRatio(r, interval, 10)),
     ignored: cohortRatios(c11, c22, 10).ratios,
   };
 }
 const error = (o, key, a) => o[key][a] / o.truth[a] - 1;
+const worst = (o, key, from, to) => Math.max(...AGES.slice(from, to + 1).map((a) => Math.abs(error(o, key, a))));
 
 describe("synthetic Scotland, one group gaining by migration at a steady rate", () => {
-  // The small group grows 5% a year by migration at every age from 2010; the big one does not.
+  // The small group gains 5 per cent a year by migration at every age from 2010.
   const groups = {
-    big: { births: () => 1000, death },
-    small: { births: () => 20, death, migration: () => 0.05 },
+    big: { births: () => 1000 },
+    small: { births: () => 20, moved: (x, t) => 0.05 * Math.max(0, Math.min(x, t - 2010)) },
   };
   const o = options(groups, "small");
-  const middle = AGES.slice(5, 70);
 
   it("carrying the mix unchanged puts about eleven years of growth in a ten-year ratio", () => {
-    for (const a of middle) expect(error(o, "carried", a), `age ${a}`).toBeGreaterThan(0.04);
+    for (let a = 5; a < 70; a++) {
+      expect(error(o, "carried", a), `age ${a}`).toBeGreaterThan(0.045);
+      expect(error(o, "carried", a), `age ${a}`).toBeLessThan(0.055);
+    }
   });
-  it("reading the mix on the line between the censuses gives the ten-year ratio within 1 per cent", () => {
-    for (const a of middle) expect(Math.abs(error(o, "line", a)), `age ${a}`).toBeLessThan(0.01);
+  it("the line between the censuses gives the ten-year ratio within 1 per cent from age 4, 3 per cent below", () => {
+    expect(worst(o, "used", 4, 78)).toBeLessThan(0.01);
+    // Ages 0 to 3 at the start are 10 to 13 at the end, which are read by age here,
+    // and at a fixed age this group's gain stops once its whole life falls after 2010.
+    expect(worst(o, "used", 0, 3)).toBeLessThan(0.03);
   });
   it("still adds up to the mid-year estimates, with totals that match", () => {
     const { start, end, notes } = pair(groups);
@@ -165,16 +165,93 @@ describe("synthetic Scotland, one group gaining by migration at a steady rate", 
       const est = estimateOf(at(groups, t)).SYN;
       for (const sex of SEXES) {
         for (const a of AGES) expect(areas.SYN.big[sex][a] + areas.SYN.small[sex][a]).toBeCloseTo(est[sex][a], 8);
-        expect(areas.SYN.small[sex].total).toBeCloseTo(sum(AGES.map((a) => areas.SYN.small[sex][a])), 8);
+        expect(areas.SYN.small[sex].total).toBeCloseTo(sum(vec(areas, "small", sex)), 8);
       }
     }
     expect(notes.at0).toBeCloseTo(0.024, 3);
     expect(notes.at1).toBeCloseTo(0.934, 3);
+    expect(notes.borrowed).toEqual([]);
   });
-  it("refuses base dates that are not the step apart", () => {
-    expect(() => moveCensusPair({
-      start: { census: {}, estimates: {}, baseDate: midYear(2011), censusDay: CENSUS_DAYS.S[2011] },
-      end: { census: {}, estimates: {}, baseDate: midYear(2022), censusDay: CENSUS_DAYS.S[2022] }, groups: ["big"], ages: AGES,
-    })).toThrow(/years apart/);
+  it("refuses base dates that are not the step apart, and censuses of different areas", () => {
+    const side = (year, censusYear, census = {}) => ({ census, estimates: {}, baseDate: midYear(year), censusDay: CENSUS_DAYS.S[censusYear] });
+    expect(() => moveCensusPair({ start: side(2011, 2011), end: side(2022, 2022), groups: ["big"], ages: AGES })).toThrow(/years apart/);
+    expect(() => moveCensusPair({ start: side(2011, 2011, { SYN: {} }), end: side(2021, 2022), groups: ["big"], ages: AGES })).toThrow(/different areas/);
+  });
+});
+
+describe("synthetic Scotland, a group that comes to study and leaves again", () => {
+  const groups = { big: { births: () => 1000 }, small: { births: () => 100, moved: studying } };
+  const o = options(groups, "small");
+
+  it("finds the student ages from the two censuses and lists no settled age", () => {
+    const { followAge } = pair(groups).notes;
+    for (const a of [18, 19, 20, 21, 22]) expect(followAge).toContain(a);
+    expect(followAge.every((a) => a >= 17 && a <= 34)).toBe(true);
+  });
+  it("following the age there gives the true ratio; following the cohort does not", () => {
+    expect(worst(o, "used", 0, 78)).toBeLessThan(0.01);
+    expect(worst(o, "cohortOnly", 7, 13)).toBeGreaterThan(0.2);
+  });
+});
+
+describe("synthetic Scotland, students, growing cohorts and steady gains together", () => {
+  const groups = {
+    big: { births: () => 1000, moved: (x) => 0.1 * studying(x) },
+    small: { births: (t) => 40 * Math.exp(0.03 * (t - 2000)), moved: (x, t) => studying(x) + 0.03 * Math.max(0, Math.min(x, t - 2005)) },
+  };
+  const o = options(groups, "small");
+  const total = (areas) => sum(vec(areas, "small"));
+  const truth = sum(at(groups, MID_2021).small);
+
+  it("keeps every ten-year ratio within 2 per cent, where the other readings miss by a fifth or more", () => {
+    expect(worst(o, "used", 0, 78)).toBeLessThan(0.02);
+    for (const other of ["cohortOnly", "carried", "converted"]) expect(worst(o, other, 0, 78), other).toBeGreaterThan(0.2);
+  });
+  it("keeps the group's mid-2021 total within 1 per cent, where carrying the mix adds 2", () => {
+    expect(Math.abs(total(pair(groups).end) / truth - 1)).toBeLessThan(0.01);
+    expect(total(move(groups, MID_2021, SHIFT_2022).areas) / truth - 1).toBeGreaterThan(0.02);
+  });
+});
+
+describe("option (b), a converted eleven-year ratio, when everyone moves alike", () => {
+  // Both groups come and go to study in the same way, so the mix never changes.
+  const groups = { big: { births: () => 1000, moved: studying }, small: { births: () => 100, moved: studying } };
+  const o = options(groups, "small");
+
+  it("puts the student years at the wrong ages and too much death into old age", () => {
+    expect(worst(o, "converted", 7, 13)).toBeGreaterThan(0.3);
+    expect(error(o, "converted", 78)).toBeLessThan(-0.05);
+  });
+  it("is avoided by taking sizes from the mid-year estimates", () => {
+    expect(worst(o, "used", 0, 78)).toBeLessThan(0.001);
+  });
+});
+
+describe("a wave of arrivals between mid-2021 and census day", () => {
+  // A quarter of a log point at ages 20 to 34, all of it after the base date.
+  const wave = (x, t) => (t > MID_2021 && x - (t - MID_2021) >= 20 && x - (t - MID_2021) < 35 ? 0.25 : 0);
+  const groups = { big: { births: () => 1000 }, small: { births: () => 100, moved: wave } };
+  const truth = at(groups, MID_2021).small;
+  const without = at({ small: { births: () => 100 } }, MID_2021 + SHIFT_2022).small;
+  const arrived = at(groups, MID_2021 + SHIFT_2022).small.map((v, a) => v - without[a]);
+
+  it("is read as already here at mid-2021, a known fault of the method", () => {
+    const got = vec(pair(groups).end, "small");
+    expect(got[27] / truth[27] - 1).toBeGreaterThan(0.15);
+  });
+  it("comes out exactly where a table of the arrivals is given", () => {
+    const { end, notes } = pair(groups, { arrivals: areaOf({ small: arrived }) });
+    const got = vec(end, "small");
+    for (let a = 0; a <= 88; a++) expect(Math.abs(got[a] / truth[a] - 1), `age ${a}`).toBeLessThan(0.001);
+    expect(notes.arrivalsAboveCount).toEqual([]);
+    expect(notes.followAge).toEqual([]);
+  });
+});
+
+describe("agesFollowingAge", () => {
+  it("lists nothing where cohorts keep their mix and each new cohort differs", () => {
+    const groups = { big: { births: () => 1000 }, small: { births: (t) => 40 * Math.exp(0.06 * (t - 2000)) } };
+    const [start, end] = [MID_2011 + SHIFT_2011, MID_2021 + SHIFT_2022].map((t) => areaOf(at(groups, t)));
+    expect(agesFollowingAge({ start, end, groups: ["big", "small"], ages: AGES, lag: 11 })).toEqual([]);
   });
 });

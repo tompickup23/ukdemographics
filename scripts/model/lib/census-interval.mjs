@@ -135,7 +135,31 @@ export function cohortShares(counts, shift) {
   return { shares, borrowed };
 }
 
-const vector = (row, ages) => ages.map((a) => row?.[a] ?? 0);
+/** One area and sex of a census as group -> counts by age, less any arrivals in the gap. */
+function countsOf(census, arrivals, code, sex, groups, ages, aboveCount) {
+  return Object.fromEntries(groups.map((g) => [g, ages.map((a) => {
+    const v = census[code][g]?.[sex]?.[a] ?? 0;
+    const gone = arrivals?.[code]?.[g]?.[sex]?.[a] ?? 0;
+    if (gone > v) aboveCount.push({ code, group: g, sex, age: a });
+    return Math.max(0, v - gone);
+  })]));
+}
+
+function sizesOf(estimates, code, sex, ages) {
+  return ages.map((a) => {
+    const v = estimates[code][sex]?.[a];
+    if (!(v >= 0)) throw new Error(`no estimate for ${code} ${sex} ${a}`);
+    return v;
+  });
+}
+
+function rowOf(mix, sizes, ages) {
+  const row = {};
+  let total = 0;
+  ages.forEach((a, i) => { row[a] = mix[i] * sizes[i]; total += row[a]; });
+  row.total = total;
+  return row;
+}
 
 /**
  * A census moved to the base date and held to the mid-year estimates.
@@ -162,37 +186,54 @@ export function moveCensusToBase({ census, estimates, groups, ages, shift, arriv
     if (!estimates[code]) throw new Error(`no mid-year estimate for ${code}`);
     areas[code] = Object.fromEntries(groups.map((g) => [g, {}]));
     for (const sex of SEXES) {
-      const counts = Object.fromEntries(groups.map((g) => {
-        const row = vector(census[code][g]?.[sex], ages);
-        if (!arrivals) return [g, row];
-        const gone = vector(arrivals[code]?.[g]?.[sex], ages);
-        return [g, row.map((v, i) => {
-          if (gone[i] > v) arrivalsAboveCount.push({ code, group: g, sex, age: ages[i] });
-          return Math.max(0, v - gone[i]);
-        })];
-      }));
+      const counts = countsOf(census, arrivals, code, sex, groups, ages, arrivalsAboveCount);
       const { shares, borrowed: b } = cohortShares(counts, shift);
-      for (const x of b) borrowed.push({ code, sex, ...x, age: ages[x.age] });
-      for (const g of groups) {
-        const row = {};
-        let total = 0;
-        ages.forEach((age, i) => {
-          const target = estimates[code][sex]?.[age];
-          if (!(target >= 0)) throw new Error(`no estimate for ${code} ${sex} ${age}`);
-          row[age] = shares[g][i] * target;
-          total += row[age];
-        });
-        row.total = total;
-        areas[code][g][sex] = row;
-      }
+      for (const x of b) borrowed.push({ code, sex, age: ages[x.age], window: x.window });
+      const sizes = sizesOf(estimates, code, sex, ages);
+      for (const g of groups) areas[code][g][sex] = rowOf(shares[g], sizes, ages);
     }
   }
   return { areas, borrowed, arrivalsAboveCount };
 }
 
 /**
- * Both censuses moved to mid-year, each birth cohort's mix read on the straight
- * line between its two census observations. This is the version to use.
+ * The ages where the mix belongs to the age and not to the cohort, read from the
+ * two censuses themselves.
+ *
+ * At most ages the people of 2022 look like the same people in 2011. Where people
+ * arrive to study and leave again they do not: 19 year olds in 2022 look like 19
+ * year olds in 2011, not like the 8 year olds they were. So for each age with a
+ * cohort in both censuses, the 2022 mix is compared with the 2011 mix at the same
+ * age and with the 2011 mix of the same cohort, and the age is listed where the
+ * first is nearer (sum of absolute differences across groups).
+ *
+ * All areas and both sexes are pooled, because one council's cells are too small
+ * to choose on. Ages under `lag` have no earlier observation and are never listed.
+ */
+export function agesFollowingAge({ start, end, groups, ages, lag }) {
+  const last = ages.length - 1;
+  const mix = (census) => {
+    const byGroup = groups.map((g) => ages.map((a) => Object.values(census).reduce((x, area) => x + SEXES.reduce((y, sex) => y + (area[g]?.[sex]?.[a] ?? 0), 0), 0)));
+    return ages.map((_, i) => {
+      const t = byGroup.reduce((x, row) => x + row[i], 0);
+      return t > 0 ? byGroup.map((row) => row[i] / t) : null;
+    });
+  };
+  const before = mix(start), after = mix(end);
+  const distance = (x, y) => x.reduce((d, v, k) => d + Math.abs(v - y[k]), 0);
+  const listed = [];
+  for (let i = lag; i < last; i++) {
+    if (!after[i] || !before[i] || !before[i - lag]) continue;
+    const sameAge = distance(after[i], before[i]);
+    const sameCohort = distance(after[i], before[i - lag]);
+    if (sameAge < sameCohort - 1e-9) listed.push(ages[i]);
+  }
+  return listed;
+}
+
+/**
+ * Both censuses moved to mid-year, each mix read on the straight line between its
+ * two census observations. This is the version to use.
  *
  * Carrying the mix across the gap unchanged (moveCensusToBase alone) leaves the
  * whole change in mix between the two census days, 10.98 years for Scotland,
@@ -201,65 +242,76 @@ export function moveCensusToBase({ census, estimates, groups, ages, shift, arriv
  * that fell after mid-2021 (0.72 / 10.98 of it) and the mid-2011 mix takes on the
  * part that fell before mid-2011 (0.26 / 10.98), which leaves ten years' worth.
  *
+ * Which two observations make the line:
+ *   the same birth cohort, at age a - step and age a, where it was counted twice at
+ *   settled ages; otherwise
+ *   the same age in both censuses. That covers the student ages (`followAge`, see
+ *   agesFollowingAge) and any age reading from one, children born after the first
+ *   base date, and the oldest ages, where the open-ended group hides the cohort.
+ *
  * A mix on the line always lies between the two observed ones, so it adds to one,
- * cannot go negative and needs no rule for zeros. Cohorts with one observation
- * keep it: ages under `step` at the end (born after the first base date) and ages
- * within `step` of the open-ended group at the start.
+ * cannot go negative and needs no rule for zeros.
  *
  * @param {object} p
  * @param {{census: object, estimates: object, baseDate: string, censusDay: string}} p.start
  * @param {{census: object, estimates: object, baseDate: string, censusDay: string, arrivals?: object}} p.end
+ *   With `arrivals` (see moveCensusToBase) the end mix is taken as the base date's
+ *   own: it is followed by cohort at every age and not moved along the line.
  * @param {string[]} p.groups
  * @param {number[]} p.ages
  * @param {number} [p.step] whole years between the two base dates
+ * @param {number[]} [p.followAge] default: agesFollowingAge() on these censuses, or
+ *   none where arrivals are given. Pass [] to follow the cohort everywhere.
  * @returns {{ start: object, end: object, notes: object }} start and end in the engine's shape
  */
-export function moveCensusPair({ start, end, groups, ages, step = 10 }) {
+export function moveCensusPair({ start, end, groups, ages, step = 10, followAge }) {
   const between = yearsBetween(start.baseDate, end.baseDate);
   if (Math.abs(between - step) > 0.01) throw new Error(`base dates are ${between.toFixed(2)} years apart, not ${step}`);
   const shift0 = censusShift(start.baseDate, start.censusDay);
   const shift1 = censusShift(end.baseDate, end.censusDay);
-  const gap = yearsBetween(start.censusDay, end.censusDay);
-  // Where each base date falls on the line from the first census (0) to the second (1).
+  // With arrivals taken out, the second observation stands at the base date itself.
+  const gap = yearsBetween(start.censusDay, end.arrivals ? end.baseDate : end.censusDay);
+  const codes = Object.keys(start.census);
+  if (codes.length !== Object.keys(end.census).length || codes.some((c) => !end.census[c])) throw new Error("the two censuses cover different areas");
+  // Where each base date falls on the line from the first observation (0) to the second (1).
   const at0 = -shift0 / gap;
-  const at1 = 1 - shift1 / gap;
-  const moved0 = moveCensusToBase({ census: start.census, estimates: start.estimates, groups, ages, shift: shift0 });
-  const moved1 = moveCensusToBase({ census: end.census, estimates: end.estimates, groups, ages, shift: shift1, arrivals: end.arrivals });
-  const codes0 = Object.keys(moved0.areas), codes1 = Object.keys(moved1.areas);
-  if (codes0.length !== codes1.length || codes0.some((c) => !moved1.areas[c])) throw new Error("the two censuses cover different areas");
+  const at1 = end.arrivals ? 1 : 1 - shift1 / gap;
+  const listed = followAge ?? (end.arrivals ? [] : agesFollowingAge({ start: start.census, end: end.census, groups, ages, lag: Math.round(gap) }));
 
   const last = ages.length - 1;
-  // Where people who arrived in the gap have been taken out, the mix is already the base date's.
-  const line1 = end.arrivals ? 1 : at1;
-  for (const code of codes0) for (const sex of SEXES) {
-    const size0 = ages.map((a) => start.estimates[code][sex][a]);
-    const size1 = ages.map((a) => end.estimates[code][sex][a]);
-    const mixOf = (areas, sizes, i, g) => (sizes[i] > 0 ? areas[code][g][sex][ages[i]] / sizes[i] : null);
-    const mix0 = Object.fromEntries(groups.map((g) => [g, ages.map((_, i) => mixOf(moved0.areas, size0, i, g))]));
-    const mix1 = Object.fromEntries(groups.map((g) => [g, ages.map((_, i) => mixOf(moved1.areas, size1, i, g))]));
-    const pool = size0.slice(last - step).reduce((x, y) => x + y, 0);
-    for (const g of groups) {
-      const pooled = pool > 0 ? ages.slice(last - step).reduce((x, a) => x + moved0.areas[code][g][sex][a], 0) / pool : null;
-      for (let i = 0; i <= last; i++) {
-        const before = i < step ? null : i === last ? pooled : mix0[g][i - step];
-        const after = i + step < last ? mix1[g][i + step] : null;
-        if (before !== null && mix1[g][i] !== null) {
-          moved1.areas[code][g][sex][ages[i]] = (before + line1 * (mix1[g][i] - before)) * size1[i];
-        }
-        if (after !== null && mix0[g][i] !== null) {
-          moved0.areas[code][g][sex][ages[i]] = (mix0[g][i] + at0 * (after - mix0[g][i])) * size0[i];
-        }
+  // An age on the base date reads two census ages, so it is settled only if both
+  // are. The ages either side of a listed one count as unsettled too: at the first
+  // and last year of study only some of the cohort have moved, and the comparison
+  // that makes the list can miss them.
+  const unsettled = new Set(listed.flatMap((a) => [ages.indexOf(a) - 1, ages.indexOf(a), ages.indexOf(a) + 1]));
+  const settled = (i, shift) => !unsettled.has(i) && !unsettled.has(i + Math.sign(shift));
+  const byCohort = ages.map((_, i) => i + step + 1 < last && settled(i, shift0) && settled(i + step, shift1));
+  const line = (from, to, at) => from + at * (to - from);
+
+  const notes = { at0, at1, gap, followAge: listed, borrowed: [], arrivalsAboveCount: [] };
+  const out = { start: {}, end: {} };
+  for (const code of codes) {
+    if (!start.estimates[code] || !end.estimates[code]) throw new Error(`no mid-year estimate for ${code}`);
+    for (const key of ["start", "end"]) out[key][code] = Object.fromEntries(groups.map((g) => [g, {}]));
+    for (const sex of SEXES) {
+      const c0 = countsOf(start.census, undefined, code, sex, groups, ages, notes.arrivalsAboveCount);
+      const c1 = countsOf(end.census, end.arrivals, code, sex, groups, ages, notes.arrivalsAboveCount);
+      const cohort0 = cohortShares(c0, shift0), cohort1 = cohortShares(c1, shift1);
+      const same0 = cohortShares(c0, 0), same1 = end.arrivals ? cohort1 : cohortShares(c1, 0);
+      for (const [at, { borrowed }] of [["start", same0], ["end", same1]]) {
+        for (const b of borrowed) notes.borrowed.push({ at, code, sex, age: ages[b.age], window: b.window });
       }
-      for (const areas of [moved0.areas, moved1.areas]) {
-        areas[code][g][sex].total = ages.reduce((x, a) => x + areas[code][g][sex][a], 0);
+      const size0 = sizesOf(start.estimates, code, sex, ages), size1 = sizesOf(end.estimates, code, sex, ages);
+      for (const g of groups) {
+        const [m0, m1, a0, a1] = [cohort0, cohort1, same0, same1].map((x) => x.shares[g]);
+        const mix0 = ages.map((_, i) => (byCohort[i] ? line(m0[i], m1[i + step], at0) : line(a0[i], a1[i], at0)));
+        const mix1 = ages.map((_, i) => (byCohort[i - step] ? line(m0[i - step], m1[i], at1) : line(a0[i], a1[i], at1)));
+        out.start[code][g][sex] = rowOf(mix0, size0, ages);
+        out.end[code][g][sex] = rowOf(mix1, size1, ages);
       }
     }
   }
-  return {
-    start: moved0.areas,
-    end: moved1.areas,
-    notes: { at0, at1: line1, gap, borrowed: [...moved0.borrowed.map((b) => ({ at: "start", ...b })), ...moved1.borrowed.map((b) => ({ at: "end", ...b }))], arrivalsAboveCount: moved1.arrivalsAboveCount },
-  };
+  return { ...out, notes };
 }
 
 /** The moved start-year census in the form computeRatios() reads: "code|group|sex|age" -> count. */
