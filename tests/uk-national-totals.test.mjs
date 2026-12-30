@@ -178,6 +178,18 @@ describe.skipIf(!ready)("built national totals against the held ONS files", () =
     }
   }, 120_000);
 
+  it("gives the figures the note in docs/model quotes", () => {
+    const note = readFileSync("docs/model/UK_NATIONAL_TOTALS.md", "utf8");
+    const table = [...note.matchAll(/^\| ([A-Z][A-Za-z ]+) \| mid-(\d{4}) \| ([\d,]+) \| ([\d,]+) \| (-?[\d,]+) \| (-?[\d.]+) \| (\d+) \|$/gm)];
+    const number = (t) => Number(t.replaceAll(",", ""));
+    expect(table).toHaveLength(12);
+    for (const [, area, year, projection, estimate, difference, percent, equal] of table) {
+      const c = doc.meta.estimates.comparison[area][year];
+      expect([number(projection), number(estimate), number(difference), number(equal)], `${area} mid-${year}`).toEqual([c.projection, c.estimate, c.difference, c.equalCells]);
+      expect(Math.abs(number(percent) - (c.difference / c.estimate) * 100), `${area} mid-${year}`).toBeLessThanOrEqual(0.005 + 1e-9);
+    }
+  });
+
   it("adds up exactly to ONS's own UK and Great Britain files", () => {
     for (const [union, parts] of Object.entries(UNIONS)) {
       const table = rows(union);

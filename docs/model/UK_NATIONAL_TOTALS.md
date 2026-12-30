@@ -58,9 +58,37 @@ The published estimates are ONS's, release MYE25UK, 1 October 2026 (`src/data/li
 | Northern Ireland | mid-2025 | 1,931,301 | 1,928,446 | 2,855 | 0.15 | 2 |
 | United Kingdom | mid-2024 | 69,281,437 | 69,256,274 | 25,163 | 0.04 | 0 |
 | United Kingdom | mid-2025 | 69,502,341 | 69,483,939 | 18,402 | 0.03 | 1 |
+| Great Britain | mid-2024 | 67,353,582 | 67,328,419 | 25,163 | 0.04 | 0 |
+| Great Britain | mid-2025 | 67,571,040 | 67,555,493 | 15,547 | 0.02 | 0 |
 
 What this shows:
 
 * The projection starts from estimates for mid-2024 that ONS has since revised. ONS's note in the estimates workbook gives the revision as a decrease of 25,200 for the United Kingdom at mid-2024, and the gap here is 25,163. Estimates for Northern Ireland were not revised, and all 182 of its cells are equal, which also shows that both files are read with the same sexes and ages.
 * Mid-2025 is already a projected year, so it differs from the estimate everywhere.
 * Small totals hide larger gaps by age. For England at mid-2025 the projection has 126,766 more people aged 0 to 17 than the estimates and 118,990 fewer aged 35 to 64, against 5,568 fewer in all. The build's output holds this for every area. A model that moves from the mid-2025 estimate to the projection's level at mid-2026 takes that gap as a step in one year.
+
+## What a Wales rescale would need
+
+`build_control_totals.mjs` scales the English councils to ONS's projection for England, but leaves the Welsh councils on the Welsh Government's 2022-based principal projection, with no national rescale, and extends them in a straight line after mid-2047. The two sources part company. These are the sums of the 22 Welsh councils in the v8.1 control totals, from the script as it stands, run to a scratch file on 30 December 2026.
+
+| Year | 22 Welsh councils, v8.1 control totals | ONS projection for Wales | ONS minus councils | Per cent |
+|---|---|---|---|---|
+| mid-2026 | 3,189,821 | 3,195,431 | 5,610 | 0.2 |
+| mid-2031 | 3,260,687 | 3,214,070 | -46,617 | -1.4 |
+| mid-2041 | 3,376,133 | 3,212,928 | -163,205 | -4.8 |
+| mid-2051 | 3,482,018 | 3,187,984 | -294,034 | -8.4 |
+| mid-2061 | 3,587,777 | 3,126,420 | -461,357 | -12.9 |
+
+So a UK model that keeps Wales as it is cannot add up to ONS's United Kingdom figure. A rescale would need:
+
+1. A flag, `--wales-control none|npp-level|npp-change`, beside `--england-control` and with `none` as the default, so the v8.1 output does not change by a byte unless it is asked for.
+2. `rescaleToNational()` called on the Welsh councils in `walesBlock()`. The helper already takes any set of areas. The block that builds England's targets would be shared by both.
+3. The Wales zip as an input of that script, with the same check of its cover, a line in the record of sources, and a `models` tag on `ons_npp_2024_wales_zip` in `INPUTS.json` so `link_inputs.mjs --model` links it.
+4. The `yearSources` line that says "no national rescale" to follow the flag.
+5. A test for Wales like the England one in `tests/control-totals.test.mjs`. The present Welsh test, that each council moves as the Welsh Government projection does, holds only with the flag off.
+6. A decision first. It changes published Welsh figures, so it needs a new run, its back-test and a release note, and a choice between the Welsh Government's projection and ONS's for the level in Wales.
+
+## Not done
+
+* Nothing reads `uk_national_totals.json`. The step that holds council figures to it is separate work.
+* Only the principal projection is read. The same zips hold ONS's variants.
