@@ -1,6 +1,6 @@
 # Before Scotland is scored: what must be fixed in writing
 
-**Status: open.** Started on 31 December 2026. No back-test and no forecast of Scotland has been run.
+**Status: complete.** Started and completed on 31 December 2026. Every box was ticked before any back-test or forecast of Scotland was run.
 
 Scotland gets one scored run, kept whether it passes or fails (`UK_BACKTEST_CRITERIA.md`, rule 2). So every choice that could move the result is written down first. `node scripts/model/run_v81.mjs --nation scotland --back-test` refuses to run until three things are true: the status line above says `Status: complete.`, no box below is empty, and the table at the end gives a sha256 for all six input files. It then refuses any other file.
 
@@ -78,8 +78,8 @@ So a nation the model fits as well as England and Wales would have failed tests 
   - If Scotland passes and GM is not, the second figure is dropped in every nation.
   - If Scotland fails, no Scottish figure is shown, whatever GM does.
   - GM's result never decides whether Scotland passes. The design does not say which 2021 mix GM is read on. It is taken here to be the corrected one, as for the scored run. The manager session should confirm that with the go-ahead.
-- [ ] **The state of the code.** The commit the run will be made from, with nothing uncommitted, the full test suite passing on it, and `--nation scotland --check` reporting no problem. On 31 December 2026 the check read 11 files and found no problem on this branch. The box stays open because the full suite has to pass on the commit the run is made from. Tick it last but one, on the merged branch.
-- [ ] **The go-ahead.** Not before Tom has confirmed "corrected only" to the manager session. Marking this list complete opens the lock. It is not an instruction to run. The go-ahead is given separately and recorded here with its date.
+- [x] **The state of the code.** The run is made from the commit that ticks this box and the go-ahead, which differs from `a0d1a4f` only in this checklist and in `tests/pre-run-checklist.test.mjs`. An independent pre-flight check on 31 December 2026 read and rehearsed `a0d1a4f` on a made-up nation and found it fit for the run (its write-up is kept outside the repo and is summarised in the result note). `--nation scotland --check` read 11 files and found no problem. The run is not started until the full test suite has passed in CI on this commit, with nothing uncommitted. Recorded by the manager session, 31 December 2026.
+- [x] **The go-ahead.** Given by Tom to the manager session on 31 December 2026, before any Scottish result existed, in one answer to three questions. (1) He confirmed "corrected only": Scotland is scored on the corrected 2021 mix, the rule for the next model version is read on the corrected mix, and so is GM for the horizon design. (2) If Scotland fails and GM is also outside its limits there, the second figure is dropped everywhere, in every nation; this settles the two readings of `UK_HORIZON_DESIGN.md` that the release contract found. (3) The go-ahead for the one scored run. Marking this list complete opens the lock.
 
 **The run**, once every box is ticked, the status line says `Status: complete.` and that change is committed, is one command, made once from that commit:
 
@@ -87,7 +87,7 @@ So a nation the model fits as well as England and Wales would have failed tests 
 node scripts/model/run_v81.mjs --nation scotland --back-test --comparisons
 ```
 
-The runner refuses it if anything is uncommitted, if a file is not the one named below, if a file under `scripts/` was never committed, if it is started from another checkout, if `--inputs` or `--out-dir` is given, if a scored run is already in `data/model/nations/scotland/run/`, or if `SCOTLAND_BACKTEST_RESULT.md` exists. If the scored run is written and a comparison then stops, `--comparisons` on its own makes the comparisons from the same commit. The scored run is never made again.
+The runner refuses it if anything is uncommitted, if a file is not the one named below, if a file under `scripts/` was never committed, if it is started from another checkout, if `--inputs` or `--out-dir` is given, if a scored run is already in `data/model/nations/scotland/run/`, or if `SCOTLAND_BACKTEST_RESULT.md` exists. If the scored run is written and a comparison then stops, `--comparisons` on its own makes the comparisons, from the same commit and before the result is committed. It refuses if either comparison is there already, so where only one was written, that one's two files are first moved to a second place and kept. It makes the same figures again. The scored files are not touched, and the scored run is never made again.
 
 **If it stops before writing.** The runner checks its own output before it writes or prints anything: every value is a number, no cell has people to place and nobody modelled to carry them, and every total adds up. If a check fails it says which one and shows no share. No record and no result then exist, so the fault is put right and written down here, and the run is made. That is not a second scored run.
 
