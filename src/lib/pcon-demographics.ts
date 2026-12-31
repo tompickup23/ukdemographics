@@ -25,7 +25,7 @@ import { getPublicPlaceAreas, type DemographicAreaSummary } from "./site";
 import rawProjections from "../data/live/ethnic-projections.json";
 import { figureFor } from "./projection-horizon";
 import type { ProjectionFiles } from "./uk-projection-types";
-import { LIVE_FILES, ukReleaseOn } from "./uk-projections";
+import { LIVE_FILES, ukReleaseOn, yearLabel } from "./uk-projections";
 import { canonicalAreaCode } from "./area-codes";
 
 const projData = rawProjections as {
@@ -125,6 +125,9 @@ export function getPconDemographics(pconCodeOrEntry: string | PconEntry, files: 
     notes.push(`${expectedCount - coverageCount} of ${expectedCount} constituent local authorities have no UKD profile and are excluded from the aggregate.`);
   }
   const enough = (weight: number) => weight > 0 && weight >= totalWeight * LEAST_SEAT_SHARE;
+  if (ukReleaseOn(files) && enough(wbi2051Weight)) {
+    notes.push(`2051 is labelled ${yearLabel("2051", files).toLowerCase()}. It is the published figure: what happens if each group keeps growing at the same rate.`);
+  }
   if (ukReleaseOn(files) && wbi2051Weight < totalWeight * 0.999) {
     notes.push(enough(wbi2051Weight)
       ? "One or more of the local authorities here have no published figure for 2051, so the estimate rests on the others. Each authority's own page gives the reason."

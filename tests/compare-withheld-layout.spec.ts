@@ -4,14 +4,16 @@ import { expect, test } from "@playwright/test";
 // /compare/ builds its table in the browser. A council whose 2051 the place page withholds
 // reads "withheld" with the reason, and the page's own data carries no figure for it. The
 // councils are read from the projection file, none typed here.
-const areas = Object.values(JSON.parse(readFileSync("src/data/live/ethnic-projections.json", "utf8")).areas) as Array<{ areaName: string; withheldYears: number[] }>;
+// To run it on a fixture build, set UKD_UK_FIXTURE to the name the site was built with.
+const held = process.env.UKD_UK_FIXTURE ? `.cache/uk-fixtures/${process.env.UKD_UK_FIXTURE}` : "src/data/live";
+const areas = Object.values(JSON.parse(readFileSync(`${held}/ethnic-projections.json`, "utf8")).areas) as Array<{ areaName: string; withheldYears: number[] }>;
 const withheld = areas.filter((a) => a.withheldYears.includes(2051)).map((a) => a.areaName).sort();
 const sound = areas.filter((a) => a.withheldYears.length === 0).map((a) => a.areaName).sort();
 // The slug rule of slugifyAreaName (src/lib/site.ts), which Node cannot import here.
 const slugifyAreaName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 const compare = (a: string, b: string) => `/compare/?a=${slugifyAreaName(a)}&b=${slugifyAreaName(b)}`;
 // From the UK release the script shows n/a and the page itself names each council with the reason.
-const ukRelease = JSON.parse(readFileSync("src/data/live/uk-projections.json", "utf8")).status === "published";
+const ukRelease = JSON.parse(readFileSync(`${held}/uk-projections.json`, "utf8")).status === "published";
 const LABEL = "White British 2051 projected (%)";
 
 test.describe("/compare/ withheld projection years", () => {

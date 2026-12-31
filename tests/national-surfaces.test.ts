@@ -125,6 +125,7 @@ describe.each(fixtures)("constituencies, %s", (_name, files) => {
         none++;
       } else {
         expect(got.wbi2051, p.name).toBeCloseTo(held.reduce((t: number, x: any) => t + x.share * x.wb, 0) / sum(held), 9);
+        expect(got.notes.join(" "), p.name).toContain("2051 is labelled illustration.");
         expect(got.notes.some((n) => n.includes("no published figure for 2051")), p.name).toBe(held.length < parts.length);
       }
     }

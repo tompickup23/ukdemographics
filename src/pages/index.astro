@@ -387,7 +387,7 @@ function findingColor(verdict: string): string {
         <span class="impact-context">{areasBelow50by2061} of the {below2061.covered} areas the model reaches by {lastYear}. Click any area for its 2011 to {lastYear} trajectory.</span>
       </div>
     </div>
-    <p class="impact-source">Population: ONS mid-year estimates. Ethnicity: Census 2011 and 2021 observed. 2051 and {lastYear} projected by Hamilton-Perry CCR model v{modelVersion} for all {fmtInt(totalAreas)} councils. Projecting 2021 from 2011 with the same method and scoring it against Census 2021, the model missed the White British share by {fix2(btAll.mae)} percentage points on average across {backTest.areasScored} councils, with a bias of {signed2(btAll.bias)} points, and by {fix2(btLondon.mae)} points in the {btLondon.n} London boroughs. That test held each council to its actual 2021 population, so it is a best case. Areas where the model diverged are withheld. <a href="/methodology/">Full methodology &rarr;</a></p>
+    <p class="impact-source">Population: ONS mid-year estimates. Ethnicity: Census 2011 and 2021 observed. {listOf(PROJECTION_DECADES.filter((y) => y >= 2051))} projected by Hamilton-Perry CCR model v{modelVersion} for all {fmtInt(totalAreas)} councils. Projecting 2021 from 2011 with the same method and scoring it against Census 2021, the model missed the White British share by {fix2(btAll.mae)} percentage points on average across {backTest.areasScored} councils, with a bias of {signed2(btAll.bias)} points, and by {fix2(btLondon.mae)} points in the {btLondon.n} London boroughs. That test held each council to its actual 2021 population, so it is a best case. Areas where the model diverged are withheld. <a href="/methodology/">Full methodology &rarr;</a></p>
   </section>
 
   <!-- ═══ DEMOGRAPHIC PROJECTIONS ═══ -->
@@ -490,7 +490,7 @@ function findingColor(verdict: string): string {
             Population: {MYE_SOURCE_LINE}. White British: Census 2021 (ONS, table TS021), then the
             Hamilton-Perry projection, model v{modelVersion}, where the place page shows 2051.
           </p>
-          {ukRelease && <p class="future-source">2051 is an illustration, given here on the published figure only: what happens {ruleWords("published")}. The place page has the second figure beside it.</p>}<a class="cta-btn cta-btn--primary" id="future-link" href="/places/">See the full profile &rarr;</a>
+          {ukRelease && <p class="future-label" style="margin: 0 0 1rem; font-size: 0.8rem; line-height: 1.5; color: var(--muted)">2051 is an illustration, given here on the published figure only: what happens {ruleWords("published")}. The place page has the second figure beside it.</p>}<a class="cta-btn cta-btn--primary" id="future-link" href="/places/">See the full profile &rarr;</a>
         </div>
       </div>
       <a href="/places/" class="cta-link" style="margin-top: 1rem;">Browse all {fmtInt(totalAreas)} areas &rarr;</a>
