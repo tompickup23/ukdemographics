@@ -1,0 +1,128 @@
+// The nine rules the built site is held to (docs/model/UK_RELEASE_CONTRACT.md, section 6.2),
+// each set off on a small page made here from the invented United Kingdom.
+import { beforeAll, describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { APPROVED, csvProblems, leftovers, pageProblems, slugOf, tableCells, ukContext } from "../scripts/check/uk-projection-rules.mjs";
+import { clone, inventedUk, registry } from "./fixtures/uk-run/invented.mjs";
+
+const u = inventedUk({ noFigure: [] });
+const noRange = new Set(Object.values(registry.councils).filter((c) => /^[SN]/.test(c.code)).map((c) => slugOf(c.name)));
+const LABELS = "2041 is carried on from a tested year. 2051 and 2061 are an illustration.";
+let files, ctx, scot, scotNote, stoppedCouncil;
+beforeAll(() => {
+  files = u.build().files;
+  ctx = ukContext({ site: files["ethnic-projections.json"], second: files["projections-second.json"], uk: files["uk-projections.json"] });
+  scot = files["uk-projections.json"].areas[u.scottish[4]];
+  scotNote = scot.notes[0].text;
+  stoppedCouncil = Object.values(files["ethnic-projections.json"].areas).find((a) => a.withheldYears.length);
+});
+const page = (rel, inner, c = ctx) => pageProblems(rel, `<html><body><main>${inner}</main></body></html>`, c, noRange).map(([r, t]) => `${r}: ${t}`).join("\n");
+const table = (caption, year, rows) => `<table><caption>${caption}</caption><tr><th>Group</th><th>${year}</th></tr>${rows.map(([g, v]) => `<tr><th>${g}</th><td>${v}</td></tr>`).join("")}</table>`;
+const scottish = () => `places/${slugOf(scot.areaName)}/index.html`;
+const UK_PAGE = "places/united-kingdom/population-projection/index.html";
+
+describe("the switch", () => {
+  it("is off while the UK file is absent or awaiting", () => {
+    expect(ukContext({ site: files["ethnic-projections.json"], second: null, uk: null })).toBeNull();
+    expect(ukContext({ site: files["ethnic-projections.json"], second: null, uk: { status: "awaiting" } })).toBeNull();
+    expect(page(scottish(), "<p>The range for the 2031 projection is 1 to 2.</p>", null)).toBe("");
+  });
+});
+
+describe("the nine rules", () => {
+  it("1: no range or level in Scotland, Northern Ireland or beside a total", () => {
+    expect(page(scottish(), "<p>The range for the 2031 figure is 1.0% to 2.0%.</p>")).toMatch(/range or level where there is none/);
+    expect(page(UK_PAGE, "<p>The 80 per cent range runs from 1 to 2.</p>")).toMatch(/range or level where there is none/);
+    expect(page(scottish(), "<table><tr><th>Group</th><th>Range</th></tr><tr><th>Asian</th><td>1.0 to 2.0</td></tr></table>")).toMatch(/range column where there is none/);
+    expect(page("national/index.html", "<p>The range on the England and Wales total for 2031 is 1 to 2.</p>")).toMatch(/beside a total/);
+  });
+  it("1: a sentence that says there is none, and the back-test table, are allowed", () => {
+    expect(page(scottish(), "<p>No range is given for the 2031 projection.</p>")).toBe("");
+    expect(page(scottish(), '<section id="back-test"><p>The ranges held 28 councils for these projections.</p></section>')).toBe("");
+    expect(page(scottish(), '<section id="life-expectancy"><p>The 95% interval on this figure.</p></section>')).toBe("");
+  });
+  it("2: no range for 2051 or 2061", () => {
+    const rel = "places/burnley/index.html";
+    expect(page(rel, `<p>The 2051 range is 10 to 20. ${LABELS}</p>`)).toMatch(/range for 2051 or 2061/);
+    expect(page(rel, `<table><tr><th>Year</th><th>Range</th></tr><tr><th>2061</th><td>10 to 20</td></tr></table>`)).toMatch(/range for 2051 or 2061/);
+    expect(page(rel, "<p>The 2031 range is 10 to 20.</p>")).toBe("");
+  });
+  it("3: the two figures are not a range or an estimate, and the approved sentences pass", () => {
+    for (const s of ["The two figures are the highest and lowest", "The two figures give a likely range", "Of the two figures, the first is the best estimate", "The second figure is the cautious one"]) expect(page("methodology/index.html", `<p>${s}.</p>`), s).toMatch(/two figures described as/);
+    expect(page("methodology/index.html", `<p>Two figures are given. ${APPROVED.join(" ")}</p>`)).toBe("");
+  });
+  it("4: no White British for the UK, Great Britain or Northern Ireland", () => {
+    expect(page("findings/x/index.html", "<p>White British people are projected to be 60% of the UK in 2031.</p>")).toMatch(/White British for the UK/);
+    expect(page("national/index.html", table("United Kingdom", "2031", [["White British", "70.1%"]]))).toMatch(/White British for the UK/);
+    expect(page("national/index.html", table("England and Wales", "2031", [["White British", "70.1%"]]))).toBe("");
+    expect(csvProblems("data/projections/united-kingdom.csv", "measure,category,year,value\nprojected_share,White British,2031,70", ctx, noRange).join()).toMatch(/White British/);
+  });
+  it("5: a total with an area missing is not the nation's", () => {
+    const f = inventedUk({ noFigure: null }).build().files, partial = ukContext({ site: f["ethnic-projections.json"], second: f["projections-second.json"], uk: f["uk-projections.json"] });
+    expect(page(UK_PAGE, "<p>In 2031, 78.1% of the United Kingdom is White.</p>", partial)).toMatch(/carries the nation's name/);
+    expect(page(UK_PAGE, "<p>Nothing said.</p>", partial)).toMatch(/does not say "the areas shown"/);
+    const asian = f["uk-projections.json"].totals.K02000001.published.years[2031].groups.asian;
+    expect(page("national/index.html", table("United Kingdom", "2031", [["Asian", `${asian}%`]]), partial)).toMatch(/carries the nation's name/);
+  });
+  it("6: a stopped figure anywhere", () => {
+    const rel = `places/${slugOf(stoppedCouncil.areaName)}/index.html`, y = stoppedCouncil.withheldYears.at(-1), g = stoppedCouncil.withheldBecause.groups[0], v = stoppedCouncil.projections[y][g], label = g[0].toUpperCase() + g.slice(1);
+    expect(page(rel, table("Shares", y, [[label, `${v}%`]]) + LABELS)).toMatch(/stopped figure/);
+    expect(page("maps/index.html", `<table><caption>${label} share</caption><tr><th>Council</th><th>${y}</th></tr><tr><th>${stoppedCouncil.areaName}</th><td>${v}%</td></tr></table>${LABELS}`)).toMatch(/stopped figure/);
+    expect(page(rel, `<p>The ${label} share in ${y} is ${v} per cent. ${LABELS}</p>`)).toMatch(/stopped figure/);
+    const csv = (year) => csvProblems(`data/places/${slugOf(stoppedCouncil.areaName)}.csv`, `area_code,area_name,measure,category,period,value\nx,y,projected_ethnic_group_share,${label},${year},${v}`, ctx, noRange).join();
+    expect(csv(y)).toMatch(/stopped figure/);
+    expect(csv(2031)).toBe("");
+  });
+  it("7: every year from 2041 says what it rests on", () => {
+    expect(page("national/index.html", table("England and Wales", "2051", [["Asian", "12.8%"]]))).toMatch(/2051 figure on a page with no year label/);
+    expect(page("findings/x/index.html", "<p>The Asian share is projected to reach 12% in 2041.</p>")).toMatch(/2041 figure on a page with no year label/);
+    expect(page("national/index.html", table("England and Wales", "2051", [["Asian", "12.8%"]]) + LABELS)).toBe("");
+  });
+  it("8: Mixed and Other in Scotland, Great Britain and the UK go with their note", () => {
+    const t = table("Shares", "2031", [["Mixed", `${scot.published.projections[2031].mixed}%`]]);
+    expect(page(scottish(), t)).toMatch(/without its note/);
+    expect(page(scottish(), `${t}<p>${scotNote}</p>`)).toBe("");
+    expect(page(UK_PAGE, t)).toMatch(/without its note/);
+    expect(page("national/index.html", table("United Kingdom", "2031", [["Mixed", "4.0%"]]))).toMatch(/figure for United Kingdom without its note/);
+    expect(page("national/index.html", table("United Kingdom", "2031", [["Asian", "4.0%"]]))).toBe("");
+  });
+  it("9: no unfilled date or fixture marker, whatever the switch says", () => {
+    expect(leftovers("a {{uk-publish-date}} b")).toHaveLength(1);
+    expect(leftovers("INVENTED VALUES, NOT A PROJECTION")).toHaveLength(1);
+    expect(leftovers("plain")).toEqual([]);
+  });
+});
+
+describe("the reading of a page", () => {
+  it("does not run a legend into the years beside it, or take the site's name for the UK", () => {
+    expect(page("places/burnley/index.html", `<div>2051</div><div>2061</div><ul><li>Range, 2031 and 2041</li></ul><p>${LABELS}</p>`)).toBe("");
+    expect(page("places/counties/devon/index.html", table("White British share, projected. Source: UK Demographics model 8.2", "2031", [["White British", "90.1%"]]))).toBe("");
+  });
+  it("opens column spans and joins two rows of headings", () => {
+    const cells = tableCells('<table><tr><th>G</th><th colspan="2">2031</th></tr><tr><th></th><th>Share</th><th>Range</th></tr><tr><th>Asian</th><td>1</td><td>2</td></tr></table>');
+    expect(cells.map((c) => c.column)).toEqual([expect.stringMatching(/2031 \| Share/), expect.stringMatching(/2031 \| Range/)]);
+  });
+  it("leaves the menu and footer out", () => expect(pageProblems(scottish(), "<header>The range of 2031 projections</header><footer>The range of 2031 figures</footer>", ctx, noRange)).toEqual([]));
+});
+
+describe("the check run on a built folder", () => {
+  it("fails on a page and passes a clean one", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "ukd-gate-"));
+    try {
+      const live = path.join(dir, "live"), dist = path.join(dir, "dist");
+      mkdirSync(live); mkdirSync(path.join(dist, path.dirname(scottish())), { recursive: true });
+      const f = clone(files);
+      for (const [n, d] of Object.entries(f)) writeFileSync(path.join(live, n), JSON.stringify(d));
+      const run = (html) => { writeFileSync(path.join(dist, scottish()), html); return spawnSync(process.execPath, ["scripts/check/published-projection-levels.mjs", dist, live], { encoding: "utf8" }); };
+      const good = run("<main><p>Plain.</p></main>");
+      expect(good.stderr).toBe("");
+      expect(good.stdout).toContain("UK release rules applied");
+      const bad = run("<main><p>The range for the 2031 projection is 1 to 2.</p></main>");
+      expect(bad.status).toBe(1);
+      expect(bad.stderr).toContain("range or level where there is none");
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+});
