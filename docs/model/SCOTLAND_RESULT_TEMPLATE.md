@@ -52,7 +52,7 @@ Cells set to no change because few people were there in 2001: {{cells by group}}
 
 ### The two comparisons
 
-These are comparisons and not tests. They do not change the result above, whatever they show.
+These are comparisons and not tests. They do not change the result above, whatever they show. GM does decide one other thing, fixed before the run in `UK_HORIZON_DESIGN.md`: whether a second figure is shown beside the published one in any nation.
 
 | Model | Average miss over six groups | Groups with a smaller miss than the published rule | Groups with a larger miss | Within every limit |
 |---|---|---|---|---|
@@ -61,6 +61,8 @@ These are comparisons and not tests. They do not change the result above, whatev
 | Nothing fitted: every ratio one, births and the cap kept | {{miss}} | {{groups}} | {{groups}} | {{yes or no}} |
 
 **Nothing fitted.** {{If it is within every limit: "A model that learns nothing from the past would also have been within every limit, so being within them is weak evidence for the model." If not: "A model that learns nothing from the past would not have been within every limit: it fell outside in" and the groups.}}
+
+**The second figure.** GM was {{within every limit of tests 1 to 3 in every group, or not within them in these groups}} on the corrected mix. {{"So the second figure stays, as the design says." or "So the second figure is dropped in every nation, as the design says."}}
 
 **The next model version.** By the rule fixed before the run: average miss over six groups {{lower or not}}; worse in {{groups, or none}}; Mixed children aged 0 to 9 {{closer or not}}, at {{GM total}} and {{published total}} against {{counted total}}. {{"GM is recommended as the next model version for the whole UK." or "The published rule stays."}} The decision is the owner's.
 

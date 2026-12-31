@@ -6,7 +6,7 @@ Scotland gets one scored run, kept whether it passes or fails (`UK_BACKTEST_CRIT
 
 **How to tick a box.** Put an `x` in it and write who decided, when, and where the decision is recorded. A decision made by the manager session on the owner's delegation says so. It is not to be written as Tom's own.
 
-**No Scottish forecast should be made before this is complete either.** The runner refuses one until `SCOTLAND_BACKTEST_RESULT.md` exists. A forecast is a result, and seeing one would spoil the horizon rule.
+**No Scottish forecast should be made before this is complete either.** The runner refuses one until `SCOTLAND_BACKTEST_RESULT.md` exists. A forecast is a result, and seeing one would spoil the horizon design (`UK_HORIZON_DESIGN.md`), which was settled without one.
 
 ## Settled already
 
@@ -73,8 +73,12 @@ So a nation the model fits as well as England and Wales would have failed tests 
 
 ## Still open, for the manager session
 
-- [ ] **The horizon rule.** `UK_HORIZON_RULE.md` adopted, changed or turned down, before any Scottish result is seen. Its status line has to say which. A separate session is working on it.
-- [ ] **The state of the code.** The commit the run will be made from, with nothing uncommitted, the full test suite passing on it, and `--nation scotland --check` reporting no problem. On 31 December 2026 the check read 11 files and found no problem on this branch. The box stays open because the horizon rule and the review of the engine may still change the code. Tick it last but one, on the merged branch.
+- [x] **How far ahead Scotland may be shown.** **Adopted by Tom, 31 December 2026**, in the manager session, before any Scottish run: `UK_HORIZON_DESIGN.md`, with all six of its questions answered as it recommends. The first rule, `UK_HORIZON_RULE.md`, was not adopted. The design's numbers and choices are fixed and are not changed after Scotland's result. They include what follows from GM in the comparison:
+  - If Scotland passes and GM is within tests 1 to 3, Scotland is shown under the design.
+  - If Scotland passes and GM is not, the second figure is dropped in every nation.
+  - If Scotland fails, no Scottish figure is shown, whatever GM does.
+  - GM's result never decides whether Scotland passes. The design does not say which 2021 mix GM is read on. It is taken here to be the corrected one, as for the scored run. The manager session should confirm that with the go-ahead.
+- [ ] **The state of the code.** The commit the run will be made from, with nothing uncommitted, the full test suite passing on it, and `--nation scotland --check` reporting no problem. On 31 December 2026 the check read 11 files and found no problem on this branch. The box stays open because the full suite has to pass on the commit the run is made from. Tick it last but one, on the merged branch.
 - [ ] **The go-ahead.** Not before Tom has confirmed "corrected only" to the manager session. Marking this list complete opens the lock. It is not an instruction to run. The go-ahead is given separately and recorded here with its date.
 
 **The run**, once every box is ticked, the status line says `Status: complete.` and that change is committed, is one command, made once from that commit:
