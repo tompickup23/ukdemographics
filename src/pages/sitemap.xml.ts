@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { execFileSync } from "node:child_process";
-import { buildAbsoluteUrl, getIndexableSitePaths, publisherChangePaths, UK_PYRAMID_PAGE_PATHS, ukCouncilPagePaths } from "../lib/site";
+import { buildAbsoluteUrl, getIndexableSitePaths, publisherChangePaths, UK_PYRAMID_PAGE_PATHS } from "../lib/site";
 import { getCollection } from "astro:content";
 import rawProjections from "../data/live/ethnic-projections.json";
 import { pconDatasetDate } from "../lib/search-listing";
@@ -115,8 +115,9 @@ export const GET: APIRoute = async () => {
     "src/lib/age-pyramid.ts",
     "src/data/live/age-pyramids-uk.json",
   ]));
-  // The Scottish and Northern Irish council pages (src/lib/uk-councils.ts):
-  // the UK edition they draw, or the last commit to their own code and data.
+  // The Scottish and Northern Irish council pages (src/lib/uk-councils.ts): the UK edition
+  // they draw, or the last commit to their code and data. This dates only the list of them
+  // on /places/; the pages themselves are dated by the record below.
   const ukCouncilDate = latest(UK_PYRAMID_PUBLISHED_ISO, lastCommitDate([
     "src/components/UkCouncilPage.astro",
     "src/components/UkPyramidPage.astro",
@@ -129,16 +130,20 @@ export const GET: APIRoute = async () => {
     "src/components/LifeExpectancy.astro",
     "src/lib/life-expectancy.ts",
     "src/data/live/life-expectancy.json",
+    "src/lib/council-ethnic-group.ts",
     "src/lib/ni-ethnic-group.ts",
     "src/data/live/ni-census-ethnic-group.json",
+    "src/lib/scotland-ethnic-group.ts",
+    "src/data/live/scotland-census-ethnic-group.json",
   ]));
-  const ukCouncilPaths = new Set(ukCouncilPagePaths());
-  // That date is for the 11 Northern Irish district pages, which carry NISRA's Census 2021
-  // count. The Scottish council pages and the 43 pyramids share the code but not the
-  // count, so they take the date recorded with a fingerprint of their built output, which
+  // The 32 Scottish pages, the 11 Northern Irish pages and the 43 pyramids share their code,
+  // so a commit to it says nothing about which of them changed. Each set takes the date
+  // recorded with a fingerprint of its built output, which
   // scripts/check/council-pyramid-revision.mjs holds to the build.
-  const niDistrictPaths = new Set(ukCouncils().filter((c) => c.country === "Northern Ireland").map((c) => c.path));
-  const ukCouncilUnchangedDate = latest(UK_PYRAMID_PUBLISHED_ISO, ukCouncilPages.revised);
+  const ukCouncilRecord = new Map(ukCouncils().flatMap((c) => [
+    [c.path, latest(UK_PYRAMID_PUBLISHED_ISO, ukCouncilPages[c.country === "Scotland" ? "scotland" : "northernIreland"].revised)],
+    [c.pyramidPath, latest(UK_PYRAMID_PUBLISHED_ISO, ukCouncilPages.pyramids.revised)],
+  ] as Array<[string, string | null]>));
   // Population change from each country's own publisher (src/lib/publisher-change.ts): the
   // publisher's correction date, or the last commit to their own code and data. Kept apart
   // from changeDate so these pages do not re-date the 318 England and Wales change pages.
@@ -213,8 +218,7 @@ export const GET: APIRoute = async () => {
   for (const path of paths) {
     const date = path in hubDate ? hubDate[path]
       : (UK_PYRAMID_PAGE_PATHS as readonly string[]).includes(path) ? ukPyramidDate
-      : niDistrictPaths.has(path) ? ukCouncilDate
-      : ukCouncilPaths.has(path) ? ukCouncilUnchangedDate
+      : ukCouncilRecord.has(path) ? ukCouncilRecord.get(path)!
       : onsChangeSet.has(path) ? onsChangeDate
       : publisherChangeSet.has(path) ? publisherChangeDate
       : path === FLOWS_HUB_PATH ? flowsHubDate

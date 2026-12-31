@@ -195,6 +195,16 @@ The build refuses to write unless every seat's single years of age add to its al
 
 NISRA adds noise to its tables, so they do not add up exactly: the districts miss the Northern Ireland row in six categories, and eight districts' categories miss their published total. The build records every difference and refuses one over 3. That is the largest found in these tables, not a limit NISRA states. `tests/ni-census-ethnic-group.test.ts` pins each difference. If one changes, read the tables before changing the test. Counts are never adjusted, and the Northern Ireland figure is NISRA's own row, never the sum of the districts.
 
+## Scotland: Census 2022 ethnic group
+
+`src/data/live/scotland-census-ethnic-group.json` holds National Records of Scotland's (NRS) Census 2022 count of usual residents by ethnic group for the 32 council areas (since 31 December 2026). It is built again only if NRS corrects the table:
+
+1. Download table UV201a, "Ethnic group (21) by sex by age (20)", for Council Area 2019 in the format "CSV String Value" from <https://www.scotlandscensus.gov.uk/search-the-census>, in a browser: a person accepts NRS's guest terms (Open Government Licence), so no script asks for it. Put it in `data/raw/nrs_census_2022/` in the `ukd` store under a name with the date, never over the file already there, and record it in `data/model/INPUTS.json` (`nrs_census2022_uv201a`) and `data/raw/manifests/nrs_census_2022_uv201a.json`.
+2. `node scripts/fetch/fetch-nrs-census-ethnic-group-pages.mjs` holds the two NRS pages quoted: the ethnic group variable page (the definition and the caution about Roma) and the 2022 report (the census day and the date of publication). Put any new hash in `data/model/INPUTS.json`.
+3. `node scripts/build/build-scotland-census-ethnic-group.mjs`, with `--check` first to see the differences without writing.
+
+NRS adjusts cells and totals at random, so they do not add up exactly. The build records every difference and refuses one over the largest found in this file: 10 between the 21 categories and the total of all people (East Ayrshire), 14 between a section total and its categories (White, Scottish Borders) and 7 between the section totals and the total of all people (Renfrewshire). These are what was found, not limits NRS states. The table has no row for Scotland: that is the 32 councils added together, held to the shares for White Scottish (77.7%) and Other White British (9.4%) in NRS's report.
+
 ## Datasets that need a key
 
 The workflow sets no secrets and none of the steps below runs in it today. Adding a repository secret on its own changes nothing: a workflow step that reads it has to be added as well.

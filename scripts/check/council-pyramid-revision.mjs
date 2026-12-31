@@ -49,36 +49,43 @@ function fingerprint(paths) {
   return hash.digest("hex");
 }
 
-// The second set: the 32 Scottish council pages and the 43 pyramids of the Scottish and
-// Northern Irish councils. They share their code with the 11 Northern Irish district
-// pages, which carry NISRA's census count, so a change to those does not re-date these.
-const scottish = Object.entries(ukCouncils).filter(([code]) => code.startsWith("S12")).map(([, a]) => slugify(a.name)).sort();
-if (scottish.length !== 32 || ukCouncilSlugs.size !== 43) throw new Error(`found ${scottish.length} Scottish councils of ${ukCouncilSlugs.size}, expected 32 of 43`);
+// The other sets: the 32 Scottish council pages, the 11 Northern Irish district pages, and
+// the 43 pyramids of both. They share their code, so each has its own date and fingerprint
+// in one record and a change to one set does not re-date the others.
+const slugsOf = (prefix, expected) => {
+  const slugs = Object.entries(ukCouncils).filter(([code]) => code.startsWith(prefix)).map(([, a]) => slugify(a.name)).sort();
+  if (slugs.length !== expected) throw new Error(`found ${slugs.length} councils with codes starting ${prefix}, expected ${expected}`);
+  return slugs;
+};
+const UK_RECORD = "src/data/lookups/uk-council-pages.json";
+const profiles = (slugs) => slugs.map((slug) => `/places/${slug}/`);
+const pyramids = (slugs) => slugs.map((slug) => `/places/${slug}/population-pyramid/`);
 const SETS = [
-  { record: RECORD, what: "council pyramid pages", paths: pages.map((slug) => `/places/${slug}/population-pyramid/`) },
-  {
-    record: "src/data/lookups/uk-council-pages.json",
-    what: "Scottish council pages and Scottish and Northern Irish pyramids",
-    paths: [...scottish.map((slug) => `/places/${slug}/`), ...[...ukCouncilSlugs].sort().map((slug) => `/places/${slug}/population-pyramid/`)],
-  },
+  { record: RECORD, what: "council pyramid pages", paths: pyramids(pages) },
+  { record: UK_RECORD, key: "scotland", what: "Scottish council pages", paths: profiles(slugsOf("S12", 32)) },
+  { record: UK_RECORD, key: "northernIreland", what: "Northern Irish district pages", paths: profiles(slugsOf("N09", 11)) },
+  { record: UK_RECORD, key: "pyramids", what: "Scottish and Northern Irish pyramids", paths: pyramids([...ukCouncilSlugs].sort()) },
 ];
 
 const update = process.argv.includes("--update");
 const failures = [];
 for (const set of SETS) {
-  const record = JSON.parse(fs.readFileSync(set.record, "utf8"));
+  // A record holds one set, or several under their keys.
+  const file = JSON.parse(fs.readFileSync(set.record, "utf8"));
+  const entry = set.key ? file[set.key] : file;
   const sha256 = fingerprint(set.paths);
-  if (sha256 === record.sha256) {
-    console.log(`${set.what}: ${set.paths.length} pages unchanged since ${record.revised}.`);
+  if (sha256 === entry.sha256) {
+    console.log(`${set.what}: ${set.paths.length} pages unchanged since ${entry.revised}.`);
   } else if (update) {
     const today = new Date().toISOString().slice(0, 10);
-    fs.writeFileSync(set.record, JSON.stringify({ ...record, revised: today, sha256 }, null, 2) + "\n");
-    console.log(`${set.record}: revised ${today}, ${set.paths.length} pages, sha256 ${sha256}`);
+    Object.assign(entry, { revised: today, sha256 });
+    fs.writeFileSync(set.record, JSON.stringify(file, null, 2) + "\n");
+    console.log(`${set.record}: revised ${today}, ${set.paths.length} ${set.what}, sha256 ${sha256}`);
   } else {
     failures.push(
-      `The ${set.paths.length} ${set.what} changed, but ${set.record} still dates them ${record.revised}.\n` +
+      `The ${set.paths.length} ${set.what} changed, but ${set.record} still dates them ${entry.revised}.\n` +
       `If the change is meant, run: node scripts/check/council-pyramid-revision.mjs --update\n` +
-      `(recorded ${record.sha256}, built ${sha256})`
+      `(recorded ${entry.sha256}, built ${sha256})`
     );
   }
 }

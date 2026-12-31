@@ -12,6 +12,7 @@ import {
 } from "../../lib/age-pyramid";
 import { UK_COUNCIL_TOTAL_SOURCE_ID } from "../../lib/uk-councils";
 import { NI_ETHNIC_SOURCE_ROWS } from "../../lib/ni-ethnic-group";
+import { SCOTLAND_ETHNIC_SOURCE_ROWS } from "../../lib/scotland-ethnic-group";
 import { projectionRanges, projectionRangesSource } from "../../lib/projection-ranges";
 import { CHANGE_BASE_YEAR, CHANGE_PUBLISHED_DAY, CHANGE_SOURCE, CHANGE_SOURCE_ID } from "../../lib/population-change";
 
@@ -81,4 +82,4 @@ const UK_COUNCIL_ROWS = [
 const RANGES_ROW = [projectionRangesSource(projectionRanges().meta)];
 
 export const GET: APIRoute = () =>
-  csvResponse(toCsv(COLUMNS, [...(SOURCES as unknown as Array<Record<string, string>>), PYRAMID_ROW, CHANGE_ROW, UK_PYRAMID_ROW, ...UK_COUNCIL_ROWS, ...NI_ETHNIC_SOURCE_ROWS, ...RANGES_ROW]));
+  csvResponse(toCsv(COLUMNS, [...(SOURCES as unknown as Array<Record<string, string>>), PYRAMID_ROW, CHANGE_ROW, UK_PYRAMID_ROW, ...UK_COUNCIL_ROWS, ...NI_ETHNIC_SOURCE_ROWS, ...SCOTLAND_ETHNIC_SOURCE_ROWS, ...RANGES_ROW]));

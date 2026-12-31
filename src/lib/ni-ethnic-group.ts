@@ -14,6 +14,7 @@
  * difference. For Northern Ireland the figures are NISRA's own row, never the sum of the
  * districts. Shares are worked out here, on the sum of the categories.
  */
+import type { EthnicBlock } from "./council-ethnic-group";
 import raw from "../data/live/ni-census-ethnic-group.json";
 
 interface TableSource {
@@ -99,6 +100,50 @@ export function niEthnicGroup(code: string): NiEthnicGroup | null {
     publishedTotal: a.publishedTotal,
     difference: a.difference,
     niSum: ni.sumOfCategories,
+  };
+}
+
+/** The block a district page draws (src/lib/council-ethnic-group.ts); null for any other council. */
+export function niEthnicBlock(code: string, name: string): EthnicBlock | null {
+  const g = niEthnicGroup(code);
+  if (!g) return null;
+  const count = (n: number) => n.toLocaleString("en-GB");
+  const { districts, northernIreland, districtTotals } = data.sources;
+  return {
+    key: "ni-ethnic",
+    year: g.year,
+    intro: `Usual residents of ${name} on ${g.censusDay}, the day of the census, in the ${g.rows.length} categories the ${data.publisher} (NISRA) uses, with its labels and in its order. The categories are NISRA's and are not the ones used for England and Wales on this site.`,
+    captionEnd: "and the share in Northern Ireland (NI) as a whole",
+    nationShareHeading: "NI share",
+    rows: g.rows.map((r) => ({ id: r.id, label: r.label, count: r.count, share: r.share, nationShare: r.niShare })),
+    categoryCount: g.rows.length,
+    sumOfCategories: g.sumOfCategories,
+    publishedTotalLabel: `Usual residents, as published in table ${districtTotals.table}`,
+    publishedTotal: g.publishedTotal,
+    difference: g.difference,
+    shares: `This site works out the shares from NISRA's counts: each is the count divided by the sum of the ${g.rows.length} categories, so before rounding they add up to 100%. For Northern Ireland that sum is ${count(g.niSum)}, from NISRA's own Northern Ireland table (${northernIreland.table}).`,
+    noise: {
+      text: `The counts are as NISRA published them. ${g.difference !== 0
+        ? `The categories add up to ${count(Math.abs(g.difference))} ${g.difference > 0 ? "more" : "fewer"} than the total in table ${districtTotals.table}, a different table.`
+        : `Here the categories add up to the total in table ${districtTotals.table}, a different table; for some districts they do not.`} NISRA says:`,
+      quote: NI_ETHNIC_DISCLOSURE.quote,
+      link: { text: NI_ETHNIC_DISCLOSURE.pageTitle, href: NI_ETHNIC_DISCLOSURE.url },
+      after: `, read ${NI_ETHNIC_DISCLOSURE.readDay}`,
+    },
+    notes: [{ text: `NISRA's definition: "${g.definition}"` }],
+    sources: [
+      { lead: "Source: ", link: { text: NI_ETHNIC_SOURCE_LINE, href: districts.landing } },
+      { lead: "Published total: ", link: { text: NI_TOTAL_SOURCE_LINE, href: districtTotals.landing } },
+    ],
+    citeSources: NI_ETHNIC_CITE_SOURCES,
+    csvNote: NI_ETHNIC_CSV_NOTE,
+    variableMeasured: "Usual residents by ethnic group, Census 2021 (NISRA categories)",
+    basedOn: [districts.landing, districtTotals.landing],
+    opening: "The Census 2021 count by ethnic group and the census total beside it are NISRA's own. This page has no other census figure and no projection: see",
+    notHere: {
+      heading: "Other Census topics and projections.",
+      text: "Northern Ireland's Census 2021 is published by the Northern Ireland Statistics and Research Agency in its own tables, and this page has only its count by ethnic group and its total of usual residents.",
+    },
   };
 }
 

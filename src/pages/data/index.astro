@@ -13,6 +13,7 @@ import { SP_ABROAD_CSV_PATH, SP_ABROAD_PATH } from "../../lib/state-pension-abro
 import { MOVES_LATEST_YEAR, MOVES_SOURCE_LINE, MOVES_YEARS, movesCodes, movesCsvPath } from "../../lib/internal-migration";
 import { changeFor, changeOnsName } from "../../lib/population-change";
 import { NI_ETHNIC_SOURCE_LINE, NI_ETHNIC_SOURCES } from "../../lib/ni-ethnic-group";
+import { SCOTLAND_ETHNIC_SOURCE_LINE } from "../../lib/scotland-ethnic-group";
 import { ukCouncilsByCountry, UK_COUNCIL_TOTAL_SOURCE_LINE } from "../../lib/uk-councils";
 import { pubChangeCouncils, pubChangeCountryCodes, pubChangeFor, pubSourceLine } from "../../lib/publisher-change";
 import { PLACE_COUNT, UK_ONLY_COUNCIL_COUNT } from "../../lib/coverage";
@@ -56,7 +57,7 @@ const movesFiles = movesCodes()
   .map((code) => ({ name: changeFor(code)!.name, href: movesCsvPath(changeOnsName(code)!) }))
   .sort((a, b) => a.name.localeCompare(b.name));
 
-// Scotland and Northern Ireland: population and age, and for Northern Ireland NISRA's census ethnic group count, one CSV per council.
+// Scotland and Northern Ireland: population, age and the nation's own census ethnic group count, one CSV per council.
 const ukCountries = ukCouncilsByCountry();
 // Population change from each country's own publisher: the country, then its councils A to Z.
 const pubChangeFiles = pubChangeCountryCodes().map((code) => ({ country: pubChangeFor(code), councils: pubChangeCouncils(code) })).filter((f) => f.councils.length > 0);
@@ -103,7 +104,7 @@ const structuredData = [
   <Breadcrumbs items={[{ label: "Data" }]} />
   <h1>{title}</h1>
   <p class="desc">
-    Published figures for {formatPlaceCount()} in England and Wales, one row per figure, in CSV, and the population and age of the {UK_ONLY_COUNCIL_COUNT} councils of Scotland and Northern Ireland, with NISRA's Census 2021 ethnic group count for Northern Ireland's. Every row names its source table, and
+    Published figures for {formatPlaceCount()} in England and Wales, one row per figure, in CSV, and the population and age of the {UK_ONLY_COUNCIL_COUNT} councils of Scotland and Northern Ireland, with each nation's own census count by ethnic group (Census 2022 in Scotland, Census 2021 in Northern Ireland). Every row names its source table, and
     <a href="/data/sources.csv">sources.csv</a> gives the publisher, edition, file name and SHA-256 hash of each workbook.{dataScope}</p>
 
   <section class="dl-section">
@@ -221,8 +222,8 @@ const structuredData = [
       One file per council, with the same columns: the population every year from mid-2011 ({UK_COUNCIL_TOTAL_SOURCE_LINE}),
       age bands for the first and latest year from table MYEB1 of the same workbook, and the median age worked out from single years of age.
       The files for Northern Ireland's districts also have the Census 2021 count of residents in NISRA's own ethnic group categories ({NI_ETHNIC_SOURCE_LINE})
-      and the published total (table {NI_ETHNIC_SOURCES.districtTotals.table}). Those categories are not the ones in the England and Wales files.
-      Scotland's councils have no Census or ethnic group rows, and neither country's councils have projection rows.
+      and the published total (table {NI_ETHNIC_SOURCES.districtTotals.table}). The files for Scotland's councils have the Census 2022 count in National Records of Scotland's own categories, with its section totals and total of all people ({SCOTLAND_ETHNIC_SOURCE_LINE}).
+      The two sets of categories differ from each other and from the ones in the England and Wales files. Neither country's councils have projection rows.
     </p>
     {ukCountries.map((c) => (
       <>

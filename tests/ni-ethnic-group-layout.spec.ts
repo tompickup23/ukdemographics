@@ -57,13 +57,9 @@ test.describe("Census 2021 ethnic group, Northern Irish districts", () => {
     const note = page.locator(".cite-page-note");
     for (const words of ["MYEB3", "MYEB1", "NISRA", "C21001LGD", "C21005LGD"]) await expect(note).toContainText(words);
     await expect(note).not.toContainText("published ONS figures behind this citation");
-    // A page with no census count keeps the wording it had.
-    await page.goto("/places/glasgow-city/");
-    await expect(page.locator("[data-cite-text]")).not.toContainText("NISRA");
-    await expect(page.locator(".cite-page-note")).toContainText("The CSV holds the published ONS figures behind this citation");
   });
 
-  test("a Scottish council page has no ethnic group table", async ({ page }) => {
+  test("a Scottish council page has none of NISRA's table", async ({ page }) => {
     await page.goto("/places/glasgow-city/");
     await expect(page.locator("[data-ni-ethnic]")).toHaveCount(0);
   });

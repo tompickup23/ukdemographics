@@ -31,13 +31,13 @@ export const GET: APIRoute = async () => {
   );
   const body = `# UK Demographics
 
-> Population data for local authorities in England and Wales and for UK parliamentary constituencies: ONS mid-year estimates, Census 2011 and 2021 counts, and the site's own ethnic composition projections, each figure with its published source. The councils of Scotland and Northern Ireland have ONS's population estimates and age, and Northern Ireland's have NISRA's Census 2021 count by ethnic group, in NISRA's own categories; neither has projections.
+> Population data for local authorities in England and Wales and for UK parliamentary constituencies: ONS mid-year estimates, Census 2011 and 2021 counts, and the site's own ethnic composition projections, each figure with its published source. The councils of Scotland and Northern Ireland have ONS's population estimates and age, and each nation's own census count by ethnic group in its own categories (National Records of Scotland, Census 2022; NISRA, Census 2021); neither has projections.
 
 Observed figures (ONS, DfE, DWP, Home Office, DHSC) and projections are labelled separately on every page. ${modelLine}
 
 ## Main sections
 
-- [Places](${SITE_URL}/places/): ${formatPlaceCount()} in England and Wales, one full profile each, and ${UK_ONLY_COUNCIL_COUNT} councils in Scotland and Northern Ireland, one short page each with the population every year from mid-${PYRAMID_BASE_YEAR}, age bands and the median age, and for the 11 in Northern Ireland the Census 2021 count by ethnic group (NISRA)
+- [Places](${SITE_URL}/places/): ${formatPlaceCount()} in England and Wales, one full profile each, and ${UK_ONLY_COUNCIL_COUNT} councils in Scotland and Northern Ireland, one short page each with the population every year from mid-${PYRAMID_BASE_YEAR}, age bands and the median age, and the census count by ethnic group (Census 2022 in Scotland, from National Records of Scotland; Census 2021 in Northern Ireland, from NISRA)
 - [Counties](${SITE_URL}/places/counties/): county pages built from published county Census rows
 - [Constituencies](${SITE_URL}/constituencies/): ${formatPconCount()}, each with the 2024 result, the sitting MP and the councils it covers; population and age from ONS for seats in England and Wales and from NISRA for Northern Ireland's, and PIP claimants for Great Britain's
 - [Maps](${SITE_URL}/maps/): population change and Census composition maps
@@ -56,7 +56,7 @@ Observed figures (ONS, DfE, DWP, Home Office, DHSC) and projections are labelled
 
 ## Data and method
 
-- [Download the data](${SITE_URL}/data/): CSV of ONS mid-year estimates and Census ethnic group counts by place, with a sources file; for Scotland's and Northern Ireland's councils, the estimates and age bands, and for Northern Ireland's the Census 2021 ethnic group count
+- [Download the data](${SITE_URL}/data/): CSV of ONS mid-year estimates and Census ethnic group counts by place, with a sources file; for Scotland's and Northern Ireland's councils, the estimates, age bands and each nation's own census ethnic group count
 - Every council in England and Wales on one page, each with a CSV: [births by mother's country of birth](${SITE_URL}${BIRTHS_HUB_PATH}) (ONS) and [tenure by ethnic group](${SITE_URL}${TENURE_HUB_PATH}) (Census 2021)
 - Every council in England and Wales on one measure, A to Z with its region and an order control, a chart of how many councils fall in each range and a CSV, from the ONS mid-year estimates: ${LIST_KEYS.filter((k) => LISTS[k].family === "mye").map((k) => `[${LISTS[k].heading.charAt(0).toLowerCase()}${LISTS[k].heading.slice(1)}](${SITE_URL}${LISTS[k].path})`).join(", ")}
 - [${LISTS.lifeExpectancy.heading}](${SITE_URL}${LISTS.lifeExpectancy.path}): life expectancy at birth and at 65 for males and females in every council in England and Wales, A to Z with ONS's 95% intervals and a CSV, ${LISTS.lifeExpectancy.fromWords} (${LISTS.lifeExpectancy.source})

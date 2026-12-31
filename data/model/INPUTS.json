@@ -1077,6 +1077,65 @@
         "scripts/build/build-ni-census-ethnic-group.mjs"
       ],
       "note": "Not a model input. Quoted for NISRA's words on disclosure control and on adding up smaller areas."
+    },
+    {
+      "id": "nrs_census2022_uv201a",
+      "path": "data/raw/nrs_census_2022/uv201a_ca2019_csv_string_2026-12-31.csv",
+      "store": "ukd",
+      "storePath": "raw/nrs_census_2022/uv201a_ca2019_csv_string_2026-12-31.csv",
+      "sha256": "1518a589d098a92d83c223ea84652368b401a0e398def176b54b368181e38a20",
+      "bytes": 5206000,
+      "role": "raw",
+      "models": [],
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2022 - National Records of Scotland Table UV201a - Ethnic group (21) by sex by age (20) All people",
+      "edition": "Scotland's Census 2022",
+      "areaType": "Council Area 2019",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/search-the-census",
+      "manifest": "data/raw/manifests/nrs_census_2022_uv201a.json",
+      "obtained": "in a browser, under NRS's guest terms accepted with the owner's yes, 2026-12-31, format \"CSV String Value\"",
+      "usedBy": [
+        "scripts/build/build-scotland-census-ethnic-group.mjs"
+      ],
+      "note": "Not a model input here. Read for the Scottish council pages. NRS randomly adjusts cells and totals, so they do not add up exactly. The table has no row for Scotland."
+    },
+    {
+      "id": "nrs_census_2022_ethnic_group_variable",
+      "path": "data/raw/nrs_census_2022_ethnic_group_pages/ethnic-group-variable.html",
+      "store": "ukd",
+      "storePath": "raw/nrs_census_2022_ethnic_group_pages/ethnic-group-variable.html",
+      "sha256": "095a2337f129628eab6093e8f362359602d13f788f442caf96868f2e35b87254",
+      "bytes": 101745,
+      "role": "raw",
+      "models": [],
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census: Ethnic group (metadata)",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/metadata/ethnic-group/",
+      "manifest": "data/raw/manifests/nrs_census_2022_ethnic_group_variable.json",
+      "obtained": "scripts/fetch/fetch-nrs-census-ethnic-group-pages.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-scotland-census-ethnic-group.mjs"
+      ],
+      "note": "Not a model input. Quoted for NRS's definition and its caution about the Roma count."
+    },
+    {
+      "id": "nrs_census_2022_ethnic_group_report",
+      "path": "data/raw/nrs_census_2022_ethnic_group_pages/ethnic-group-report.html",
+      "store": "ukd",
+      "storePath": "raw/nrs_census_2022_ethnic_group_pages/ethnic-group-report.html",
+      "sha256": "e5d14a4ce5943c25c705d8327f618fc72aecb12f4675b2a39e3eb7a2db41406e",
+      "bytes": 8470935,
+      "role": "raw",
+      "models": [],
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2022 - Ethnic group, national identity, language and religion",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/2022-results/scotland-s-census-2022-ethnic-group-national-identity-language-and-religion/",
+      "manifest": "data/raw/manifests/nrs_census_2022_ethnic_group_report.json",
+      "obtained": "scripts/fetch/fetch-nrs-census-ethnic-group-pages.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-scotland-census-ethnic-group.mjs"
+      ],
+      "note": "Not a model input. Read for the census day, 20 March 2022, and the day NRS published its ethnic group results."
     }
   ]
 }

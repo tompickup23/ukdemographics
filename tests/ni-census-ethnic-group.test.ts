@@ -161,10 +161,11 @@ describe("Northern Ireland census ethnic group: what the page states", () => {
     expect(NI_ETHNIC_CSV_NOTE).not.toContain("C21005NI");
   });
 
-  it("adds nothing to a Scottish council", () => {
+  it("gives a Scottish council none of NISRA's figures", () => {
     for (const code of UK_COUNCIL_CODES.filter((c) => c.startsWith("S12"))) {
       expect(niEthnicGroup(code)).toBeNull();
-      expect(ukCouncilCsvRows(code).some((r) => String(r.measure).startsWith("census_"))).toBe(false);
+      expect(niEthnicCsvRows(code)).toEqual([]);
+      expect(ukCouncilCsvRows(code).some((r) => String(r.source_id).startsWith("nisra-"))).toBe(false);
     }
   });
 

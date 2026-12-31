@@ -1,0 +1,29 @@
+{
+  "dataset": "nrs_census_2022_ethnic_group_report",
+  "publisher": "National Records of Scotland",
+  "title": "Scotland's Census 2022 - Ethnic group, national identity, language and religion",
+  "landing": "https://www.scotlandscensus.gov.uk/2022-results/scotland-s-census-2022-ethnic-group-national-identity-language-and-religion/",
+  "cadence": "none: read once, and again only if the count is rebuilt",
+  "note": "Read by scripts/build/build-scotland-census-ethnic-group.mjs for src/data/live/scotland-census-ethnic-group.json.",
+  "current": {
+    "fileName": "ethnic-group-report.html",
+    "fileSha256": "e5d14a4ce5943c25c705d8327f618fc72aecb12f4675b2a39e3eb7a2db41406e",
+    "sizeBytes": 8470935,
+    "sourceUrl": "https://www.scotlandscensus.gov.uk/2022-results/scotland-s-census-2022-ethnic-group-national-identity-language-and-religion/"
+  },
+  "attempts": [
+    {
+      "url": "https://www.scotlandscensus.gov.uk/2022-results/scotland-s-census-2022-ethnic-group-national-identity-language-and-religion/",
+      "attempted_at": "2026-12-31T15:51:29.171Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "allowed",
+      "blob_sha256": "e5d14a4ce5943c25c705d8327f618fc72aecb12f4675b2a39e3eb7a2db41406e",
+      "bytes": 8470935,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "ethnic-group-report.html",
+      "etag": null,
+      "last_modified": null
+    }
+  ]
+}
