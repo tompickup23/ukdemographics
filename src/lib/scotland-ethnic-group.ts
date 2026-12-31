@@ -58,6 +58,10 @@ export const SCOTLAND_ETHNIC_TABLE = s.table;
 export const SCOTLAND_ETHNIC_CITE_SOURCES: readonly string[] = [`${data.publisher}, ${data.title}: ${s.label}, table ${s.table} (downloaded ${day(s.downloaded)})`];
 export const SCOTLAND_ETHNIC_CSV_NOTE = `The CSV holds ONS's population estimates (table MYEB3), the age bands and median age worked out from ONS's table MYEB1, and National Records of Scotland's Census ${year} counts (table ${s.table}), with a source column for each row`;
 
+/** NRS's own caution about its Roma count. It goes wherever that count does: page, place CSV and sources.csv. */
+const ROMA_LABEL = "White: Roma";
+const romaCaution = `NRS says of its count of Roma: "${data.roma.join('" and "')}"`;
+
 /** How a council's section totals compare with the categories beneath them, in words. */
 function sectionWords(a: Area): string {
   const off = sections.flatMap((c, i) => (a.sectionDifferences[i] === 0 ? [] : [`the categories under "${c.label}" add up to ${moreOrFewer(a.sectionDifferences[i])} than it`]));
@@ -102,7 +106,7 @@ export function scotlandEthnicBlock(code: string, name: string): EthnicBlock | n
       after: `, footnotes, downloaded ${day(s.downloaded)}`,
     },
     notes: [
-      { id: "roma", text: `NRS says of its count of Roma: "${data.roma.join('" and "')}"`, link: { text: "Ethnic group, Scotland's Census metadata", href: data.variable.url }, after: `, read ${day(data.variable.read)}` },
+      { id: "roma", text: romaCaution, link: { text: "Ethnic group, Scotland's Census metadata", href: data.variable.url }, after: `, read ${day(data.variable.read)}` },
       { text: `NRS's definition: "${data.definition}"` },
     ],
     sources: [
@@ -131,7 +135,7 @@ export function scotlandEthnicCsvRows(code: string): EthnicCsvRow[] {
     { measure: "census_usual_residents", category: "all usual residents", period, value: a.publishedTotal, source_id: SCOTLAND_ETHNIC_SOURCE_ID, source_locator: locator(a.publishedTotalLine) },
     ...data.categories.map((c, i) => ({
       measure: c.kind === "section" ? "census_ethnic_group_section_total" : "census_ethnic_group",
-      category: `${c.label} (NRS category)`, period, value: a.counts[i], source_id: SCOTLAND_ETHNIC_SOURCE_ID, source_locator: locator(a.lines[i]),
+      category: `${c.label} (NRS category)${c.label === ROMA_LABEL ? `. ${romaCaution}` : ""}`, period, value: a.counts[i], source_id: SCOTLAND_ETHNIC_SOURCE_ID, source_locator: locator(a.lines[i]),
     })),
   ];
 }
@@ -140,5 +144,5 @@ export function scotlandEthnicCsvRows(code: string): EthnicCsvRow[] {
 export const SCOTLAND_ETHNIC_SOURCE_ROWS = [{
   id: SCOTLAND_ETHNIC_SOURCE_ID, publisher: data.publisher, title: `${data.title}: ${s.label}`, table: s.table, edition: `downloaded ${day(s.downloaded)}`,
   url: s.landing, file: s.fileName, sha256: s.fileSha256,
-  note: `Usual residents of Scotland's 32 council areas by ethnic group on ${day(data.censusDay)}, in National Records of Scotland's own ${categoryCount} categories and ${sections.length} section totals, which are not the England and Wales or the Northern Ireland ones. Counts as published, all people of all ages. NRS adjusts cells and totals at random, so a council's categories can add up to a few more or fewer than its totals. The table has no row for Scotland. Used by the Scottish council pages and their place CSV files.`,
+  note: `Usual residents of Scotland's 32 council areas by ethnic group on ${day(data.censusDay)}, in National Records of Scotland's own ${categoryCount} categories and ${sections.length} section totals, which are not the England and Wales or the Northern Ireland ones. Counts as published, all people of all ages. NRS adjusts cells and totals at random, so a council's categories can add up to a few more or fewer than its totals. The table has no row for Scotland. ${romaCaution} (${data.variable.title}, ${data.variable.url}, read ${day(data.variable.read)}). Used by the Scottish council pages and their place CSV files.`,
 }];
