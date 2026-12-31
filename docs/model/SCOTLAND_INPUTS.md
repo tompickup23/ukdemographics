@@ -1,6 +1,46 @@
 # Scotland: what the model needs and where it is published
 
-Read on 30 December 2026. Publisher web pages only: no data file was downloaded, no account made and no terms accepted. "Confirmed" means read on the publisher's own page that day. "Not confirmed" means what it says, and nothing should be built on it.
+Publisher web pages read on 30 December 2026. Updated on 31 December 2026: the council projections are now held and checked, the census readers are written, and the UK Data Service was found to refuse automated requests. No census file has been downloaded, no account made and no terms accepted. "Confirmed" means read on the publisher's own page or in the held file. "Not confirmed" means what it says, and nothing should be built on it.
+
+## Checklist for the owner: files that still need a browser
+
+Keep each file as it arrives and do not open and save it in Excel. Files go in the `ukd` store, which is not in git. For items 1 to 5: open <https://www.scotlandscensus.gov.uk/search-the-census>, choose the year and the table, choose the council areas, select all 32, and download as CSV. If there is a choice of layout, take the one with one figure on each row.
+
+1. **UV201a, 2022**, "Ethnic group (21) by sex by age (20)", Council Area 2019. Save to `~/ukdemographics/data/raw/nrs_census_2022/`. Right file: it names UV201a, has all 32 councils, and has Male and Female as well as All people. If there is no Male and Female, stop and use the Table Builder steps under "If UV201a turns out to have no sex" further down.
+2. **DC2101SC, 2011**, "Ethnic group by sex by age", Council Area 2011. Save to `~/ukdemographics/data/raw/nrs_census_2011/`. Right file: it names DC2101SC, has all 32 councils, both sexes, and a Polish group (which 2001 did not have).
+3. **S201, 2001**, "Sex and age by ethnic group", Council Area 2003. Save to `~/ukdemographics/data/raw/nrs_census_2001/`. Right file: it names S201 (not S235), has all 32 councils, both sexes, and an "Other South Asian" group. If S235 is also easy to take, save it beside it and note whether it differs.
+4. **Age by sex, 2022**, UV102a or UV102b, "Age by sex", Council Area 2019. Save to `~/ukdemographics/data/raw/nrs_census_2022/`. Take the one with single years of age; the titles do not say which that is.
+5. **Age by sex, 2011**, DC1117SC, "Age by sex", Council Area 2011. Save to `~/ukdemographics/data/raw/nrs_census_2011/`. Right file: it names DC1117SC and has Male and Female for all 32.
+
+Then try each file, from a checkout of this branch. It writes nothing; it either reads the file and reports its age bands and totals, or says what it found and stops:
+
+```bash
+node scripts/model/read_scotland_census.mjs uv201a ~/ukdemographics/data/raw/nrs_census_2022/<file>.csv
+```
+
+The first word is `uv201a`, `dc2101sc`, `s201` or `age-sex`. A stop that reports the layout is expected if the download is not a one figure per row table: send the message back and the reader is extended from the real layout. For UV201a, if the only complaint is totals that do not add up, that is the 2022 census's cell perturbation: the message gives the largest gap, and `--tolerance <n>` accepts it once judged.
+
+If DC2101SC will not give all 32 councils at once, the whole set is at <https://www.scotlandscensus.gov.uk/census-results/download-data/census-table-data/>, "2011 census table data", Council Area 2011. No browser download is needed for the council projections. For 2001 and 2011, where no table has single years of age by sex, the ONS mid-year estimates already held (`ons_mye_uk_timeseries`, table MYEB1, from mid-2011) can do the job for 2011 and 2022.
+
+## Held and checked (31 December 2026)
+
+**NRS 2022-based council projections, as republished by Public Health Scotland.** PHS, Population Projections, "Council Area Projections" (author on the page: National Records of Scotland and the Office for National Statistics), file `ca_pop_proj_01102025.csv`, last modified 7 October 2025, Open Government Licence. These are NRS figures, not PHS's own.
+
+- Input `phs_council_projections_2022` in `data/model/INPUTS.json`; sha256 `7849648bdb4e7981d09ab91a17c77a0fc9ddeaa6fadaf2e732e2665f54748418`, 1,124,218 bytes; manifest `data/raw/manifests/phs_council_projections.json`; fetched by `scripts/fetch/fetch-phs-council-projections.mjs`.
+- robots.txt of www.opendata.nhs.scot, read 31 December 2026 and kept in the manifest: disallows `/dataset/rate/`, `/revision/`, `/dataset/*/history`, `/api/` and `/user/`, crawl delay 10 seconds. The file path is none of these.
+- Contents: 2022 to 2047; Scotland and all 32 councils; Female, Male and All; single years 0 to 89 and 90 and over.
+- Checks, all exact, in `scripts/model/lib/scotland-projections.mjs`: each row's ages add to its AllAges; Female plus Male equals All; the 32 councils add to the file's Scotland row for every year, sex and age.
+- The PHS page says the sub-national projections are 2022-based. It also says "All data is presented for calendar years", which does not fit a mid-year projection; the 2022 rows equal ONS's mid-2022 estimates (below), so they are read as mid-year.
+
+**Mid-2022 cross-check** (`node scripts/model/check_scotland_mid2022.mjs`): the 2022 rows against ONS, *Population estimates, detailed time series 2011 to 2025, United Kingdom*, table MYEB1, release MYE25UK, published 1 October 2026. All 32 council totals are the same (difference 0), both give 5,447,000 for the sum of the councils, and all 5,824 cells by council, sex and single year of age are the same. Nothing was adjusted. This shows the two files carry the same NRS mid-2022 estimate; it is not an independent check of that estimate.
+
+**Not fetched: the UK Data Service copy of UV201a.** On 31 December 2026 `statistics.ukdataservice.ac.uk` answered 403 to a request for its robots.txt and to the dataset page, so automated download is not plainly allowed. Its terms were not read. Nothing on that host should be scripted. So the sex split, the age bands, the group labels as printed and the presence of every council in UV201a are all still not confirmed.
+
+## Readers written for the census files
+
+`scripts/model/lib/scotland-census.mjs`, tested on synthetic fixtures only (`tests/scotland-inputs.test.ts`). It reads a CSV with one figure on each row, finding the columns by their contents. It refuses an unknown label, a missing council or cell, a table with no Male and Female, age bands with a gap, a file with no total, and a total that differs from the sum of its parts (exactly, unless a tolerance is given). Any other shape is reported and not read. No real layout is known, so expect to extend it once.
+
+Each census gets its own Scotland scheme in the form `group-schemes.mjs` requires (21 categories for 2022, 19 for 2011, 14 for 2001), with labels from NRS's metadata page, not yet from the tables. Both of Scotland's sections "African" and "Caribbean or Black" are placed in the UK group Black, "Arab" and "Other" in Other. That placing is a decision to be reviewed.
 
 ## Verdict: possible with limits
 
@@ -11,55 +51,18 @@ Read on 30 December 2026. Publisher web pages only: no data file was downloaded,
 - **Dates.** Scotland's census was on 20 March 2022, not 21 March 2021, so the gap from 27 March 2011 is a week short of eleven years, not ten.
 - **Council control totals.** NRS 2022-based projections run to mid-2047, so 2051 and 2061 have no NRS council total. The 2024-based edition is not out: NRS gives "Winter 2026/27" with no day.
 
-## Tom's browser downloads, in order
-
-Files go in the `ukd` store, which is not in git: `~/ukdemographics/data/raw/`. Keep each file as it arrives and do not open and save it in Excel.
-
-### 1. Ethnic group by sex by age, 2022, council areas
-
-1. Open <https://www.scotlandscensus.gov.uk/search-the-census>.
-2. Choose year **2022**, topic "Ethnic group, national identity, language and religion", table **UV201a, Ethnic group (21) by sex by age (20)**.
-3. Choose **Council Area 2019** and select all 32.
-4. Download as CSV if offered, otherwise the plainest format there is. Save to `~/ukdemographics/data/raw/nrs_census_2022/`.
-5. Check there is a Male and a Female block as well as All people. If there is not, stop and send a note back: use the Flexible Table Builder steps at the foot of this page.
-
-The same table from the UK Data Service entry below, "Local authority (CA2019)", should be the same figures. Download one, not both.
-
-### 2. Ethnic group by sex by age, 2011, council areas (for the back-test)
-
-- Page: <https://www.scotlandscensus.gov.uk/search-the-census>, year **2011**, table **DC2101SC, Ethnic group by sex by age**, **Council Area 2011**, all 32. Download as CSV.
-- If the page will not take all 32 at once: <https://www.scotlandscensus.gov.uk/census-results/download-data/census-table-data/>, "2011 census table data", **Council Area 2011** (every council table in one file).
-- Save to `~/ukdemographics/data/raw/nrs_census_2011/`.
-
-### 3. Ethnic group by sex by age, 2001, council areas (for the back-test)
-
-- Same page, year **2001**, table **S201, Sex and age by ethnic group**, **Council Area 2003**, all 32. Download as CSV.
-- Note whether S235, which has the same title, differs. Save to `~/ukdemographics/data/raw/nrs_census_2001/`.
-
-### 4. Age by sex for the same councils (to split the age bands into single years)
-
-- Same page, council areas, all 32: **UV102a** and **UV102b, Age by sex** (2022), **DC1117SC, Age by sex** (2011). For 2001 the list has UV04, Age by single year, which has no sex in its title.
-- Take the version that has single years of age. The titles do not say which one does. If none has single years by sex, the ONS mid-year estimates already held here (`ons_mye_uk_timeseries` in `INPUTS.json`, table MYEB1, every council by single year and sex from mid-2011) can do the job for 2011 and 2022.
-- Save beside the census files of the same year.
-
-### 5. NRS council projections, 2022-based: no browser needed
-
-- Public Health Scotland republishes these NRS figures as open data: <https://www.opendata.nhs.scot/dataset/population-projections>, "Council Area Projections", CSV. Its page says council area, "by sex and single year of age", 2022-based, 2022 to 2047. The file is `ca_pop_proj_01102025.csv` (<https://www.opendata.nhs.scot/dataset/9e00b589-817e-45e6-b615-46c935bbace0/resource/63d8e0b9-32e2-4847-9353-177f8d931c10/download/ca_pop_proj_01102025.csv>) and its column list has year, council area, sex and one column for each year of age from `Age0` to `Age90plus`. Its robots.txt bars `/api/` but not the dataset pages or their files, so a script here may fetch it. That is a job for the next wave and has not been done.
-- If you want NRS's own copy as a check: <https://www.nrscotland.gov.uk/publications/subnational-population-projections-2022-based/>, "File downloads", **2022-based subnational population projections: council area data** (ZIP, 6.35 MB), saved to `~/ukdemographics/data/raw/nrs_snpp_2022/`. This one needs a browser.
-- Do not wait for the 2024-based edition, and do not mix the two.
-
 ## What is published
 
 | Need | Publisher, title and table | Edition and date | Where | Format | Status |
 |---|---|---|---|---|---|
-| 2022, group by sex by age, council | NRS, Scotland's Census 2022, **UV201a**, "Ethnic group (21) by sex by age (20)" | Census day 20 March 2022 | [Census search](https://www.scotlandscensus.gov.uk/search-the-census), year 2022. Also [UK Data Service](https://statistics.ukdataservice.ac.uk/dataset/scotland-s-census-2022-uv201a-ethnic-group-21-categories-by-age-20-categories), "Local authority (CA2019)" | CSV at the UK Data Service | Confirmed in NRS's table list, with sex, for Council Area 2019. Also listed for electoral wards, not for data zones. Contents not opened |
+| 2022, group by sex by age, council | NRS, Scotland's Census 2022, **UV201a**, "Ethnic group (21) by sex by age (20)" | Census day 20 March 2022 | [Census search](https://www.scotlandscensus.gov.uk/search-the-census), year 2022. Also [UK Data Service](https://statistics.ukdataservice.ac.uk/dataset/scotland-s-census-2022-uv201a-ethnic-group-21-categories-by-age-20-categories), "Local authority (CA2019)" | CSV at the UK Data Service | Confirmed in NRS's table list, with sex, for Council Area 2019. Also listed for electoral wards, not for data zones. Contents not opened. The UK Data Service refuses automated requests |
 | 2011, group by sex by age, council | NRS, Scotland's Census 2011, **DC2101SC**, "Ethnic group by sex by age" | Census day 27 March 2011, Release 3A in 2014 | Census search, year 2011. [Archived release page](https://web.archive.org/web/20241126212550/https://www.nrscotland.gov.uk/news/2014/census-2011-release-3a) | Not confirmed | Confirmed in the table list for Council Area 2011. Age bands not opened |
 | 2001, group by sex by age, council | General Register Office for Scotland, Census 2001, **S201**, "Sex and age by ethnic group" (S235 has the same title) | Census day 29 April 2001 | Census search, year 2001 | Not confirmed | Both confirmed in the table list for Council Area 2003. Age bands not opened |
 | Any other combination, 2022 | NRS, Scotland's Census 2022, Flexible Table Builder | Release 1, 27 November 2024; release 2, 26 March 2025 | [Tool](https://www.scotlandscensus.gov.uk/webapi/home), [guide](https://www.scotlandscensus.gov.uk/about/2022-census/flexible-table-builder-user-guide) | Several | Not confirmed for this combination. Needed only for finer ages |
 | Age by sex, council | NRS, UV102a and UV102b (2022), DC1117SC (2011), "Age by sex" | As above | Census search | Not confirmed | Confirmed in the table list for council areas. Single years not confirmed |
 | 2001, a modelled alternative | Sabater and Simpson, Population Estimates by Single Year of Age, Sex and Ethnic Group for Council Areas in Scotland, 1991-2001, SN 6044 | 2009 | [doi.org/10.5255/UKDA-SN-6044-1](https://doi.org/10.5255/UKDA-SN-6044-1) | Not read | Exists, confirmed. Needs registration and a UK university affiliation. Estimates, not census counts |
 | Council projections by sex and age | NRS, Subnational Population Projections: 2022-based | 30 September 2025, mid-2022 to mid-2047 | [Publication page](https://www.nrscotland.gov.uk/publications/subnational-population-projections-2022-based/) | XLSX 2.08 MB, ZIP 6.35 MB | Edition and files confirmed |
-| The same, as open data | Public Health Scotland, Population Projections, "Council Area Projections" (author: NRS and ONS) | 2022-based, 2022 to 2047; page updated 19 May 2026 | [Dataset page](https://www.opendata.nhs.scot/dataset/population-projections) | CSV, Open Government Licence | Confirmed by sex and single year of age. File not opened |
+| The same, as open data | Public Health Scotland, Population Projections, "Council Area Projections" (author: NRS and ONS) | 2022-based, 2022 to 2047; page updated 19 May 2026 | [Dataset page](https://www.opendata.nhs.scot/dataset/population-projections) | CSV, Open Government Licence | Held and checked, see above |
 | The next edition | NRS, Subnational Population Projections: 2024-based | "Winter 2026/27" | [Upcoming publications](https://www.nrscotland.gov.uk/statistics-and-data/upcoming-publications/), updated 14 December 2026 | None yet | Not out, confirmed |
 | Scotland total | NRS, Projected Population of Scotland: 2024-based | 28 April 2026, 25 years to mid-2049 | [Publication page](https://www.nrscotland.gov.uk/publications/projected-population-of-scotland-2024-based/) | Not read | Confirmed. The ONS files used for the national totals run further |
 
@@ -136,6 +139,7 @@ If the tool does offer single years of age, that is worth having in its own righ
 
 ## Not finished
 
-- The contents of all three tables: age bands, labels, and how S201 differs from S235.
+- The contents of the three census tables: age bands, labels as printed, and how S201 differs from S235.
 - Which age by sex table has single years.
-- The council projections file has not been fetched or opened.
+- The readers have not met a real file.
+- NRS's own ZIP of the council projections has not been compared with the PHS copy. It would be a browser download from <https://www.nrscotland.gov.uk/publications/subnational-population-projections-2022-based/>, saved to `~/ukdemographics/data/raw/nrs_snpp_2022/`, and is not needed to run the model.

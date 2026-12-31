@@ -1107,6 +1107,25 @@
         "scripts/build/build-uk-components.mjs"
       ],
       "note": "Not a model input. Read for the Northern Ireland population change pages."
+    },
+    {
+      "id": "phs_council_projections_2022",
+      "path": "data/raw/phs_council_projections/ca_pop_proj_01102025.csv",
+      "store": "ukd",
+      "storePath": "raw/phs_council_projections/ca_pop_proj_01102025.csv",
+      "sha256": "7849648bdb4e7981d09ab91a17c77a0fc9ddeaa6fadaf2e732e2665f54748418",
+      "bytes": 1124218,
+      "role": "raw",
+      "models": [],
+      "publisher": "Public Health Scotland (figures by National Records of Scotland)",
+      "title": "Population Projections, Council Area Projections: NRS 2022-based subnational population projections, mid-2022 to mid-2047, by council area, sex and single year of age",
+      "edition": "2022-based",
+      "sourceUrl": "https://www.opendata.nhs.scot/dataset/9e00b589-817e-45e6-b615-46c935bbace0/resource/63d8e0b9-32e2-4847-9353-177f8d931c10/download/ca_pop_proj_01102025.csv",
+      "manifest": "data/raw/manifests/phs_council_projections.json",
+      "obtained": "scripts/fetch/fetch-phs-council-projections.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/lib/scotland-projections.mjs"
+      ]
     }
   ]
 }
