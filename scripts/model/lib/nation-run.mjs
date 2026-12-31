@@ -7,7 +7,8 @@
 import { asPop2011, CENSUS_DAYS, CONVERSION_METHOD, censusShift, midYear, moveCensusPair, moveCensusToBase, SEXES } from "./census-interval.mjs";
 import { applyRatios, extendRatios, growthRatios, range, rescaleToNational } from "./control-totals-method.mjs";
 import { applyFloor, belowFloor, FLOOR } from "./figure-floor.mjs";
-import { computeRatios, newCapStats, projectArea } from "./hp-core.mjs";
+import { PUBLISHED } from "./growth-variants.mjs";
+import { computeRatios, newCapStats, prepareGrowth, projectArea } from "./hp-core.mjs";
 import { backTestNation, censusInterval, withConvertedBase } from "./nation-config.mjs";
 import { AGES } from "./nation-inputs.mjs";
 
@@ -113,11 +114,18 @@ export function forecastBase(nation, { prior, latest, estimates2011, estimates20
   return { nation: withConvertedBase(nation, { baseYear: 2021, method: CONVERSION_METHOD }), prior: moved.start, base: moved.end, notes: moved.notes };
 }
 
-export function forecast({ nation, prior, base, groups, control, settings }) {
-  const codes = Object.keys(base);
-  const { ccrs, cwrs, pooledDefaults } = computeRatios({ areas: base }, asPop2011(prior, AGES), codes, groups, settings, nation);
+const growthFor = (variant, { base, prior, codes, groupList, ccrs, nation }) => prepareGrowth({
+  variant, base2021: { areas: base }, pop2011: prior, areaCodes: codes, groups: groupList.map((g) => g.code), ccrs, nation,
+  broadOf: Object.fromEntries(groupList.map((g) => [g.code, g.broad])),
+});
+
+/** variant and groupList are for the growth study (growth-variants.mjs); without them the run is the published model. */
+export function forecast({ nation, prior, base, groups, control, settings, variant = PUBLISHED, groupList }) {
+  const codes = Object.keys(base), priorPop = asPop2011(prior, AGES);
+  const { ccrs, cwrs, pooledDefaults } = computeRatios({ areas: base }, priorPop, codes, groups, settings, nation);
+  const growth = groupList ? growthFor(variant, { base, prior: priorPop, codes, groupList, ccrs, nation }) : null;
   const capStats = newCapStats();
-  const ctx = { base2021: { areas: base }, groups, ages: AGES, ccrs, cwrs, control, capMode: "age-sex", capStats, ageSex: true, nation };
+  const ctx = { base2021: { areas: base }, groups, ages: AGES, ccrs, cwrs, control, capMode: "age-sex", capStats, ageSex: true, nation, growth };
   return { areas: Object.fromEntries(codes.map((c) => [c, projectArea(c, ctx)])), capStats, pooledDefaults };
 }
 
@@ -166,16 +174,19 @@ export function peopleFrom(predictedShares, actual) {
  * @param {object[]} p.groupList  groups.json's groups
  * @param {"age-sex"|"none"} p.capMode
  * @param {object} [p.startTotals]  2001 persons by council and group, where start is the whole nation
+ * @param {object} [p.variant]  a growth variant, for the check that this path and
+ *   validate_out_of_sample.mjs agree. run_nation.mjs never passes one: a nation is scored on the published rules only.
  */
-export function backTest({ nation, start, wholeNation = false, startTotals, base, actual, groupList, settings, capMode }) {
+export function backTest({ nation, start, wholeNation = false, startTotals, base, actual, groupList, settings, capMode, variant = PUBLISHED }) {
   const bt = backTestNation(nation);
   const groups = groupList.map((g) => g.code), codes = Object.keys(base).sort();
+  if (wholeNation && variant !== PUBLISHED) throw new Error("a growth variant needs the start population on councils");
   const fit = wholeNation
     ? nationalRatios({ wholeStart: start, base, groups, settings, nation: bt })
     : computeRatios({ areas: base }, asPop2011(start, AGES), codes, groups, settings, bt);
   const persons = Object.fromEntries(codes.map((c) => [c, Object.fromEntries(SEXES.map((s) => [s, { 2021: AGES.map((a) => groups.reduce((t, g) => t + (actual[c][g]?.[s]?.[a] || 0), 0)) }]))]));
   const capStats = newCapStats();
-  const ctx = { base2021: { areas: base }, groups, ages: AGES, ccrs: fit.ccrs, cwrs: fit.cwrs, control: capMode === "none" ? null : controlReader(persons), capMode: "age-sex", capStats, nation: bt };
+  const ctx = { base2021: { areas: base }, groups, ages: AGES, ccrs: fit.ccrs, cwrs: fit.cwrs, control: capMode === "none" ? null : controlReader(persons), capMode: "age-sex", capStats, nation: bt, growth: variant === PUBLISHED ? null : growthFor(variant, { base, prior: asPop2011(start, AGES), codes, groupList, ccrs: fit.ccrs, nation: bt }) };
   const areas = codes.map((code) => {
     const out = projectArea(code, ctx)[2021];
     const predicted = sharesOf(out.eth, groupList), seen = sharesOf(totalsOf(actual[code], groupList), groupList);
