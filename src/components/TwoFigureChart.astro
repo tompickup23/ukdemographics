@@ -1,0 +1,81 @@
+---
+/**
+ * The two projected figures as two lines, one small panel for each group, on the nation
+ * projection pages and the Scottish council pages. Drawn at build time, so it needs no
+ * script. TwoFigures.astro has every value in tables and the words; this only draws them.
+ * The space between the lines is left empty: it is not a range (docs/model/UK_RELEASE_CONTRACT.md,
+ * section 2.6). Each panel has its own scale, from zero, and says so.
+ */
+import { PANEL as G, ROLES, groupPanels } from "../lib/nation-projections";
+import { listOf } from "../lib/two-figures";
+import type { ProjectionYear, Role, Shares } from "../lib/uk-projection-types";
+import { figureHeading } from "../lib/uk-projections";
+
+interface Props {
+  name: string;
+  figures: Record<Role, Partial<Record<ProjectionYear, Shares>>>;
+  /** The mix the projection starts from. A total has none. */
+  start?: { year: number; shares: Shares; words: string } | null;
+  source: string;
+}
+const { name, figures, start = null, source } = Astro.props;
+const panels = groupPanels(figures, start);
+const drawn = ROLES.filter((role) => panels.some((p) => p.lines.some((l) => l.role === role && l.points.length)));
+const label = (p: (typeof panels)[number]) => `${p.label}, ${name}: ${[
+  ...(p.start ? [`${p.start.value.toFixed(1)}% in ${p.start.year}`] : []),
+  ...p.lines.filter((l) => l.points.length).map((l) => `${figureHeading(l.role).toLowerCase()}, ${listOf(l.points.map((q) => `${q.value.toFixed(1)}% in ${q.year}`))}`),
+].join("; ")}.`;
+---
+
+<figure class="tfc" data-two-figure-chart>
+  <ul class="tfc-key" aria-label="Key">
+    {drawn.map((role) => (
+      <li><svg viewBox="0 0 34 12" width="34" height="12" aria-hidden="true"><path d="M 1 6 L 33 6" class={`tfc-line tfc-${role}`} />{role === "published" ? <circle cx="17" cy="6" r="3.5" class="tfc-dot tfc-dot-published" /> : <rect x="13.5" y="2.5" width="7" height="7" class="tfc-dot tfc-dot-second" />}</svg> {figureHeading(role)}</li>
+    ))}
+  </ul>
+  <div class="tfc-panels">
+    {panels.map((p) => (
+      <div class="tfc-panel">
+        <p class="tfc-title">{p.label}</p>
+        <svg viewBox={`0 0 ${G.width} ${G.height}`} role="img" aria-label={label(p)} data-group={p.group}>
+          {p.ticks.map((t) => (
+            <>
+              <line x1={G.left} x2={G.width - G.right} y1={t.y} y2={t.y} class="tfc-grid" />
+              <text x={G.left - 6} y={t.y + G.text * 0.35} text-anchor="end" class="tfc-text" font-size={G.text}>{t.label}</text>
+            </>
+          ))}
+          {p.years.map((y) => <text x={y.x} y={G.height - 6} text-anchor="middle" class="tfc-text" font-size={G.text}>{y.year}</text>)}
+          {p.lines.map((l) => l.path && <path d={l.path} class={`tfc-line tfc-${l.role}`} />)}
+          {p.lines.map((l) => l.points.map((q) => l.role === "published"
+            ? <circle cx={q.x} cy={q.y} r="3.5" class="tfc-dot tfc-dot-published" data-role={l.role} data-year={q.year} data-value={q.value} />
+            : <rect x={q.x - 3.5} y={q.y - 3.5} width="7" height="7" class="tfc-dot tfc-dot-second" data-role={l.role} data-year={q.year} data-value={q.value} />))}
+          {p.start && <circle cx={p.start.x} cy={p.start.y} r="3.5" class="tfc-dot tfc-dot-start" />}
+        </svg>
+      </div>
+    ))}
+  </div>
+  <figcaption>
+    Share of residents. Each group has its own scale, from zero, so heights cannot be compared from one panel to the next.
+    {start && ` ${start.words}`} Source: {source}.
+  </figcaption>
+</figure>
+
+<style is:inline>
+  .tfc { margin: 1.25rem 0 0; min-width: 0; }
+  .tfc-key { list-style: none; margin: 0 0 0.75rem; padding: 0 !important; font-size: 0.85rem; }
+  .tfc-key li { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.25rem; }
+  .tfc-key svg { flex: none; }
+  .tfc-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 0.75rem; }
+  .tfc-panel { min-width: 0; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--panel); }
+  .tfc-panel svg { display: block; width: 100%; height: auto; }
+  .tfc-title { margin: 0 0 0.25rem; font-size: 0.9rem; font-weight: 600; color: var(--ink); }
+  .tfc-text { font-family: var(--font-display); fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .tfc-grid { stroke: var(--border); stroke-width: 1; }
+  .tfc-line { fill: none; stroke-width: 2; }
+  .tfc-published { stroke: var(--accent); }
+  .tfc-second { stroke: var(--text); stroke-dasharray: 5 4; }
+  .tfc-dot-published { fill: var(--accent); }
+  .tfc-dot-second { fill: var(--text); }
+  .tfc-dot-start { fill: var(--panel); stroke: var(--text); stroke-width: 1.5; }
+  .tfc figcaption { margin-top: 0.5rem; font-size: 0.85rem; line-height: 1.5; color: var(--text-muted); }
+</style>
