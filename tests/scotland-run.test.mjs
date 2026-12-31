@@ -4,13 +4,13 @@
 // own, because the runner takes its checklist, inputs and commit from where it is run.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { VARIANTS } from "../scripts/model/lib/growth-variants.mjs";
 import { SCOTLAND } from "../scripts/model/lib/nation-config.mjs";
 import { AGES, nationPaths, sha256 } from "../scripts/model/lib/nation-inputs.mjs";
-import { backTest } from "../scripts/model/lib/nation-run.mjs";
+import { assertSound, backTest, scotlandBackTestBase } from "../scripts/model/lib/nation-run.mjs";
 import { nextVersion, reportNextVersion } from "../scripts/model/lib/next-version-rule.mjs";
 import { CHECKLIST, checklistGaps } from "../scripts/model/lib/pre-run-checklist.mjs";
 import { mulberry32 } from "../scripts/model/lib/error-bands.mjs";
@@ -37,19 +37,21 @@ function invent() {
 const people = invent();
 const everyone = (y) => Object.fromEntries(CODES.map((c) => [c, Object.fromEntries(SEXES.map((s) => [s, AGES.map((a) => Math.round(GROUPS.reduce((t, [g]) => t + people[y][c][g][s][a], 0)))]))]));
 
+const estimated = [2011, 2021, 2022].map(everyone);
+
 /** The real checklist with every box ticked, marked complete and naming the invented files. */
 function completed(dir) {
   const text = readFileSync(CHECKLIST, "utf8").replace(/^\*\*Status: .*$/m, "**Status: complete.** A FIXTURE for a rehearsal on invented counts.").replaceAll("- [ ]", "- [x]");
-  return text.replace(/^(\| `(backtest\/[\w.]+)` \|.*\| )[^|]*( \|)$/gm, (_, a, f, b) => `${a}\`${sha256(path.join(dir, "data/model/nations/scotland", f))}\`${b}`);
+  return text.replace(/^(\| `((?:backtest|src\/data\/live)\/[\w.-]+)` \|.*\| )[^|]*( \|)$/gm, (_, a, f, b) => `${a}\`${sha256(path.join(dir, f.startsWith("src/") ? "" : "data/model/nations/scotland", f))}\`${b}`);
 }
 
 const top = mkdtempSync(path.join(tmpdir(), "scotland-rehearsal-")), first = path.join(top, "first"), second = path.join(top, "second");
 const put = (dir, file, doc) => { const f = path.join(dir, file); mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, typeof doc === "string" ? doc : JSON.stringify(doc)); };
 const git = (dir, ...args) => { const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", ...args], { cwd: dir, encoding: "utf8" }); if (r.status) throw new Error(r.stderr); };
-const run = (dir, ...args) => { const r = spawnSync(process.execPath, [path.resolve("scripts/model/run_v81.mjs"), "--nation", "scotland", ...args], { cwd: dir, encoding: "utf8" }); return { status: r.status, out: r.stdout + r.stderr }; };
+const run = (dir, ...args) => { const r = spawnSync(process.execPath, ["scripts/model/run_v81.mjs", "--nation", "scotland", ...args], { cwd: dir, encoding: "utf8" }); return { status: r.status, out: r.stdout + r.stderr }; };
 const runDir = (dir) => path.join(dir, "data/model/nations/scotland/run"), kept = (dir) => (existsSync(runDir(dir)) ? readdirSync(runDir(dir)).sort() : []);
 const read = (dir, f) => readFileSync(path.join(runDir(dir), f), "utf8");
-const commitAll = (dir) => { git(dir, "add", "docs", "src"); git(dir, "commit", "-qm", "fixture"); };
+const commitAll = (dir) => { git(dir, "add", "docs", "src", "scripts"); git(dir, "commit", "-qm", "fixture"); };
 
 beforeAll(() => {
   const p = nationPaths("scotland", "data/model/nations").backtest, codes = groupList.map((g) => g.code);
@@ -59,8 +61,10 @@ beforeAll(() => {
     ...(y === 2001 ? { geography: "Invented", printedAreas: CODES.map((c) => ({ name: NAMES[c], council: c })) } : {}), sources: [{ id: "x", file: "x", sha256: "0".repeat(64) }],
   });
   put(first, p.estimates2001, { year: 2001, areas: everyone(2001) });
-  const by = { 2011: everyone(2011), 2021: everyone(2021) };
-  put(first, "src/data/live/age-pyramids-uk.json", { years: [2011, 2021], areas: Object.fromEntries(CODES.map((c) => [c, { name: NAMES[c], ...Object.fromEntries(SEXES.map((s) => [s, [by[2011][c][s], by[2021][c][s]]])) }])) });
+  for (const d of ["scripts/model", "scripts/lib"]) cpSync(d, path.join(first, d), { recursive: true });
+  put(first, "data/model/INPUTS.json", readFileSync("data/model/INPUTS.json", "utf8"));
+  symlinkSync(path.resolve("node_modules"), path.join(first, "node_modules"));
+  put(first, "src/data/live/age-pyramids-uk.json", { years: [2011, 2021, 2022], areas: Object.fromEntries(CODES.map((c) => [c, { name: NAMES[c], ...Object.fromEntries(SEXES.map((s) => [s, estimated.map((e) => e[c][s])])) }])) });
   put(first, CRITERIA, readFileSync(CRITERIA, "utf8"));
   put(first, CHECKLIST, `**Status: open.**\n\n- [ ] one\n`);
   git(first, "init", "-q");
@@ -92,6 +96,19 @@ describe("Scotland's run, rehearsed on invented counts", () => {
     put(first, file, `${was}\n`);
     expect(run(first, "--back-test").out).toMatch(/estimates_2001\.json is not the file/);
     put(first, file, was);
+    // The committed estimates are in the lock too: changed and committed, they are still refused.
+    const est = "src/data/live/age-pyramids-uk.json", seen = readFileSync(path.join(first, est), "utf8");
+    put(first, est, `${seen}\n`);
+    commitAll(first);
+    expect(run(first, "--back-test").out).toMatch(/age-pyramids-uk\.json is not the file/);
+    put(first, est, seen);
+    commitAll(first);
+    put(first, "scripts/model/lib/stray.mjs", "export {};\n");
+    expect(run(first, "--back-test").out).toMatch(/stray\.mjs not committed/);
+    rmSync(path.join(first, "scripts/model/lib/stray.mjs"));
+    const other = spawnSync(process.execPath, [path.resolve("scripts/model/run_v81.mjs"), "--nation", "scotland", "--back-test"], { cwd: first, encoding: "utf8" });
+    expect(other.stderr).toMatch(/top of the checkout its code is in/);
+    expect(run(first).out).toMatch(/No forecast of Scotland/);
     expect(kept(first)).toEqual([]);
     cpSync(first, second, { recursive: true });
   });
@@ -107,6 +124,12 @@ describe("Scotland's run, rehearsed on invented counts", () => {
     const still = (s) => { expect(s.match(/"startedAt":"[^"]+"/g)).toHaveLength(1); return s.replace(/"startedAt":"[^"]+"/, ""); };
     expect(still(read(second, "back-test.json")) === still(read(first, "back-test.json"))).toBe(true);
     expect(read(second, "back-test.txt")).toBe(read(first, "back-test.txt"));
+    expect(read(first, "back-test.txt")).toMatch(/^Empty cells .*: 0$/m);
+    expect(read(first, "back-test.txt").match(/^Result:/gm)).toHaveLength(1); // the uncapped run has none
+    const doc = JSON.parse(read(first, "back-test.json"));
+    expect(doc.scores.capped.scoredOn).toBe("corrected");
+    expect(Object.keys(doc.intervalNotes)).toEqual(["2001 and 2011", "2011 and 2022, corrected", "2022, plain"]);
+    expect(doc.intervalNotes["2011 and 2022, corrected"]).toMatchObject({ followAge: expect.any(Array), borrowed: expect.any(Array) });
     expect(read(first, "back-test.txt")).toMatch(/^Result: (pass|fail|pass 1 to 3, fail 4)$/m);
     expect(run(first, "--back-test")).toMatchObject({ status: 2, out: expect.stringMatching(/One scored run is kept/) });
   }, 60_000);
@@ -124,7 +147,7 @@ describe("Scotland's run, rehearsed on invented counts", () => {
     for (const k of Object.keys(COMPARISONS)) {
       const doc = JSON.parse(read(first, `comparison-${k}.json`)), text = read(first, `comparison-${k}.txt`);
       expect(doc.scoredRun.sha256).toBe(sha256(path.join(runDir(first), "back-test.json")));
-      expect(Object.keys(doc.scores.capped)).toEqual(["councils", "groups", "figures"]);
+      expect(Object.keys(doc.scores.capped)).toEqual(["councils", "scoredOn", "groups", "figures"]);
       expect(doc.scores.capped.groups.mixed.versions.plain.people.actual).toBeGreaterThan(0);
       expect(text.match(/^COMPARISON, NOT A TEST\./gm)).toHaveLength(2);
       expect(text).not.toMatch(/^Result:|What it allows|\bpass\b|\bFAIL\b/m);
@@ -173,24 +196,82 @@ describe("the two comparison models", () => {
   });
 });
 
+/**
+ * The scored run worked out again without the engine: ratios, shrinkage, births and the cap
+ * written here from the notes. The populations moved to mid-year are the runner's own, so
+ * this does not check that move; census-interval.test.mjs does.
+ */
+it("gives the scored shares of a second, separately written engine", () => {
+  const codes = groupList.map((g) => g.code), doc = (y) => ({ areas: people[y], censusDay: DAYS[y] });
+  const [e11, e21] = estimated;
+  const b = scotlandBackTestBase({ c2001: doc(2001), c2011: doc(2011), c2022: doc(2022), estimates2001: everyone(2001), estimates2011: e11, estimates2021: e21, groups: codes });
+  const got = JSON.parse(read(first, "back-test.json")).runs.capped.corrected.areas, hold = (r) => Math.min(1.65, Math.max(0.05, r));
+  const all = (f) => CODES.reduce((t, c) => t + f(c), 0);
+  for (const c of CODES) {
+    const next = {};
+    for (const g of codes) {
+      next[g] = { M: [], F: [] };
+      for (const s of SEXES) {
+        for (let a = 10; a <= 90; a++) {
+          const was = b.start[c][g][s][a - 10], pool = all((k) => b.start[k][g][s][a - 10]), nation = pool > 5 ? hold(all((k) => b.base[k][g][s][a]) / pool) : 1;
+          next[g][s][a] = b.base[c][g][s][a - 10] * hold((b.base[c][g][s][a] + 25 * nation) / (was + 25));
+        }
+        next[g][s][90] += 0.3 * b.base[c][g][s][90];
+      }
+      const span = (row, lo, hi) => { let t = 0; for (let a = lo; a <= hi; a++) t += row[a]; return t; };
+      const rate = (span(b.base[c][g].M, 0, 9) + span(b.base[c][g].F, 0, 9)) / span(b.base[c][g].F, 15, 44), born = (rate * span(next[g].F, 15, 44)) / 10;
+      for (let a = 0; a < 10; a++) { next[g].M[a] = born * 0.512; next[g].F[a] = born * 0.488; }
+    }
+    const held = Object.fromEntries(codes.map((g) => [g, 0]));
+    for (const s of SEXES) for (const a of AGES) { const t = codes.reduce((x, g) => x + next[g][s][a], 0); for (const g of codes) held[g] += (next[g][s][a] / t) * e21[c][s][a]; }
+    const total = codes.reduce((t, g) => t + held[g], 0), row = got.find((r) => r.code === c);
+    for (const [g, broad] of GROUPS) expect(Math.abs(row.predicted[broad] - (100 * held[g]) / total), `${c} ${g}`).toBeLessThan(0.0051);
+  }
+});
+
+describe("the last check before the record is written", () => {
+  const make = () => ({ capped: { corrected: backTest({ nation: SCOTLAND, start: people[2001], base: people[2011], actual: people[2021], groupList, settings: PUBLISHED_SETTINGS, capMode: "age-sex" }) } });
+  const after = (change) => () => { const r = make(); change(r.capped.corrected); assertSound(r, 32); };
+  it("passes a sound run and stops on one that cannot be right, without giving a share", () => {
+    expect(after(() => {})).not.toThrow();
+    expect(after((r) => { r.areas[3].error.asian = NaN; })).toThrow(/stopped, nothing written: .*error asian is not a number/);
+    expect(after((r) => { r.areas[3].people.predicted.asian = Infinity; })).toThrow(/not a number/);
+    expect(after((r) => { r.areas[3].start.share2011.black = undefined; })).toThrow(/not a number/);
+    expect(after((r) => { r.capStats.emptyCells = 2; })).toThrow(/2 empty cells/);
+    expect(after((r) => { r.areas[0].total.projected *= 1.001; })).toThrow(/not held to its population/);
+    expect(after((r) => { r.areas[0].predicted.asian += 1; })).toThrow(/do not add to 100/);
+    expect(after((r) => { r.areas.pop(); })).toThrow(/not 32 councils/);
+  });
+  it("finds a cell nobody is modelled in", () => {
+    const base = structuredClone(people[2011]);
+    for (const [g] of GROUPS) base[CODES[0]][g].M[40] = 0;
+    const r = backTest({ nation: SCOTLAND, start: people[2001], base, actual: people[2021], groupList, settings: PUBLISHED_SETTINGS, capMode: "age-sex" });
+    expect(r.capStats.emptyCells).toBe(1);
+    expect(() => assertSound({ capped: { corrected: r } }, 32)).toThrow(/1 empty cells/);
+  });
+});
+
 describe("the rule for the next model version", () => {
   const rows = (miss, children) => Array.from({ length: 32 }, (_, i) => ({ code: `S${String(i).padStart(2, "0")}`, error: Object.fromEntries(GROUPS.map(([, g]) => [g, (i % 2 ? 1 : -1) * (miss[g] ?? miss.rest)])), mixedChildren: { counted2011: 80, projected2021: children, counted2021: 100 } }));
   const ask = (gm, plain = gm) => nextVersion({ corrected: rows({ rest: 1 }, 130), plain: rows({ rest: 1 }, 130) }, { corrected: rows(...gm), plain: rows(...plain) });
   const good = [{ rest: 0.8 }, 95];
 
-  it("recommends GM only when all three hold, against both versions", () => {
+  it("recommends GM only when all three hold on the corrected version, whatever the plain one shows", () => {
     expect(ask(good).recommendGM).toBe(true);
     expect(ask([{ rest: 0.8, asian: 1.3 }, 95])).toMatchObject({ recommendGM: true, versions: { plain: { worse: ["asian"] } } });
     expect(ask([{ rest: 0.5, asian: 1.3, other: 1.3 }, 95])).toMatchObject({ recommendGM: false, versions: { plain: { conditions: { 1: true, 2: false, 3: true } } } });
     expect(ask([{ rest: 1 }, 95]).versions.plain.conditions).toEqual({ 1: false, 2: true, 3: true });
     expect(ask([{ rest: 0.8 }, 130]).versions.plain.conditions).toEqual({ 1: true, 2: true, 3: false });
     expect(ask([{ rest: 0.8 }, 60]).recommendGM).toBe(false); // too few by more than the published rule is too many
-    expect(ask(good, [{ rest: 0.8 }, 140])).toMatchObject({ recommendGM: false });
-    expect(reportNextVersion(ask(good, [{ rest: 0.8 }, 140]))).toMatch(/The published rule stays\.$/);
+    expect(ask(good, [{ rest: 1.5 }, 140])).toMatchObject({ judgedOn: "corrected", recommendGM: true });
+    expect(ask([{ rest: 1.5 }, 140], good).recommendGM).toBe(false);
+    expect(reportNextVersion(ask(good, [{ rest: 1.5 }, 140]))).toMatch(/plain 2021 mix \(reported, not judged\)[\s\S]*GM is recommended/);
+    expect(reportNextVersion(ask([{ rest: 0.8 }, 140]))).toMatch(/The published rule stays\.$/);
   });
   it("does not call a rise under 5 per cent worse, and refuses runs that do not match", () => {
     expect(ask([{ rest: 0.8, asian: 1.04, other: 1.04 }, 95]).recommendGM).toBe(true);
     expect(() => nextVersion({ plain: rows({ rest: 1 }, 1) }, { plain: rows({ rest: 1 }, 1).slice(1) })).toThrow(/same councils/);
     expect(() => nextVersion({ plain: rows({ rest: 1 }, 1) }, { corrected: rows({ rest: 1 }, 1) })).toThrow(/same versions/);
+    expect(() => nextVersion({ plain: rows({ rest: 1 }, 1) }, { plain: rows({ rest: 1 }, 1) })).toThrow(/no corrected version/);
   });
 });

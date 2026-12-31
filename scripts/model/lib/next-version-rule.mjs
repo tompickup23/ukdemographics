@@ -1,7 +1,7 @@
 /**
  * What Scotland's comparison means for the next model version, as fixed in
  * docs/model/SCOTLAND_PRE_RUN_CHECKLIST.md before the run. GM is recommended if, on
- * the 32 councils, capped, against each version of the 2021 mix:
+ * the 32 councils, capped, against the corrected 2021 mix:
  *
  *   1. its average miss over the six broad groups is lower than the published rule's;
  *   2. it is worse in at most one group, "worse" being the word as
@@ -9,7 +9,8 @@
  *      above nought, and a rise of at least 5 per cent);
  *   3. its total of Mixed children aged 0 to 9 is closer to the 2021 figure.
  *
- * Otherwise the published rule stays. A level result is not "lower" or "closer". It reads the rows of
+ * Otherwise the published rule stays. The plain mix is worked out and printed beside it
+ * and decides nothing. A level result is not "lower" or "closer". It reads the rows of
  * the capped runs, and recommends only: it changes no result and adopts nothing.
  */
 import { mae, pairedBootstrapMaeDiff } from "./error-bands.mjs";
@@ -36,18 +37,19 @@ function oneVersion(publishedRows, gmRows) {
 }
 
 /** @param {Record<string, object[]>} published, gm  capped back-test rows by version of the 2021 mix */
-export function nextVersion(published, gm) {
+export function nextVersion(published, gm, judgedOn = "corrected") {
   const names = Object.keys(published);
   if (!names.length || names.join() !== Object.keys(gm).join()) throw new Error("the two runs are not scored against the same versions");
   const versions = Object.fromEntries(names.map((v) => [v, oneVersion(published[v], gm[v])]));
-  return { versions, recommendGM: names.every((v) => Object.values(versions[v].conditions).every(Boolean)) };
+  if (!versions[judgedOn]) throw new Error(`no ${judgedOn} version to judge on`);
+  return { judgedOn, versions, recommendGM: Object.values(versions[judgedOn].conditions).every(Boolean) };
 }
 
 export function reportNextVersion(r) {
   const n = (v) => Math.round(v).toLocaleString("en-GB"), yes = (b) => (b ? "holds" : "does not hold");
   const lines = ["The rule for the next model version (fixed before the run; not a test of Scotland)"];
   for (const [v, x] of Object.entries(r.versions)) lines.push(
-    `  against the ${v} 2021 mix`,
+    `  against the ${v} 2021 mix${v === r.judgedOn ? "" : " (reported, not judged)"}`,
     `  1 average miss over six groups: GM ${x.sixGroups.gm.toFixed(3)}, published ${x.sixGroups.published.toFixed(3)}: ${yes(x.conditions[1])}`,
     `  2 worse in at most one group: worse in ${x.worse.length ? x.worse.join(", ") : "none"}: ${yes(x.conditions[2])}`,
     ...Object.entries(x.groups).map(([g, y]) => `      ${g}: ${y.published.toFixed(3)} to ${y.gm.toFixed(3)}, change ${y.change.diff.toFixed(3)} (${y.change.lo.toFixed(3)} to ${y.change.hi.toFixed(3)}), ${y.verdict}`),

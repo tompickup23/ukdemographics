@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { NORTHERN_IRELAND, SCOTLAND, ENGLAND_AND_WALES } from "../scripts/model/lib/nation-config.mjs";
-import { AGES, checkCensus, checkEstimates2001, checkGroups, councilsOf, estimatesFor, nationPaths, readStage } from "../scripts/model/lib/nation-inputs.mjs";
+import { AGES, checkAgainstEstimates, checkCensus, checkEstimates2001, checkGroups, councilsOf, estimatesFor, nationPaths, readStage } from "../scripts/model/lib/nation-inputs.mjs";
 import { asOneArea, backTest, controlAsOneArea, controlReader, forecast, forecastBase, forecastFigures, nationControlTotals, scotlandBackTestBase } from "../scripts/model/lib/nation-run.mjs";
 import { criteriaApproved, PUBLISHED_SETTINGS } from "../scripts/model/run_nation.mjs";
 import { scoreBackTest } from "../scripts/model/lib/backtest-score.mjs";
@@ -93,6 +93,21 @@ describe("2001 on councils", () => {
     expect(check(doc({ printedAreas: printed(SCOT).printedAreas.slice(1) }))[0]).toMatch(/no printed area for Clackmannanshire/);
     expect(check(doc({ printedAreas: undefined, geography: "" }))).toHaveLength(2);
     expect(checkEstimates2001({ year: 2001, areas: { S12000015: {} } }, []).join()).toMatch(/S12000015/);
+  });
+});
+
+describe("a census held against the estimates", () => {
+  const one = (n, tilt) => AGES.map((a) => n * (1 + tilt * (a / 90 - 0.5)));
+  const est = { A: { M: one(100, 0.4), F: one(104, -0.4) }, B: { M: one(101, -0.4), F: one(105, 0.4) } };
+  const counted = (from, k = 1) => ({ BIG: Object.fromEntries(SEXES.map((s) => [s, Object.fromEntries(AGES.map((a) => [a, k * from[s][a]]))])) });
+  const check = (areas) => checkAgainstEstimates({ year: 2022, areas }, est);
+  it("passes one near its estimate, and finds swapped councils, swapped sexes and a wrong size", () => {
+    expect(check({ A: counted(est.A, 0.97), B: counted(est.B) })).toEqual([]);
+    expect(check({ A: counted(est.A, 0.95), B: counted(est.B) })).toHaveLength(2);
+    // The two are of nearly one size, so their totals are close and only the ages tell them apart.
+    expect(check({ A: counted(est.B), B: counted(est.A) })).toHaveLength(4);
+    expect(check({ A: counted({ M: est.A.F, F: est.A.M }), B: counted(est.B) })[0]).toMatch(/wrong way round/);
+    expect(check({ C: counted(est.A) })[0]).toMatch(/no estimate/);
   });
 });
 
@@ -204,6 +219,7 @@ describe("the back-test on invented councils", () => {
       estimates2001: e(2011), estimates2011: e(2011), estimates2021: e(2021), groups: CODES,
     });
     expect(Object.keys(b.actual)).toEqual(["corrected", "plain"]);
+    expect(b.notes["2011 and 2022, corrected"].followAge).toBeInstanceOf(Array);
     const share = (v) => backTest({ nation: SCOTLAND, start: b.start, base: b.base, actual: b.actual[v], groupList, settings, capMode: "age-sex" }).areas[0].actual.black;
     // The group is growing, so the mix carried back along the line to 2021 is the smaller one.
     expect(share("corrected")).toBeLessThan(share("plain"));
@@ -242,6 +258,8 @@ describe("the command", () => {
     expect(run("northern-ireland", "--with-stochastic").out).toMatch(/unknown argument/);
     expect(criteriaApproved("**Status: proposed, not approved.** Every limit")).toBe(false);
     expect(criteriaApproved("**Status: approved.**")).toBe(true);
+    expect(criteriaApproved(readFileSync("docs/model/UK_BACKTEST_CRITERIA.md", "utf8"))).toBe(true);
+    for (const bad of ["", "**Status: withdrawn.**", "**Status: approved.**\n**Status: open.**"]) expect(criteriaApproved(bad)).toBe(false);
   });
 
   it("makes no scored run of Northern Ireland: the proposal is not approved, or these are not its files", () => {

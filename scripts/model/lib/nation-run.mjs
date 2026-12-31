@@ -207,6 +207,7 @@ export function backTest({ nation, start, wholeNation = false, startTotals, base
       row.error[g] = r2(predicted[g] - row.actual[g]);
     }
     row.people = peopleFrom(predicted, addUp(totalsOf(actual[code], groupList), groupList, "broad"));
+    row.total = { projected: out.total, counted: Object.values(totalsOf(actual[code], groupList)).reduce((a, b) => a + b, 0) };
     if (mixed.length) row.mixedChildren = { counted2011: mixedChildren(base[code]), projected2021: mixed.reduce((t, g) => t + out.children[g], 0), counted2021: mixedChildren(actual[code]) };
     return row;
   });
@@ -214,13 +215,40 @@ export function backTest({ nation, start, wholeNation = false, startTotals, base
 }
 
 /**
+ * Stops a run that cannot be right before anything is written or printed: a value that is
+ * not a number, a cell with people to place and nobody modelled to carry them, or totals
+ * that do not add up. It names the check and never a share, so that a stopped run shows no result.
+ */
+export function assertSound(runs, councils) {
+  const bad = (why) => { throw new Error(`stopped, nothing written: ${why}`); };
+  const numbers = (v, at) => {
+    if (typeof v === "number" ? !Number.isFinite(v) : v === undefined || v === null) bad(`${at} is not a number`);
+    if (typeof v === "object") for (const [k, x] of Object.entries(v)) numbers(x, `${at} ${k}`);
+  };
+  const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0), near = (a, b) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b));
+  for (const [cap, versions] of Object.entries(runs)) for (const [v, run] of Object.entries(versions)) {
+    const at = `${cap}, ${v}`;
+    if (run.areas.length !== councils || new Set(run.areas.map((r) => r.code)).size !== councils) bad(`${at}: not ${councils} councils`);
+    if (run.capStats.emptyCells) bad(`${at}: ${run.capStats.emptyCells} empty cells, with people to place and nobody modelled`);
+    for (const { code, ...row } of run.areas) {
+      numbers(row, `${at}: ${code}`);
+      for (const k of ["predicted", "actual"]) if (Math.abs(sum(row[k]) - 100) > 0.05) bad(`${at}: the ${k} shares of ${code} do not add to 100`);
+      if (!near(sum(row.people.predicted), sum(row.people.actual)) || !near(sum(row.people.actual), row.total.counted)) bad(`${at}: the people of ${code} do not add up`);
+      if (run.capMode !== "none" && !near(row.total.projected, row.total.counted)) bad(`${at}: ${code} was not held to its population`);
+      if (!(row.total.projected > 0)) bad(`${at}: nobody projected in ${code}`);
+    }
+  }
+}
+
+/**
  * Scotland's back-test populations. 2001 and 2011 are moved to mid-year as one
- * pair. The 2021 mix scored against has itself been moved, two ways, and a council
- * that passes on one and fails on the other has not passed.
+ * pair. The 2021 mix scored against has itself been moved, two ways. The corrected one is
+ * scored; the plain one is worked out beside it. notes says what each move did: which ages
+ * were followed by age and which cells took the mix of the ages around them.
  */
 export function scotlandBackTestBase({ c2001, c2011, c2022, estimates2001, estimates2011, estimates2021, groups }) {
   const fit = moveCensusPair({ start: side(c2001, estimates2001, 2001), end: side(c2011, estimates2011, 2011), groups, ages: AGES });
   const line = moveCensusPair({ start: side(c2011, estimates2011, 2011), end: side(c2022, estimates2021, 2021), groups, ages: AGES });
   const plain = moveCensusToBase({ census: c2022.areas, estimates: estimates2021, groups, ages: AGES, shift: censusShift(midYear(2021), CENSUS_DAYS.S[2022]) });
-  return { start: fit.start, base: fit.end, actual: { corrected: line.end, plain: plain.areas } };
+  return { start: fit.start, base: fit.end, actual: { corrected: line.end, plain: plain.areas }, notes: { "2001 and 2011": fit.notes, "2011 and 2022, corrected": line.notes, "2022, plain": { borrowed: plain.borrowed, arrivalsAboveCount: plain.arrivalsAboveCount } } };
 }

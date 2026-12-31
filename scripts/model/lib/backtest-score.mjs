@@ -105,17 +105,19 @@ function withFigures(rows, list, persons) {
  * @param {Record<string, Record<string, number>>} [p.persons]  persons by council and
  *   group at the latest census, for the floor
  * @param {Record<string, object[]>} p.versions  back-test rows by version of the
- *   actual shares. Scotland has two (corrected and plain) and has to pass on both:
- *   a council counts as inside its range only if it is inside on both.
+ *   actual shares. Scotland has two, corrected and plain.
+ * @param {string} [p.scoredOn]  the one version that decides. The others are worked out
+ *   and printed beside it and change nothing. Needed where there is more than one.
  * @param {string[]} p.codes    every council of the nation (rule 4)
  * @param {Record<string, number>} p.pooledDefaults  cells set to 1.0, by broad group
  * @param {Record<string, number>} [p.pooledCells]  all pooled cells, by broad group
  * @param {boolean} p.pastTables  2001 and 2011 by age and sex on today's councils (rule 5)
  * @param {object} [p.limits], [p.needed]  only for checking this code on other sets of councils
  */
-export function scoreBackTest({ versions, codes, pooledDefaults, pooledCells, pastTables, persons, limits = LIMITS[codes.length], needed = INSIDE[codes.length] }) {
+export function scoreBackTest({ versions, codes, pooledDefaults, pooledCells, pastTables, persons, scoredOn, limits = LIMITS[codes.length], needed = INSIDE[codes.length] }) {
   if (!limits || !needed) throw new Error(`the criteria give limits for 32 and 11 councils, not ${codes.length}`);
-  const names = Object.keys(versions);
+  const names = Object.keys(versions), scored = scoredOn ?? (names.length === 1 ? names[0] : null);
+  if (!names.includes(scored)) throw new Error(`which version is scored has to be said: ${names.join(" or ")}`);
   const gaps = [...new Set(names.flatMap((v) => codes.filter((c) => !versions[v].some((r) => r.code === c))))];
   for (const v of names) {
     if (new Set(versions[v].map((r) => r.code)).size !== versions[v].length) throw new Error(`${v}: a council is there twice`);
@@ -126,13 +128,11 @@ export function scoreBackTest({ versions, codes, pooledDefaults, pooledCells, pa
   for (const g of list) {
     if (!RANGE[g]) throw new Error(`the criteria have no limit for "${g}"`);
     const by = Object.fromEntries(names.map((v) => [v, scoreGroup(versions[v], g, limits, needed)]));
-    const all = (t) => names.map((v) => by[v][t].pass);
-    const known = names.every((v) => by[v].inside);
-    const inside = known ? codes.filter((c) => names.every((v) => by[v].inside.includes(c))).length : null;
+    const { test1, test2, test3, test4 } = by[scored];
     groups[g] = {
       versions: by,
-      tests: { test1: all("test1").every(Boolean), test2: all("test2").every(Boolean), test3: all("test3").every(Boolean), test4: known ? inside >= needed : null },
-      inside, needed, pooledDefaults: pooledDefaults[g] ?? 0, pooledCells: pooledCells?.[g] ?? null,
+      tests: { test1: test1.pass, test2: test2.pass, test3: test3.pass, test4: test4.pass },
+      inside: test4.value, needed, pooledDefaults: pooledDefaults[g] ?? 0, pooledCells: pooledCells?.[g] ?? null,
     };
   }
   const figures = persons ? Object.fromEntries(names.map((v) => [v, withFigures(versions[v], list, persons)])) : null;
@@ -145,7 +145,7 @@ export function scoreBackTest({ versions, codes, pooledDefaults, pooledCells, pa
     ...(gaps.length ? [`Rule 4 is not met: no result for ${gaps.join(", ")}.`] : []),
     ...(ranges === null ? ["Test 4 cannot be applied: 2001 shares are not held for each council."] : []),
   ];
-  return { councils: codes.length, groups, outcome, why, gaps, figures, tests1to3: core, test4: ranges };
+  return { councils: codes.length, scoredOn: scored, groups, outcome, why, gaps, figures, tests1to3: core, test4: ranges };
 }
 
 const ALLOWS = {
@@ -157,21 +157,23 @@ const ALLOWS = {
 
 /**
  * The result as text: every group, every test, the pooled defaults and what it allows.
- * With { comparison: true } the same scores are printed for a model that is not being
- * tested: against the same limits, with no pass or fail and nothing allowed.
+ * With { unscored: "why" } the same scores are printed for a run that is not being
+ * tested: against the same limits, with no pass or fail and nothing allowed. A version
+ * of the actual shares that does not decide is printed in the same way.
  */
-export function reportScore(score, title, { comparison = false } = {}) {
-  const [yes, no] = comparison ? ["within", "not within"] : ["pass", "FAIL"];
-  const n2 = (v) => v.toFixed(2), mark = (t) => (t.pass === null ? "not known" : t.pass ? yes : no);
+export function reportScore(score, title, { unscored = null } = {}) {
+  const n2 = (v) => v.toFixed(2), mark = (t, judged = !unscored) => (t.pass === null ? "not known" : judged ? (t.pass ? "pass" : "FAIL") : t.pass ? "within" : "not within");
   const lines = [title, `${score.councils} councils. Limits from docs/model/UK_BACKTEST_CRITERIA.md.`];
   for (const [g, r] of Object.entries(score.groups)) {
     lines.push("", LABELS[g]);
     for (const [v, s] of Object.entries(r.versions)) {
-      if (Object.keys(r.versions).length > 1) lines.push(`  against the ${v} 2021 mix`);
+      const judged = !unscored && v === score.scoredOn, several = Object.keys(r.versions).length > 1;
+      if (several) lines.push(`  against the ${v} 2021 mix${v === score.scoredOn ? "" : " (not scored)"}`);
       lines.push(
-        `  1 size of the miss  ${n2(s.test1.value)}, limit ${n2(s.test1.limit)}: ${mark(s.test1)}`,
-        `  2 lean              ${n2(s.lean)}, limit ${n2(s.test2.limit)} either way: ${mark(s.test2)}`,
-        `  3 against no change ${n2(s.miss)}, no change ${n2(s.noChange)}: ${mark(s.test3)}`,
+        `  1 size of the miss  ${n2(s.test1.value)}, limit ${n2(s.test1.limit)}: ${mark(s.test1, judged)}`,
+        `  2 lean              ${n2(s.lean)}, limit ${n2(s.test2.limit)} either way: ${mark(s.test2, judged)}`,
+        `  3 against no change ${n2(s.miss)}, no change ${n2(s.noChange)}: ${mark(s.test3, judged)}`,
+        ...(several ? [`  4 inside the range  ${s.inside === null ? "not known" : `${s.inside.length} of ${score.councils}`}, needs ${r.needed}: ${mark(s.test4, judged)}`] : []),
         ...(s.people ? [`  ${peopleLine(s.people, score.councils)}`] : []),
       );
     }
@@ -179,13 +181,14 @@ export function reportScore(score, title, { comparison = false } = {}) {
       const s = f.groups[g], against = Object.keys(score.figures).length > 1 ? ` (${v})` : "";
       lines.push(`  councils with a figure${against}: ${s.councils} of ${score.councils}${s.councils ? `, miss ${n2(s.miss)}, lean ${n2(s.lean)}, no change ${n2(s.noChange)}` : ""} (not a test)`);
     }
-    lines.push(`  4 inside the range  ${r.inside === null ? "not known" : `${r.inside} of ${score.councils}`}, needs ${r.needed}: ${mark({ pass: r.tests.test4 })}`);
+    if (Object.keys(r.versions).length === 1) lines.push(`  4 inside the range  ${r.inside === null ? "not known" : `${r.inside} of ${score.councils}`}, needs ${r.needed}: ${mark({ pass: r.tests.test4 })}`);
     lines.push(`  pooled cells set to 1.0: ${r.pooledDefaults}${r.pooledCells ? ` of ${r.pooledCells}` : ""}`);
   }
   for (const [v, f] of Object.entries(score.figures ?? {})) {
     lines.push("", `All other groups (under ${FLOOR.toLocaleString("en-GB")} people at the latest census)${Object.keys(score.figures).length > 1 ? `, ${v}` : ""}: in ${f.allOther.councils} of ${score.councils} councils${f.allOther.councils ? `, miss ${n2(f.allOther.miss)}, lean ${n2(f.allOther.lean)}` : ""} (not a test)`);
   }
-  if (comparison) return [...lines, "", "A comparison and not a test. It does not change the result of the scored run, whatever it shows."].join("\n");
+  if (unscored) return [...lines, "", unscored].join("\n");
+  if (Object.keys(Object.values(score.groups)[0].versions).length > 1) lines.push("", `Scored on the ${score.scoredOn} 2021 mix only. The other is printed beside it and does not change the result.`);
   lines.push("", `Result: ${score.outcome}`, ...score.why);
   if (ALLOWS[score.outcome][score.councils]) lines.push(`What it allows: ${ALLOWS[score.outcome][score.councils]}`);
   return lines.join("\n");

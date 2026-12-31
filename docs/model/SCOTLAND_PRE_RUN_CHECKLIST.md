@@ -2,11 +2,11 @@
 
 **Status: open.** Started on 31 December 2026. No back-test and no forecast of Scotland has been run.
 
-Scotland gets one scored run, kept whether it passes or fails (`UK_BACKTEST_CRITERIA.md`, rule 2). So every choice that could move the result is written down first. `node scripts/model/run_v81.mjs --nation scotland --back-test` refuses to run until three things are true: the status line above says `Status: complete.`, no box below is empty, and the table at the end gives a sha256 for all five input files. It then refuses any other file.
+Scotland gets one scored run, kept whether it passes or fails (`UK_BACKTEST_CRITERIA.md`, rule 2). So every choice that could move the result is written down first. `node scripts/model/run_v81.mjs --nation scotland --back-test` refuses to run until three things are true: the status line above says `Status: complete.`, no box below is empty, and the table at the end gives a sha256 for all six input files. It then refuses any other file.
 
 **How to tick a box.** Put an `x` in it and write who decided, when, and where the decision is recorded. A decision made by the manager session on the owner's delegation says so. It is not to be written as Tom's own.
 
-**No Scottish forecast should be made before this is complete either.** The runner does not stop that. A forecast is a result, and seeing one would spoil the horizon rule.
+**No Scottish forecast should be made before this is complete either.** The runner refuses one until `SCOTLAND_BACKTEST_RESULT.md` exists. A forecast is a result, and seeing one would spoil the horizon rule.
 
 ## Settled already
 
@@ -24,9 +24,10 @@ Each of these was decided by the manager session on the owner's delegation, 31 D
 - [x] **Other Asian stays in Asian.** **Decided by the manager session on the owner's delegation, 31 December 2026.** Why: moving it to Other would make both broad groups unlike England and Wales's, so the approved limits would no longer fit them. The 2001 category was only "Other South Asian", so other Asian people may have been counted in Other that year. The result has to say that part of the 2001 to 2011 change in Other Asian and in Other may be a change of category and not of people.
 - [x] **The eleven year interval.** **Decided by the manager session on the owner's delegation, 31 December 2026.** Option (a), corrected, in `UK_CENSUS_INTERVAL.md`. Why: it keeps the ten year step and the years the rest of the UK uses, and on that note's synthetic cases it did best, or level with the best. With these points:
   - 2001 and 2011 are moved to mid-year as one pair, and 2021 comes from the line between 2011 and 2022.
-  - Scotland is scored against two versions of the 2021 mix, corrected and plain, and has to pass tests 1 to 3 on both. For test 4 a council counts as inside its range only if it is inside on both.
+  - Scotland is scored on the corrected 2021 mix only: see "Which 2021 mix is scored".
   - The result says that the 2021 mix is an estimate carried back from 2022, not a count.
   - The limits stay as they are.
+- [x] **Which 2021 mix is scored.** The corrected one only. The plain one is still worked out and printed beside it, marked "not scored", and a fail on it alone does not change the result. **Answered by Tom, 31 December 2026**, in the engine review session, in the words "Corrected only", before any Scottish result was seen, as recorded in that session's `REVIEW.md` (kept outside the repo). The manager session is confirming it with him, and the go-ahead box stays open until he has. The limits do not change. It replaces an earlier line here, by the manager session, that asked for a pass on both. Why: Scotland's census dates make its test harder than the one the limits were made from, almost all because of the plain version. The odds are under "What scoring on one version costs and saves".
 - [x] **The tolerance for gaps left by disclosure control.** **Decided by the manager session on the owner's delegation, 31 December 2026.** 19 people for 2022, and none for 2001 or 2011. Why: `scotland-base-record.json` (`fitChecks`) shows that the largest gap between the groups and everyone, in any council, sex and age band, is 19 people in 2022 (Midlothian, males aged 45 to 49; 1,280 bands compared, 136 equal). It shows no gap at all in 2011 (1,280 bands) or 2001 (1,472 bands). NRS states no limit, so 19 is what was found and not a rule of theirs. A rebuilt file that goes over its tolerance stops the build (`SCALING_LIMIT` in `scripts/model/build_scotland_base.mjs`). The tolerance is never raised.
 - [x] **Boundary changes.** **Decided by the manager session on the owner's delegation, 31 December 2026.** The small changes of 2018 and 2019 to Fife, Perth and Kinross, Glasgow City and North Lanarkshire are accepted as they are. Why: Public Health Scotland calls them minor, no table held shows how many people moved, and the 2001 council totals point to no large move (`SCOTLAND_INPUTS.md`). The result says so.
 - [x] **Mixed tripled between the 2011 and 2022 censuses, and this is known before the run.** **Decided by the manager session on the owner's delegation, 31 December 2026.** The printed tables give 19,815 people in 2011 (DC2101SC) and 60,899 in 2022 (UV201a), both the 32 councils' totals added up, and 12,764 in 2001 (S235). Why it is written here: a ratio cannot tell growth from a change in how people answered, and the run has to be read with that in mind whichever way it goes. The result says so.
@@ -48,18 +49,33 @@ Otherwise the published rule stays. Either way the result is reported in full.
 
 **It can be worked out from the scorer's outputs.** `scripts/model/lib/next-version-rule.mjs` reads the scored record and the GM file and nothing else, and the answer is written into the GM file. Points 1 and 2 need each council's error in each group, which the record already held. Point 3 needed one addition: each council's row now carries its Mixed children aged 0 to 9, projected and counted.
 
-Two things the rule left unsaid, filled in when it was coded and before any run. The manager session should confirm both by ticking the go-ahead:
+Two things the rule left unsaid, settled before any run:
 
-- **Both versions of the 2021 mix.** Scotland is scored against two, so all three points have to hold on each, as tests 1 to 3 do. A level result is not "lower" or "closer".
+- **It is judged on the corrected 2021 mix only**, as Scotland is. The plain version is reported beside it. Decided by the manager session on the owner's delegation, 31 December 2026. The engine review's record says that Tom gave the same answer there that day. A level result is not "lower" or "closer".
 - **"The census" in point 3** is the 2021 mix carried back from the 2022 census, because Scotland has no count for 2021.
 
 **What it cannot show.** With 32 councils the interval in point 2 is wider than it was with 318, so a real worsening is easier to miss here. The point sets a low bar, and a pass on it is weak evidence. The rule recommends and does not adopt: the owner decides. It does not turn a fail on tests 1 to 4 into a pass, and it does not say whether Scottish figures could be published under GM, because Scotland's one scored run is on the published rule.
+
+## What scoring on one version costs and saves
+
+From the engine review of 31 December 2026: councils in England and Wales outside London, a made-up 2022 census that carries 2011 to 2021 on at a steady pace, the full engine, and 5,000 random sets of 32 councils.
+
+| Scored as | Pass tests 1 to 3 | Pass all four |
+|---|---|---|
+| As published | 91.0% | 79.5% |
+| Corrected only (**used**) | 87.7% | 73.9% |
+| Plain only | 58.4% | 40.9% |
+| Both | 58.1% | 39.9% |
+
+So a nation the model fits as well as England and Wales would have failed tests 1 to 3 about 4 times in 10 if both had to pass, and fails about 1 time in 8 on the corrected version, against about 1 in 10 as published.
+
+**Limits of this evidence, as the review states them:** the 2022 census is synthetic, a steady pace is assumed, and random sets are not a real nation. The direction is firm and the percentages are a guide. The choice makes the test easier to pass than the rule it replaces, so the result has to say which version was scored and what the other showed.
 
 ## Still open, for the manager session
 
 - [ ] **The horizon rule.** `UK_HORIZON_RULE.md` adopted, changed or turned down, before any Scottish result is seen. Its status line has to say which. A separate session is working on it.
 - [ ] **The state of the code.** The commit the run will be made from, with nothing uncommitted, the full test suite passing on it, and `--nation scotland --check` reporting no problem. On 31 December 2026 the check read 11 files and found no problem on this branch. The box stays open because the horizon rule and the review of the engine may still change the code. Tick it last but one, on the merged branch.
-- [ ] **The go-ahead.** Marking this list complete opens the lock. It is not an instruction to run. The go-ahead is given separately and recorded here with its date.
+- [ ] **The go-ahead.** Not before Tom has confirmed "corrected only" to the manager session. Marking this list complete opens the lock. It is not an instruction to run. The go-ahead is given separately and recorded here with its date.
 
 **The run**, once every box is ticked, the status line says `Status: complete.` and that change is committed, is one command, made once from that commit:
 
@@ -67,7 +83,16 @@ Two things the rule left unsaid, filled in when it was coded and before any run.
 node scripts/model/run_v81.mjs --nation scotland --back-test --comparisons
 ```
 
-The runner refuses it if anything is uncommitted, if a file is not the one named below, if `--inputs` or `--out-dir` is given, if a scored run is already in `data/model/nations/scotland/run/`, or if `SCOTLAND_BACKTEST_RESULT.md` exists. If the scored run is written and a comparison then stops, `--comparisons` on its own makes the comparisons from the same commit. The scored run is never made again.
+The runner refuses it if anything is uncommitted, if a file is not the one named below, if a file under `scripts/` was never committed, if it is started from another checkout, if `--inputs` or `--out-dir` is given, if a scored run is already in `data/model/nations/scotland/run/`, or if `SCOTLAND_BACKTEST_RESULT.md` exists. If the scored run is written and a comparison then stops, `--comparisons` on its own makes the comparisons from the same commit. The scored run is never made again.
+
+**If it stops before writing.** The runner checks its own output before it writes or prints anything: every value is a number, no cell has people to place and nobody modelled to carry them, and every total adds up. If a check fails it says which one and shows no share. No record and no result then exist, so the fault is put right and written down here, and the run is made. That is not a second scored run.
+
+**As soon as it has run, pass or fail, before anything else:**
+
+1. Copy the whole of `data/model/nations/scotland/run/` out of that folder, which git ignores, to a second place, and check that `shasum -a 256` gives the same for every file.
+2. Put the scored record in `docs/model/` as a dated file, as was done for Northern Ireland, and write `SCOTLAND_BACKTEST_RESULT.md` from the template with its sha256.
+3. Commit both and push at once. Until that is done, nothing outside this disk shows that the one run has been made, and a second checkout would not refuse another.
+4. Only then start the independent rebuild, or anything else.
 
 ## The merged groups
 
@@ -126,5 +151,6 @@ Written by `scripts/model/build_scotland_base.mjs` and `scripts/model/build_scot
 | `backtest/census_2011.json` | DC2101SC and DC1117SC, 2011 Census | `a6daf9bbb762c35051acb4a56d45c09cb92e5823080d8e73c41a023affaab66b` |
 | `backtest/census_2022.json` | UV201a and UV102a, 2022 Census | `5e1de8045c8a22799b9fb389e3a741ee9affc3613fb67847e71ec95053c0bcaa` |
 | `backtest/estimates_2001.json` | NRS mid-2001 estimates, as republished by Public Health Scotland | `9fc6639f390e79975b2936fdee118a24dc692f6d2de66a53da48a895aa4f5548` |
+| `src/data/live/age-pyramids-uk.json` | ONS mid-year estimates, release MYE25UK, table MYEB1 | `24b37261362f05cdf1d3e1390ba20423bd6c8c2b55c38907f95d974e98130f73` |
 
-The mid-2011 and mid-2021 estimates are in `src/data/live/age-pyramids-uk.json`, whose sha256 the run records.
+The last file holds the mid-2011 and mid-2021 estimates, which set the sizes, the cap and the population scored against. It is committed. The two censuses of 2011 and 2022, and that of 2001, are also held against the estimates of their own year by council and sex, so that two councils or the sexes put the wrong way round are caught (`ESTIMATE_GAPS` in `scripts/model/lib/nation-inputs.mjs`). The largest gap in total is 2.28 per cent for both sexes together and 3.89 for one sex (Argyll and Bute, 2022, males), and by single year of age 6.38 (Shetland Islands, 2022, females). The limits are 4 and 6.5.

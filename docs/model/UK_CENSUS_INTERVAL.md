@@ -101,7 +101,8 @@ stops at the census mix and never looks ahead to 2022.
 - **It tests** whether ratios from one decade hold in the next, council by council and group by group. Expect the
   largest misses where migration changed between the decades. That is an expectation to test, not a result.
 - **It cannot test the move itself**, because the answer it is scored against has also been moved. Score against
-  both the corrected and the plain mid-2021 mix. A council that passes on one and fails on the other has not passed.
+  the corrected mid-2021 mix, and print the plain one beside it, not scored. (This note first asked for both. Changed on
+  31 December 2026, before any run: see `SCOTLAND_PRE_RUN_CHECKLIST.md`.)
 - **It cannot vouch for 2051 or 2061.** It covers one step of ten years.
 
 Two checks of the move that do not depend on it, neither yet run:

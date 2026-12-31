@@ -38,9 +38,11 @@ The model does not work well enough on Scotland's own past to be used for its fu
 
 Ratios fitted on the 2001 and 2011 censuses, one step to 2021, held to the actual 2021 population by age and sex. That makes it a best case. Misses are in points of a council's population, and beside them in people.
 
-| Group | Version of the 2021 mix | Average miss, points | Limit | Average lean, points | Limit | No change, points | Net miss, people | Net miss, per cent of the group | Councils' misses added up, people | Councils inside the range (both versions) | Tests |
+| Group | Version of the 2021 mix | Average miss, points | Limit | Average lean, points | Limit | No change, points | Net miss, people | Net miss, per cent of the group | Councils' misses added up, people | Councils inside the range | Tests |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| {{group}} | {{corrected or plain}} | {{miss}} | {{limit}} | {{lean}} | {{limit}} | {{no change}} | {{people}} | {{per cent}} | {{people}} | {{count}} | {{tests}} |
+| {{group}} | {{corrected (scored) or plain (not scored)}} | {{miss}} | {{limit}} | {{lean}} | {{limit}} | {{no change}} | {{people}} | {{per cent}} | {{people}} | {{count}} | {{tests}} |
+
+The result is taken from the corrected mix only, as settled before the run. The plain mix is shown beside it and does not change the result. On the plain mix: {{which groups were not within a limit, and which limit, or that every group was within all of them}}.
 
 A small miss in points can be a large miss in people where a group is small. The largest here is {{group}}: {{points}} points, which is {{people}} people, or {{per cent}} per cent of the group. **Any page that gives a figure for that group says so.**
 
@@ -64,12 +66,13 @@ These are comparisons and not tests. They do not change the result above, whatev
 
 ### What to know before relying on it
 
-* **The 2021 mix is an estimate, not a count.** Scotland's census was in 2022. The mix scored against was carried back to mid-2021, partly from the 2011 census, in two ways, and the model had to pass on both.
+* **The 2021 mix is an estimate, not a count.** Scotland's census was in 2022. The mix scored against was carried back to mid-2021, partly from the 2011 census, in two ways. The model was scored on the corrected mix only. That was chosen before the run, because the plain mix holds a longer stretch of change than the ratios were fitted on.
 * **Mixed.** The number of people recorded as Mixed went from {{Mixed, 2011 census}} in 2011 to {{Mixed, 2022 census}} in 2022. This was known from the counts before the run. A ratio cannot tell growth from a change in how people answered.
 * **Other Asian and Other.** In 2001 the form's category was "Other South Asian". Part of the 2001 to 2011 change in Other Asian and in Other may be a change of category and not of people.
 * **Boundaries.** Fife, Perth and Kinross, Glasgow City and North Lanarkshire had small boundary changes in 2018 and 2019. They were left as they are. How many people moved is not known.
 * **Ages are fitted.** NRS publishes these groups in age bands. Every figure for a group at a single year of age is modelled.
 * **Disclosure control.** NRS changed cells in the 2022 tables to protect people, so they do not add up exactly.
+* **A smaller pool.** Thin groups are steadied by a ratio pooled over every council in the run. That was 32 councils here and 318 in the published test for England and Wales. In a rehearsal on 300 random sets of 32 English and Welsh councils, 224 passed all four tests with a pool of their own and 251 with the pool of 318. So the test is a little harder here than the one the limits were made from.
 * **One decade.** The test makes one step. It says nothing about the second, third or fourth.
 
 ### The check and the record
