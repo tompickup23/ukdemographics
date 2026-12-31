@@ -1,13 +1,13 @@
 /**
- * The shapes of the two UK projection files. Types only: nothing imports this yet and
- * it changes no page. The rules behind each field are in docs/model/UK_RELEASE_CONTRACT.md,
+ * The shapes of the UK projection files. Types only. src/lib/uk-projections.ts reads and
+ * checks the files, and src/lib/projection-horizon.ts says what a year may show. The rules behind each field are in docs/model/UK_RELEASE_CONTRACT.md,
  * section 2; change that note and this file together.
  */
 
 export type ProjectionYear = "2031" | "2041" | "2051" | "2061";
 export type SixGroup = "white_british" | "white_other" | "asian" | "black" | "mixed" | "other";
 export type FiveGroup = "white" | "asian" | "black" | "mixed" | "other";
-/** all_other holds the groups with under 1,000 people at the latest census, in one line. */
+/** all_other holds, in one line, the groups that have no figure of their own. A record's noFigure names them. */
 export type GroupKey = SixGroup | FiveGroup | "all_other";
 /** Per cent of the population, to two decimal places. */
 export type Shares = Partial<Record<GroupKey, number>>;
@@ -26,6 +26,7 @@ export interface StopReason {
   year: number;
   group: GroupKey;
   test: "quarter" | "counted-growth";
+  /** To four decimals, as it is compared. Always a finite number. No page prints it. */
   multiple: number;
   limit: number | null;
 }
@@ -35,7 +36,7 @@ export interface Forecast {
   projections: Record<ProjectionYear, Shares>;
   /** Years this forecast may not be shown. Always present, empty when none. */
   withheldYears: number[];
-  /** Present only when withheldYears is not empty. */
+  /** Present only when withheldYears is not empty. groups are those stopped in firstYear; reasons cover every year. */
   withheldBecause?: { firstYear: number; groups: GroupKey[]; reasons: StopReason[] };
 }
 
@@ -50,14 +51,7 @@ export interface CountedBase {
   groups_absolute: Counts;
 }
 
-export interface AreaRanges {
-  stratum: "scotland";
-  /** Never a number: Scotland's ranges carry no level. */
-  level: null;
-  years: Partial<Record<"2031" | "2041", Partial<Record<GroupKey, { low: number; high: number }>>>>;
-}
-
-/** A Scottish council, or Northern Ireland as one area. */
+/** A Scottish council, or Northern Ireland as one area. It has no ranges, and no key for any. */
 export interface UkAreaRecord {
   areaName: string;
   nation: "S92000003" | "N92000002";
@@ -71,7 +65,6 @@ export interface UkAreaRecord {
   noFigure: GroupKey[];
   noFigureBecause?: string;
   published: Forecast;
-  ranges?: AreaRanges;
   /** Shown wherever these groups' figures are shown. */
   notes: { groups: GroupKey[]; text: string }[];
 }
@@ -93,26 +86,34 @@ export interface TotalRecord {
   scheme: "six" | "five";
   /** ONS projection, people, mid-2024 to mid-2061, by year. Always present: it depends on no model result. */
   population: { source: string; years: Record<string, number> };
-  /** null when the outcome allows no figure by group for this area. */
+  /** null for Northern Ireland only: its figures are its own area record. */
   published: { years: Partial<Record<ProjectionYear, TotalYear>> } | null;
   second: { years: Partial<Record<ProjectionYear, TotalYear>> } | null;
   /** The sentence shown when published is null. */
   noneBecause?: string;
+  /** Groups folded into all_other in this total, and the sentence shown. Absent when none. */
+  noFigure?: GroupKey[];
+  noFigureBecause?: string;
+  /** Shown wherever these groups' figures are shown. Absent when none. */
+  notes?: { groups: GroupKey[]; text: string }[];
 }
 
-/** shown: figures and ranges as allowed. central-only: figures, no range. none: no projected figure. */
-export type NationStatus = "shown" | "central-only" | "none";
+/** shown: figures and ranges as allowed. central-only: figures, no range. */
+export type NationStatus = "shown" | "central-only";
 
 export interface NationOutcome {
   status: NationStatus;
-  backTest: { result: "pass" | "pass-without-ranges" | "fail"; record: string; recordSha256: string; note: string };
+  /** benchmark: England and Wales, whose councils the limits of the back-test were made from. */
+  backTest: { result: "pass" | "pass-without-ranges" | "benchmark"; record: string; recordSha256: string; note: string };
   areasTested: number;
 }
 
 /** src/data/live/uk-projections.json */
 export interface UkProjectionsFile {
   schema: "ukd-uk-projections/1";
-  /** awaiting: every reader behaves as if the file were not there. */
+  /** Only on an invented fixture. The publish script refuses it. */
+  fixture?: string;
+  /** The switch. awaiting: every reader behaves as if the file were not there. */
   status: "awaiting" | "published";
   modelVersion: string | null;
   lastUpdated: string | null;
@@ -131,11 +132,38 @@ export interface UkProjectionsFile {
 /** src/data/live/projections-second.json: the second figure for every area that has one. */
 export interface SecondProjectionsFile {
   schema: "ukd-projections-second/1";
-  /** dropped: areas is empty in every nation and no surface shows a second figure. */
-  status: "awaiting" | "published" | "dropped";
-  droppedBecause?: string;
+  fixture?: string;
+  /** The same as uk-projections.json's. */
+  status: "awaiting" | "published";
   modelVersion: string | null;
   lastUpdated: string | null;
   rule: GrowthRule;
   areas: Record<string, Forecast & { areaName: string }>;
+}
+
+/** What the UK readers use of a council in ethnic-projections.json. src/lib/ethnic-projections.ts has the whole record. */
+export interface PublishedAreaRecord {
+  areaName: string;
+  current: { year: number; total_population: number; groups: Shares; groups_absolute: Counts };
+  projections: Record<ProjectionYear, Shares>;
+  withheldYears?: number[];
+  /** reasons is written from release 8.2. */
+  withheldBecause?: { firstYear: number; groups: GroupKey[]; reasons?: StopReason[] };
+}
+
+/** src/data/live/ethnic-projections.json: the 318 councils of England and Wales, published figure. */
+export interface PublishedProjectionsFile {
+  fixture?: string;
+  modelVersion: string;
+  lastUpdated: string;
+  /** Written from release 8.2. */
+  yearBasis?: Record<ProjectionYear, YearBasis>;
+  areas: Record<string, PublishedAreaRecord>;
+}
+
+/** The three files together. Readers default to the live ones and tests pass a fixture. */
+export interface ProjectionFiles {
+  published: PublishedProjectionsFile;
+  second: SecondProjectionsFile;
+  uk: UkProjectionsFile;
 }
