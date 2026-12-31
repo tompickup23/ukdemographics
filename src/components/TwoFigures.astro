@@ -1,0 +1,87 @@
+---
+/**
+ * The published figure and the second figure side by side, a table for each projected year
+ * (docs/model/UK_RELEASE_CONTRACT.md, sections 2.6 and 7). Used on the England and Wales
+ * place pages, the Scottish council pages and the nation pages, once the UK release is on.
+ *
+ *   published   { projections, withheldBecause? }: an area's forecast, or a total's shares by year
+ *   second      the same, for the second figure
+ *   ranges      low and high by year and group. England and Wales councils only; leave out elsewhere
+ *   scheme      "six" or "five": the order of the groups. Rows are the groups the shares hold,
+ *               so a line of folded groups needs nothing here
+ *   notes       { groups, text }[]: printed where any of those groups has a figure
+ *   yearsShown  yearsShown(code) from src/lib/projection-horizon.ts: this decides what is shown
+ *
+ * The words and the choice of rows are in src/lib/two-figures.ts. The gap between the two
+ * figures is not drawn, shaded, named or halved. The styles are inline, and so reach a page
+ * only where the component is drawn: with the switch off no page and no stylesheet changes.
+ */
+import { twoFiguresView, type TwoFiguresProps } from "../lib/two-figures";
+
+type Props = TwoFiguresProps;
+
+const view = twoFiguresView(Astro.props);
+---
+
+<div class="two-figures">
+  {view.notes.map((text) => <p class="tf-note">{text}</p>)}
+  <div class="tf-years">
+    {view.blocks.map((b) => (
+      <div class="tf-year" data-year={b.year} data-shown={b.shown}>
+        <h3>{b.year} <span class="tf-basis">{b.label}</span></h3>
+        {b.roles.length > 0 && (
+          <table>
+            <caption>{b.year}, {b.label.toLowerCase()}: projected share of residents by ethnic group, per cent</caption>
+            <thead>
+              <tr>
+                <th scope="col">Group</th>
+                {b.roles.map((role) => (
+                  <>
+                    <th scope="col">{view.headings[role]}</th>
+                    {role === "published" && b.hasRange && <th scope="col">Range</th>}
+                  </>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {b.rows.map((r) => (
+                <tr>
+                  <th scope="row">{r.label}</th>
+                  {b.roles.map((role) => (
+                    <>
+                      <td>{r[role]}</td>
+                      {role === "published" && b.hasRange && <td class="tf-range">{r.range}</td>}
+                    </>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <p class="tf-words">{b.words.join(" ")}</p>
+      </div>
+    ))}
+  </div>
+  {view.floorNote && <p class="tf-note">{view.floorNote}</p>}
+</div>
+
+<style is:inline>
+  .two-figures { margin-top: 1.25rem; min-width: 0; }
+  .tf-years { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(20rem, 40%)), 1fr)); gap: 0.75rem; }
+  .tf-year { min-width: 0; padding: 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--panel); }
+  .tf-year h3 { margin: 0 0 0.4rem; font-family: var(--font-display); font-size: 1rem; font-weight: 600; color: var(--ink); }
+  .tf-basis { margin-left: 0.35rem; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+  .tf-year table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .tf-year caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tf-year th, .tf-year td { padding: 0.28rem 0.3rem; border-bottom: 1px solid var(--border); text-align: right; vertical-align: bottom; font-variant-numeric: tabular-nums; }
+  .tf-year thead th { font-size: 0.75rem; font-weight: 600; line-height: 1.3; color: var(--muted); background: none; text-transform: none; letter-spacing: 0; }
+  .tf-year tbody th, .tf-year thead th:first-child { padding-left: 0; text-align: left; }
+  .tf-year tbody th { font-size: inherit; font-weight: 400; white-space: nowrap; }
+  .tf-year tbody tr:last-child > * { border-bottom: 0; }
+  .tf-year td { font-weight: 600; color: var(--ink); }
+  .tf-year .tf-range { font-size: 0.75rem; font-weight: 400; color: var(--muted); }
+  @media (min-width: 1000px) { .tf-year .tf-range { white-space: nowrap; } }
+  .tf-words { margin: 0.6rem 0 0; font-size: 0.78rem; line-height: 1.5; color: var(--muted); }
+  .tf-note { margin: 0 0 0.75rem; font-size: 0.82rem; line-height: 1.5; color: var(--muted); }
+  .tf-years + .tf-note { margin: 0.75rem 0 0; }
+</style>
