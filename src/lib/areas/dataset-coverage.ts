@@ -12,9 +12,15 @@
  * England and Wales file is refused here, before any arithmetic.
  */
 import raw from "../../data/lookups/dataset-coverage.json";
-import { getGroup, isWithin, membersOf } from "./registry";
+import { ukReleaseOn } from "../uk-projections";
+import { getCouncil, getGroup, isWithin, membersOf } from "./registry";
 
-export type DatasetLevel = "council" | "upper-tier" | "constituency" | "none";
+/**
+ * council-and-nation: the two files of the UK release, which hold councils beside a nation
+ * that is one area, and shares, which are never added up. Such a file answers for a council
+ * it holds, a nation it holds whole and a total it carries, and for nothing else.
+ */
+export type DatasetLevel = "council" | "upper-tier" | "constituency" | "council-and-nation" | "none";
 
 export interface DatasetCoverage {
   level: DatasetLevel;
@@ -31,6 +37,10 @@ export interface DatasetCoverage {
    * area that is not wholly inside one of them.
    */
   completeWithin?: string[];
+  /** council-and-nation files: nations held as one area, whose districts have no record. */
+  oneArea?: string[];
+  /** council-and-nation files: larger areas the file carries a total for. */
+  totals?: string[];
   note?: string;
 }
 
@@ -50,9 +60,13 @@ export type Reportable = { ok: true } | { ok: false; reason: string };
  * Whether a council-level dataset may be added up over an area. It may when the dataset
  * is keyed by council and its extent holds every council of the area. A partial dataset
  * passes this test; ./aggregate.ts then refuses if any one member has no value.
+ *
+ * For a council-and-nation file it says whether the file has a record or a total for the
+ * area. Nothing may be added up from one, and it answers for no area until the UK release is on.
  */
 export function canReport(dataset: string, areaCode: string): Reportable {
   const cover = coverageOf(dataset);
+  if (cover.level === "council-and-nation") return canRead(dataset, cover, areaCode);
   if (cover.level !== "council") {
     return { ok: false, reason: `${dataset} is keyed by ${cover.level === "none" ? "no area" : cover.level}, not by council` };
   }
@@ -69,6 +83,18 @@ export function canReport(dataset: string, areaCode: string): Reportable {
     return { ok: false, reason: `${dataset} holds the councils of ${names} only, and ${areaName} is not wholly inside one of them` };
   }
   return { ok: true };
+}
+
+function canRead(dataset: string, cover: DatasetCoverage, areaCode: string, on = ukReleaseOn()): Reportable {
+  const council = getCouncil(areaCode);
+  if (!council) membersOf(areaCode); // throws on an unknown area
+  const name = council?.name ?? getGroup(areaCode)?.name ?? areaCode;
+  if (!on) return { ok: false, reason: `${dataset} is awaiting its release and holds no figure` };
+  if (cover.oneArea?.includes(areaCode) || cover.totals?.includes(areaCode)) return { ok: true };
+  const nation = cover.oneArea?.find((n) => isWithin(areaCode, n));
+  if (nation) return { ok: false, reason: `${dataset} holds ${getGroup(nation)?.name ?? nation} as one area, with no figure for ${name}` };
+  if (council && cover.completeWithin?.some((within) => isWithin(areaCode, within))) return { ok: true };
+  return { ok: false, reason: council ? `${dataset} holds no figure for ${name}` : `${dataset} holds shares, which are never added up, and carries no total for ${name}` };
 }
 
 /**

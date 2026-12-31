@@ -20,7 +20,16 @@
  *
  * When the model is reconciled these years return on their own, with no copy to
  * revisit.
+ *
+ * From release 8.2 (docs/model/UK_RELEASE_CONTRACT.md, section 3) the release run decides
+ * what stops, by this rule and by a limit on growth, and writes it into the file. Once the
+ * switch in uk-projections.json is on, the readers below answer from each area's own
+ * withheldYears. While it is off, or for an area that carries no flag, they work this rule
+ * out as they always have. yearHasDiverged and withheldYearsFor always work it out: the
+ * scripts that write the flag call withheldYearsFor, so it cannot read the flag.
  */
+// The extension is for the scripts that load this module with plain Node.
+import { ukReleaseOn } from "./uk-projections.ts";
 
 /**
  * Every group except White British is tested. The first version of this guard
@@ -76,15 +85,36 @@ export function yearHasDiverged(
   return false;
 }
 
-/**
- * The last projected year that can be published for this area, or null when even
- * the first projected year has diverged. Areas that never diverge return their
- * final available year, which is the overwhelming majority.
- */
-export function plausibleThrough(area: {
+type Area = {
   projections?: Record<string, Groups>;
   current?: { groups?: Groups };
-} | null | undefined): number | null {
+  /** The file's own flag: the years this area may not show. */
+  withheldYears?: readonly number[];
+} | null | undefined;
+
+/**
+ * The last projected year that can be published for this area, or null when even
+ * the first projected year is withheld. Areas with nothing withheld return their
+ * final available year, which is the overwhelming majority.
+ */
+export function plausibleThrough(area: Area): number | null {
+  return plausibleThroughBy(area, ukReleaseOn());
+}
+
+/**
+ * The same, told whether to read the area's own flag (`readFlag`) or to work the rule out.
+ * An area with no flag is always worked out. projection-horizon.ts calls this with the
+ * switch of the files it was given.
+ */
+export function plausibleThroughBy(area: Area, readFlag: boolean): number | null {
+  const withheld = readFlag ? area?.withheldYears : undefined;
+  if (!withheld) return throughByRule(area);
+  const proj = area?.projections ?? {};
+  const first = Math.min(...withheld);
+  return PROJECTION_YEARS.filter((y) => proj[String(y)] && y < first).at(-1) ?? null;
+}
+
+function throughByRule(area: Area): number | null {
   const proj = area?.projections;
   if (!proj) return null;
   const base = area?.current?.groups;
@@ -100,7 +130,7 @@ export function plausibleThrough(area: {
 }
 
 /** True when at least one projected year had to be withheld. */
-export function isTruncated(area: Parameters<typeof plausibleThrough>[0]): boolean {
+export function isTruncated(area: Area): boolean {
   const proj = area?.projections;
   if (!proj) return false;
   const available = PROJECTION_YEARS.filter((y) => proj[String(y)]);
@@ -111,7 +141,7 @@ export function isTruncated(area: Parameters<typeof plausibleThrough>[0]): boole
 
 /** Filter a year-keyed series down to the years this area can publish. */
 export function publishableYears(
-  area: Parameters<typeof plausibleThrough>[0],
+  area: Area,
   years: readonly number[]
 ): number[] {
   const through = plausibleThrough(area);
@@ -121,7 +151,7 @@ export function publishableYears(
 
 /** Guard a single projected value: the number, or null if its year is withheld. */
 export function publishableValue(
-  area: Parameters<typeof plausibleThrough>[0],
+  area: Area,
   year: number,
   value: number | null | undefined
 ): number | null {
@@ -135,19 +165,19 @@ export const WITHHOLDING_CHECKED_GROUPS: readonly string[] = CHECKED_GROUPS;
 
 /**
  * Which projected years this area withholds, and the groups that tripped the
- * rule in the first of them. This is the one function both the pages (through
- * plausibleThrough) and the flag written into ethnic-projections.json (by
- * scripts/model/annotate_withheld_years.mjs) answer from; tests/projection-withheld.test.ts
- * fails if the file and this function ever disagree.
+ * rule in the first of them. Always worked out from the shares, never read from the flag:
+ * scripts/model/annotate_withheld_years.mjs writes the flag of ethnic-projections.json with
+ * it. Until release 8.2 the pages answer from the same rule through plausibleThrough, and
+ * tests/projection-withheld.test.ts fails if the file and this function disagree.
  */
-export function withheldYearsFor(area: Parameters<typeof plausibleThrough>[0]): {
+export function withheldYearsFor(area: Area): {
   years: number[];
   firstYear: number | null;
   groups: string[];
 } {
   const proj = area?.projections;
   if (!proj) return { years: [], firstYear: null, groups: [] };
-  const through = plausibleThrough(area);
+  const through = throughByRule(area);
   const years = PROJECTION_YEARS.filter(
     (y) => proj[String(y)] && (through === null || y > through)
   ) as number[];

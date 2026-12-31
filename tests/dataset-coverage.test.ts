@@ -1,6 +1,7 @@
 import fs from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import { FIXTURES, makeFixture } from "./fixtures/uk-projections/make.mjs";
 import { canReport, comparisonPhrase, coverageOf, declaredDatasets } from "../src/lib/areas/dataset-coverage";
 import {
   ENGLAND,
@@ -43,6 +44,14 @@ describe("dataset coverage: declarations", () => {
     if (cover.level === "none") {
       expect(current.size, "a file declared as not keyed by area carries council codes").toBe(0);
       expect(cover.extent).toBeNull();
+      return;
+    }
+    if (cover.level === "council-and-nation") {
+      // The UK release. Awaiting, the file holds nothing; published, the councils declared.
+      const { status, areas } = JSON.parse(fs.readFileSync(`${LIVE}/${name}.json`, "utf8"));
+      expect(cover.extent).toBe(UNITED_KINGDOM);
+      if (status === "awaiting") expect(current.size).toBe(0);
+      else expect(Object.keys(areas).sort()).toEqual([...cover.completeWithin!.flatMap((c) => siteMembersOf(c)), ...cover.oneArea!].sort());
       return;
     }
     if (cover.level === "constituency") {
@@ -125,5 +134,52 @@ describe("dataset coverage: what may be reported", () => {
     expect(comparisonPhrase("crime-dashboard")).toBe("councils in England and Wales");
     expect(comparisonPhrase("nino-historical")).toBe("councils in the United Kingdom");
     expect(() => comparisonPhrase("ons-ltim")).toThrow();
+  });
+});
+
+describe("dataset coverage: the UK release", () => {
+  const second = coverageOf("projections-second"), uk = coverageOf("uk-projections");
+
+  it("is declared as each fixture holds it", () => {
+    for (const name of FIXTURES) {
+      const files = makeFixture(name);
+      for (const [cover, file] of [[second, files.second], [uk, files.uk]] as const) {
+        const councils = Object.keys(file.areas).filter((c) => !cover.oneArea!.includes(c));
+        expect(councils.sort()).toEqual(cover.completeWithin!.flatMap((c) => siteMembersOf(c)).sort());
+        expect(councils).toHaveLength(cover.count!);
+      }
+      expect(Object.keys(files.uk.totals).sort()).toEqual([...uk.totals!, ...uk.oneArea!].sort());
+    }
+  });
+
+  it("answers for no area while the files are awaiting", () => {
+    if (JSON.parse(fs.readFileSync(`${LIVE}/uk-projections.json`, "utf8")).status !== "awaiting") return;
+    for (const area of ["S12000036", NORTHERN_IRELAND, UNITED_KINGDOM]) expect(canReport("uk-projections", area)).toEqual({ ok: false, reason: "uk-projections is awaiting its release and holds no figure" });
+  });
+
+  it("once on, answers for what each file holds and refuses a Northern Irish district", async () => {
+    vi.resetModules();
+    vi.doMock("../src/lib/uk-projections", () => ({ ukReleaseOn: () => true }));
+    try {
+      const { canReport: on } = await import("../src/lib/areas/dataset-coverage");
+      for (const area of ["S12000036", SCOTLAND, NORTHERN_IRELAND, GREAT_BRITAIN, UNITED_KINGDOM, ENGLAND_AND_WALES]) expect(on("uk-projections", area), area).toEqual({ ok: true });
+      for (const area of ["S12000036", "E07000117", "W06000015", NORTHERN_IRELAND]) expect(on("projections-second", area), area).toEqual({ ok: true });
+      for (const file of ["uk-projections", "projections-second"]) {
+        const district = on(file, "N09000003");
+        expect(district.ok).toBe(false);
+        if (!district.ok) expect(district.reason).toMatch(/holds Northern Ireland as one area/);
+      }
+      expect(on("uk-projections", "E07000117").ok).toBe(false);
+      for (const area of ["E12000002", UNITED_KINGDOM]) {
+        const total = on("projections-second", area);
+        expect(total.ok).toBe(false);
+        if (!total.ok) expect(total.reason).toMatch(/never added up/);
+      }
+      expect(() => on("uk-projections", "E99999999")).toThrow(/neither a council/);
+      expect(on("population-estimates", ENGLAND)).toEqual({ ok: true });
+    } finally {
+      vi.doUnmock("../src/lib/uk-projections");
+      vi.resetModules();
+    }
   });
 });

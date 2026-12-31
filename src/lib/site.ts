@@ -1,7 +1,4 @@
 import { publicCounties, countyPath } from "./counties";
-import fs from "node:fs";
-import path from "node:path";
-
 import { getAllPcons, getNiPconEntries } from "./pcon-data";
 import rawUkPyramids from "../data/live/age-pyramids-uk.json";
 import rawPublisherChange from "../data/live/population-change-publishers.json";
@@ -12,6 +9,8 @@ import { citationSubjectOf } from "./citations";
 import { DATASET_HUB_PATHS } from "./dataset-hub-paths";
 import { COUNCIL_LIST_PATHS } from "./council-list-paths";
 import { GROUPED_INDEX_PATHS, groupedAreas } from "./grouped-areas";
+import { figureFor } from "./projection-horizon";
+import { LIVE_FILES, ukReleaseOn } from "./uk-projections";
 
 export const SITE_NAME = "UK Demographics";
 export const SITE_URL = "https://ukdemographics.co.uk";
@@ -63,6 +62,7 @@ export interface DemographicAreaSummary {
   countryName: string;
   population?: number;
   wbiPct2021?: number;
+  /** The published 2041 share. Absent where the year is stopped (src/lib/projection-horizon.ts). */
   wbiPct2041?: number;
   diversityIndex2021?: number;
   diversityIndex2041?: number;
@@ -164,10 +164,9 @@ export function registryCountyOf(areaCode: string): { countyCode: string; county
  * country come from the area registry (registryPlaceOf above).
  */
 export function getPublicPlaceAreas(): DemographicAreaSummary[] {
-  const dataPath = path.resolve("src/data/live/ethnic-projections.json");
-  if (!fs.existsSync(dataPath)) return [];
-
-  const raw = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+  // Read through uk-projections.ts, not imported here: pages import this module, and a data
+  // file it imported itself would date every one of them (static-page-sources.ts).
+  const raw = LIVE_FILES.published;
   const areas: DemographicAreaSummary[] = [];
 
   // ethnic-projections.json has areas as object keyed by area code (e.g. "E08000025")
@@ -182,7 +181,7 @@ export function getPublicPlaceAreas(): DemographicAreaSummary[] {
         countryName: place.countryName,
         population: data.current?.total_population,
         wbiPct2021: (data.current?.census_groups ?? data.current?.groups)?.white_british,
-        wbiPct2041: data.projections?.["2041"]?.white_british,
+        wbiPct2041: figureFor(areaCode, "published", "2041")?.white_british,
         diversityIndex2021: data.diversityIndex?.entropy,
         diversityIndex2041: undefined,
       });
@@ -200,7 +199,7 @@ let projectionYearsCache: Record<string, number> | null = null;
  */
 export function lastProjectedYear(areaCode: string): number | null {
   if (!projectionYearsCache) {
-    const raw = JSON.parse(fs.readFileSync(path.resolve("src/data/live/ethnic-projections.json"), "utf8"));
+    const raw = LIVE_FILES.published;
     projectionYearsCache = {};
     for (const [code, a] of Object.entries(raw.areas ?? {})) {
       const years = Object.keys((a as { projections?: Record<string, unknown> }).projections ?? {}).map(Number).filter(Number.isFinite);
@@ -286,6 +285,9 @@ export function getIndexableSitePaths(): string[] {
   // Population change from the publishers of Northern Ireland (and later Scotland), for the
   // country and its councils (src/lib/publisher-change.ts builds the same addresses).
   for (const path of publisherChangePaths()) paths.add(path);
+  // The UK release: a projection page for the UK, Great Britain, Scotland and Northern
+  // Ireland, listed only once the release is on (the switch in uk-projections.json).
+  if (ukReleaseOn()) for (const path of UK_PROJECTION_PAGE_PATHS) paths.add(path);
 
   return [...paths].sort((a, b) => a.localeCompare(b));
 }
@@ -315,6 +317,14 @@ export const UK_PYRAMID_PAGE_PATHS = [
   "/places/great-britain/population-pyramid/",
   "/places/northern-ireland/population-pyramid/",
   "/places/scotland/population-pyramid/"
+] as const;
+
+/** The projection pages of the UK release, in ONS code order. */
+export const UK_PROJECTION_PAGE_PATHS = [
+  "/places/united-kingdom/population-projection/",
+  "/places/great-britain/population-projection/",
+  "/places/northern-ireland/population-projection/",
+  "/places/scotland/population-projection/"
 ] as const;
 
 /** The licence the site's data is published under (/terms/ and /data/ say the same). */

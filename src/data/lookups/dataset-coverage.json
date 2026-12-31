@@ -523,6 +523,40 @@
   "work-visas-by-occupation": {
    "level": "none",
    "extent": null
+  },
+  "projections-second": {
+   "level": "council-and-nation",
+   "extent": "K02000001",
+   "councils": "partial",
+   "count": 350,
+   "completeWithin": [
+    "K03000001"
+   ],
+   "oneArea": [
+    "N92000002"
+   ],
+   "note": "The second projected figure of the UK release, for every council of England, Wales and Scotland and for Northern Ireland as one area. Empty while the file says awaiting."
+  },
+  "uk-projections": {
+   "level": "council-and-nation",
+   "extent": "K02000001",
+   "councils": "partial",
+   "count": 32,
+   "completeWithin": [
+    "S92000003"
+   ],
+   "oneArea": [
+    "N92000002"
+   ],
+   "totals": [
+    "K04000001",
+    "E92000001",
+    "W92000004",
+    "S92000003",
+    "K03000001",
+    "K02000001"
+   ],
+   "note": "The published projected figure for the councils of Scotland and for Northern Ireland as one area, and the totals of every nation and union. The councils of England and Wales are in ethnic-projections.json. Empty while the file says awaiting."
   }
  }
 }

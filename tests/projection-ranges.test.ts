@@ -12,6 +12,7 @@ import {
   validateAreaRanges,
   validateRangesFile,
   validateRangesMeta,
+  withoutStoppedYears,
   type RangesFile
 } from "../src/lib/projection-ranges";
 import projections from "../src/data/live/ethnic-projections.json";
@@ -48,6 +49,19 @@ describe("the published ranges", () => {
     expect(placeRange(REST, 2031)!.points.every((p) => p.year === 2031)).toBe(true);
     expect(placeRange(REST, 2021)).toBeNull();
     expect(placeRange(REST, null)).toBeNull();
+  });
+});
+
+describe("a year whose published figure is stopped", () => {
+  const areas = projectionRanges().areas;
+  it("shows no range, and the area keeps the years it has", () => {
+    const shown = withoutStoppedYears({ [LONDON]: areas[LONDON], [REST]: areas[REST] }, (c) => (c === LONDON ? 2031 : 2061));
+    expect(Object.keys(shown[LONDON].years)).toEqual(["2031"]);
+    expect(shown[LONDON].stratum).toBe("london");
+    expect(shown[REST]).toBe(areas[REST]);
+  });
+  it("leaves no record of an area with no year left", () => {
+    expect(withoutStoppedYears({ [REST]: areas[REST] }, () => null)).toEqual({});
   });
 });
 

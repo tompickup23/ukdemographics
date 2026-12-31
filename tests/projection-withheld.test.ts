@@ -5,13 +5,16 @@ import { join, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { plausibleThrough, publishableYears, withheldYearsFor, PROJECTION_YEARS } from "../src/lib/projection-plausibility";
 import { annotate, strip, FILE, RECORD, LIMITATION_ID } from "../scripts/model/annotate_withheld_years.mjs";
+import { ukReleaseOn } from "../src/lib/uk-projections";
 import { REPLACED } from "../scripts/model/annual_change.mjs";
 
 const text = readFileSync(FILE, "utf8");
 const data = JSON.parse(text);
 const areas = Object.entries(data.areas) as [string, any][];
 
-describe("withheld years in ethnic-projections.json", () => {
+// From release 8.2 the flag is written from the horizon design and held by
+// tests/projection-horizon.test.ts. This file holds the old rule while the switch is off.
+describe.skipIf(ukReleaseOn())("withheld years in ethnic-projections.json", () => {
   it("every council's flag is what the pages' rule gives", () => {
     for (const [code, area] of areas) {
       const w = withheldYearsFor(area);

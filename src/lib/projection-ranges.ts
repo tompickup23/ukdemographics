@@ -19,6 +19,7 @@
 import rawProjections from "../data/live/ethnic-projections.json";
 import { buildAbsoluteUrl } from "./site";
 import { CSV_FLOOR_MARK } from "./range-floor";
+import { plausibleThrough } from "./projection-plausibility";
 
 export const RANGE_GROUPS = ["white_british", "white_other", "asian", "black", "mixed", "other"] as const;
 export const RANGE_YEARS = [2031, 2041] as const;
@@ -202,9 +203,26 @@ export function checkedRanges(file: RangesFile, from = "src/data/live/ethnic-pro
   return { meta: file.rangesMeta as RangesMeta, areas };
 }
 
-/** The checked ranges of the published projection file. */
+/**
+ * The ranges a reader may show: without any year whose published figure is stopped, and
+ * without an area that has no year left. The file keeps the range of a stopped year, as it
+ * keeps the shares.
+ */
+export function withoutStoppedYears(areas: Record<string, AreaRanges>, lastYear: (code: string) => number | null): Record<string, AreaRanges> {
+  return Object.fromEntries(Object.entries(areas).flatMap(([code, r]) => {
+    const last = lastYear(code) ?? 0;
+    const kept = Object.entries(r.years).filter(([year]) => Number(year) <= last);
+    if (kept.length === Object.keys(r.years).length) return [[code, r]];
+    return kept.length ? [[code, { ...r, years: Object.fromEntries(kept) }]] : [];
+  }));
+}
+
+/** The checked ranges of the published projection file, without the years it stops. */
 export function projectionRanges(): { meta: RangesMeta; areas: Record<string, AreaRanges> } {
-  cached ??= checkedRanges(projections as unknown as RangesFile);
+  if (!cached) {
+    const { meta, areas } = checkedRanges(projections as unknown as RangesFile);
+    cached = { meta, areas: withoutStoppedYears(areas, (code) => plausibleThrough(projections.areas[code])) };
+  }
   return cached;
 }
 
