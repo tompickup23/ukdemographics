@@ -89,9 +89,33 @@ So a UK model that keeps Wales as it is cannot add up to ONS's United Kingdom fi
 4. The `yearSources` line that says "no national rescale" to follow the flag.
 5. A test for Wales like the England one in `tests/control-totals.test.mjs`. The present Welsh test, that each council moves as the Welsh Government projection does, holds only with the flag off.
 6. A limit on the scaling factor, or a different extension after mid-2047. At mid-2061 a rescale by single year of age would multiply women aged 72 by 2.63 and women aged 83 by 0.56, which corrects the extension rather than the level.
-7. A decision first. It changes published Welsh figures, so it needs a new run, its back-test and a release note, and a choice between the Welsh Government's projection and ONS's for the level in Wales.
+7. A decision first (made on 31 December 2026: `npp-level`, from the UK release on; what that release must do is in `UK_BACKTEST_CRITERIA.md`, "Wales in the UK release"). It changes published Welsh figures, so it needs a new run, its back-test and a release note, and a choice between the Welsh Government's projection and ONS's for the level in Wales.
+
+## The Wales option, and what it does
+
+`build_control_totals.mjs --wales-control none|npp-level|npp-change` was added on 31 December 2026. `none` is the default and the published run uses it: with it, both control total files are the same as before apart from the build time. The other two are for measurement only. They read `data/raw/ons_npp_wales/wa2.zip`, which `link_inputs.mjs --id ons_npp_2024_wales_zip` links.
+
+The table is the sum of the 22 Welsh councils. `npp-level` sets it to ONS's 2024-based projection for Wales. `npp-change` moves the mid-2025 estimate by the change in that projection.
+
+| Year | `none` | `npp-level` | `npp-change` |
+|---|---|---|---|
+| mid-2031 | 3,260,687 | 3,214,070 | 3,197,063 |
+| mid-2041 | 3,376,133 | 3,212,928 | 3,198,213 |
+| mid-2051 | 3,482,018 | 3,187,984 | 3,174,016 |
+| mid-2061 | 3,587,777 | 3,126,420 | 3,113,256 |
+
+The forward model was then run on each file with every other setting as in v8.1. These are the largest moves for `npp-level` against `none`. They are test figures and are not for publication.
+
+| Year | Council total, smallest and largest cut | White British share, largest move | Any other group's share, largest move | White British share of Wales |
+|---|---|---|---|---|
+| 2031 | 0.9% (Ceredigion) to 1.7% (Newport) | 0.10 points (Cardiff) | 0.03 (Cardiff, White Other) | 87.60 to 87.62 |
+| 2041 | 4.2% (Ceredigion) to 5.3% (Newport) | 0.28 points (Cardiff) | 0.12 (Newport, Mixed) | 83.83 to 83.91 |
+| 2051 | 7.8% (Powys) to 9.0% (Cardiff) | 0.31 points (Cardiff) | 0.26 (Newport, Mixed) | 79.11 to 79.28 |
+| 2061 | 10.9% (Ceredigion) to 14.8% (Merthyr Tydfil) | 0.76 points (Cardiff) | 0.58 (Newport, Mixed) | 73.25 to 73.63 |
+
+So the choice matters a good deal for how many people live in Wales and little for the ethnic shares. No English council changes. All of point 6 above still stands: at mid-2061 the option multiplies women aged 72 by 2.63 and women aged 83 by 0.56, with no limit on the factor.
 
 ## Not done
 
-* Nothing reads `uk_national_totals.json`. The step that holds council figures to it is separate work.
+* `scripts/model/run_nation.mjs` reads `uk_national_totals.json` for Scotland and Northern Ireland. England reads its own file as before, and Wales reads none unless asked.
 * Only the principal projection is read. The same zips hold ONS's variants.

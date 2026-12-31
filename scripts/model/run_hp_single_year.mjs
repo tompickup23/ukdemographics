@@ -1,17 +1,17 @@
 /**
- * Hamilton-Perry Model — Single Year of Age, 20 Ethnic Groups
+ * Hamilton-Perry Model — Single Year of Age, 19 Ethnic Groups
  *
  * CCR(age_a, eth, sex, LA) = Pop(age_a+10, eth, sex, LA, 2021) / Pop(age_a, eth, sex, LA, 2011)
  * CWR(eth, LA) = Children(0-4, eth, LA, 2021) / Women(15-44, eth, LA, 2021)
  *
  * Data:
- * - 2021 base: Census 2021 custom dataset (20 groups, direct observations, no IPF)
+ * - 2021 base: Census 2021 custom dataset (19 groups, direct observations, no IPF)
  * - 2011 base: PRIMARY: Census 2011 DC2101EW (18 groups, 21 age bands, interpolated to single-year)
  *              FALLBACK: NEWETHPOP Population2011_LEEDS2.csv (12 groups, split to 20 using 2021 proportions)
  * - SNPP envelope: ONS 2022-based Z1
  * - DfE calibration: School Census (v8.0: 2024/25; v8.1: the edition in INPUTS.json) for young-cohort CCR adjustment
  *
- * 20 groups: WBI WIR WGT WRO WHO MWA MWF MWC MOM IND PAK BAN CHI OAS BAF BCA OBL ARB OOT
+ * 19 groups: WBI WIR WGT WRO WHO MWA MWF MWC MOM IND PAK BAN CHI OAS BAF BCA OBL ARB OOT
  *
  * RUN OPTIONS: scripts/model/lib/hp-options.mjs lists every flag. With none the
  * run is the published v8.0 run, and tests/hp-regression.test.mjs checks that a
@@ -62,7 +62,7 @@ console.log(`Options: groups=${OPTS.groups} snppCap=${OPTS.snppCap ? "on" : "off
 console.log(`  output: ${SITE_OUTPUT}`);
 
 const base2021 = JSON.parse(readFileSync(BASE_2021_PATH, "utf8"));
-let ETHNIC_GROUPS = base2021.ethnicGroups; // 20 groups
+let ETHNIC_GROUPS = base2021.ethnicGroups; // 19 groups
 const AGES = base2021.ages;
 
 // The 2011 base now comes from scripts/model/lib/census-2011-base.mjs, shared
@@ -76,7 +76,7 @@ const { pop2011, areas2011, successorsSummed } = loadBase2011(base2021, ETHNIC_G
   successors: OPTS.successors2011 ? successors2011() : undefined,
 });
 
-// All-persons mode: one group, the sum of the twenty, in both censuses. The
+// All-persons mode: one group, the sum of the nineteen, in both censuses. The
 // 2011 loader runs on the detailed base first because it splits 2011 counts by
 // 2021 proportions; those splits preserve each parent's total, so summing after
 // loading gives the same all-persons 2011 population as summing before.
@@ -104,7 +104,7 @@ if (OPTS.allPersons) {
   pop2011.clear();
   for (const [k, v] of collapsed) pop2011.set(k, v);
   ETHNIC_GROUPS = ["ALL"];
-  console.log("All-persons mode: 20 groups summed into one");
+  console.log("All-persons mode: 19 groups summed into one");
 }
 
 // ============================================================
@@ -112,7 +112,7 @@ if (OPTS.allPersons) {
 // ============================================================
 // The arithmetic lives in scripts/model/lib/hp-core.mjs, shared with
 // run_stochastic_hp.mjs so the bands and the projection are the same model.
-console.log("Computing single-year CCRs (20 groups)...");
+console.log("Computing single-year CCRs (19 groups)...");
 const areaCodes = Object.keys(base2021.areas).filter(c => areas2011.has(c));
 console.log(`  ${areaCodes.length} areas in both censuses`);
 

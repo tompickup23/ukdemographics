@@ -5,6 +5,7 @@
  *   node scripts/model/link_inputs.mjs --model v8.1
  *   node scripts/model/build_control_totals.mjs
  *       [--to 2061] [--england-control npp-level|npp-change]
+ *       [--wales-control none|npp-level|npp-change] [--npp-wales-zip data/raw/ons_npp_wales/wa2.zip]
  *       [--out data/model/control_totals_v81.json] [--out-3596 data/model/control_totals_3596.json]
  *
  * Output: local authority by sex by single year of age (0 to 89, 90 meaning 90
@@ -23,7 +24,10 @@
  *                 England moved by the NPP's own change since 2025, which avoids
  *                 a step between the revised 2025 estimate and the NPP's level.
  *   Wales 2026+   the same anchoring, growth from the Welsh Government 2022-based
- *                 principal projection, no national rescale.
+ *                 principal projection, no national rescale. --wales-control does
+ *                 to Wales what --england-control does to England, with the ONS
+ *                 2024-based NPP for Wales. It is off by default, it is not in the
+ *                 published run, and with it off the output does not change.
  *   Beyond 2047   SNPP and Welsh growth ratios extended in a straight line from
  *                 their 2043 to 2047 change (UKD's assumption). England's total
  *                 still follows the NPP, which runs to 2124.
@@ -49,6 +53,7 @@ const PATHS = {
   myeb: flag("myeb", "data/raw/ons_mye_timeseries/myebtablesenglandwales20112025.xlsx"),
   snppZip: flag("snpp-zip", "data/raw/snpp/snpp_z1.zip"),
   nppZip: flag("npp-zip", "data/raw/ons_npp_england/en1.zip"),
+  nppWalesZip: flag("npp-wales-zip", "data/raw/ons_npp_wales/wa2.zip"),
   wales: flag("wales", "data/raw/wg_lapp/wg_lapp_2022based_036507d7_raw_extended.csv"),
   ons3596: flag("ons-3596", "data/raw/ons_3596/rescaledpop2025to2050.xlsx"),
   successors: flag("successors", "src/data/lookups/lad22-to-lad23.json"),
@@ -59,6 +64,8 @@ const SKIP_3596 = args.includes("--skip-3596");
 const TO = Number(flag("to", 2061));
 const ENGLAND_CONTROL = flag("england-control", "npp-level");
 if (!["npp-level", "npp-change"].includes(ENGLAND_CONTROL)) throw new Error("--england-control: npp-level or npp-change");
+const WALES_CONTROL = flag("wales-control", "none");
+if (!["none", "npp-level", "npp-change"].includes(WALES_CONTROL)) throw new Error("--wales-control: none, npp-level or npp-change");
 
 const ANCHOR = 2025;
 const MYE_YEARS = [2022, 2023, 2024, 2025];
@@ -72,6 +79,7 @@ for (const p of [OUT, OUT_3596]) {
 }
 for (const [k, p] of Object.entries(PATHS)) {
   if (k === "ons3596" && SKIP_3596) continue;
+  if (k === "nppWalesZip" && WALES_CONTROL === "none") continue;
   if (!existsSync(p)) throw new Error(`input missing: ${p} (run node scripts/model/link_inputs.mjs --model v8.1)`);
 }
 
@@ -131,23 +139,28 @@ const snpp = {};
 for (const s of SEXES) snpp[s] = aggregateSuccessors(snppBySex[s].areas, successors);
 
 // ---------------------------------------------------------------- NPP
-console.log("Reading the national population projections for England...");
-const nppMember = listZip(PATHS.nppZip).find((m) => /^en_ppp_machine_readable\.xlsx$/i.test(m));
-if (!nppMember) throw new Error(`${PATHS.nppZip}: no en_ppp_machine_readable.xlsx (England, principal)`);
-const npp = readNppPopulation(unzipMember(PATHS.nppZip, nppMember), nppMember);
-const nppCoverage = npp.cover.find((l) => /^Coverage:/i.test(l));
-const nppProjection = npp.cover.find((l) => /^Projection:/i.test(l));
-if (!/England/i.test(nppCoverage ?? "") || !/Principal/i.test(nppProjection ?? "")) {
-  throw new Error(`${nppMember}: expected England, principal; cover says "${nppCoverage}" / "${nppProjection}"`);
+function readNpp(id, zip, prefix, name) {
+  console.log(`Reading the national population projections for ${name}...`);
+  const member = listZip(zip).find((m) => m.toLowerCase() === `${prefix}_ppp_machine_readable.xlsx`);
+  if (!member) throw new Error(`${zip}: no ${prefix}_ppp_machine_readable.xlsx (${name}, principal)`);
+  const doc = readNppPopulation(unzipMember(zip, member), member);
+  const coverage = doc.cover.find((l) => /^Coverage:/i.test(l));
+  const projection = doc.cover.find((l) => /^Projection:/i.test(l));
+  if (!new RegExp(name, "i").test(coverage ?? "") || !/Principal/i.test(projection ?? "")) {
+    throw new Error(`${member}: expected ${name}, principal; cover says "${coverage}" / "${projection}"`);
+  }
+  if (Math.max(...doc.years) < TO) throw new Error(`NPP ends ${Math.max(...doc.years)}, before ${TO}`);
+  note(id, zip, { member, title: doc.cover[0], published: doc.cover.find((l) => /published/i.test(l)), coverage, projection, used: "sheet Population, males and females by single year of age, ages 90 and over summed" });
+  return doc;
 }
-if (Math.max(...npp.years) < TO) throw new Error(`NPP ends ${Math.max(...npp.years)}, before ${TO}`);
-note("ons_npp_2024_england", PATHS.nppZip, { member: nppMember, title: npp.cover[0], published: npp.cover.find((l) => /published/i.test(l)), coverage: nppCoverage, projection: nppProjection, used: "sheet Population, males and females by single year of age, ages 90 and over summed" });
+const npp = readNpp("ons_npp_2024_england", PATHS.nppZip, "en", "England");
 
 // ---------------------------------------------------------------- Wales
 console.log("Reading the Welsh Government projections...");
 const wg = readWelshProjections(PATHS.wales, "Principal");
 const wgLastYear = Math.max(...Object.keys(wg.areas.values().next().value.M).map(Number));
 note("wg_lapp_2022", PATHS.wales, { title: "2022-based population projections by local authority, age, sex, year and variant (StatsWales)", variant: wg.variant, used: "principal projection, males and females by single year of age" });
+const nppWales = WALES_CONTROL === "none" ? null : readNpp("ons_npp_2024_wales", PATHS.nppWalesZip, "wa", "Wales");
 
 // ---------------------------------------------------------------- build
 const projYears = range(ANCHOR + 1, TO);
@@ -161,6 +174,22 @@ function anchored(base, series, lastYear) {
   return applyRatios(base, ratios, projYears);
 }
 
+/** What a nation's areas have to add up to, by sex, year and age. */
+function nationalTargets(codes, projection, control) {
+  const targets = { M: {}, F: {} };
+  for (const s of SEXES) {
+    const nation2025 = zeros();
+    for (const code of codes) estimates.get(code)[s][ANCHOR].forEach((v, i) => (nation2025[i] += v));
+    for (const y of projYears) {
+      targets[s][y] =
+        control === "npp-level"
+          ? projection.population[s][y]
+          : projection.population[s][y].map((v, i) => (projection.population[s][ANCHOR][i] > 0 ? nation2025[i] * (v / projection.population[s][ANCHOR][i]) : v));
+    }
+  }
+  return targets;
+}
+
 function englandBlock() {
   const areas = {};
   for (const code of english) {
@@ -172,18 +201,7 @@ function englandBlock() {
       areas[code][s] = anchored(est[s][ANCHOR], series, snppLastYear);
     }
   }
-  const targets = { M: {}, F: {} };
-  for (const s of SEXES) {
-    const england2025 = zeros();
-    for (const code of english) estimates.get(code)[s][ANCHOR].forEach((v, i) => (england2025[i] += v));
-    for (const y of projYears) {
-      targets[s][y] =
-        ENGLAND_CONTROL === "npp-level"
-          ? npp.population[s][y]
-          : npp.population[s][y].map((v, i) => (npp.population[s][ANCHOR][i] > 0 ? england2025[i] * (v / npp.population[s][ANCHOR][i]) : v));
-    }
-  }
-  counts.rescaleEmptyCells += rescaleToNational(areas, targets, projYears).emptyCells;
+  counts.rescaleEmptyCells += rescaleToNational(areas, nationalTargets(english, npp, ENGLAND_CONTROL), projYears).emptyCells;
   return areas;
 }
 
@@ -195,6 +213,7 @@ function walesBlock() {
     if (!w) throw new Error(`${code} (${est.name}) is missing from the Welsh Government file`);
     areas[code] = { M: anchored(est.M[ANCHOR], w.M, wgLastYear), F: anchored(est.F[ANCHOR], w.F, wgLastYear) };
   }
+  if (nppWales) counts.rescaleEmptyCells += rescaleToNational(areas, nationalTargets(welsh, nppWales, WALES_CONTROL), projYears).emptyCells;
   return areas;
 }
 
@@ -224,6 +243,7 @@ const meta = {
   decisions: "D3 and D4 of the UKD refresh plan (delegated by Tom Pickup, 12 Oct 2026)",
   construction: "UKD's own construction from published ONS and Welsh Government series. Not an ONS or Welsh Government projection.",
   englandControl: ENGLAND_CONTROL,
+  ...(nppWales ? { walesControl: WALES_CONTROL } : {}),
   yearSources: [
     { years: "2022 to 2024", areas: "England and Wales", source: "ONS mid-year estimates, detailed time series MYEB1, as revised 29 July 2026" },
     { years: "2025", areas: "England and Wales", source: "ONS mid-year estimates mid-2025, MYE2 (29 July 2026)" },
@@ -235,7 +255,9 @@ const meta = {
           ? `mid-2025 moved by each authority's SNPP 2022-based (migration category variant) growth by age and sex, then scaled so England equals the ONS 2024-based NPP for England (principal) by age and sex`
           : `mid-2025 moved by each authority's SNPP growth, then scaled so England equals mid-2025 England moved by the NPP's own change since 2025, by age and sex`,
     },
-    { years: `2026 to ${TO}`, areas: "Wales", source: "mid-2025 moved by the Welsh Government 2022-based principal projection's growth by age and sex for each authority; no national rescale" },
+    { years: `2026 to ${TO}`, areas: "Wales", source: "mid-2025 moved by the Welsh Government 2022-based principal projection's growth by age and sex for each authority; " + (nppWales
+      ? `then scaled so Wales equals ${WALES_CONTROL === "npp-level" ? "the ONS 2024-based NPP for Wales (principal)" : "mid-2025 Wales moved by the ONS 2024-based NPP's own change since 2025"}, by age and sex`
+      : "no national rescale") },
   ],
   assumptions: [assumption("the SNPP", snppLastYear), assumption("the Welsh Government projection", wgLastYear)],
   geography: "Local authorities as of April 2023. SNPP districts abolished in April 2023 are summed into their successors using src/data/lookups/lad22-to-lad23.json.",

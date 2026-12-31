@@ -53,6 +53,14 @@ const text = (v) => typeof v === "string" && v.trim() !== "";
 const PLACEHOLDER = /\b(tbc|tbd|todo|unknown|placeholder|awaiting|guess(ed)?|assumed)\b|\?/i;
 
 /**
+ * Categories England and Wales counts inside White ("Gypsy or Irish Traveller",
+ * "Roma"). Northern Ireland prints Irish Traveller and Roma outside White, so a
+ * list that followed its own headings would put them in Other and a UK figure for
+ * White would add unlike things without saying so.
+ */
+const WHITE_IN_ENGLAND_AND_WALES = /\b(travell?ers?|gyps(y|ies)|roma|show ?(person|people|men|man))\b/i;
+
+/**
  * Check a supplied category list and freeze it.
  *
  * input: {
@@ -63,6 +71,8 @@ const PLACEHOLDER = /\b(tbc|tbd|todo|unknown|placeholder|awaiting|guess(ed)?|ass
  *     label  the category exactly as the census table prints it
  *     broad  the group the nation's own pages show it in
  *     uk     the UK group it counts towards, one of UK_GROUPS
+ *     ukNote needed only where a category counted inside White in England and
+ *            Wales (Irish Traveller, Gypsy, Roma, Showperson) has to go elsewhere
  * }
  *
  * Every category goes in exactly one UK group, so the groups add up to the
@@ -91,6 +101,9 @@ export function defineScheme(input) {
     labels.add(c.label);
     if (isWhiteBritish(c.uk)) throw new Error(`${name}: "${c.label}" is placed in White British for the UK, which is never given; its UK group is white`);
     if (!UK_GROUPS.includes(c.uk)) throw new Error(`${name}: "${c.label}" is placed in "${c.uk}", which is not a UK group (${UK_GROUPS.join(", ")})`);
+    if (WHITE_IN_ENGLAND_AND_WALES.test(c.label) && c.uk !== "white" && !(text(c.ukNote) && !PLACEHOLDER.test(c.ukNote))) {
+      throw new Error(`${name}: "${c.label}" counts towards white in England and Wales, so placing it in ${c.uk} for the UK needs a reason (ukNote)`);
+    }
     if (ukOfBroad.has(c.broad) && ukOfBroad.get(c.broad) !== c.uk) {
       throw new Error(`${name}: its group "${c.broad}" is split between the UK groups ${ukOfBroad.get(c.broad)} and ${c.uk}`);
     }
@@ -101,7 +114,7 @@ export function defineScheme(input) {
     name,
     status: SUPPLIED,
     source: Object.freeze({ ...source }),
-    categories: Object.freeze(categories.map(({ code, label, broad, uk }) => Object.freeze({ code, label, broad, uk }))),
+    categories: Object.freeze(categories.map(({ code, label, broad, uk, ukNote }) => Object.freeze({ code, label, broad, uk, ...(ukNote ? { ukNote } : {}) }))),
   });
 }
 
@@ -187,7 +200,11 @@ export function rollUp(nation, counts, level, schemes = SCHEMES) {
   return groups;
 }
 
-/** Which UK groups every nation has, and which are withheld with the nations that lack them. */
+/**
+ * Which UK groups every nation has, and which are withheld with the nations that
+ * lack them. `notes` lists each category counted in a different UK group from
+ * England and Wales's, to be printed with any UK figure for the groups it touches.
+ */
 export function ukGroupCoverage(schemes = SCHEMES) {
   const supplied = UK_NATIONS.map((n) => requireScheme(n, schemes));
   const given = [], withheld = [];
@@ -196,7 +213,8 @@ export function ukGroupCoverage(schemes = SCHEMES) {
     if (lackedBy.length) withheld.push({ group, lackedBy });
     else given.push(group);
   }
-  return { given, withheld };
+  const notes = supplied.flatMap((s) => s.categories.filter((c) => c.ukNote).map((c) => ({ nation: s.name, label: c.label, uk: c.uk, note: c.ukNote })));
+  return { given, withheld, notes };
 }
 
 /**

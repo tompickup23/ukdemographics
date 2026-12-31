@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { plausibleThrough, publishableYears, withheldYearsFor, PROJECTION_YEARS } from "../src/lib/projection-plausibility";
-import { strip, FILE, RECORD, LIMITATION_ID } from "../scripts/model/annotate_withheld_years.mjs";
+import { annotate, strip, FILE, RECORD, LIMITATION_ID } from "../scripts/model/annotate_withheld_years.mjs";
 import { REPLACED } from "../scripts/model/annual_change.mjs";
 
 const text = readFileSync(FILE, "utf8");
@@ -46,6 +48,28 @@ describe("withheld years in ethnic-projections.json", () => {
     expect(ann.from).toBe(published.sha256);
     expect(createHash("sha256").update(text).digest("hex")).toBe(ann.sha256);
   });
+
+  it("annotates a run whose own text already says 19 groups, and refuses a file that is not the run's", async () => {
+    // What a republish does now that the methodology text counts the groups itself.
+    const dir = mkdtempSync(join(tmpdir(), "annotate-"));
+    try {
+      for (const d of ["src/data/live", "docs/model"]) mkdirSync(join(dir, d), { recursive: true });
+      for (const d of ["node_modules", "src/lib"]) symlinkSync(resolve(d), join(dir, d));
+      const run = JSON.stringify(strip(data, JSON.parse(readFileSync(REPLACED, "utf8")).areas, { runSaid20: false }), null, 2);
+      expect(run).toContain("with 19 ethnic groups");
+      const record = { published: [{ path: FILE, sha256: createHash("sha256").update(run).digest("hex") }] };
+      writeFileSync(join(dir, FILE), run);
+      writeFileSync(join(dir, RECORD), JSON.stringify(record));
+      await annotate({ root: dir, write: true });
+      expect(readFileSync(join(dir, FILE), "utf8") === text).toBe(true); // the same file as the live one
+      expect(JSON.parse(readFileSync(join(dir, RECORD), "utf8")).annotations[0].replaces).not.toMatch(/ethnic groups/);
+      expect((await annotate({ root: dir })).changed).toBe(false);
+      writeFileSync(join(dir, FILE), run.replace("with 19 ethnic groups", "with 18 ethnic groups"));
+      await expect(annotate({ root: dir })).rejects.toThrow(/is not the run's file/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 60_000);
 
   it("names the Other group carry-forward among the known limitations, with no dashes", () => {
     const lim = data.knownLimitations.find((l: any) => l.id === LIMITATION_ID);

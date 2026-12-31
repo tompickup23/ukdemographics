@@ -21,9 +21,13 @@
  * shrinkage and the 1.65 ceiling) were chosen on England and Wales.
  */
 
+/** What a nation is projected as: each of its councils, or the nation as one area. */
+const UNITS = Object.freeze(["councils", "nation"]);
+
 const ADJUSTMENTS = Object.freeze(["brexitDamp", "schoolCalibration"]);
 
 function defineNation(spec) {
+  if (!UNITS.includes(spec.unit)) throw new Error(`${spec.name}: unit is ${UNITS.join(" or ")}, not "${spec.unit}"`);
   return Object.freeze({
     ...spec,
     codePrefixes: Object.freeze([...spec.codePrefixes]),
@@ -42,10 +46,25 @@ function defineNation(spec) {
  * the number of years it covers and refused for any other step.
  */
 const SHARED = {
+  unit: "councils",
   step: 10,
   projectionYears: [2031, 2041, 2051, 2061],
   openAge: 90,
   openAgeSurvival: { years: 10, ratio: 0.3 },
+  /**
+   * v8.1 rounds every group, sex and age cell to whole persons at every step, and
+   * England and Wales keeps that so its output does not move. Nobody else does it:
+   * twenty people spread over 182 cells are 0.11 each and would all round to
+   * nothing at the first step. The back-test has never rounded.
+   */
+  roundCells: false,
+  /**
+   * A group with more than five women and no children has a child-woman ratio of 0.
+   * v8.1's forecast reads that 0 as missing and uses 0.03, so children appear where
+   * none were counted. England and Wales keeps that, so its output does not move.
+   * Elsewhere 0 stays 0, as it always has in the back-test.
+   */
+  zeroBirthRatioIsMissing: false,
 };
 
 const NOT_ENGLAND_SCHOOLS =
@@ -57,6 +76,8 @@ export const ENGLAND_AND_WALES = defineNation({
   ...SHARED,
   id: "england-wales",
   name: "England and Wales",
+  roundCells: true,
+  zeroBirthRatioIsMissing: true,
   codePrefixes: ["E", "W"],
   priorCensusYear: 2011,
   baseYear: 2021,
@@ -83,6 +104,12 @@ export const NORTHERN_IRELAND = defineNation({
   ...SHARED,
   id: "northern-ireland",
   name: "Northern Ireland",
+  /**
+   * One area, with no district projections. The 2001 table by ethnic group, age and
+   * sex is on 26 older districts, so the districts cannot meet rule 5 of the back-test
+   * criteria. The one area has a proposal of its own (docs/model/NI_NATIONAL_PROPOSAL.md).
+   */
+  unit: "nation",
   codePrefixes: ["N"],
   priorCensusYear: 2011,
   baseYear: 2021,
@@ -141,6 +168,14 @@ export function withConvertedBase(nation, { baseYear, priorYear, method } = {}) 
     conversion: { method: method.trim(), fromBaseYear: nation.baseYear, fromPriorCensusYear: nation.priorCensusYear },
   });
   return runnableNation(converted);
+}
+
+/**
+ * The nation one census earlier: ratios fitted on 2001 to 2011 and one step to
+ * 2021, which is the back-test England and Wales was scored on.
+ */
+export function backTestNation(nation) {
+  return runnableNation(defineNation({ ...nation, priorCensusYear: 2001, baseYear: 2011, projectionYears: [2021] }));
 }
 
 const checked = new WeakSet();

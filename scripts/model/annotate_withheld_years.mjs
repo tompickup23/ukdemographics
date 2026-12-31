@@ -13,9 +13,11 @@
  * longer matched the file's own 2011 and 2021 shares. The run's values are kept in
  * docs/model/annual-change-replaced.json.
  *
- * And it corrects one count in the methodology text. The ONS ethnic group variable has
- * 20 categories, and the run's text called them 20 ethnic groups, but the twentieth is
- * "Does not apply" and holds nobody. The Census and the model have 19.
+ * And it corrects one count in the methodology text of the v8.1 run published in December
+ * 2026. The ONS ethnic group variable has 20 categories, and that run's text called them
+ * 20 ethnic groups, but the twentieth is "Does not apply" and holds nobody. The Census and
+ * the model have 19. lib/hp-methodology.mjs counts them itself since 31 December 2026, so a
+ * later run writes 19 and there is nothing to correct; strip() is told which it was.
  *
  * publish_v81.mjs runs annotate() after it writes the run's file, so a new publish
  * carries both. It refuses to write unless the file with the added fields taken out and
@@ -48,13 +50,13 @@ async function rule(root) {
 /**
  * The file with every field this step adds taken out, and the run's own methodology text put
  * back. Given the run's annualChangePp values (docs/model/annual-change-replaced.json), it is
- * the file as the run wrote it.
+ * the file as the run wrote it. runSaid20 is false for a run whose own text says 19.
  */
-export function strip(data, replaced = null) {
+export function strip(data, replaced = null, { runSaid20 = true } = {}) {
   const out = { ...data };
   delete out.withholding;
   delete out.annualChange;
-  out.methodology = String(out.methodology).replaceAll(GROUPS_HELD, GROUPS_IN_RUN_TEXT);
+  if (runSaid20) out.methodology = String(out.methodology).replaceAll(GROUPS_HELD, GROUPS_IN_RUN_TEXT);
   if (Array.isArray(out.knownLimitations)) out.knownLimitations = out.knownLimitations.filter((l) => l.id !== LIMITATION_ID);
   out.areas = {};
   for (const [code, area] of Object.entries(data.areas)) {
@@ -115,12 +117,14 @@ export async function annotate({ root = process.cwd(), write = false } = {}) {
   const replaced = parsed.annualChange
     ? JSON.parse(readFileSync(path.join(root, REPLACED), "utf8")).areas
     : Object.fromEntries(Object.entries(parsed.areas).map(([code, area]) => [code, area.annualChangePp]));
-  const stripped = JSON.stringify(strip(parsed, replaced), null, 2);
+  // Which count the run's own text gave is settled by its recorded sha256, not assumed.
+  const asRun = (runSaid20) => JSON.stringify(strip(parsed, replaced, { runSaid20 }), null, 2);
   const record = JSON.parse(readFileSync(path.join(root, RECORD), "utf8"));
   const published = record.published.find((p) => p.path === FILE);
   if (!published) throw new Error(`${RECORD} records no published ${FILE}`);
-  if (sha(stripped) !== published.sha256) {
-    throw new Error(`${FILE} with the annotation taken out (sha256 ${sha(stripped)}) is not the run's file (${published.sha256}); refusing`);
+  const runSaid20 = sha(asRun(true)) === published.sha256;
+  if (!runSaid20 && sha(asRun(false)) !== published.sha256) {
+    throw new Error(`${FILE} with the annotation taken out (sha256 ${sha(asRun(true))}) is not the run's file (${published.sha256}); refusing`);
   }
   const { data, counts } = annotateData(parsed, plaus);
   const next = JSON.stringify(data, null, 2);
@@ -140,7 +144,7 @@ export async function annotate({ root = process.cwd(), write = false } = {}) {
     from: published.sha256,
     sha256: sha(next),
     adds: "areas.<code>.withheldYears, areas.<code>.withheldBecause, withholding, knownLimitations entry other_group_carry_forward",
-    replaces: `areas.<code>.annualChangePp, recomputed from the file's own Census counts; the run's values are in ${REPLACED}. In methodology, "${GROUPS_IN_RUN_TEXT}" to "${GROUPS_HELD}"`,
+    replaces: `areas.<code>.annualChangePp, recomputed from the file's own Census counts; the run's values are in ${REPLACED}.${runSaid20 ? ` In methodology, "${GROUPS_IN_RUN_TEXT}" to "${GROUPS_HELD}"` : ""}`,
     councilsWithheldByYear: data.withholding.councilsWithheldByYear,
   });
   writeFileSync(path.join(root, RECORD), JSON.stringify(record, null, 2) + "\n", "utf8");

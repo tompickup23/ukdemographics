@@ -67,6 +67,7 @@ export function computeRatios(base2021, pop2011, areaCodes, groups, s, nation = 
   const { step, openAge } = runnableNation(nation);
   const lastFromAge = openAge - step;
   const nationalCCRs = new Map(); // "eth|sex|fromAge" -> pop-weighted national ratio
+  const pooledDefaults = Object.fromEntries(groups.map((g) => [g, 0])); // pooled cells too thin to give a ratio, set to 1.0
   if (s.useShrinkage) {
     const num = new Map(), den = new Map();
     for (const code of areaCodes) {
@@ -82,6 +83,7 @@ export function computeRatios(base2021, pop2011, areaCodes, groups, s, nation = 
     }
     for (const [key, n] of num) {
       const d = den.get(key) || 0;
+      if (!(d > 5)) pooledDefaults[key.slice(0, key.indexOf("|"))] += 1;
       nationalCCRs.set(key, d > 5 ? Math.max(s.floor, Math.min(s.ceiling, n / d)) : 1.0);
     }
   }
@@ -123,7 +125,7 @@ export function computeRatios(base2021, pop2011, areaCodes, groups, s, nation = 
       }
     }
   }
-  return { ccrs, cwrs, nationalCCRs };
+  return { ccrs, cwrs, nationalCCRs, pooledDefaults };
 }
 
 /**
@@ -206,7 +208,8 @@ export function newCapStats() {
  */
 export function projectArea(code, ctx, perturb) {
   const { base2021, groups, ages, ccrs, cwrs, control, capMode, capStats } = ctx;
-  const { baseYear, projectionYears, step, openAge, openAgeSurvival } = runnableNation(ctx.nation ?? DEFAULT_NATION);
+  const { baseYear, projectionYears, step, openAge, openAgeSurvival, roundCells, zeroBirthRatioIsMissing } = runnableNation(ctx.nation ?? DEFAULT_NATION);
+  const whole = roundCells ? Math.round : (v) => v;
   // Ages the base does not hold would be read as empty and the people in them lost.
   if (ages.length !== openAge + 1 || Number(ages[openAge]) !== openAge) {
     throw new Error(`${code}: the base must hold single years of age 0 to ${openAge}, ${openAge} meaning ${openAge} and over`);
@@ -252,17 +255,18 @@ export function projectArea(code, ctx, perturb) {
           const fromAge = toAge - step;
           let ccr = ccrs.get(`${code}|${eth}|${sex}|${fromAge}`) || 1.0;
           if (perturb) ccr = perturb.ccr(ccr, code, eth, sex, fromAge, year);
-          newPop[eth][sex][toAge] = Math.round((currentPop[eth][sex][fromAge] || 0) * ccr);
+          newPop[eth][sex][toAge] = whole((currentPop[eth][sex][fromAge] || 0) * ccr);
         }
         // 90+ survivors
         newPop[eth][sex][openAge] = (newPop[eth][sex][openAge] || 0) +
-          Math.round((currentPop[eth][sex][openAge] || 0) * openAgeSurvival.ratio);
+          whole((currentPop[eth][sex][openAge] || 0) * openAgeSurvival.ratio);
       }
     }
 
     // Pass 2: births (ages below the step, 0-9), driven by the projected women of this step.
     for (const eth of groups) {
-      let cwr = cwrs.get(`${code}|${eth}`) || 0.03;
+      let cwr = cwrs.get(`${code}|${eth}`) ?? 0.03;
+      if (cwr === 0 && zeroBirthRatioIsMissing) cwr = 0.03;
       if (perturb) cwr = perturb.cwr(cwr, code, eth, year);
       let women = 0;
       for (let age = 15; age <= 44; age++) {
@@ -272,7 +276,7 @@ export function projectArea(code, ctx, perturb) {
       for (const sex of SEXES) {
         const sexRatio = sex === "M" ? 0.512 : 0.488;
         for (let age = 0; age < step; age++) {
-          newPop[eth][sex][age] = Math.round(birthsPerYear * sexRatio);
+          newPop[eth][sex][age] = whole(birthsPerYear * sexRatio);
         }
       }
     }
@@ -294,7 +298,7 @@ export function projectArea(code, ctx, perturb) {
           const scale = snppTarget / modelTotal;
           if (scale > 0.3 && scale < 3.0) {
             for (const eth of groups) for (const sex of SEXES) for (const age of ages) {
-              newPop[eth][sex][age] = Math.round((newPop[eth][sex][age] || 0) * scale);
+              newPop[eth][sex][age] = whole((newPop[eth][sex][age] || 0) * scale);
             }
             capStats.capped++;
           } else {
@@ -315,7 +319,7 @@ export function projectArea(code, ctx, perturb) {
           for (const eth of groups) modelCell += newPop[eth][sex][age] || 0;
           if (modelCell > 0) {
             const scale = target / modelCell;
-            for (const eth of groups) newPop[eth][sex][age] = Math.round((newPop[eth][sex][age] || 0) * scale);
+            for (const eth of groups) newPop[eth][sex][age] = whole((newPop[eth][sex][age] || 0) * scale);
           } else if (target > 0) {
             // No modelled person in this cell to carry the control total's
             // ethnic mix; left empty and counted rather than invented.
