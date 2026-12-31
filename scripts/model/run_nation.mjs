@@ -144,7 +144,7 @@ function main(argv) {
     const defaults = byBroad(run.pooledDefaults, groupList);
     write(path.join(outBase, "control_totals.json"), { label: `${nation.name} control totals (${nationalControl})`, meta: { ...record, construction: "the site's own, from the publisher's council projections and ONS's national projection; neither publisher's own series" }, ...totals });
     write(path.join(outBase, "run", "forecast.json"), {
-      ...record, candidate: "Not for publication: the nation has no approved back-test.", nationalControl,
+      ...record, candidate: oneArea ? "For review only. Whether any of it is published is the owner's decision." : "Not for publication: the nation has no approved back-test.", nationalControl,
       conversion: base.nation.conversion, conversionNotes: base.notes, groups: groupList, pooledDefaults: run.pooledDefaults, capStats: run.capStats,
       figures: `A group under ${FLOOR} people in an area at the ${latest} census has no figure there and is in all_other. Each area and the nation are held to this on their own counts.`,
       ...forecastFigures({ areas: run.areas, latestCensus: one(docs[latest], groups).areas, groupList }),
