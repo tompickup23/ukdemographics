@@ -23,7 +23,8 @@ export const releaseIsOn = (file: unknown): boolean => (file as { status?: strin
 
 /**
  * Read with a glob and not an import, because the file is added by another branch: with no
- * file the release is off. When src/lib/uk-release.ts exists, this function should ask it.
+ * file the release is off. Once src/lib/uk-projections.ts is merged, delete this and import
+ * its ukReleaseOn(), which reads the same field and also follows a fixture build.
  */
 const ukFiles = import.meta.glob<{ default: unknown }>("../../data/live/uk-projections.json", { eager: true });
 export const ukReleaseOn = (): boolean => releaseIsOn(Object.values(ukFiles)[0]?.default);

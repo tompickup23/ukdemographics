@@ -48,7 +48,7 @@ const small = TYPED.smallCouncils;
     <p><strong>Every group passed tests 1 to 3. Mixed failed test 4.</strong> Its 2021 share fell inside the range in {s.by.mixed.inside} of {s.councils} councils, and the test needed {s.by.mixed.needed}.</p>
     <ul>
       <li><strong>Test 1, size.</strong> The average miss across the {s.councils} councils, in either direction, is within the limit.</li>
-      <li><strong>Test 2, lean.</strong> The average miss with its sign kept is within the limit, so the model does not run too high or too low overall.</li>
+      <li><strong>Test 2, lean.</strong> The average miss with its sign kept is within the limit. This catches a model that runs too high or too low in most places at once.</li>
       <li><strong>Test 3, better than no change.</strong> The average miss is smaller than the miss from repeating the 2011 share.</li>
       <li><strong>Test 4, the ranges.</strong> The 2021 share falls inside the range built by the England and Wales rule in at least {s.by.mixed.needed} of the {s.councils} councils.</li>
     </ul>
@@ -91,7 +91,7 @@ const small = TYPED.smallCouncils;
       <li><strong>They have no ranges.</strong> Test 4 decides that. The ranges made in England and Wales left out too many Scottish councils for Mixed, so they are not used for any group.</li>
       <li><strong>No level is stated for Scotland.</strong> {s.councils} councils are too few to support one. The same rule applies to London's boroughs.</li>
     </ul>
-    <p>A model with nothing fitted, in which each age group keeps its size as it grows older, was run beside the scored run as a comparison. On tests 1 to 3 it went over a limit in one group, White British. For the other five groups, passing those tests is weak evidence that the model has learned anything from the past.</p>
+    <p>A model with nothing fitted, in which each age group keeps its size as it grows older, was run beside the scored run as a comparison. Its average miss was larger than the model's in every group. But on tests 1 to 3 it went over a limit in one group, White British. For the other five groups, passing those tests is weak evidence for the model.</p>
 
     <h3 id="scotland-2021">The 2021 mix is an estimate</h3>
     <p>Scotland's last census was on 20 March 2022, a year after the rest of the UK. The projection starts from mid-2021, so Scotland's mix is carried back. The number of people of each age and sex comes from the mid-2021 population estimate. Their ethnic mix is read off a straight line between the 2011 and 2022 Censuses, which are {s.gapYears} years apart; mid-2021 falls {s.along} per cent of the way along it. The same birth cohort is followed from one census to the other, except at student ages, among children born since 2011 and at the oldest ages, where the same age is compared.</p>
@@ -147,7 +147,7 @@ const small = TYPED.smallCouncils;
     <p>From 2041, both are shown with these words: "No test reaches this year. These are two ways of carrying the last decade forward. They are not a highest and a lowest, and the outcome can fall outside both."</p>
 
     <h3>Why the gap between them is not a range</h3>
-    <p>A range says how far the model has missed. The gap says only how much the answer depends on one assumption. When both rules were fitted on 2001 to 2011 and run to 2021, the census share fell between them in {pct(lowest)} to {pct(highest)} per cent of the {councils} councils of England and Wales, depending on the group. For Other it was above both in {other.above} councils.</p>
+    <p>A range says how far the model has missed. The gap says only how much the answer depends on how growth is carried forward. When both rules were fitted on 2001 to 2011 and run to 2021, the census share fell between them in {pct(lowest)} to {pct(highest)} per cent of the {councils} councils of England and Wales, depending on the group. For Other it was above both in {other.above} councils.</p>
     <table class="method-table">
       <caption>Where the 2021 Census share fell against the two figures, councils of England and Wales</caption>
       <thead><tr><th scope="col">Group</th><th scope="col">Between</th><th scope="col">Above both</th><th scope="col">Below both</th></tr></thead>
@@ -173,7 +173,7 @@ const small = TYPED.smallCouncils;
       </tbody>
     </table>
     <p>The label describes the year. It does not say that a group did well in the test.</p>
-    <p>Each figure for each area is held to two rules. The first applies in every projected year: a figure stops where any group other than White British or White reaches {quarterRule.ceilingPct} per cent of the population at three times its 2021 share or more. The second starts at 2041: a figure stops where a group's share grows by more in twenty years than it did in any council of England and Wales from 2001 to 2021, from a like starting share. The table gives those limits. Every twenty years in the projection is checked: 2021 to 2041, 2031 to 2051 and 2041 to 2061.</p>
+    <p>Each figure for each area is held to two checks. The first applies in every projected year: a figure stops where any group other than White British or White reaches {quarterRule.ceilingPct} per cent of the population at three times its 2021 share or more. The second, the growth limit, starts at 2041: a figure stops where a group's share grows by more in twenty years than it did in any council of England and Wales from 2001 to 2021, from a like starting share. The table gives those limits. Every twenty years in the projection is checked: 2021 to 2041, 2031 to 2051 and 2041 to 2061.</p>
     <table class="method-table limits">
       <caption>The most a group's share may multiply in twenty years, by its share at the start</caption>
       <thead><tr><th scope="col">Group</th>{limitStarts.map((l: string) => <th scope="col">{l}</th>)}</tr></thead>
@@ -181,9 +181,9 @@ const small = TYPED.smallCouncils;
         {limitRows.map((r) => <tr><th scope="row">{r.label}</th>{r.cells.map((c: string) => <td>{c}</td>)}</tr>)}
       </tbody>
     </table>
-    <p>Each limit is the largest growth counted between the 2001 and 2021 Censuses in any council that started at that share or higher, with {floorPeople} or more people in the group in both years, rounded up to two decimal places. A star marks a limit taken from all five groups together, because fewer than 20 councils stand behind the group's own. The second rule does not test a group with fewer than {floorPeople} people in 2021.</p>
+    <p>Each limit is the largest growth counted between the 2001 and 2021 Censuses in any council that started at that share or higher, with {floorPeople} or more people in the group in both years, rounded up to two decimal places. A star marks a limit taken from all five groups together, because fewer than 20 councils stand behind the group's own. The growth limits do not apply to a group with fewer than {floorPeople} people in 2021.</p>
     <p>When a figure stops, it stops for every group in that area and for every later year. Where only the published figure stops, the second stands alone, and the page gives the reason and says that it is not a best estimate. Where both stop, no figure is shown. A page, map or table with room for one figure shows the published one or nothing. Only the totals fill the space: an area whose published figure has stopped goes into the published total with its second figure, and the page says how many did.</p>
-    <p>A limit means faster than anything counted in England and Wales. It does not mean impossible. In Northern Ireland the Mixed group went from {ni.mixed2001} per cent of the population in 2001 to {ni.mixed2021} in 2021. That was counted, and it is over the limit of {ni.mixedLimit}.</p>
+    <p>A limit means faster than anything counted in England and Wales. It does not mean impossible. In Northern Ireland the Mixed group went from {ni.mixed2001} per cent of the population in 2001 to {ni.mixed2021} in 2021. That growth was counted, and it is more than {ni.mixedLimit} times, the limit for a group starting that small.</p>
     <p class="source-line">Source of the limits: ONS, Census 2001, table ST101; Census 2021, custom dataset by ethnic group, sex and single year of age. The working is in <code>docs/model/UK_HORIZON_DESIGN.md</code>.</p>
   </section>
 
