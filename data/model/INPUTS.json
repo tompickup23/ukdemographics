@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "description": "Every file the UK Demographics projection model reads that is not in git. Each input names the repo path a script reads, the store that holds the bytes and their sha256. scripts/model/link_inputs.mjs links them into a checkout and fails on a missing file or a changed hash. Committed files under src/data/live are not listed: git pins those.",
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "stores": {
     "asylumstats": {
       "default": "~/asylumstats/data",
@@ -1107,6 +1107,266 @@
         "scripts/build/build-uk-components.mjs"
       ],
       "note": "Not a model input. Read for the Northern Ireland population change pages."
+    },
+    {
+      "id": "nisra_census2021_dt0035",
+      "path": "data/raw/nisra_census_2021/DT-0035.csv",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2021/DT-0035.csv",
+      "sha256": "5ec17eba704c4bf6b22cc05fcad656ff0f03c7332ab714c9ef2fc857810dc1c0",
+      "bytes": 378966,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "Census 2021 ready-made table DT-0035: Ethnic Group by Age (19 Categories) by Sex, Local Government District 2014",
+      "edition": "Census 2021",
+      "sourceUrl": "https://build.nisra.gov.uk/en/custom/table.csv?d=PEOPLE&v=LGD14&v=ETHNIC_GROUP_INTERMEDIATE&v=AGE_BAND_5YR&v=UR_SEX",
+      "manifest": "data/raw/manifests/nisra_census_2021_dt0035.json",
+      "obtained": "scripts/fetch/fetch-nisra-census-2021-ethnicity.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "13 ethnic groups by 19 age bands by sex, 11 districts, 5,434 counts, none blank. White is one group. NISRA perturbs each Census 2021 table on its own."
+    },
+    {
+      "id": "nisra_census2021_c21002lgd",
+      "path": "data/raw/nisra_census_2021/C21002LGD.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2021/C21002LGD.json",
+      "sha256": "af02ffda8ebbda73755607dea374c3dce65831bb184a2171bb7b5ef4e97e214a",
+      "bytes": 37043,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "Census 2021: Single year of age and sex, by Local Government District (table C21002LGD)",
+      "edition": "Census 2021, portal update 24 May 2024",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21002LGD/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_c21002lgd.json",
+      "obtained": "scripts/fetch/fetch-nisra-model-tables.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "Single years 0 to 99 and 100 and over, by sex."
+    },
+    {
+      "id": "nisra_census2021_c21002ni",
+      "path": "data/raw/nisra_census_2021/C21002NI.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2021/C21002NI.json",
+      "sha256": "695ff50b160552aac2c5b77734303a547a02d97478fdd3907ffc647cfda75e07",
+      "bytes": 11583,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "Census 2021: Single year of age and sex, Northern Ireland (table C21002NI)",
+      "edition": "Census 2021, portal update 24 May 2024",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21002NI/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_c21002ni.json",
+      "obtained": "scripts/fetch/fetch-nisra-model-tables.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "Check only: the districts against Northern Ireland."
+    },
+    {
+      "id": "nisra_census2021_c21005lgd",
+      "path": "data/raw/nisra_census_2021/C21005LGD.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2021/C21005LGD.json",
+      "sha256": "543d417f12ee270de25d0bcf433f5b9c86b9d762f730e1a7902ae574e96c7bf8",
+      "bytes": 7525,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "Census 2021: Ethnic group, by Local Government District (table C21005LGD)",
+      "edition": "Census 2021, portal update 8 October 2024",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21005LGD/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_c21005lgd.json",
+      "obtained": "scripts/fetch/fetch-nisra-model-tables.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "Check only: DT-0035 against all ages."
+    },
+    {
+      "id": "nisra_census2021_c21005ni",
+      "path": "data/raw/nisra_census_2021/C21005NI.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2021/C21005NI.json",
+      "sha256": "f82133cd204a32479d08568b5081a7dbed52ec6d6e4114d7b88507fa17272b6e",
+      "bytes": 4890,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "Census 2021: Ethnic group, Northern Ireland (table C21005NI)",
+      "edition": "Census 2021, portal update 8 October 2024",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21005NI/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_c21005ni.json",
+      "obtained": "scripts/fetch/fetch-nisra-model-tables.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "Check only: the districts against Northern Ireland."
+    },
+    {
+      "id": "nisra_census2021_uk06",
+      "path": "data/raw/nisra_census_2021/UK06.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2021/UK06.json",
+      "sha256": "79f78f6979c7129774a425b70c4fad1b1595e04558d72a8823debef026d0fa7e",
+      "bytes": 32638,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "Census-based statistics UK, 2021: Ethnic group, United Kingdom, by age and sex (table UK06)",
+      "edition": "Census-based statistics UK, 2021, portal update 4 November 2025",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/UK06/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_uk06.json",
+      "obtained": "scripts/fetch/fetch-nisra-model-tables.mjs, 31 Dec 2026",
+      "usedBy": [
+        "by hand"
+      ],
+      "note": "Read once by hand to see where the five UK groups place Irish Traveller, Roma and Arab for Northern Ireland (docs/model/NORTHERN_IRELAND_INPUTS.md). Scotland is interpolated."
+    },
+    {
+      "id": "nisra_census2011_ct0156ni",
+      "path": "data/raw/nisra_census_2011/census-2011-commissioned-table-ct0156ni.ods",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2011/census-2011-commissioned-table-ct0156ni.ods",
+      "sha256": "169ca6904aed7fceaef1c40b3bbe5a47aab04eb1937902a162f5e1ddf9923d4c",
+      "bytes": 79552,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "2011 Census commissioned table CT0156NI: Ethnic group by age by sex, Local Government District 2014",
+      "edition": "2011 Census",
+      "sourceUrl": "https://datavis.nisra.gov.uk/census/2011/census-2011-commissioned-table-ct0156ni.ods",
+      "manifest": "data/raw/manifests/nisra_census_2011_ct0156ni.json",
+      "obtained": "scripts/fetch/fetch-nisra-census-2011-2001-ethnicity.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "12 ethnic groups by 16 age bands of uneven width by sex, 11 districts, one sheet each."
+    },
+    {
+      "id": "nisra_census2011_dc2101ni",
+      "path": "data/raw/nisra_census_2011/census-2011-dc2101ni-administrative-geographies.zip",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2011/census-2011-dc2101ni-administrative-geographies.zip",
+      "sha256": "de59ae4154b8062f47c19b0022c2c328b9fc3eff7db7f936cfb858864e431e5f",
+      "bytes": 628701,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "2011 Census Detailed Characteristics table DC2101NI: Ethnic group by age by sex, administrative geographies",
+      "edition": "2011 Census",
+      "sourceUrl": "https://datavis.nisra.gov.uk/census/2011/census-2011-dc2101ni-administrative-geographies.zip",
+      "manifest": "data/raw/manifests/nisra_census_2011_dc2101ni.json",
+      "obtained": "scripts/fetch/fetch-nisra-census-2011-2001-ethnicity.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "The same groups and bands as CT0156NI for Northern Ireland and the 26 older districts, one workbook each."
+    },
+    {
+      "id": "nisra_census2011_qs103nilgd",
+      "path": "data/raw/nisra_census_2011/QS103NILGD.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2011/QS103NILGD.json",
+      "sha256": "9320745599420202905be800727a52427447c824ccd5a270e01786ac45c34935",
+      "bytes": 24563,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "2011 Census: Age (single year), by Local Government District (table QS103NILGD)",
+      "edition": "2011 Census, portal update 7 May 2026",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/QS103NILGD/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_qs103nilgd.json",
+      "obtained": "scripts/fetch/fetch-nisra-model-tables.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "Single years 0 to 99 and 100 and over, both sexes together. The table by sex is an xlsx on nisra.gov.uk, whose robots.txt disallows it."
+    },
+    {
+      "id": "nisra_census2011_ks201nilgd",
+      "path": "data/raw/nisra_census_2011/KS201NILGD.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2011/KS201NILGD.json",
+      "sha256": "1126f4a056f9829a0c7e910a767854e523763d661837e88fa62696519fbf0590",
+      "bytes": 7460,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "2011 Census: Ethnic group, by Local Government District (table KS201NILGD)",
+      "edition": "2011 Census, portal update 7 May 2026",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/KS201NILGD/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_ks201nilgd.json",
+      "obtained": "scripts/fetch/fetch-nisra-model-tables.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "Check only: CT0156NI against all ages."
+    },
+    {
+      "id": "nisra_census2001_s303",
+      "path": "data/raw/nisra_census_2001/census-2001-s303-administrative-geographies.zip",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2001/census-2001-s303-administrative-geographies.zip",
+      "sha256": "5d69cc7213bbbcc12bd97e32f5fd70906d9214552ae5d9923ad759a1a5fedaa4",
+      "bytes": 132899,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "2001 Census Standard Table S303: Sex and age by ethnic group, administrative geographies",
+      "edition": "2001 Census",
+      "sourceUrl": "https://datavis.nisra.gov.uk/census/2001/census-2001-s303-administrative-geographies.zip",
+      "manifest": "data/raw/manifests/nisra_census_2001_s303.json",
+      "obtained": "scripts/fetch/fetch-nisra-census-2011-2001-ethnicity.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "12 ethnic groups by 14 age bands by sex, Northern Ireland and the 26 older districts. Small counts are adjusted, so parts miss their totals by a few persons."
+    },
+    {
+      "id": "nisra_mye01t09",
+      "path": "data/raw/nisra_mye/MYE01T09.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_mye/MYE01T09.json",
+      "sha256": "fba9ffac2b09034861692e532fa2d259ac8def31f7ecf2c1f06a33b5a9bac5e3",
+      "bytes": 1056189,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "Mid-year population estimates, by Local Government District, single year of age and sex (table MYE01T09)",
+      "edition": "Mid-2001 to mid-2025, portal update 18 November 2026",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/MYE01T09/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_mye01t09.json",
+      "obtained": "scripts/fetch/fetch-nisra-model-tables.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "Used for the shape by single year inside a census age band in 2001 and 2011, and for one stated comparison."
+    },
+    {
+      "id": "nisra_ppmy01t06",
+      "path": "data/raw/nisra_snpp_2022/PPMY01T06.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_snpp_2022/PPMY01T06.json",
+      "sha256": "82673cf80ba5ce43f3dd41d4dd070afc6b1d56345ca83925516e32911451f43a",
+      "bytes": 1087547,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "Mid-2022 based Population Projections, by Local Government District, single year of age and sex (table PPMY01T06)",
+      "edition": "2022-based, published 12 February 2026, portal update 11 March 2026",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/PPMY01T06/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_ppmy01t06.json",
+      "obtained": "scripts/fetch/fetch-nisra-model-tables.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "11 districts and Northern Ireland, mid-2022 to mid-2047, single years 0 to 89 and 90 and over, by sex."
     },
     {
       "id": "phs_council_projections_2022",

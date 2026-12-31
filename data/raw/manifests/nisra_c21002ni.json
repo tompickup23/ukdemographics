@@ -1,0 +1,31 @@
+{
+  "dataset": "nisra_c21002ni",
+  "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+  "title": "Census 2021: Single year of age and sex, Northern Ireland (table C21002NI)",
+  "landing": "https://data.nisra.gov.uk/table/C21002NI",
+  "cadence": "once; a census table, updated only by correction",
+  "note": "Read by scripts/model/build_ni_base.mjs.",
+  "current": {
+    "fileName": "C21002NI.json",
+    "fileSha256": "695ff50b160552aac2c5b77734303a547a02d97478fdd3907ffc647cfda75e07",
+    "sizeBytes": 11583,
+    "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21002NI/JSON-stat/2.0/en",
+    "landingPage": "https://data.nisra.gov.uk/table/C21002NI"
+  },
+  "attempts": [
+    {
+      "url": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21002NI/JSON-stat/2.0/en",
+      "attempted_at": "2026-12-31T10:16:58.461Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "695ff50b160552aac2c5b77734303a547a02d97478fdd3907ffc647cfda75e07",
+      "bytes": 11583,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "C21002NI.json",
+      "landing_page": "https://data.nisra.gov.uk/table/C21002NI",
+      "etag": null,
+      "last_modified": null
+    }
+  ]
+}

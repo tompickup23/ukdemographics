@@ -1,0 +1,31 @@
+{
+  "dataset": "nisra_census_2021_dt0035",
+  "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+  "title": "Census 2021 ready-made table DT-0035: Ethnic Group by Age (19 Categories) by Sex, Local Government District 2014",
+  "landing": "https://build.nisra.gov.uk/en/standard/DT-0035",
+  "cadence": "once; a Census 2021 table",
+  "note": "Read by scripts/model/build_ni_base.mjs. The link is the page's own Download, CSV.",
+  "current": {
+    "fileName": "DT-0035.csv",
+    "fileSha256": "5ec17eba704c4bf6b22cc05fcad656ff0f03c7332ab714c9ef2fc857810dc1c0",
+    "sizeBytes": 378966,
+    "sourceUrl": "https://build.nisra.gov.uk/en/custom/table.csv?d=PEOPLE&v=LGD14&v=ETHNIC_GROUP_INTERMEDIATE&v=AGE_BAND_5YR&v=UR_SEX",
+    "landingPage": "https://build.nisra.gov.uk/en/standard/DT-0035"
+  },
+  "attempts": [
+    {
+      "url": "https://build.nisra.gov.uk/en/custom/table.csv?d=PEOPLE&v=LGD14&v=ETHNIC_GROUP_INTERMEDIATE&v=AGE_BAND_5YR&v=UR_SEX",
+      "attempted_at": "2026-12-31T10:15:01.549Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "allowed",
+      "blob_sha256": "5ec17eba704c4bf6b22cc05fcad656ff0f03c7332ab714c9ef2fc857810dc1c0",
+      "bytes": 378966,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "DT-0035.csv",
+      "landing_page": "https://build.nisra.gov.uk/en/standard/DT-0035",
+      "etag": null,
+      "last_modified": null
+    }
+  ]
+}
