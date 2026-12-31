@@ -402,7 +402,7 @@ Steps, in order:
 * Shares outside 0 to 100 or adding up to more than 0.03 from 100; a group under the floor with its own figure; `all_other` holding one group.
 * A nation's weights more than one person from ONS.
 * Withheld years, reasons or totals that a second calculation in the script does not reproduce.
-* **A range or a level on any Scottish or Northern Irish record, or on any total;** any range after 2041 or in a year whose published figure is stopped.
+* **A range or a level on any Scottish or Northern Irish record, or on any total;** any range after 2041. A range in a year whose published figure is stopped is **not** refused in `ethnic-projections.json` (section 12, decision 1): the reader gives none and the built-site gate holds the pages to that.
 * A total called complete with an area missing; a UK or Great Britain total in six groups, or with a group one nation has no figure for.
 * A Scottish figure for Mixed or Other with no note.
 * Local paths, dashes, simulation bands, leftover fixture markers.
@@ -662,3 +662,18 @@ Found on 31 December 2026 by checking it against the code, the notes and the bra
 * `SCOTLAND_FORECAST_PROPOSAL.md` had not been committed when this was written, so nothing here is taken from it.
 * Whether the horizon module can be imported by both the site and the scripts as it stands was not tried. If the type check objects, session 1 adds a declaration file and does not copy the limits.
 * How readers take two figures. The design suggests showing it to a few people first.
+
+## 12. Decisions taken by the manager session after the first build wave (31 December 2026)
+
+These settle points the first wave of sessions raised. Where one differs from a section above, this one holds.
+
+1. **A range in a stopped year stays in the file.** Section 2.2 keeps `ranges` for the 296 English councils equal to the live file, and section 4.2 refused a range in a stopped year. Both could not hold: Enfield has a 2041 range and its published figure stops at 2041. Section 2.2 wins, so that no live English value moves. `publish_uk.mjs` does not refuse it; `projection-ranges.ts` gives no range for a stopped year; rule 2 of the built-site gate and a test that names Enfield hold the pages and CSVs to that.
+2. **The last projected year is a setting.** It is `LAST_YEAR` in `scripts/model/lib/projection-years.mjs` for the run and the keys of `yearBasis` in `uk-projections.json` for the site (`projectedYears()`). No session types the four years out. A year with no approved limit is refused by `forecastFails()`, `run_uk.mjs` and `publish_uk.mjs`. The invented fixtures alone apply the limits as far as their own years run, so that the fixture called `longer` can carry 2071.
+3. **Nothing is run past 2061 for publication** until the owner has decided the amendment in `docs/model/UK_HORIZON_AMENDMENT_2071.md` (draft PR 294). He asked on 31 December 2026 that the model reach the decade in which White British people become fewer than half of England and Wales.
+4. **Files that had no owner.**
+   * `src/data/live/projection-scenarios.json` and the re-run of the same-model alternatives for 8.2: session 2. It is a step of the run.
+   * `src/lib/projection-scenarios.ts`, and the one line in `src/content.config.ts` that lets a finding's `updated:` take `{{uk-publish-date}}`: session 6.
+   * `src/pages/your-area.astro`: session 4.
+5. **For the page sessions.** Build on a fixture with `UKD_UK_FIXTURE=<name> npm run build` (`complete`, `incomplete`, `folded`, `longer`). Ask `projection-horizon.ts` what to show (`yearsShown`, `figureFor`, `totalFor`, `stoppedBecause`); do not work it out again on a page. A static route is built whatever the switch says, so each new page uses `getStaticPaths` that returns nothing while `ukReleaseOn()` is false. Session 4: the region page prints "-%" where 2041 is stopped, and `/national/` leaves that council out of its table; both are to be put right.
+6. **The model version.** One `modelVersion` on all three published files. `model-evidence.ts` accepts 8.1 and 8.2.
+

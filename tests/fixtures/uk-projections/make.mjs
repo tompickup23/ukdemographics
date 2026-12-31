@@ -75,7 +75,9 @@ const sha = (file) => createHash("sha256").update(readFileSync(path.join(ROOT, f
 
 /** withheldYears and withheldBecause for one forecast, as section 2.2 of the contract sets them out. */
 export function stops(base, persons, projections) {
-  const { from, reasons } = forecastFails({ 2021: base, ...projections }, persons);
+  // The limits are approved to 2061. The fixture called longer carries 2071, so here, and only in these
+  // invented files, the limits are taken to hold as far as the forecast runs.
+  const { from, reasons } = forecastFails({ 2021: base, ...projections }, persons, undefined, Math.max(...Object.keys(projections).map(Number)));
   if (from === null) return { withheldYears: [] };
   return {
     withheldYears: Object.keys(projections).map(Number).filter((y) => y >= from),
