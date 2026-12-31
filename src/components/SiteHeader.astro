@@ -1,7 +1,9 @@
 ---
 import { formatPconMenuLine, formatPlacesMenuLine } from "../lib/coverage";
-import { ukReleaseOn } from "../lib/uk-projections";
 
+// Loaded here and not at the top: a fixed import changes the order of the style blocks on
+// 800 pages, whether the UK release is on or not.
+const { ukReleaseOn } = await import("../lib/uk-projections");
 type NavItem = { href: string; label: string; desc: string };
 type NavGroup = { label: string; items: NavItem[] };
 
