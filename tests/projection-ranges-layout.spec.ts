@@ -113,7 +113,7 @@ test.describe("projection ranges", () => {
     const central = burnley.filter(centralOnly);
     // Six groups for each later year the page's own chart table shows.
     const page = await (await request.get(REST)).text();
-    const shown = new Set([...page.matchAll(/(\d{4}) modelled/g)].map((m) => m[1]).filter((y) => Number(y) > 2041));
+    const shown = new Set([...page.matchAll(/(\d{4})<span class="proj-modelled"/g)].map((m) => m[1]).filter((y) => Number(y) > 2041));
     expect(shown.size).toBeGreaterThanOrEqual(2);
     expect(central).toHaveLength(6 * shown.size);
     for (const l of central) expect(l).toMatch(/stratum=rest;level=none;range=none,,$/);
