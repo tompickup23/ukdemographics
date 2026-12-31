@@ -80,7 +80,7 @@ The same shape as the England and Wales base.
 * Figures are for **census day**. Do not move them to mid-year. For Scotland the runner does that, on both censuses together, with `moveCensusPair()` (`UK_CENSUS_INTERVAL.md`).
 * `ethnicGroups` equals the codes in that folder's `groups.json`, in the same order, and `ages` is every age from 0 to 90 (cut short above).
 * `total` is the sum of the 91 ages, to within 0.01.
-* Single years are needed for each group. Where the table has bands, split them with the all-person single year figures for the same council and sex, and end on the group's own band total. Say so in `ageMethod`.
+* Single years are needed for each group. Where the table has bands, split them with the all-person single year figures for the same council and sex, and end on the group's own band total. Say so in `ageMethod`. Where the publisher perturbs each table separately, so that the groups do not add to its own all-person table, scale the group bands to the all-person total first, and give the largest gap in `ageMethod`. Northern Ireland's 2021 tables need this (7 persons at most).
 
 **2001 on the whole nation.** If a 2001 table cannot be put on today's councils, write `"coverage": "nation"` and one area under the nation's code (`N92000002`, `S92000003`). Also give `councilTotals`, `{ "<council>": { "<group>": persons } }`, for all ages in 2001 if a table exists on today's councils, because test 4 needs each council's own change from 2001 to 2011. The runner then gives every council the nation's ratios. Two warnings go with it:
 
