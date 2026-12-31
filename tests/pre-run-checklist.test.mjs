@@ -3,6 +3,8 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { CHECKLIST, CHECKLIST_FILES, checklistGaps, checklistInputs, requireChecklist, requireChecklistInputs } from "../scripts/model/lib/pre-run-checklist.mjs";
 import { nationPaths } from "../scripts/model/lib/nation-inputs.mjs";
+import { LABELS } from "../scripts/model/lib/backtest-score.mjs";
+import { BACKTEST_GROUPS, FORECAST_GROUPS, groupsFile } from "../scripts/model/lib/scotland-base.mjs";
 
 const doc = readFileSync(CHECKLIST, "utf8");
 const sha = (i) => String(i).repeat(64);
@@ -44,5 +46,32 @@ describe("the lock on Scotland's scored run", () => {
   it("keeps its own list free of dashes", () => {
     expect(doc).not.toMatch(/[–—]|\S - /); // a nested list item starts with one
     if (checklistGaps(doc).length) expect(Object.keys(checklistInputs(doc)).length).toBeLessThanOrEqual(CHECKLIST_FILES.length);
+  });
+});
+
+describe("what the list fixes", () => {
+  it("names the merged groups as the code has them, and the files the build recorded", () => {
+    for (const [groups, years] of [[BACKTEST_GROUPS, [2001, 2011, 2022]], [FORECAST_GROUPS, [2011, 2022]]]) {
+      expect(doc).toContain(groupsFile(groups, years).groups.map((g) => `| ${g.label} | ${LABELS[g.broad]} | ${years.map((y) => g.from[y].join("; ")).join(" | ")} |`).join("\n"));
+    }
+    expect([BACKTEST_GROUPS.length, FORECAST_GROUPS.length]).toEqual([12, 14]);
+    const record = JSON.parse(readFileSync("docs/model/scotland-base-record.json", "utf8")), named = checklistInputs(doc);
+    expect(Object.keys(named).sort()).toEqual([...CHECKLIST_FILES].sort());
+    for (const f of CHECKLIST_FILES.filter((x) => record.outputs[x])) expect(named[f]).toBe(record.outputs[f].sha256);
+    expect([2001, 2011, 2022].map((y) => record.fitChecks[y].groupsAgainstEveryone.largestGap)).toEqual([0, 0, 19]);
+  });
+
+  it("has the words for each result, with slots and no figures", () => {
+    const words = readFileSync("docs/model/SCOTLAND_RESULT_TEMPLATE.md", "utf8");
+    expect(words).not.toMatch(/[–—]|\S - /);
+    const part = (h) => words.split(`\n## ${h}\n`)[1].split("\n## ")[0];
+    for (const h of ["If it passes", "If it passes tests 1 to 3 and fails test 4", "If it fails"]) {
+      expect(part(h)).toMatch(/\*\*No level is given for/);
+      expect(part(h)).toMatch(/one scored run Scotland gets/);
+    }
+    for (const say of [/Net miss, people/, /an estimate, not a count/, /cannot tell growth from a change in how people answered/, /change of category and not of people/, /small boundary changes in 2018 and 2019/, /comparisons and not tests/]) expect(part("Said whatever the result")).toMatch(say);
+    // Digits left once years, dates, ages, test numbers, table names and "80 per cent" are taken out would be figures.
+    const left = words.replace(/\{\{[^}]*\}\}/g, "").replace(/"80 per cent"|31 December|\b20[0-4]\d\b|tests? \d( to \d)?|aged 0 to 9|\bsha256\b|\b(S235|DC2101SC|DC1117SC|UV201a|UV102a)\b/gi, "");
+    expect(left.match(/\d+/g)).toBeNull();
   });
 });

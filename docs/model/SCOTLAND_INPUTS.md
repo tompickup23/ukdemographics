@@ -8,7 +8,7 @@ Updated on 31 December 2026, after the census tables were downloaded and read. "
 - The 2011 and 2001 tables add up exactly. The 2022 tables do not, because NRS changes cells to protect people. The gaps are small and are listed below.
 - The base files are built and pass `node scripts/model/run_v81.mjs --nation scotland --check` with no problem. No projection and no back-test has been run.
 - **Every figure for a group at a single year of age is fitted, not counted**, for all 32 councils and all three censuses. NRS publishes these groups in age bands. In 2001 the single years for everyone are fitted as well.
-- Two lists of merged groups are proposed. The manager session has to accept them before any run, and one point in them needs a decision: "Other Asian" (below).
+- The two lists of merged groups were accepted by the manager session on the owner's delegation, 31 December 2026, and Other Asian stays in Asian (`SCOTLAND_PRE_RUN_CHECKLIST.md`).
 
 ## Nothing is left for the owner to download
 
@@ -72,7 +72,7 @@ Persons are the printed council totals added up. For 2022 that sum carries NRS's
 | Gypsy/Traveller | none | 4,212 | 3,349 | The same |
 | Roma; Showperson | none | none | 3,223; 1,692 | 2022 only. NRS says many Showpeople and some Roma may have ticked Gypsy/Traveller in 2011 |
 | Other White | 78,150 | 102,117 | 158,686 | Holds the three rows above wherever they had no box |
-| Other Asian | 6,196, "Other South Asian" | 21,097 | 32,187 | **The 2001 category is narrower.** Decision needed, below |
+| Other Asian | 6,196, "Other South Asian" | 21,097 | 32,187 | **The 2001 category is narrower.** See below |
 | African | 5,118 | 29,186, and Other African 452 | 5,902, and Other African 52,739 | The two boxes traded places between 2011 and 2022, so neither can be followed alone |
 | Caribbean | 1,778 | 3,430 | 2,215 | The box changed in 2022 |
 | Black | 1,129, "Black Scottish or other Black" | 2,380, and Other Caribbean or Black 730 | 552, and Other Caribbean or Black 4,013 | The same |
@@ -82,19 +82,19 @@ Persons are the printed council totals added up. For 2022 that sum carries NRS's
 
 White Scottish, Other White British, White Irish, Indian, Pakistani, Bangladeshi and Chinese are in all three.
 
-### Proposed lists
+### The lists
 
 - **Back-test, 12 groups:** White Scottish; Other White British; White Irish; Other White with Polish, Gypsy/Traveller, Roma and Showperson; Mixed; Pakistani; Indian; Bangladeshi; Chinese; Other Asian; African, Caribbean and Black; Other with Arab.
 - **Forecast, 14 groups:** the same, with White Polish and Arab on their own, because 2011 and 2022 both have them.
 
 All six broad groups survive in both lists (White British, White Other, Mixed, Asian, Black, Other). No merge crosses a broad group; the build refuses one that does. African, Caribbean and Black are one group because NRS advises "that users compare the sum of all African or Caribbean/Black categories when comparing 2011 and 2022 data", and the table above shows why.
 
-**For the manager session to decide: Other Asian.** In 2001 the Asian categories were Indian, Pakistani, Bangladeshi, Other South Asian and Chinese. By the labels, someone Filipino or Japanese had no Asian category and may have been counted in Other; where NRS put them is not confirmed. So part of the rise in Asian from 2001 to 2011, and part of any fall in Other, may be a change of category.
+**Other Asian: option 1 was taken** (manager session on the owner's delegation, 31 December 2026). In 2001 the Asian categories were Indian, Pakistani, Bangladeshi, Other South Asian and Chinese. By the labels, someone Filipino or Japanese had no Asian category and may have been counted in Other; where NRS put them is not confirmed. So part of the rise in Asian from 2001 to 2011, and part of any fall in Other, may be a change of category.
 
 1. **Keep Other Asian in Asian** (what the files do now). All six broad groups are scored and match England and Wales. The back-test's ratios for Other Asian and Other then carry a change of category as if it were a change of people, and the result must say so.
 2. **Move Other Asian into Other for the back-test.** The lines match better, but the broad group Asian would leave out Other Asian and Other would take it in. Neither would be the published broad group, nor comparable with the England and Wales limits. This is the kind of merge that loses a published group, so it was not made.
 
-The build recommends the first.
+The build recommended the first, and it was accepted.
 
 ## The base files
 
@@ -140,7 +140,7 @@ The build recommends the first.
 | African, and Caribbean or Black | Use whole sections only. One write-in box in 2022 replaced two and three boxes in 2011, and NRS advises comparing the sum | Scotland's African section and its Caribbean or Black section do not match England and Wales one to one. The safest joint group is all of them added together |
 | Arab | Own box in 2011 and 2022. In 2001 inside Other Ethnic Group | Yes from 2011 |
 
-NRS says it advises "that users compare the sum of all African or Caribbean/Black categories when comparing 2011 and 2022 data". The proposed lists use one group for all of them.
+NRS says it advises "that users compare the sum of all African or Caribbean/Black categories when comparing 2011 and 2022 data". The lists use one group for all of them.
 
 ## Lining the dates up: ONS has done this already
 
@@ -160,7 +160,6 @@ ONS published UK census figures for March 2021 by moving Scotland's 2022 figures
 
 ## Not finished
 
-- The merged lists need the manager session's acceptance, and Other Asian a decision.
 - No back-test and no projection has been run.
 - The people moved by the 2018 and 2019 boundary changes are not known here.
 - The 2022 sums have not been held against a published Scotland table by ethnic group. ONS's Scotland column (above) is one candidate.

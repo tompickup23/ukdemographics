@@ -12,7 +12,7 @@ node scripts/model/run_v81.mjs --nation northern-ireland --back-test
 
 The first checks the input files (`UK_NATION_INPUT_CONTRACT.md`) and writes nothing. The second makes a forecast. The third makes the one scored run. It refuses while the criteria note is marked as proposed, and it refuses to replace a scored run that is there already. Every output records the sha256 of every input. Without `--nation` the runner is the v8.1 run as before.
 
-**Scotland's scored run is locked** until `SCOTLAND_PRE_RUN_CHECKLIST.md` is marked as complete, with every item ticked and the sha256 of every input. The lock is checked before any file is read.
+**Scotland's scored run is locked** until `SCOTLAND_PRE_RUN_CHECKLIST.md` is marked as complete, with every item ticked and the sha256 of every input. The lock is checked before any file is read. `--comparisons` adds the two labelled comparisons, GM and a model with nothing fitted, in files of their own: see that note.
 
 `--horizon-check` reads a forecast that has been made and prints which years the rule proposed in `UK_HORIZON_RULE.md` would withhold. It writes nothing and changes nothing.
 
