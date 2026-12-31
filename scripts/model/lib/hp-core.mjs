@@ -25,6 +25,7 @@
  * and 2011 mean the nation's base year and prior census year.
  */
 import { DEFAULT_NATION, requireAdjustment, runnableNation } from "./nation-config.mjs";
+import { byGain, cellGain, halved, isPublished, movesByGain, sharedMixedRates } from "./growth-variants.mjs";
 
 export const SEXES = ["M", "F"];
 /** England and Wales's projection years, for callers that run no other nation. */
@@ -38,6 +39,9 @@ export const CALIBRATION_GROUPS = {
   mixed: ["MWA", "MWF", "MWC", "MOM"],
   other: ["ARB", "OOT"],
 };
+
+/** Broad group of each of the 19 groups England and Wales runs on. */
+export const BROAD_OF = Object.freeze(Object.fromEntries(Object.entries(CALIBRATION_GROUPS).flatMap(([broad, codes]) => codes.map((c) => [c, broad]))));
 
 /** The ratio guardrails, read from the environment variables v8.0 used. */
 export function ratioSettings(env = process.env) {
@@ -130,9 +134,11 @@ export function computeRatios(base2021, pop2011, areaCodes, groups, s, nation = 
 
 /**
  * Brexit adjustment: White Other (WHO) ages 10 to 34, growth damped by 15%.
- * Refused for a nation whose configuration says it does not apply.
+ * Refused for a nation whose configuration says it does not apply. growth is a
+ * prepareGrowth() result, or null for the published model: a cell on gains has
+ * the same share taken off its gain.
  */
-export function applyBrexitDamp(ccrs, areaCodes, nation = DEFAULT_NATION) {
+export function applyBrexitDamp(ccrs, areaCodes, nation = DEFAULT_NATION, growth = null) {
   requireAdjustment(nation, "brexitDamp");
   let adjusted = 0;
   for (const code of areaCodes) {
@@ -144,6 +150,8 @@ export function applyBrexitDamp(ccrs, areaCodes, nation = DEFAULT_NATION) {
           ccrs.set(key, 1.0 + (ccr - 1.0) * 0.85);
           adjusted++;
         }
+        const gain = growth?.gains?.get(key);
+        if (gain > 0) growth.gains.set(key, gain * 0.85);
       }
     }
   }
@@ -156,7 +164,7 @@ export function applyBrexitDamp(ccrs, areaCodes, nation = DEFAULT_NATION) {
  * 5 by 20% of the gap. Returns the number of areas calibrated. Refused for a
  * nation whose configuration says it does not apply.
  */
-export function applySchoolCalibration(ccrs, schoolData, base2021, s, nation = DEFAULT_NATION) {
+export function applySchoolCalibration(ccrs, schoolData, base2021, s, nation = DEFAULT_NATION, growth = null) {
   requireAdjustment(nation, "schoolCalibration");
   let calibratedAreas = 0;
   for (const sv of schoolData?.areas ?? []) {
@@ -177,6 +185,7 @@ export function applySchoolCalibration(ccrs, schoolData, base2021, s, nation = D
             const ccr = ccrs.get(key);
             if (ccr) {
               ccrs.set(key, Math.max(s.floor, Math.min(s.ceiling, ccr * adjustment)));
+              if (growth?.gains?.has(key)) growth.factors.set(key, adjustment);
             }
           }
         }
@@ -185,6 +194,41 @@ export function applySchoolCalibration(ccrs, schoolData, base2021, s, nation = D
     calibratedAreas++;
   }
   return calibratedAreas;
+}
+
+/**
+ * What a growth variant (growth-variants.mjs) adds to the ratios, or null for the
+ * published model. Call it with the ratios computeRatios() returned, before the
+ * Brexit damp and the School Census step, and pass the result to both and to
+ * projectArea() as ctx.growth.
+ *
+ * @param {object} p
+ * @param {{movement: string, births: string}} p.variant
+ * @param {Record<string, string>} [p.broadOf]  broad group of each group
+ */
+export function prepareGrowth({ variant, base2021, pop2011, areaCodes, groups, ccrs, broadOf = BROAD_OF, nation = DEFAULT_NATION }) {
+  if (isPublished(variant)) return null;
+  const { step, openAge } = runnableNation(nation);
+  for (const g of groups) if (!broadOf[g]) throw new Error(`growth variant: no broad group for ${g}`);
+  const people = (code, eth, sex, age) => base2021.areas[code][eth]?.[sex]?.[age] || 0;
+  let gains = null;
+  if (variant.movement.startsWith("gain")) {
+    gains = new Map();
+    for (const code of areaCodes) for (const eth of groups) {
+      if (!movesByGain(variant.movement, broadOf[eth])) continue;
+      for (const sex of SEXES) for (let fromAge = 0; fromAge <= openAge - step; fromAge++) {
+        const key = `${code}|${eth}|${sex}|${fromAge}`;
+        const gain = cellGain(ccrs.get(key), pop2011.get(key) || 0, people(code, eth, sex, fromAge + step));
+        if (gain !== null) gains.set(key, gain);
+      }
+    }
+  }
+  let mixedBirths = null;
+  if (variant.births === "shared") {
+    const sum = (code, eth, sexes, lo, hi) => { let t = 0; for (const s of sexes) for (let a = lo; a <= hi; a++) t += people(code, eth, s, a); return t; };
+    mixedBirths = sharedMixedRates(areaCodes, groups.map((g) => ({ code: g, broad: broadOf[g] })), (c, g) => sum(c, g, SEXES, 0, step - 1), (c, g) => sum(c, g, ["F"], 15, 44));
+  }
+  return { variant, gains, factors: new Map(), halve: variant.movement === "half", mixedBirths };
 }
 
 export function newCapStats() {
@@ -199,6 +243,7 @@ export function newCapStats() {
  *   nation    the configuration computeRatios() was given; England and Wales if absent
  *   control   a loadControlTotals() result, or null for no cap
  *   ageSex    true to keep each year's persons by sex and single year of age
+ *   growth    a prepareGrowth() result, or absent for the published model
  * perturb (optional, the stochastic run's noise):
  *   ccr(ccr, code, eth, sex, fromAge, year) and cwr(cwr, code, eth, year), each
  *   returning the ratio to use. Without it the ratios are used as computed.
@@ -207,7 +252,8 @@ export function newCapStats() {
  * the nation's base year and projection years.
  */
 export function projectArea(code, ctx, perturb) {
-  const { base2021, groups, ages, ccrs, cwrs, control, capMode, capStats } = ctx;
+  const { base2021, groups, ages, ccrs, cwrs, control, capMode, capStats, growth } = ctx;
+  if (growth && perturb) throw new Error("a growth variant cannot be run with noise on the ratios");
   const { baseYear, projectionYears, step, openAge, openAgeSurvival, roundCells, zeroBirthRatioIsMissing } = runnableNation(ctx.nation ?? DEFAULT_NATION);
   const whole = roundCells ? Math.round : (v) => v;
   // Ages the base does not hold would be read as empty and the people in them lost.
@@ -242,6 +288,7 @@ export function projectArea(code, ctx, perturb) {
 
   for (const year of projectionYears) {
     const newPop = {};
+    const decade = projectionYears.indexOf(year) + 1;
 
     // Pass 1: advance every surviving cohort for BOTH sexes.
     // Births must not be computed inside this loop: the female 15-44 population
@@ -255,6 +302,15 @@ export function projectArea(code, ctx, perturb) {
           const fromAge = toAge - step;
           let ccr = ccrs.get(`${code}|${eth}|${sex}|${fromAge}`) || 1.0;
           if (perturb) ccr = perturb.ccr(ccr, code, eth, sex, fromAge, year);
+          if (growth) {
+            const key = `${code}|${eth}|${sex}|${fromAge}`;
+            const gain = growth.gains?.get(key);
+            if (gain !== undefined) {
+              newPop[eth][sex][toAge] = whole(byGain(currentPop[eth][sex][fromAge] || 0, gain, growth.factors.get(key)));
+              continue;
+            }
+            if (growth.halve) ccr = halved(ccr, decade);
+          }
           newPop[eth][sex][toAge] = whole((currentPop[eth][sex][fromAge] || 0) * ccr);
         }
         // 90+ survivors
@@ -278,6 +334,17 @@ export function projectArea(code, ctx, perturb) {
         for (let age = 0; age < step; age++) {
           newPop[eth][sex][age] = whole(birthsPerYear * sexRatio);
         }
+      }
+    }
+
+    // Shared births (growth variants only): Mixed children from the women of every
+    // group but White, in place of the ones made above from Mixed women alone.
+    if (growth?.mixedBirths) {
+      const { mixed, mothers, rate } = growth.mixedBirths;
+      let women = 0;
+      for (const eth of mothers) for (let age = 15; age <= 44; age++) women += newPop[eth].F[age] || 0;
+      for (const eth of mixed) for (const sex of SEXES) for (let age = 0; age < step; age++) {
+        newPop[eth][sex][age] = whole(women * rate(code, eth) / step * (sex === "M" ? 0.512 : 0.488));
       }
     }
 

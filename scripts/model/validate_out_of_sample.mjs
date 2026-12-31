@@ -118,6 +118,13 @@
  *   --ccr-weight W          0 to 1: each cohort cell is W times its ratio result
  *                           plus (1 - W) times its difference result. Only with
  *                           --ratio-mode ccr (the default); 1 is the default.
+ *   --ratio-mode gain|gain-not-white-other|half, and --births own|shared
+ *                           the growth study's rules (docs/model/GROWTH_STUDY_PLAN.md),
+ *                           defined in lib/growth-variants.mjs and shared with the
+ *                           forward model. own is the published births rule.
+ *   --growth-detail         adds to each area row the persons in each broad group in
+ *                           2011 and 2021 and the Mixed children aged 0 to 9 in 2011,
+ *                           projected and counted. Needs a base file as --actual.
  *   --band-inputs           adds to each area row what is known before the step:
  *                           the six broad group shares and the persons in 2001 and
  *                           2011, and the region code. Implies --extended.
@@ -125,6 +132,7 @@
 import { readFileSync, existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { successors2011 } from "./lib/geography.mjs";
+import { byGain, cellGain, growthVariant, halved, isPublished, movesByGain, sharedMixedRates } from "./lib/growth-variants.mjs";
 
 const argv = process.argv.slice(2);
 const flag = (name, fallback) => {
@@ -140,7 +148,7 @@ const flag = (name, fallback) => {
 const KNOWN = new Set([
   "json", "write", "countries", "successors", "actual", "site-input", "st101", "dc2101ew", "out",
   "extended", "cap-mode", "simulations", "seed",
-  "ratio-mode", "ccr-weight", "band-inputs",
+  "ratio-mode", "ccr-weight", "band-inputs", "births", "growth-detail",
 ]);
 for (const a of argv) {
   if (a.startsWith("--") && !KNOWN.has(a.slice(2))) {
@@ -181,8 +189,16 @@ if (!Number.isInteger(SIMULATIONS) || SIMULATIONS < 0 || !Number.isInteger(SEED)
 }
 // Ratio and difference variants (R659) and band inputs (R658), 13 Dec 2026.
 const RATIO_MODE = flag("ratio-mode", "ccr");
-if (!["ccr", "ccd", "hauer"].includes(RATIO_MODE)) {
-  console.error(`--ratio-mode: expected ccr, ccd or hauer, got "${RATIO_MODE}"`);
+const GROWTH_MODES = ["gain", "gain-not-white-other", "half"];
+if (!["ccr", "ccd", "hauer", ...GROWTH_MODES].includes(RATIO_MODE)) {
+  console.error(`--ratio-mode: expected ccr, ccd, hauer, ${GROWTH_MODES.join(" or ")}, got "${RATIO_MODE}"`);
+  process.exit(2);
+}
+let VARIANT;
+try {
+  VARIANT = growthVariant({ movement: GROWTH_MODES.includes(RATIO_MODE) ? RATIO_MODE : "ratio", births: flag("births", "own") });
+} catch (err) {
+  console.error(err.message);
   process.exit(2);
 }
 const CCR_WEIGHT = Number(flag("ccr-weight", "1"));
@@ -195,12 +211,13 @@ if (CCR_WEIGHT !== 1 && RATIO_MODE !== "ccr") {
   process.exit(2);
 }
 const PURE_CCR = RATIO_MODE === "ccr" && CCR_WEIGHT === 1;
-if (!PURE_CCR && SIMULATIONS > 0) {
-  console.error("--simulations perturbs ratios only; run it without --ratio-mode or --ccr-weight");
+if (!(PURE_CCR && isPublished(VARIANT)) && SIMULATIONS > 0) {
+  console.error("--simulations perturbs ratios only; run it without --ratio-mode, --ccr-weight or --births");
   process.exit(2);
 }
 const BAND_INPUTS = argv.includes("--band-inputs");
-const EXTENDED = argv.includes("--extended") || CAP_MODE !== "none" || SIMULATIONS > 0 || !PURE_CCR || BAND_INPUTS;
+const GROWTH_DETAIL = argv.includes("--growth-detail");
+const EXTENDED = argv.includes("--extended") || CAP_MODE !== "none" || SIMULATIONS > 0 || !PURE_CCR || BAND_INPUTS || GROWTH_DETAIL || !isPublished(VARIANT);
 
 for (const [p, label] of [[ST101, "Census 2001 ST101"], [DC2101EW, "Census 2011 DC2101EW"]]) {
   if (!existsSync(p)) {
@@ -434,16 +451,17 @@ for (const [code, area] of Object.entries(actualDoc ? actualDoc.areas : projecti
   }
   const sums = Object.fromEntries(SIMPLE.map((g) => [g, 0]));
   const ageSex = { M: new Array(MAX_AGE + 1).fill(0), F: new Array(MAX_AGE + 1).fill(0) };
-  let total = 0;
+  let total = 0, mixedChildren = 0;
   for (const eth of actualDoc.ethnicGroups) {
     const v = (area[eth]?.M?.total || 0) + (area[eth]?.F?.total || 0);
     if (!BROAD_OF_20[eth]) throw new Error(`${ACTUAL}: unknown group ${eth}`);
     sums[BROAD_OF_20[eth]] += v;
     total += v;
     for (const s of SEXES) for (let a = 0; a <= MAX_AGE; a++) ageSex[s][a] += Number(area[eth]?.[s]?.[a]) || 0;
+    if (BROAD_OF_20[eth] === "mixed") for (const s of SEXES) for (let a = 0; a <= 9; a++) mixedChildren += Number(area[eth]?.[s]?.[a]) || 0;
   }
   if (total <= 0) continue;
-  actualCounts.set(code, { groups: sums, total, ageSex });
+  actualCounts.set(code, { groups: sums, total, ageSex, mixedChildren });
   // Rounded as run_hp_single_year.mjs rounds current.groups.
   actualGroups.set(code, Object.fromEntries(SIMPLE.map((g) => [g, Math.round(sums[g] / total * 10000) / 100])));
 }
@@ -492,6 +510,10 @@ if (CAP_MODE !== "none" && !actualFromBase) {
   console.error("--cap-mode needs --actual <2021 base file>: the cap scales to its persons by sex and age");
   process.exit(2);
 }
+if (GROWTH_DETAIL && !actualFromBase) {
+  console.error("--growth-detail needs --actual <2021 base file>");
+  process.exit(2);
+}
 
 // Seeded generator for the band calibration, so a run can be repeated exactly.
 function mulberry32(a) {
@@ -518,6 +540,12 @@ function makeRandn(rand) {
 const CCR_SIGMA_BASE = 0.02, CCR_SIGMA_SMALL_POP = 0.25, CWR_SIGMA_BASE = 0.02;
 
 const capCounts = { capped: 0, emptyCells: 0 };
+
+// Mixed children in 2011 for every woman of a group other than White, for --births shared.
+const childrenOf = (code, g) => { let t = 0; for (const s of SEXES) for (let a = 0; a <= 9; a++) t += get(c2011.pop, code, g, s, a); return t; };
+const sharedRates = VARIANT.births === "shared"
+  ? sharedMixedRates(codes, FIT_GROUPS.map((g) => ({ code: g, broad: toBroad(g) })), childrenOf, (code, g) => { let t = 0; for (let a = 15; a <= 44; a++) t += get(c2011.pop, code, g, "F", a); return t; })
+  : null;
 
 // Each area's inputs, read once: the 2011 cohorts, the deterministic ratios, the
 // 2001 cell sizes the noise rule reads, and the child-woman ratios. The band
@@ -585,6 +613,9 @@ function projectArea(code, randn) {
         }
         if (PURE_CCR) {
           next[g][s][toAge] = p11[fromAge] * ccr;
+        } else if (GROWTH_MODES.includes(RATIO_MODE)) {
+          const gain = movesByGain(RATIO_MODE, toBroad(g)) ? cellGain(ccr, cell01[fromAge], p11[toAge]) : null;
+          next[g][s][toAge] = gain !== null ? byGain(p11[fromAge], gain) : p11[fromAge] * (RATIO_MODE === "half" ? halved(ccr, 1) : ccr);
         } else {
           const byRatio = p11[fromAge] * ccr;
           const byDiff = Math.max(0, p11[fromAge] + ccd[fromAge]);
@@ -605,6 +636,11 @@ function projectArea(code, randn) {
       const ratio = s === "M" ? 0.512 : 0.488;
       for (let a = 0; a <= 9; a++) next[g][s][a] = births * ratio;
     }
+  }
+  if (sharedRates) {
+    let women = 0;
+    for (const g of sharedRates.mothers) for (let a = 15; a <= 44; a++) women += next[g].F[a] || 0;
+    for (const g of sharedRates.mixed) for (const s of SEXES) for (let a = 0; a <= 9; a++) next[g][s][a] = women * sharedRates.rate(code, g) / 10 * (s === "M" ? 0.512 : 0.488);
   }
   return next;
 }
@@ -703,6 +739,18 @@ for (const code of codes) {
     row.predictedTotal = Math.round(total);
   }
   if (BAND_INPUTS) row.start = startOf(code);
+  if (GROWTH_DETAIL) {
+    const people2011 = Object.fromEntries(SIMPLE.map((g) => [g, 0]));
+    let kids = 0, kids2011 = 0;
+    for (const g of FIT_GROUPS) {
+      for (const s of SEXES) for (let a = 0; a <= MAX_AGE; a++) people2011[toBroad(g)] += get(c2011.pop, code, g, s, a);
+      if (toBroad(g) !== "mixed") continue;
+      kids2011 += childrenOf(code, g);
+      for (const s of SEXES) for (let a = 0; a <= 9; a++) kids += next[g][s][a];
+    }
+    const act = actualCounts.get(code);
+    row.growth = { people2011, people2021: act.groups, mixedChildren: { counted2011: kids2011, projected2021: kids, counted2021: act.mixedChildren } };
+  }
   results.push(row);
 }
 
@@ -749,6 +797,7 @@ function extendedMeasures() {
     capControl: CAP_MODE === "none" ? null : "actual Census 2021 persons from the --actual base file",
     capCounts: CAP_MODE === "none" ? null : { ...capCounts },
     ...(PURE_CCR ? {} : { ratioMode: RATIO_MODE, ccrWeight: CCR_WEIGHT }),
+    ...(VARIANT.births === "own" ? {} : { births: VARIANT.births }),
     byType: {},
   };
   const typeNames = [...new Set(results.map((r) => r.type))].sort();

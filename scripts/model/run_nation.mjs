@@ -14,6 +14,11 @@
  * is marked as complete. A group under 1,000 people in an area at the latest census
  * gets no figure there (lib/figure-floor.mjs).
  *
+ * --movement and --births (docs/model/GROWTH_STUDY_PLAN.md) run a forecast under
+ * another growth rule, for research. They are refused for a back-test, because a
+ * nation has one scored run on the published rules, and for Scotland, where no
+ * forecast is to be seen yet. The file is named after the rule.
+ *
  * Input files: docs/model/UK_NATION_INPUT_CONTRACT.md. The ratio settings are the
  * published ones and cannot be changed here. Everything is written to
  * data/model/nations/<id>/ (git-ignored); nothing is written under src/. A
@@ -27,6 +32,7 @@ import { fileURLToPath } from "node:url";
 import { reportScore, scoreBackTest } from "./lib/backtest-score.mjs";
 import { FLOOR } from "./lib/figure-floor.mjs";
 import { horizonOfForecast, reportHorizon } from "./lib/horizon-rule.mjs";
+import { growthVariant, isPublished } from "./lib/growth-variants.mjs";
 import { ratioSettings } from "./lib/hp-core.mjs";
 import { nationConfig } from "./lib/nation-config.mjs";
 import { ESTIMATES, NATIONAL_TOTALS, estimatesFor, nationInfo, nationPaths, readProjections, readStage, sha256 } from "./lib/nation-inputs.mjs";
@@ -51,7 +57,7 @@ const byBroad = (counts, groups) => {
 const pooledCells = (groups) => byBroad(Object.fromEntries(groups.map((g) => [g.code, 2 * 81])), groups);
 
 function main(argv) {
-  const value = new Set(["--nation", "--national-control", "--inputs", "--out-dir"]), on = new Set(["--check", "--back-test", "--horizon-check"]);
+  const value = new Set(["--nation", "--national-control", "--inputs", "--out-dir", "--movement", "--births"]), on = new Set(["--check", "--back-test", "--horizon-check"]);
   const opt = {};
   for (let i = 0; i < argv.length; i++) {
     if (on.has(argv[i])) opt[argv[i]] = true;
@@ -60,6 +66,11 @@ function main(argv) {
   }
   const id = opt["--nation"], nation = nationConfig(id), { latest, code: whole } = nationInfo(id);
   const oneArea = nation.unit === "nation";
+  const variant = growthVariant({ movement: opt["--movement"], births: opt["--births"] });
+  if (!isPublished(variant)) {
+    if (opt["--back-test"] || opt["--check"] || opt["--horizon-check"]) throw new Error("--movement and --births go with a forecast only: a nation is scored once, on the published rules");
+    if (id !== "northern-ireland") throw new Error(`--movement and --births are not run for ${nation.name} (docs/model/GROWTH_STUDY_PLAN.md)`);
+  }
   const root = opt["--inputs"] ?? "data/model/nations";
   const outBase = path.join(opt["--out-dir"] ?? root, id);
   if (path.resolve(outBase).startsWith(path.resolve("src") + path.sep)) throw new Error("nothing is written under src/");
@@ -156,11 +167,11 @@ function main(argv) {
       prior: one(docs[2011], groups), latest: one(docs[latest], groups), groups,
       estimates2011: estimatesFor(id, estimates, 2011), estimates2021: estimatesFor(id, estimates, 2021),
     });
-    const run = forecast({ ...base, groups, control: controlReader(totals.areas), settings: PUBLISHED_SETTINGS });
+    const run = forecast({ ...base, groups, control: controlReader(totals.areas), settings: PUBLISHED_SETTINGS, ...(isPublished(variant) ? {} : { variant, groupList }) });
     const defaults = byBroad(run.pooledDefaults, groupList);
     write(path.join(outBase, "control_totals.json"), { label: `${nation.name} control totals (${nationalControl})`, meta: { ...record, construction: "the site's own, from the publisher's council projections and ONS's national projection; neither publisher's own series" }, ...totals });
-    write(path.join(outBase, "run", "forecast.json"), {
-      ...record, candidate: oneArea ? "For review only. Whether any of it is published is the owner's decision." : "Not for publication: the nation has no approved back-test.", nationalControl,
+    write(path.join(outBase, "run", isPublished(variant) ? "forecast.json" : `forecast-${variant.movement}-${variant.births}.json`), {
+      ...record, ...(isPublished(variant) ? {} : { growthVariant: variant }), candidate: oneArea ? "For review only. Whether any of it is published is the owner's decision." : "Not for publication: the nation has no approved back-test.", nationalControl,
       conversion: base.nation.conversion, conversionNotes: base.notes, groups: groupList, pooledDefaults: run.pooledDefaults, capStats: run.capStats,
       figures: `A group under ${FLOOR} people in an area at the ${latest} census has no figure there and is in all_other. Each area and the nation are held to this on their own counts.`,
       ...forecastFigures({ areas: run.areas, latestCensus: one(docs[latest], groups).areas, groupList }),
