@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { CHECKLIST, CHECKLIST_FILES, checklistGaps, checklistInputs, requireChecklist, requireChecklistInputs } from "../scripts/model/lib/pre-run-checklist.mjs";
 import { ESTIMATES, nationPaths, sha256 } from "../scripts/model/lib/nation-inputs.mjs";
 import { LABELS } from "../scripts/model/lib/backtest-score.mjs";
+import { SCOTLAND_FORECAST_PROPOSAL, forecastApproved } from "../scripts/model/run_nation.mjs";
 import { BACKTEST_GROUPS, FORECAST_GROUPS, groupsFile } from "../scripts/model/lib/scotland-base.mjs";
 
 const doc = readFileSync(CHECKLIST, "utf8");
@@ -50,6 +51,17 @@ describe("the lock on Scotland's scored run", () => {
       const r = spawnSync(process.execPath, ["scripts/model/run_v81.mjs", "--nation", "scotland", ...more], { encoding: "utf8" });
       expect([r.status, r.stdout]).toEqual([2, ""]);
       expect(r.stderr).toMatch(/No forecast of Scotland is made before its back-test result/);
+    }
+  });
+  /**
+   * Once the result is written up, the lock is the note on Mixed and Other. Always with a folder that
+   * is not there, so that a broken lock reads no real input and makes no forecast.
+   */
+  it.skipIf(!existsSync("docs/model/SCOTLAND_BACKTEST_RESULT.md") || forecastApproved(existsSync(SCOTLAND_FORECAST_PROPOSAL) ? readFileSync(SCOTLAND_FORECAST_PROPOSAL, "utf8") : ""))("refuses a forecast of Scotland until the note on Mixed and Other is approved, and reads nothing", () => {
+    for (const more of [[], ["--national-control", "after-2047"]]) {
+      const r = spawnSync(process.execPath, ["scripts/model/run_v81.mjs", "--nation", "scotland", "--inputs", "no-such-folder", ...more], { encoding: "utf8" });
+      expect([r.status, r.stdout]).toEqual([2, ""]);
+      expect(r.stderr).toMatch(/No forecast of Scotland is made until .*SCOTLAND_FORECAST_PROPOSAL\.md is there and marked as approved/);
     }
   });
   it("keeps its own list free of dashes", () => {
