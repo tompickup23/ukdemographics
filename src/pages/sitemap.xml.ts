@@ -223,6 +223,9 @@ export const GET: APIRoute = async () => {
       : staticDate(path);
     if (date) lastmod.set(path, date);
   }
+  // /findings/ takes the date of the newest finding. The homepage shows the latest
+  // findings, so it takes that date or its own static date, whichever is later.
+  // Neither takes the date of any other page, whose change leaves their HTML as it was.
   const findings = await getCollection("findings");
   for (const finding of findings) {
     const path = `/findings/${finding.id.replace(/\.md$/, "")}/`;
@@ -231,11 +234,10 @@ export const GET: APIRoute = async () => {
   }
   if (!paths.includes("/findings/")) paths.push("/findings/");
 
-  const newestFinding = [...lastmod.values()].sort().at(-1);
-  if (newestFinding) {
-    lastmod.set("/findings/", newestFinding);
-    lastmod.set("/", newestFinding);
-  }
+  const newestFinding = latest(...findings.map((finding) => finding.data.updated ?? finding.data.date));
+  if (newestFinding) lastmod.set("/findings/", newestFinding);
+  const homeDate = latest(staticDate("/"), newestFinding);
+  if (homeDate) lastmod.set("/", homeDate);
 
   const urlEntries = paths
     .map((path) => {
