@@ -903,10 +903,8 @@ const contentsGroups = SECTION_GROUPS
         {wbiHeadcount != null && (
           <><strong>{fmtInt(wbiHeadcount)}</strong> of {area.areaName}&rsquo;s {fmtInt(population)} residents
           identified as White British at the 2021 Census. </>
-        )}
-        {twoFigures ? `${twoFigures.headings.published}, that share goes` : "The projection takes that share"} from {fmtPct(wbi2021)} at the 2021 Census to
-        {fmtPct(projData?.projections?.[String(crossingSpan!.to)]?.white_british)} in {crossingSpan!.to}{twoFigures ? ` (${twoFigures.basis(crossingSpan!.to).toLowerCase()}). ${secondCrossingText ?? ""}` : "."}
-        The model projects {listOf(projectedYears())} only, so a decade is as precise as it can be.
+        )}{/* The line breaks in these strings keep the built page as it was while the release is off. */}{twoFigures ? `${twoFigures.headings.published}, that share goes` : "\nThe projection takes that share"} from {fmtPct(wbi2021)} at the 2021 Census to
+        {fmtPct(projData?.projections?.[String(crossingSpan!.to)]?.white_british)} in {crossingSpan!.to}{twoFigures ? ` (${twoFigures.basis(crossingSpan!.to).toLowerCase()}). ${secondCrossingText ?? ""} ` : ".\n        "}The model projects {listOf(projectedYears())} only, so a decade is as precise as it can be.
       </p>
     </div>
   )}
@@ -1002,10 +1000,9 @@ const contentsGroups = SECTION_GROUPS
   {ethnicProjection && ethChartLines.length > 0 && (
     <section class="section" id="ethnic-composition">
       <h2>Ethnic composition trajectory</h2>
-      <p class="section-desc">
-        {twoFigures
+      <p class="section-desc">{twoFigures
           ? "Solid to 2021 is Census. After that the model gives two figures: dashed if each group keeps growing at the same rate, dotted if each group keeps adding the same number of people. Projecting 2021 from 2011 at the same rate,"
-          : "Solid to 2021 is Census. Dashed after that is the model. Projecting 2021 from 2011 with the same method,"} it missed the White British share by {fix2(btNational.mae)} percentage
+          : "\nSolid to 2021 is Census. Dashed after that is the model. Projecting 2021 from 2011\n        with the same method,"} it missed the White British share by {fix2(btNational.mae)} percentage
         points on average across all {backTest.areasScored} councils in England and Wales, projecting it
         {fix2(Math.abs(btNational.bias))} points too {btWay(btNational.bias)} on average{isLondonBorough
           ? `, and by ${fix2(btLondon.mae)} points in the ${backTest.london.n} London boroughs, where it projected the share ${fix2(Math.abs(btLondon.bias))} points too ${btWay(btLondon.bias)} on average`

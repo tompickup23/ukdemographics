@@ -258,8 +258,7 @@ const structuredData = [
       and the published total (table {NI_ETHNIC_SOURCES.districtTotals.table}). The files for Scotland's councils have the Census 2022 count in National Records of Scotland's own categories, with its section totals and total of all people ({SCOTLAND_ETHNIC_SOURCE_LINE}).
       The two sets of categories differ from each other and from the ones in the England and Wales files. {releaseOn
         ? "The files for Scotland's councils also have the projected share of each group under both measures, with no range, starting from a 2021 mix that is an estimate and not a count. A group with too few people for a figure of its own is counted in All other groups. Northern Ireland is projected as one area, so its districts have no projection rows."
-        : "Neither country's councils have projection rows."}
-    </p>{releaseOn && scottishNotes.map((text) => <p>{text}</p>)}
+        : <Fragment set:html={"Neither country's councils have projection rows.\n"} />}</p>{releaseOn && scottishNotes.map((text) => <p>{text}</p>)}
     {ukCountries.map((c) => (
       <>
         <h3 class="dl-country">{c.country}</h3>
