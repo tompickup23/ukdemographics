@@ -24,7 +24,7 @@ import { ESTIMATES, NATIONAL_TOTALS, estimatesFor, nationInfo, nationPaths, read
 import { addUp, backTest, controlReader, forecast, forecastBase, nationControlTotals, scotlandBackTestBase } from "./lib/nation-run.mjs";
 
 export const CRITERIA = "docs/model/UK_BACKTEST_CRITERIA.md";
-/** The limits are proposals until the note says otherwise, and no nation is scored before then. */
+/** No nation is scored while the note is marked as proposed. */
 export const criteriaApproved = (text) => !/\*\*Status: proposed, not approved/.test(text);
 
 /** Published settings only (rule 1), whatever the environment says. */

@@ -1,8 +1,8 @@
 /**
  * Scores a nation's back-test with tests 1 to 4 of docs/model/UK_BACKTEST_CRITERIA.md.
  *
- * The limits are copied from that note, which proposes them for the owner's
- * approval, and tests/backtest-score.test.mjs fails if the two differ. They are
+ * The limits are copied from that note, approved by the owner on 31 December
+ * 2026 before any nation was scored, and tests/backtest-score.test.mjs fails if the two differ. They are
  * frozen here (rule 7): a later England and Wales run does not move them.
  */
 
@@ -117,7 +117,7 @@ const ALLOWS = {
 /** The result as text: every group, every test, the pooled defaults and what it allows. */
 export function reportScore(score, title) {
   const n2 = (v) => v.toFixed(2), mark = (t) => (t.pass === null ? "not known" : t.pass ? "pass" : "FAIL");
-  const lines = [title, `${score.councils} councils. Limits as proposed in docs/model/UK_BACKTEST_CRITERIA.md.`];
+  const lines = [title, `${score.councils} councils. Limits from docs/model/UK_BACKTEST_CRITERIA.md.`];
   for (const [g, r] of Object.entries(score.groups)) {
     lines.push("", LABELS[g]);
     for (const [v, s] of Object.entries(r.versions)) {

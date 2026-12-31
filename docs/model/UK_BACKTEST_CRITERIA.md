@@ -1,6 +1,6 @@
-# Back-test criteria for Scotland and Northern Ireland: proposals
+# Back-test criteria for Scotland and Northern Ireland
 
-**Status: proposed, not approved.** Every limit below is a proposal for Tom's approval. Written on 30 December 2026, before any back-test of Scotland or Northern Ireland had been run. No result for either nation was seen when the limits were set, and they should not be moved after one is.
+**Status: limits approved.** Tom approved the limits for tests 1 to 4 on 31 December 2026, as written and before any nation had been scored. The approval followed a report that, with test 4 included, sets of England and Wales councils fail about 1 time in 4 (32 councils) or 2 in 5 (11 councils); see `UK_BACKTEST_SCORER.md`. It does not cover the 500 person floor, a change to rule 5 for Northern Ireland, or how Wales is controlled, which are still open. Written on 30 December 2026, before any back-test of Scotland or Northern Ireland had been run. No result for either nation was seen when the limits were set, and they should not be moved after one is.
 
 The rule being served: figures for a nation are published only if the model, run on that nation's own past, does no worse than it did in England and Wales.
 
@@ -23,7 +23,7 @@ For contrast, White British: 1.405 in all 318 (`summary.white_british.mae`), 3.9
 
 White as a whole has no field of its own. Its error in a council is `areas[].error.white_british` plus `areas[].error.white_other`, because the shares add. Outside London its average miss is 0.828 and its average lean is -0.194. It is needed because the UK is only ever given in White as a whole (`scripts/model/lib/group-schemes.mjs`), and because a nation whose census does not separate White British can only be scored on it.
 
-## The proposed tests
+## The tests
 
 A nation is tested in its own broad groups, against the matching row. It passes only if every group passes tests 1 to 3.
 
