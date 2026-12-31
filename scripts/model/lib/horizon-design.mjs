@@ -1,7 +1,8 @@
 /**
- * What each projected year may show: docs/model/UK_HORIZON_DESIGN.md, proposed and
- * not approved. Nothing here withholds anything and no run calls it: only
- * scripts/model/report_horizon_design.mjs, which prints and writes nothing.
+ * What each projected year may show: docs/model/UK_HORIZON_DESIGN.md, approved by the
+ * owner on 31 December 2026. The UK release run writes each area's withheld years from
+ * forecastFails() (build_uk_projections.mjs and annotate_withheld_years.mjs), and
+ * scripts/model/report_horizon_design.mjs prints the tables of the note.
  *
  * Two forecasts are read side by side: the published growth rule and a second one
  * (GM of growth-variants.mjs). Each forecast of an area is held to growth that was

@@ -16,9 +16,11 @@
  * runnableNation() refuses until withConvertedBase() has been given the years of
  * a base that some method has converted, and the method's name.
  *
- * No nation here is published because it is listed here. Scotland and Northern
- * Ireland have no back-test yet, and the ratio settings in hp-core.mjs (the
- * shrinkage and the 1.65 ceiling) were chosen on England and Wales.
+ * No nation here is published because it is listed here. Scotland and Northern Ireland
+ * each had one scored back-test on 31 December 2026: Northern Ireland passed, and Scotland
+ * passed the tests of its figures and failed the test of its ranges, so it has none
+ * (docs/model/NI_BACKTEST_RESULT.md, docs/model/SCOTLAND_BACKTEST_RESULT.md). The ratio
+ * settings in hp-core.mjs (the shrinkage and the 1.65 ceiling) were chosen on England and Wales.
  */
 
 /** What a nation is projected as: each of its councils, or the nation as one area. */
