@@ -1367,6 +1367,164 @@
         "scripts/model/build_ni_base.mjs"
       ],
       "note": "11 districts and Northern Ireland, mid-2022 to mid-2047, single years 0 to 89 and 90 and over, by sex."
+    },
+    {
+      "id": "phs_council_projections_2022",
+      "path": "data/raw/phs_council_projections/ca_pop_proj_01102025.csv",
+      "store": "ukd",
+      "storePath": "raw/phs_council_projections/ca_pop_proj_01102025.csv",
+      "sha256": "7849648bdb4e7981d09ab91a17c77a0fc9ddeaa6fadaf2e732e2665f54748418",
+      "bytes": 1124218,
+      "role": "raw",
+      "models": [],
+      "publisher": "Public Health Scotland (figures by National Records of Scotland)",
+      "title": "Population Projections, Council Area Projections: NRS 2022-based subnational population projections, mid-2022 to mid-2047, by council area, sex and single year of age",
+      "edition": "2022-based",
+      "sourceUrl": "https://www.opendata.nhs.scot/dataset/9e00b589-817e-45e6-b615-46c935bbace0/resource/63d8e0b9-32e2-4847-9353-177f8d931c10/download/ca_pop_proj_01102025.csv",
+      "manifest": "data/raw/manifests/phs_council_projections.json",
+      "obtained": "scripts/fetch/fetch-phs-council-projections.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/lib/scotland-projections.mjs"
+      ]
+    },
+    {
+      "id": "phs_council_estimates_2025",
+      "path": "data/raw/phs_council_estimates/ca2019_pop_est_20072026.csv",
+      "store": "ukd",
+      "storePath": "raw/phs_council_estimates/ca2019_pop_est_20072026.csv",
+      "sha256": "5f20f82f5e44f29785ce04198a2ff09ae86f2176adfcec39fa907d3f69782718",
+      "bytes": 1924907,
+      "role": "raw",
+      "models": [],
+      "publisher": "Public Health Scotland (figures by National Records of Scotland)",
+      "title": "Population Estimates, Council Area (2019) Population Estimates: NRS mid-year estimates, mid-1981 to mid-2025, by council area, sex and single year of age",
+      "edition": "File ca2019_pop_est_20072026.csv",
+      "sourceUrl": "https://www.opendata.nhs.scot/dataset/7f010430-6ce1-4813-b25c-f7f335bdc4dc/resource/09ebfefb-33f4-4f6a-8312-2d14e2b02ace/download/ca2019_pop_est_20072026.csv",
+      "manifest": "data/raw/manifests/phs_council_estimates.json",
+      "obtained": "scripts/fetch/fetch-phs-council-projections.mjs --estimates, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/lib/scotland-estimates.mjs"
+      ]
+    },
+    {
+      "id": "nrs_census2022_uv201a",
+      "path": "data/raw/nrs_census_2022/uv201a_ca2019_csv_string_2026-12-31.csv",
+      "store": "ukd",
+      "storePath": "raw/nrs_census_2022/uv201a_ca2019_csv_string_2026-12-31.csv",
+      "sha256": "1518a589d098a92d83c223ea84652368b401a0e398def176b54b368181e38a20",
+      "bytes": 5206000,
+      "role": "raw",
+      "models": [],
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2022 - National Records of Scotland Table UV201a - Ethnic group (21) by sex by age (20) All people",
+      "edition": "Scotland's Census 2022",
+      "areaType": "Council Area 2019",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/search-the-census",
+      "manifest": "data/raw/manifests/nrs_census_tables.json",
+      "obtained": "in a browser by the manager session, under NRS's guest terms accepted with the owner's yes, 2026-12-31, format \"CSV String Value\"; recorded by scripts/fetch/adopt-scotland-census.mjs",
+      "usedBy": [
+        "scripts/model/build_scotland_base.mjs"
+      ]
+    },
+    {
+      "id": "nrs_census2022_uv102a",
+      "path": "data/raw/nrs_census_2022/uv102a_ca2019_csv_string_2026-12-31.csv",
+      "store": "ukd",
+      "storePath": "raw/nrs_census_2022/uv102a_ca2019_csv_string_2026-12-31.csv",
+      "sha256": "1f67b1302171156ef9ee5fec9e3880e4a7ce6b0738857f1ec8bf5b4a3fed16be",
+      "bytes": 422536,
+      "role": "raw",
+      "models": [],
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2022 - National Records of Scotland Table UV102a - Age (single year) by sex All people",
+      "edition": "Scotland's Census 2022",
+      "areaType": "Council Area 2019",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/search-the-census",
+      "manifest": "data/raw/manifests/nrs_census_tables.json",
+      "obtained": "in a browser by the manager session, under NRS's guest terms accepted with the owner's yes, 2026-12-31, format \"CSV String Value\"; recorded by scripts/fetch/adopt-scotland-census.mjs",
+      "usedBy": [
+        "scripts/model/build_scotland_base.mjs"
+      ]
+    },
+    {
+      "id": "nrs_census2011_dc2101sc",
+      "path": "data/raw/nrs_census_2011/dc2101sc_ca2011_csv_string_2026-12-31.csv",
+      "store": "ukd",
+      "storePath": "raw/nrs_census_2011/dc2101sc_ca2011_csv_string_2026-12-31.csv",
+      "sha256": "48824aee51832d65dd71277325e6c6da989b46c150ec949561a7570ebcd96dd3",
+      "bytes": 5280740,
+      "role": "raw",
+      "models": [],
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2011 - National Records of Scotland Table DC2101SC - Ethnic group by sex by age All people",
+      "edition": "Scotland's Census 2011",
+      "areaType": "Scottish Council Area 2011",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/search-the-census",
+      "manifest": "data/raw/manifests/nrs_census_tables.json",
+      "obtained": "in a browser by the manager session, under NRS's guest terms accepted with the owner's yes, 2026-12-31, format \"CSV String Value\"; recorded by scripts/fetch/adopt-scotland-census.mjs",
+      "usedBy": [
+        "scripts/model/build_scotland_base.mjs"
+      ]
+    },
+    {
+      "id": "nrs_census2011_dc1117sc",
+      "path": "data/raw/nrs_census_2011/dc1117sc_ca2011_csv_string_2026-12-31.csv",
+      "store": "ukd",
+      "storePath": "raw/nrs_census_2011/dc1117sc_ca2011_csv_string_2026-12-31.csv",
+      "sha256": "b41fe0f4d8fb211a6318ee4af27615b922f9f86686768049edd8b6dea40d2767",
+      "bytes": 486651,
+      "role": "raw",
+      "models": [],
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2011 - National Records of Scotland Table DC1117SC - Age by sex All people",
+      "edition": "Scotland's Census 2011",
+      "areaType": "Scottish Council Area 2011",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/search-the-census",
+      "manifest": "data/raw/manifests/nrs_census_tables.json",
+      "obtained": "in a browser by the manager session, under NRS's guest terms accepted with the owner's yes, 2026-12-31, format \"CSV String Value\"; recorded by scripts/fetch/adopt-scotland-census.mjs",
+      "usedBy": [
+        "scripts/model/build_scotland_base.mjs"
+      ]
+    },
+    {
+      "id": "nrs_census2001_s235",
+      "path": "data/raw/nrs_census_2001/s235_ca2001_csv_string_2026-12-31.csv",
+      "store": "ukd",
+      "storePath": "raw/nrs_census_2001/s235_ca2001_csv_string_2026-12-31.csv",
+      "sha256": "8f60df8105186eb181b28f282f56efb4f4f5bed5fdbd8ed6db49e0d7c6a033b6",
+      "bytes": 2293204,
+      "role": "raw",
+      "models": [],
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2001 - National Records of Scotland Table S235 - Sex and age by ethnic group All people",
+      "edition": "Scotland's Census 2001",
+      "areaType": "Final council area/LAD",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/search-the-census",
+      "manifest": "data/raw/manifests/nrs_census_tables.json",
+      "obtained": "in a browser by the manager session, under NRS's guest terms accepted with the owner's yes, 2026-12-31, format \"CSV String Value\"; recorded by scripts/fetch/adopt-scotland-census.mjs",
+      "usedBy": [
+        "scripts/model/build_scotland_base.mjs"
+      ]
+    },
+    {
+      "id": "nrs_census2001_s201",
+      "path": "data/raw/nrs_census_2001/s201_ca2001_csv_string_2026-12-31.csv",
+      "store": "ukd",
+      "storePath": "raw/nrs_census_2001/s201_ca2001_csv_string_2026-12-31.csv",
+      "sha256": "7a12128257dc7847f9b1e17c4e7dc8cb6212703f4a00592a7414be018c0fede4",
+      "bytes": 1019451,
+      "role": "raw",
+      "models": [],
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2001 - National Records of Scotland Table S201 Sex and age by ethnic group All People",
+      "edition": "Scotland's Census 2001",
+      "areaType": "Final council area/LAD",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/search-the-census",
+      "manifest": "data/raw/manifests/nrs_census_tables.json",
+      "obtained": "in a browser by the manager session, under NRS's guest terms accepted with the owner's yes, 2026-12-31, format \"CSV String Value\"; recorded by scripts/fetch/adopt-scotland-census.mjs",
+      "usedBy": [
+        "scripts/model/build_scotland_base.mjs"
+      ]
     }
   ]
 }

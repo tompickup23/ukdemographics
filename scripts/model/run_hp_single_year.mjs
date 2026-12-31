@@ -35,11 +35,19 @@ import { loadControlTotals } from "./lib/control-totals.mjs";
 import { parseHpOptions } from "./lib/hp-options.mjs";
 import { isV80Run, methodologyText } from "./lib/hp-methodology.mjs";
 import { successors2011 } from "./lib/geography.mjs";
-import { applyBrexitDamp, applySchoolCalibration, computeRatios, newCapStats, projectArea, ratioSettings, SEXES } from "./lib/hp-core.mjs";
+import { growthVariant, isPublished, variantName } from "./lib/growth-variants.mjs";
+import { applyBrexitDamp, applySchoolCalibration, computeRatios, newCapStats, prepareGrowth, projectArea, ratioSettings, SEXES } from "./lib/hp-core.mjs";
 
-let OPTS;
+// Growth variants (docs/model/GROWTH_STUDY_PLAN.md), research only: --movement and
+// --births. As published unless given, and never written in the site's format.
+let OPTS, VARIANT;
 try {
-  OPTS = parseHpOptions();
+  OPTS = parseHpOptions(process.argv.slice(2), process.env, { extraFlags: ["movement", "births"] });
+  VARIANT = growthVariant(OPTS.extra);
+  if (!isPublished(VARIANT)) {
+    if (OPTS.format !== "raw") throw new Error("a growth variant is research: it needs --format raw");
+    if (OPTS.output === OPTS.siteInput || OPTS.output.startsWith(path.resolve("src") + path.sep)) throw new Error("a growth variant is never written under src/: give --output");
+  }
 } catch (err) {
   console.error(err.message);
   process.exit(2);
@@ -165,6 +173,8 @@ console.log(`  ${areaCodes.length} areas in both censuses`);
 const RATIO_SETTINGS = ratioSettings();
 const { useShrinkage: USE_SHRINKAGE, shrinkK: SHRINK_K, ceiling: CCR_CEILING, floor: CCR_FLOOR } = RATIO_SETTINGS;
 const { ccrs, cwrs, nationalCCRs } = computeRatios(base2021, pop2011, areaCodes, ETHNIC_GROUPS, RATIO_SETTINGS);
+const growth = prepareGrowth({ variant: VARIANT, base2021, pop2011, areaCodes, groups: ETHNIC_GROUPS, ccrs });
+if (growth) console.log(`  growth variant ${variantName(VARIANT)}: movement ${VARIANT.movement}, births ${VARIANT.births}${growth.gains ? `, ${growth.gains.size} cells on gains` : ""}`);
 if (USE_SHRINKAGE) console.log(`  shrinkage on, K=${SHRINK_K}, ${nationalCCRs.size} national CCRs`);
 
 // Brexit adjustment: WHO only (not WGT/WRO which are domestic populations).
@@ -177,7 +187,7 @@ if (USE_SHRINKAGE) console.log(`  shrinkage on, K=${SHRINK_K}, ${nationalCCRs.si
 // by -0.87pp. Damping White Other growth further pushes in the same direction as
 // an error the model is already making. Set BREXIT_DAMP=0 to run without it.
 const APPLY_BREXIT_DAMP = OPTS.brexitDamp;
-const brexitAdjusted = APPLY_BREXIT_DAMP ? applyBrexitDamp(ccrs, areaCodes) : 0;
+const brexitAdjusted = APPLY_BREXIT_DAMP ? applyBrexitDamp(ccrs, areaCodes, undefined, growth) : 0;
 console.log(`  Brexit-adjusted ${brexitAdjusted} WHO CCRs (ages 10-34, -15% growth)${APPLY_BREXIT_DAMP ? "" : " (damp off)"}`);
 console.log(`  ${ccrs.size} CCRs, ${cwrs.size} CWRs`);
 
@@ -214,7 +224,7 @@ if (OPTS.schoolCalibration) {
 // 3. Only 3-year gap, so change should be small
 let calibratedAreas = 0;
 if (schoolData?.areas) {
-  calibratedAreas = applySchoolCalibration(ccrs, schoolData, base2021, RATIO_SETTINGS);
+  calibratedAreas = applySchoolCalibration(ccrs, schoolData, base2021, RATIO_SETTINGS, undefined, growth);
   console.log(`  Calibrated ${calibratedAreas} areas using DfE school data (20% damping, ages 0-5 CCRs)`);
 } else {
   console.log("  No school data available for calibration.");
@@ -244,7 +254,7 @@ console.log("\nProjecting...");
 const projections = {};
 const projectionCtx = {
   base2021, groups: ETHNIC_GROUPS, ages: AGES, ccrs, cwrs, control,
-  capMode: OPTS.capMode, capStats, ageSex: OPTS.format === "raw",
+  capMode: OPTS.capMode, capStats, ageSex: OPTS.format === "raw", growth,
 };
 for (const code of areaCodes) projections[code] = projectArea(code, projectionCtx);
 
@@ -418,6 +428,7 @@ writeRunRecord();
 function finish() {
   const out = {
     model: "Hamilton-Perry single year of age (scripts/model/run_hp_single_year.mjs)",
+    ...(growth ? { growthVariant: { name: variantName(VARIANT), ...VARIANT } } : {}),
     groups: ETHNIC_GROUPS,
     ages: AGES,
     controlTotals: control ? control.label : "none (cap off)",
@@ -453,7 +464,7 @@ function writeRunRecord() {
     commit,
     node: process.version,
     options: { ...OPTS, ccrShrinkage: USE_SHRINKAGE, ccrShrinkK: SHRINK_K, ccrCeiling: CCR_CEILING, ccrFloor: CCR_FLOOR },
-    v80Configuration: isV80Run(OPTS, RATIO_SETTINGS),
+    v80Configuration: isV80Run(OPTS, RATIO_SETTINGS) && !growth,
     inputs: Object.fromEntries(Object.entries(inputs).map(([k, p]) => [k, p ? { path: p, sha256: hashFile(p) } : null])),
     areasProjected: Object.keys(projections).length,
     successors2011Summed: successorsSummed,

@@ -85,14 +85,24 @@ describe("each test, on invented councils", () => {
     expect(() => score(invented(12, FIVE))).toThrow(/32 and 11/);
   });
 
-  it("needs a pass on both versions of the 2021 mix", () => {
+  it("takes the result from the corrected 2021 mix alone, and prints the plain one beside it", () => {
     const good = invented(32, ["black"]), codes = good.map((r) => r.code);
     const off = (from) => invented(32, ["black"], { error: (_g, i) => (i >= from && i < from + 6 ? (i % 2 ? 0.72 : -0.72) : 0) });
-    const both = (a, b) => scoreBackTest({ versions: { corrected: a, plain: b }, codes, pooledDefaults: {}, pastTables: true });
-    expect(both(good, off(0)).groups.black.inside).toBe(26);
-    // Six councils are out on one version and six others on the other: 20 pass both.
-    expect(both(off(0), off(6))).toMatchObject({ outcome: "pass 1 to 3, fail 4" });
-    expect(both(good, invented(32, ["black"], { error: 0.5 })).outcome).toBe("fail");
+    const poor = invented(32, ["black"], { error: 0.7 });
+    const both = (a, b, more = { scoredOn: "corrected" }) => scoreBackTest({ versions: { corrected: a, plain: b }, codes, pooledDefaults: {}, pastTables: true, ...more });
+    // A fail on the plain version alone leaves the result as it was, test by test.
+    const alone = both(good, good), s = both(good, poor);
+    expect(s.groups.black.versions.plain.test1.pass).toBe(false);
+    expect([s.outcome, s.tests1to3, s.test4, s.groups.black.tests, s.groups.black.inside]).toEqual(["pass", true, true, alone.groups.black.tests, 32]);
+    // The other way round it fails, and test 4 counts the corrected version's councils only.
+    expect(both(poor, good).outcome).toBe("fail");
+    expect(both(off(0), off(6)).groups.black.inside).toBe(26);
+    const text = reportScore(s, "Test nation"), plain = text.split("against the plain 2021 mix (not scored)")[1].split("pooled cells")[0];
+    expect(plain).toMatch(/size of the miss .*: not within/);
+    expect(plain).not.toMatch(/pass|FAIL/);
+    expect(text).toMatch(/^Scored on the corrected 2021 mix only\./m);
+    expect(text).toMatch(/^Result: pass$/m);
+    expect(() => both(good, good, {})).toThrow(/which version is scored/);
   });
 
   it("prints how the councils with a figure did, and changes no test for it", () => {

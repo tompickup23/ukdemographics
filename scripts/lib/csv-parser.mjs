@@ -3,9 +3,9 @@ import { readFileSync } from "node:fs";
 
 /**
  * RFC 4180 CSV parser — handles quoted fields, escaped quotes, and multi-line values.
- * Returns an array of objects keyed by header names.
+ * Returns every row as an array of strings.
  */
-export function parseCsv(text) {
+export function parseCsvRows(text) {
   const rows = [];
   let row = [];
   let field = "";
@@ -59,7 +59,12 @@ export function parseCsv(text) {
     rows.push(row);
   }
 
-  const [headerRow = [], ...dataRows] = rows;
+  return rows;
+}
+
+/** The same parser, returning one object per data row, keyed by the header row. */
+export function parseCsv(text) {
+  const [headerRow = [], ...dataRows] = parseCsvRows(text);
   const headers = headerRow.map((header) => header.trim());
 
   return dataRows

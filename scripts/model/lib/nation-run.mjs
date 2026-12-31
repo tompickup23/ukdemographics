@@ -7,7 +7,8 @@
 import { asPop2011, CENSUS_DAYS, CONVERSION_METHOD, censusShift, midYear, moveCensusPair, moveCensusToBase, SEXES } from "./census-interval.mjs";
 import { applyRatios, extendRatios, growthRatios, range, rescaleToNational } from "./control-totals-method.mjs";
 import { applyFloor, belowFloor, FLOOR } from "./figure-floor.mjs";
-import { computeRatios, newCapStats, projectArea } from "./hp-core.mjs";
+import { PUBLISHED } from "./growth-variants.mjs";
+import { computeRatios, newCapStats, prepareGrowth, projectArea } from "./hp-core.mjs";
 import { backTestNation, censusInterval, withConvertedBase } from "./nation-config.mjs";
 import { AGES } from "./nation-inputs.mjs";
 
@@ -113,11 +114,18 @@ export function forecastBase(nation, { prior, latest, estimates2011, estimates20
   return { nation: withConvertedBase(nation, { baseYear: 2021, method: CONVERSION_METHOD }), prior: moved.start, base: moved.end, notes: moved.notes };
 }
 
-export function forecast({ nation, prior, base, groups, control, settings }) {
-  const codes = Object.keys(base);
-  const { ccrs, cwrs, pooledDefaults } = computeRatios({ areas: base }, asPop2011(prior, AGES), codes, groups, settings, nation);
+const growthFor = (variant, { base, prior, codes, groupList, ccrs, nation }) => prepareGrowth({
+  variant, base2021: { areas: base }, pop2011: prior, areaCodes: codes, groups: groupList.map((g) => g.code), ccrs, nation,
+  broadOf: Object.fromEntries(groupList.map((g) => [g.code, g.broad])),
+});
+
+/** variant and groupList are for the growth study (growth-variants.mjs); without them the run is the published model. */
+export function forecast({ nation, prior, base, groups, control, settings, variant = PUBLISHED, groupList }) {
+  const codes = Object.keys(base), priorPop = asPop2011(prior, AGES);
+  const { ccrs, cwrs, pooledDefaults } = computeRatios({ areas: base }, priorPop, codes, groups, settings, nation);
+  const growth = groupList ? growthFor(variant, { base, prior: priorPop, codes, groupList, ccrs, nation }) : null;
   const capStats = newCapStats();
-  const ctx = { base2021: { areas: base }, groups, ages: AGES, ccrs, cwrs, control, capMode: "age-sex", capStats, ageSex: true, nation };
+  const ctx = { base2021: { areas: base }, groups, ages: AGES, ccrs, cwrs, control, capMode: "age-sex", capStats, ageSex: true, nation, growth };
   return { areas: Object.fromEntries(codes.map((c) => [c, projectArea(c, ctx)])), capStats, pooledDefaults };
 }
 
@@ -166,16 +174,28 @@ export function peopleFrom(predictedShares, actual) {
  * @param {object[]} p.groupList  groups.json's groups
  * @param {"age-sex"|"none"} p.capMode
  * @param {object} [p.startTotals]  2001 persons by council and group, where start is the whole nation
+ * @param {object} [p.variant]  a growth variant, for the check that this path and
+ *   validate_out_of_sample.mjs agree, and for the labelled comparison beside Scotland's scored run.
+ *   The scored run itself never has one: a nation is scored on the published rules only.
+ * @param {boolean} [p.unfitted]  every cohort ratio 1.0, with births and the cap as published. A comparison, never the scored run.
  */
-export function backTest({ nation, start, wholeNation = false, startTotals, base, actual, groupList, settings, capMode }) {
+export function backTest({ nation, start, wholeNation = false, startTotals, base, actual, groupList, settings, capMode, variant = PUBLISHED, unfitted = false }) {
   const bt = backTestNation(nation);
   const groups = groupList.map((g) => g.code), codes = Object.keys(base).sort();
+  if (wholeNation && variant !== PUBLISHED) throw new Error("a growth variant needs the start population on councils");
+  if (unfitted && variant !== PUBLISHED) throw new Error("the unfitted model has no growth variant");
   const fit = wholeNation
     ? nationalRatios({ wholeStart: start, base, groups, settings, nation: bt })
     : computeRatios({ areas: base }, asPop2011(start, AGES), codes, groups, settings, bt);
+  if (unfitted) {
+    for (const k of fit.ccrs.keys()) fit.ccrs.set(k, 1);
+    fit.pooledDefaults = Object.fromEntries(groups.map((g) => [g, fit.ccrs.size / codes.length / groups.length])); // every cell
+  }
+  const mixed = groupList.filter((g) => g.broad === "mixed").map((g) => g.code);
+  const mixedChildren = (areaOf) => mixed.reduce((t, g) => t + SEXES.reduce((u, s) => { for (let a = 0; a < bt.step; a++) u += areaOf[g][s][a]; return u; }, 0), 0);
   const persons = Object.fromEntries(codes.map((c) => [c, Object.fromEntries(SEXES.map((s) => [s, { 2021: AGES.map((a) => groups.reduce((t, g) => t + (actual[c][g]?.[s]?.[a] || 0), 0)) }]))]));
   const capStats = newCapStats();
-  const ctx = { base2021: { areas: base }, groups, ages: AGES, ccrs: fit.ccrs, cwrs: fit.cwrs, control: capMode === "none" ? null : controlReader(persons), capMode: "age-sex", capStats, nation: bt };
+  const ctx = { base2021: { areas: base }, groups, ages: AGES, ccrs: fit.ccrs, cwrs: fit.cwrs, control: capMode === "none" ? null : controlReader(persons), capMode: "age-sex", capStats, children: true, nation: bt, growth: variant === PUBLISHED ? null : growthFor(variant, { base, prior: asPop2011(start, AGES), codes, groupList, ccrs: fit.ccrs, nation: bt }) };
   const areas = codes.map((code) => {
     const out = projectArea(code, ctx)[2021];
     const predicted = sharesOf(out.eth, groupList), seen = sharesOf(totalsOf(actual[code], groupList), groupList);
@@ -187,19 +207,48 @@ export function backTest({ nation, start, wholeNation = false, startTotals, base
       row.error[g] = r2(predicted[g] - row.actual[g]);
     }
     row.people = peopleFrom(predicted, addUp(totalsOf(actual[code], groupList), groupList, "broad"));
+    row.total = { projected: out.total, counted: Object.values(totalsOf(actual[code], groupList)).reduce((a, b) => a + b, 0) };
+    if (mixed.length) row.mixedChildren = { counted2011: mixedChildren(base[code]), projected2021: mixed.reduce((t, g) => t + out.children[g], 0), counted2021: mixedChildren(actual[code]) };
     return row;
   });
   return { capMode, ratioBasis: wholeNation ? "nation" : "councils", settings, pooledDefaults: fit.pooledDefaults, capStats, areas };
 }
 
 /**
+ * Stops a run that cannot be right before anything is written or printed: a value that is
+ * not a number, a cell with people to place and nobody modelled to carry them, or totals
+ * that do not add up. It names the check and never a share, so that a stopped run shows no result.
+ */
+export function assertSound(runs, councils) {
+  const bad = (why) => { throw new Error(`stopped, nothing written: ${why}`); };
+  const numbers = (v, at) => {
+    if (typeof v === "number" ? !Number.isFinite(v) : v === undefined || v === null) bad(`${at} is not a number`);
+    if (typeof v === "object") for (const [k, x] of Object.entries(v)) numbers(x, `${at} ${k}`);
+  };
+  const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0), near = (a, b) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b));
+  for (const [cap, versions] of Object.entries(runs)) for (const [v, run] of Object.entries(versions)) {
+    const at = `${cap}, ${v}`;
+    if (run.areas.length !== councils || new Set(run.areas.map((r) => r.code)).size !== councils) bad(`${at}: not ${councils} councils`);
+    if (run.capStats.emptyCells) bad(`${at}: ${run.capStats.emptyCells} empty cells, with people to place and nobody modelled`);
+    for (const { code, ...row } of run.areas) {
+      numbers(row, `${at}: ${code}`);
+      for (const k of ["predicted", "actual"]) if (Math.abs(sum(row[k]) - 100) > 0.05) bad(`${at}: the ${k} shares of ${code} do not add to 100`);
+      if (!near(sum(row.people.predicted), sum(row.people.actual)) || !near(sum(row.people.actual), row.total.counted)) bad(`${at}: the people of ${code} do not add up`);
+      if (run.capMode !== "none" && !near(row.total.projected, row.total.counted)) bad(`${at}: ${code} was not held to its population`);
+      if (!(row.total.projected > 0)) bad(`${at}: nobody projected in ${code}`);
+    }
+  }
+}
+
+/**
  * Scotland's back-test populations. 2001 and 2011 are moved to mid-year as one
- * pair. The 2021 mix scored against has itself been moved, two ways, and a council
- * that passes on one and fails on the other has not passed.
+ * pair. The 2021 mix scored against has itself been moved, two ways. The corrected one is
+ * scored; the plain one is worked out beside it. notes says what each move did: which ages
+ * were followed by age and which cells took the mix of the ages around them.
  */
 export function scotlandBackTestBase({ c2001, c2011, c2022, estimates2001, estimates2011, estimates2021, groups }) {
   const fit = moveCensusPair({ start: side(c2001, estimates2001, 2001), end: side(c2011, estimates2011, 2011), groups, ages: AGES });
   const line = moveCensusPair({ start: side(c2011, estimates2011, 2011), end: side(c2022, estimates2021, 2021), groups, ages: AGES });
   const plain = moveCensusToBase({ census: c2022.areas, estimates: estimates2021, groups, ages: AGES, shift: censusShift(midYear(2021), CENSUS_DAYS.S[2022]) });
-  return { start: fit.start, base: fit.end, actual: { corrected: line.end, plain: plain.areas } };
+  return { start: fit.start, base: fit.end, actual: { corrected: line.end, plain: plain.areas }, notes: { "2001 and 2011": fit.notes, "2011 and 2022, corrected": line.notes, "2022, plain": { borrowed: plain.borrowed, arrivalsAboveCount: plain.arrivalsAboveCount } } };
 }

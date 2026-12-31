@@ -12,7 +12,7 @@ node scripts/model/run_v81.mjs --nation northern-ireland --back-test
 
 The first checks the input files (`UK_NATION_INPUT_CONTRACT.md`) and writes nothing. The second makes a forecast. The third makes the one scored run. It refuses while the criteria note is marked as proposed, and it refuses to replace a scored run that is there already. Every output records the sha256 of every input. Without `--nation` the runner is the v8.1 run as before.
 
-**Scotland's scored run is locked** until `SCOTLAND_PRE_RUN_CHECKLIST.md` is marked as complete, with every item ticked and the sha256 of every input. The lock is checked before any file is read.
+**Scotland's scored run is locked** until `SCOTLAND_PRE_RUN_CHECKLIST.md` is marked as complete, with every item ticked and the sha256 of every input. The lock is checked before any file is read. `--comparisons` adds the two labelled comparisons, GM and a model with nothing fitted, in files of their own: see that note.
 
 `--horizon-check` reads a forecast that has been made and prints which years the rule proposed in `UK_HORIZON_RULE.md` would withhold. It writes nothing and changes nothing.
 
@@ -27,8 +27,8 @@ The first checks the input files (`UK_NATION_INPUT_CONTRACT.md`) and writes noth
 * Averages are compared with the printed limits before any rounding. A figure equal to its limit passes tests 1, 2 and 4. Test 3 needs a smaller miss than no change, so a level result fails.
 * For each group it prints how many councils would have a figure under the floor of 1,000 people, and the miss, lean and no-change miss in those alone. It does the same for the "all other groups" line. These are not tests: every council is scored, because the limits were made from every council.
 * Under the three tests it prints each group's miss in people and as a per cent of the group (added 31 December 2026, after Northern Ireland was scored). For councils it gives two: the net miss, as it would be in the nation's figure, and the councils' misses added up whichever way they go. Both hold the projected shares to the population counted, so an uncapped run's miss in the total is not mixed in. It is for reading only: no test, limit or pass mark uses it. It works from the shares it is given. A new run gives it unrounded shares. The Northern Ireland run file keeps them to two decimals, so applied to that file it can differ by a point from `NI_BACKTEST_RESULT.md`, whose people are from unrounded shares (corrected 31 December 2026).
-* The uncapped run is printed beside the capped one and is not the scored result.
-* Scotland is scored against two versions of its 2021 mix (`UK_CENSUS_INTERVAL.md`). It has to pass tests 1 to 3 on both, and a council is inside its range only if it is inside on both.
+* The uncapped run is printed beside the capped one and is not the scored result. For a nation scored on its councils it says "within" or "not within" the limit, never pass or fail.
+* Scotland is scored against two versions of its 2021 mix (`UK_CENSUS_INTERVAL.md`). The corrected one decides every test. The plain one is printed beside it, marked "not scored", and changes nothing.
 * If 2001 is held for the whole nation only, rule 5 is not met. The result is "not tested", whatever the figures are.
 
 ## White as a whole, for test 4

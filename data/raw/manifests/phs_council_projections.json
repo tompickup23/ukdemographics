@@ -1,0 +1,34 @@
+{
+  "dataset": "phs_council_projections",
+  "publisher": "Public Health Scotland (figures by National Records of Scotland)",
+  "cadence": "with each NRS subnational projection edition",
+  "landing": "https://www.opendata.nhs.scot/dataset/population-projections",
+  "licence": "Open Government Licence",
+  "note": "Council Area Projections, 2022-based, mid-2022 to mid-2047, by sex and single year of age to 90 and over: NRS Subnational Population Projections as republished by PHS. Read by scripts/model/lib/scotland-projections.mjs.",
+  "current": {
+    "ca_pop_proj_01102025.csv": {
+      "fileSha256": "7849648bdb4e7981d09ab91a17c77a0fc9ddeaa6fadaf2e732e2665f54748418",
+      "sizeBytes": 1124218,
+      "sourceUrl": "https://www.opendata.nhs.scot/dataset/9e00b589-817e-45e6-b615-46c935bbace0/resource/63d8e0b9-32e2-4847-9353-177f8d931c10/download/ca_pop_proj_01102025.csv",
+      "heldAt": "~/ukdemographics/data/raw/phs_council_projections"
+    }
+  },
+  "attempts": [
+    {
+      "url": "https://www.opendata.nhs.scot/dataset/9e00b589-817e-45e6-b615-46c935bbace0/resource/63d8e0b9-32e2-4847-9353-177f8d931c10/download/ca_pop_proj_01102025.csv",
+      "attempted_at": "2026-12-31T10:15:05.701Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "allowed",
+      "robots_txt": "User-agent: *\nDisallow: /dataset/rate/\nDisallow: /revision/\nDisallow: /dataset/*/history\nDisallow: /api/\nDisallow: /user/\nCrawl-Delay: 10\n\n",
+      "etag": "W/\"1759826165.43-1124218\"",
+      "last_modified": "Tue, 07 Oct 2025 08:36:05 GMT",
+      "content_type": "text/csv",
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "ca_pop_proj_01102025.csv",
+      "held_at": "~/ukdemographics/data/raw/phs_council_projections",
+      "blob_sha256": "7849648bdb4e7981d09ab91a17c77a0fc9ddeaa6fadaf2e732e2665f54748418",
+      "bytes": 1124218
+    }
+  ]
+}

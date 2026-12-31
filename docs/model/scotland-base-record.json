@@ -1,0 +1,833 @@
+{
+  "script": "scripts/model/build_scotland_base.mjs",
+  "note": "Written by the build after every check passed. The outputs are gitignored; this record is committed. Group figures by single year of age are fitted, not counted.",
+  "sources": [
+    {
+      "id": "nrs_census2022_uv201a",
+      "file": "data/raw/nrs_census_2022/uv201a_ca2019_csv_string_2026-12-31.csv",
+      "sha256": "1518a589d098a92d83c223ea84652368b401a0e398def176b54b368181e38a20",
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2022 - National Records of Scotland Table UV201a - Ethnic group (21) by sex by age (20) All people",
+      "table": "UV201a",
+      "edition": "Scotland's Census 2022"
+    },
+    {
+      "id": "nrs_census2022_uv102a",
+      "file": "data/raw/nrs_census_2022/uv102a_ca2019_csv_string_2026-12-31.csv",
+      "sha256": "1f67b1302171156ef9ee5fec9e3880e4a7ce6b0738857f1ec8bf5b4a3fed16be",
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2022 - National Records of Scotland Table UV102a - Age (single year) by sex All people",
+      "table": "UV102a",
+      "edition": "Scotland's Census 2022"
+    },
+    {
+      "id": "nrs_census2011_dc2101sc",
+      "file": "data/raw/nrs_census_2011/dc2101sc_ca2011_csv_string_2026-12-31.csv",
+      "sha256": "48824aee51832d65dd71277325e6c6da989b46c150ec949561a7570ebcd96dd3",
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2011 - National Records of Scotland Table DC2101SC - Ethnic group by sex by age All people",
+      "table": "DC2101SC",
+      "edition": "Scotland's Census 2011"
+    },
+    {
+      "id": "nrs_census2011_dc1117sc",
+      "file": "data/raw/nrs_census_2011/dc1117sc_ca2011_csv_string_2026-12-31.csv",
+      "sha256": "b41fe0f4d8fb211a6318ee4af27615b922f9f86686768049edd8b6dea40d2767",
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2011 - National Records of Scotland Table DC1117SC - Age by sex All people",
+      "table": "DC1117SC",
+      "edition": "Scotland's Census 2011"
+    },
+    {
+      "id": "nrs_census2001_s235",
+      "file": "data/raw/nrs_census_2001/s235_ca2001_csv_string_2026-12-31.csv",
+      "sha256": "8f60df8105186eb181b28f282f56efb4f4f5bed5fdbd8ed6db49e0d7c6a033b6",
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2001 - National Records of Scotland Table S235 - Sex and age by ethnic group All people",
+      "table": "S235",
+      "edition": "Scotland's Census 2001"
+    },
+    {
+      "id": "nrs_census2001_s201",
+      "file": "data/raw/nrs_census_2001/s201_ca2001_csv_string_2026-12-31.csv",
+      "sha256": "7a12128257dc7847f9b1e17c4e7dc8cb6212703f4a00592a7414be018c0fede4",
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2001 - National Records of Scotland Table S201 Sex and age by ethnic group All People",
+      "table": "S201",
+      "edition": "Scotland's Census 2001"
+    },
+    {
+      "id": "phs_council_estimates_2025",
+      "file": "data/raw/phs_council_estimates/ca2019_pop_est_20072026.csv",
+      "sha256": "5f20f82f5e44f29785ce04198a2ff09ae86f2176adfcec39fa907d3f69782718",
+      "publisher": "Public Health Scotland (figures by National Records of Scotland)",
+      "title": "Population Estimates, Council Area (2019) Population Estimates: NRS mid-year estimates, mid-1981 to mid-2025, by council area, sex and single year of age",
+      "table": "Council Area (2019) Population Estimates",
+      "edition": "File ca2019_pop_est_20072026.csv"
+    }
+  ],
+  "outputs": {
+    "forecast/groups.json": {
+      "sha256": "b1f3f11d7053c3ada4b49781801c83ec76cf0a44ab520395967b648498e55f44",
+      "bytes": 3903
+    },
+    "forecast/census_2011.json": {
+      "sha256": "e55c68f88ca9d1a636333e1c3585010533242880fbc7fccc37c469b975cefa8f",
+      "bytes": 1730440
+    },
+    "forecast/census_2022.json": {
+      "sha256": "702f41a8610653c4c3c5fc676f155fbec5eed3b6cfae2389f7ce4ab21ce28700",
+      "bytes": 1786591
+    },
+    "backtest/groups.json": {
+      "sha256": "b814ca9435930d6aab2cab016e82f94d079c388fec25e5b50ef3d3a9be4f63dd",
+      "bytes": 4334
+    },
+    "backtest/census_2001.json": {
+      "sha256": "c804c99a050ccabfd70240f8289f08f1fb1baec6b4f9a66318c34b7dbc8a8283",
+      "bytes": 1422022
+    },
+    "backtest/census_2011.json": {
+      "sha256": "a6daf9bbb762c35051acb4a56d45c09cb92e5823080d8e73c41a023affaab66b",
+      "bytes": 1510449
+    },
+    "backtest/census_2022.json": {
+      "sha256": "5e1de8045c8a22799b9fb389e3a741ee9affc3613fb67847e71ec95053c0bcaa",
+      "bytes": 1541914
+    }
+  },
+  "tableChecks": {
+    "uv201a": {
+      "totalsChecked": 27552,
+      "largestStep": 22,
+      "largestFinest": 83,
+      "steps": {
+        "sex": {
+          "checked": 18144,
+          "equal": 12174,
+          "largest": 11,
+          "at": "S12000036|T|65-69|ARB"
+        },
+        "age": {
+          "checked": 2592,
+          "equal": 359,
+          "largest": 22,
+          "at": "S12000045|T|T|WIR"
+        },
+        "ethnic": {
+          "checked": 2016,
+          "equal": 239,
+          "largest": 16,
+          "at": "S12000036|T|55-59|T"
+        },
+        "section": {
+          "checked": 10080,
+          "equal": 5566,
+          "largest": 14,
+          "at": "S12000026|T|T|=White: Total"
+        }
+      },
+      "finest": {
+        "checked": 27552,
+        "equal": 14659,
+        "largest": 83,
+        "at": "S12000021|T|T|T"
+      },
+      "tolerance": {
+        "step": 22,
+        "finest": 83
+      },
+      "totalRowsFor": [
+        "sex",
+        "age",
+        "ethnic"
+      ]
+    },
+    "uv102a": {
+      "totalsChecked": 2848,
+      "largestStep": 39,
+      "largestFinest": 48,
+      "steps": {
+        "sex": {
+          "checked": 2784,
+          "equal": 1674,
+          "largest": 9,
+          "at": "S12000047|T|84-84|all"
+        },
+        "age": {
+          "checked": 96,
+          "equal": 5,
+          "largest": 39,
+          "at": "S12000036|M|T|all"
+        }
+      },
+      "finest": {
+        "checked": 2848,
+        "equal": 1655,
+        "largest": 48,
+        "at": "S12000036|T|T|all"
+      },
+      "tolerance": {
+        "step": 39,
+        "finest": 48
+      },
+      "totalRowsFor": [
+        "sex",
+        "age"
+      ]
+    },
+    "dc2101sc": {
+      "totalsChecked": 26080,
+      "largestStep": 0,
+      "largestFinest": 0,
+      "steps": {
+        "sex": {
+          "checked": 16800,
+          "equal": 16800,
+          "largest": 0,
+          "at": null
+        },
+        "age": {
+          "checked": 2400,
+          "equal": 2400,
+          "largest": 0,
+          "at": null
+        },
+        "ethnic": {
+          "checked": 2016,
+          "equal": 2016,
+          "largest": 0,
+          "at": null
+        },
+        "section": {
+          "checked": 10080,
+          "equal": 10080,
+          "largest": 0,
+          "at": null
+        }
+      },
+      "finest": {
+        "checked": 26080,
+        "equal": 26080,
+        "largest": 0,
+        "at": null
+      },
+      "tolerance": {
+        "step": 0,
+        "finest": 0
+      },
+      "totalRowsFor": [
+        "sex",
+        "age",
+        "ethnic"
+      ]
+    },
+    "dc1117sc": {
+      "totalsChecked": 2912,
+      "largestStep": 0,
+      "largestFinest": 0,
+      "steps": {
+        "sex": {
+          "checked": 2848,
+          "equal": 2848,
+          "largest": 0,
+          "at": null
+        },
+        "age": {
+          "checked": 96,
+          "equal": 96,
+          "largest": 0,
+          "at": null
+        }
+      },
+      "finest": {
+        "checked": 2912,
+        "equal": 2912,
+        "largest": 0,
+        "at": null
+      },
+      "tolerance": {
+        "step": 0,
+        "finest": 0
+      },
+      "totalRowsFor": [
+        "sex",
+        "age"
+      ]
+    },
+    "s235": {
+      "totalsChecked": 13952,
+      "largestStep": 0,
+      "largestFinest": 0,
+      "steps": {
+        "sex": {
+          "checked": 11520,
+          "equal": 11520,
+          "largest": 0,
+          "at": null
+        },
+        "age": {
+          "checked": 1440,
+          "equal": 1440,
+          "largest": 0,
+          "at": null
+        },
+        "ethnic": {
+          "checked": 2304,
+          "equal": 2304,
+          "largest": 0,
+          "at": null
+        }
+      },
+      "finest": {
+        "checked": 13952,
+        "equal": 13952,
+        "largest": 0,
+        "at": null
+      },
+      "tolerance": {
+        "step": 0,
+        "finest": 0
+      },
+      "totalRowsFor": [
+        "sex",
+        "age",
+        "ethnic"
+      ]
+    },
+    "s201": {
+      "totalsChecked": 6464,
+      "largestStep": 0,
+      "largestFinest": 0,
+      "steps": {
+        "sex": {
+          "checked": 4608,
+          "equal": 4608,
+          "largest": 0,
+          "at": null
+        },
+        "age": {
+          "checked": 576,
+          "equal": 576,
+          "largest": 0,
+          "at": null
+        },
+        "ethnic": {
+          "checked": 2304,
+          "equal": 2304,
+          "largest": 0,
+          "at": null
+        }
+      },
+      "finest": {
+        "checked": 6464,
+        "equal": 6464,
+        "largest": 0,
+        "at": null
+      },
+      "tolerance": {
+        "step": 0,
+        "finest": 0
+      },
+      "totalRowsFor": [
+        "sex",
+        "age",
+        "ethnic"
+      ]
+    }
+  },
+  "s201AgainstS235": {
+    "checked": 7360,
+    "equal": 7360,
+    "largest": 0,
+    "at": null
+  },
+  "fitChecks": {
+    "2001": {
+      "groupsAgainstEveryone": {
+        "cells": 1472,
+        "equal": 1472,
+        "largestGap": 0,
+        "at": null,
+        "limit": 0
+      },
+      "largestAgeGapAfterFit": 1.8189894035458565e-12
+    },
+    "2011": {
+      "groupsAgainstEveryone": {
+        "cells": 1280,
+        "equal": 1280,
+        "largestGap": 0,
+        "at": null,
+        "limit": 0
+      },
+      "largestAgeGapAfterFit": 1.8189894035458565e-12
+    },
+    "2022": {
+      "groupsAgainstEveryone": {
+        "cells": 1280,
+        "equal": 136,
+        "largestGap": 19,
+        "at": "2022 S12000019: M aged 45 to 49",
+        "limit": 19
+      },
+      "largestAgeGapAfterFit": 1.8189894035458565e-12
+    }
+  },
+  "finishedFiles": {
+    "forecast 2011": {
+      "councils": 32,
+      "ageCells": 5824,
+      "largestAgeGap": 1.8189894035458565e-12,
+      "bandCells": 17920,
+      "largestBandGap": 3.637978807091713e-12
+    },
+    "forecast 2022": {
+      "councils": 32,
+      "ageCells": 5824,
+      "largestAgeGap": 2.7284841053187847e-12,
+      "bandCells": 17920,
+      "largestBandGap": 3.637978807091713e-12
+    },
+    "backtest 2001": {
+      "councils": 32,
+      "ageCells": 5824,
+      "largestAgeGap": 2.7284841053187847e-12,
+      "bandCells": 17664,
+      "largestBandGap": 1.8189894035458565e-12
+    },
+    "backtest 2011": {
+      "councils": 32,
+      "ageCells": 5824,
+      "largestAgeGap": 2.7284841053187847e-12,
+      "bandCells": 15360,
+      "largestBandGap": 3.637978807091713e-12
+    },
+    "backtest 2022": {
+      "councils": 32,
+      "ageCells": 5824,
+      "largestAgeGap": 2.7284841053187847e-12,
+      "bandCells": 15360,
+      "largestBandGap": 3.637978807091713e-12
+    }
+  },
+  "fittedGroupTotalsAgainstUv201a": {
+    "compared": 672,
+    "largestInPersons": {
+      "council": "S12000021",
+      "category": "WSC",
+      "base": 118713.5,
+      "printed": 118785,
+      "gap": 71.5,
+      "points": 0.054
+    },
+    "largestInPointsOfTheCouncil": {
+      "council": "S12000027",
+      "category": "WSC",
+      "base": 18112,
+      "printed": 18127,
+      "gap": 15,
+      "points": 0.065
+    }
+  },
+  "councilNamesAsPrinted": {
+    "2001": {
+      "S12000005": "Clackmannanshire",
+      "S12000006": "Dumfries & Galloway",
+      "S12000008": "East Ayrshire",
+      "S12000010": "East Lothian",
+      "S12000011": "East Renfrewshire",
+      "S12000013": "Eilean Siar",
+      "S12000014": "Falkirk",
+      "S12000017": "Highland",
+      "S12000018": "Inverclyde",
+      "S12000019": "Midlothian",
+      "S12000020": "Moray",
+      "S12000021": "North Ayrshire",
+      "S12000023": "Orkney Islands",
+      "S12000026": "Scottish Borders",
+      "S12000027": "Shetland Islands",
+      "S12000028": "South Ayrshire",
+      "S12000029": "South Lanarkshire",
+      "S12000030": "Stirling",
+      "S12000033": "Aberdeen City",
+      "S12000034": "Aberdeenshire",
+      "S12000035": "Argyll & Bute",
+      "S12000036": "Edinburgh, City of",
+      "S12000038": "Renfrewshire",
+      "S12000039": "West Dunbartonshire",
+      "S12000040": "West Lothian",
+      "S12000041": "Angus",
+      "S12000042": "Dundee City",
+      "S12000045": "East Dunbartonshire",
+      "S12000047": "Fife",
+      "S12000048": "Perth & Kinross",
+      "S12000049": "Glasgow City",
+      "S12000050": "North Lanarkshire"
+    },
+    "2011": {
+      "S12000005": "Clackmannanshire",
+      "S12000006": "Dumfries & Galloway",
+      "S12000008": "East Ayrshire",
+      "S12000010": "East Lothian",
+      "S12000011": "East Renfrewshire",
+      "S12000013": "Eilean Siar",
+      "S12000014": "Falkirk",
+      "S12000017": "Highland",
+      "S12000018": "Inverclyde",
+      "S12000019": "Midlothian",
+      "S12000020": "Moray",
+      "S12000021": "North Ayrshire",
+      "S12000023": "Orkney Islands",
+      "S12000026": "Scottish Borders",
+      "S12000027": "Shetland Islands",
+      "S12000028": "South Ayrshire",
+      "S12000029": "South Lanarkshire",
+      "S12000030": "Stirling",
+      "S12000033": "Aberdeen City",
+      "S12000034": "Aberdeenshire",
+      "S12000035": "Argyll & Bute",
+      "S12000036": "Edinburgh, City of",
+      "S12000038": "Renfrewshire",
+      "S12000039": "West Dunbartonshire",
+      "S12000040": "West Lothian",
+      "S12000041": "Angus",
+      "S12000042": "Dundee City",
+      "S12000045": "East Dunbartonshire",
+      "S12000047": "Fife",
+      "S12000048": "Perth & Kinross",
+      "S12000049": "Glasgow City",
+      "S12000050": "North Lanarkshire"
+    },
+    "2022": {
+      "S12000005": "Clackmannanshire",
+      "S12000006": "Dumfries and Galloway",
+      "S12000008": "East Ayrshire",
+      "S12000010": "East Lothian",
+      "S12000011": "East Renfrewshire",
+      "S12000013": "Na h-Eileanan Siar",
+      "S12000014": "Falkirk",
+      "S12000017": "Highland",
+      "S12000018": "Inverclyde",
+      "S12000019": "Midlothian",
+      "S12000020": "Moray",
+      "S12000021": "North Ayrshire",
+      "S12000023": "Orkney Islands",
+      "S12000026": "Scottish Borders",
+      "S12000027": "Shetland Islands",
+      "S12000028": "South Ayrshire",
+      "S12000029": "South Lanarkshire",
+      "S12000030": "Stirling",
+      "S12000033": "Aberdeen City",
+      "S12000034": "Aberdeenshire",
+      "S12000035": "Argyll and Bute",
+      "S12000036": "City of Edinburgh",
+      "S12000038": "Renfrewshire",
+      "S12000039": "West Dunbartonshire",
+      "S12000040": "West Lothian",
+      "S12000041": "Angus",
+      "S12000042": "Dundee City",
+      "S12000045": "East Dunbartonshire",
+      "S12000047": "Fife",
+      "S12000048": "Perth and Kinross",
+      "S12000049": "Glasgow City",
+      "S12000050": "North Lanarkshire"
+    }
+  },
+  "councilTotals2001AgainstMid2001": {
+    "S12000005": {
+      "name": "Clackmannanshire",
+      "census": 48077,
+      "midYear": 48070,
+      "difference": -7,
+      "percent": -0.01
+    },
+    "S12000006": {
+      "name": "Dumfries & Galloway",
+      "census": 147765,
+      "midYear": 147780,
+      "difference": 15,
+      "percent": 0.01
+    },
+    "S12000008": {
+      "name": "East Ayrshire",
+      "census": 120235,
+      "midYear": 120310,
+      "difference": 75,
+      "percent": 0.06
+    },
+    "S12000010": {
+      "name": "East Lothian",
+      "census": 90088,
+      "midYear": 90180,
+      "difference": 92,
+      "percent": 0.1
+    },
+    "S12000011": {
+      "name": "East Renfrewshire",
+      "census": 89311,
+      "midYear": 89410,
+      "difference": 99,
+      "percent": 0.11
+    },
+    "S12000013": {
+      "name": "Eilean Siar",
+      "census": 26502,
+      "midYear": 26450,
+      "difference": -52,
+      "percent": -0.2
+    },
+    "S12000014": {
+      "name": "Falkirk",
+      "census": 145191,
+      "midYear": 145270,
+      "difference": 79,
+      "percent": 0.05
+    },
+    "S12000017": {
+      "name": "Highland",
+      "census": 208914,
+      "midYear": 208920,
+      "difference": 6,
+      "percent": 0
+    },
+    "S12000018": {
+      "name": "Inverclyde",
+      "census": 84203,
+      "midYear": 84150,
+      "difference": -53,
+      "percent": -0.06
+    },
+    "S12000019": {
+      "name": "Midlothian",
+      "census": 80941,
+      "midYear": 80950,
+      "difference": 9,
+      "percent": 0.01
+    },
+    "S12000020": {
+      "name": "Moray",
+      "census": 86940,
+      "midYear": 87000,
+      "difference": 60,
+      "percent": 0.07
+    },
+    "S12000021": {
+      "name": "North Ayrshire",
+      "census": 135817,
+      "midYear": 135820,
+      "difference": 3,
+      "percent": 0
+    },
+    "S12000023": {
+      "name": "Orkney Islands",
+      "census": 19245,
+      "midYear": 19220,
+      "difference": -25,
+      "percent": -0.13
+    },
+    "S12000026": {
+      "name": "Scottish Borders",
+      "census": 106764,
+      "midYear": 106950,
+      "difference": 186,
+      "percent": 0.17
+    },
+    "S12000027": {
+      "name": "Shetland Islands",
+      "census": 21988,
+      "midYear": 21960,
+      "difference": -28,
+      "percent": -0.13
+    },
+    "S12000028": {
+      "name": "South Ayrshire",
+      "census": 112097,
+      "midYear": 112160,
+      "difference": 63,
+      "percent": 0.06
+    },
+    "S12000029": {
+      "name": "South Lanarkshire",
+      "census": 302216,
+      "midYear": 302340,
+      "difference": 124,
+      "percent": 0.04
+    },
+    "S12000030": {
+      "name": "Stirling",
+      "census": 86212,
+      "midYear": 86200,
+      "difference": -12,
+      "percent": -0.01
+    },
+    "S12000033": {
+      "name": "Aberdeen City",
+      "census": 212125,
+      "midYear": 211910,
+      "difference": -215,
+      "percent": -0.1
+    },
+    "S12000034": {
+      "name": "Aberdeenshire",
+      "census": 226871,
+      "midYear": 226940,
+      "difference": 69,
+      "percent": 0.03
+    },
+    "S12000035": {
+      "name": "Argyll & Bute",
+      "census": 91306,
+      "midYear": 91300,
+      "difference": -6,
+      "percent": -0.01
+    },
+    "S12000036": {
+      "name": "Edinburgh, City of",
+      "census": 448624,
+      "midYear": 449020,
+      "difference": 396,
+      "percent": 0.09
+    },
+    "S12000038": {
+      "name": "Renfrewshire",
+      "census": 172867,
+      "midYear": 172850,
+      "difference": -17,
+      "percent": -0.01
+    },
+    "S12000039": {
+      "name": "West Dunbartonshire",
+      "census": 93378,
+      "midYear": 93320,
+      "difference": -58,
+      "percent": -0.06
+    },
+    "S12000040": {
+      "name": "West Lothian",
+      "census": 158714,
+      "midYear": 159030,
+      "difference": 316,
+      "percent": 0.2
+    },
+    "S12000041": {
+      "name": "Angus",
+      "census": 108400,
+      "midYear": 108370,
+      "difference": -30,
+      "percent": -0.03
+    },
+    "S12000042": {
+      "name": "Dundee City",
+      "census": 145663,
+      "midYear": 145460,
+      "difference": -203,
+      "percent": -0.14
+    },
+    "S12000045": {
+      "name": "East Dunbartonshire",
+      "census": 108243,
+      "midYear": 108250,
+      "difference": 7,
+      "percent": 0.01
+    },
+    "S12000047": {
+      "name": "Fife",
+      "census": 349429,
+      "midYear": 349770,
+      "difference": 341,
+      "percent": 0.1
+    },
+    "S12000048": {
+      "name": "Perth & Kinross",
+      "census": 134949,
+      "midYear": 134950,
+      "difference": 1,
+      "percent": 0
+    },
+    "S12000049": {
+      "name": "Glasgow City",
+      "census": 577869,
+      "midYear": 578710,
+      "difference": 841,
+      "percent": 0.15
+    },
+    "S12000050": {
+      "name": "North Lanarkshire",
+      "census": 321067,
+      "midYear": 321180,
+      "difference": 113,
+      "percent": 0.04
+    }
+  },
+  "personsByPrintedCategory": {
+    "2001": {
+      "White Scottish": 4459071,
+      "Other white British": 373685,
+      "White Irish": 49428,
+      "Other White": 78150,
+      "Indian": 15037,
+      "Pakistani": 31793,
+      "Bangladeshi": 1981,
+      "Other South Asian": 6196,
+      "Chinese": 16310,
+      "Caribbean": 1778,
+      "African": 5118,
+      "Black Scottish or other Black": 1129,
+      "Any Mixed Background": 12764,
+      "Other Ethnic Group": 9571
+    },
+    "2011": {
+      "White: Scottish": 4445678,
+      "White: Other British": 417109,
+      "White: Irish": 54090,
+      "White: Gypsy/Traveller": 4212,
+      "White: Polish": 61201,
+      "White: Other White": 102117,
+      "Mixed or multiple ethnic groups": 19815,
+      "Asian, Asian Scottish or Asian British: Pakistani, Pakistani Scottish or Pakistani British": 49381,
+      "Asian, Asian Scottish or Asian British: Indian, Indian Scottish or Indian British": 32706,
+      "Asian, Asian Scottish or Asian British: Bangladeshi, Bangladeshi Scottish or Bangladeshi British": 3788,
+      "Asian, Asian Scottish or Asian British: Chinese, Chinese Scottish or Chinese British": 33706,
+      "Asian, Asian Scottish or Asian British: Other Asian": 21097,
+      "African: African, African Scottish or African British": 29186,
+      "African: Other African": 452,
+      "Caribbean or Black: Caribbean, Caribbean Scottish or Caribbean British": 3430,
+      "Caribbean or Black: Black, Black Scottish or Black British": 2380,
+      "Caribbean or Black: Other Caribbean or Black": 730,
+      "Other ethnic groups: Arab, Arab Scottish or Arab British": 9366,
+      "Other ethnic groups: Other ethnic group": 4959
+    },
+    "2022": {
+      "White: White Scottish": 4226955,
+      "White: Other White British": 510358,
+      "White: White Irish": 56882,
+      "White: Gypsy/ Traveller": 3349,
+      "White: White Polish": 90737,
+      "White: Roma": 3223,
+      "White: Showperson": 1692,
+      "White: Other White": 158686,
+      "Mixed or multiple ethnic group": 60899,
+      "Asian, Asian Scottish or Asian British: Pakistani, Pakistani Scottish or Pakistani British": 72880,
+      "Asian, Asian Scottish or Asian British: Indian, Indian Scottish or Indian British": 52948,
+      "Asian, Asian Scottish or Asian British: Bangladeshi, Bangladeshi Scottish or Bangladeshi British": 6941,
+      "Asian, Asian Scottish or Asian British: Chinese, Chinese Scottish or Chinese British": 47071,
+      "Asian, Asian Scottish or Asian British: Other Asian": 32187,
+      "African: African, African Scottish or African British": 5902,
+      "African: Other African": 52739,
+      "Caribbean or Black: Caribbean, Caribbean Scottish or Caribbean British": 2215,
+      "Caribbean or Black: Black, Black Scottish or Black British": 552,
+      "Caribbean or Black: Other Caribbean or Black": 4013,
+      "Other ethnic groups: Arab, Arab Scottish or Arab British": 22311,
+      "Other ethnic groups: Other ethnic group": 27311
+    }
+  },
+  "councilsUnderTheFloorByBroadGroup2022": {
+    "white_british": 0,
+    "white_other": 3,
+    "mixed": 15,
+    "asian": 8,
+    "black": 22,
+    "other": 22
+  }
+}

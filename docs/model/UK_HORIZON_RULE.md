@@ -1,5 +1,7 @@
 # How far ahead a figure may be shown: one rule for every nation
 
+**Superseded as a recommendation on 31 December 2026 by `UK_HORIZON_DESIGN.md`,** which Tom adopted on 31 December 2026. This first rule was not adopted. This note is kept for its evidence and as the record of the first proposal.
+
 **Status: proposed, not approved.** Written on 31 December 2026, before any back-test or forecast of Scotland had been run. Nothing in the site or the runner uses it. `--horizon-check` prints what it would withhold and changes nothing.
 
 **It was written after Northern Ireland's forecast had been seen** (`NI_FORECAST_REVIEW.md`), and because of it. So for Northern Ireland it is not a blind rule. For Scotland it is, if it is settled before Scotland is run.

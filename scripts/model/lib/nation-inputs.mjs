@@ -180,6 +180,30 @@ export function checkEstimates2001(doc, councils) {
   return out;
 }
 
+/**
+ * How far a Scottish census may be from the mid-year estimate for the same council and
+ * sex, in per cent: the total, and the ages (the differences at each single year added up
+ * whichever way they go). Set from the files held on 31 December 2026, where the largest
+ * are 3.89 (Argyll and Bute, males, 2022: 2.28 for both sexes together) and 6.38 (Shetland
+ * Islands, females, 2022). The total alone does not find two councils of one size that have
+ * changed places. The ages do: with any two councils, or the sexes of any one council,
+ * swapped in those files the larger of these gaps is never under 6.87.
+ */
+export const ESTIMATE_GAPS = Object.freeze({ total: 4, ages: 6.5 });
+
+/** Census totals held against the estimates of the same year, by council and sex. */
+export function checkAgainstEstimates(doc, estimates, limits = ESTIMATE_GAPS) {
+  const out = [];
+  for (const [c, area] of Object.entries(doc.areas ?? {})) for (const s of SEXES) {
+    const est = estimates[c]?.[s];
+    if (!est) { out.push(`${c} ${s}: no estimate to hold it against`); continue; }
+    const counted = AGES.map((a) => Object.values(area).reduce((t, g) => t + (g[s]?.[a] ?? 0), 0)), size = est.reduce((a, b) => a + b, 0);
+    const total = (100 * Math.abs(counted.reduce((a, b) => a + b, 0) - size)) / size, ages = (100 * counted.reduce((t, v, a) => t + Math.abs(v - est[a]), 0)) / size;
+    if (!(total <= limits.total) || !(ages <= limits.ages)) out.push(`${c} ${s}: ${total.toFixed(2)} per cent from the ${doc.year} estimate in total and ${ages.toFixed(2)} by age, over ${limits.total} or ${limits.ages}. Are two councils, or the sexes, the wrong way round?`);
+  }
+  return out;
+}
+
 const load = (file) => JSON.parse(readFileSync(file, "utf8"));
 
 /**
@@ -207,6 +231,7 @@ export function readStage(id, stage, { root, estimates = load(ESTIMATES) } = {})
   const codes = docs.groups?.groups?.map((g) => g.code) ?? [];
   for (const y of years) read(y, p[y], (d) => checkCensus(d, id, y, codes, councils, names));
   if (p.estimates2001) read("estimates2001", p.estimates2001, (d) => checkEstimates2001(d, councils));
+  if (id === "scotland" && !problems.length) for (const y of years) problems.push(...checkAgainstEstimates(docs[y], y === 2001 ? docs.estimates2001.areas : estimatesFor(id, estimates, y)).map((m) => `${p[y]}: ${m}`));
   return { problems, docs, files, councils };
 }
 

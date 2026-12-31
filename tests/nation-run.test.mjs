@@ -4,13 +4,13 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { NORTHERN_IRELAND, SCOTLAND, ENGLAND_AND_WALES } from "../scripts/model/lib/nation-config.mjs";
-import { AGES, checkCensus, checkEstimates2001, checkGroups, councilsOf, estimatesFor, nationPaths, readStage } from "../scripts/model/lib/nation-inputs.mjs";
+import { AGES, checkAgainstEstimates, checkCensus, checkEstimates2001, checkGroups, councilsOf, estimatesFor, nationPaths, readStage } from "../scripts/model/lib/nation-inputs.mjs";
 import { asOneArea, backTest, controlAsOneArea, controlReader, forecast, forecastBase, forecastFigures, nationControlTotals, scotlandBackTestBase } from "../scripts/model/lib/nation-run.mjs";
 import { criteriaApproved, PUBLISHED_SETTINGS } from "../scripts/model/run_nation.mjs";
-import { successors2011 } from "../scripts/model/lib/geography.mjs";
 import { scoreBackTest } from "../scripts/model/lib/backtest-score.mjs";
 import { ONE_AREA_LIMITS } from "../scripts/model/lib/one-area-score.mjs";
 import { mulberry32 } from "../scripts/model/lib/error-bands.mjs";
+import { G16, groupList, haveHeld, load } from "./held-census.mjs";
 
 const SEXES = ["M", "F"];
 const SHA = "0".repeat(64);
@@ -93,6 +93,21 @@ describe("2001 on councils", () => {
     expect(check(doc({ printedAreas: printed(SCOT).printedAreas.slice(1) }))[0]).toMatch(/no printed area for Clackmannanshire/);
     expect(check(doc({ printedAreas: undefined, geography: "" }))).toHaveLength(2);
     expect(checkEstimates2001({ year: 2001, areas: { S12000015: {} } }, []).join()).toMatch(/S12000015/);
+  });
+});
+
+describe("a census held against the estimates", () => {
+  const one = (n, tilt) => AGES.map((a) => n * (1 + tilt * (a / 90 - 0.5)));
+  const est = { A: { M: one(100, 0.4), F: one(104, -0.4) }, B: { M: one(101, -0.4), F: one(105, 0.4) } };
+  const counted = (from, k = 1) => ({ BIG: Object.fromEntries(SEXES.map((s) => [s, Object.fromEntries(AGES.map((a) => [a, k * from[s][a]]))])) });
+  const check = (areas) => checkAgainstEstimates({ year: 2022, areas }, est);
+  it("passes one near its estimate, and finds swapped councils, swapped sexes and a wrong size", () => {
+    expect(check({ A: counted(est.A, 0.97), B: counted(est.B) })).toEqual([]);
+    expect(check({ A: counted(est.A, 0.95), B: counted(est.B) })).toHaveLength(2);
+    // The two are of nearly one size, so their totals are close and only the ages tell them apart.
+    expect(check({ A: counted(est.B), B: counted(est.A) })).toHaveLength(4);
+    expect(check({ A: counted({ M: est.A.F, F: est.A.M }), B: counted(est.B) })[0]).toMatch(/wrong way round/);
+    expect(check({ C: counted(est.A) })[0]).toMatch(/no estimate/);
   });
 });
 
@@ -204,6 +219,7 @@ describe("the back-test on invented councils", () => {
       estimates2001: e(2011), estimates2011: e(2011), estimates2021: e(2021), groups: CODES,
     });
     expect(Object.keys(b.actual)).toEqual(["corrected", "plain"]);
+    expect(b.notes["2011 and 2022, corrected"].followAge).toBeInstanceOf(Array);
     const share = (v) => backTest({ nation: SCOTLAND, start: b.start, base: b.base, actual: b.actual[v], groupList, settings, capMode: "age-sex" }).areas[0].actual.black;
     // The group is growing, so the mix carried back along the line to 2021 is the smaller one.
     expect(share("corrected")).toBeLessThan(share("plain"));
@@ -242,6 +258,8 @@ describe("the command", () => {
     expect(run("northern-ireland", "--with-stochastic").out).toMatch(/unknown argument/);
     expect(criteriaApproved("**Status: proposed, not approved.** Every limit")).toBe(false);
     expect(criteriaApproved("**Status: approved.**")).toBe(true);
+    expect(criteriaApproved(readFileSync("docs/model/UK_BACKTEST_CRITERIA.md", "utf8"))).toBe(true);
+    for (const bad of ["", "**Status: withdrawn.**", "**Status: approved.**\n**Status: open.**"]) expect(criteriaApproved(bad)).toBe(false);
   });
 
   it("makes no scored run of Northern Ireland: the proposal is not approved, or these are not its files", () => {
@@ -270,50 +288,7 @@ describe("the command", () => {
  * every council's error then has to equal the one validate_out_of_sample.mjs wrote.
  * Needs the held inputs and a v8.1 run, so it is skipped without them (CI).
  */
-const HELD = {
-  st101: "data/raw/census_2001_ethnicity_age/st101_ethnicity_sex_age_la.csv",
-  dc2101: "data/raw/census_2011_ethnicity_age/dc2101ew_ethnicity_sex_age_la.csv",
-  base: "data/model/v81/inputs/base_single_year_2021_v81.json",
-  oos: "data/model/v81/raw/out-of-sample.json",
-};
-describe.skipIf(!Object.values(HELD).every((f) => existsSync(f)))("England and Wales through the nation path", () => {
-  const BROAD = { WBI: "white_british", WIR: "white_other", WHO: "white_other", MWC: "mixed", MWF: "mixed", MWA: "mixed", MOM: "mixed", IND: "asian", PAK: "asian", BAN: "asian", OAS: "asian", CHI: "asian", BCA: "black", BAF: "black", OBL: "black", OTH: "other" };
-  const G16 = Object.keys(BROAD), groupList = G16.map((code) => ({ code, broad: BROAD[code] }));
-  const E01 = [, "WBI", "WIR", "WHO", "MWC", "MWF", "MWA", "MOM", "IND", "PAK", "BAN", "OAS", "BCA", "BAF", "OBL", "CHI", "OTH"];
-  const E11 = { 2: "WBI", 3: "WIR", 4: "WHO", 5: "WHO", 7: "MWC", 8: "MWF", 9: "MWA", 10: "MOM", 12: "IND", 13: "PAK", 14: "BAN", 15: "CHI", 16: "OAS", 18: "BAF", 19: "BCA", 20: "OBL", 22: "OTH", 23: "OTH" };
-  const STARTS = [0, 5, 8, 10, 15, 16, 18, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 91];
-  const FIVE = [0.19, 0.2, 0.22, 0.2, 0.19], INFANT = [0.22, 0.21, 0.2, 0.19, 0.18];
-  const empty = () => Object.fromEntries(G16.map((g) => [g, Object.fromEntries(SEXES.map((s) => [s, Object.fromEntries([...AGES.map((a) => [a, 0]), ["total", 0]])]))]));
-  const add = (r, a, v) => { r[a] += v; r.total += v; };
-  function read(file, eth, lastBand) {
-    const areas = {};
-    for (const line of readFileSync(file, "utf8").split("\n").slice(1)) {
-      const f = line.match(/("[^"]*"|[^,]*)(,|$)/g)?.map((x) => x.replace(/,$/, "").replace(/^"|"$/g, "").trim());
-      if (!f || !/^[EW]/.test(f[0]) || !eth[Number(f[2])] || !(Number(f[6]) >= 1 && Number(f[6]) <= lastBand)) continue;
-      const b = Number(f[6]), lo = STARTS[b - 1], hi = b === lastBand ? 90 : STARTS[b] - 1, width = hi - lo + 1;
-      const r = (areas[f[0]] ??= empty())[eth[Number(f[2])]][f[4] === "1" ? "M" : "F"];
-      for (let k = 0; k < width; k++) add(r, lo + k, Number(f[8]) * (width === 5 ? (lo ? FIVE : INFANT)[k] : 1 / width));
-    }
-    for (const [succ, preds] of Object.entries(successors2011())) {
-      if (areas[succ] || !preds.length || preds.some((p) => !areas[p])) continue;
-      areas[succ] = empty();
-      for (const p of preds) for (const g of G16) for (const s of SEXES) for (const a of AGES) add(areas[succ][g][s], a, areas[p][g][s][a]);
-    }
-    return areas;
-  }
-  const load = () => {
-    const oos = JSON.parse(readFileSync(HELD.oos, "utf8")), codes = oos.areas.map((r) => r.code);
-    const pick = (areas) => Object.fromEntries(codes.map((c) => [c, areas[c]]));
-    const b = JSON.parse(readFileSync(HELD.base, "utf8")).areas;
-    const to16 = { ...Object.fromEntries(G16.map((g) => [g, g])), WGT: "WHO", WRO: "WHO", ARB: "OTH", OOT: "OTH" };
-    const actual = Object.fromEntries(codes.map((c) => {
-      const out = empty();
-      for (const [g, by] of Object.entries(b[c])) if (to16[g]) for (const s of SEXES) { for (const a of AGES) out[to16[g]][s][a] += Number(by[s][a]) || 0; out[to16[g]][s].total += by[s].total; }
-      return [c, out];
-    }));
-    return { oos, start: pick(read(HELD.st101, E01, 22)), base: pick(read(HELD.dc2101, E11, 21)), actual };
-  };
-
+describe.skipIf(!haveHeld)("England and Wales through the nation path", () => {
   it("gives all 318 councils the published errors, and the scorer the published behaviour", () => {
     const { oos, start, base, actual } = load();
     const run = backTest({ nation: ENGLAND_AND_WALES, start, base, actual, groupList, settings: PUBLISHED_SETTINGS, capMode: "age-sex" });
