@@ -96,7 +96,7 @@ describe("a UK figure", () => {
   it("adds persons in every nation, group by group, to the UK total", () => {
     const schemes = filled();
     const parts = partsFor(schemes, 10);
-    expect(ukGroupCoverage(schemes)).toEqual({ given: [...UK_GROUPS], withheld: [] });
+    expect(ukGroupCoverage(schemes)).toEqual({ given: [...UK_GROUPS], withheld: [], notes: [] });
     expect(sumUk("white", parts, schemes)).toBe(5 * 10 + 10 + 10);
     expect(sumUk("other", parts, schemes)).toBe(2 * 10 + 10 + 10);
     const all = UK_GROUPS.reduce((t, g) => t + sumUk(g, parts, schemes), 0);
@@ -107,7 +107,7 @@ describe("a UK figure", () => {
     const schemes = filled(UK_GROUPS, ["white", "asian", "black", "other"]);
     const parts = partsFor(schemes);
     expect(() => sumUk("mixed", parts, schemes)).toThrow("Northern Ireland has no mixed group in its census categories, so no UK figure can be given for mixed");
-    expect(ukGroupCoverage(schemes)).toEqual({ given: ["white", "asian", "black", "other"], withheld: [{ group: "mixed", lackedBy: ["Northern Ireland"] }] });
+    expect(ukGroupCoverage(schemes)).toEqual({ given: ["white", "asian", "black", "other"], withheld: [{ group: "mixed", lackedBy: ["Northern Ireland"] }], notes: [] });
     expect(sumUk("asian", parts, schemes)).toBe(5 + 1 + 1);
 
     const noBlack = filled(["white", "mixed", "asian", "other"]);
@@ -174,6 +174,22 @@ describe("a supplied category list", () => {
   ])("is refused with %s", (_name, fn, message) => {
     expect(() => defineScheme(change(fn))).toThrow(message);
     expect(() => defineScheme(change(fn))).toThrow(/^Scotland: /);
+  });
+
+  it("keeps Traveller and Roma categories with White for the UK, unless it says why not", () => {
+    const ni = (extra) => ({
+      nation: "northern-ireland", source: SOURCE,
+      categories: [{ code: "WHI", label: "White", broad: "white", uk: "white" }, { code: "X", broad: "x", ...extra }],
+    });
+    for (const label of ["Irish Traveller", "Roma", "Gypsy/Traveller", "Showperson"]) {
+      expect(() => defineScheme(ni({ label, uk: "other" })), label).toThrow(/counts towards white in England and Wales.*needs a reason/);
+      expect(() => defineScheme(ni({ label, uk: "other", ukNote: "TBC" })), label).toThrow(/needs a reason/);
+      expect(defineScheme(ni({ label, uk: "white" })).categories[1].uk).toBe("white");
+    }
+    // "Roma" is a word, not a run of letters.
+    expect(defineScheme(ni({ label: "Romanian", uk: "other" })).categories).toHaveLength(2);
+    const noted = withScheme(withScheme(SCHEMES, invented("scotland", UK_GROUPS)), ni({ label: "Roma", uk: "other", ukNote: "no such category in 2011" }));
+    expect(ukGroupCoverage(noted).notes).toEqual([{ nation: "Northern Ireland", label: "Roma", uk: "other", note: "no such category in 2011" }]);
   });
 
   it("is refused for a nation the UK does not have", () => {
