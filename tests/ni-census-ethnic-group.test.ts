@@ -37,7 +37,7 @@ const CATEGORIES_LESS_TOTAL: Record<string, number> = {
   N09000007: 0, N09000008: -2, N09000009: -1, N09000010: 0, N09000011: 1
 };
 // Cells of the three tables, read on 31 December 2026: position in the value array, figure.
-const PINNED_LGD = [[0, 140880], [26, 321053], [37, 4159], [92, 747], [142, 266]] as const;
+const PINNED_LGD = [[0, 140880], [26, 321053], [37, 4159], [93, 747], [142, 266]] as const;
 const PINNED_NI = [[0, 1837575], [1, 2610], [6, 1599], [12, 3568]] as const;
 const PINNED_TOTALS = [[0, 145661], [2, 345418], [10, 163659]] as const;
 
