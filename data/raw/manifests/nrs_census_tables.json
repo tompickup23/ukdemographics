@@ -1,0 +1,153 @@
+{
+  "dataset": "nrs_census_tables",
+  "publisher": "National Records of Scotland",
+  "licence": "Open Government Licence; attribute to National Records of Scotland",
+  "landing": "https://www.scotlandscensus.gov.uk/search-the-census",
+  "cadence": "once; census tables",
+  "note": "Downloaded in a browser after a person accepted the guest terms, so no script requests them. Title, area type and footnotes are as the file prints them. Never edit or delete the held files.",
+  "current": {
+    "uv201a": {
+      "inputId": "nrs_census2022_uv201a",
+      "fileName": "uv201a_ca2019_csv_string_2026-12-31.csv",
+      "fileSha256": "1518a589d098a92d83c223ea84652368b401a0e398def176b54b368181e38a20",
+      "sizeBytes": 5206000,
+      "heldAt": "~/ukdemographics/data/raw/nrs_census_2022",
+      "census": "Scotland's Census 2022",
+      "table": "UV201a",
+      "title": "Scotland's Census 2022 - National Records of Scotland Table UV201a - Ethnic group (21) by sex by age (20) All people",
+      "breakdown": "Council Area 2019 by Sex and Age by Ethnic group - 21 groups, all by Individuals",
+      "areaType": "Council Area 2019",
+      "counting": {
+        "Counting": "Individuals"
+      },
+      "format": "CSV String Value",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/search-the-census",
+      "downloadedAt": "2026-12-31",
+      "downloadedBy": "in a browser by the manager session, under NRS's guest terms accepted with the owner's yes",
+      "footnotes": [
+        "INFO: Cells in this table have been randomly adjusted to avoid the release of confidential data.",
+        "Crown copyright 2024 For further information on variables, see https://www.scotlandscensus.gov.uk/about/metadata-a-to-z/ In order to protect against disclosure of personal information, Statistical Disclosure Control has been applied to the data/outputs.  Cells might not sum to sub totals and totals due to these Statistical Disclosure Controls. To find out more on this visit https://www.scotlandscensus.gov.uk/about/2022-census/statistical-methodology/statistical-disclosure-control/",
+        "(c) Copyright WingArc Australia 2018"
+      ]
+    },
+    "uv102a": {
+      "inputId": "nrs_census2022_uv102a",
+      "fileName": "uv102a_ca2019_csv_string_2026-12-31.csv",
+      "fileSha256": "1f67b1302171156ef9ee5fec9e3880e4a7ce6b0738857f1ec8bf5b4a3fed16be",
+      "sizeBytes": 422536,
+      "heldAt": "~/ukdemographics/data/raw/nrs_census_2022",
+      "census": "Scotland's Census 2022",
+      "table": "UV102a",
+      "title": "Scotland's Census 2022 - National Records of Scotland Table UV102a - Age (single year) by sex All people",
+      "breakdown": "Council Area 2019 by Age by Sex by Individuals",
+      "areaType": "Council Area 2019",
+      "counting": {
+        "Counting": "Individuals"
+      },
+      "format": "CSV String Value",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/search-the-census",
+      "downloadedAt": "2026-12-31",
+      "downloadedBy": "in a browser by the manager session, under NRS's guest terms accepted with the owner's yes",
+      "footnotes": [
+        "INFO: Cells in this table have been randomly adjusted to avoid the release of confidential data.",
+        "Crown copyright 2024 For further information on variables, see https://www.scotlandscensus.gov.uk/about/metadata-a-to-z/ In order to protect against disclosure of personal information, Statistical Disclosure Control has been applied to the data/outputs.  Cells might not sum to sub totals and totals due to these Statistical Disclosure Controls. To find out more on this visit https://www.scotlandscensus.gov.uk/about/2022-census/statistical-methodology/statistical-disclosure-control/",
+        "(c) Copyright WingArc Australia 2018"
+      ]
+    },
+    "dc2101sc": {
+      "inputId": "nrs_census2011_dc2101sc",
+      "fileName": "dc2101sc_ca2011_csv_string_2026-12-31.csv",
+      "fileSha256": "48824aee51832d65dd71277325e6c6da989b46c150ec949561a7570ebcd96dd3",
+      "sizeBytes": 5280740,
+      "heldAt": "~/ukdemographics/data/raw/nrs_census_2011",
+      "census": "Scotland's Census 2011",
+      "table": "DC2101SC",
+      "title": "Scotland's Census 2011 - National Records of Scotland Table DC2101SC - Ethnic group by sex by age All people",
+      "breakdown": "Scottish Council Area 2011 by Sex and Age by Ethnicity (Flat) by Term-time Address (Indicator)",
+      "areaType": "Scottish Council Area 2011",
+      "counting": {
+        "Counting": "Person",
+        "Term-time Address (Indicator)": "Resident"
+      },
+      "format": "CSV String Value",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/search-the-census",
+      "downloadedAt": "2026-12-31",
+      "downloadedBy": "in a browser by the manager session, under NRS's guest terms accepted with the owner's yes",
+      "footnotes": [
+        "Crown copyright 2014 For further information on variables, see www.scotlandscensus.gov.uk/variables In order to protect against disclosure of personal information, some records have been swapped between different geographic areas. Some cell values will be affected, particularly small values at the most detailed geographies.",
+        "(c) Copyright WingArc Australia 2018"
+      ]
+    },
+    "dc1117sc": {
+      "inputId": "nrs_census2011_dc1117sc",
+      "fileName": "dc1117sc_ca2011_csv_string_2026-12-31.csv",
+      "fileSha256": "b41fe0f4d8fb211a6318ee4af27615b922f9f86686768049edd8b6dea40d2767",
+      "sizeBytes": 486651,
+      "heldAt": "~/ukdemographics/data/raw/nrs_census_2011",
+      "census": "Scotland's Census 2011",
+      "table": "DC1117SC",
+      "title": "Scotland's Census 2011 - National Records of Scotland Table DC1117SC - Age by sex All people",
+      "breakdown": "Scottish Council Area 2011 by Age by Sex by Term-time Address (Indicator)",
+      "areaType": "Scottish Council Area 2011",
+      "counting": {
+        "Counting": "Person",
+        "Term-time Address (Indicator)": "Resident"
+      },
+      "format": "CSV String Value",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/search-the-census",
+      "downloadedAt": "2026-12-31",
+      "downloadedBy": "in a browser by the manager session, under NRS's guest terms accepted with the owner's yes",
+      "footnotes": [
+        "Crown copyright 2014 For further information on variables, see www.scotlandscensus.gov.uk/variables In order to protect against disclosure of personal information, some records have been swapped between different geographic areas. Some cell values will be affected, particularly small values at the most detailed geographies.",
+        "(c) Copyright WingArc Australia 2018"
+      ]
+    },
+    "s235": {
+      "inputId": "nrs_census2001_s235",
+      "fileName": "s235_ca2001_csv_string_2026-12-31.csv",
+      "fileSha256": "8f60df8105186eb181b28f282f56efb4f4f5bed5fdbd8ed6db49e0d7c6a033b6",
+      "sizeBytes": 2293204,
+      "heldAt": "~/ukdemographics/data/raw/nrs_census_2001",
+      "census": "Scotland's Census 2001",
+      "table": "S235",
+      "title": "Scotland's Census 2001 - National Records of Scotland Table S235 - Sex and age by ethnic group All people",
+      "breakdown": "Final council area/LAD by Sex and Age by Ethnic Group in Scotland by Person",
+      "areaType": "Final council area/LAD",
+      "counting": {
+        "Counting": "Person"
+      },
+      "format": "CSV String Value",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/search-the-census",
+      "downloadedAt": "2026-12-31",
+      "downloadedBy": "in a browser by the manager session, under NRS's guest terms accepted with the owner's yes",
+      "footnotes": [
+        "Crown copyright",
+        "(c) Copyright WingArc Australia 2018"
+      ]
+    },
+    "s201": {
+      "inputId": "nrs_census2001_s201",
+      "fileName": "s201_ca2001_csv_string_2026-12-31.csv",
+      "fileSha256": "7a12128257dc7847f9b1e17c4e7dc8cb6212703f4a00592a7414be018c0fede4",
+      "sizeBytes": 1019451,
+      "heldAt": "~/ukdemographics/data/raw/nrs_census_2001",
+      "census": "Scotland's Census 2001",
+      "table": "S201",
+      "title": "Scotland's Census 2001 - National Records of Scotland Table S201 Sex and age by ethnic group All People",
+      "breakdown": "Final council area/LAD by Sex and Age by Ethnic Group in Scotland by Person and Termtime Address Indicator",
+      "areaType": "Final council area/LAD",
+      "counting": {
+        "Counting": "Person",
+        "Termtime Address Indicator": "Residents"
+      },
+      "format": "CSV String Value",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/search-the-census",
+      "downloadedAt": "2026-12-31",
+      "downloadedBy": "in a browser by the manager session, under NRS's guest terms accepted with the owner's yes",
+      "footnotes": [
+        "Crown copyright",
+        "(c) Copyright WingArc Australia 2018"
+      ]
+    }
+  }
+}

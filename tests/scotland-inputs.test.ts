@@ -8,9 +8,9 @@ import { parsePhsProjections } from "../scripts/model/lib/scotland-projections.m
 import { robotsVerdict } from "../scripts/lib/robots.mjs";
 
 /**
- * Scotland's model inputs. The real files are not in CI, and the census tables had not been
- * downloaded when this was written, so every fixture here is synthetic: the figures mean
- * nothing and only the checks are tested.
+ * Scotland's model inputs. The real files are not in CI, so every fixture here is synthetic,
+ * in the layout of the real downloads: the figures mean nothing and only the checks are
+ * tested. tests/scotland-base.test.mjs re-reads the held files where they are there.
  */
 const councils = scottishCouncils();
 const names = [...councils.values()];
@@ -43,9 +43,12 @@ function fixture(tableId: keyof typeof TABLES, opts: Opts = {}) {
     }
   }
   if (opts.edit) rows = opts.edit(rows);
-  const header = categories ? ["Council Area", "Sex", "Age", "Ethnic group", "Count"] : ["Council Area", "Sex", "Age", "Count"];
-  const csv = (r: string[]) => r.map((c) => (/[",]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(",");
-  return ["Synthetic title line", "", csv(header), ...rows.map(csv), "Synthetic footnote"].join("\n");
+  const header = ["Counting", "Council Area", "Sex", "Age", ...(categories ? ["Ethnic group"] : []), "Count"];
+  const csv = (r: string[]) => r.map((c, i) => (i === r.length - 1 && /^\d+$/.test(c) ? c : `"${c}"`)).join(",");
+  return [
+    "SuperWEB2(tm)", "", `"Synthetic Table ${TABLES[tableId].table} - ${TABLES[tableId].title}"`, "", "Filters:", '"Summation Options","Person"', "",
+    `${csv(header)},`, ...rows.map((r) => csv(["Person", ...r])), "", "", '"INFO","Synthetic note"', "", "Synthetic footnote", "",
+  ].join("\r\n");
 }
 
 describe("Scottish council names", () => {
@@ -62,19 +65,20 @@ describe("Scottish council names", () => {
 });
 
 describe("census table readers", () => {
-  it.each(["uv201a", "dc2101sc", "s201"] as const)("%s reads a complete table and checks its totals", (id) => {
+  it.each(["uv201a", "dc2101sc", "s235", "s201"] as const)("%s reads a complete table and checks its totals", (id) => {
     const out = readScotlandTable(id, fixture(id));
     expect(out.councils.size).toBe(32);
     expect(out.ageBands.map((b) => b.key)).toEqual(["0-4", "5-84", "85-"]);
     expect(out.ethnicCodes.length).toBe(TABLES[id].categories!.length);
     expect(out.checks.totalRowsFor).toEqual(["sex", "ethnic"]);
-    expect(out.checks.largestGap).toBe(0);
-    expect(out.preamble).toEqual(["Synthetic title line"]);
-    expect(out.notes).toEqual(["Synthetic footnote"]);
+    expect(out.checks).toMatchObject({ largestStep: 0, largestFinest: 0 });
+    expect(out.constant).toEqual({ Counting: "Person" });
+    expect(out.notes).toEqual(["INFO: Synthetic note", "Synthetic footnote"]);
+    expect(out.printedNames.size).toBe(32);
   });
 
   it("maps every category of each census to one UK group in the Scotland scheme", () => {
-    for (const [id, n] of [["uv201a", 21], ["dc2101sc", 19], ["s201", 14]] as const) {
+    for (const [id, n] of [["uv201a", 21], ["dc2101sc", 19], ["s235", 14]] as const) {
       const schemes = scotlandSchemes(id);
       const counts = Object.fromEntries(TABLES[id].categories!.map((c: unknown[]) => [c[0], 1]));
       const uk = rollUp("scotland", counts, "uk", schemes);
@@ -83,25 +87,45 @@ describe("census table readers", () => {
     }
   });
 
-  it("reads the short and long wordings of a label as one", () => {
-    const labels = TABLES.uv201a.categories!.map((c: unknown[]) => c[1] as string).map((l) => l.replace("Indian, Indian Scottish or Indian British", "Indian"));
-    expect(readScotlandTable("uv201a", fixture("uv201a", { labels })).ethnicCodes).toContain("IND");
+  it("has no scheme for S201, whose Other runs across three broad groups", () => {
+    expect(() => scotlandSchemes("s201")).toThrow(/no ethnic group scheme/);
+  });
+
+  it("treats a section total as a total and never as a group", () => {
+    const withSections = (n: number) => fixture("uv201a", {
+      edit: (rows) => rows.flatMap((r) => (r[3] === "African: African, African Scottish or African British" ? [[...r.slice(0, 3), "African: Total", String(Number(r[4]) * n)], r] : [r])),
+    });
+    const out = readScotlandTable("uv201a", withSections(2));
+    expect(out.ethnicCodes).toHaveLength(21);
+    expect(out.checks.steps.section.checked).toBe(32 * 3 * 3);
+    expect(() => readScotlandTable("uv201a", withSections(3))).toThrow(/African: Total says 6, its parts by section add to 4/);
+  });
+
+  it("refuses a file that says it is another table", () => {
+    expect(() => readScotlandTable("s235", fixture("s201"))).toThrow(/says it is table S201, not S235/);
+  });
+
+  it("refuses figures after the end of the table, and two names for one council", () => {
+    const text = fixture("dc1117sc");
+    expect(() => readScotlandTable("dc1117sc", `${text}\r\n"Person","Fife","Male","0 - 4",1`)).toThrow(/more than one shape/);
+    const twice = fixture("dc1117sc", { edit: (rows) => rows.map((r) => (r[0] === "Na h-Eileanan Siar" && r[1] === "Male" ? ["Eilean Siar", ...r.slice(1)] : r)) });
+    expect(() => readScotlandTable("dc1117sc", twice)).toThrow(/"Na h-Eileanan Siar" and "Eilean Siar" are both/);
   });
 
   it("reads an age by sex table with single years", () => {
     const bands = [...Array.from({ length: 90 }, (_, a) => String(a)), "90 and over"];
-    const out = readScotlandTable("age-sex", fixture("age-sex", { bands }));
+    const out = readScotlandTable("uv102a", fixture("uv102a", { bands }));
     expect(out.singleYears).toBe(true);
     expect(out.ageBands.length).toBe(91);
   });
 
   it("refuses an unknown label and names it", () => {
-    const text = fixture("uv201a", { edit: (rows) => rows.map((r) => (r[3] === "Roma" ? [...r.slice(0, 3), "Martian", r[4]] : r)) });
+    const text = fixture("uv201a", { edit: (rows) => rows.map((r) => (r[3] === "White: Roma" ? [...r.slice(0, 3), "Martian", r[4]] : r)) });
     expect(() => readScotlandTable("uv201a", text)).toThrow(/unknown labels.*"Martian"/);
   });
 
   it("will not take a bare Other from a 2011 table", () => {
-    const text = fixture("dc2101sc", { edit: (rows) => rows.map((r) => (r[3] === "African: Other" ? [...r.slice(0, 3), "Other", r[4]] : r)) });
+    const text = fixture("dc2101sc", { edit: (rows) => rows.map((r) => (r[3] === "African: Other African" ? [...r.slice(0, 3), "Other", r[4]] : r)) });
     expect(() => readScotlandTable("dc2101sc", text)).toThrow(/unknown labels.*"Other"/);
   });
 
@@ -120,7 +144,7 @@ describe("census table readers", () => {
       }),
     });
     expect(() => readScotlandTable("uv201a", text)).toThrow(/do not add up.*largest gap 2/);
-    expect(readScotlandTable("uv201a", text, { tolerance: 2 }).checks.largestGap).toBe(2);
+    expect(readScotlandTable("uv201a", text, { tolerance: 2 }).checks.largestStep).toBe(2);
   });
 
   it("refuses a table with no sex split", () => {
@@ -134,7 +158,7 @@ describe("census table readers", () => {
   });
 
   it("reports a layout it does not know and reads nothing", () => {
-    const wide = ["Council Area,White Scottish,Other White British", "Fife,10,2", "Angus,9,1"].join("\n");
+    const wide = ["Table UV201a", "Council Area,White Scottish,Other White British", "Fife,10,2", "Angus,9,1"].join("\n");
     let caught: InstanceType<typeof LayoutNotRecognised> | null = null;
     try {
       readScotlandTable("uv201a", wide);
