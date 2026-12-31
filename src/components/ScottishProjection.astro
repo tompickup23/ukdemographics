@@ -9,9 +9,8 @@
 import TwoFigureChart from "./TwoFigureChart.astro";
 import TwoFigures from "./TwoFigures.astro";
 import { SCOTLAND } from "../lib/areas/registry";
-import { NO_RANGE_IN_SCOTLAND, SCOTTISH_START, nationProjectionPath, type CouncilProjection } from "../lib/nation-projections";
+import { NO_RANGE_IN_SCOTLAND, PROJECTION_CITE, SCOTTISH_START, nationProjectionPath, type CouncilProjection } from "../lib/nation-projections";
 import { stoppedBecause } from "../lib/projection-horizon";
-import { LIVE_FILES } from "../lib/uk-projections";
 
 interface Props { code: string; name: string; projection: CouncilProjection }
 const { code, name, projection: p } = Astro.props;
@@ -24,7 +23,7 @@ const figure = (role: "published" | "second") => ({ projections: p.figures[role]
   <div style="max-width:46rem">
     <p>
       This site projects the share of {name}'s residents in each group. Each year has up to two figures, from two rules. They are projections and not counts.
-      The groups are the ones this site uses for every council it projects, so they differ from the census categories above.
+      They use broad groups, which are not the census categories above.
     </p>
     {!p.any && <p data-ukc-projection-none>No projected year can be shown for {name}. The reason is under each year.</p>}
     {record.noFigureBecause && <p data-ukc-no-figure>{record.noFigureBecause}</p>}
@@ -34,7 +33,7 @@ const figure = (role: "published" | "second") => ({ projections: p.figures[role]
       name={name}
       figures={p.figures}
       start={{ year: record.base2021.year, shares: record.base2021.groups, words: `The open circle is the mix the projection starts from, estimated for mid-${record.base2021.year}.` }}
-      source={`UK Demographics, ethnic group projections, model ${LIVE_FILES.uk.modelVersion}`}
+      source={PROJECTION_CITE}
     />
   )}
   <TwoFigures published={figure("published")} second={figure("second")} scheme={record.scheme} notes={record.notes} yearsShown={p.shown} />

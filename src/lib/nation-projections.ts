@@ -129,8 +129,10 @@ export function coverageSentences(v: NationView, files: ProjectionFiles = LIVE_F
     return counts.flatMap((shown) => {
       const ys = partial.filter((y) => v.figures[role][y]!.areasShown === shown), of = v.figures[role][ys[0]]!.areasInTotal, missing = of - shown;
       const held = ys.map((y, i) => `${v.figures[role][y]!.populationShownPct.toFixed(2)}${i === 0 ? " per cent of the projected population" : ""} in ${y}`);
+      const pcts = [...new Set(ys.map((y) => v.figures[role][y]!.populationShownPct.toFixed(2)))];
+      const holding = pcts.length === 1 ? `${pcts[0]} per cent of the projected population${ys.length > 1 ? " in each of those years" : ""}` : listOf(held);
       return [
-        `For ${listOf(ys)} these are the areas shown, ${shown} of ${of}. They hold ${listOf(held)}.`,
+        `For ${listOf(ys)} these are the areas shown, ${shown} of ${of}. They hold ${holding}.`,
         `No figure is given for ${v.prose} as a whole in ${ys.length > 1 ? "those years" : "that year"}, because ${missing === 1 ? "one area has" : `${missing} areas have`} none.`,
       ];
     });
@@ -248,6 +250,9 @@ export function groupPanels(figures: Record<Role, Partial<Record<ProjectionYear,
 
 // ------------------------------------------------------------ downloads
 
+/** How a source line names the site's own figures. */
+export const PROJECTION_CITE = `UK Demographics, ethnic group projections, model ${LIVE_FILES.uk.modelVersion}`;
+
 export const PROJECTION_SOURCE_ID = "ukd-uk-projections";
 export const ONS_PROJECTION_SOURCE_ID = "ons-npp-2024";
 
@@ -283,9 +288,11 @@ export type NationCsvRow = Record<(typeof NATION_CSV_COLUMNS)[number], string | 
 /** One nation's file: ONS's total for every year, then each figure shown, by rule, year and group. */
 export function nationCsvRows(code: string, files: ProjectionFiles = LIVE_FILES): NationCsvRow[] {
   const v = nationView(code, files);
+  // Where the shares leave an area out, ONS's total still covers all of them, and says so.
+  const partial = v.years.some((y) => ROLES.some((role) => v.figures[role][y]?.complete === false));
   const population = v.population.series.map((p): NationCsvRow => ({
     area_code: code, area_name: v.name, measure: "population_projection", category: "all persons", period: `mid-${p.year}`, value: p.population, unit: "persons",
-    rule: "ONS principal projection", year_label: "ONS projection", source_id: ONS_PROJECTION_SOURCE_ID, source_locator: `sheet=Population;area=${v.name};year=${p.year};sum of every age, both sexes`,
+    rule: "ONS principal projection", year_label: "ONS projection", source_id: ONS_PROJECTION_SOURCE_ID, source_locator: `sheet=Population;area=${v.name};year=${p.year};sum of every age, both sexes${partial ? ";for the whole area, not only the areas shown" : ""}`,
   }));
   const shares = ROLES.flatMap((role) => v.years.flatMap((year) => {
     const f = v.figures[role][year];

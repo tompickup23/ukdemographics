@@ -21,6 +21,7 @@ import { GREAT_BRITAIN, NORTHERN_IRELAND, SCOTLAND, UNITED_KINGDOM } from "../li
 import { fitDescription } from "../lib/meta-description";
 import {
   GROUP_ORDER,
+  PROJECTION_CITE,
   SCOTTISH_START,
   coverageSentences,
   filledSentences,
@@ -61,7 +62,7 @@ const start = v.record?.base2021 ?? null;
 const coverage = coverageSentences(v);
 const filled = filledSentences(v);
 const counts = projectedCouncilCounts();
-const modelSource = `UK Demographics, ethnic group projections, model ${LIVE_FILES.uk.modelVersion}`;
+const modelSource = PROJECTION_CITE;
 
 const every = [...new Set([first.year, ...v.years.map(Number), last.year])];
 const picture = seriesPicture(v.population.series, every);
@@ -70,6 +71,11 @@ const chartLabel = `Column chart of ONS's projected population of ${v.prose} at 
 
 const scotland = isScotland ? scotlandEvidence() : null;
 const ni = isNi ? niEvidence() : null;
+// Read from the scores, so a changed record cannot leave the sentence behind.
+const failed = (test: number) => scotland!.rows.filter((r) => !r.tests[test]).map((r) => r.label);
+const verdict = scotland && ([0, 1, 2].every((t) => failed(t).length === 0)
+  ? `Every group passed tests 1 to 3. ${failed(3).length ? `${listOf(failed(3))} failed test 4.` : "Every group passed test 4."}`
+  : `Failed, by test: ${[0, 1, 2, 3].map((t) => `test ${t + 1}, ${listOf(failed(t)) || "none"}`).join("; ")}.`);
 const councils = isScotland ? scottishCouncilsShown() : [];
 const pubChange = hasPubChange(code) ? pubChangeFor(code) : null;
 const pubCouncils = isNi ? pubChangeCouncils(NORTHERN_IRELAND).length : 0;
@@ -144,7 +150,7 @@ const structuredData: StructuredDataNode[] = [
             </>
           ))}
           {picture.bars.map((b) => <rect x={b.x} y={b.y} width={b.width} height={b.height} class="npp-bar" data-year={b.year} data-value={b.population} />)}
-          {picture.years.map((y) => <text x={y.x} y={G.height - 6} text-anchor="middle" class="npp-tick" font-size={G.text}>{y.year}</text>)}
+          {picture.years.map((y) => <text x={y.year === last.year ? G.width - G.right : y.x} y={G.height - 6} text-anchor={y.year === last.year ? "end" : "middle"} class="npp-tick" font-size={G.text}>{y.year}</text>)}
         </svg>
         <figcaption>Projected residents at 30 June each year. Source: {v.population.source}.</figcaption>
       </figure>
@@ -198,7 +204,7 @@ const structuredData: StructuredDataNode[] = [
         <h2 id="npp-test-title">How the method did when tested in Scotland</h2>
         <p>
           The model was fitted on the 2001 and 2011 Censuses, run one step to 2021 and compared with Scotland's 2021 mix, held to the actual population of each council.
-          That makes it a best case. <strong>Every group passed tests 1 to 3. Mixed failed test 4.</strong>
+          That makes it a best case. <strong>{verdict}</strong>
         </p>
         <ul>
           <li><strong>Test 1:</strong> the average miss is within the limit.</li>
@@ -300,8 +306,10 @@ const structuredData: StructuredDataNode[] = [
   .npp-muted { color: var(--text-muted); font-size: 0.95rem; }
   .npp-cards { margin: 1.25rem 0; }
   .npp-section { margin-top: 2rem; max-width: 46rem; min-width: 0; }
+  .npp-wide { max-width: none; }
+  .npp-wide > p { max-width: 46rem; }
   .npp-section h2 { font-size: 1.25rem; }
-  .npp-section h3 { margin: 1.5rem 0 0.4rem; font-size: 1.05rem; }
+  .npp-section > h3 { margin: 1.5rem 0 0.4rem; font-size: 1.05rem; }
   .npp-section ul { padding-left: 1.2rem; }
   .npp-section li { margin: 0 0 0.5rem; }
   .npp-notice { padding: 0.75rem 1rem; background: var(--bg-subtle); border-left: 3px solid var(--border-strong); border-radius: var(--radius-sm); }

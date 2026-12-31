@@ -35,7 +35,7 @@ import { ukPopulationQuestion } from "../lib/population-question";
 import { councilEthnicBlock, shareText } from "../lib/council-ethnic-group";
 import { LE_CSV_SOURCE } from "../lib/life-expectancy";
 import ScottishProjection from "./ScottishProjection.astro";
-import { councilProjection, nationProjectionPath } from "../lib/nation-projections";
+import { PROJECTION_CITE, councilProjection, nationProjectionPath } from "../lib/nation-projections";
 import { NOT_HELD, hasPubChange, pubChangeFor } from "../lib/publisher-change";
 import { NORTHERN_IRELAND, SCOTLAND } from "../lib/areas/registry";
 import { fitDescription } from "../lib/meta-description";
@@ -86,7 +86,7 @@ const chartLabel = `Column chart of the population of ${c.name} at 30 June each 
 const bands = Object.keys(BAND_LABELS) as Array<keyof typeof BAND_LABELS>;
 const citeYear = UK_COUNCIL_PUBLISHED_ISO?.slice(0, 4) ?? String(PYRAMID_LATEST_YEAR + 1);
 // A page with census rows names every source it shows; a page without keeps the ONS estimates alone.
-const alsoCited = eth ? `; ${[LE_CSV_SOURCE, ...eth.citeSources].join("; ")}` : "";
+const alsoCited = eth ? `; ${[LE_CSV_SOURCE, ...eth.citeSources, ...(projection ? [PROJECTION_CITE] : [])].join("; ")}` : "";
 const citation = `UK Demographics (${citeYear}) ${pageTitle.replace(/ \| UK Demographics$/, "")}. Data: ${UK_PYRAMID_SOURCE_DATA.publisher}, Population estimates, detailed time series ${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}, United Kingdom, tables MYEB1 and MYEB3${UK_COUNCIL_PUBLISHED_DAY ? ` (published ${UK_COUNCIL_PUBLISHED_DAY})` : ""}${alsoCited}. Available at: ${canonicalUrl} (Accessed: [date]).`;
 const trail = [{ label: "Places", href: "/places/" }, { label: c.name }];
 
@@ -317,11 +317,11 @@ const structuredData: StructuredDataNode[] = [
         <li>Each figure is the estimated usual resident population at 30 June of that year. Councils are those in place since April 2023.</li>
         <li>ONS's cover sheet: "{UK_PYRAMID_SOURCE_DATA.consistentWith}"</li>
         <li>{PYRAMID_ACCURACY_NOTE}</li>
-        <li><a href={c.csvPath} download>Download every year{eth ? `, the age bands and the Census ${eth.year} ethnic group count` : " and the age bands"}{projection && " and the projected shares"} for {c.name} (CSV)</a>, with the source on every row.</li>
+        <li><a href={c.csvPath} download>Download every year{projection && eth ? `, residents by age, the Census ${eth.year} ethnic group count and the projected shares` : eth ? `, the age bands and the Census ${eth.year} ethnic group count` : " and the age bands"} for {c.name} (CSV)</a>, with the source on every row.</li>
       </ul>
     </section>
 
-    <CiteThisPage citation={citation} csvPath={c.csvPath} placeName={c.name} csvNote={eth?.csvNote} />
+    <CiteThisPage citation={citation} csvPath={c.csvPath} placeName={c.name} csvNote={projection && eth ? `${eth.csvNote}. It also holds this site's projected shares` : eth?.csvNote} />
   </article>
 </BaseLayout>
 
