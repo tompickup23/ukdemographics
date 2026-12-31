@@ -44,10 +44,10 @@ describe("the lock on Scotland's scored run", () => {
     expect(r.stderr).toMatch(/Scotland's back-test is locked/);
     expect(r.stdout).toBe("");
   });
-  it("refuses a forecast of Scotland before the result is written up, and reads nothing", () => {
+  /** Skipped before anything is started once the result is written up: from then on the command would make the forecast. */
+  it.skipIf(existsSync("docs/model/SCOTLAND_BACKTEST_RESULT.md"))("refuses a forecast of Scotland before the result is written up, and reads nothing", () => {
     for (const more of [[], ["--national-control", "after-2047"], ["--inputs", "no-such-folder"]]) {
       const r = spawnSync(process.execPath, ["scripts/model/run_v81.mjs", "--nation", "scotland", ...more], { encoding: "utf8" });
-      if (existsSync("docs/model/SCOTLAND_BACKTEST_RESULT.md")) return;
       expect([r.status, r.stdout]).toEqual([2, ""]);
       expect(r.stderr).toMatch(/No forecast of Scotland is made before its back-test result/);
     }

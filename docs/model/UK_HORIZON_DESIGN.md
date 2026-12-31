@@ -249,6 +249,10 @@ The approved tests do not change, and GM's result never decides whether Scotland
 
 **If GM fails in Scotland,** the second figure is dropped and the limits hold the published figure alone. England and Wales keeps what it shows today, less the 7 council-years, which would then be blank. Northern Ireland, and with it the UK by group, stops at 2031. That is the first rule's result, on better grounds.
 
+### A nation that passes tests 1 to 3 and fails test 4
+
+**Decided by Tom on 31 December 2026, after Scotland's result and its independent rebuild.** The table in section 4 has rows for a nation that passes and one that fails, and none for this case. It counts as "passes": `UK_BACKTEST_CRITERIA.md` already said a nation passes on tests 1 to 3 and that test 4 decides only its ranges. So Scotland keeps council figures under this design, and has no ranges until a proposal to rebuild them on its own councils is settled. No level is given for them in any case. This settles a gap in the wording; it changes no number or limit in this note.
+
 ### Questions for Tom
 
 **Answered by Tom on 31 December 2026: all six as recommended.** The numbers and choices in this note are now fixed and are not to be changed after Scotland's result.
