@@ -3,6 +3,7 @@ import { rollUp } from "../scripts/model/lib/group-schemes.mjs";
 import { LayoutNotRecognised, parseAge, readScotlandTable, scotlandSchemes, TABLES } from "../scripts/model/lib/scotland-census.mjs";
 import { councilMatcher, scottishCouncils } from "../scripts/model/lib/scotland-councils.mjs";
 import { councilProjectionsFile } from "../scripts/model/lib/scotland-council-projections-file.mjs";
+import { estimates2001File, parsePhsEstimates } from "../scripts/model/lib/scotland-estimates.mjs";
 import { parsePhsProjections } from "../scripts/model/lib/scotland-projections.mjs";
 import { robotsVerdict } from "../scripts/lib/robots.mjs";
 
@@ -193,6 +194,27 @@ describe("PHS council projections reader", () => {
     expect(() => read(file((l) => l.slice(0, -1)))).toThrow(/no row for/);
     expect(() => read(file((l) => [...l, row(2022, "S12000046", "All", 2)]))).toThrow(/unknown council code/);
     expect(() => read(file((l) => [l[0].replace(",2912,", ",2913,"), ...l.slice(1)]))).toThrow(/AllAges says 2913/);
+  });
+});
+
+describe("PHS council estimates reader", () => {
+  const header = ["Year", "CA", "CAQF", "Sex", "SexQF", "AllAges", ...Array.from({ length: 90 }, (_, a) => `Age${a}`), "Age90plus"];
+  const rows = (year: number) =>
+    [["S92000003", 32], ...[...councils.keys()].map((c) => [c, 1])].flatMap(([ca, k]) =>
+      (["Female", "Male", "All"] as const).map((sex) => {
+        const n = (sex === "All" ? 2 : 1) * (k as number);
+        return [year, ca, "", sex, "", n * 91, ...Array(91).fill(n)].join(",");
+      })
+    );
+
+  it("takes one year from the file and writes it in the runner's shape", () => {
+    const text = [header.join(","), ...rows(2000), ...rows(2001)].join("\n");
+    const input = { id: "e", storePath: "raw/e.csv", sha256: "0", publisher: "P", title: "T", edition: "E" };
+    const out = estimates2001File(parsePhsEstimates(text, 2001, { councils }), { input });
+    expect(out.year).toBe(2001);
+    expect(Object.keys(out.areas)).toHaveLength(32);
+    expect(out.areas.S12000047.F).toEqual(Array(91).fill(1));
+    expect(() => parsePhsEstimates(text, 2002, { councils })).toThrow(/no rows for 2002/);
   });
 });
 

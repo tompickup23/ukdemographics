@@ -7,7 +7,10 @@
  * under the Open Government Licence on www.opendata.nhs.scot. That host's robots.txt
  * bars /api/ and some /dataset/ pages, but not dataset files.
  *
- *   node scripts/fetch/fetch-phs-council-projections.mjs [--dir <dir>] [--dry-run]
+ *   node scripts/fetch/fetch-phs-council-projections.mjs [--estimates] [--dir <dir>] [--dry-run]
+ *
+ * With --estimates (added for the back-test's mid-2001 figures) it fetches PHS's copy of
+ * NRS's council mid-year estimates instead, into raw/phs_council_estimates.
  *
  * The file lands in the "ukd" store named in data/model/INPUTS.json (by default
  * ~/ukdemographics/data/raw/phs_council_projections), never in git. Every attempt is
@@ -26,8 +29,22 @@ import { loadManifest, storeRoot } from "../model/lib/inputs.mjs";
 import { robotsVerdict } from "../lib/robots.mjs";
 
 const HOST = "https://www.opendata.nhs.scot";
-const LANDING = `${HOST}/dataset/population-projections`;
-const FILE_URL = `${HOST}/dataset/9e00b589-817e-45e6-b615-46c935bbace0/resource/63d8e0b9-32e2-4847-9353-177f8d931c10/download/ca_pop_proj_01102025.csv`;
+const DATASETS = {
+  projections: {
+    id: "phs_council_projections",
+    landing: `${HOST}/dataset/population-projections`,
+    file: `${HOST}/dataset/9e00b589-817e-45e6-b615-46c935bbace0/resource/63d8e0b9-32e2-4847-9353-177f8d931c10/download/ca_pop_proj_01102025.csv`,
+    cadence: "with each NRS subnational projection edition",
+    note: "Council Area Projections, 2022-based, mid-2022 to mid-2047, by sex and single year of age to 90 and over: NRS Subnational Population Projections as republished by PHS. Read by scripts/model/lib/scotland-projections.mjs."
+  },
+  estimates: {
+    id: "phs_council_estimates",
+    landing: `${HOST}/dataset/population-estimates`,
+    file: `${HOST}/dataset/7f010430-6ce1-4813-b25c-f7f335bdc4dc/resource/09ebfefb-33f4-4f6a-8312-2d14e2b02ace/download/ca2019_pop_est_20072026.csv`,
+    cadence: "annual, with the mid-year estimates",
+    note: "Council Area (2019) Population Estimates by sex and single year of age: NRS mid-year estimates as republished by PHS. Read by scripts/model/lib/scotland-estimates.mjs."
+  }
+};
 const USER_AGENT = "ukdemographics-data-fetch";
 
 const args = process.argv.slice(2);
@@ -36,8 +53,10 @@ const argValue = (flag) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const dryRun = args.includes("--dry-run");
-const dir = path.resolve(argValue("--dir") ?? path.join(storeRoot(loadManifest(), "ukd"), "raw/phs_council_projections"));
-const manifestPath = path.resolve("data/raw/manifests/phs_council_projections.json");
+const DATASET = DATASETS[args.includes("--estimates") ? "estimates" : "projections"];
+const FILE_URL = DATASET.file;
+const dir = path.resolve(argValue("--dir") ?? path.join(storeRoot(loadManifest(), "ukd"), `raw/${DATASET.id}`));
+const manifestPath = path.resolve(`data/raw/manifests/${DATASET.id}.json`);
 const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
 const sleep = (seconds) => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
 
@@ -120,12 +139,12 @@ function writeManifest() {
     if (a.blob_sha256) current[a.file_name] = { fileSha256: a.blob_sha256, sizeBytes: a.bytes, sourceUrl: a.url, heldAt: a.held_at };
   }
   const manifest = {
-    dataset: "phs_council_projections",
+    dataset: DATASET.id,
     publisher: "Public Health Scotland (figures by National Records of Scotland)",
-    cadence: "with each NRS subnational projection edition",
-    landing: LANDING,
+    cadence: DATASET.cadence,
+    landing: DATASET.landing,
     licence: "Open Government Licence",
-    note: "Council Area Projections, 2022-based, mid-2022 to mid-2047, by sex and single year of age to 90 and over: NRS Subnational Population Projections as republished by PHS. Read by scripts/model/lib/scotland-projections.mjs.",
+    note: DATASET.note,
     current,
     attempts
   };

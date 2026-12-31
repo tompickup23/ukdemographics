@@ -20,7 +20,7 @@ node scripts/model/read_scotland_census.mjs uv201a ~/ukdemographics/data/raw/nrs
 
 The first word is `uv201a`, `dc2101sc`, `s201` or `age-sex`. A stop that reports the layout is expected if the download is not a one figure per row table: send the message back and the reader is extended from the real layout. For UV201a, if the only complaint is totals that do not add up, that is the 2022 census's cell perturbation: the message gives the largest gap, and `--tolerance <n>` accepts it once judged.
 
-If DC2101SC will not give all 32 councils at once, the whole set is at <https://www.scotlandscensus.gov.uk/census-results/download-data/census-table-data/>, "2011 census table data", Council Area 2011. No browser download is needed for the council projections. For 2001 and 2011, where no table has single years of age by sex, the ONS mid-year estimates already held (`ons_mye_uk_timeseries`, table MYEB1, from mid-2011) can do the job for 2011 and 2022.
+If DC2101SC will not give all 32 councils at once, the whole set is at <https://www.scotlandscensus.gov.uk/census-results/download-data/census-table-data/>, "2011 census table data", Council Area 2011. No browser download is needed for the council projections or the mid-2001 estimates. For 2001 and 2011, where no table has single years of age by sex, the ONS mid-year estimates already held (`ons_mye_uk_timeseries`, table MYEB1, from mid-2011) can do the job for 2011 and 2022.
 
 ## Held and checked (31 December 2026)
 
@@ -37,6 +37,8 @@ If DC2101SC will not give all 32 councils at once, the whole set is at <https://
 **Not fetched: the UK Data Service copy of UV201a.** On 31 December 2026 `statistics.ukdataservice.ac.uk` answered 403 to a request for its robots.txt and to the dataset page, so automated download is not plainly allowed. Its terms were not read. Nothing on that host should be scripted. So the sex split, the age bands, the group labels as printed and the presence of every council in UV201a are all still not confirmed.
 
 **For the model runner.** `node scripts/model/build_scotland_council_projections.mjs` writes `data/model/nations/scotland/council_projections.json` (not in git) in the shape of `UK_NATION_INPUT_CONTRACT.md`. The census files that page asks for are not built: they need the downloads above, and single years of age within each band.
+
+**NRS council mid-year estimates, as republished by Public Health Scotland** (added for the back-test's mid-2001 figures). PHS, Population Estimates, "Council Area (2019) Population Estimates", file `ca2019_pop_est_20072026.csv`, Open Government Licence; input `phs_council_estimates_2025`, sha256 `5f20f82f5e44f29785ce04198a2ff09ae86f2176adfcec39fa907d3f69782718`, 1,924,907 bytes; same host and robots.txt rules as the projections. Mid-1981 to mid-2025 on today's council codes. `node scripts/model/build_scotland_estimates_2001.mjs` writes `data/model/nations/scotland/backtest/estimates_2001.json` from the 2001 rows, after the same checks as the projections: the 32 councils add exactly to the file's Scotland row (5,064,200 persons). PHS's page says the series is "Based on 2011 and 2022 census data"; which revision the 2001 figures last had is not confirmed. Every cell by council, sex and single year of age for mid-2011 to mid-2025 in this file equals ONS table MYEB1 (release MYE25UK); ONS starts at mid-2011, so mid-2001 itself has no second source here.
 
 ## Readers written for the census files
 

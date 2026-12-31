@@ -1126,6 +1126,25 @@
       "usedBy": [
         "scripts/model/lib/scotland-projections.mjs"
       ]
+    },
+    {
+      "id": "phs_council_estimates_2025",
+      "path": "data/raw/phs_council_estimates/ca2019_pop_est_20072026.csv",
+      "store": "ukd",
+      "storePath": "raw/phs_council_estimates/ca2019_pop_est_20072026.csv",
+      "sha256": "5f20f82f5e44f29785ce04198a2ff09ae86f2176adfcec39fa907d3f69782718",
+      "bytes": 1924907,
+      "role": "raw",
+      "models": [],
+      "publisher": "Public Health Scotland (figures by National Records of Scotland)",
+      "title": "Population Estimates, Council Area (2019) Population Estimates: NRS mid-year estimates, mid-1981 to mid-2025, by council area, sex and single year of age",
+      "edition": "File ca2019_pop_est_20072026.csv",
+      "sourceUrl": "https://www.opendata.nhs.scot/dataset/7f010430-6ce1-4813-b25c-f7f335bdc4dc/resource/09ebfefb-33f4-4f6a-8312-2d14e2b02ace/download/ca2019_pop_est_20072026.csv",
+      "manifest": "data/raw/manifests/phs_council_estimates.json",
+      "obtained": "scripts/fetch/fetch-phs-council-projections.mjs --estimates, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/lib/scotland-estimates.mjs"
+      ]
     }
   ]
 }
