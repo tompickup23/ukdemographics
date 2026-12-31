@@ -12,7 +12,7 @@ const evidence = live("out-of-sample-validation.json");
 
 describe("the lock", () => {
   const files = proposalInputs(doc);
-  const approved = doc.replace("**Status: proposed, not approved.**", "**Status: approved.**");
+  const approved = doc.replace(/^\*\*Status: [^*]+\*\*/m, "**Status: approved.**");
   it("opens only on a status line that says approved, and only for the files the note names", () => {
     expect(proposalApproved("")).toBe(false);
     expect(proposalApproved("**Status: proposed, not approved.** ... until this line reads **Status: approved")).toBe(false);

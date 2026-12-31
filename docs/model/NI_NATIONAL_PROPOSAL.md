@@ -1,6 +1,6 @@
 # Northern Ireland as one area: the proposed test
 
-**Status: proposed, not approved.** Written on 31 December 2026, before any back-test of Northern Ireland had been run. The scored run is locked in code until this line reads "Status: approved" with the date and who approved it. No limit here follows a model result for Northern Ireland, because there is none.
+**Status: approved.** Tom approved this test on 31 December 2026, as proposed and before any back-test of Northern Ireland had been run. No limit here follows a model result for Northern Ireland, because there is none, and none may be moved after one is seen. The approval opens the lock on the scored run. It is not an instruction to make the run, which can be made once only.
 
 ## What is proposed
 
@@ -134,6 +134,6 @@ node scripts/model/run_v81.mjs --nation northern-ireland --check
 node scripts/model/run_v81.mjs --nation northern-ireland --back-test
 ```
 
-The first reads the files and writes nothing. The second refuses while this note is not approved.
+The first reads the files and writes nothing. The second makes the one scored run. It refuses any input file but the four above, and it refuses to replace a scored run that is there already.
 
 `tests/one-area-score.test.mjs` works out the limits, the comparison table and the published back-test's pass rates again from the live file, and holds the code to this note. `tests/nation-run.test.mjs` works out the one-area rows. That test needs the held census files, so CI skips it.
