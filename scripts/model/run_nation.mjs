@@ -7,6 +7,11 @@
  *   node scripts/model/run_v81.mjs --nation northern-ireland --back-test  # the one scored back-test
  *       [--national-control from-2026|after-2047] [--inputs <folder>] [--out-dir <folder>]
  *
+ * Scotland is run on its councils. Northern Ireland is run as one area, with no
+ * districts, and its scored run is locked until docs/model/NI_NATIONAL_PROPOSAL.md
+ * is marked as approved. A group under 1,000 people in an area at the latest census
+ * gets no figure there (lib/figure-floor.mjs).
+ *
  * Input files: docs/model/UK_NATION_INPUT_CONTRACT.md. The ratio settings are the
  * published ones and cannot be changed here. Everything is written to
  * data/model/nations/<id>/ (git-ignored); nothing is written under src/. A
@@ -18,10 +23,12 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from "n
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { reportScore, scoreBackTest } from "./lib/backtest-score.mjs";
+import { FLOOR } from "./lib/figure-floor.mjs";
 import { ratioSettings } from "./lib/hp-core.mjs";
 import { nationConfig } from "./lib/nation-config.mjs";
 import { ESTIMATES, NATIONAL_TOTALS, estimatesFor, nationInfo, nationPaths, readProjections, readStage, sha256 } from "./lib/nation-inputs.mjs";
-import { addUp, backTest, controlReader, forecast, forecastBase, nationControlTotals, scotlandBackTestBase } from "./lib/nation-run.mjs";
+import { asOneArea, backTest, controlAsOneArea, controlReader, forecast, forecastBase, forecastFigures, nationControlTotals, personsByGroup, scotlandBackTestBase } from "./lib/nation-run.mjs";
+import { PROPOSAL, reportOneArea, requireApproved, scoreOneArea } from "./lib/one-area-score.mjs";
 
 export const CRITERIA = "docs/model/UK_BACKTEST_CRITERIA.md";
 /** No nation is scored while the note is marked as proposed. */
@@ -47,7 +54,8 @@ function main(argv) {
     else if (value.has(argv[i]) && argv[i + 1] && !argv[i + 1].startsWith("--")) opt[argv[i]] = argv[++i];
     else throw new Error(`unknown argument, or no value for it: "${argv[i]}" (flags with --nation: ${[...value, ...on].join(", ")})`);
   }
-  const id = opt["--nation"], nation = nationConfig(id), { latest } = nationInfo(id);
+  const id = opt["--nation"], nation = nationConfig(id), { latest, code: whole } = nationInfo(id);
+  const oneArea = nation.unit === "nation";
   const root = opt["--inputs"] ?? "data/model/nations";
   const outBase = path.join(opt["--out-dir"] ?? root, id);
   if (path.resolve(outBase).startsWith(path.resolve("src") + path.sep)) throw new Error("nothing is written under src/");
@@ -73,7 +81,8 @@ function main(argv) {
   console.log(`${nation.name}: ${files.length} files read, ${problems.length} problem(s)`);
   for (const p of problems) console.log(`  ${p}`);
   const b = stages.backtest;
-  if (b?.docs[2001]?.coverage === "nation") {
+  if (oneArea) console.log("  note: projected as one area, with no district figures");
+  else if (b?.docs[2001]?.coverage === "nation") {
     console.log("  note: 2001 is held for the whole nation only, so rule 5 of the back-test criteria is not met and the back-test cannot be a pass");
     if (!b.docs[2001].councilTotals) console.log("  note: no councilTotals for 2001, so test 4 cannot be applied");
   }
@@ -93,15 +102,42 @@ function main(argv) {
     writeFileSync(file, typeof doc === "string" ? doc : JSON.stringify(doc) + "\n");
     console.log(`Written ${file}`);
   };
-  return opt["--back-test"] ? runBackTest() : runForecast();
+  /** A census as the runner uses it: on its councils, or added into the one area. */
+  const one = (doc, groups) => (oneArea && doc.coverage !== "nation" ? { ...doc, areas: asOneArea(doc.areas, groups, whole) } : doc);
+  return !opt["--back-test"] ? runForecast() : oneArea ? runOneAreaBackTest() : runBackTest();
+
+  function runOneAreaBackTest() {
+    const { docs, files: read } = stages.backtest;
+    const named = Object.fromEntries(read.map((f) => [path.relative(path.join(root, id), f), sha256(f)]));
+    requireApproved(existsSync(PROPOSAL) ? readFileSync(PROPOSAL, "utf8") : "", named);
+    const out = path.join(outBase, "run", "back-test.json");
+    if (existsSync(out)) throw new Error(`${out} is there already. One scored run is kept for each nation, pass or fail.`);
+    const groupList = docs.groups.groups, groups = groupList.map((g) => g.code);
+    const start = one(docs[2001], groups).areas, base = one(docs[2011], groups).areas, actual = one(docs[latest], groups).areas;
+    const run = (capMode) => backTest({ nation, start, base, actual, groupList, settings: PUBLISHED_SETTINGS, capMode });
+    const runs = { capped: run("age-sex"), uncapped: run("none") };
+    const persons = personsByGroup(actual, groupList)[whole];
+    const scores = Object.fromEntries(Object.entries(runs).map(([k, r]) => [k, scoreOneArea(r.areas[0], persons)]));
+    const defaults = byBroad(runs.capped.pooledDefaults, groupList), cells = pooledCells(groupList);
+    const text = [
+      reportOneArea(scores.capped, `${nation.name} as one area, back-test, capped by age and sex to the 2021 population (the scored run, a best case)`),
+      `Cells set to 1.0 because 2001 held five people or fewer: ${Object.entries(defaults).map(([g, n]) => `${g} ${n} of ${cells[g]}`).join(", ")}`,
+      "", reportOneArea(scores.uncapped, `${nation.name} as one area, the same run with no cap (reported beside it, not scored)`),
+    ].join("\n");
+    write(out, { ...record, proposal: { path: PROPOSAL, sha256: sha256(PROPOSAL) }, scores, runs });
+    write(path.join(outBase, "run", "back-test.txt"), text + "\n");
+    console.log(`\n${text}`);
+    return 0;
+  }
 
   function runForecast() {
     const { docs } = stages.forecast, groupList = docs.groups.groups, groups = groupList.map((g) => g.code);
     const nationalControl = opt["--national-control"] ?? "from-2026";
     const national = JSON.parse(readFileSync(NATIONAL_TOTALS, "utf8")).nations[nation.name];
     const totals = nationControlTotals({ projections, estimates2025: estimatesFor(id, estimates, 2025), national, nationalControl });
+    if (oneArea) totals.areas = controlAsOneArea(totals.areas, whole);
     const base = forecastBase(nation, {
-      prior: docs[2011], latest: docs[latest], groups,
+      prior: one(docs[2011], groups), latest: one(docs[latest], groups), groups,
       estimates2011: estimatesFor(id, estimates, 2011), estimates2021: estimatesFor(id, estimates, 2021),
     });
     const run = forecast({ ...base, groups, control: controlReader(totals.areas), settings: PUBLISHED_SETTINGS });
@@ -110,7 +146,9 @@ function main(argv) {
     write(path.join(outBase, "run", "forecast.json"), {
       ...record, candidate: "Not for publication: the nation has no approved back-test.", nationalControl,
       conversion: base.nation.conversion, conversionNotes: base.notes, groups: groupList, pooledDefaults: run.pooledDefaults, capStats: run.capStats,
-      areas: Object.fromEntries(Object.entries(run.areas).map(([c, years]) => [c, Object.fromEntries(Object.entries(years).map(([y, v]) => [y, { total: v.total, eth: v.eth, broad: addUp(v.eth, groupList, "broad"), uk: addUp(v.eth, groupList, "uk") }]))])),
+      figures: `A group under ${FLOOR} people in an area at the ${latest} census has no figure there and is in all_other. Each area and the nation are held to this on their own counts.`,
+      ...forecastFigures({ areas: run.areas, latestCensus: one(docs[latest], groups).areas, groupList }),
+      workings: { note: "The model's own groups in every area, with no floor. For adding up only, never for publication.", areas: run.areas },
     });
     console.log(`  pooled cells set to 1.0: ${Object.entries(defaults).map(([g, n]) => `${g} ${n} of ${pooledCells(groupList)[g]}`).join(", ")}`);
     console.log(`  cap: ${JSON.stringify(run.capStats)}; control totals: ${JSON.stringify(totals.counts)}`);
@@ -122,7 +160,7 @@ function main(argv) {
     const out = path.join(outBase, "run", "back-test.json");
     if (existsSync(out)) throw new Error(`${out} is there already. One scored run is kept for each nation, pass or fail.`);
     const { docs, councils } = stages.backtest, groupList = docs.groups.groups, groups = groupList.map((g) => g.code);
-    const wholeNation = docs[2001].coverage === "nation";
+    const wholeNation = docs[2001].coverage === "nation"; // nothing but the councils' own ratios can pass (rule 5)
     let start = docs[2001].areas, base = docs[2011].areas, actuals = { "2021 census": docs[latest].areas };
     if (id === "scotland") {
       if (wholeNation) throw new Error("Scotland's 2001 census has to be on councils to be moved to mid-year");
@@ -137,6 +175,7 @@ function main(argv) {
     const score = (runs) => scoreBackTest({
       versions: Object.fromEntries(Object.entries(runs).map(([v, r]) => [v, r.areas])),
       codes: councils, pooledDefaults: byBroad(Object.values(runs)[0].pooledDefaults, groupList), pooledCells: pooledCells(groupList), pastTables: !wholeNation,
+      persons: personsByGroup(docs[latest].areas, groupList),
     });
     const capped = run("age-sex"), uncapped = run("none");
     const scores = { capped: score(capped), uncapped: score(uncapped) };

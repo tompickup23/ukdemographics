@@ -95,6 +95,25 @@ describe("each test, on invented councils", () => {
     expect(both(good, invented(32, ["black"], { error: 0.5 })).outcome).toBe("fail");
   });
 
+  it("prints how the councils with a figure did, and changes no test for it", () => {
+    // Black is under 1,000 in eight councils of 32, and out by more in the rest.
+    const rows = invented(32, ["black", "asian"], { error: (g, i) => (g === "black" ? (i < 8 ? 0.02 : 0.2) : 0.1) * (i % 2 ? 1 : -1) });
+    const persons = Object.fromEntries(rows.map((r, i) => [r.code, { black: i < 8 ? 999 : 1000, asian: 5000 }]));
+    const plain = score(rows), s = score(rows, { persons });
+    expect(s.groups).toEqual(plain.groups);
+    expect([s.outcome, plain.figures]).toEqual([plain.outcome, null]);
+    const f = s.figures.census;
+    expect(f.groups.black).toMatchObject({ councils: 24, noFigure: rows.slice(0, 8).map((r) => r.code) });
+    expect(f.groups.black.miss).toBeCloseTo(0.2, 9);
+    expect(f.groups.asian).toMatchObject({ councils: 32, noFigure: [] });
+    expect(f.allOther.councils).toBe(8);
+    expect(f.allOther.miss).toBeCloseTo(0.02, 9);
+    const text = reportScore(s, "Test nation");
+    expect(text).toContain("councils with a figure: 24 of 32, miss 0.20");
+    expect(text).toContain("All other groups (under 1,000 people at the latest census): in 8 of 32 councils, miss 0.02");
+    expect(text).not.toMatch(/[–—]| - /);
+  });
+
   it("prints every group's result and the cells set to 1.0", () => {
     const text = reportScore(score(invented(11, FIVE), { pooledDefaults: { black: 37 }, pastTables: false }), "Test nation");
     for (const g of FIVE) expect(text).toContain(`\n${LABELS[g]}\n`);

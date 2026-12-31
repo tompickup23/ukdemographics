@@ -324,6 +324,13 @@ describe.skipIf(backTest.edition !== "v8.1")("the proposed back-test limits", ()
       });
       expect(doc).toContain(`| ${LABEL[g]} | ${cells.join(" | ")} |`);
     }
+    // The floor of 1,000: the average miss in the councils that would have a figure.
+    const people = (r, g) => r.actual[g] / 100 * r.people, few = (r) => SIX.filter((g) => people(r, g) < 1000);
+    for (const g of SIX) {
+      const with1000 = rest.filter((r) => people(r, g) >= 1000);
+      expect(doc).toContain(`| ${LABEL[g]} | ${with1000.length} | ${miss(with1000, g).toFixed(3)} | ${miss(rest, g).toFixed(3)} |`);
+    }
+    expect(doc).toContain(`in ${rest.filter((r) => few(r).length === 1).length} of the 285 councils`);
     const total = (g) => 100 * rest.reduce((t, r) => t + r.error[g] * r.people, 0) / rest.reduce((t, r) => t + r.actual[g] * r.people, 0);
     expect(doc).toContain(`${(-total("other")).toFixed(1)} per cent too low for Other and ${total("mixed").toFixed(1)} per cent too high for Mixed`);
   });

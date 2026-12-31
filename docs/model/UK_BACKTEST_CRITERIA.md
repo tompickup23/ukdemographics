@@ -1,8 +1,17 @@
 # Back-test criteria for Scotland and Northern Ireland
 
-**Status: limits approved.** Tom approved the limits for tests 1 to 4 on 31 December 2026, as written and before any nation had been scored. The approval followed a report that, with test 4 included, sets of England and Wales councils fail about 1 time in 4 (32 councils) or 2 in 5 (11 councils); see `UK_BACKTEST_SCORER.md`. It does not cover the 500 person floor, a change to rule 5 for Northern Ireland, or how Wales is controlled, which are still open. Written on 30 December 2026, before any back-test of Scotland or Northern Ireland had been run. No result for either nation was seen when the limits were set, and they should not be moved after one is.
+**Status: limits approved.** Tom approved the limits for tests 1 to 4 on 31 December 2026, as written and before any nation had been scored. The approval followed a report that, with test 4 included, sets of England and Wales councils fail about 1 time in 4 (32 councils) or 2 in 5 (11 councils); see `UK_BACKTEST_SCORER.md`. It does not cover the floor, Northern Ireland and rule 5, how Wales is controlled, or where Scotland's groups go. Those were settled afterwards by the manager session, not by Tom: see "Decided on 31 December 2026". Written on 30 December 2026, before any back-test of Scotland or Northern Ireland had been run. No result for either nation was seen when the limits were set, and they should not be moved after one is.
 
 The rule being served: figures for a nation are published only if the model, run on that nation's own past, does no worse than it did in England and Wales.
+
+## Decided on 31 December 2026
+
+Each of these was **decided by the manager session on the owner's delegation, 31 December 2026**. None is Tom's own approval, and none follows a result: no Scottish or Northern Irish back-test had been run.
+
+1. **The floor is 1,000 people, not 500.** Basis: outside London, England and Wales has almost no council with fewer than 500 Asian, Mixed or White Other residents, so nothing shows how the model behaves there. In the 500 to 999 band the middle council still misses by 16 to 49 per cent of the group. And 1,000 is the floor the back-test script already uses for average percentage errors, so there is one floor and not two. See "Small groups".
+2. **Rule 5 stays as written, and Northern Ireland gets no district projections.** Basis: the 2001 table by ethnic group, age and sex is on 26 older districts that do not fit inside today's 11, so the districts cannot be tested. The scorer reports them as "not tested". Northern Ireland would enter the UK as one national projection, in White as a whole. That has its own proposal, `NI_NATIONAL_PROPOSAL.md`, which is not approved, and its scored run is locked until it is.
+3. **The UK release holds the 22 Welsh councils to ONS's 2024-based national projection.** Basis: without it the four nations cannot add up to ONS's UK figure, and nothing corrects the site's own straight-line extension after mid-2047 in Wales. `--wales-control npp-level` stays off by default until that release is cut, so today's output is the same. See "Wales in the UK release".
+4. **Scotland's groups.** African, and Caribbean or Black, both go to Black. Arab and Other go to Other. Basis: England and Wales counts African and Caribbean in Black and Arab in Other, so any other choice would add unlike groups in a UK figure. Draft PR 280 already places them so.
 
 ## The evidence the limits come from
 
@@ -78,7 +87,26 @@ The typical miss as a share of the group itself, outside London: `areas[].error.
 | Mixed | 4% (1) | 18% (18) | 14% (202) | 24% (64) |
 | Other | 48% (60) | 49% (69) | 44% (125) | 32% (31) |
 
-**Proposed floor: 500 people.** A group with fewer than 500 people in a council at the latest census gets no projected figure there; it is added to an "all other groups" line, so the council still adds to 100. The reason is lack of evidence, not a cliff in the error: England and Wales has only 4 councils outside London with fewer than 500 Asian residents and 1 each for Mixed and White Other, so nothing shows how the model behaves there. The stricter choice is 1,000, the floor the script already uses for average percentage errors (line 744).
+**The floor: 1,000 people** (decided by the manager session on the owner's delegation, 31 December 2026). A group with fewer than 1,000 people in a council at the latest census gets no projected figure there; it is added to an "all other groups" line, so the council still adds to 100. The reason is lack of evidence, not a cliff in the error: England and Wales has only 4 councils outside London with fewer than 500 Asian residents and 1 each for Mixed and White Other, so nothing shows how the model behaves there. The first draft of this note proposed 500.
+
+How it works in code (`scripts/model/lib/figure-floor.mjs`):
+
+- It applies to Scotland and Northern Ireland only. England and Wales, run without `--nation`, does not call it.
+- The count is persons at the latest census (2022 in Scotland), in the group as scored. Exactly 1,000 gets a figure. A nation's own total is held to the floor on the nation's own count.
+- **The tests still score every council** (rule 4). The limits above were made from every council, small groups included, so leaving small groups out of the average would compare unlike things. Beside each group the scorer prints how many councils would have a figure and how the model did in those alone. That line is not a test.
+
+That line matters, because leaving small groups out raises the average miss. In England and Wales outside London:
+
+| Group | Councils with 1,000 or more | Average miss there | Average miss in all 285 |
+|---|---|---|---|
+| White British | 285 | 1.106 | 1.106 |
+| White Other | 284 | 0.883 | 0.886 |
+| Asian | 264 | 0.551 | 0.522 |
+| Black | 167 | 0.503 | 0.337 |
+| Mixed | 266 | 0.481 | 0.460 |
+| Other | 156 | 0.608 | 0.435 |
+
+**One point is left open.** Where only one group in a council is under the floor, the "all other groups" line is that group's figure under another name. By the 2021 Census that would be so in 29 of the 285 councils. It has to be settled before a Scottish page is made: either the next smallest group joins the line, or the line is not shown.
 
 **Groups may be merged before the run, never after it.** If a census table's groups are too small to score, the merged list goes into `group-schemes.mjs` first.
 
@@ -102,12 +130,35 @@ The typical miss as a share of the group itself, outside London: `areas[].error.
 
 One failing group stops the nation because the shares add to 100: a miss in one group is a miss in the others. A national figure with no council figures beneath it, and any UK figure that rests on a nation that failed, would need its own proposal.
 
+## Wales in the UK release
+
+The next model release is the UK release. In it the 22 Welsh councils are held to ONS's 2024-based principal projection for Wales, by sex and single year of age. It must not go out unless all of these are done:
+
+1. The run is made with `--wales-control npp-level`, set in the run's own steps (`scripts/model/lib/v81-steps.mjs` or its successor) and not typed by hand.
+2. The back-test is run again with that release and published with it.
+3. A release entry says that Welsh shares move by up to 0.76 points at 2061 and that Welsh council totals fall by 10.9 to 14.8 per cent at 2061. Both have to be worked out again from the release run.
+4. The run's methodology text and the methodology page stop saying that Wales has no national rescale.
+5. It is published only on the owner's yes.
+
+The two figures in point 3 were worked out again on this branch on 31 December 2026: control totals built with the option off and on, the forward model run on each with every other setting as in v8.1, and the two compared.
+
+| Year | Welsh council totals cut by | Largest move in any group's share |
+|---|---|---|
+| 2031 | 0.9% (Ceredigion) to 1.7% (Newport) | 0.10 points (Cardiff, White British) |
+| 2041 | 4.2% (Ceredigion) to 5.3% (Newport) | 0.28 points (Cardiff, White British) |
+| 2051 | 7.8% (Powys) to 9.0% (Cardiff) | 0.31 points (Cardiff, White British) |
+| 2061 | 10.9% (Ceredigion) to 14.8% (Merthyr Tydfil) | 0.76 points (Cardiff, White British) |
+
+With the option off, every projected share equalled the live file. With it on, no English council changed.
+
 ## Decisions for Tom
+
+Tom approved the limits for tests 1 to 4. Point 4 is settled at 1,000, by the manager session and not by Tom.
 
 1. The benchmark: 285 councils outside London, not all 318.
 2. The 99 in 100 limits. At 95 in 100 the limits are tighter, and a nation as good as England and Wales would fail tests 1 and 2 by luck between 2 and 3 times in 10.
 3. Test 3 as a hard test, given that it alone would turn away Northern Ireland by luck about 1 time in 6.
-4. The floor: 500 people or 1,000.
+4. The floor: 500 people or 1,000. (Settled: 1,000.)
 5. No stated level for either nation, even on a full pass.
 6. One failing group stops the nation.
 7. The Other group. Added up over the 285 councils, England and Wales itself came out 30.3 per cent too low for Other and 23.4 per cent too high for Mixed (`areas[].error.<group>` and `areas[].actual.<group>`, each times `areas[code].current.total_population`). "No worse than England and Wales" is a weak promise for those two.
@@ -138,7 +189,7 @@ Line numbers are for the file at commit cb87455 (sha256 `b901b14e902068720ef1979
 | 597 | Three in ten people aged 90 and over survive the step | Follow the length of the step |
 | 653 to 656 | Authority types by E and W codes; anything else is "Other" | Types for Scotland and Northern Ireland, or none |
 | 678, 679 | Start figures named for 2001 and 2011 | Names that follow the census years |
-| 744 | Floor of 1,000 people for average percentage errors | Keep, or match the floor approved above |
+| 744 | Floor of 1,000 people for average percentage errors | Keep: it is the same floor as above |
 | 799, 839, 843, 855, 935 | White British as the headline and the only group whose bands are tested | A headline group for each nation |
 | 869 to 877, 886 to 899, 909 to 911, 923 | Text naming the censuses, years and tables | Text from the nation's settings |
 

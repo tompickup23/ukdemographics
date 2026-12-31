@@ -89,7 +89,7 @@ So a UK model that keeps Wales as it is cannot add up to ONS's United Kingdom fi
 4. The `yearSources` line that says "no national rescale" to follow the flag.
 5. A test for Wales like the England one in `tests/control-totals.test.mjs`. The present Welsh test, that each council moves as the Welsh Government projection does, holds only with the flag off.
 6. A limit on the scaling factor, or a different extension after mid-2047. At mid-2061 a rescale by single year of age would multiply women aged 72 by 2.63 and women aged 83 by 0.56, which corrects the extension rather than the level.
-7. A decision first. It changes published Welsh figures, so it needs a new run, its back-test and a release note, and a choice between the Welsh Government's projection and ONS's for the level in Wales.
+7. A decision first (made on 31 December 2026: `npp-level`, from the UK release on; what that release must do is in `UK_BACKTEST_CRITERIA.md`, "Wales in the UK release"). It changes published Welsh figures, so it needs a new run, its back-test and a release note, and a choice between the Welsh Government's projection and ONS's for the level in Wales.
 
 ## The Wales option, and what it does
 

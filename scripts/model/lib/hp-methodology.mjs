@@ -13,6 +13,9 @@
  * run_stochastic_hp.mjs still appends the v8.0 sentence after it
  * (tests/hp-methodology.test.mjs checks both against the published file).
  *
+ * The v8.0 text says 20 ethnic groups where the model had 19. It is kept as it was
+ * published; nothing publishes it now.
+ *
  * Every figure in a composed string is a count from the run itself, a setting,
  * or a published v8.0 figure already in the v8.0 text. Nothing is estimated here.
  */
@@ -126,12 +129,16 @@ function controlTotalsText(control, opts, capStats) {
 export function methodologyText(c) {
   const { opts, settings, base2021, projected, names, control, capStats, schoolData } = c;
   if (isV80Run(opts, settings)) return V80_METHODOLOGY;
+  // Counted, not typed: the Census variable has 20 categories, but the twentieth is
+  // "Does not apply" and holds nobody, and this text used to say 20 for that reason.
+  const nGroups = base2021.ethnicGroups?.length;
+  if (!nGroups) throw new Error("the 2021 base lists no ethnic groups, so the methodology text cannot count them");
 
   const parts = [];
   const nE = projected.filter((p) => p.startsWith("E")).length;
   const nW = projected.filter((p) => p.startsWith("W")).length;
   parts.push(
-    `Hamilton-Perry single-year-of-age model, version ${opts.modelVersion}, with 20 ethnic groups, projecting ${projected.length} authorities (${nE} in England${nW ? `, ${nW} in Wales` : ""}).`,
+    `Hamilton-Perry single-year-of-age model, version ${opts.modelVersion}, with ${nGroups} ethnic groups, projecting ${projected.length} authorities (${nE} in England${nW ? `, ${nW} in Wales` : ""}).`,
   );
 
   // 2021 base
@@ -142,7 +149,7 @@ export function methodologyText(c) {
   } else {
     const observed = projected.length - estimated.length;
     parts.push(
-      `Census 2021 base from the ONS custom dataset (single year of age by 20 ethnic groups by sex): ${observed} authorities are direct observations` +
+      `Census 2021 base from the ONS custom dataset (single year of age by ${nGroups} ethnic groups by sex): ${observed} authorities are direct observations` +
         (summed.length ? `, of which ${summed.length === 1 ? "one" : summed.length} April 2023 ${summed.length === 1 ? "unitary is the sum" : "unitaries are the sums"} of ${summed.length === 1 ? "its" : "their"} 2022 districts: ${list(named(summed, names))}` : "") +
         ".",
     );
@@ -164,7 +171,7 @@ export function methodologyText(c) {
       `${succ.length} authorities whose code changed after 2011 take the summed 2011 counts of the districts they replaced (ONS lookup LAD22_LAD23_UK_LU_v1 for April 2023, and for 2019 to 2021 a list checked against ONS mid-2011 estimates on April 2023 boundaries, MYEB1): ${list(named(succ, names))}.`,
     );
   }
-  parts.push("91 age groups x 20 ethnic groups x 2 sexes.");
+  parts.push(`91 age groups x ${nGroups} ethnic groups x 2 sexes.`);
 
   parts.push(...controlTotalsText(control, opts, capStats));
 

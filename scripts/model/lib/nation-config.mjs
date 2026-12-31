@@ -21,9 +21,13 @@
  * shrinkage and the 1.65 ceiling) were chosen on England and Wales.
  */
 
+/** What a nation is projected as: each of its councils, or the nation as one area. */
+const UNITS = Object.freeze(["councils", "nation"]);
+
 const ADJUSTMENTS = Object.freeze(["brexitDamp", "schoolCalibration"]);
 
 function defineNation(spec) {
+  if (!UNITS.includes(spec.unit)) throw new Error(`${spec.name}: unit is ${UNITS.join(" or ")}, not "${spec.unit}"`);
   return Object.freeze({
     ...spec,
     codePrefixes: Object.freeze([...spec.codePrefixes]),
@@ -42,6 +46,7 @@ function defineNation(spec) {
  * the number of years it covers and refused for any other step.
  */
 const SHARED = {
+  unit: "councils",
   step: 10,
   projectionYears: [2031, 2041, 2051, 2061],
   openAge: 90,
@@ -99,6 +104,12 @@ export const NORTHERN_IRELAND = defineNation({
   ...SHARED,
   id: "northern-ireland",
   name: "Northern Ireland",
+  /**
+   * One area, with no district projections. The 2001 table by ethnic group, age and
+   * sex is on 26 older districts, so the districts cannot meet rule 5 of the back-test
+   * criteria. The one area has a proposal of its own (docs/model/NI_NATIONAL_PROPOSAL.md).
+   */
+  unit: "nation",
   codePrefixes: ["N"],
   priorCensusYear: 2011,
   baseYear: 2021,

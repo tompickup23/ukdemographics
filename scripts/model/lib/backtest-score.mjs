@@ -5,6 +5,7 @@
  * 2026 before any nation was scored, and tests/backtest-score.test.mjs fails if the two differ. They are
  * frozen here (rule 7): a later England and Wales run does not move them.
  */
+import { applyFloor, belowFloor, ALL_OTHER, FLOOR } from "./figure-floor.mjs";
 
 /** The file the limits were made from. */
 export const EVIDENCE = { file: "src/data/live/out-of-sample-validation.json", sha256: "f7d2f2b400c75d0e04d97de29f157c1133b3034656fe925908a0e36c1dac1538", councils: 285 };
@@ -63,7 +64,24 @@ export function scoreGroup(rows, g, limits, needed) {
 }
 
 /**
+ * How the councils that would have a figure did (1,000 people or more at the latest
+ * census), and the "all other groups" line of the rest. The tests above it are not
+ * changed by this: the approved limits were made from every council, small groups
+ * included, so every council is scored against them (rule 4). An average over
+ * fewer and larger groups has no limit of its own, so it is printed, not judged.
+ */
+function withFigures(rows, list, persons) {
+  const none = Object.fromEntries(rows.map((r) => [r.code, belowFloor(persons[r.code])]));
+  const sum = (set, g) => ({ councils: set.length, ...(set.length ? { miss: mean(set.map((r) => Math.abs(r.error[g]))), lean: mean(set.map((r) => r.error[g])), noChange: mean(set.map((r) => Math.abs(r.start.share2011[g] - r.actual[g]))) } : {}) });
+  const groups = Object.fromEntries(list.map((g) => [g, { ...sum(rows.filter((r) => !none[r.code].includes(g)), g), noFigure: rows.filter((r) => none[r.code].includes(g)).map((r) => r.code) }]));
+  const line = rows.filter((r) => none[r.code].length).map((r) => applyFloor(r.error, persons[r.code])[ALL_OTHER]);
+  return { groups, allOther: { councils: line.length, ...(line.length ? { miss: mean(line.map(Math.abs)), lean: mean(line) } : {}) } };
+}
+
+/**
  * @param {object} p
+ * @param {Record<string, Record<string, number>>} [p.persons]  persons by council and
+ *   group at the latest census, for the floor
  * @param {Record<string, object[]>} p.versions  back-test rows by version of the
  *   actual shares. Scotland has two (corrected and plain) and has to pass on both:
  *   a council counts as inside its range only if it is inside on both.
@@ -73,7 +91,7 @@ export function scoreGroup(rows, g, limits, needed) {
  * @param {boolean} p.pastTables  2001 and 2011 by age and sex on today's councils (rule 5)
  * @param {object} [p.limits], [p.needed]  only for checking this code on other sets of councils
  */
-export function scoreBackTest({ versions, codes, pooledDefaults, pooledCells, pastTables, limits = LIMITS[codes.length], needed = INSIDE[codes.length] }) {
+export function scoreBackTest({ versions, codes, pooledDefaults, pooledCells, pastTables, persons, limits = LIMITS[codes.length], needed = INSIDE[codes.length] }) {
   if (!limits || !needed) throw new Error(`the criteria give limits for 32 and 11 councils, not ${codes.length}`);
   const names = Object.keys(versions);
   const gaps = [...new Set(names.flatMap((v) => codes.filter((c) => !versions[v].some((r) => r.code === c))))];
@@ -95,6 +113,7 @@ export function scoreBackTest({ versions, codes, pooledDefaults, pooledCells, pa
       inside, needed, pooledDefaults: pooledDefaults[g] ?? 0, pooledCells: pooledCells?.[g] ?? null,
     };
   }
+  const figures = persons ? Object.fromEntries(names.map((v) => [v, withFigures(versions[v], list, persons)])) : null;
   const every = (t) => list.every((g) => groups[g].tests[t] === true);
   const core = every("test1") && every("test2") && every("test3");
   const ranges = list.some((g) => groups[g].tests.test4 === null) ? null : every("test4");
@@ -104,7 +123,7 @@ export function scoreBackTest({ versions, codes, pooledDefaults, pooledCells, pa
     ...(gaps.length ? [`Rule 4 is not met: no result for ${gaps.join(", ")}.`] : []),
     ...(ranges === null ? ["Test 4 cannot be applied: 2001 shares are not held for each council."] : []),
   ];
-  return { councils: codes.length, groups, outcome, why, gaps, tests1to3: core, test4: ranges };
+  return { councils: codes.length, groups, outcome, why, gaps, figures, tests1to3: core, test4: ranges };
 }
 
 const ALLOWS = {
@@ -128,8 +147,15 @@ export function reportScore(score, title) {
         `  3 against no change ${n2(s.miss)}, no change ${n2(s.noChange)}: ${mark(s.test3)}`,
       );
     }
+    for (const [v, f] of Object.entries(score.figures ?? {})) {
+      const s = f.groups[g], against = Object.keys(score.figures).length > 1 ? ` (${v})` : "";
+      lines.push(`  councils with a figure${against}: ${s.councils} of ${score.councils}${s.councils ? `, miss ${n2(s.miss)}, lean ${n2(s.lean)}, no change ${n2(s.noChange)}` : ""} (not a test)`);
+    }
     lines.push(`  4 inside the range  ${r.inside === null ? "not known" : `${r.inside} of ${score.councils}`}, needs ${r.needed}: ${mark({ pass: r.tests.test4 })}`);
     lines.push(`  pooled cells set to 1.0: ${r.pooledDefaults}${r.pooledCells ? ` of ${r.pooledCells}` : ""}`);
+  }
+  for (const [v, f] of Object.entries(score.figures ?? {})) {
+    lines.push("", `All other groups (under ${FLOOR.toLocaleString("en-GB")} people at the latest census)${Object.keys(score.figures).length > 1 ? `, ${v}` : ""}: in ${f.allOther.councils} of ${score.councils} councils${f.allOther.councils ? `, miss ${n2(f.allOther.miss)}, lean ${n2(f.allOther.lean)}` : ""} (not a test)`);
   }
   lines.push("", `Result: ${score.outcome}`, ...score.why);
   if (ALLOWS[score.outcome][score.councils]) lines.push(`What it allows: ${ALLOWS[score.outcome][score.councils]}`);

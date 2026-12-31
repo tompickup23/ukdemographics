@@ -82,9 +82,21 @@ The same shape as the England and Wales base.
 * `total` is the sum of the 91 ages, to within 0.01.
 * Single years are needed for each group. Where the table has bands, split them with the all-person single year figures for the same council and sex, and end on the group's own band total. Say so in `ageMethod`. Where the publisher perturbs each table separately, so that the groups do not add to its own all-person table, scale the group bands to the all-person total first, and give the largest gap in `ageMethod`. Northern Ireland's 2021 tables need this (7 persons at most).
 
+**2001 on councils.** The 2001 tables are printed on the councils of their day (Scotland's S201 on Council Area 2003), so the file must also give:
+
+```json
+"geography": "Council Area 2003",
+"printedAreas": [{ "code": "S12000005", "name": "Clackmannanshire", "council": "S12000005" }]
+```
+
+* `printedAreas` has one row for each council, with the code and name exactly as the table prints them and today's code beside them. Leave `code` out if the table prints none.
+* The check refuses the file if a printed code is not one of today's, if a printed name is not the name of the council it is put under, if a council is missing or there twice, or if `recoded` is filled in. "Eilean Siar" and "Edinburgh, City of" are accepted as printed forms of the same names.
+* A refusal is meant to stop the work. Find out from the publisher's code history whether the area changed or only its code, write down what was found, and change the check on purpose. Do not change the code in the build.
+* **Matching names do not prove matching boundaries.** If the table prints names and no codes, a council whose boundary has moved since 2003 passes this check. Look for that when the file arrives.
+
 **2001 on the whole nation.** If a 2001 table cannot be put on today's councils, write `"coverage": "nation"` and one area under the nation's code (`N92000002`, `S92000003`). Also give `councilTotals`, `{ "<council>": { "<group>": persons } }`, for all ages in 2001 if a table exists on today's councils, because test 4 needs each council's own change from 2001 to 2011. The runner then gives every council the nation's ratios. Two warnings go with it:
 
-* The criteria say the run needs 2001 by ethnic group, age and sex "for today's councils", and "No past tables, no test, no figures" (rule 5). A back-test on national ratios does not meet that as written. The scorer prints this and does not report a pass. Only Tom can change it.
+* The criteria say the run needs 2001 by ethnic group, age and sex "for today's councils", and "No past tables, no test, no figures" (rule 5). A back-test on national ratios does not meet that as written. The scorer prints this and does not report a pass. The rule stays as written (decided by the manager session on the owner's delegation, 31 December 2026).
 * It tests a different model from the forecast, which uses each council's own ratios.
 
 ## `council_projections.json`
@@ -111,6 +123,9 @@ The publisher's mid-2001 estimate as now revised, on today's councils, 91 figure
 
 ## What the runner does with them
 
+**Northern Ireland is run as one area.** Its files stay on the 11 districts, and the runner adds them up. It makes no district figures. **A group under 1,000 people in an area at the latest census gets no figure there** and goes into `all_other` (`UK_BACKTEST_CRITERIA.md`).
+
+
 `control_totals.json` follows England's rule in `scripts/model/build_control_totals.mjs`:
 
 1. Mid-2025 is the published estimate.
@@ -130,4 +145,4 @@ node scripts/model/run_v81.mjs --nation northern-ireland --check
 
 This reads every file above, applies every rule on this page, and prints what is missing or wrong. It writes nothing. Run it before you hand over. `--inputs <folder>` reads another folder laid out in the same way, such as `../ukd-ni-base/data/model/nations`.
 
-Without `--check` the same command runs the forecast. `--back-test` makes the one scored run. It refuses while `UK_BACKTEST_CRITERIA.md` is still marked as proposed, and it refuses to replace a scored run that is there already.
+Without `--check` the same command runs the forecast. `--back-test` makes the one scored run. It refuses while `UK_BACKTEST_CRITERIA.md` is still marked as proposed (for Northern Ireland, until `NI_NATIONAL_PROPOSAL.md` is marked as approved), and it refuses to replace a scored run that is there already.

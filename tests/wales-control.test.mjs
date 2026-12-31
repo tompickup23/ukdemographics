@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -29,7 +29,9 @@ describe.skipIf(!HELD.every((f) => existsSync(f)))("--wales-control on the held 
     if (r.status !== 0) throw new Error(r.stderr);
     return JSON.parse(readFileSync(out, "utf8"));
   };
-  const usual = build(), level = build("--wales-control", "npp-level");
+  // In beforeAll, not in the block: vitest runs a skipped block's body to list its tests, so CI built here and failed.
+  let usual, level;
+  beforeAll(() => { usual = build(); level = build("--wales-control", "npp-level"); }, 120_000);
   const only = (doc, letter) => JSON.stringify(Object.entries(doc.areas).filter(([c]) => c.startsWith(letter)));
 
   it("changes nothing when it is not given", () => {

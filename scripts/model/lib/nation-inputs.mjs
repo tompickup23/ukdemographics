@@ -81,7 +81,38 @@ export function checkGroups(doc, id, years, { scored }) {
   return out;
 }
 
-export function checkCensus(doc, id, year, groups, councils) {
+const nameKey = (v) => String(v).normalize("NFC").toLowerCase().replace(/&/g, "and").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+/** Other printed forms of the same council's name. Add one only after reading it in a table. */
+const PRINTED_AS = { "Na h-Eileanan Siar": ["Eilean Siar"], "City of Edinburgh": ["Edinburgh, City of"] };
+
+/**
+ * The 2001 tables are on the councils of their day (Scotland's S201 on Council Area
+ * 2003), so every code and name as printed has to be one of today's. One that is not
+ * is refused, and so is a code changed to fit: whether the area is the same has to be
+ * settled with the publisher's code history first, not in the build.
+ */
+export function check2001Areas(doc, councils, names) {
+  const out = [];
+  if (!text(doc.geography)) out.push('geography must say which council areas the 2001 table is printed on ("Council Area 2003")');
+  if (Object.keys(doc.recoded ?? {}).length) out.push(`2001 codes were changed to today's (${Object.entries(doc.recoded).map(([a, b]) => `${a} to ${b}`).join(", ")}); a 2001 code that is not one of today's is refused`);
+  if (!Array.isArray(doc.printedAreas) || !doc.printedAreas.length) return [...out, "printedAreas must list each council's code and name as the 2001 table prints them"];
+  const seen = new Set();
+  for (const { code, name, council } of doc.printedAreas) {
+    const label = [code, name].filter(text).map((v) => `"${v}"`).join(" ") || "an area with no code or name";
+    if (!text(name) && !text(code)) out.push(`2001 table: ${label}`);
+    if (text(code) && !councils.includes(code)) out.push(`2001 table: ${label} has a code that is not one of today's ${councils.length}`);
+    else if (text(code) && code !== council) out.push(`2001 table: ${label} was put under ${council}`);
+    if (!councils.includes(council)) out.push(`2001 table: ${label} is under ${council}, which is not one of today's ${councils.length}`);
+    else if (text(name) && ![names[council], ...(PRINTED_AS[names[council]] ?? [])].some((n) => nameKey(n) === nameKey(name))) out.push(`2001 table: ${label} is not the name of ${council}, ${names[council]}`);
+    if (seen.has(council)) out.push(`2001 table: ${council} is there twice`);
+    seen.add(council);
+  }
+  const absent = councils.filter((c) => !seen.has(c));
+  if (absent.length) out.push(`2001 table: no printed area for ${absent.map((c) => names[c]).join(", ")}`);
+  return out;
+}
+
+export function checkCensus(doc, id, year, groups, councils, names = {}) {
   const { letter, code: whole } = nationInfo(id);
   const out = [];
   if (doc.nation !== id) out.push(`nation is "${doc.nation}", not "${id}"`);
@@ -93,6 +124,7 @@ export function checkCensus(doc, id, year, groups, councils) {
   if (!Array.isArray(doc.sources) || !doc.sources.length || !doc.sources.every((s) => /^[0-9a-f]{64}$/.test(s.sha256 ?? ""))) out.push("sources must list each file read with its sha256");
   const wholeOk = year === 2001 && doc.coverage === "nation";
   if (doc.coverage !== "councils" && !wholeOk) out.push(`coverage is "${doc.coverage}"; only 2001 may be "nation"`);
+  if (year === 2001 && doc.coverage === "councils") out.push(...check2001Areas(doc, councils, names));
   const expected = wholeOk ? [whole] : councils;
   const got = Object.keys(doc.areas ?? {});
   const missing = expected.filter((c) => !got.includes(c)), extra = got.filter((c) => !expected.includes(c));
@@ -139,6 +171,8 @@ export function checkProjections(doc, id, councils) {
 export function checkEstimates2001(doc, councils) {
   const out = [];
   if (doc.year !== 2001) out.push(`year is ${doc.year}, not 2001`);
+  const extra = Object.keys(doc.areas ?? {}).filter((c) => !councils.includes(c));
+  if (extra.length) out.push(`areas that are not today's councils: ${extra.join(", ")}`);
   for (const c of councils) for (const s of SEXES) {
     const row = doc.areas?.[c]?.[s];
     if (!Array.isArray(row) || row.length !== 91 || !row.every(isCount)) { out.push(`${c} ${s} is not 91 counts`); return out; }
@@ -155,7 +189,7 @@ const load = (file) => JSON.parse(readFileSync(file, "utf8"));
 export function readStage(id, stage, { root, estimates = load(ESTIMATES) } = {}) {
   const { latest } = nationInfo(id);
   const p = nationPaths(id, root)[stage];
-  const councils = councilsOf(id, estimates);
+  const councils = councilsOf(id, estimates), names = Object.fromEntries(councils.map((c) => [c, estimates.areas[c].name]));
   const years = stage === "forecast" ? [2011, latest] : [2001, 2011, latest];
   const problems = [], docs = {}, files = [];
   const read = (key, file, check) => {
@@ -171,7 +205,7 @@ export function readStage(id, stage, { root, estimates = load(ESTIMATES) } = {})
   };
   read("groups", p.groups, (d) => checkGroups(d, id, years, { scored: stage === "backtest" }));
   const codes = docs.groups?.groups?.map((g) => g.code) ?? [];
-  for (const y of years) read(y, p[y], (d) => checkCensus(d, id, y, codes, councils));
+  for (const y of years) read(y, p[y], (d) => checkCensus(d, id, y, codes, councils, names));
   if (p.estimates2001) read("estimates2001", p.estimates2001, (d) => checkEstimates2001(d, councils));
   return { problems, docs, files, councils };
 }

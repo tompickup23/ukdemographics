@@ -4,11 +4,12 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { NORTHERN_IRELAND, SCOTLAND, ENGLAND_AND_WALES } from "../scripts/model/lib/nation-config.mjs";
-import { AGES, checkCensus, checkGroups, councilsOf, estimatesFor, nationPaths, readStage } from "../scripts/model/lib/nation-inputs.mjs";
-import { backTest, controlReader, forecast, forecastBase, nationControlTotals, scotlandBackTestBase } from "../scripts/model/lib/nation-run.mjs";
+import { AGES, checkCensus, checkEstimates2001, checkGroups, councilsOf, estimatesFor, nationPaths, readStage } from "../scripts/model/lib/nation-inputs.mjs";
+import { asOneArea, backTest, controlAsOneArea, controlReader, forecast, forecastBase, forecastFigures, nationControlTotals, scotlandBackTestBase } from "../scripts/model/lib/nation-run.mjs";
 import { criteriaApproved, PUBLISHED_SETTINGS } from "../scripts/model/run_nation.mjs";
 import { successors2011 } from "../scripts/model/lib/geography.mjs";
 import { scoreBackTest } from "../scripts/model/lib/backtest-score.mjs";
+import { ONE_AREA_LIMITS } from "../scripts/model/lib/one-area-score.mjs";
 import { mulberry32 } from "../scripts/model/lib/error-bands.mjs";
 
 const SEXES = ["M", "F"];
@@ -28,6 +29,9 @@ const census = (nation, year, day, areas, extra = {}) => ({
   sources: [{ id: "x", file: "x", sha256: SHA }], ...extra,
 });
 const NI = councilsOf("northern-ireland", estimates), SCOT = councilsOf("scotland", estimates);
+const nameOf = (c) => estimates.areas[c].name;
+/** What a 2001 file on councils says about the table it was read from. */
+const printed = (codes) => ({ geography: "Council Area 2003", printedAreas: codes.map((c) => ({ code: c, name: nameOf(c), council: c })) });
 const areasFor = (codes, small) => Object.fromEntries(codes.map((c) => [c, area(small)]));
 const projections = (id, codes) => ({
   nation: id, publisher: "Test", title: "Invented", edition: "2022-based", variant: "principal", years: AGES.slice(0, 26).map((i) => 2022 + i), ages: AGES, sources: [],
@@ -60,6 +64,63 @@ describe("the input rules", () => {
     expect(problems(groups(["Arab", "Roma"]))[0]).toMatch(/holds Roma/);
     expect(problems(groups(["Arab", "Roma"], "Roma was not listed before 2021."))).toEqual([]);
     expect(problems(groups(["White"])).join()).toMatch(/more than one group/);
+  });
+});
+
+describe("2001 on councils", () => {
+  const names = Object.fromEntries(SCOT.map((c) => [c, nameOf(c)]));
+  const doc = (change = {}) => ({ ...census("scotland", 2001, "2001-04-29", areasFor(SCOT, 20)), ...printed(SCOT), ...change });
+  const check = (d) => checkCensus(d, "scotland", 2001, CODES, SCOT, names);
+  const as = (council, row) => doc({ printedAreas: printed(SCOT).printedAreas.map((r) => (r.council === council ? { ...r, ...row } : r)) });
+  const FIFE = "S12000047", WESTERN = "S12000013", EDINBURGH = "S12000036";
+
+  it("passes today's 32, with or without codes, and two older printed forms of a name", () => {
+    expect(SCOT).toHaveLength(32);
+    expect(check(doc())).toEqual([]);
+    expect(check(doc({ printedAreas: SCOT.map((c) => ({ name: nameOf(c), council: c })) }))).toEqual([]);
+    expect(check(as(WESTERN, { name: "Eilean Siar" }))).toEqual([]);
+    expect(check(as(EDINBURGH, { name: "Edinburgh, City of" }))).toEqual([]);
+  });
+
+  it("refuses an older code, even with the right name or listed as recoded", () => {
+    expect(check(as(FIFE, { code: "S12000015" }))).toEqual(['2001 table: "S12000015" "Fife" has a code that is not one of today\'s 32']);
+    expect(check(doc({ recoded: { S12000015: FIFE } }))[0]).toMatch(/S12000015 to S12000047.*refused/);
+    expect(check(as(FIFE, { code: "S12000005" })).join()).toMatch(/put under S12000047/);
+  });
+
+  it("refuses a name that is not the council's, a missing council and a file that does not say", () => {
+    expect(check(as(FIFE, { name: "Kingdom of Fife" }))[0]).toMatch(/is not the name of S12000047, Fife/);
+    expect(check(doc({ printedAreas: printed(SCOT).printedAreas.slice(1) }))[0]).toMatch(/no printed area for Clackmannanshire/);
+    expect(check(doc({ printedAreas: undefined, geography: "" }))).toHaveLength(2);
+    expect(checkEstimates2001({ year: 2001, areas: { S12000015: {} } }, []).join()).toMatch(/S12000015/);
+  });
+});
+
+describe("the floor in a forecast", () => {
+  const eth = (big, small) => ({ BIG: big, SML: small }), people = (n) => ({ BIG: { M: { total: 40000 }, F: { total: 40000 } }, SML: { M: { total: n / 2 }, F: { total: n / 2 } } });
+  const areas = { A: { 2031: { total: 81100, eth: eth(80000, 1100) } }, B: { 2031: { total: 84000, eth: eth(80000, 4000) } } };
+  const f = forecastFigures({ areas, latestCensus: { A: people(998), B: people(1000) }, groupList: LIST });
+  it("gives no figure under 1,000 at the latest census, whatever the projection says, and keeps the total", () => {
+    expect(f.belowFloor).toEqual({ A: ["black"], B: [] });
+    expect(f.areas.A[2031]).toEqual({ total: 81100, broad: { white: 80000, all_other: 1100 } });
+    expect(f.areas.B[2031].broad).toEqual({ white: 80000, black: 4000 });
+  });
+  it("holds the nation to its own count", () => {
+    expect(f.nation[2031]).toEqual({ total: 165100, broad: { white: 160000, black: 5100 }, uk: { white: 160000, black: 5100 } });
+  });
+});
+
+describe("a nation run as one area", () => {
+  it("adds the councils up and loses nobody", () => {
+    expect([ENGLAND_AND_WALES.unit, SCOTLAND.unit, NORTHERN_IRELAND.unit]).toEqual(["councils", "councils", "nation"]);
+    const one = asOneArea(areasFor(NI, 182), CODES, "N92000002");
+    expect(Object.keys(one)).toEqual(["N92000002"]);
+    expect(one.N92000002.SML.F[40]).toBeCloseTo(11, 9);
+    expect(one.N92000002.BIG.M.total).toBe(11 * 500 * 91);
+    const t = nationControlTotals({ projections: projections("northern-ireland", NI), estimates2025: estimatesFor("northern-ireland", estimates, 2025), national });
+    const c = controlAsOneArea(t.areas, "N92000002");
+    expect(c.N92000002.F[2061][45]).toBeCloseTo(5045, 6);
+    expect(c.N92000002.M[2025][0]).toBe(NI.reduce((s, x) => s + estimates.areas[x].M[estimates.years.indexOf(2025)][0], 0));
   });
 });
 
@@ -166,7 +227,7 @@ describe("the command", () => {
     const r = run("northern-ireland", "--check", "--inputs", dir);
     expect(r.status).toBe(1);
     expect(r.out).toContain("census_2001.json: missing");
-    put(p.backtest[2001], census("northern-ireland", 2001, "2001-04-29", areasFor(NI, 100)));
+    put(p.backtest[2001], census("northern-ireland", 2001, "2001-04-29", areasFor(NI, 100), printed(NI)));
     expect(readStage("northern-ireland", "backtest", { root: dir, estimates }).problems).toEqual([]);
     expect(existsSync(p.run)).toBe(false);
   });
@@ -176,11 +237,25 @@ describe("the command", () => {
     expect(run("northern-ireland", "--with-stochastic").out).toMatch(/unknown argument/);
     expect(criteriaApproved("**Status: proposed, not approved.** Every limit")).toBe(false);
     expect(criteriaApproved("**Status: approved.**")).toBe(true);
-    if (!criteriaApproved(readFileSync("docs/model/UK_BACKTEST_CRITERIA.md", "utf8"))) {
-      const r = run("northern-ireland", "--back-test", "--inputs", dir);
-      expect(r.status).toBe(2);
-      expect(r.out).toMatch(/still marked as proposed/);
-    }
+  });
+
+  it("makes no scored run of Northern Ireland: the proposal is not approved, or these are not its files", () => {
+    const r = run("northern-ireland", "--back-test", "--inputs", dir);
+    expect(r.status).toBe(2);
+    expect(r.out).toMatch(/NI_NATIONAL_PROPOSAL\.md is not marked as approved|is not the file docs\/model\/NI_NATIONAL_PROPOSAL\.md names/);
+    expect(existsSync(p.run)).toBe(false);
+  });
+
+  it.skipIf(!existsSync("data/model/uk_national_totals.json"))("forecasts Northern Ireland as one area on invented counts", () => {
+    const r = run("northern-ireland", "--inputs", dir);
+    expect(r.out).toMatch(/one area, with no district figures/);
+    expect(r.status).toBe(0);
+    const f = JSON.parse(readFileSync(path.join(p.run, "forecast.json"), "utf8"));
+    expect(Object.keys(f.areas)).toEqual(["N92000002"]);
+    expect(Object.keys(f.areas.N92000002)).toEqual(["2021", "2031", "2041", "2051", "2061"]);
+    expect(f.areas.N92000002[2041].total).toBeCloseTo(f.nation[2041].total, 6);
+    expect(f.belowFloor).toEqual({ N92000002: [] }); // 11 x 400
+    rmSync(p.run, { recursive: true, force: true });
   });
 });
 
@@ -269,5 +344,33 @@ describe.skipIf(!Object.values(HELD).every((f) => existsSync(f)))("England and W
     const limits = { miss: at99((x, g) => mean(x, g, Math.abs)), lean: at99((x, g) => Math.abs(mean(x, g, (e) => e))) };
     expect(wales).toHaveLength(22);
     expect(score(wales, { limits, needed: 15 }).tests1to3).toBe(true);
+  }, 120_000);
+
+  it("gives the one-area rows of NI_NATIONAL_PROPOSAL.md, on England and Wales only", () => {
+    const { start, base, actual } = load(), note = readFileSync("docs/model/NI_NATIONAL_PROPOSAL.md", "utf8");
+    const nation = { ...ENGLAND_AND_WALES, roundCells: false, zeroBirthRatioIsMissing: false };
+    const five = groupList.map((g) => ({ ...g, broad: g.broad.startsWith("white") ? "white" : g.broad })), FIVE = Object.keys(ONE_AREA_LIMITS);
+    const one = (codes) => {
+      const sum = (areas) => asOneArea(Object.fromEntries(codes.map((c) => [c, areas[c]])), G16, "ONE");
+      return backTest({ nation, start: sum(start), base: sum(base), actual: sum(actual), groupList: five, settings: PUBLISHED_SETTINGS, capMode: "age-sex" }).areas[0];
+    };
+    const t1 = (r) => FIVE.every((g) => Math.abs(r.error[g]) <= ONE_AREA_LIMITS[g] + 1e-9), t2 = (r) => FIVE.every((g) => Math.abs(r.error[g]) < Math.abs(r.start.share2011[g] - r.actual[g]) - 1e-9);
+
+    const registry = JSON.parse(readFileSync("src/data/lookups/area-registry.json", "utf8")), today = { E08000016: "E08000038", E08000019: "E08000039" };
+    const where = {};
+    for (const c of Object.keys(base)) { const a = registry.councils[c] ?? registry.councils[today[c]]; (where[a.region ?? "Wales"] ??= []).push(c); }
+    const REGION = { E12000001: "North East", E12000002: "North West", E12000003: "Yorkshire and The Humber", E12000004: "East Midlands", E12000005: "West Midlands", E12000006: "East of England", E12000007: "London", E12000008: "South East", E12000009: "South West", Wales: "Wales" };
+    expect(Object.keys(where).sort()).toEqual(Object.keys(REGION).sort());
+    for (const [id, name] of Object.entries(REGION)) {
+      const r = one(where[id]);
+      expect(note).toContain(`| ${name} | ${FIVE.map((g) => r.error[g].toFixed(2)).join(" | ")} | ${t1(r) && t2(r) ? "pass" : "fail"} |`);
+      expect(r.error.white).toBeLessThan(0);
+    }
+    const site = JSON.parse(readFileSync("src/data/live/ethnic-projections.json", "utf8")).areas, merged = JSON.parse(readFileSync("src/data/live/census-2011-successors.json", "utf8")).areas;
+    const like = Object.keys(base).filter((c) => { const b = merged[c] ?? site[c].baseline; return !c.startsWith("E09") && b.total_population >= 100_000 && (100 * (b.groups_absolute.white_british + b.groups_absolute.white_other)) / b.total_population >= 95; });
+    for (const [label, codes] of [["The 100 councils, each run alone as one area", like], ["33 London boroughs, each run alone as one area", Object.keys(base).filter((c) => c.startsWith("E09"))]]) {
+      const rows = codes.map((c) => one([c])), pct = (f) => `${Math.round((100 * rows.filter(f).length) / rows.length)}%`;
+      expect(note).toContain(`| ${label} | ${pct(t1)} | ${pct(t2)} | ${pct((r) => t1(r) && t2(r))} |`);
+    }
   }, 120_000);
 });

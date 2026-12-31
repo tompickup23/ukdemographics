@@ -12,11 +12,16 @@ node scripts/model/run_v81.mjs --nation northern-ireland --back-test
 
 The first checks the input files (`UK_NATION_INPUT_CONTRACT.md`) and writes nothing. The second makes a forecast. The third makes the one scored run. It refuses while the criteria note is marked as proposed, and it refuses to replace a scored run that is there already. Every output records the sha256 of every input. Without `--nation` the runner is the v8.1 run as before.
 
+**Northern Ireland is run as one area** (`unit` in `scripts/model/lib/nation-config.mjs`), so its forecast has no districts, and its back-test is the one in `NI_NATIONAL_PROPOSAL.md`, scored by `scripts/model/lib/one-area-score.mjs`. That run is locked until the proposal is marked as approved, and it only takes the input files the proposal lists. The rest of this note is about nations scored on their councils.
+
+**A forecast gives figures with the floor applied** (1,000 people at the latest census, `scripts/model/lib/figure-floor.mjs`). The model's own groups are in the same file under `workings`, for adding up only.
+
 ## What the scorer does
 
 * `scripts/model/lib/backtest-score.mjs` holds a copy of the limits. A test fails if they differ from the note.
 * Each group is printed with its four results and the number of pooled cells that took the ratio of 1.0.
 * Averages are compared with the printed limits before any rounding. A figure equal to its limit passes tests 1, 2 and 4. Test 3 needs a smaller miss than no change, so a level result fails.
+* For each group it prints how many councils would have a figure under the floor of 1,000 people, and the miss, lean and no-change miss in those alone. It does the same for the "all other groups" line. These are not tests: every council is scored, because the limits were made from every council.
 * The uncapped run is printed beside the capped one and is not the scored result.
 * Scotland is scored against two versions of its 2021 mix (`UK_CENSUS_INTERVAL.md`). It has to pass tests 1 to 3 on both, and a council is inside its range only if it is inside on both.
 * If 2001 is held for the whole nation only, rule 5 is not met. The result is "not tested", whatever the figures are.
@@ -52,4 +57,4 @@ Both were found by comparing the two on England and Wales. Both are left as they
 
 * The 0.0 per cent for London and all four tests follows from tests 1 to 3.
 * The councils used to check test 4 are the ones its ranges were made from, so the true rate for another nation is likely to be lower.
-* Northern Ireland's 2001 table is on 26 older districts, so rule 5 cannot be met as written.
+* Northern Ireland's 2001 table is on 26 older districts, so rule 5 cannot be met as written. It stays as written, and there are no district projections.

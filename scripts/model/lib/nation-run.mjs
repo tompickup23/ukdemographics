@@ -6,6 +6,7 @@
  */
 import { asPop2011, CENSUS_DAYS, CONVERSION_METHOD, censusShift, midYear, moveCensusPair, moveCensusToBase, SEXES } from "./census-interval.mjs";
 import { applyRatios, extendRatios, growthRatios, range, rescaleToNational } from "./control-totals-method.mjs";
+import { applyFloor, belowFloor, FLOOR } from "./figure-floor.mjs";
 import { computeRatios, newCapStats, projectArea } from "./hp-core.mjs";
 import { backTestNation, censusInterval, withConvertedBase } from "./nation-config.mjs";
 import { AGES } from "./nation-inputs.mjs";
@@ -49,6 +50,53 @@ export function controlReader(areas) {
 export function addUp(eth, groups, level) {
   const out = {};
   for (const g of groups) out[g[level]] = (out[g[level]] ?? 0) + eth[g.code];
+  return out;
+}
+
+/** Every area of a base added into one, under the nation's code. Counts only: nothing is refitted. */
+export function asOneArea(areas, groups, code) {
+  const one = {};
+  for (const g of groups) {
+    one[g] = {};
+    for (const s of SEXES) {
+      const row = Object.fromEntries([...AGES, "total"].map((a) => [a, 0]));
+      for (const area of Object.values(areas)) for (const a of [...AGES, "total"]) row[a] += area[g][s][a];
+      one[g][s] = row;
+    }
+  }
+  return { [code]: one };
+}
+
+/** Control totals by area, sex, year and age added into one area. */
+export function controlAsOneArea(areas, code) {
+  const all = Object.values(areas);
+  return { [code]: Object.fromEntries(SEXES.map((s) => [s, Object.fromEntries(Object.keys(all[0][s]).map((y) => [y, AGES.map((a) => all.reduce((t, x) => t + x[s][y][a], 0))]))])) };
+}
+
+/** Persons by area and broad (or UK) group in a census: what the floor is applied to. */
+export const personsByGroup = (areas, groupList, level = "broad") => Object.fromEntries(Object.entries(areas).map(([c, area]) => [c, addUp(totalsOf(area, groupList), groupList, level)]));
+
+/**
+ * What a forecast gives: figures for each area and for the nation, with the floor
+ * applied to each on its own census counts. The model's own groups are kept apart,
+ * because they are what a later sum has to start from.
+ */
+export function forecastFigures({ areas, latestCensus, groupList }) {
+  const counts = personsByGroup(latestCensus, groupList), out = { floor: FLOOR, belowFloor: {}, areas: {}, nation: {} };
+  const add = (rows, level) => rows.reduce((t, r) => { for (const [g, v] of Object.entries(addUp(r.eth, groupList, level))) t[g] = (t[g] ?? 0) + v; return t; }, {});
+  for (const [c, years] of Object.entries(areas)) {
+    out.belowFloor[c] = belowFloor(counts[c]);
+    out.areas[c] = Object.fromEntries(Object.entries(years).map(([y, v]) => [y, { total: v.total, broad: applyFloor(addUp(v.eth, groupList, "broad"), counts[c]) }]));
+  }
+  const all = Object.values(areas);
+  for (const y of Object.keys(all[0])) {
+    const rows = all.map((a) => a[y]);
+    out.nation[y] = { total: rows.reduce((t, r) => t + r.total, 0) };
+    for (const level of ["broad", "uk"]) {
+      const people = Object.values(personsByGroup(latestCensus, groupList, level)).reduce((t, r) => { for (const [g, v] of Object.entries(r)) t[g] = (t[g] ?? 0) + v; return t; }, {});
+      out.nation[y][level] = applyFloor(add(rows, level), people);
+    }
+  }
   return out;
 }
 
