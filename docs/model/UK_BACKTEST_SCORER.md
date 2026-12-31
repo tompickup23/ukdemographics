@@ -1,6 +1,6 @@
 # The nation run and the back-test scorer
 
-Written on 31 December 2026. It covers how Scotland and Northern Ireland are run, how `UK_BACKTEST_CRITERIA.md` is applied, and what was proved on England and Wales. No limit in that note was changed. **No back-test of Scotland or Northern Ireland has been run or scored.**
+Written on 31 December 2026. It covers how Scotland and Northern Ireland are run, how `UK_BACKTEST_CRITERIA.md` is applied, and what was proved on England and Wales. No limit in that note was changed. No back-test of Scotland or Northern Ireland had been run or scored when it was written. Northern Ireland's one scored run was made later that day and passed: `NI_BACKTEST_RESULT.md`. Scotland has none.
 
 ## Commands
 
