@@ -165,7 +165,7 @@ describe("the area's own flag, from release 8.2", () => {
 
   it("is what every exported reader follows once the switch is on, and withheldYearsFor never does", async () => {
     vi.resetModules();
-    vi.doMock("../src/lib/uk-projections", () => ({ ukReleaseOn: () => true }));
+    vi.doMock("../src/lib/uk-projections", async (actual) => ({ ...(await actual<typeof import("../src/lib/uk-projections")>()), ukReleaseOn: () => true }));
     try {
       const on = await import("../src/lib/projection-plausibility");
       expect(on.plausibleThrough(flagged)).toBe(2031);

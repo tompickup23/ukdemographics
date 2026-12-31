@@ -8,15 +8,15 @@ import { forecastFails, LIMITS, TODAY } from "../scripts/model/lib/horizon-desig
 import { figureFor, stoppedBecause, totalFor, yearsShown } from "../src/lib/projection-horizon";
 import { PROJECTION_YEARS, RUNAWAY_CEILING_PCT, RUNAWAY_MULTIPLE, withheldYearsFor } from "../src/lib/projection-plausibility";
 import type { ProjectionFiles, ProjectionYear } from "../src/lib/uk-projection-types";
-import { LIVE_FILES, UK_YEARS, ukReleaseOn } from "../src/lib/uk-projections";
+import { LIVE_FILES, projectedYears, ukReleaseOn } from "../src/lib/uk-projections";
 
 const NI = "N92000002", UK = "K02000001", ENFIELD = "E09000010", PENDLE = "E07000122", DISTRICT = "N09000003";
-const all = (shown: string) => Object.fromEntries(UK_YEARS.map((y) => [y, shown]));
-const secondFrom2041 = { ...all("second only"), "2031": "both" };
+const all = (shown: string, files: ProjectionFiles = LIVE_FILES) => Object.fromEntries(projectedYears(files).map((y) => [y, shown]));
+const secondFrom2041 = (files: ProjectionFiles) => ({ ...all("second only", files), "2031": "both" });
 const sets: [string, ProjectionFiles][] = [...FIXTURES.map((n): [string, ProjectionFiles] => [n, makeFixture(n) as unknown as ProjectionFiles]), ...(ukReleaseOn() ? [["live", LIVE_FILES] as [string, ProjectionFiles]] : [])];
 
 describe.each(sets)("%s: every area, year and figure", (_, files) => {
-  const codes = Object.keys(files.second.areas);
+  const codes = Object.keys(files.second.areas), UK_YEARS = projectedYears(files);
   const record = (code: string, role: "published" | "second") => (role === "second" ? files.second.areas[code] : files.uk.areas[code]?.published ?? files.published.areas[code]);
 
   it("figureFor is null exactly where withheldYears stops the year, and the file's shares elsewhere", () => {
@@ -54,7 +54,7 @@ describe.each(sets)("%s: every area, year and figure", (_, files) => {
   });
 
   it("gives a Northern Irish district nothing", () => {
-    expect(yearsShown(DISTRICT, files)).toEqual(all("withheld"));
+    expect(yearsShown(DISTRICT, files)).toEqual(all("withheld", files));
     expect(figureFor(DISTRICT, "second", "2031", files)).toBeNull();
     expect(stoppedBecause(DISTRICT, "published", files)).toBeNull();
   });
@@ -64,9 +64,9 @@ describe("the parts the fixtures give out", () => {
   const at = Object.fromEntries(sets) as Record<string, ProjectionFiles>;
   it("both, the second only from 2041, and a floor line", () => {
     for (const name of FIXTURES) {
-      expect(yearsShown(SCOTTISH.both, at[name])).toEqual(all("both"));
-      expect(yearsShown(SCOTTISH.secondOnly, at[name])).toEqual(secondFrom2041);
-      expect(yearsShown(NI, at[name])).toEqual(secondFrom2041);
+      expect(yearsShown(SCOTTISH.both, at[name])).toEqual(all("both", at[name]));
+      expect(yearsShown(SCOTTISH.secondOnly, at[name])).toEqual(secondFrom2041(at[name]));
+      expect(yearsShown(NI, at[name])).toEqual(secondFrom2041(at[name]));
       expect(figureFor(SCOTTISH.floorLine, "published", "2061", at[name])).toHaveProperty("all_other");
     }
   });
@@ -87,12 +87,34 @@ describe("the parts the fixtures give out", () => {
   });
 });
 
+describe("a projected year after the live file's last", () => {
+  const files = makeFixture("longer") as unknown as ProjectionFiles, last = projectedYears(files).at(-1)!, before = projectedYears(files).at(-2)!;
+  it("is given, stopped and totalled like any other", () => {
+    expect(Number(last)).toBe(Number(projectedYears().at(-1)) + 10);
+    expect(figureFor(PENDLE, "published", last, files)).toEqual(files.published.areas[PENDLE].projections[last]);
+    expect(figureFor(ENFIELD, "published", last, files)).toBeNull();
+    expect(files.published.areas[ENFIELD].withheldYears).toContain(Number(last));
+    expect(yearsShown(NI, files)[last]).toBe("second only");
+    expect(totalFor(UK, "published", last, files)!.areasInTotal).toBe(351);
+  });
+  it("can be the only year stopped, by the flag or by today's rule", () => {
+    const only = structuredClone(files), pendle = only.published.areas[PENDLE], off = { ...only, uk: { ...only.uk, status: "awaiting" } } as ProjectionFiles;
+    pendle.withheldYears = [Number(last)];
+    expect(yearsShown(PENDLE, only)).toEqual({ ...all("both", only), [last]: "second only" });
+    expect(yearsShown(PENDLE, off)[last]).toBe("published only");
+    pendle.projections[last] = { ...pendle.projections[last], other: 60 };
+    expect(yearsShown(PENDLE, off)[last]).toBe("withheld");
+    expect(yearsShown(PENDLE, off)[before]).toBe("published only");
+    expect(withheldYearsFor(pendle)).toEqual({ years: [Number(last)], firstYear: Number(last), groups: ["other"] });
+  });
+});
+
 describe("with the switch off", () => {
   const files = { ...LIVE_FILES, uk: { ...LIVE_FILES.uk, status: "awaiting" } } as ProjectionFiles;
   it("answers for the 318 by today's rule, with no second figure and no other area", () => {
     for (const [code, a] of Object.entries(files.published.areas)) {
       const withheld = withheldYearsFor(a).years, shown = yearsShown(code, files);
-      for (const y of UK_YEARS) expect(shown[y], `${code} ${y}`).toBe(withheld.includes(Number(y)) ? "withheld" : "published only");
+      for (const y of projectedYears(files)) expect(shown[y], `${code} ${y}`).toBe(withheld.includes(Number(y)) ? "withheld" : "published only");
     }
     for (const code of [SCOTTISH.both, NI, DISTRICT]) expect(yearsShown(code, files)).toEqual(all("withheld"));
     expect(totalFor(UK, "published", "2031", files)).toBeNull();

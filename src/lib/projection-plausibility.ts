@@ -29,7 +29,7 @@
  * scripts that write the flag call withheldYearsFor, so it cannot read the flag.
  */
 // The extension is for the scripts that load this module with plain Node.
-import { ukReleaseOn } from "./uk-projections.ts";
+import { projectedYears, ukReleaseOn } from "./uk-projections.ts";
 
 /**
  * Every group except White British is tested. The first version of this guard
@@ -65,7 +65,12 @@ export const RUNAWAY_CEILING_PCT = 25;
 /** And the multiple of its own 2021 base that marks it as runaway rather than growth. */
 export const RUNAWAY_MULTIPLE = 3;
 
-export const PROJECTION_YEARS = [2031, 2041, 2051, 2061] as const;
+/** The projected years, from the data (projectedYears in uk-projections.ts). */
+export const PROJECTION_YEARS: readonly number[] = projectedYears().map(Number);
+
+/** The projected years an area holds, first to last: its own, so a later year in the file is tested like any other. */
+const yearsOf = (proj: Record<string, unknown>): number[] =>
+  Object.keys(proj).map(Number).filter((y) => y > 2021 && proj[String(y)]).sort((a, b) => a - b);
 
 type Groups = Record<string, number | undefined>;
 
@@ -111,7 +116,7 @@ export function plausibleThroughBy(area: Area, readFlag: boolean): number | null
   if (!withheld) return throughByRule(area);
   const proj = area?.projections ?? {};
   const first = Math.min(...withheld);
-  return PROJECTION_YEARS.filter((y) => proj[String(y)] && y < first).at(-1) ?? null;
+  return yearsOf(proj).filter((y) => y < first).at(-1) ?? null;
 }
 
 function throughByRule(area: Area): number | null {
@@ -120,9 +125,8 @@ function throughByRule(area: Area): number | null {
   const base = area?.current?.groups;
 
   let last: number | null = null;
-  for (const year of PROJECTION_YEARS) {
+  for (const year of yearsOf(proj)) {
     const row = proj[String(year)];
-    if (!row) continue;
     if (yearHasDiverged(row, base)) return last;
     last = year;
   }
@@ -133,7 +137,7 @@ function throughByRule(area: Area): number | null {
 export function isTruncated(area: Area): boolean {
   const proj = area?.projections;
   if (!proj) return false;
-  const available = PROJECTION_YEARS.filter((y) => proj[String(y)]);
+  const available = yearsOf(proj);
   if (available.length === 0) return false;
   const through = plausibleThrough(area);
   return through === null || through < available[available.length - 1];
@@ -178,9 +182,7 @@ export function withheldYearsFor(area: Area): {
   const proj = area?.projections;
   if (!proj) return { years: [], firstYear: null, groups: [] };
   const through = throughByRule(area);
-  const years = PROJECTION_YEARS.filter(
-    (y) => proj[String(y)] && (through === null || y > through)
-  ) as number[];
+  const years = yearsOf(proj).filter((y) => through === null || y > through);
   if (years.length === 0) return { years: [], firstYear: null, groups: [] };
   const firstYear = years[0];
   const row = proj[String(firstYear)];

@@ -2,7 +2,7 @@
 /**
  * INVENTED VALUES, NOT A PROJECTION.
  *
- * Makes the three fixtures of the UK release (docs/model/UK_RELEASE_CONTRACT.md, section 7,
+ * Makes the fixtures of the UK release (docs/model/UK_RELEASE_CONTRACT.md, section 7,
  * "Session 1"). Each is a complete set of the three projection files:
  *
  *   complete    every area has a figure. Mixed and Other are given in Scotland, with notes.
@@ -10,10 +10,13 @@
  *               Scotland, Great Britain and the UK are "the areas shown".
  *   folded      Mixed and Other have no figure in Scotland. They are one line there, and in
  *               Great Britain and the UK.
+ *   longer      complete, with one more projected year after the live file's last (2071 while
+ *               that is 2061), so that nothing fixes the last year. Its extra year repeats
+ *               the year before it, in every area, and says nothing about any real one.
  *
  * Every Scottish and Northern Irish figure, every second figure, every weight and every
  * population is flat and invented here. The published figures of England and Wales are the
- * live file's own 318 records, with the stops worked out by scripts/model/lib/horizon-design.mjs.
+ * live file's own 318 records (but for that extra year), with the stops worked out by scripts/model/lib/horizon-design.mjs.
  * So the files are made when they are wanted and not committed: a copy of the live records
  * would be 5 MB a fixture and wrong after the next model run.
  *
@@ -28,20 +31,22 @@ import { fileURLToPath } from "node:url";
 import { FIVE, LIMITS, STARTS, SPAN, forecastFails } from "../../../scripts/model/lib/horizon-design.mjs";
 
 export const MARKER = "INVENTED VALUES, NOT A PROJECTION";
-export const FIXTURES = Object.freeze(["complete", "incomplete", "folded"]);
+export const FIXTURES = Object.freeze(["complete", "incomplete", "folded", "longer"]);
 /** The live file each part of a fixture stands in for. */
 export const FIXTURE_FILES = Object.freeze({ published: "ethnic-projections.json", second: "projections-second.json", uk: "uk-projections.json" });
 /** Scottish councils the fixtures give a part to. The other 29 show both figures in every year. */
 export const SCOTTISH = Object.freeze({ both: "S12000005", secondOnly: "S12000006", floorLine: "S12000008", stopped: "S12000010" });
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const YEARS = ["2031", "2041", "2051", "2061"];
 const NI = "N92000002";
 const SIX = ["white_british", ...FIVE];
 const r2 = (x) => Math.round(x * 100) / 100;
 const row = (white_british, white_other, asian, black, mixed, other) => ({ white_british, white_other, asian, black, mixed, other });
 const niRow = (white, asian, black, mixed, other) => ({ white, asian, black, mixed, other });
-const byYear = (...rows) => Object.fromEntries(YEARS.map((y, i) => [y, rows[i]]));
+/** Invented rows for 2031, 2041 and so on. */
+const byYear = (...rows) => rows;
+/** Those rows over the years of a fixture. A year past the last row repeats it. */
+const over = (years, rows) => Object.fromEntries(years.map((y, i) => [y, rows[Math.min(i, rows.length - 1)]]));
 /** People in every council, and in Northern Ireland, in every fixture. */
 const PEOPLE_2021 = 100000;
 const people = (year) => PEOPLE_2021 + (year - 2021) * 100;
@@ -73,7 +78,7 @@ export function stops(base, persons, projections) {
   const { from, reasons } = forecastFails({ 2021: base, ...projections }, persons);
   if (from === null) return { withheldYears: [] };
   return {
-    withheldYears: YEARS.map(Number).filter((y) => y >= from),
+    withheldYears: Object.keys(projections).map(Number).filter((y) => y >= from),
     withheldBecause: {
       firstYear: from,
       groups: [...new Set(reasons.filter((r) => r.year === from).map((r) => r.group))],
@@ -89,11 +94,11 @@ function fold(values, none) {
   if (none.length) out.all_other = r2(none.reduce((t, g) => t + (values[g] ?? 0), 0));
   return out;
 }
-const foldYears = (projections, none) => Object.fromEntries(YEARS.map((y) => [y, fold(projections[y], none)]));
+const foldYears = (projections, none) => Object.fromEntries(Object.entries(projections).map(([y, shares]) => [y, fold(shares, none)]));
 const white = ({ white_british, white_other, ...rest }) => ({ white: white_british + white_other, ...rest });
 
 /** An invented second figure for an England and Wales council: its 2021 mix, one point a decade moved from White British to White Other. */
-const inventedSecond = (g) => Object.fromEntries(YEARS.map((y, i) => [y, { ...Object.fromEntries(SIX.map((k) => [k, g[k]])), white_british: r2(g.white_british - (i + 1)), white_other: r2(g.white_other + (i + 1)) }]));
+const inventedSecond = (g, years) => Object.fromEntries(years.map((y, i) => [y, { ...Object.fromEntries(SIX.map((k) => [k, g[k]])), white_british: r2(g.white_british - (i + 1)), white_other: r2(g.white_other + (i + 1)) }]));
 
 /**
  * @param {string} name  one of FIXTURES
@@ -103,6 +108,8 @@ const inventedSecond = (g) => Object.fromEntries(YEARS.map((y, i) => [y, { ...Ob
 export function makeFixture(name, live = read(`src/data/live/${FIXTURE_FILES.published}`)) {
   if (!FIXTURES.includes(name)) throw new Error(`no UK projection fixture called "${name}": use ${FIXTURES.join(", ")}`);
   const folded = name === "folded";
+  const held = Object.keys(Object.values(live.areas)[0].projections).sort();
+  const YEARS = name === "longer" ? [...held, String(Number(held.at(-1)) + 10)] : held, extra = YEARS.slice(held.length);
   const registry = read("src/data/lookups/area-registry.json");
   const scottish = Object.keys(registry.councils).filter((c) => c.startsWith("S12")).sort();
   for (const c of Object.values(SCOTTISH)) if (!scottish.includes(c)) throw new Error(`the fixtures name ${c}, which is not a council in the area registry`);
@@ -110,14 +117,15 @@ export function makeFixture(name, live = read(`src/data/live/${FIXTURE_FILES.pub
   // England and Wales: the live records, with the stops of this release and an invented second figure.
   const published = { fixture: MARKER, ...structuredClone(live) };
   published.modelVersion = "8.2";
-  const yearBasis = { 2031: "tested", 2041: "carried-on", 2051: "illustration", 2061: "illustration" };
+  const yearBasis = Object.fromEntries(YEARS.map((y, i) => [y, ["tested", "carried-on"][i] ?? "illustration"]));
   published.yearBasis = yearBasis;
   published.withholding = { ...published.withholding, limits: { source: "scripts/model/lib/horizon-design.mjs", span: SPAN, starts: [...STARTS], byGroup: structuredClone(LIMITS) } };
   const secondAreas = {}, areas = {}, weights = {};
   /** What the totals are made from: shares before any floor, by role, and the years each may show. */
   const parts = [];
   for (const [code, a] of Object.entries(published.areas)) {
-    const base = a.current.groups, persons = a.current.groups_absolute, second = inventedSecond(base);
+    const base = a.current.groups, persons = a.current.groups_absolute, second = inventedSecond(base, YEARS);
+    for (const y of extra) a.projections[y] = { ...a.projections[held.at(-1)] };
     delete a.withheldBecause;
     Object.assign(a, stops(base, persons, a.projections));
     secondAreas[code] = { areaName: a.areaName, projections: second, ...stops(base, persons, second) };
@@ -128,9 +136,10 @@ export function makeFixture(name, live = read(`src/data/live/${FIXTURE_FILES.pub
     const steep = code === SCOTTISH.secondOnly || (code === SCOTTISH.stopped && name === "incomplete");
     const from = code === SCOTTISH.floorLine ? FLOOR_COUNCIL : steep ? { ...COUNCIL, published: STEEP } : COUNCIL;
     const second = code === SCOTTISH.stopped && name === "incomplete" ? STEEP_SECOND : from.second;
+    const projections = over(YEARS, from.published), secondProjections = over(YEARS, second);
     const none = [...new Set([...(code === SCOTTISH.floorLine ? ["black", "other"] : []), ...(folded ? ["mixed", "other"] : [])])].sort((x, y) => SIX.indexOf(x) - SIX.indexOf(y));
     const persons = counts(from.base), areaName = registry.councils[code].name;
-    const p = stops(from.base, persons, from.published), s = stops(from.base, persons, second);
+    const p = stops(from.base, persons, projections), s = stops(from.base, persons, secondProjections);
     const given = ["mixed", "other"].filter((g) => !none.includes(g));
     areas[code] = {
       areaName, nation: "S92000003", level: "council", scheme: "six",
@@ -138,15 +147,16 @@ export function makeFixture(name, live = read(`src/data/live/${FIXTURE_FILES.pub
       base2021: { year: 2021, basis: "model-base", source: `${MARKER}: Scotland, the mix the projection starts from`, total_population: PEOPLE_2021, groups: fold(from.base, none), groups_absolute: fold(persons, none) },
       noFigure: none,
       ...(none.length ? { noFigureBecause: `${MARKER}: the reason these groups have no figure of their own` } : {}),
-      published: { projections: foldYears(from.published, none), ...p },
+      published: { projections: foldYears(projections, none), ...p },
       notes: given.length ? [{ groups: given, text: `${MARKER}: the note on Mixed and Other in Scotland` }] : [],
     };
-    secondAreas[code] = { areaName, projections: foldYears(second, none), ...s };
-    parts.push({ code, nation: "S92000003", published: from.published, second, stop: { published: p.withheldYears, second: s.withheldYears } });
+    secondAreas[code] = { areaName, projections: foldYears(secondProjections, none), ...s };
+    parts.push({ code, nation: "S92000003", published: projections, second: secondProjections, stop: { published: p.withheldYears, second: s.withheldYears } });
   }
 
   {
-    const { census, published: projections, second } = NORTHERN_IRELAND, persons = counts(census);
+    const { census } = NORTHERN_IRELAND, persons = counts(census);
+    const projections = over(YEARS, NORTHERN_IRELAND.published), second = over(YEARS, NORTHERN_IRELAND.second);
     const counted = { year: 2021, basis: "census", source: `${MARKER}: Northern Ireland, census`, total_population: PEOPLE_2021, groups: census, groups_absolute: persons };
     const p = stops(census, persons, projections), s = stops(census, persons, second);
     areas[NI] = {
@@ -183,7 +193,7 @@ export function makeFixture(name, live = read(`src/data/live/${FIXTURE_FILES.pub
       return [y, { groups, complete: shown === members.length, areasShown: shown, areasInTotal: members.length, populationShownPct: r2((100 * shownPeople) / all), filledFromSecond: filled.sort() }];
     })),
   });
-  const population = (members) => ({ source: `${MARKER}: population`, years: Object.fromEntries(Array.from({ length: 38 }, (_, i) => [String(2024 + i), members.length * people(2024 + i)])) });
+  const population = (members) => ({ source: `${MARKER}: population`, years: Object.fromEntries(Array.from({ length: Number(YEARS.at(-1)) - 2023 }, (_, i) => [String(2024 + i), members.length * people(2024 + i)])) });
   const totals = {};
   for (const [code, areaName, nations, five] of [
     ["K04000001", "England and Wales", ["E92000001", "W92000004"], false],

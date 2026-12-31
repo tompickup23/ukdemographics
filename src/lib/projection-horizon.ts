@@ -12,7 +12,7 @@
  */
 import { plausibleThroughBy } from "./projection-plausibility.ts";
 import type { Forecast, ProjectionFiles, ProjectionYear, Role, Shares, StopReason, GroupKey, TotalYear } from "./uk-projection-types.ts";
-import { LIVE_FILES, UK_YEARS, totalRecord, ukAreaRecord, ukReleaseOn } from "./uk-projections.ts";
+import { LIVE_FILES, projectedYears, totalRecord, ukAreaRecord, ukReleaseOn } from "./uk-projections.ts";
 
 export type { ProjectionFiles } from "./uk-projection-types.ts";
 export type Shown = "both" | "published only" | "second only" | "withheld";
@@ -38,9 +38,9 @@ export function figureFor(code: string, role: Role, year: ProjectionYear, files:
   return f && f.through !== null && Number(year) <= f.through ? f.projections[year] ?? null : null;
 }
 
-/** What an area shows each year. A code with no projection, such as a Northern Irish district, is "withheld" throughout. */
+/** What an area shows in each year the files project. A code with no projection, such as a Northern Irish district, is "withheld" throughout. */
 export function yearsShown(code: string, files: ProjectionFiles = LIVE_FILES): Record<ProjectionYear, Shown> {
-  return Object.fromEntries(UK_YEARS.map((year) => {
+  return Object.fromEntries(projectedYears(files).map((year) => {
     const published = figureFor(code, "published", year, files) !== null, second = figureFor(code, "second", year, files) !== null;
     return [year, published ? (second ? "both" : "published only") : second ? "second only" : "withheld"];
   })) as Record<ProjectionYear, Shown>;

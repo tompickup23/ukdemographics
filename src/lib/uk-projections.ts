@@ -34,7 +34,6 @@ import type {
   YearBasis,
 } from "./uk-projection-types.ts";
 
-export const UK_YEARS: readonly ProjectionYear[] = ["2031", "2041", "2051", "2061"];
 export const SIX_GROUPS = ["white_british", "white_other", "asian", "black", "mixed", "other"] as const;
 export const FIVE_GROUPS = ["white", "asian", "black", "mixed", "other"] as const;
 
@@ -44,11 +43,18 @@ export const LIVE_FILES = { published: rawPublished, second: rawSecond, uk: rawU
 /** True once the UK release is published. */
 export const ukReleaseOn = (files: ProjectionFiles = LIVE_FILES): boolean => files.uk.status === "published";
 
-/** The basis of each year, the same in every nation (section 1.2). */
-export const YEAR_BASIS: Readonly<Record<ProjectionYear, YearBasis>> = { "2031": "tested", "2041": "carried-on", "2051": "illustration", "2061": "illustration" };
+/** The projected years, first to last: the keys of yearBasis. The one list; nothing types the years out. */
+export const projectedYears = (files: ProjectionFiles = LIVE_FILES): ProjectionYear[] => (Object.keys(files.uk.yearBasis) as ProjectionYear[]).sort((a, b) => Number(a) - Number(b));
+
+/** The basis of each year, the same in every nation (section 1.2): one tested step, one carried on, illustrations after. */
+const basisOf = (position: number): YearBasis => (position === 0 ? "tested" : position === 1 ? "carried-on" : "illustration");
 const YEAR_LABELS: Readonly<Record<YearBasis, string>> = { tested: "Tested step", "carried-on": "Carried on", illustration: "Illustration" };
 /** "Tested step", "Carried on" or "Illustration". */
-export const yearLabel = (year: ProjectionYear): string => YEAR_LABELS[YEAR_BASIS[year]];
+export function yearLabel(year: ProjectionYear, files: ProjectionFiles = LIVE_FILES): string {
+  const basis = files.uk.yearBasis[year];
+  if (!basis) throw new Error(`${year} is not a projected year in uk-projections.json`);
+  return YEAR_LABELS[basis];
+}
 
 const RULE_HEADINGS: Readonly<Record<GrowthRule, string>> = {
   "same-rate": "If each group keeps growing at the same rate",
@@ -103,12 +109,13 @@ function groupsOf(scheme: "six" | "five", none: readonly GroupKey[] = []): Group
   return none.length ? [...kept, "all_other"] : kept;
 }
 
-function forecastErrors(at: string, f: Pick<Forecast, "projections" | "withheldYears" | "withheldBecause"> | undefined, groups: readonly GroupKey[]): string[] {
+function forecastErrors(at: string, f: Pick<Forecast, "projections" | "withheldYears" | "withheldBecause"> | undefined, groups: readonly GroupKey[], years: readonly ProjectionYear[]): string[] {
   if (!f) return [`${at}: no forecast`];
-  const errs = UK_YEARS.flatMap((y) => shareErrors(`${at} ${y}`, f.projections?.[y], groups));
+  const errs = years.flatMap((y) => shareErrors(`${at} ${y}`, f.projections?.[y], groups));
+  for (const y of Object.keys(f.projections ?? {})) if (!years.includes(y as ProjectionYear)) errs.push(`${at} ${y}: a year yearBasis does not name`);
   if (!Array.isArray(f.withheldYears)) return [...errs, `${at}: withheldYears is missing`];
   const first = f.withheldYears[0], why = f.withheldBecause;
-  const expected = first === undefined ? [] : UK_YEARS.map(Number).filter((y) => y >= first);
+  const expected = first === undefined ? [] : years.map(Number).filter((y) => y >= first);
   if (String(f.withheldYears) !== String(expected)) errs.push(`${at}: a stopped year must take every later year with it`);
   if (first === undefined) return why ? [...errs, `${at}: a reason with no stopped year`] : errs;
   if (!why || why.firstYear !== first || !why.groups?.length || !why.reasons?.length) return [...errs, `${at}: a stopped year with no reason`];
@@ -130,11 +137,15 @@ const hasRange = (record: object): boolean => "ranges" in record;
  * area registry by tests/uk-projections.test.ts; the stops by tests/projection-horizon.test.ts.
  */
 export function projectionFileErrors(files: ProjectionFiles): string[] {
-  const { published, second, uk } = files, errs: string[] = [];
+  const { published, second, uk } = files, years = projectedYears(files), errs: string[] = [];
   if (uk.schema !== "ukd-uk-projections/1") errs.push("uk-projections.json: unknown schema");
   if (second.schema !== "ukd-projections-second/1") errs.push("projections-second.json: unknown schema");
   if (uk.status !== second.status) errs.push(`the two files disagree: uk-projections.json is ${uk.status}, projections-second.json is ${second.status}`);
-  for (const y of UK_YEARS) if (uk.yearBasis?.[y] !== YEAR_BASIS[y]) errs.push(`uk-projections.json: yearBasis ${y} is not ${YEAR_BASIS[y]}`);
+  years.forEach((y, i) => {
+    if (uk.yearBasis[y] !== basisOf(i)) errs.push(`uk-projections.json: yearBasis ${y} is not ${basisOf(i)}`);
+    if (Number(y) !== 2031 + 10 * i) errs.push(`uk-projections.json: the projected years are not every tenth year from 2031`);
+  });
+  if (!years.length) errs.push("uk-projections.json: yearBasis names no year");
   if (uk.rules?.second !== second.rule || uk.rules?.published === uk.rules?.second) errs.push("the rules of the two figures are not named apart");
   if (uk.status === "awaiting") {
     for (const [name, held] of Object.entries({ areas: uk.areas, totals: uk.totals, weights: uk.weights, nations: uk.nations, "second areas": second.areas }))
@@ -145,9 +156,11 @@ export function projectionFileErrors(files: ProjectionFiles): string[] {
 
   for (const f of [uk, second, published]) if (f.modelVersion !== uk.modelVersion || !f.modelVersion) errs.push("the three files do not name one model version");
 
+  if (JSON.stringify(Object.entries(published.yearBasis ?? {}).sort()) !== JSON.stringify(Object.entries(uk.yearBasis).sort())) errs.push("ethnic-projections.json: yearBasis is not that of uk-projections.json");
+
   for (const [code, a] of Object.entries(published.areas)) {
-    errs.push(...forecastErrors(`${code} published`, a as unknown as Forecast, groupsOf("six")));
-    errs.push(...forecastErrors(`${code} second`, second.areas[code], groupsOf("six")));
+    errs.push(...forecastErrors(`${code} published`, a as unknown as Forecast, groupsOf("six"), years));
+    errs.push(...forecastErrors(`${code} second`, second.areas[code], groupsOf("six"), years));
   }
   for (const [code, a] of Object.entries(uk.areas)) {
     const groups = groupsOf(a.scheme, a.noFigure);
@@ -156,7 +169,7 @@ export function projectionFileErrors(files: ProjectionFiles): string[] {
     if (a.noFigure.length === 1) errs.push(`${code}: a line that holds one group is that group under another name`);
     if (a.noFigure.length && !a.noFigureBecause) errs.push(`${code}: groups with no figure and no reason`);
     errs.push(...shareErrors(`${code} census`, a.census?.groups, groups), ...shareErrors(`${code} base2021`, a.base2021?.groups, groups));
-    errs.push(...forecastErrors(`${code} published`, a.published, groups), ...forecastErrors(`${code} second`, second.areas[code], groups));
+    errs.push(...forecastErrors(`${code} published`, a.published, groups, years), ...forecastErrors(`${code} second`, second.areas[code], groups, years));
     const need: GroupKey[] = a.nation === "S92000003" ? ["mixed", "other"] : ["black", "other"], noted = a.notes.flatMap((n) => (n.text ? n.groups : []));
     for (const g of need) if (groups.includes(g) && !noted.includes(g)) errs.push(`${code}: a figure for ${g} with no note`);
   }
@@ -165,7 +178,7 @@ export function projectionFileErrors(files: ProjectionFiles): string[] {
     if (!held.has(code)) errs.push(`${code}: a second figure with no published record`);
     if (hasRange(a)) errs.push(`${code}: a second figure has no range`);
   }
-  for (const code of held) for (const y of UK_YEARS) if (!(uk.weights[code]?.[y] > 0)) errs.push(`${code} ${y}: no weight`);
+  for (const code of held) for (const y of years) if (!(uk.weights[code]?.[y] > 0)) errs.push(`${code} ${y}: no weight`);
   for (const code of Object.keys(uk.weights)) if (!held.has(code)) errs.push(`${code}: a weight with no record`);
 
   for (const [code, t] of Object.entries(uk.totals)) {
@@ -175,7 +188,7 @@ export function projectionFileErrors(files: ProjectionFiles): string[] {
       if (code !== "N92000002" || t.published || t.second || !t.noneBecause) errs.push(`${code}: a total with no figures`);
       continue;
     }
-    for (const role of ["published", "second"] as const) for (const y of UK_YEARS) {
+    for (const role of ["published", "second"] as const) for (const y of years) {
       const at = `${code} ${role} ${y}`, row = t[role]?.years[y];
       if (!row) { errs.push(`${at}: missing`); continue; }
       if (hasRange(row)) errs.push(`${at}: no total has a range`);

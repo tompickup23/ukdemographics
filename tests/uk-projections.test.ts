@@ -14,12 +14,11 @@ import { UK_PROJECTION_PAGE_PATHS, getIndexableSitePaths, getPublicPlaceAreas, l
 import type { GroupKey, ProjectionFiles, ProjectionYear, Shares } from "../src/lib/uk-projection-types";
 import {
   LIVE_FILES,
-  UK_YEARS,
-  YEAR_BASIS,
   checkProjectionFiles,
   figureHeading,
   formatProjectedCouncilCount,
   projectedCouncilCounts,
+  projectedYears,
   projectionFileErrors,
   totalName,
   totalRecord,
@@ -56,7 +55,7 @@ describe("the live files", () => {
     expect(Object.keys(LIVE_FILES.published.areas).sort()).toEqual(siteMembersOf(EW).slice().sort());
     expect(PLACE_COUNT).toBe(318);
     expect(getPublicPlaceAreas()).toHaveLength(318);
-    expect(lastProjectedYear("E07000117")).toBe(2061);
+    expect(lastProjectedYear("E07000117")).toBe(Number(projectedYears().at(-1)));
     if (ukReleaseOn()) return;
     for (const a of getPublicPlaceAreas()) expect(a.wbiPct2041, a.areaCode).toBe(LIVE_FILES.published.areas[a.areaCode].projections["2041"].white_british);
   });
@@ -71,7 +70,7 @@ describe("the live files", () => {
 });
 
 describe.each(sets)("%s", (name, files) => {
-  const { published, second, uk } = files;
+  const { published, second, uk } = files, UK_YEARS = projectedYears(files);
 
   it("keeps the contract's shape", () => {
     expect(projectionFileErrors(files)).toEqual([]);
@@ -105,7 +104,7 @@ describe.each(sets)("%s", (name, files) => {
       const sum = Object.entries(uk.weights).filter(([c]) => c.startsWith(prefix)).reduce((t, [, w]) => t + w[y], 0);
       expect(Math.abs(sum - uk.totals[code].population.years[y]), `${code} ${y}`).toBeLessThanOrEqual(1);
     }
-    for (const [code, t] of Object.entries(uk.totals)) expect(Object.keys(t.population.years).map(Number), code).toEqual(Array.from({ length: 38 }, (_, i) => 2024 + i));
+    for (const [code, t] of Object.entries(uk.totals)) expect(Object.keys(t.population.years).map(Number), code).toEqual(Array.from({ length: Number(UK_YEARS.at(-1)) - 2023 }, (_, i) => 2024 + i));
   });
 
   it("gives every total its members' shares, weighted, with the second figure where the published one is stopped", () => {
@@ -151,8 +150,10 @@ describe.each(sets)("%s", (name, files) => {
 describe("the words and names", () => {
   const files = fixture("incomplete");
   it("label each year by its basis", () => {
-    expect(UK_YEARS.map(yearLabel)).toEqual(["Tested step", "Carried on", "Illustration", "Illustration"]);
-    expect(LIVE_FILES.uk.yearBasis).toEqual(YEAR_BASIS);
+    const longer = fixture("longer"), years = projectedYears(longer);
+    expect(years).toEqual([...projectedYears(files), String(Number(projectedYears(files).at(-1)) + 10)]);
+    expect(years.map((y) => yearLabel(y, longer))).toEqual(["Tested step", "Carried on", ...years.slice(2).map(() => "Illustration")]);
+    expect(() => yearLabel(years.at(-1)!, files)).toThrow(/not a projected year/);
   });
   it("head a figure by the rule its file names, whichever role it has", () => {
     expect(figureHeading("published")).toBe("If each group keeps growing at the same rate");
@@ -175,6 +176,9 @@ describe("the check refuses", () => {
     ["one file published without the other", (f) => { f.second.status = "awaiting"; }, /files disagree/],
     ["an awaiting file with a record", (f) => { f.uk.status = f.second.status = "awaiting"; }, /awaiting holds areas/],
     ["two model versions", (f) => { f.second.modelVersion = "8.1"; }, /one model version/],
+    ["a year the list does not name", (f) => { const p = f.uk.areas[council].published.projections; p["2091"] = p["2031"]; }, /yearBasis does not name/],
+    ["a later year missing from one area", (f) => { f.uk.yearBasis["2071"] = f.published.yearBasis["2071"] = "illustration"; }, /2071: no shares/],
+    ["a later year called tested", (f) => { f.uk.yearBasis["2051"] = "tested"; }, /2051 is not illustration/],
     ["a range in Scotland", (f) => { f.uk.areas[council].ranges = {}; }, /no range/],
     ["a range on a total", (f) => { f.uk.totals[UK].published.years["2031"].ranges = {}; }, /no total has a range/],
     ["shares that do not add up", (f) => { f.uk.areas[council].published.projections["2031"].asian += 1; }, /do not add up/],

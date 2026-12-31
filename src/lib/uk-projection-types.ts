@@ -4,7 +4,11 @@
  * section 2; change that note and this file together.
  */
 
-export type ProjectionYear = "2031" | "2041" | "2051" | "2061";
+/**
+ * A projected year, as the files key it. Any year: the list is the files' own (yearBasis,
+ * read by projectedYears() in uk-projections.ts), so a later year needs no change here.
+ */
+export type ProjectionYear = `${number}`;
 export type SixGroup = "white_british" | "white_other" | "asian" | "black" | "mixed" | "other";
 export type FiveGroup = "white" | "asian" | "black" | "mixed" | "other";
 /** all_other holds, in one line, the groups that have no figure of their own. A record's noFigure names them. */
@@ -84,7 +88,7 @@ export interface TotalYear {
 export interface TotalRecord {
   name: string;
   scheme: "six" | "five";
-  /** ONS projection, people, mid-2024 to mid-2061, by year. Always present: it depends on no model result. */
+  /** ONS projection, people, for every year from mid-2024 to the last projected year. Always present: it depends on no model result. */
   population: { source: string; years: Record<string, number> };
   /** null for Northern Ireland only: its figures are its own area record. */
   published: { years: Partial<Record<ProjectionYear, TotalYear>> } | null;
@@ -117,6 +121,7 @@ export interface UkProjectionsFile {
   status: "awaiting" | "published";
   modelVersion: string | null;
   lastUpdated: string | null;
+  /** Its keys are the list of projected years, for all three files. */
   yearBasis: Record<ProjectionYear, YearBasis>;
   rules: Record<Role, GrowthRule>;
   nations: Partial<Record<"E92000001" | "W92000004" | "S92000003" | "N92000002", NationOutcome>>;

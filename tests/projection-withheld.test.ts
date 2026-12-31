@@ -22,7 +22,7 @@ describe.skipIf(ukReleaseOn())("withheld years in ethnic-projections.json", () =
       if (w.years.length) expect(area.withheldBecause, code).toEqual({ firstYear: w.firstYear, groups: w.groups });
       else expect(area.withheldBecause, code).toBeUndefined();
       // The pages publish through plausibleThrough/publishableYears: the flag is exactly what they drop.
-      const shown = publishableYears(area, PROJECTION_YEARS as unknown as number[]);
+      const shown = publishableYears(area, PROJECTION_YEARS);
       const all = PROJECTION_YEARS.filter((y) => area.projections?.[String(y)]);
       expect([...shown, ...area.withheldYears].sort(), code).toEqual([...all].sort());
       const through = plausibleThrough(area);

@@ -1,6 +1,6 @@
 /**
  * The invented files the pages of the UK release are built on (tests/fixtures/uk-projections/make.mjs).
- * That each is valid and adds up is held by tests/uk-projections.test.ts, which runs on all three.
+ * That each is valid and adds up is held by tests/uk-projections.test.ts, which runs on every one.
  */
 import { afterAll, describe, expect, it } from "vitest";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
@@ -29,11 +29,14 @@ describe.each(FIXTURES)("fixture %s", (name) => {
     }
   });
 
-  it("reuses the live records of England and Wales and changes no figure of theirs", () => {
+  it("reuses the live records of England and Wales, adds a year in longer only, and changes no figure of theirs", () => {
     const live = JSON.parse(readFileSync(`${LIVE}/${FIXTURE_FILES.published}`, "utf8"));
     for (const [code, a] of Object.entries<any>(live.areas)) {
       const { withheldYears: _a, withheldBecause: _b, ...before } = a;
       const { withheldYears: _c, withheldBecause: _d, ...after } = files.published.areas[code];
+      const extra = Object.keys(after.projections).filter((y) => !(y in a.projections));
+      expect(extra).toHaveLength(name === "longer" ? 1 : 0);
+      after.projections = Object.fromEntries(Object.entries(after.projections).filter(([y]) => !extra.includes(y)));
       expect(after, code).toEqual(before);
     }
   });
