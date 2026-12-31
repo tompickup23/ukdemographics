@@ -5,7 +5,7 @@ import { backTestDifferences, outputDifferences, scotlandReady } from "../script
 import { SCOTLAND_TREATMENT, treatmentOf } from "../scripts/model/lib/scotland-treatment.mjs";
 import { UK_OUT, ukPaths, ukSteps, UK_VERSION } from "../scripts/model/lib/uk-steps.mjs";
 import { v81Steps } from "../scripts/model/lib/v81-steps.mjs";
-import { badWrites } from "../scripts/model/run_uk.mjs";
+import { badWrites, staleRecords } from "../scripts/model/run_uk.mjs";
 
 const steps = ukSteps(), ids = steps.map((s) => s.id), at = (id) => ids.indexOf(id), step = (id, list = steps) => list.find((s) => s.id === id);
 
@@ -35,6 +35,10 @@ describe("the steps", () => {
     expect(steps.flatMap((s) => s.writes).filter((w) => !w.startsWith(`${UK_OUT}/`))).toEqual([]);
     expect(badWrites([{ id: "x", writes: ["src/data/live/uk-projections.json"] }])).toHaveLength(1);
     expect(badWrites([{ id: "x", writes: ["docs/model/uk-publish-record.json"] }])).toHaveLength(1);
+  });
+  it("clear records left by a run whose steps were numbered another way", () => {
+    const now = steps.map((s, n) => `${String(n + 1).padStart(2, "0")}-${s.id}.run.json`);
+    expect(staleRecords([...now, "summary.json", "90-assemble.run.json"], steps)).toEqual(["90-assemble.run.json"]);
   });
   it("give every path a home in the folder asked for", () => expect(ukPaths("elsewhere").release["uk-projections.json"]).toBe("elsewhere/release/uk-projections.json"));
 });

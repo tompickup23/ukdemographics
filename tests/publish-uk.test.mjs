@@ -167,6 +167,12 @@ describe("totals", () => {
 });
 
 describe("worked out again from the run", () => {
+  it("allows a Northern Irish run that starts a few people from the published count", () => {
+    const u = { ...given, parts: { ...given.parts, northernIreland: clone(given.parts.northernIreland) } };
+    const start = u.parts.northernIreland.published.workings.areas.N92000002[2021].eth, code = Object.keys(start)[0];
+    start[code] += 5;
+    expect(again(() => {}, u)).toBe("");
+  });
   const stoppedAt = (f) => Object.entries(f[SITE].areas).find(([, a]) => a.withheldYears.length)[1];
   it.each([
     ["a withheld year taken off", (f) => { const a = stoppedAt(f); a.withheldYears = a.withheldYears.slice(1); }],
@@ -178,6 +184,8 @@ describe("worked out again from the run", () => {
     ["a total moved", (f) => { const g = f[UK].totals.E92000001.published.years[2051].groups; move(g, "asian", 0.01); move(g, "black", -0.01); }],
     ["a filled area left out of the list", (f) => { f[UK].totals.K04000001.published.years[2061].filledFromSecond.pop(); }],
     ["a census count changed", (f) => { scot(f).census.groups_absolute.asian += 1; }],
+    ["a Northern Irish base that is not the published count", (f) => { f[UK].areas.N92000002.base2021.groups_absolute.asian += 1; }],
+    ["a Scottish base that is not the run's", (f) => { scot(f).base2021.groups_absolute.asian += 1; }],
     ["a weight changed within a person", (f) => { f[UK].weights.E07000117[2031] += 0.5; }],
   ])("finds %s", (_, change) => expect(again(change)).not.toBe(""));
 });

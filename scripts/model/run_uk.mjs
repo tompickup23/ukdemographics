@@ -20,7 +20,7 @@
  * The output is a candidate. Only publish_uk.mjs --publish writes to src/data/live.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { linkInput, loadManifest, sha256File, verifyInput } from "./lib/inputs.mjs";
@@ -31,6 +31,13 @@ import { zeroNoiseMismatches } from "./lib/v81-steps.mjs";
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 
 /** Steps that would write where no step may, as sentences. */
+/** Records left by a run whose steps were numbered another way. They would speak for this one. */
+export const staleRecords = (names, steps) => {
+  const now = new Set(steps.map((s, n) => recordName(n, s)));
+  return names.filter((f) => f.endsWith(".run.json") && !now.has(f));
+};
+const recordName = (n, s) => `${String(n + 1).padStart(2, "0")}-${s.id}.run.json`;
+
 export function badWrites(steps, root = process.cwd()) {
   const banned = ["src", "docs"].map((d) => path.resolve(root, d) + path.sep);
   return steps.flatMap((s) => s.writes.flatMap((w) => {
@@ -90,6 +97,7 @@ async function main(argv) {
   const hashes = async (files) => { const out = []; for (const f of files) out.push({ path: f, sha256: existsSync(f) ? await sha256File(f) : null }); return out; };
   const runs = path.join(outDir, "runs"), summaryFile = path.join(runs, "summary.json");
   mkdirSync(runs, { recursive: true });
+  for (const f of staleRecords(readdirSync(runs), steps)) rmSync(path.join(runs, f));
   const done = [];
   const summarise = (finished) => writeFileSync(summaryFile, JSON.stringify({
     commit, workingTreeChanged: dirty, finished, startedFrom: steps[startAt].id, held: held.map((s) => ({ step: s.id, because: s.heldUntil })), steps: done,
@@ -97,7 +105,7 @@ async function main(argv) {
   summarise(false);
 
   for (const [n, s] of steps.entries()) {
-    const recordPath = path.join(runs, `${String(n + 1).padStart(2, "0")}-${s.id}.run.json`);
+    const recordPath = path.join(runs, recordName(n, s));
     if (n >= startAt || s.heldUntil) rmSync(recordPath, { force: true }); // a record left by an earlier run would speak for this one
     if (n < startAt || s.heldUntil) continue;
     for (const w of s.writes) mkdirSync(path.dirname(w), { recursive: true });

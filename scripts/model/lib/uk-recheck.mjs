@@ -99,7 +99,10 @@ export function recheck({ files, runs, census, ons, expected, aliases, limits })
       if (!same(pct(inLine(counts, a.line)), record.census.groups)) say(`${a.code}: the census shares are not the published counts`);
       if (!same(rounded(inLine(counts, a.line)), record.census.groups_absolute)) say(`${a.code}: the census counts are not the published ones`);
       if (record.census.total_population !== c.areas[a.code].total) say(`${a.code}: the census total is not the published one`);
-      if (!same(rounded(inLine(start, a.line)), record.base2021.groups_absolute)) say(`${a.code}: the mid-2021 counts are not the run's`);
+      // Where the base is the census itself, the counts shown are the published ones. The run starts from
+      // tables by age, which NISRA's own noise leaves a few people apart, so only the shares are held to it.
+      const shown = record.base2021.basis === "census" ? counts : start;
+      if (!same(rounded(inLine(shown, a.line)), record.base2021.groups_absolute)) say(`${a.code}: the 2021 counts are not the ${record.base2021.basis === "census" ? "published ones" : "run's"}`);
       if (!same(pct(inLine(start, a.line)), record.base2021.groups)) say(`${a.code}: the mid-2021 base is not the run's`);
     }
     a.stop = {};
