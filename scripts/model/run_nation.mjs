@@ -26,6 +26,9 @@
  * files of their own, and the scored files are only read. No other variant can be run.
  *
  * A forecast of Scotland is refused until docs/model/SCOTLAND_BACKTEST_RESULT.md is there.
+ * It is also refused until docs/model/SCOTLAND_FORECAST_PROPOSAL.md is there and its one status
+ * line says it is approved: the owner decides how Mixed and Other are treated before any
+ * forecast of Scotland is made.
  *
  *   node scripts/model/run_v81.mjs --nation scotland --back-test --comparisons
  *
@@ -57,6 +60,11 @@ export const criteriaApproved = (text) => { const s = text.match(/^\*\*Status: .
 
 /** The result note. Once it is written, the scored run has been made, whatever is on this disk. */
 export const SCOTLAND_RESULT = "docs/model/SCOTLAND_BACKTEST_RESULT.md";
+
+/** The note on how Scotland's Mixed and Other are treated. No forecast of Scotland is made until the owner has approved it. */
+export const SCOTLAND_FORECAST_PROPOSAL = "docs/model/SCOTLAND_FORECAST_PROPOSAL.md";
+/** One status line, and it starts with the word approved. "Proposal, not approved" does not. */
+export const forecastApproved = (text) => { const s = text.match(/^\*\*Status: .*$/gm) ?? []; return s.length === 1 && /^\*\*Status: approved\b/i.test(s[0]); };
 
 /** Which version of Scotland's 2021 mix decides. The plain one is printed beside it (docs/model/SCOTLAND_PRE_RUN_CHECKLIST.md). */
 export const SCORED_ON = "corrected";
@@ -109,6 +117,7 @@ function main(argv) {
     return 0;
   }
   if (id === "scotland" && !scoring && !opt["--check"] && !existsSync(SCOTLAND_RESULT)) throw new Error(`No forecast of Scotland is made before its back-test result is written up in ${SCOTLAND_RESULT}. To check the input files, add --check.`);
+  if (id === "scotland" && !scoring && !opt["--check"] && !forecastApproved(existsSync(SCOTLAND_FORECAST_PROPOSAL) ? readFileSync(SCOTLAND_FORECAST_PROPOSAL, "utf8") : "")) throw new Error(`No forecast of Scotland is made until ${SCOTLAND_FORECAST_PROPOSAL} is there and marked as approved. To check the input files, add --check.`);
   // Before any file is read, so that nothing about Scotland's past is worked out while the list is open.
   const checklist = scoring && id === "scotland" ? (existsSync(CHECKLIST) ? readFileSync(CHECKLIST, "utf8") : "") : null;
   if (checklist !== null) {

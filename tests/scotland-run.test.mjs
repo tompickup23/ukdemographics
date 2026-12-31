@@ -14,7 +14,7 @@ import { assertSound, backTest, scotlandBackTestBase } from "../scripts/model/li
 import { nextVersion, reportNextVersion } from "../scripts/model/lib/next-version-rule.mjs";
 import { CHECKLIST, checklistGaps } from "../scripts/model/lib/pre-run-checklist.mjs";
 import { mulberry32 } from "../scripts/model/lib/error-bands.mjs";
-import { COMPARISONS, CRITERIA, PUBLISHED_SETTINGS, SCOTLAND_RESULT } from "../scripts/model/run_nation.mjs";
+import { COMPARISONS, CRITERIA, PUBLISHED_SETTINGS, SCOTLAND_FORECAST_PROPOSAL, SCOTLAND_RESULT, forecastApproved } from "../scripts/model/run_nation.mjs";
 
 const SEXES = ["M", "F"], YEARS = [2001, 2011, 2021, 2022], DAYS = { 2001: "2001-04-29", 2011: "2011-03-27", 2022: "2022-03-20" };
 const real = JSON.parse(readFileSync("src/data/live/age-pyramids-uk.json", "utf8"));
@@ -167,6 +167,24 @@ describe("Scotland's run, rehearsed on invented counts", () => {
     commitAll(second);
     expect(run(second, "--back-test")).toMatchObject({ status: 2, out: expect.stringMatching(/has had its one scored run/) });
     expect(kept(second)).toEqual([]);
+  });
+
+  it("refuses a forecast once the result is written up, until the note on Mixed and Other is approved", () => {
+    const locked = { status: 2, out: expect.stringMatching(/No forecast of Scotland is made until .*SCOTLAND_FORECAST_PROPOSAL\.md is there and marked as approved/) };
+    expect(run(second)).toMatchObject(locked);
+    put(second, SCOTLAND_FORECAST_PROPOSAL, "# A note\n\n**Status: Proposal, not approved.** Written for the owner.\n");
+    expect(run(second)).toMatchObject(locked);
+    expect(run(second, "--national-control", "after-2047")).toMatchObject(locked);
+    expect(kept(second)).toEqual([]);
+  });
+
+  it("reads approval from one status line that starts with the word", () => {
+    expect(forecastApproved("")).toBe(false);
+    expect(forecastApproved("**Status: Proposal, not approved.** Words.")).toBe(false);
+    expect(forecastApproved("**Status: not approved.**")).toBe(false);
+    expect(forecastApproved("Status: approved.")).toBe(false);
+    expect(forecastApproved("**Status: approved.**\n\n**Status: Proposal, not approved.**")).toBe(false);
+    expect(forecastApproved("# A note\n\n**Status: Approved by the owner on 2 January 2027.** Words.")).toBe(true);
   });
 });
 
