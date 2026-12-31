@@ -1,0 +1,31 @@
+{
+  "dataset": "nisra_ks201nilgd",
+  "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+  "title": "2011 Census: Ethnic group, by Local Government District (table KS201NILGD)",
+  "landing": "https://data.nisra.gov.uk/table/KS201NILGD",
+  "cadence": "once; a census table, updated only by correction",
+  "note": "Read by scripts/model/build_ni_base.mjs.",
+  "current": {
+    "fileName": "KS201NILGD.json",
+    "fileSha256": "1126f4a056f9829a0c7e910a767854e523763d661837e88fa62696519fbf0590",
+    "sizeBytes": 7460,
+    "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/KS201NILGD/JSON-stat/2.0/en",
+    "landingPage": "https://data.nisra.gov.uk/table/KS201NILGD"
+  },
+  "attempts": [
+    {
+      "url": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/KS201NILGD/JSON-stat/2.0/en",
+      "attempted_at": "2026-12-31T10:15:45.220Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "1126f4a056f9829a0c7e910a767854e523763d661837e88fa62696519fbf0590",
+      "bytes": 7460,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "KS201NILGD.json",
+      "landing_page": "https://data.nisra.gov.uk/table/KS201NILGD",
+      "etag": null,
+      "last_modified": null
+    }
+  ]
+}

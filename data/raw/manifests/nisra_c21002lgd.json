@@ -1,0 +1,31 @@
+{
+  "dataset": "nisra_c21002lgd",
+  "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+  "title": "Census 2021: Single year of age and sex, by Local Government District (table C21002LGD)",
+  "landing": "https://data.nisra.gov.uk/table/C21002LGD",
+  "cadence": "once; a census table, updated only by correction",
+  "note": "Read by scripts/model/build_ni_base.mjs.",
+  "current": {
+    "fileName": "C21002LGD.json",
+    "fileSha256": "af02ffda8ebbda73755607dea374c3dce65831bb184a2171bb7b5ef4e97e214a",
+    "sizeBytes": 37043,
+    "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21002LGD/JSON-stat/2.0/en",
+    "landingPage": "https://data.nisra.gov.uk/table/C21002LGD"
+  },
+  "attempts": [
+    {
+      "url": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21002LGD/JSON-stat/2.0/en",
+      "attempted_at": "2026-12-31T10:15:44.572Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "af02ffda8ebbda73755607dea374c3dce65831bb184a2171bb7b5ef4e97e214a",
+      "bytes": 37043,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "C21002LGD.json",
+      "landing_page": "https://data.nisra.gov.uk/table/C21002LGD",
+      "etag": null,
+      "last_modified": null
+    }
+  ]
+}

@@ -97,8 +97,10 @@ export function readTs009(file) {
 /**
  * Fit one authority. seed[eth][sex] is a 91-long profile; margins is its RM032
  * record; ages its TS009 record. Returns fitted cells and fit diagnostics.
+ * bands are the age bands of the margins, RM032's unless others are given
+ * (lib/ni-base.mjs gives those of Northern Ireland's census tables).
  */
-export function ipfCell(seed, margins, ages, groups, sexes, iterations = 100) {
+export function ipfCell(seed, margins, ages, groups, sexes, iterations = 100, bands = RM032_BANDS) {
   const cells = {};
   for (const eth of groups) {
     cells[eth] = {};
@@ -117,7 +119,7 @@ export function ipfCell(seed, margins, ages, groups, sexes, iterations = 100) {
     // Group by age band by sex (RM032), last so the ethnic margins hold exactly.
     for (const eth of groups) {
       for (const sex of sexes) {
-        RM032_BANDS.forEach((b, bi) => {
+        bands.forEach((b, bi) => {
           const target = margins[eth]?.[sex]?.[bi] ?? 0;
           let s = 0;
           for (let a = b.from; a <= b.to; a++) s += cells[eth][sex][a];
