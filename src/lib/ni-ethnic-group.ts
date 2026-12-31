@@ -53,6 +53,14 @@ export const NI_ETHNIC_SOURCES = data.sources;
 /** "NISRA, Census 2021, Ethnic group, table C21005LGD, NISRA data portal, updated 8 October 2024". */
 export const NI_ETHNIC_SOURCE_LINE = line(data.sources.districts);
 export const NI_TOTAL_SOURCE_LINE = line(data.sources.districtTotals);
+/** The census tables a district page shows, for its citation: publisher, title, table and date of each. */
+export const NI_ETHNIC_CITE_SOURCES: readonly string[] = (() => {
+  const { districts, northernIreland, districtTotals } = data.sources;
+  const cite = (s: TableSource) => `${s.label}, table ${s.table} (updated ${day(s.updated)})`;
+  return [`${data.publisher} (NISRA), Census 2021, NISRA data portal: ${[districts, northernIreland, districtTotals].map(cite).join("; ")}`];
+})();
+/** What a district's CSV holds, for the note under the citation. Table C21005NI is on the page and not in the CSV. */
+export const NI_ETHNIC_CSV_NOTE = `The CSV holds ONS's population estimates (table MYEB3), the age bands and median age worked out from ONS's table MYEB1, and NISRA's Census 2021 counts (tables ${data.sources.districtTotals.table} and ${data.sources.districts.table}), with a source column for each row`;
 export const NI_ETHNIC_DISCLOSURE = { ...data.disclosure, readDay: day(data.disclosure.read) };
 export const NI_ETHNIC_SOURCE_ID = "nisra-c21005lgd";
 export const NI_TOTAL_SOURCE_ID = "nisra-c21001lgd";

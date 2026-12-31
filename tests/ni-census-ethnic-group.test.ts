@@ -12,6 +12,8 @@ import { describe, expect, it } from "vitest";
 import { canReport } from "../src/lib/areas/dataset-coverage";
 import { NORTHERN_IRELAND, SCOTLAND, getCouncil, siteMembersOf } from "../src/lib/areas/registry";
 import {
+  NI_ETHNIC_CITE_SOURCES,
+  NI_ETHNIC_CSV_NOTE,
   NI_ETHNIC_DISCLOSURE,
   NI_ETHNIC_SOURCE_LINE,
   NI_ETHNIC_SOURCE_ROWS,
@@ -145,6 +147,18 @@ describe("Northern Ireland census ethnic group: what the page states", () => {
     expect(NI_ETHNIC_DISCLOSURE.pageTitle).toBe("Census 2021 frequently asked questions");
     expect(NI_ETHNIC_DISCLOSURE.readDay).toBe("31 December 2026");
     expect(fs.readFileSync("src/data/live/ni-census-ethnic-group.json", "utf8")).not.toMatch(/[–—]/);
+  });
+
+  it("cites every census table the page shows, and the CSV note names every table the CSV holds", () => {
+    expect(NI_ETHNIC_CITE_SOURCES).toEqual([
+      "Northern Ireland Statistics and Research Agency (NISRA), Census 2021, NISRA data portal: Ethnic group, table C21005LGD (updated 8 October 2024); Ethnic group, table C21005NI (updated 8 October 2024); Usual resident population, table C21001LGD (updated 24 May 2024)"
+    ]);
+    // Each source id in a district's CSV, with the table it stands for in /data/sources.csv.
+    const tables: Record<string, string> = { "ons-myeb3-uk": "MYEB3", "ons-myeb1-uk": "MYEB1", ...Object.fromEntries(NI_ETHNIC_SOURCE_ROWS.map((r) => [r.id, r.table])) };
+    const inCsv = new Set(ukCouncilCsvRows(codes[0]).map((r) => tables[String(r.source_id)]));
+    expect([...inCsv].sort()).toEqual(["C21001LGD", "C21005LGD", "MYEB1", "MYEB3"]);
+    for (const table of inCsv) expect(NI_ETHNIC_CSV_NOTE).toContain(table);
+    expect(NI_ETHNIC_CSV_NOTE).not.toContain("C21005NI");
   });
 
   it("adds nothing to a Scottish council", () => {

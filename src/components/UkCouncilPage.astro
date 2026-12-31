@@ -32,7 +32,8 @@ import {
   ukCouncil
 } from "../lib/uk-councils";
 import { ukPopulationQuestion } from "../lib/population-question";
-import { NI_ETHNIC_DISCLOSURE, NI_ETHNIC_SOURCES, NI_ETHNIC_SOURCE_LINE, NI_TOTAL_SOURCE_LINE, niEthnicGroup, shareText } from "../lib/ni-ethnic-group";
+import { NI_ETHNIC_CITE_SOURCES, NI_ETHNIC_CSV_NOTE, NI_ETHNIC_DISCLOSURE, NI_ETHNIC_SOURCES, NI_ETHNIC_SOURCE_LINE, NI_TOTAL_SOURCE_LINE, niEthnicGroup, shareText } from "../lib/ni-ethnic-group";
+import { LE_CSV_SOURCE } from "../lib/life-expectancy";
 import { NOT_HELD, hasPubChange, pubChangeFor } from "../lib/publisher-change";
 import { SCOTLAND } from "../lib/areas/registry";
 import { fitDescription } from "../lib/meta-description";
@@ -69,7 +70,9 @@ const changeWords = f.change === 0
 const chartLabel = `Column chart of the population of ${c.name} at 30 June each year from ${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}: ${count(f.base.population)} in ${f.base.year} and ${count(f.latest.population)} in ${f.latest.year}. The axis starts at zero. Source: ${UK_COUNCIL_TOTAL_SOURCE_LINE}.`;
 const bands = Object.keys(BAND_LABELS) as Array<keyof typeof BAND_LABELS>;
 const citeYear = UK_COUNCIL_PUBLISHED_ISO?.slice(0, 4) ?? String(PYRAMID_LATEST_YEAR + 1);
-const citation = `UK Demographics (${citeYear}) ${pageTitle.replace(/ \| UK Demographics$/, "")}. Data: ${UK_PYRAMID_SOURCE_DATA.publisher}, Population estimates, detailed time series ${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}, United Kingdom, tables MYEB1 and MYEB3${UK_COUNCIL_PUBLISHED_DAY ? ` (published ${UK_COUNCIL_PUBLISHED_DAY})` : ""}. Available at: ${canonicalUrl} (Accessed: [date]).`;
+// A page with census rows names every source it shows; a page without keeps the ONS estimates alone.
+const alsoCited = eth ? `; ${[LE_CSV_SOURCE, ...NI_ETHNIC_CITE_SOURCES].join("; ")}` : "";
+const citation = `UK Demographics (${citeYear}) ${pageTitle.replace(/ \| UK Demographics$/, "")}. Data: ${UK_PYRAMID_SOURCE_DATA.publisher}, Population estimates, detailed time series ${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}, United Kingdom, tables MYEB1 and MYEB3${UK_COUNCIL_PUBLISHED_DAY ? ` (published ${UK_COUNCIL_PUBLISHED_DAY})` : ""}${alsoCited}. Available at: ${canonicalUrl} (Accessed: [date]).`;
 const trail = [{ label: "Places", href: "/places/" }, { label: c.name }];
 
 const structuredData: StructuredDataNode[] = [
@@ -130,7 +133,7 @@ const structuredData: StructuredDataNode[] = [
       <p class="lede" data-ukc-lead>{lead}</p>
       <p class="ukc-producer">
         The figures for {c.country} are produced by {c.producer.prose} and published by ONS in its edition for the whole UK.{eth
-          ? " The Census 2021 count by ethnic group is NISRA's own. This page has nothing from the census beyond that count, and no projection: see"
+          ? " The Census 2021 count by ethnic group and the census total beside it are NISRA's own. This page has no other census figure and no projection: see"
           : "\n        This page has the population and its age only: see"} <a href="#ukc-not-here">what it does not have</a>.
       </p>
     </header>
@@ -272,7 +275,7 @@ const structuredData: StructuredDataNode[] = [
           England and Wales only, from ONS's Census 2021 tables.
           {isScotland
             ? " Scotland's census was held in 2022, a year later, and is published by National Records of Scotland, not ONS."
-            : " Northern Ireland's Census 2021 is published by the Northern Ireland Statistics and Research Agency in its own tables, and its count by ethnic group is the only one on this page."}
+            : " Northern Ireland's Census 2021 is published by the Northern Ireland Statistics and Research Agency in its own tables, and this page has only its count by ethnic group and its total of usual residents."}
         </li>
         {!pubChange && (
         <li>
@@ -313,7 +316,7 @@ const structuredData: StructuredDataNode[] = [
       </ul>
     </section>
 
-    <CiteThisPage citation={citation} csvPath={c.csvPath} placeName={c.name} />
+    <CiteThisPage citation={citation} csvPath={c.csvPath} placeName={c.name} csvNote={eth ? NI_ETHNIC_CSV_NOTE : undefined} />
   </article>
 </BaseLayout>
 

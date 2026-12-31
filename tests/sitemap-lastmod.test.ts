@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { ukCouncils } from "../src/lib/uk-councils";
 
 /**
  * Addresses allowed to go without a lastmod, each with the reason no honest date exists.
@@ -44,6 +45,20 @@ describe.skipIf(!built)("sitemap lastmod on the built site", () => {
     const today = new Date().toISOString().slice(0, 10);
     const bad = list.filter((e) => e.lastmod !== null && (!ISO.test(e.lastmod) || e.lastmod > today)).map((e) => `${e.loc} ${e.lastmod}`);
     expect(bad).toEqual([]);
+  });
+
+  it("dates the Scottish council pages and the 43 pyramids by their record, and the Northern Irish district pages apart from it", () => {
+    const byLoc = new Map(list.map((e) => [e.loc, e.lastmod]));
+    const { revised } = JSON.parse(fs.readFileSync("src/data/lookups/uk-council-pages.json", "utf8")) as { revised: string };
+    const councils = ukCouncils();
+    const recorded = [...councils.filter((c) => c.country === "Scotland").map((c) => c.path), ...councils.map((c) => c.pyramidPath)];
+    expect(recorded).toHaveLength(32 + 43);
+    for (const loc of recorded) expect(byLoc.get(loc), loc).toBe(revised);
+    const districts = councils.filter((c) => c.country === "Northern Ireland").map((c) => c.path);
+    expect(districts).toHaveLength(11);
+    // One date for all 11, later than the record: their census count came after it.
+    expect(new Set(districts.map((loc) => byLoc.get(loc))).size).toBe(1);
+    expect(byLoc.get(districts[0])! > revised).toBe(true);
   });
 
   it("keeps the allow-list to addresses the sitemap still lists and still leaves undated", () => {
