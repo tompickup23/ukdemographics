@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { rollUp } from "../scripts/model/lib/group-schemes.mjs";
 import { LayoutNotRecognised, parseAge, readScotlandTable, scotlandSchemes, TABLES } from "../scripts/model/lib/scotland-census.mjs";
 import { councilMatcher, scottishCouncils } from "../scripts/model/lib/scotland-councils.mjs";
+import { councilProjectionsFile } from "../scripts/model/lib/scotland-council-projections-file.mjs";
 import { parsePhsProjections } from "../scripts/model/lib/scotland-projections.mjs";
 import { robotsVerdict } from "../scripts/lib/robots.mjs";
 
@@ -170,6 +171,17 @@ describe("PHS council projections reader", () => {
     expect(out.councils.size).toBe(32);
     expect(out.councils.get("S12000047")!.F[2022]).toHaveLength(91);
     expect(out.scotland.M[2022][90]).toBe(32);
+  });
+
+  it("writes the council projections file in the runner's shape, figures unchanged", () => {
+    const input = { id: "x", storePath: "raw/x.csv", sha256: "0", publisher: "P", title: "T", edition: "2022-based" };
+    const out = councilProjectionsFile(read(file()), { names: councils, input });
+    expect(out.nation).toBe("scotland");
+    expect(Object.keys(out.areas)).toHaveLength(32);
+    expect(out.ages).toHaveLength(91);
+    expect(out.areas.S12000047.name).toBe("Fife");
+    expect(out.areas.S12000047.M[2022]).toEqual(Array(91).fill(1));
+    expect(out.sources[0].id).toBe("x");
   });
 
   it("refuses when the councils do not add to Scotland", () => {

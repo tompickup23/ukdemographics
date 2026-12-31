@@ -36,6 +36,8 @@ If DC2101SC will not give all 32 councils at once, the whole set is at <https://
 
 **Not fetched: the UK Data Service copy of UV201a.** On 31 December 2026 `statistics.ukdataservice.ac.uk` answered 403 to a request for its robots.txt and to the dataset page, so automated download is not plainly allowed. Its terms were not read. Nothing on that host should be scripted. So the sex split, the age bands, the group labels as printed and the presence of every council in UV201a are all still not confirmed.
 
+**For the model runner.** `node scripts/model/build_scotland_council_projections.mjs` writes `data/model/nations/scotland/council_projections.json` (not in git) in the shape of `UK_NATION_INPUT_CONTRACT.md`. The census files that page asks for are not built: they need the downloads above, and single years of age within each band.
+
 ## Readers written for the census files
 
 `scripts/model/lib/scotland-census.mjs`, tested on synthetic fixtures only (`tests/scotland-inputs.test.ts`). It reads a CSV with one figure on each row, finding the columns by their contents. It refuses an unknown label, a missing council or cell, a table with no Male and Female, age bands with a gap, a file with no total, and a total that differs from the sum of its parts (exactly, unless a tolerance is given). Any other shape is reported and not read. No real layout is known, so expect to extend it once.
