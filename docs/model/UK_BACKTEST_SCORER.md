@@ -1,6 +1,6 @@
 # The nation run and the back-test scorer
 
-Written on 31 December 2026. It covers how Scotland and Northern Ireland are run, how `UK_BACKTEST_CRITERIA.md` is applied, and what was proved on England and Wales. No limit in that note was changed. **No back-test of Scotland or Northern Ireland has been run or scored.**
+Written on 31 December 2026. It covers how Scotland and Northern Ireland are run, how `UK_BACKTEST_CRITERIA.md` is applied, and what was proved on England and Wales. No limit in that note was changed. No back-test of Scotland or Northern Ireland had been run or scored when it was written. Northern Ireland's one scored run was made later that day and passed: `NI_BACKTEST_RESULT.md`. Scotland has none.
 
 ## Commands
 
@@ -12,7 +12,7 @@ node scripts/model/run_v81.mjs --nation northern-ireland --back-test
 
 The first checks the input files (`UK_NATION_INPUT_CONTRACT.md`) and writes nothing. The second makes a forecast. The third makes the one scored run. It refuses while the criteria note is marked as proposed, and it refuses to replace a scored run that is there already. Every output records the sha256 of every input. Without `--nation` the runner is the v8.1 run as before.
 
-**Northern Ireland is run as one area** (`unit` in `scripts/model/lib/nation-config.mjs`), so its forecast has no districts, and its back-test is the one in `NI_NATIONAL_PROPOSAL.md`, scored by `scripts/model/lib/one-area-score.mjs`. That run is locked until the proposal is marked as approved, and it only takes the input files the proposal lists. The rest of this note is about nations scored on their councils.
+**Northern Ireland is run as one area** (`unit` in `scripts/model/lib/nation-config.mjs`), so its forecast has no districts, and its back-test is the one in `NI_NATIONAL_PROPOSAL.md`, scored by `scripts/model/lib/one-area-score.mjs`. That run is locked unless the proposal is marked as approved, which it has been since 31 December 2026. It only takes the input files the proposal lists. The rest of this note is about nations scored on their councils.
 
 **A forecast gives figures with the floor applied** (1,000 people at the latest census, `scripts/model/lib/figure-floor.mjs`). The model's own groups are in the same file under `workings`, for adding up only.
 

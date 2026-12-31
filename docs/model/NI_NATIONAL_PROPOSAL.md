@@ -1,6 +1,6 @@
 # Northern Ireland as one area: the proposed test
 
-**Status: proposed, not approved.** Written on 31 December 2026, before any back-test of Northern Ireland had been run. The scored run is locked in code until this line reads "Status: approved" with the date and who approved it. No limit here follows a model result for Northern Ireland, because there is none.
+**Status: approved.** Tom approved this test on 31 December 2026, as proposed and before any back-test of Northern Ireland had been run. No limit here follows a model result for Northern Ireland, because there is none, and none may be moved after one is seen. The approval opens the lock on the scored run. It is not an instruction to make the run, which can be made once only.
 
 ## What is proposed
 
@@ -116,6 +116,8 @@ From draft PR 281 (`claude/uk-model-ni-base`), made by `scripts/model/build_ni_b
 | `backtest/census_2011.json` | CT0156NI, 2011 Census, with QS103NILGD for single years | `52e45e5f6029f46e57ec44fa9add6e02b4587c90cf767dcf9164637b76ca58ac` |
 | `backtest/census_2021.json` | DT-0035, Census 2021, with C21002LGD for single years | `30ce84ab7563c150c9e7f283879d89baf067594268b685419e58ac81c1fad055` |
 
+**The 2021 base is 9 people short of NISRA's own figure for Northern Ireland.** The 11 districts add up to 1,903,166, and table C21002NI gives 1,903,175, because NISRA perturbs the two tables separately. The sum of the districts is kept. Using NISRA's row instead would move no group's share by as much as 0.00001 of a percentage point. The 2011 districts add up exactly. This paragraph was added after the approval, and before any run. It changes no limit, test or input file.
+
 The runner refuses any other file. If PR 281 changes one before the run, this table has to be changed first, and the reason written here.
 
 ## What each result allows
@@ -134,6 +136,6 @@ node scripts/model/run_v81.mjs --nation northern-ireland --check
 node scripts/model/run_v81.mjs --nation northern-ireland --back-test
 ```
 
-The first reads the files and writes nothing. The second refuses while this note is not approved.
+The first reads the files and writes nothing. The second makes the one scored run. It refuses any input file but the four above, and it refuses to replace a scored run that is there already.
 
 `tests/one-area-score.test.mjs` works out the limits, the comparison table and the published back-test's pass rates again from the live file, and holds the code to this note. `tests/nation-run.test.mjs` works out the one-area rows. That test needs the held census files, so CI skips it.
