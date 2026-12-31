@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import {
-  GAP_MARK, POOLED, SCOTLAND_MIXED_OTHER, TYPED, limitRows, limitStarts, niEvidence, releaseIsOn, scotlandEvidence, ukReleaseOn,
+  GAP_MARK, POOLED, SCOTLAND_MIXED_OTHER, TYPED, limitRows, limitStarts, niEvidence, releaseIsOn, scotlandEvidence, ukReleaseOn, yearText,
 } from "../src/components/methodology/uk-evidence";
 
 // The UK release text on /methodology/ (src/components/methodology/UkRelease.astro): scores
@@ -88,6 +88,20 @@ describe("figures typed from a note", () => {
     const bt = JSON.parse(read("src/data/live/out-of-sample-validation.json")), areas = JSON.parse(read("src/data/live/ethnic-projections.json")).areas;
     for (const [g, n] of Object.entries(TYPED.smallCouncils))
       expect(bt.areas.filter((a: any) => a.type !== "London borough" && (a.actual[g] * areas[a.code].current.total_population) / 100 < 500).length, g).toBe(n);
+  });
+});
+
+describe("the projected years", () => {
+  it("come from the horizon design, and a further decade fits with no edit", () => {
+    const now = yearText([2021, 2031, 2041, 2051, 2061]), more = yearText([2021, 2031, 2041, 2051, 2061, 2071]);
+    expect(now.labels.map((l) => [l.years, l.label])).toEqual([["2031", "Tested step"], ["2041", "Carried on"], ["2051 and 2061", "Illustration"]]);
+    expect(now.spans).toBe("2021 to 2041, 2031 to 2051 and 2041 to 2061");
+    expect([more.last, more.labels[2].years, more.spans]).toEqual([2071, "2051, 2061 and 2071", "2021 to 2041, 2031 to 2051, 2041 to 2061 and 2051 to 2071"]);
+    expect(more.labels.map((l) => l.rests)).toEqual(now.labels.map((l) => l.rests));
+  });
+
+  it("are not typed into the UK text as an end year", () => {
+    expect(read("src/components/methodology/UkRelease.astro")).not.toMatch(/20[56]1/);
   });
 });
 

@@ -5,12 +5,13 @@
  * release switch is on (MethodologyV81.astro). Every score is read from the scored records
  * by ./uk-evidence.ts. The one gap, #scotland-mixed-other, waits for a decision.
  */
-import { GAP_MARK, SCOTLAND_MIXED_OTHER, TYPED, YEAR_LABELS, floorPeople, limitRows, limitStarts, niEvidence, quarterRule, scotlandEvidence } from "./uk-evidence";
+import { GAP_MARK, SCOTLAND_MIXED_OTHER, TYPED, floorPeople, limitRows, limitStarts, niEvidence, quarterRule, scotlandEvidence, yearText } from "./uk-evidence";
 
 interface Props { councils: number }
 const { councils } = Astro.props;
 const s = scotlandEvidence();
 const ni = niEvidence();
+const years = yearText();
 const verdict = (pass: boolean) => (pass ? "Pass" : "Fail");
 const lowest = Math.min(...TYPED.between.map((r) => r.between));
 const highest = Math.max(...TYPED.between.map((r) => r.between));
@@ -169,11 +170,11 @@ const small = TYPED.smallCouncils;
       <caption>The label on each projected year</caption>
       <thead><tr><th scope="col">Year</th><th scope="col">Label</th><th scope="col">What it rests on</th></tr></thead>
       <tbody>
-        {YEAR_LABELS.map((y) => <tr><th scope="row">{y.years}</th><td>{y.label}</td><td>{y.rests}</td></tr>)}
+        {years.labels.map((y) => <tr><th scope="row">{y.years}</th><td>{y.label}</td><td>{y.rests}</td></tr>)}
       </tbody>
     </table>
     <p>The label describes the year. It does not say that a group did well in the test.</p>
-    <p>Each figure for each area is held to two checks. The first applies in every projected year: a figure stops where any group other than White British or White reaches {quarterRule.ceilingPct} per cent of the population at three times its 2021 share or more. The second, the growth limit, starts at 2041: a figure stops where a group's share grows by more in twenty years than it did in any council of England and Wales from 2001 to 2021, from a like starting share. The table gives those limits. Every twenty years in the projection is checked: 2021 to 2041, 2031 to 2051 and 2041 to 2061.</p>
+    <p>Each figure for each area is held to two checks. The first applies in every projected year: a figure stops where any group other than White British or White reaches {quarterRule.ceilingPct} per cent of the population at three times its 2021 share or more. The second, the growth limit, starts at 2041: a figure stops where a group's share grows by more in twenty years than it did in any council of England and Wales from 2001 to 2021, from a like starting share. The table gives those limits. Every twenty years in the projection is checked: {years.spans}.</p>
     <table class="method-table limits">
       <caption>The most a group's share may multiply in twenty years, by its share at the start</caption>
       <thead><tr><th scope="col">Group</th>{limitStarts.map((l: string) => <th scope="col">{l}</th>)}</tr></thead>

@@ -13,7 +13,7 @@
 import scotlandRecord from "../../../docs/model/scotland-back-test-2026-12-31.json";
 import niRecord from "../../../docs/model/ni-back-test-2026-12-31.json";
 import scotlandBase from "../../../docs/model/scotland-base-record.json";
-import { LIMITS, STARTS, TODAY } from "../../../scripts/model/lib/horizon-design.mjs";
+import { LIMITS, SPAN, STARTS, TODAY, YEARS } from "../../../scripts/model/lib/horizon-design.mjs";
 import { FLOOR } from "../../../scripts/model/lib/figure-floor.mjs";
 
 // ---------------------------------------------------------------- the switch
@@ -186,12 +186,24 @@ export const limitRows = LIMIT_GROUPS.map((group) => ({
 export const quarterRule = TODAY;
 export const floorPeople = whole(FLOOR);
 
-/** The label and basis of each projected year (contract 1.2, design section 1). */
-export const YEAR_LABELS = [
-  { years: "2031", label: "Tested step", rests: "One ten year step from 2021. The back-tests measured the published figure over one such step." },
-  { years: "2041", label: "Carried on", rests: "The tested step taken twice. No test reaches this year." },
-  { years: "2051 and 2061", label: "Illustration", rests: "One decade's pattern taken three and four times." },
-] as const;
+/**
+ * The years come from the horizon design's YEARS (the base, then each projected year), so
+ * a further decade changes the page with no edit here. The label goes by position: the
+ * first projected year, the second, and every one after (contract 1.2, design section 1).
+ */
+export function yearText(all: readonly number[] = YEARS) {
+  const [base, tested, carried, ...later] = all;
+  need(later.length > 0, "the horizon design has no year after the first two");
+  const spans = all.filter((y) => all.includes(y + SPAN)).map((y) => `${y} to ${y + SPAN}`);
+  return {
+    last: all.at(-1) as number, spans: list(spans),
+    labels: [
+      { years: String(tested), label: "Tested step", rests: `One ten year step from ${base}. The back-tests measured the published figure over one such step.` },
+      { years: String(carried), label: "Carried on", rests: "The tested step taken twice. No test reaches this year." },
+      { years: list(later.map(String)), label: "Illustration", rests: "The same decade's pattern taken three times or more. No test reaches these years." },
+    ],
+  };
+}
 
 // ------------------------------------------------- figures typed from a note
 
