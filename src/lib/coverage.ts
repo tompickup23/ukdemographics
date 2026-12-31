@@ -47,7 +47,7 @@ export const PLACE_COUNT = Object.keys(
   (rawProjections as unknown as { areas: Record<string, unknown> }).areas
 ).length;
 
-/** The Scottish and Northern Irish councils with a short page (population and age only), from age-pyramids-uk.json. */
+/** The Scottish and Northern Irish councils with a short page (population, age and the nation's census ethnic group count), from age-pyramids-uk.json. */
 export const UK_ONLY_COUNCIL_COUNT = Object.keys((rawUk as unknown as { areas: Record<string, unknown> }).areas).length;
 
 /**

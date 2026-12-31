@@ -1,0 +1,29 @@
+{
+  "dataset": "nisra_census_2021_faq",
+  "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+  "title": "Census 2021 frequently asked questions",
+  "landing": "https://datavis.nisra.gov.uk/census/census-2021-frequently-asked-questions.html",
+  "cadence": "none: a census table, changed only if NISRA corrects it",
+  "note": "Read by scripts/build/build-ni-census-ethnic-group.mjs for src/data/live/ni-census-ethnic-group.json.",
+  "current": {
+    "fileName": "census-2021-frequently-asked-questions.html",
+    "fileSha256": "ed24791ab8bd99c901251ace1716c86b0884ae1ee3f2ea870b5e54722b423d1b",
+    "sizeBytes": 1123323,
+    "sourceUrl": "https://datavis.nisra.gov.uk/census/census-2021-frequently-asked-questions.html"
+  },
+  "attempts": [
+    {
+      "url": "https://datavis.nisra.gov.uk/census/census-2021-frequently-asked-questions.html",
+      "attempted_at": "2026-12-31T10:15:50.881Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "allowed",
+      "blob_sha256": "ed24791ab8bd99c901251ace1716c86b0884ae1ee3f2ea870b5e54722b423d1b",
+      "bytes": 1123323,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "census-2021-frequently-asked-questions.html",
+      "etag": "\"3ca547bd751bdd1:0\"",
+      "last_modified": "Fri, 24 Jul 2026 14:07:19 GMT"
+    }
+  ]
+}

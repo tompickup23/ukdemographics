@@ -1,0 +1,15 @@
+{
+  "about": "The dates the sitemap gives the pages of the Scottish and Northern Irish councils, each with a fingerprint of what those pages say when built: the 32 Scottish council pages and the 11 Northern Irish district pages (/places/<slug>/), and the 43 population pyramids of both. They share their code, so each set has its own date and a change to one does not re-date the others. scripts/check/council-pyramid-revision.mjs fails when a set no longer matches its fingerprint; --update records the new fingerprint with that day's date.",
+  "scotland": {
+    "revised": "2026-12-31",
+    "sha256": "0b0619e4a519cb1dd39ce81840be6261a64a37ea28b237416038c87d1117da5f"
+  },
+  "northernIreland": {
+    "revised": "2026-12-31",
+    "sha256": "83ebec2e30e24cd75df0d49bfe4627a5f1c98ca0884f4ae6bd99f0329e65d29e"
+  },
+  "pyramids": {
+    "revised": "2026-12-24",
+    "sha256": "5bc384d895d205c2ed5932dfbaa98414c5a89d3b59bcbfe45f5d6c9aeb54c358"
+  }
+}

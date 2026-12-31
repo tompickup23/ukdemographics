@@ -1,0 +1,29 @@
+{
+  "dataset": "nrs_census_2022_ethnic_group_variable",
+  "publisher": "National Records of Scotland",
+  "title": "Scotland's Census: Ethnic group (metadata)",
+  "landing": "https://www.scotlandscensus.gov.uk/metadata/ethnic-group/",
+  "cadence": "none: read once, and again only if the count is rebuilt",
+  "note": "Read by scripts/build/build-scotland-census-ethnic-group.mjs for src/data/live/scotland-census-ethnic-group.json.",
+  "current": {
+    "fileName": "ethnic-group-variable.html",
+    "fileSha256": "095a2337f129628eab6093e8f362359602d13f788f442caf96868f2e35b87254",
+    "sizeBytes": 101745,
+    "sourceUrl": "https://www.scotlandscensus.gov.uk/metadata/ethnic-group/"
+  },
+  "attempts": [
+    {
+      "url": "https://www.scotlandscensus.gov.uk/metadata/ethnic-group/",
+      "attempted_at": "2026-12-31T15:51:28.976Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "allowed",
+      "blob_sha256": "095a2337f129628eab6093e8f362359602d13f788f442caf96868f2e35b87254",
+      "bytes": 101745,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "ethnic-group-variable.html",
+      "etag": null,
+      "last_modified": null
+    }
+  ]
+}

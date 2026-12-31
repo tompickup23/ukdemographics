@@ -3,8 +3,9 @@
  * The short page for a Scottish or Northern Irish council (src/lib/uk-councils.ts): the
  * population at mid-2025, the question block the England and Wales place pages carry,
  * the population each year from mid-2011, the age bands and median age, and links to the
- * pyramid, the country pyramid and the national statistics body. Not the place profile:
- * it says what it does not have, and why.
+ * pyramid, the country pyramid and the national statistics body. Each page also has its
+ * nation's own census count by ethnic group (src/lib/council-ethnic-group.ts): NISRA's
+ * for 2021 or National Records of Scotland's for 2022. Not the place profile: it says what it does not have, and why.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Breadcrumbs from "./Breadcrumbs.astro";
@@ -30,6 +31,8 @@ import {
   ukCouncil
 } from "../lib/uk-councils";
 import { ukPopulationQuestion } from "../lib/population-question";
+import { councilEthnicBlock, shareText } from "../lib/council-ethnic-group";
+import { LE_CSV_SOURCE } from "../lib/life-expectancy";
 import { NOT_HELD, hasPubChange, pubChangeFor } from "../lib/publisher-change";
 import { SCOTLAND } from "../lib/areas/registry";
 import { fitDescription } from "../lib/meta-description";
@@ -46,6 +49,10 @@ const lead = leadSentence(c);
 const isScotland = c.country === "Scotland";
 // Births, deaths and migration from the country's own publisher, where this site holds them.
 const pubChange = hasPubChange(code) ? pubChangeFor(code) : null;
+// The nation's own census count by ethnic group: NRS's for Scotland, NISRA's for Northern Ireland.
+const eth = councilEthnicBlock(code, c.name);
+/** The block's data attributes, named for the nation ("data-ni-ethnic-table"). */
+const mark = (part: string, value = "") => ({ [`data-${eth?.key}${part}`]: value });
 const description = fitDescription([
   `${c.name} population: ${headlineFigure(c)}, ONS's estimate (table MYEB3, published ${UK_COUNCIL_PUBLISHED_DAY}).`,
   `Every year from mid-${PYRAMID_BASE_YEAR}, age bands and the median age.`,
@@ -64,7 +71,9 @@ const changeWords = f.change === 0
 const chartLabel = `Column chart of the population of ${c.name} at 30 June each year from ${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}: ${count(f.base.population)} in ${f.base.year} and ${count(f.latest.population)} in ${f.latest.year}. The axis starts at zero. Source: ${UK_COUNCIL_TOTAL_SOURCE_LINE}.`;
 const bands = Object.keys(BAND_LABELS) as Array<keyof typeof BAND_LABELS>;
 const citeYear = UK_COUNCIL_PUBLISHED_ISO?.slice(0, 4) ?? String(PYRAMID_LATEST_YEAR + 1);
-const citation = `UK Demographics (${citeYear}) ${pageTitle.replace(/ \| UK Demographics$/, "")}. Data: ${UK_PYRAMID_SOURCE_DATA.publisher}, Population estimates, detailed time series ${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}, United Kingdom, tables MYEB1 and MYEB3${UK_COUNCIL_PUBLISHED_DAY ? ` (published ${UK_COUNCIL_PUBLISHED_DAY})` : ""}. Available at: ${canonicalUrl} (Accessed: [date]).`;
+// A page with census rows names every source it shows; a page without keeps the ONS estimates alone.
+const alsoCited = eth ? `; ${[LE_CSV_SOURCE, ...eth.citeSources].join("; ")}` : "";
+const citation = `UK Demographics (${citeYear}) ${pageTitle.replace(/ \| UK Demographics$/, "")}. Data: ${UK_PYRAMID_SOURCE_DATA.publisher}, Population estimates, detailed time series ${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}, United Kingdom, tables MYEB1 and MYEB3${UK_COUNCIL_PUBLISHED_DAY ? ` (published ${UK_COUNCIL_PUBLISHED_DAY})` : ""}${alsoCited}. Available at: ${canonicalUrl} (Accessed: [date]).`;
 const trail = [{ label: "Places", href: "/places/" }, { label: c.name }];
 
 const structuredData: StructuredDataNode[] = [
@@ -98,12 +107,12 @@ const structuredData: StructuredDataNode[] = [
     ...(UK_COUNCIL_PUBLISHED_ISO ? { dateModified: UK_COUNCIL_PUBLISHED_ISO } : {}),
     temporalCoverage: `${PYRAMID_BASE_YEAR}/${PYRAMID_LATEST_YEAR}`,
     spatialCoverage: { "@id": `${canonicalUrl}#place` },
-    variableMeasured: ["Usual resident population at 30 June", "Usual resident population by age band"],
-    isBasedOn: UK_COUNCIL_LANDING,
+    variableMeasured: ["Usual resident population at 30 June", "Usual resident population by age band", ...(eth ? [eth.variableMeasured] : [])],
+    isBasedOn: eth ? [UK_COUNCIL_LANDING, ...eth.basedOn] : UK_COUNCIL_LANDING,
     includedInDataCatalog: { "@type": "DataCatalog", name: "UK Demographics data downloads", url: buildAbsoluteUrl("/data/") },
     distribution: [{
       "@type": "DataDownload",
-      name: `${c.name}: population each year and by age band`,
+      name: `${c.name}: population each year and by age band${eth ? `, and Census ${eth.year} ethnic group` : ""}`,
       encodingFormat: "text/csv",
       contentUrl: buildAbsoluteUrl(c.csvPath),
       license: DATA_LICENCE_URL,
@@ -124,8 +133,9 @@ const structuredData: StructuredDataNode[] = [
       <h1>{c.name} population</h1>
       <p class="lede" data-ukc-lead>{lead}</p>
       <p class="ukc-producer">
-        The figures for {c.country} are produced by {c.producer.prose} and published by ONS in its edition for the whole UK.
-        This page has the population and its age only: see <a href="#ukc-not-here">what it does not have</a>.
+        The figures for {c.country} are produced by {c.producer.prose} and published by ONS in its edition for the whole UK.{eth
+          ? ` ${eth.opening}`
+          : "\n        This page has the population and its age only: see"} <a href="#ukc-not-here">what it does not have</a>.
       </p>
     </header>
 
@@ -218,17 +228,45 @@ const structuredData: StructuredDataNode[] = [
       </p>
     </section>
 
-    <LifeExpectancy code={code} name={c.name} sectionClass="ukc-section" listLink={false} />
+    <LifeExpectancy code={code} name={c.name} sectionClass="ukc-section" listLink={false} />{eth && (
+    <section class="ukc-section" id="ukc-ethnic-group" aria-labelledby="ukc-ethnic-title" {...mark("", c.code)}>
+      <h2 id="ukc-ethnic-title">Ethnic group, Census {eth.year}</h2>
+      <p>{eth.intro}</p>
+      <div class="ukc-table-wrap">
+        <table class="ukc-table" {...mark("-table")}>
+          <caption>{c.name}: usual residents by ethnic group, Census {eth.year}, {eth.captionEnd}</caption>
+          <thead><tr><th scope="col">Ethnic group</th><th scope="col">Residents</th><th scope="col">Share</th><th scope="col">{eth.nationShareHeading}</th></tr></thead>
+          <tbody>
+            {eth.rows.map((r) => (
+              <tr data-category={r.id} data-value={r.count} class={r.section ? "ukc-section-total" : r.nested ? "ukc-nested" : undefined}><th scope="row">{r.label}</th><td>{count(r.count)}</td><td>{shareText(r.share)}</td><td>{shareText(r.nationShare)}</td></tr>
+            ))}
+            <tr data-row="sum"><th scope="row">Sum of the {eth.categoryCount} categories</th><td>{count(eth.sumOfCategories)}</td><td>100%</td><td>100%</td></tr>
+            <tr data-row="published-total"><th scope="row">{eth.publishedTotalLabel}</th><td>{count(eth.publishedTotal)}</td><td></td><td></td></tr>
+            {eth.difference !== 0 && (
+              <tr data-row="difference"><th scope="row">Difference (worked out by this site)</th><td>{eth.difference > 0 ? "+" : "-"}{count(Math.abs(eth.difference))}</td><td></td><td></td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <p class="ukc-note" {...mark("-shares")}>{eth.shares}</p>
+      <p class="ukc-note" {...mark("-noise")}>
+        {eth.noise.text} "{eth.noise.quote}" (<a href={eth.noise.link.href} target="_blank" rel="noopener">{eth.noise.link.text}</a>{eth.noise.after}).
+      </p>
+      {eth.notes.map((n) => (
+        <p class="ukc-note" {...(n.id ? mark(`-${n.id}`) : {})}>{n.text}{n.link && <> (<a href={n.link.href} target="_blank" rel="noopener">{n.link.text}</a>{n.after}).</>}</p>
+      ))}
+      <p class="ukc-note" {...mark("-source")}>
+        {eth.sources.map((x, i) => <>{i > 0 ? " " : ""}{x.lead}<a href={x.link.href} target="_blank" rel="noopener">{x.link.text}</a>.</>)}
+      </p>
+    </section>
+    )}
 
     <section class="ukc-section" id="ukc-not-here" aria-labelledby="ukc-not-title">
       <h2 id="ukc-not-title">What this page does not have, and why</h2>
       <ul>
         <li>
-          <strong>Ethnicity, Census topics and projections.</strong> The site's projection model and its Census tables cover
-          England and Wales only, from ONS's Census 2021 tables.
-          {isScotland
-            ? " Scotland's census was held in 2022, a year later, and is published by National Records of Scotland, not ONS."
-            : " Northern Ireland's Census 2021 is published by the Northern Ireland Statistics and Research Agency in its own tables, which this site does not hold."}
+          <strong>{eth ? eth.notHere.heading : "Ethnicity, Census topics and projections."}</strong> The site's projection model and its {eth ? "other " : ""}Census tables cover
+          England and Wales only, from ONS's Census 2021 tables.{eth && ` ${eth.notHere.text}`}
         </li>
         {!pubChange && (
         <li>
@@ -265,11 +303,11 @@ const structuredData: StructuredDataNode[] = [
         <li>Each figure is the estimated usual resident population at 30 June of that year. Councils are those in place since April 2023.</li>
         <li>ONS's cover sheet: "{UK_PYRAMID_SOURCE_DATA.consistentWith}"</li>
         <li>{PYRAMID_ACCURACY_NOTE}</li>
-        <li><a href={c.csvPath} download>Download every year and the age bands for {c.name} (CSV)</a>, with the source on every row.</li>
+        <li><a href={c.csvPath} download>Download every year{eth ? `, the age bands and the Census ${eth.year} ethnic group count` : " and the age bands"} for {c.name} (CSV)</a>, with the source on every row.</li>
       </ul>
     </section>
 
-    <CiteThisPage citation={citation} csvPath={c.csvPath} placeName={c.name} />
+    <CiteThisPage citation={citation} csvPath={c.csvPath} placeName={c.name} csvNote={eth?.csvNote} />
   </article>
 </BaseLayout>
 
@@ -302,6 +340,10 @@ const structuredData: StructuredDataNode[] = [
   .ukc-table td { font-variant-numeric: tabular-nums; }
   .ukc-table thead th { white-space: nowrap; }
   @media (max-width: 480px) { .ukc-table th, .ukc-table td { padding: 0.3rem 0.35rem; } }
+  .ukc-table .ukc-section-total th, .ukc-table .ukc-section-total td { border-top: 1px solid var(--border-strong); font-weight: 600; }
+  .ukc-table .ukc-nested th { padding-left: 1.2rem; font-weight: 400; }
+  /* Long labels and a longer last heading: let the headings wrap so the table fits a phone. */
+  .ukc-table[data-scotland-ethnic-table] thead th { white-space: normal; vertical-align: bottom; }
   .ukc-note { font-size: 0.9rem; color: var(--text-muted); }
   .ukc-links { list-style: none; padding: 0 !important; }
   .ukc-links li { padding: 0.25rem 0; }

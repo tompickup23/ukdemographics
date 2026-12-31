@@ -12,7 +12,7 @@ import { COUNTY_COUNT } from "../../lib/coverage";
 import { countyPath, publicCounties } from "../../lib/counties";
 import { CEREMONIAL_INDEX_PATH, COMBINED_INDEX_PATH, METRO_INDEX_PATH, POLICE_INDEX_PATH } from "../../lib/grouped-areas";
 
-// Scotland's and Northern Ireland's councils, each A to Z: short pages, population and age only.
+// Scotland's and Northern Ireland's councils, each A to Z: short pages, with no projection.
 const ukCountries = ukCouncilsByCountry();
 
 const projData = rawProjections as any;
@@ -61,7 +61,7 @@ const maxAbsChange = Math.max(...rows.map((r) => Math.abs(r.change ?? 0)), 1);
 const alreadyBelow = rows.filter((r) => r.cross.kind === "already").length;
 
 const hubTitle = "Every council in the UK, A to Z";
-const hubDescription = `Every council A to Z: ${areas.length} in England and Wales with Census 2021 and projections, and ${UK_ONLY_COUNCIL_COUNT} in Scotland and Northern Ireland with population and age only.`;
+const hubDescription = `Every council A to Z: ${areas.length} in England and Wales with Census 2021 and projections, and ${UK_ONLY_COUNCIL_COUNT} in Scotland and Northern Ireland with population and age.`;
 // ItemList of every place profile, in the A to Z order of the table below.
 const codeBySlug = new Map(areas.map((a) => [slugifyAreaName(a.areaName), a.areaCode]));
 const structuredData = buildHubStructuredData({
@@ -84,7 +84,7 @@ import { LISTS, LIST_KEYS } from "../../lib/council-lists";
 >
   <span class="page-eyebrow">{formatObservedCouncilCount()}: {areas.length} in England and Wales, {UK_ONLY_COUNCIL_COUNT} in Scotland and Northern Ireland</span>
   <h1>Every council in the UK</h1>
-  <p><a href="/places/counties/">Browse county council areas</a>. <a href="#pl-uk-title">Scotland and Northern Ireland</a> are below the table, population and age only.</p>
+  <p><a href="/places/counties/">Browse county council areas</a>. <a href="#pl-uk-title">Scotland and Northern Ireland</a> are below the table, on shorter pages.</p>
   <nav class="pl-groups" aria-label="Counties and other groups of councils">
     <p class="pl-groups-head">The {COUNTY_COUNT} county council areas, A to Z:</p>
     <ul class="pl-county-list">
@@ -178,11 +178,12 @@ import { LISTS, LIST_KEYS } from "../../lib/council-lists";
   </div>
 
   <section class="pl-uk" aria-labelledby="pl-uk-title">
-    <h2 id="pl-uk-title">Scotland and Northern Ireland: population and age only</h2>
+    <h2 id="pl-uk-title">Scotland and Northern Ireland: population and age</h2>
     <p>
       Each of these {UK_ONLY_COUNCIL_COUNT} councils has a short page with ONS's population estimate for every year from mid-{PYRAMID_BASE_YEAR},
-      the age bands and a population pyramid, from ONS's edition for the whole UK. They have no ethnicity, Census or
-      projection figures, because this site's projection model and Census tables cover England and Wales only.
+      the age bands and a population pyramid, from ONS's edition for the whole UK. Each also has its nation's own
+      census count by ethnic group: National Records of Scotland's for 2022, NISRA's for 2021. None has a projection, because this site's
+      projection model and its other Census tables cover England and Wales only.
     </p>
     {ukCountries.map((g) => (
       <div class="pl-uk-country" data-pl-country={g.code}>

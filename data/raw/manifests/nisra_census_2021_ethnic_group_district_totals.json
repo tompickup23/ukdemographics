@@ -1,0 +1,29 @@
+{
+  "dataset": "nisra_census_2021_ethnic_group_district_totals",
+  "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+  "title": "Census 2021: Usual resident population, by local government district (table C21001LGD)",
+  "landing": "https://data.nisra.gov.uk/table/C21001LGD",
+  "cadence": "none: a census table, changed only if NISRA corrects it",
+  "note": "Read by scripts/build/build-ni-census-ethnic-group.mjs for src/data/live/ni-census-ethnic-group.json.",
+  "current": {
+    "fileName": "C21001LGD.json",
+    "fileSha256": "5e202baa4b9f0772816744bd46a95306534ee5c3c09ed41a1a721078e78a1bda",
+    "sizeBytes": 4874,
+    "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21001LGD/JSON-stat/2.0/en"
+  },
+  "attempts": [
+    {
+      "url": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21001LGD/JSON-stat/2.0/en",
+      "attempted_at": "2026-12-31T10:15:50.698Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "5e202baa4b9f0772816744bd46a95306534ee5c3c09ed41a1a721078e78a1bda",
+      "bytes": 4874,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "C21001LGD.json",
+      "etag": null,
+      "last_modified": null
+    }
+  ]
+}
