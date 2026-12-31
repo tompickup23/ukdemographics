@@ -236,13 +236,28 @@ export function makeFixture(name, live = read(`src/data/live/${FIXTURE_FILES.pub
   return { published, second, uk };
 }
 
-/** Writes one fixture's three files, under the live files' names, and gives the path of each. */
+/**
+ * The table of alternatives (projection-scenarios.json) with the extra year, repeated from the
+ * year before it. The methodology page stops the build when that file and the projection do
+ * not hold the same years, so a build of `longer` needs both.
+ */
+function longerScenarios(years) {
+  const file = read("src/data/live/projection-scenarios.json"), last = file.years.at(-1);
+  for (const y of years.filter((x) => !file.years.includes(x))) {
+    file.years.push(y);
+    for (const entry of Object.values(file.areas)) for (const alternative of Object.values(entry)) if (alternative?.[last]) alternative[y] = structuredClone(alternative[last]);
+  }
+  return { fixture: MARKER, ...file };
+}
+
+/** Writes one fixture's files, under the live files' names, and gives the path of each. */
 export function writeFixture(name, dir = path.join(ROOT, ".cache/uk-fixtures", name)) {
   const files = makeFixture(name);
   mkdirSync(dir, { recursive: true });
-  return Object.fromEntries(Object.entries(FIXTURE_FILES).map(([part, file]) => {
-    const to = path.join(dir, file);
-    writeFileSync(to, JSON.stringify(files[part], null, 1));
+  const contents = { ...files, ...(name === "longer" ? { scenarios: longerScenarios(Object.keys(files.uk.yearBasis)) } : {}) };
+  return Object.fromEntries(Object.entries(contents).map(([part, content]) => {
+    const to = path.join(dir, FIXTURE_FILES[part] ?? "projection-scenarios.json");
+    writeFileSync(to, JSON.stringify(content, null, 1));
     return [part, to];
   }));
 }

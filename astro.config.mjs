@@ -20,15 +20,14 @@ const placeRedirects = Object.fromEntries(
 
 // UKD_UK_FIXTURE=<name> builds the site on one of the invented UK projection fixtures
 // (tests/fixtures/uk-projections/make.mjs), to work on the pages of the UK release before
-// its figures exist. The three projection files are swapped wherever they are imported, and
+// its figures exist. The projection files are swapped wherever they are imported, and
 // the marker goes into every built page, where scripts/check/ and a reader both find it.
 // CI and deploy never set it, and with it unset nothing below adds anything to the build.
 async function ukFixture(name) {
-  const { FIXTURE_FILES, MARKER, writeFixture } = await import("./tests/fixtures/uk-projections/make.mjs");
-  const written = writeFixture(name);
-  const swap = Object.entries(FIXTURE_FILES).map(([part, file]) => ({
-    find: new RegExp(`^(?:.*/)?data/live/${file.replace(".", "\\.")}$`),
-    replacement: written[part],
+  const { MARKER, writeFixture } = await import("./tests/fixtures/uk-projections/make.mjs");
+  const swap = Object.values(writeFixture(name)).map((file) => ({
+    find: new RegExp(`^(?:.*/)?data/live/${path.basename(file).replace(".", "\\.")}$`),
+    replacement: file,
   }));
   const banner = `<aside aria-label="Test build"><p>${MARKER}</p></aside>`;
   return {
