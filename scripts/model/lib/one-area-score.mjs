@@ -6,7 +6,7 @@
  * The scored run is locked until the note says it is approved, and it only takes the
  * input files whose sha256 the note lists.
  */
-import { LABELS, RANGE } from "./backtest-score.mjs";
+import { LABELS, missInPeople, peopleLine, RANGE } from "./backtest-score.mjs";
 import { belowFloor } from "./figure-floor.mjs";
 
 export const PROPOSAL = "docs/model/NI_NATIONAL_PROPOSAL.md";
@@ -54,6 +54,7 @@ export function scoreOneArea(row, persons) {
       error: row.error[g], noChange, half,
       test1: { value: miss, limit: ONE_AREA_LIMITS[g], pass: miss <= ONE_AREA_LIMITS[g] + EPS },
       test2: { value: miss, limit: noChange, pass: miss < noChange - EPS },
+      people: missInPeople([row], g), // reported, not a test
       insideRange: miss <= half + EPS, // reported, not a test
     };
   }
@@ -68,7 +69,8 @@ export function reportOneArea(score, title) {
     lines.push("", LABELS[g],
       `  1 size of the miss  ${n2(r.error)}, limit ${n2(r.test1.limit)} either way: ${mark(r.test1)}`,
       `  2 against no change ${n2(r.test1.value)}, no change ${n2(r.noChange)}: ${mark(r.test2)}`,
-      `  range (not a test)  half-width ${n2(r.half)}: ${r.insideRange ? "inside" : "outside"}`);
+      `  range (not a test)  half-width ${n2(r.half)}: ${r.insideRange ? "inside" : "outside"}`,
+      ...(r.people ? [`  ${peopleLine(r.people, 1)}`] : []));
   }
   lines.push("", `Result: ${score.outcome}`,
     score.outcome === "pass"

@@ -145,6 +145,16 @@ const sharesOf = (byCode, groups) => {
 };
 
 /**
+ * Persons for the scorer's report: what was counted, and the projected shares of
+ * the same population. An uncapped run has another total, and holding both to the
+ * population counted keeps its miss in the groups apart from its miss in the total.
+ */
+export function peopleFrom(predictedShares, actual) {
+  const total = Object.values(actual).reduce((a, b) => a + b, 0);
+  return { actual, predicted: Object.fromEntries(Object.keys(actual).map((g) => [g, (predictedShares[g] / 100) * total])) };
+}
+
+/**
  * The back-test: ratios fitted on 2001 to 2011, one step to 2021, scored on the
  * latest census. The same arithmetic as validate_out_of_sample.mjs, which
  * tests/nation-run.test.mjs holds it to on England and Wales.
@@ -176,6 +186,7 @@ export function backTest({ nation, start, wholeNation = false, startTotals, base
       row.predicted[g] = r2(predicted[g]);
       row.error[g] = r2(predicted[g] - row.actual[g]);
     }
+    row.people = peopleFrom(predicted, addUp(totalsOf(actual[code], groupList), groupList, "broad"));
     return row;
   });
   return { capMode, ratioBasis: wholeNation ? "nation" : "councils", settings, pooledDefaults: fit.pooledDefaults, capStats, areas };

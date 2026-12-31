@@ -5,11 +5,13 @@
  *   node scripts/model/run_v81.mjs --nation northern-ireland --check      # check the input files, write nothing
  *   node scripts/model/run_v81.mjs --nation northern-ireland              # forecast
  *   node scripts/model/run_v81.mjs --nation northern-ireland --back-test  # the one scored back-test
+ *   node scripts/model/run_v81.mjs --nation northern-ireland --horizon-check  # read the forecast already made and say which years the proposed rule would withhold
  *       [--national-control from-2026|after-2047] [--inputs <folder>] [--out-dir <folder>]
  *
  * Scotland is run on its councils. Northern Ireland is run as one area, with no
  * districts, and its scored run is locked until docs/model/NI_NATIONAL_PROPOSAL.md
- * is marked as approved. A group under 1,000 people in an area at the latest census
+ * is marked as approved. Scotland's is locked until docs/model/SCOTLAND_PRE_RUN_CHECKLIST.md
+ * is marked as complete. A group under 1,000 people in an area at the latest census
  * gets no figure there (lib/figure-floor.mjs).
  *
  * Input files: docs/model/UK_NATION_INPUT_CONTRACT.md. The ratio settings are the
@@ -24,11 +26,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { reportScore, scoreBackTest } from "./lib/backtest-score.mjs";
 import { FLOOR } from "./lib/figure-floor.mjs";
+import { horizonOfForecast, reportHorizon } from "./lib/horizon-rule.mjs";
 import { ratioSettings } from "./lib/hp-core.mjs";
 import { nationConfig } from "./lib/nation-config.mjs";
 import { ESTIMATES, NATIONAL_TOTALS, estimatesFor, nationInfo, nationPaths, readProjections, readStage, sha256 } from "./lib/nation-inputs.mjs";
 import { asOneArea, backTest, controlAsOneArea, controlReader, forecast, forecastBase, forecastFigures, nationControlTotals, personsByGroup, scotlandBackTestBase } from "./lib/nation-run.mjs";
 import { PROPOSAL, reportOneArea, requireApproved, scoreOneArea } from "./lib/one-area-score.mjs";
+import { CHECKLIST, requireChecklist, requireChecklistInputs } from "./lib/pre-run-checklist.mjs";
 
 export const CRITERIA = "docs/model/UK_BACKTEST_CRITERIA.md";
 /** No nation is scored while the note is marked as proposed. */
@@ -47,7 +51,7 @@ const byBroad = (counts, groups) => {
 const pooledCells = (groups) => byBroad(Object.fromEntries(groups.map((g) => [g.code, 2 * 81])), groups);
 
 function main(argv) {
-  const value = new Set(["--nation", "--national-control", "--inputs", "--out-dir"]), on = new Set(["--check", "--back-test"]);
+  const value = new Set(["--nation", "--national-control", "--inputs", "--out-dir"]), on = new Set(["--check", "--back-test", "--horizon-check"]);
   const opt = {};
   for (let i = 0; i < argv.length; i++) {
     if (on.has(argv[i])) opt[argv[i]] = true;
@@ -59,6 +63,18 @@ function main(argv) {
   const root = opt["--inputs"] ?? "data/model/nations";
   const outBase = path.join(opt["--out-dir"] ?? root, id);
   if (path.resolve(outBase).startsWith(path.resolve("src") + path.sep)) throw new Error("nothing is written under src/");
+  if (opt["--horizon-check"]) {
+    if (opt["--check"] || opt["--back-test"]) throw new Error("--horizon-check only reads a forecast that has been made: use it on its own");
+    const made = path.join(outBase, "run", "forecast.json");
+    if (!existsSync(made)) throw new Error(`${made}: no forecast to read`);
+    const doc = JSON.parse(readFileSync(made, "utf8"));
+    if (!doc.nation?.[2021] || !doc.areas) throw new Error(`${made} is not a forecast`);
+    console.log(reportHorizon(horizonOfForecast(doc), nation.name));
+    return 0;
+  }
+  // Before any file is read, so that nothing about Scotland's past is worked out while the list is open.
+  const checklist = opt["--back-test"] && id === "scotland" ? (existsSync(CHECKLIST) ? readFileSync(CHECKLIST, "utf8") : "") : null;
+  if (checklist !== null) requireChecklist(checklist);
   const estimates = JSON.parse(readFileSync(ESTIMATES, "utf8"));
   const wanted = opt["--check"] ? ["forecast", "backtest"] : [opt["--back-test"] ? "backtest" : "forecast"];
 
@@ -160,6 +176,7 @@ function main(argv) {
     const out = path.join(outBase, "run", "back-test.json");
     if (existsSync(out)) throw new Error(`${out} is there already. One scored run is kept for each nation, pass or fail.`);
     const { docs, councils } = stages.backtest, groupList = docs.groups.groups, groups = groupList.map((g) => g.code);
+    if (checklist !== null) requireChecklistInputs(checklist, Object.fromEntries(stages.backtest.files.map((f) => [path.relative(path.join(root, id), f), sha256(f)])));
     const wholeNation = docs[2001].coverage === "nation"; // nothing but the councils' own ratios can pass (rule 5)
     let start = docs[2001].areas, base = docs[2011].areas, actuals = { "2021 census": docs[latest].areas };
     if (id === "scotland") {
@@ -184,7 +201,7 @@ function main(argv) {
       ...(id === "scotland" ? ["The 2021 mix scored against is an estimate carried back from the 2022 census, not a count."] : []),
       "", reportScore(scores.uncapped, `${nation.name}, the same run with no cap (reported beside it, not scored)`),
     ].join("\n");
-    write(out, { ...record, criteria: { path: CRITERIA, sha256: sha256(CRITERIA) }, scores, runs: { capped, uncapped } });
+    write(out, { ...record, criteria: { path: CRITERIA, sha256: sha256(CRITERIA) }, ...(checklist !== null ? { checklist: { path: CHECKLIST, sha256: sha256(CHECKLIST) } } : {}), scores, runs: { capped, uncapped } });
     write(path.join(outBase, "run", "back-test.txt"), text + "\n");
     console.log(`\n${text}`);
     return 0;
