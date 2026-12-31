@@ -1001,6 +1001,82 @@
         "scripts/build/build-uk-components.mjs"
       ],
       "note": "Not a model input. Read for the Northern Ireland population change pages."
+    },
+    {
+      "id": "nisra_census_2021_ethnic_group_lgd",
+      "path": "data/raw/nisra_census_2021_ethnic_group/C21005LGD.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2021_ethnic_group/C21005LGD.json",
+      "sha256": "543d417f12ee270de25d0bcf433f5b9c86b9d762f730e1a7902ae574e96c7bf8",
+      "bytes": 7525,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+      "title": "Census 2021: Ethnic group, by local government district (table C21005LGD)",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21005LGD/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_census_2021_ethnic_group_lgd.json",
+      "obtained": "scripts/fetch/fetch-nisra-census-ethnic-group.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-ni-census-ethnic-group.mjs"
+      ],
+      "note": "Not a model input. Table C21005LGD holds 13 categories and no total. Its cells carry NISRA disclosure control noise, so districts do not add up exactly to C21005NI."
+    },
+    {
+      "id": "nisra_census_2021_ethnic_group_ni",
+      "path": "data/raw/nisra_census_2021_ethnic_group/C21005NI.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2021_ethnic_group/C21005NI.json",
+      "sha256": "f82133cd204a32479d08568b5081a7dbed52ec6d6e4114d7b88507fa17272b6e",
+      "bytes": 4890,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+      "title": "Census 2021: Ethnic group, Northern Ireland (table C21005NI)",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21005NI/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_census_2021_ethnic_group_ni.json",
+      "obtained": "scripts/fetch/fetch-nisra-census-ethnic-group.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-ni-census-ethnic-group.mjs"
+      ],
+      "note": "Not a model input. Northern Ireland as a whole. The 13 categories add up to 1,903,175."
+    },
+    {
+      "id": "nisra_census_2021_ethnic_group_district_totals",
+      "path": "data/raw/nisra_census_2021_ethnic_group/C21001LGD.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2021_ethnic_group/C21001LGD.json",
+      "sha256": "5e202baa4b9f0772816744bd46a95306534ee5c3c09ed41a1a721078e78a1bda",
+      "bytes": 4874,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+      "title": "Census 2021: Usual resident population, by local government district (table C21001LGD)",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21001LGD/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_census_2021_ethnic_group_district_totals.json",
+      "obtained": "scripts/fetch/fetch-nisra-census-ethnic-group.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-ni-census-ethnic-group.mjs"
+      ],
+      "note": "Not a model input. The published total for each district, which C21005LGD does not give."
+    },
+    {
+      "id": "nisra_census_2021_faq",
+      "path": "data/raw/nisra_census_2021_ethnic_group/census-2021-frequently-asked-questions.html",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2021_ethnic_group/census-2021-frequently-asked-questions.html",
+      "sha256": "ed24791ab8bd99c901251ace1716c86b0884ae1ee3f2ea870b5e54722b423d1b",
+      "bytes": 1123323,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+      "title": "Census 2021 frequently asked questions",
+      "sourceUrl": "https://datavis.nisra.gov.uk/census/census-2021-frequently-asked-questions.html",
+      "manifest": "data/raw/manifests/nisra_census_2021_faq.json",
+      "obtained": "scripts/fetch/fetch-nisra-census-ethnic-group.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-ni-census-ethnic-group.mjs"
+      ],
+      "note": "Not a model input. Quoted for NISRA's words on disclosure control and on adding up smaller areas."
     }
   ]
 }

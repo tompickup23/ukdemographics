@@ -1,0 +1,29 @@
+{
+  "dataset": "nisra_census_2021_ethnic_group_ni",
+  "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+  "title": "Census 2021: Ethnic group, Northern Ireland (table C21005NI)",
+  "landing": "https://data.nisra.gov.uk/table/C21005NI",
+  "cadence": "none: a census table, changed only if NISRA corrects it",
+  "note": "Read by scripts/build/build-ni-census-ethnic-group.mjs for src/data/live/ni-census-ethnic-group.json.",
+  "current": {
+    "fileName": "C21005NI.json",
+    "fileSha256": "f82133cd204a32479d08568b5081a7dbed52ec6d6e4114d7b88507fa17272b6e",
+    "sizeBytes": 4890,
+    "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21005NI/JSON-stat/2.0/en"
+  },
+  "attempts": [
+    {
+      "url": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21005NI/JSON-stat/2.0/en",
+      "attempted_at": "2026-12-31T10:15:50.489Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "f82133cd204a32479d08568b5081a7dbed52ec6d6e4114d7b88507fa17272b6e",
+      "bytes": 4890,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "C21005NI.json",
+      "etag": null,
+      "last_modified": null
+    }
+  ]
+}
