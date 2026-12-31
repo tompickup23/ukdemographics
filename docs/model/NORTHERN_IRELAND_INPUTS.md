@@ -30,7 +30,7 @@ The build writes the files `docs/model/UK_NATION_INPUT_CONTRACT.md` asks for, in
 
 | File | What it would add |
 |---|---|
-| <https://www.nisra.gov.uk/system/files/statistics/census-2001-ks06.xlsx> | 2001 ethnic group for all ages. NISRA's lookup lists it on both the 11 and the 26 districts. It would fill `councilTotals` in the back-test, which is empty now |
+| <https://www.nisra.gov.uk/system/files/statistics/census-2001-ks06.xlsx> | 2001 ethnic group for all ages. NISRA's lookup lists it on both the 11 and the 26 districts. A cross-check only, now that no district is tested |
 | <https://www.nisra.gov.uk/system/files/statistics/census-2011-usually-resident-population-by-single-year-of-age-and-sex-table.xlsx> | 2011 single years by sex. It would replace the fitted split between the sexes |
 
 ## Sources, one by one
@@ -170,6 +170,22 @@ NISRA's district set is 2022-based and ONS's national projection is 2024-based, 
 
 Sources: NISRA, Mid-2022 based Population Projections, table PPMY01T06, 12 February 2026; ONS, National population projections: 2024-based, principal projection, 28 April 2026. NISRA's mid-2025 estimate is 1,928,446 (MYE01T09), 4,929 below its own 2022-based projection.
 
+## Northern Ireland as one area
+
+Decided on 31 December 2026 by the manager session on the owner's delegation: rule 5 stays as written, so there is **no projection for any district**. The district files are held as inputs and are not used for a published projection. Northern Ireland is to be projected as one area, under `NI_NATIONAL_PROPOSAL.md` (on `claude/uk-model`; a proposal until marked approved).
+
+`national/` holds one area for each census, in the shape of the contract's census files:
+
+| File | Made from | Persons | Against NISRA's own Northern Ireland row |
+|---|---|---|---|
+| `census_2001.json` | S303, Northern Ireland sheet | 1,685,260 | equal |
+| `census_2011.json` | the 11 district bases added up | 1,810,863 | equal, with no scaling |
+| `census_2021.json` | the 11 district bases added up, then scaled to C21002NI by sex and band and fitted to its single years | 1,903,175 | equal after scaling of 5 persons at most in a band |
+
+The 2021 districts add up to 1,903,166, which is 9 fewer than C21002NI, because NISRA perturbs the two tables separately. Scaling moves no group's share by as much as 0.00001 of a percentage point.
+
+The runner adds up the district files itself and its `--check` accepts only 2001 as one area, so it does not read `national/` yet. The files that `NI_NATIONAL_PROPOSAL.md` names by sha256 are unchanged.
+
 ## Back-test
 
 Census days were 29 April 2001, 27 March 2011 and 21 March 2021, so both gaps are close to ten years.
@@ -180,7 +196,7 @@ Census days were 29 April 2001, 27 March 2011 and 21 March 2021, so both gaps ar
 
 * it tests national ratios on districts, which is not the model the forecast would use if that takes each district's own ratios;
 * it does not meet rule 5 of `UK_BACKTEST_CRITERIA.md` as written, which asks for 2001 and 2011 by ethnic group, age and sex for today's councils;
-* test 4 also needs each district's 2001 totals by group, which wait for KS06 (above).
+* test 4 on districts would also need each district's 2001 totals by group (KS06, above). It no longer applies.
 
 A test wholly on the 26 older districts would need 2021 on those districts, which NISRA offers only through its table builder and only as an approximation. It is not built.
 

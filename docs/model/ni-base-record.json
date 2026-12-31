@@ -178,6 +178,22 @@
     "council_projections.json": {
       "sha256": "15a8c0f42ae9787b451203d86017ffe117b9fe08b001bdec9c39ead6664218d0",
       "bytes": 233825
+    },
+    "national/groups.json": {
+      "sha256": "9e794e67799e17309805223aa9349585622279edc9b9726c9903c314c00c755a",
+      "bytes": 1920
+    },
+    "national/census_2001.json": {
+      "sha256": "7ec55114734761b4712ced8906ffb493a6db07b1bb7f2be0ef32bde3453f95d2",
+      "bytes": 44307
+    },
+    "national/census_2011.json": {
+      "sha256": "2ecd8844044e874ec7947eead10915fb23b9bec1debb8c3115068f1f60d278d9",
+      "bytes": 46662
+    },
+    "national/census_2021.json": {
+      "sha256": "ddcfd20f0a3dfd82386d244ab68bd1e3c01caddc743b0e8de405b59c0fd2d302",
+      "bytes": 45241
     }
   },
   "groups": [
@@ -331,6 +347,40 @@
       "districtsSumToNation": {
         "cells": 4732,
         "largestGap": 0
+      }
+    },
+    "national2011": {
+      "people": {
+        "districts": 1810862.9999999995,
+        "row": 1810863
+      },
+      "largestBandScaling": 1.4551915228366852e-11,
+      "largestShareChangePoints": 3.3306690738754696e-14,
+      "finishedBase": {
+        "areas": 1,
+        "bandCells": 32,
+        "largestBandGap": 4.3655745685100555e-11,
+        "ageCells": 182,
+        "largestAgeGap": 3.637978807091713e-12,
+        "nationCells": 0,
+        "largestNationGap": 0
+      }
+    },
+    "national2021": {
+      "people": {
+        "districts": 1903166,
+        "row": 1903175
+      },
+      "largestBandScaling": 5,
+      "largestShareChangePoints": 0.000001985463116138675,
+      "finishedBase": {
+        "areas": 1,
+        "bandCells": 38,
+        "largestBandGap": 2.9103830456733704e-11,
+        "ageCells": 182,
+        "largestAgeGap": 5.4569682106375694e-12,
+        "nationCells": 0,
+        "largestNationGap": 0
       }
     }
   },

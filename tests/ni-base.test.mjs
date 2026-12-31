@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import XLSX from "xlsx";
-import { INPUT_IDS, PERTURBATION_LIMIT, buildFiles, openInput, readInputs } from "../scripts/model/build_ni_base.mjs";
+import { INPUT_IDS, PERTURBATION_LIMIT, buildFiles, buildNational, openInput, readInputs } from "../scripts/model/build_ni_base.mjs";
 import { unzipMember } from "../scripts/model/lib/control-totals-sources.mjs";
 import { SCHEMES, requireScheme, withScheme } from "../scripts/model/lib/group-schemes.mjs";
 import { heldPath, loadManifest } from "../scripts/model/lib/inputs.mjs";
@@ -266,6 +266,26 @@ describe.skipIf(!held)("against the held files", () => {
     expect([p.years[0], p.years.at(-1), p.years.length]).toEqual([2022, 2047, 26]);
     for (const c of NI_DISTRICTS) for (const s of SEXES) for (const y of p.years) expect(p.areas[c][s][y]).toHaveLength(91);
     expect(files["backtest/census_2001.json"].councilTotals).toBeNull();
+  });
+
+  it("builds Northern Ireland as one area, equal to NISRA's own row", () => {
+    const { files, national } = built;
+    const people = (f) => { const a = files[f].areas[NI_CODE]; return sum(GROUP_CODES.map((g) => a[g].M.total + a[g].F.total)); };
+    for (const y of [2001, 2011, 2021]) {
+      expect(files[`national/census_${y}.json`].coverage).toBe("nation");
+      expect(Object.keys(files[`national/census_${y}.json`].areas)).toEqual([NI_CODE]);
+    }
+    expect(people("national/census_2001.json")).toBeCloseTo(1685260, 3);
+    expect(people("national/census_2011.json")).toBeCloseTo(1810863, 3);
+    expect(people("national/census_2021.json")).toBeCloseTo(1903175, 3);
+    const a = files["national/census_2021.json"].areas[NI_CODE];
+    for (const [s, sex] of [["F", "1"], ["M", "2"]]) for (const age of [0, 40, 89]) {
+      expect(sum(GROUP_CODES.map((g) => a[g][s][age]))).toBeCloseTo(d.ages2021ni.get({ NI: NI_CODE, AGE_SYOA: String(age), UR_SEX: sex }), 2);
+    }
+    expect(national[2011].checks.largestBandScaling).toBeLessThan(1e-6);
+    expect(national[2021].checks.largestBandScaling).toBeCloseTo(5, 6);
+    expect(national[2021].checks.largestShareChangePoints).toBeLessThan(0.001);
+    expect(() => buildNational(built.b21.areas, { ...built.b21.nation, M: built.b21.nation.M.map((v, i) => (i === 40 ? v + 50 : v)) }, BANDS_2021, "t")).toThrow(/more than 10 apart/);
   });
 
   it("refuses a planted fault in the held data", () => {

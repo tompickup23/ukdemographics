@@ -30,6 +30,7 @@
  *   2001  no allowance: S303's parts equal its own totals (small counts are adjusted, but it adds up).
  *   Projections  no allowance: districts sum to Northern Ireland in every cell.
  */
+import { ipfCell } from "./lib/rm032-fallback.mjs";
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -195,7 +196,7 @@ export function build2021(d) {
   const finished = assertBase(areas, { ...opt, groups: [...GROUP_CODES] });
   assertBase(byCategory, { ...opt, groups: CATEGORIES_2021.map((c) => c.code) });
   return {
-    names, areas, byCategory, fit, ages,
+    names, areas, byCategory, fit, ages, nation,
     checks: {
       dt0035AgainstC21002: { largestGap: largestScale, limit: PERTURBATION_LIMIT, cells: NI_DISTRICTS.length * BANDS_2021.length * 2 },
       dt0035AgainstC21005: groupTotals.t,
@@ -304,6 +305,27 @@ export function buildControlTotals(d) {
   return { years, districts, nation, checks: { districtsSumToNation: sums }, againstOns, againstEstimates };
 }
 
+/**
+ * Northern Ireland as one area: the district bases added up, then held to NISRA's own
+ * Northern Ireland row by sex and single year of age. In 2011 the districts already add up
+ * to it. In 2021 they do not, because NISRA perturbs C21002LGD and C21002NI separately.
+ */
+export function buildNational(areas, row, bands, where) {
+  const added = Object.fromEntries(GROUP_CODES.map((g) => [g, Object.fromEntries(SEXES.map((s) => [s, AGES.map((a) => sum(Object.values(areas).map((x) => x[g][s][a])))]))]));
+  const counts = Object.fromEntries(GROUP_CODES.map((g) => [g, Object.fromEntries(SEXES.map((s) => [s, bandTotals(added[g][s], bands)]))]));
+  const totals = Object.fromEntries(SEXES.map((s) => [s, bandTotals(row[s], bands)]));
+  const { scaled, largest } = scaleToTotals(counts, totals, bands, { limit: PERTURBATION_LIMIT, where });
+  // Every group, White too, starts from the districts' own sum, so only the held gap moves.
+  const { cells } = ipfCell(added, scaled, row, [...GROUP_CODES], SEXES, 100, bands);
+  const area = { [NI_CODE]: toBaseShape(cells) };
+  const finished = assertBase(area, { codes: [NI_CODE], groups: [...GROUP_CODES], published: { [NI_CODE]: row }, bands, where });
+  const all = (rec) => sum(rec.M) + sum(rec.F);
+  const people = { districts: sum(GROUP_CODES.map((g) => all(added[g]))), row: all(row) };
+  const byGroup = Object.fromEntries(GROUP_CODES.map((g) => [g, all(added[g])]));
+  const largestShareChange = Math.max(...GROUP_CODES.map((g) => Math.abs((area[NI_CODE][g].M.total + area[NI_CODE][g].F.total) / people.row - byGroup[g] / people.districts) * 100));
+  return { area, checks: { people, largestBandScaling: largest, largestShareChangePoints: largestShareChange, finishedBase: finished } };
+}
+
 /** How many district groups are small, from DT-0035 as published. */
 export function smallGroups(d) {
   const out = {};
@@ -315,6 +337,16 @@ export function smallGroups(d) {
   return out;
 }
 
+/** National files for the three censuses. 2001 is S303's Northern Ireland sheet already. */
+export function buildNationalAll(b21, b11, back) {
+  const row2011 = Object.fromEntries(SEXES.map((s) => [s, add(NI_DISTRICTS.map((c) => b11.ages[c][s]))]));
+  return {
+    2001: { area: back.area, checks: back.checks },
+    2011: buildNational(b11.areas, row2011, BANDS_2011, "2011 national base"),
+    2021: buildNational(b21.areas, b21.nation, BANDS_2021, "2021 national base"),
+  };
+}
+
 export const FITTED_NOTE =
   "FITTED. Every figure for a group at a single year of age is modelled by iterative proportional fitting. NISRA publishes groups in age bands only. Never publish one as a count.";
 
@@ -324,6 +356,7 @@ export function buildFiles(d, sources) {
   const b11 = build2011(d);
   const back = buildBacktest(d);
   const control = buildControlTotals(d);
+  const national = buildNationalAll(b21, b11, back);
   const from = (...keys) => keys.map((k) => sources.find((x) => x.id === INPUT_IDS[k]));
   const census = (year, censusDay, coverage, areas, method, used, extra = {}) => ({
     nation: "northern-ireland",
@@ -367,8 +400,14 @@ export function buildFiles(d, sources) {
       areas: control.districts,
       sources: from("projections"),
     },
+    "national/groups.json": groupsFile([2001, 2011, 2021]),
+    "national/census_2001.json": c2001,
+    "national/census_2011.json": census(2011, "2011-03-27", "nation", national[2011].area,
+      `The 11 district bases added up. They already equal NISRA's Northern Ireland row (DC2101NI by sex and band, QS103NILGD by single year). ${c2011.ageMethod.slice(FITTED_NOTE.length + 1)}`, ["ct0156", "dc2101", "ages2011", "mye"]),
+    "national/census_2021.json": census(2021, "2021-03-21", "nation", national[2021].area,
+      `The 11 district bases added up, then scaled to NISRA's own Northern Ireland row (C21002NI) by sex and band, ${Math.round(national[2021].checks.largestBandScaling)} persons at most, and fitted to its single years. ${c2021.ageMethod.slice(FITTED_NOTE.length + 1)}`, ["dt0035", "ages2021", "ages2021ni"]),
   };
-  return { files, b21, b11, back, control };
+  return { files, b21, b11, back, control, national };
 }
 
 function main() {
@@ -381,7 +420,7 @@ function main() {
   const recordPath = path.resolve(flag("record", "docs/model/ni-base-record.json"));
 
   const { d, sources } = readInputs();
-  const { files, b21, b11, back, control } = buildFiles(d, sources);
+  const { files, b21, b11, back, control, national } = buildFiles(d, sources);
   for (const name of Object.keys(files)) {
     const p = path.join(outDir, name);
     if (existsSync(p) && lstatSync(p).isSymbolicLink()) throw new Error(`refusing to write through a symlink: ${p}`);
@@ -400,7 +439,7 @@ function main() {
     sources,
     outputs,
     groups: TEN_GROUPS,
-    checks: { census2021: b21.checks, census2011: b11.checks, census2001: back.checks, controlTotals: control.checks },
+    checks: { census2021: b21.checks, census2011: b11.checks, census2001: back.checks, controlTotals: control.checks, national2011: national[2011].checks, national2021: national[2021].checks },
     northernIrelandByGroup: { 2001: byGroup(back.area), 2011: byGroup(b11.areas), 2021: byGroup(b21.areas) },
     smallGroups2021: smallGroups(d),
     controlTotals: { againstOns2024Based: control.againstOns, againstEstimates: control.againstEstimates },
