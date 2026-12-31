@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "description": "Every file the UK Demographics projection model reads that is not in git. Each input names the repo path a script reads, the store that holds the bytes and their sha256. scripts/model/link_inputs.mjs links them into a checkout and fails on a missing file or a changed hash. Committed files under src/data/live are not listed: git pins those.",
-  "updated": "2026-12-23",
+  "updated": "2026-12-31",
   "stores": {
     "asylumstats": {
       "default": "~/asylumstats/data",
@@ -846,8 +846,114 @@
       "manifest": "data/raw/manifests/ons_npp_england.json",
       "obtained": "scripts/fetch/fetch-projection-inputs.mjs, 12 Oct 2026",
       "usedBy": [
-        "build_control_totals.mjs"
+        "build_control_totals.mjs",
+        "build_uk_national_totals.mjs"
       ]
+    },
+    {
+      "id": "ons_npp_2024_wales_zip",
+      "path": "data/raw/ons_npp_wales/wa2.zip",
+      "store": "ukd",
+      "storePath": "raw/ons_npp_wales/wa2.zip",
+      "sha256": "f432a4e8c4a0397909b7dfa03460ad42a08f79b20ef372e42f6595d53808045a",
+      "bytes": 15434783,
+      "role": "raw",
+      "models": [],
+      "publisher": "Office for National Statistics",
+      "title": "National population projections, 2024-based, Wales, machine-readable files (wa2.zip; principal: wa_ppp_machine_readable.xlsx)",
+      "edition": "2024-based",
+      "published": "28 April 2026",
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z4zippedpopulationprojectionsdatafileswales/2024based/wa2.zip",
+      "manifest": "data/raw/manifests/ons_npp_wales.json",
+      "obtained": "scripts/fetch/fetch-projection-inputs.mjs --dataset ons_npp_wales, 30 Dec 2026",
+      "usedBy": [
+        "build_uk_national_totals.mjs"
+      ],
+      "note": "Not a v8.1 input. National control totals for the UK model, which is not live."
+    },
+    {
+      "id": "ons_npp_2024_scotland_zip",
+      "path": "data/raw/ons_npp_scotland/sc1.zip",
+      "store": "ukd",
+      "storePath": "raw/ons_npp_scotland/sc1.zip",
+      "sha256": "5519ad1080c06a3406655df9e08ee0aa3e23f17cdd65f192c76d7382ae6dfd9c",
+      "bytes": 15164313,
+      "role": "raw",
+      "models": [],
+      "publisher": "Office for National Statistics",
+      "title": "National population projections, 2024-based, Scotland, machine-readable files (sc1.zip; principal: sc_ppp_machine_readable.xlsx)",
+      "edition": "2024-based",
+      "published": "28 April 2026",
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z5zippedpopulationprojectionsdatafilesscotland/2024based/sc1.zip",
+      "manifest": "data/raw/manifests/ons_npp_scotland.json",
+      "obtained": "scripts/fetch/fetch-projection-inputs.mjs --dataset ons_npp_scotland, 30 Dec 2026",
+      "usedBy": [
+        "build_uk_national_totals.mjs"
+      ],
+      "note": "Not a v8.1 input. National control totals for the UK model, which is not live."
+    },
+    {
+      "id": "ons_npp_2024_northern_ireland_zip",
+      "path": "data/raw/ons_npp_northern_ireland/ni1.zip",
+      "store": "ukd",
+      "storePath": "raw/ons_npp_northern_ireland/ni1.zip",
+      "sha256": "0b70e0b8c717e8f86f0d55a4ed8a6d7353bb8d0cf29a07c9f81574b4d63164c0",
+      "bytes": 13163649,
+      "role": "raw",
+      "models": [],
+      "publisher": "Office for National Statistics",
+      "title": "National population projections, 2024-based, Northern Ireland, machine-readable files (ni1.zip; principal: ni_ppp_machine_readable.xlsx)",
+      "edition": "2024-based",
+      "published": "28 April 2026",
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z6zippedpopulationprojectionsdatafilesnorthernireland/2024based/ni1.zip",
+      "manifest": "data/raw/manifests/ons_npp_northern_ireland.json",
+      "obtained": "scripts/fetch/fetch-projection-inputs.mjs --dataset ons_npp_northern_ireland, 30 Dec 2026",
+      "usedBy": [
+        "build_uk_national_totals.mjs"
+      ],
+      "note": "Not a v8.1 input. National control totals for the UK model, which is not live."
+    },
+    {
+      "id": "ons_npp_2024_uk_zip",
+      "path": "data/raw/ons_npp_uk/uk1.zip",
+      "store": "ukd",
+      "storePath": "raw/ons_npp_uk/uk1.zip",
+      "sha256": "35f413a59eb6836b81fa0129ba49c916eb1c00ea49eab7f3c8483df9be008d69",
+      "bytes": 11351512,
+      "role": "raw",
+      "models": [],
+      "publisher": "Office for National Statistics",
+      "title": "National population projections, 2024-based, United Kingdom, machine-readable files (uk1.zip; principal: uk_ppp_machine_readable.xlsx)",
+      "edition": "2024-based",
+      "published": "28 April 2026",
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z1zippedpopulationprojectionsdatafilesuk/2024based/uk1.zip",
+      "manifest": "data/raw/manifests/ons_npp_uk.json",
+      "obtained": "scripts/fetch/fetch-projection-inputs.mjs --dataset ons_npp_uk, 30 Dec 2026",
+      "usedBy": [
+        "build_uk_national_totals.mjs"
+      ],
+      "note": "Not a v8.1 input. Read only to check that the nations add up to ONS's own figure."
+    },
+    {
+      "id": "ons_npp_2024_gb_zip",
+      "path": "data/raw/ons_npp_gb/gb1.zip",
+      "store": "ukd",
+      "storePath": "raw/ons_npp_gb/gb1.zip",
+      "sha256": "bf44e36321778f7d42656b91bd2b82975b6dfdebcf92f9546ff0c9291b8628a8",
+      "bytes": 14640558,
+      "role": "raw",
+      "models": [],
+      "publisher": "Office for National Statistics",
+      "title": "National population projections, 2024-based, Great Britain, machine-readable files (gb1.zip; principal: gb_ppp_machine_readable.xlsx)",
+      "edition": "2024-based",
+      "published": "28 April 2026",
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/zippedpopulationprojectionsdatafilesgreatbritain/2024based/gb1.zip",
+      "manifest": "data/raw/manifests/ons_npp_gb.json",
+      "obtained": "scripts/fetch/fetch-projection-inputs.mjs --dataset ons_npp_gb, 30 Dec 2026",
+      "usedBy": [
+        "build_uk_national_totals.mjs"
+      ],
+      "note": "Not a v8.1 input. Read only to check that the nations add up to ONS's own figure."
     },
     {
       "id": "wg_lapp_2022",
@@ -1077,6 +1183,424 @@
         "scripts/build/build-ni-census-ethnic-group.mjs"
       ],
       "note": "Not a model input. Quoted for NISRA's words on disclosure control and on adding up smaller areas."
+    },
+    {
+      "id": "nisra_census2021_dt0035",
+      "path": "data/raw/nisra_census_2021/DT-0035.csv",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2021/DT-0035.csv",
+      "sha256": "5ec17eba704c4bf6b22cc05fcad656ff0f03c7332ab714c9ef2fc857810dc1c0",
+      "bytes": 378966,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "Census 2021 ready-made table DT-0035: Ethnic Group by Age (19 Categories) by Sex, Local Government District 2014",
+      "edition": "Census 2021",
+      "sourceUrl": "https://build.nisra.gov.uk/en/custom/table.csv?d=PEOPLE&v=LGD14&v=ETHNIC_GROUP_INTERMEDIATE&v=AGE_BAND_5YR&v=UR_SEX",
+      "manifest": "data/raw/manifests/nisra_census_2021_dt0035.json",
+      "obtained": "scripts/fetch/fetch-nisra-census-2021-ethnicity.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "13 ethnic groups by 19 age bands by sex, 11 districts, 5,434 counts, none blank. White is one group. NISRA perturbs each Census 2021 table on its own."
+    },
+    {
+      "id": "nisra_census2021_c21002lgd",
+      "path": "data/raw/nisra_census_2021/C21002LGD.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2021/C21002LGD.json",
+      "sha256": "af02ffda8ebbda73755607dea374c3dce65831bb184a2171bb7b5ef4e97e214a",
+      "bytes": 37043,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "Census 2021: Single year of age and sex, by Local Government District (table C21002LGD)",
+      "edition": "Census 2021, portal update 24 May 2024",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21002LGD/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_c21002lgd.json",
+      "obtained": "scripts/fetch/fetch-nisra-model-tables.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "Single years 0 to 99 and 100 and over, by sex."
+    },
+    {
+      "id": "nisra_census2021_c21002ni",
+      "path": "data/raw/nisra_census_2021/C21002NI.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2021/C21002NI.json",
+      "sha256": "695ff50b160552aac2c5b77734303a547a02d97478fdd3907ffc647cfda75e07",
+      "bytes": 11583,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "Census 2021: Single year of age and sex, Northern Ireland (table C21002NI)",
+      "edition": "Census 2021, portal update 24 May 2024",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21002NI/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_c21002ni.json",
+      "obtained": "scripts/fetch/fetch-nisra-model-tables.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "Check only: the districts against Northern Ireland."
+    },
+    {
+      "id": "nisra_census2021_c21005lgd",
+      "path": "data/raw/nisra_census_2021/C21005LGD.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2021/C21005LGD.json",
+      "sha256": "543d417f12ee270de25d0bcf433f5b9c86b9d762f730e1a7902ae574e96c7bf8",
+      "bytes": 7525,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "Census 2021: Ethnic group, by Local Government District (table C21005LGD)",
+      "edition": "Census 2021, portal update 8 October 2024",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21005LGD/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_c21005lgd.json",
+      "obtained": "scripts/fetch/fetch-nisra-model-tables.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "Check only: DT-0035 against all ages."
+    },
+    {
+      "id": "nisra_census2021_c21005ni",
+      "path": "data/raw/nisra_census_2021/C21005NI.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2021/C21005NI.json",
+      "sha256": "f82133cd204a32479d08568b5081a7dbed52ec6d6e4114d7b88507fa17272b6e",
+      "bytes": 4890,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "Census 2021: Ethnic group, Northern Ireland (table C21005NI)",
+      "edition": "Census 2021, portal update 8 October 2024",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21005NI/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_c21005ni.json",
+      "obtained": "scripts/fetch/fetch-nisra-model-tables.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "Check only: the districts against Northern Ireland."
+    },
+    {
+      "id": "nisra_census2021_uk06",
+      "path": "data/raw/nisra_census_2021/UK06.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2021/UK06.json",
+      "sha256": "79f78f6979c7129774a425b70c4fad1b1595e04558d72a8823debef026d0fa7e",
+      "bytes": 32638,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "Census-based statistics UK, 2021: Ethnic group, United Kingdom, by age and sex (table UK06)",
+      "edition": "Census-based statistics UK, 2021, portal update 4 November 2025",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/UK06/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_uk06.json",
+      "obtained": "scripts/fetch/fetch-nisra-model-tables.mjs, 31 Dec 2026",
+      "usedBy": [
+        "by hand"
+      ],
+      "note": "Read once by hand to see where the five UK groups place Irish Traveller, Roma and Arab for Northern Ireland (docs/model/NORTHERN_IRELAND_INPUTS.md). Scotland is interpolated."
+    },
+    {
+      "id": "nisra_census2011_ct0156ni",
+      "path": "data/raw/nisra_census_2011/census-2011-commissioned-table-ct0156ni.ods",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2011/census-2011-commissioned-table-ct0156ni.ods",
+      "sha256": "169ca6904aed7fceaef1c40b3bbe5a47aab04eb1937902a162f5e1ddf9923d4c",
+      "bytes": 79552,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "2011 Census commissioned table CT0156NI: Ethnic group by age by sex, Local Government District 2014",
+      "edition": "2011 Census",
+      "sourceUrl": "https://datavis.nisra.gov.uk/census/2011/census-2011-commissioned-table-ct0156ni.ods",
+      "manifest": "data/raw/manifests/nisra_census_2011_ct0156ni.json",
+      "obtained": "scripts/fetch/fetch-nisra-census-2011-2001-ethnicity.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "12 ethnic groups by 16 age bands of uneven width by sex, 11 districts, one sheet each."
+    },
+    {
+      "id": "nisra_census2011_dc2101ni",
+      "path": "data/raw/nisra_census_2011/census-2011-dc2101ni-administrative-geographies.zip",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2011/census-2011-dc2101ni-administrative-geographies.zip",
+      "sha256": "de59ae4154b8062f47c19b0022c2c328b9fc3eff7db7f936cfb858864e431e5f",
+      "bytes": 628701,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "2011 Census Detailed Characteristics table DC2101NI: Ethnic group by age by sex, administrative geographies",
+      "edition": "2011 Census",
+      "sourceUrl": "https://datavis.nisra.gov.uk/census/2011/census-2011-dc2101ni-administrative-geographies.zip",
+      "manifest": "data/raw/manifests/nisra_census_2011_dc2101ni.json",
+      "obtained": "scripts/fetch/fetch-nisra-census-2011-2001-ethnicity.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "The same groups and bands as CT0156NI for Northern Ireland and the 26 older districts, one workbook each."
+    },
+    {
+      "id": "nisra_census2011_qs103nilgd",
+      "path": "data/raw/nisra_census_2011/QS103NILGD.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2011/QS103NILGD.json",
+      "sha256": "9320745599420202905be800727a52427447c824ccd5a270e01786ac45c34935",
+      "bytes": 24563,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "2011 Census: Age (single year), by Local Government District (table QS103NILGD)",
+      "edition": "2011 Census, portal update 7 May 2026",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/QS103NILGD/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_qs103nilgd.json",
+      "obtained": "scripts/fetch/fetch-nisra-model-tables.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "Single years 0 to 99 and 100 and over, both sexes together. The table by sex is an xlsx on nisra.gov.uk, whose robots.txt disallows it."
+    },
+    {
+      "id": "nisra_census2011_ks201nilgd",
+      "path": "data/raw/nisra_census_2011/KS201NILGD.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2011/KS201NILGD.json",
+      "sha256": "1126f4a056f9829a0c7e910a767854e523763d661837e88fa62696519fbf0590",
+      "bytes": 7460,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "2011 Census: Ethnic group, by Local Government District (table KS201NILGD)",
+      "edition": "2011 Census, portal update 7 May 2026",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/KS201NILGD/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_ks201nilgd.json",
+      "obtained": "scripts/fetch/fetch-nisra-model-tables.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "Check only: CT0156NI against all ages."
+    },
+    {
+      "id": "nisra_census2001_s303",
+      "path": "data/raw/nisra_census_2001/census-2001-s303-administrative-geographies.zip",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2001/census-2001-s303-administrative-geographies.zip",
+      "sha256": "5d69cc7213bbbcc12bd97e32f5fd70906d9214552ae5d9923ad759a1a5fedaa4",
+      "bytes": 132899,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "2001 Census Standard Table S303: Sex and age by ethnic group, administrative geographies",
+      "edition": "2001 Census",
+      "sourceUrl": "https://datavis.nisra.gov.uk/census/2001/census-2001-s303-administrative-geographies.zip",
+      "manifest": "data/raw/manifests/nisra_census_2001_s303.json",
+      "obtained": "scripts/fetch/fetch-nisra-census-2011-2001-ethnicity.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "12 ethnic groups by 14 age bands by sex, Northern Ireland and the 26 older districts. Small counts are adjusted, so parts miss their totals by a few persons."
+    },
+    {
+      "id": "nisra_mye01t09",
+      "path": "data/raw/nisra_mye/MYE01T09.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_mye/MYE01T09.json",
+      "sha256": "fba9ffac2b09034861692e532fa2d259ac8def31f7ecf2c1f06a33b5a9bac5e3",
+      "bytes": 1056189,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "Mid-year population estimates, by Local Government District, single year of age and sex (table MYE01T09)",
+      "edition": "Mid-2001 to mid-2025, portal update 18 November 2026",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/MYE01T09/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_mye01t09.json",
+      "obtained": "scripts/fetch/fetch-nisra-model-tables.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "Used for the shape by single year inside a census age band in 2001 and 2011, and for one stated comparison."
+    },
+    {
+      "id": "nisra_ppmy01t06",
+      "path": "data/raw/nisra_snpp_2022/PPMY01T06.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_snpp_2022/PPMY01T06.json",
+      "sha256": "82673cf80ba5ce43f3dd41d4dd070afc6b1d56345ca83925516e32911451f43a",
+      "bytes": 1087547,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency",
+      "title": "Mid-2022 based Population Projections, by Local Government District, single year of age and sex (table PPMY01T06)",
+      "edition": "2022-based, published 12 February 2026, portal update 11 March 2026",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/PPMY01T06/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_ppmy01t06.json",
+      "obtained": "scripts/fetch/fetch-nisra-model-tables.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/build_ni_base.mjs"
+      ],
+      "note": "11 districts and Northern Ireland, mid-2022 to mid-2047, single years 0 to 89 and 90 and over, by sex."
+    },
+    {
+      "id": "phs_council_projections_2022",
+      "path": "data/raw/phs_council_projections/ca_pop_proj_01102025.csv",
+      "store": "ukd",
+      "storePath": "raw/phs_council_projections/ca_pop_proj_01102025.csv",
+      "sha256": "7849648bdb4e7981d09ab91a17c77a0fc9ddeaa6fadaf2e732e2665f54748418",
+      "bytes": 1124218,
+      "role": "raw",
+      "models": [],
+      "publisher": "Public Health Scotland (figures by National Records of Scotland)",
+      "title": "Population Projections, Council Area Projections: NRS 2022-based subnational population projections, mid-2022 to mid-2047, by council area, sex and single year of age",
+      "edition": "2022-based",
+      "sourceUrl": "https://www.opendata.nhs.scot/dataset/9e00b589-817e-45e6-b615-46c935bbace0/resource/63d8e0b9-32e2-4847-9353-177f8d931c10/download/ca_pop_proj_01102025.csv",
+      "manifest": "data/raw/manifests/phs_council_projections.json",
+      "obtained": "scripts/fetch/fetch-phs-council-projections.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/lib/scotland-projections.mjs"
+      ]
+    },
+    {
+      "id": "phs_council_estimates_2025",
+      "path": "data/raw/phs_council_estimates/ca2019_pop_est_20072026.csv",
+      "store": "ukd",
+      "storePath": "raw/phs_council_estimates/ca2019_pop_est_20072026.csv",
+      "sha256": "5f20f82f5e44f29785ce04198a2ff09ae86f2176adfcec39fa907d3f69782718",
+      "bytes": 1924907,
+      "role": "raw",
+      "models": [],
+      "publisher": "Public Health Scotland (figures by National Records of Scotland)",
+      "title": "Population Estimates, Council Area (2019) Population Estimates: NRS mid-year estimates, mid-1981 to mid-2025, by council area, sex and single year of age",
+      "edition": "File ca2019_pop_est_20072026.csv",
+      "sourceUrl": "https://www.opendata.nhs.scot/dataset/7f010430-6ce1-4813-b25c-f7f335bdc4dc/resource/09ebfefb-33f4-4f6a-8312-2d14e2b02ace/download/ca2019_pop_est_20072026.csv",
+      "manifest": "data/raw/manifests/phs_council_estimates.json",
+      "obtained": "scripts/fetch/fetch-phs-council-projections.mjs --estimates, 31 Dec 2026",
+      "usedBy": [
+        "scripts/model/lib/scotland-estimates.mjs"
+      ]
+    },
+    {
+      "id": "nrs_census2022_uv201a",
+      "path": "data/raw/nrs_census_2022/uv201a_ca2019_csv_string_2026-12-31.csv",
+      "store": "ukd",
+      "storePath": "raw/nrs_census_2022/uv201a_ca2019_csv_string_2026-12-31.csv",
+      "sha256": "1518a589d098a92d83c223ea84652368b401a0e398def176b54b368181e38a20",
+      "bytes": 5206000,
+      "role": "raw",
+      "models": [],
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2022 - National Records of Scotland Table UV201a - Ethnic group (21) by sex by age (20) All people",
+      "edition": "Scotland's Census 2022",
+      "areaType": "Council Area 2019",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/search-the-census",
+      "manifest": "data/raw/manifests/nrs_census_tables.json",
+      "obtained": "in a browser by the manager session, under NRS's guest terms accepted with the owner's yes, 2026-12-31, format \"CSV String Value\"; recorded by scripts/fetch/adopt-scotland-census.mjs",
+      "usedBy": [
+        "scripts/model/build_scotland_base.mjs"
+      ]
+    },
+    {
+      "id": "nrs_census2022_uv102a",
+      "path": "data/raw/nrs_census_2022/uv102a_ca2019_csv_string_2026-12-31.csv",
+      "store": "ukd",
+      "storePath": "raw/nrs_census_2022/uv102a_ca2019_csv_string_2026-12-31.csv",
+      "sha256": "1f67b1302171156ef9ee5fec9e3880e4a7ce6b0738857f1ec8bf5b4a3fed16be",
+      "bytes": 422536,
+      "role": "raw",
+      "models": [],
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2022 - National Records of Scotland Table UV102a - Age (single year) by sex All people",
+      "edition": "Scotland's Census 2022",
+      "areaType": "Council Area 2019",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/search-the-census",
+      "manifest": "data/raw/manifests/nrs_census_tables.json",
+      "obtained": "in a browser by the manager session, under NRS's guest terms accepted with the owner's yes, 2026-12-31, format \"CSV String Value\"; recorded by scripts/fetch/adopt-scotland-census.mjs",
+      "usedBy": [
+        "scripts/model/build_scotland_base.mjs"
+      ]
+    },
+    {
+      "id": "nrs_census2011_dc2101sc",
+      "path": "data/raw/nrs_census_2011/dc2101sc_ca2011_csv_string_2026-12-31.csv",
+      "store": "ukd",
+      "storePath": "raw/nrs_census_2011/dc2101sc_ca2011_csv_string_2026-12-31.csv",
+      "sha256": "48824aee51832d65dd71277325e6c6da989b46c150ec949561a7570ebcd96dd3",
+      "bytes": 5280740,
+      "role": "raw",
+      "models": [],
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2011 - National Records of Scotland Table DC2101SC - Ethnic group by sex by age All people",
+      "edition": "Scotland's Census 2011",
+      "areaType": "Scottish Council Area 2011",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/search-the-census",
+      "manifest": "data/raw/manifests/nrs_census_tables.json",
+      "obtained": "in a browser by the manager session, under NRS's guest terms accepted with the owner's yes, 2026-12-31, format \"CSV String Value\"; recorded by scripts/fetch/adopt-scotland-census.mjs",
+      "usedBy": [
+        "scripts/model/build_scotland_base.mjs"
+      ]
+    },
+    {
+      "id": "nrs_census2011_dc1117sc",
+      "path": "data/raw/nrs_census_2011/dc1117sc_ca2011_csv_string_2026-12-31.csv",
+      "store": "ukd",
+      "storePath": "raw/nrs_census_2011/dc1117sc_ca2011_csv_string_2026-12-31.csv",
+      "sha256": "b41fe0f4d8fb211a6318ee4af27615b922f9f86686768049edd8b6dea40d2767",
+      "bytes": 486651,
+      "role": "raw",
+      "models": [],
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2011 - National Records of Scotland Table DC1117SC - Age by sex All people",
+      "edition": "Scotland's Census 2011",
+      "areaType": "Scottish Council Area 2011",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/search-the-census",
+      "manifest": "data/raw/manifests/nrs_census_tables.json",
+      "obtained": "in a browser by the manager session, under NRS's guest terms accepted with the owner's yes, 2026-12-31, format \"CSV String Value\"; recorded by scripts/fetch/adopt-scotland-census.mjs",
+      "usedBy": [
+        "scripts/model/build_scotland_base.mjs"
+      ]
+    },
+    {
+      "id": "nrs_census2001_s235",
+      "path": "data/raw/nrs_census_2001/s235_ca2001_csv_string_2026-12-31.csv",
+      "store": "ukd",
+      "storePath": "raw/nrs_census_2001/s235_ca2001_csv_string_2026-12-31.csv",
+      "sha256": "8f60df8105186eb181b28f282f56efb4f4f5bed5fdbd8ed6db49e0d7c6a033b6",
+      "bytes": 2293204,
+      "role": "raw",
+      "models": [],
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2001 - National Records of Scotland Table S235 - Sex and age by ethnic group All people",
+      "edition": "Scotland's Census 2001",
+      "areaType": "Final council area/LAD",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/search-the-census",
+      "manifest": "data/raw/manifests/nrs_census_tables.json",
+      "obtained": "in a browser by the manager session, under NRS's guest terms accepted with the owner's yes, 2026-12-31, format \"CSV String Value\"; recorded by scripts/fetch/adopt-scotland-census.mjs",
+      "usedBy": [
+        "scripts/model/build_scotland_base.mjs"
+      ]
+    },
+    {
+      "id": "nrs_census2001_s201",
+      "path": "data/raw/nrs_census_2001/s201_ca2001_csv_string_2026-12-31.csv",
+      "store": "ukd",
+      "storePath": "raw/nrs_census_2001/s201_ca2001_csv_string_2026-12-31.csv",
+      "sha256": "7a12128257dc7847f9b1e17c4e7dc8cb6212703f4a00592a7414be018c0fede4",
+      "bytes": 1019451,
+      "role": "raw",
+      "models": [],
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2001 - National Records of Scotland Table S201 Sex and age by ethnic group All People",
+      "edition": "Scotland's Census 2001",
+      "areaType": "Final council area/LAD",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/search-the-census",
+      "manifest": "data/raw/manifests/nrs_census_tables.json",
+      "obtained": "in a browser by the manager session, under NRS's guest terms accepted with the owner's yes, 2026-12-31, format \"CSV String Value\"; recorded by scripts/fetch/adopt-scotland-census.mjs",
+      "usedBy": [
+        "scripts/model/build_scotland_base.mjs"
+      ]
     }
   ]
 }

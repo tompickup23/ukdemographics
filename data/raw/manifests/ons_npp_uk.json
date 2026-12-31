@@ -1,0 +1,30 @@
+{
+  "dataset": "ons_npp_uk",
+  "publisher": "Office for National Statistics",
+  "cadence": "biennial (next: 2026-based, second half of 2028)",
+  "landing": "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z1zippedpopulationprojectionsdatafilesuk",
+  "note": "National population projections for the United Kingdom, all variants, machine-readable. Pinned to the 2024based edition so it stays the counterpart of the held England file; scripts/model/build_uk_national_totals.mjs reads the edition, coverage and variant from the workbook's own cover. Not a v8.1 model input.",
+  "current": {
+    "fileName": "uk1.zip",
+    "fileSha256": "35f413a59eb6836b81fa0129ba49c916eb1c00ea49eab7f3c8483df9be008d69",
+    "sizeBytes": 11351512,
+    "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z1zippedpopulationprojectionsdatafilesuk/2024based/uk1.zip",
+    "heldAt": "~/ukdemographics/data/raw/ons_npp_uk"
+  },
+  "attempts": [
+    {
+      "url": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z1zippedpopulationprojectionsdatafilesuk/2024based/uk1.zip",
+      "attempted_at": "2026-12-30T17:51:36.318Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "etag": "\"4c2ac589a510f2ecbd9074bdcc02257acc604ad7\"",
+      "last_modified": null,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "uk1.zip",
+      "held_at": "~/ukdemographics/data/raw/ons_npp_uk",
+      "blob_sha256": "35f413a59eb6836b81fa0129ba49c916eb1c00ea49eab7f3c8483df9be008d69",
+      "bytes": 11351512
+    }
+  ]
+}

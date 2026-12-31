@@ -1,0 +1,31 @@
+{
+  "dataset": "nisra_c21005lgd",
+  "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+  "title": "Census 2021: Ethnic group, by Local Government District (table C21005LGD)",
+  "landing": "https://data.nisra.gov.uk/table/C21005LGD",
+  "cadence": "once; a census table, updated only by correction",
+  "note": "Read by scripts/model/build_ni_base.mjs.",
+  "current": {
+    "fileName": "C21005LGD.json",
+    "fileSha256": "543d417f12ee270de25d0bcf433f5b9c86b9d762f730e1a7902ae574e96c7bf8",
+    "sizeBytes": 7525,
+    "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21005LGD/JSON-stat/2.0/en",
+    "landingPage": "https://data.nisra.gov.uk/table/C21005LGD"
+  },
+  "attempts": [
+    {
+      "url": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21005LGD/JSON-stat/2.0/en",
+      "attempted_at": "2026-12-31T10:15:44.850Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "543d417f12ee270de25d0bcf433f5b9c86b9d762f730e1a7902ae574e96c7bf8",
+      "bytes": 7525,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "C21005LGD.json",
+      "landing_page": "https://data.nisra.gov.uk/table/C21005LGD",
+      "etag": null,
+      "last_modified": null
+    }
+  ]
+}

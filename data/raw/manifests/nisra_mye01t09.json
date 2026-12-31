@@ -1,0 +1,31 @@
+{
+  "dataset": "nisra_mye01t09",
+  "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+  "title": "Mid-year population estimates, by Local Government District, single year of age and sex (table MYE01T09)",
+  "landing": "https://data.nisra.gov.uk/table/MYE01T09",
+  "cadence": "yearly, with the mid-year estimates",
+  "note": "Read by scripts/model/build_ni_base.mjs.",
+  "current": {
+    "fileName": "MYE01T09.json",
+    "fileSha256": "fba9ffac2b09034861692e532fa2d259ac8def31f7ecf2c1f06a33b5a9bac5e3",
+    "sizeBytes": 1056189,
+    "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/MYE01T09/JSON-stat/2.0/en",
+    "landingPage": "https://data.nisra.gov.uk/table/MYE01T09"
+  },
+  "attempts": [
+    {
+      "url": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/MYE01T09/JSON-stat/2.0/en",
+      "attempted_at": "2026-12-31T10:16:59.788Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "fba9ffac2b09034861692e532fa2d259ac8def31f7ecf2c1f06a33b5a9bac5e3",
+      "bytes": 1056189,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "MYE01T09.json",
+      "landing_page": "https://data.nisra.gov.uk/table/MYE01T09",
+      "etag": null,
+      "last_modified": null
+    }
+  ]
+}

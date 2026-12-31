@@ -8,6 +8,7 @@
  *   npm run model:v81 -- --with-stochastic  # add RUN_ORDER 3.2, over an hour
  *   npm run model:v81 -- --with-stochastic --simulations 50
  *   npm run model:v81 -- --out-dir data/model/v81-trial
+ *   npm run model:v81 -- --nation northern-ireland --check   # another nation: scripts/model/run_nation.mjs
  *
  * The steps are listed in scripts/model/lib/v81-steps.mjs. The output folder is
  * git-ignored (data/model/*). Nothing is written under src/: the script refuses
@@ -26,10 +27,16 @@
 import { spawnSync, execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, lstatSync, mkdirSync, openSync, closeSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { loadManifest, linkInput, verifyInput, sha256File } from "./lib/inputs.mjs";
 import { SKIPPED, v81Steps, zeroNoiseMismatches } from "./lib/v81-steps.mjs";
 
 const argv = process.argv.slice(2);
+// Another nation has its own inputs and its own runner; England and Wales is everything below.
+if (argv.includes("--nation")) {
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL("./run_nation.mjs", import.meta.url)), ...argv], { stdio: "inherit" });
+  process.exit(r.status ?? 1);
+}
 const flag = (name) => {
   const i = argv.indexOf(name);
   return i >= 0 ? argv[i + 1] : undefined;

@@ -1,0 +1,32 @@
+{
+  "dataset": "nisra_census_2001_s303",
+  "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+  "title": "2001 Census Standard Table S303: Sex and age by ethnic group, administrative geographies",
+  "landing": "https://datavis.nisra.gov.uk/census/census-2001-table-lookup.html",
+  "cadence": "once; a 2001 Census table",
+  "robots": "https://datavis.nisra.gov.uk/robots.txt answers HTTP 200 with a web page and holds no crawling rule (read 31 December 2026)",
+  "note": "Northern Ireland and the 26 districts in use before 2015. Read by scripts/model/build_ni_base.mjs for Northern Ireland as a whole.",
+  "current": {
+    "fileName": "census-2001-s303-administrative-geographies.zip",
+    "fileSha256": "5d69cc7213bbbcc12bd97e32f5fd70906d9214552ae5d9923ad759a1a5fedaa4",
+    "sizeBytes": 132899,
+    "sourceUrl": "https://datavis.nisra.gov.uk/census/2001/census-2001-s303-administrative-geographies.zip",
+    "landingPage": "https://datavis.nisra.gov.uk/census/census-2001-table-lookup.html"
+  },
+  "attempts": [
+    {
+      "url": "https://datavis.nisra.gov.uk/census/2001/census-2001-s303-administrative-geographies.zip",
+      "attempted_at": "2026-12-31T10:15:03.661Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "allowed",
+      "blob_sha256": "5d69cc7213bbbcc12bd97e32f5fd70906d9214552ae5d9923ad759a1a5fedaa4",
+      "bytes": 132899,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "census-2001-s303-administrative-geographies.zip",
+      "landing_page": "https://datavis.nisra.gov.uk/census/census-2001-table-lookup.html",
+      "etag": "\"b57f98af4799d91:0\"",
+      "last_modified": "Wed, 07 Jun 2023 13:55:15 GMT"
+    }
+  ]
+}

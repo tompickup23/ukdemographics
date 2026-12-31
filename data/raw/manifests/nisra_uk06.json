@@ -1,0 +1,31 @@
+{
+  "dataset": "nisra_uk06",
+  "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+  "title": "Census-based statistics UK, 2021: Ethnic group, United Kingdom, by age and sex (table UK06)",
+  "landing": "https://data.nisra.gov.uk/table/UK06",
+  "cadence": "once; a census table, updated only by correction",
+  "note": "Read by scripts/model/build_ni_base.mjs.",
+  "current": {
+    "fileName": "UK06.json",
+    "fileSha256": "79f78f6979c7129774a425b70c4fad1b1595e04558d72a8823debef026d0fa7e",
+    "sizeBytes": 32638,
+    "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/UK06/JSON-stat/2.0/en",
+    "landingPage": "https://data.nisra.gov.uk/table/UK06"
+  },
+  "attempts": [
+    {
+      "url": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/UK06/JSON-stat/2.0/en",
+      "attempted_at": "2026-12-31T10:15:45.376Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "79f78f6979c7129774a425b70c4fad1b1595e04558d72a8823debef026d0fa7e",
+      "bytes": 32638,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "UK06.json",
+      "landing_page": "https://data.nisra.gov.uk/table/UK06",
+      "etag": null,
+      "last_modified": null
+    }
+  ]
+}

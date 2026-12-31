@@ -1,0 +1,358 @@
+{
+ "nation": "northern-ireland",
+ "commit": "c3acd42699d84721b2d81db64638dad915cf42fa",
+ "workingTreeChanged": false,
+ "startedAt": "2026-12-31T11:33:32.687Z",
+ "settings": {
+  "useShrinkage": true,
+  "shrinkK": 25,
+  "ceiling": 1.65,
+  "floor": 0.05
+ },
+ "inputs": [
+  {
+   "path": "northern-ireland/backtest/groups.json",
+   "sha256": "9e794e67799e17309805223aa9349585622279edc9b9726c9903c314c00c755a"
+  },
+  {
+   "path": "northern-ireland/backtest/census_2001.json",
+   "sha256": "7ec55114734761b4712ced8906ffb493a6db07b1bb7f2be0ef32bde3453f95d2"
+  },
+  {
+   "path": "northern-ireland/backtest/census_2011.json",
+   "sha256": "52e45e5f6029f46e57ec44fa9add6e02b4587c90cf767dcf9164637b76ca58ac"
+  },
+  {
+   "path": "northern-ireland/backtest/census_2021.json",
+   "sha256": "30ce84ab7563c150c9e7f283879d89baf067594268b685419e58ac81c1fad055"
+  },
+  {
+   "path": "src/data/live/age-pyramids-uk.json",
+   "sha256": "24b37261362f05cdf1d3e1390ba20423bd6c8c2b55c38907f95d974e98130f73"
+  }
+ ],
+ "proposal": {
+  "path": "docs/model/NI_NATIONAL_PROPOSAL.md",
+  "sha256": "0f12887bcd5c013086bc4dc112d2c4ee63b8c46b8dd0da4f3766df3bd2880335"
+ },
+ "scores": {
+  "capped": {
+   "areas": 1,
+   "groups": {
+    "white": {
+     "error": 0.59,
+     "noChange": 1.5918689210614048,
+     "half": 0.6726353546530675,
+     "test1": {
+      "value": 0.59,
+      "limit": 1.35,
+      "pass": true
+     },
+     "test2": {
+      "value": 0.59,
+      "limit": 1.5918689210614048,
+      "pass": true
+     },
+     "insideRange": true
+    },
+    "asian": {
+     "error": 0.05,
+     "noChange": 0.5535976106419978,
+     "half": 0.44033691587015183,
+     "test1": {
+      "value": 0.05,
+      "limit": 0.88,
+      "pass": true
+     },
+     "test2": {
+      "value": 0.05,
+      "limit": 0.5535976106419978,
+      "pass": true
+     },
+     "insideRange": true
+    },
+    "black": {
+     "error": -0.27,
+     "noChange": 0.3803162028270498,
+     "half": 0.23251277773935614,
+     "test1": {
+      "value": 0.27,
+      "limit": 0.62,
+      "pass": true
+     },
+     "test2": {
+      "value": 0.27,
+      "limit": 0.3803162028270498,
+      "pass": true
+     },
+     "insideRange": false
+    },
+    "mixed": {
+     "error": -0.18,
+     "noChange": 0.4278931537062715,
+     "half": 0.3583264230095958,
+     "test1": {
+      "value": 0.18,
+      "limit": 1.04,
+      "pass": true
+     },
+     "test2": {
+      "value": 0.18,
+      "limit": 0.4278931537062715,
+      "pass": true
+     },
+     "insideRange": true
+    },
+    "other": {
+     "error": -0.19,
+     "noChange": 0.23006195388607528,
+     "half": 0.4052428761399771,
+     "test1": {
+      "value": 0.19,
+      "limit": 0.82,
+      "pass": true
+     },
+     "test2": {
+      "value": 0.19,
+      "limit": 0.23006195388607528,
+      "pass": true
+     },
+     "insideRange": true
+    }
+   },
+   "test1": true,
+   "test2": true,
+   "outcome": "pass"
+  },
+  "uncapped": {
+   "areas": 1,
+   "groups": {
+    "white": {
+     "error": 0.58,
+     "noChange": 1.5918689210614048,
+     "half": 0.6726353546530675,
+     "test1": {
+      "value": 0.58,
+      "limit": 1.35,
+      "pass": true
+     },
+     "test2": {
+      "value": 0.58,
+      "limit": 1.5918689210614048,
+      "pass": true
+     },
+     "insideRange": true
+    },
+    "asian": {
+     "error": 0.06,
+     "noChange": 0.5535976106419978,
+     "half": 0.44033691587015183,
+     "test1": {
+      "value": 0.06,
+      "limit": 0.88,
+      "pass": true
+     },
+     "test2": {
+      "value": 0.06,
+      "limit": 0.5535976106419978,
+      "pass": true
+     },
+     "insideRange": true
+    },
+    "black": {
+     "error": -0.27,
+     "noChange": 0.3803162028270498,
+     "half": 0.23251277773935614,
+     "test1": {
+      "value": 0.27,
+      "limit": 0.62,
+      "pass": true
+     },
+     "test2": {
+      "value": 0.27,
+      "limit": 0.3803162028270498,
+      "pass": true
+     },
+     "insideRange": false
+    },
+    "mixed": {
+     "error": -0.18,
+     "noChange": 0.4278931537062715,
+     "half": 0.3583264230095958,
+     "test1": {
+      "value": 0.18,
+      "limit": 1.04,
+      "pass": true
+     },
+     "test2": {
+      "value": 0.18,
+      "limit": 0.4278931537062715,
+      "pass": true
+     },
+     "insideRange": true
+    },
+    "other": {
+     "error": -0.19,
+     "noChange": 0.23006195388607528,
+     "half": 0.4052428761399771,
+     "test1": {
+      "value": 0.19,
+      "limit": 0.82,
+      "pass": true
+     },
+     "test2": {
+      "value": 0.19,
+      "limit": 0.23006195388607528,
+      "pass": true
+     },
+     "insideRange": true
+    }
+   },
+   "test1": true,
+   "test2": true,
+   "outcome": "pass"
+  }
+ },
+ "runs": {
+  "capped": {
+   "capMode": "age-sex",
+   "ratioBasis": "councils",
+   "settings": {
+    "useShrinkage": true,
+    "shrinkK": 25,
+    "ceiling": 1.65,
+    "floor": 0.05
+   },
+   "pooledDefaults": {
+    "WHI": 0,
+    "IRT": 37,
+    "IND": 35,
+    "CHI": 24,
+    "PAK": 97,
+    "OAN": 131,
+    "BAF": 120,
+    "OBN": 120,
+    "MIX": 35,
+    "OTN": 67
+   },
+   "capStats": {
+    "capped": 1,
+    "skippedOutOfRange": 0,
+    "noTarget": 0,
+    "emptyCells": 0
+   },
+   "areas": [
+    {
+     "code": "N92000002",
+     "predicted": {
+      "white": 97.28,
+      "asian": 1.66,
+      "black": 0.31,
+      "mixed": 0.58,
+      "other": 0.17
+     },
+     "actual": {
+      "white": 96.69,
+      "asian": 1.61,
+      "black": 0.58,
+      "mixed": 0.76,
+      "other": 0.36
+     },
+     "error": {
+      "white": 0.59,
+      "asian": 0.05,
+      "black": -0.27,
+      "mixed": -0.18,
+      "other": -0.19
+     },
+     "start": {
+      "share2001": {
+       "white": 99.25459573003572,
+       "asian": 0.4048633445284407,
+       "black": 0.06693329219230267,
+       "mixed": 0.19700224297734484,
+       "other": 0.07660539026619037
+      },
+      "share2011": {
+       "white": 98.2818689210614,
+       "asian": 1.0564023893580023,
+       "black": 0.19968379717295015,
+       "mixed": 0.3321068462937285,
+       "other": 0.1299380461139247
+      }
+     }
+    }
+   ]
+  },
+  "uncapped": {
+   "capMode": "none",
+   "ratioBasis": "councils",
+   "settings": {
+    "useShrinkage": true,
+    "shrinkK": 25,
+    "ceiling": 1.65,
+    "floor": 0.05
+   },
+   "pooledDefaults": {
+    "WHI": 0,
+    "IRT": 37,
+    "IND": 35,
+    "CHI": 24,
+    "PAK": 97,
+    "OAN": 131,
+    "BAF": 120,
+    "OBN": 120,
+    "MIX": 35,
+    "OTN": 67
+   },
+   "capStats": {
+    "capped": 0,
+    "skippedOutOfRange": 0,
+    "noTarget": 0,
+    "emptyCells": 0
+   },
+   "areas": [
+    {
+     "code": "N92000002",
+     "predicted": {
+      "white": 97.27,
+      "asian": 1.67,
+      "black": 0.31,
+      "mixed": 0.58,
+      "other": 0.17
+     },
+     "actual": {
+      "white": 96.69,
+      "asian": 1.61,
+      "black": 0.58,
+      "mixed": 0.76,
+      "other": 0.36
+     },
+     "error": {
+      "white": 0.58,
+      "asian": 0.06,
+      "black": -0.27,
+      "mixed": -0.18,
+      "other": -0.19
+     },
+     "start": {
+      "share2001": {
+       "white": 99.25459573003572,
+       "asian": 0.4048633445284407,
+       "black": 0.06693329219230267,
+       "mixed": 0.19700224297734484,
+       "other": 0.07660539026619037
+      },
+      "share2011": {
+       "white": 98.2818689210614,
+       "asian": 1.0564023893580023,
+       "black": 0.19968379717295015,
+       "mixed": 0.3321068462937285,
+       "other": 0.1299380461139247
+      }
+     }
+    }
+   ]
+  }
+ }
+}
