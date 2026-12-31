@@ -10,7 +10,7 @@
  *   3. its total of Mixed children aged 0 to 9 is closer to the 2021 figure.
  *
  * Otherwise the published rule stays. The plain mix is worked out and printed beside it
- * and decides nothing. A level result is not "lower" or "closer". It reads the rows of
+ * and decides nothing (answered by Tom, 31 December 2026, before any Scottish result). A level result is not "lower" or "closer". It reads the rows of
  * the capped runs, and recommends only: it changes no result and adopts nothing.
  */
 import { mae, pairedBootstrapMaeDiff } from "./error-bands.mjs";

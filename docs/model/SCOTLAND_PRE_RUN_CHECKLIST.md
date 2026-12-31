@@ -51,7 +51,7 @@ Otherwise the published rule stays. Either way the result is reported in full.
 
 Two things the rule left unsaid, settled before any run:
 
-- **It is judged on the corrected 2021 mix only**, as Scotland is. The plain version is reported beside it. Decided by the manager session on the owner's delegation, 31 December 2026. The engine review's record says that Tom gave the same answer there that day. A level result is not "lower" or "closer".
+- **It is judged on the corrected 2021 mix only**, as Scotland is. The plain version is reported beside it. **Answered by Tom, 31 December 2026**, in the engine review session, in the words "Yes, corrected only", before any Scottish result was seen, as recorded at the end of that session's `REVIEW.md`. A level result is not "lower" or "closer".
 - **"The census" in point 3** is the 2021 mix carried back from the 2022 census, because Scotland has no count for 2021.
 
 **What it cannot show.** With 32 councils the interval in point 2 is wider than it was with 318, so a real worsening is easier to miss here. The point sets a low bar, and a pass on it is weak evidence. The rule recommends and does not adopt: the owner decides. It does not turn a fail on tests 1 to 4 into a pass, and it does not say whether Scottish figures could be published under GM, because Scotland's one scored run is on the published rule.
