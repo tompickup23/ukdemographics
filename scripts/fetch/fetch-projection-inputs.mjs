@@ -9,6 +9,9 @@
  *                          input: read by the UK observed layer, 12 Dec 2026; left out of --all)
  *   ons_3596               ONS user requested data 3596: mid-2025 estimates rescaled with the NPP
  *   wg_lapp                Welsh Government local authority population projections (StatsWales)
+ *   ons_npp_wales, ons_npp_scotland, ons_npp_northern_ireland, ons_npp_uk, ons_npp_gb
+ *                          the counterparts of ons_npp_england, same edition (30 Dec 2026). Read by
+ *                          scripts/model/build_uk_national_totals.mjs, not by v8.1; left out of --all
  *
  *   node scripts/fetch/fetch-projection-inputs.mjs --dataset ons_npp_england [--dir <dir>] [--dry-run]
  *   node scripts/fetch/fetch-projection-inputs.mjs --all [--dir <dir>]
@@ -21,18 +24,39 @@
  *
  * Files land in data/raw/<dataset>/ unless --dir names a store (the model's
  * inputs are held in ~/asylumstats/data/raw/snpp/control_totals_inputs and
- * linked in by scripts/model/link_inputs.mjs). Raw files are never edited.
+ * linked in by scripts/model/link_inputs.mjs). A dataset with a "store" lands in
+ * that store of data/model/INPUTS.json instead. Raw files are never edited.
  *
  * Nomis is not used. ONS served no robots.txt on 12 Oct 2026 (HTTP 404) and
  * StatsWales's robots.txt disallows only sort, filter and pagination URLs; the
  * status is checked and recorded on every attempt.
  */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { loadManifest, storeRoot } from "../model/lib/inputs.mjs";
 
 const USER_AGENT = "ukdemographics-data-fetch";
 const ONS = "https://www.ons.gov.uk";
+
+/** The edition of the national projections the England file is held in. All six files must be the same one. */
+const NPP_EDITION = "2024based";
+
+/**
+ * A national projections zip other than England's. ONS's page for each was found
+ * through ONS's own site search (content type dataset, 30 Dec 2026): the slugs
+ * follow no single pattern, so never derive one from another.
+ */
+const nppZip = (area, slug) => ({
+  publisher: "Office for National Statistics",
+  cadence: "biennial (next: 2026-based, second half of 2028)",
+  landing: `${ONS}/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/${slug}`,
+  link: new RegExp(`href="(/file\\?uri=[^"]*${slug}/${NPP_EDITION}/[^"]*\\.zip)"`, "gi"),
+  robotsOrigin: ONS,
+  store: "ukd",
+  notInAll: true,
+  note: `National population projections for ${area}, all variants, machine-readable. Pinned to the ${NPP_EDITION} edition so it stays the counterpart of the held England file; scripts/model/build_uk_national_totals.mjs reads the edition, coverage and variant from the workbook's own cover. Not a v8.1 model input.`,
+});
 
 export const DATASETS = {
   ons_npp_england: {
@@ -44,6 +68,11 @@ export const DATASETS = {
     robotsOrigin: ONS,
     note: "Edition, base year and variant are read from the zip's own file names and contents by scripts/model/build_control_totals.mjs.",
   },
+  ons_npp_wales: nppZip("Wales", "z4zippedpopulationprojectionsdatafileswales"),
+  ons_npp_scotland: nppZip("Scotland", "z5zippedpopulationprojectionsdatafilesscotland"),
+  ons_npp_northern_ireland: nppZip("Northern Ireland", "z6zippedpopulationprojectionsdatafilesnorthernireland"),
+  ons_npp_uk: nppZip("the United Kingdom", "z1zippedpopulationprojectionsdatafilesuk"),
+  ons_npp_gb: nppZip("Great Britain", "zippedpopulationprojectionsdatafilesgreatbritain"),
   ons_mye_timeseries: {
     publisher: "Office for National Statistics",
     cadence: "annual",
@@ -120,7 +149,7 @@ async function fetchDataset(name, { dir, dryRun }) {
   const manifestPath = path.resolve(`data/raw/manifests/${name}.json`);
   const previous = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")) : { attempts: [] };
   const attempts = previous.attempts ?? [];
-  const rawDir = path.resolve(dir ?? `data/raw/${name}`);
+  const rawDir = path.resolve(dir ?? (cfg.store ? path.join(storeRoot(loadManifest(), cfg.store), "raw", name) : `data/raw/${name}`));
 
   const robots = await robotsStatus(cfg.robotsOrigin);
   if (robots === "disallowed") {
@@ -153,6 +182,7 @@ async function fetchDataset(name, { dir, dryRun }) {
     attempt.bytes = bytes.length;
     mkdirSync(rawDir, { recursive: true });
     const target = path.join(rawDir, fileName);
+    if (existsSync(target) && lstatSync(target).isSymbolicLink()) throw new Error(`refusing to write through a symlink: ${target}`);
     if (existsSync(target) && sha256(readFileSync(target)) === attempt.blob_sha256) attempt.outcome = "unchanged";
     else writeFileSync(target, bytes);
   }

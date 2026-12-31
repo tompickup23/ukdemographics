@@ -1,0 +1,31 @@
+{
+  "dataset": "nisra_qs103nilgd",
+  "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+  "title": "2011 Census: Age (single year), by Local Government District (table QS103NILGD)",
+  "landing": "https://data.nisra.gov.uk/table/QS103NILGD",
+  "cadence": "once; a census table, updated only by correction",
+  "note": "Read by scripts/model/build_ni_base.mjs.",
+  "current": {
+    "fileName": "QS103NILGD.json",
+    "fileSha256": "9320745599420202905be800727a52427447c824ccd5a270e01786ac45c34935",
+    "sizeBytes": 24563,
+    "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/QS103NILGD/JSON-stat/2.0/en",
+    "landingPage": "https://data.nisra.gov.uk/table/QS103NILGD"
+  },
+  "attempts": [
+    {
+      "url": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/QS103NILGD/JSON-stat/2.0/en",
+      "attempted_at": "2026-12-31T10:15:44.970Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "9320745599420202905be800727a52427447c824ccd5a270e01786ac45c34935",
+      "bytes": 24563,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "QS103NILGD.json",
+      "landing_page": "https://data.nisra.gov.uk/table/QS103NILGD",
+      "etag": null,
+      "last_modified": null
+    }
+  ]
+}

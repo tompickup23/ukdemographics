@@ -4,6 +4,12 @@ on:
   pull_request:
   workflow_dispatch:
 
+# A new push to a pull request cancels the older run for it, so runs do not queue
+# behind results nobody will read. A manual run is grouped by its branch.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     runs-on: ubuntu-24.04

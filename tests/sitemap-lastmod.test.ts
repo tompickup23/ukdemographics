@@ -7,9 +7,11 @@
  * lastmod, so this test fails there: the deploy and site-check workflows check out with
  * full history. Reads dist/, so it runs after a build and is skipped without one.
  */
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { staticPageSources } from "../src/lib/static-page-sources";
 import { ukCouncils } from "../src/lib/uk-councils";
 
 /**
@@ -45,6 +47,26 @@ describe.skipIf(!built)("sitemap lastmod on the built site", () => {
     const today = new Date().toISOString().slice(0, 10);
     const bad = list.filter((e) => e.lastmod !== null && (!ISO.test(e.lastmod) || e.lastmod > today)).map((e) => `${e.loc} ${e.lastmod}`);
     expect(bad).toEqual([]);
+  });
+
+  // The newest of the findings' own dates, read from their frontmatter.
+  const newestFinding = () => {
+    const dir = path.join("src", "content", "findings");
+    return fs.readdirSync(dir).filter((f) => f.endsWith(".md")).map((f) => {
+      const front = fs.readFileSync(path.join(dir, f), "utf8").split(/^---$/m)[1];
+      const field = (name: string) => front.match(new RegExp(`^${name}:\\s*["']?(\\d{4}-\\d{2}-\\d{2})`, "m"))?.[1];
+      return (field("updated") ?? field("date"))!;
+    }).sort().at(-1)!;
+  };
+  const lastmodOf = (loc: string) => list.find((e) => e.loc === loc)?.lastmod;
+
+  it("dates /findings/ by the newest finding, not by the newest page", () => {
+    expect(lastmodOf("/findings/")).toBe(newestFinding());
+  });
+
+  it("dates the homepage by the later of its own files and the newest finding", () => {
+    const own = execFileSync("git", ["log", "-1", "--format=%cs", "--", ...staticPageSources("/")!], { encoding: "utf8" }).trim();
+    expect(lastmodOf("/")).toBe([own, newestFinding()].sort().at(-1));
   });
 
   it("dates the Scottish council pages, the Northern Irish district pages and the 43 pyramids each by their own record", () => {

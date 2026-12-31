@@ -1,0 +1,32 @@
+{
+  "dataset": "nisra_census_2011_ct0156ni",
+  "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+  "title": "2011 Census commissioned table CT0156NI: Ethnic group by age by sex, Local Government District 2014",
+  "landing": "https://datavis.nisra.gov.uk/census/census-2011-table-lookup.html",
+  "cadence": "once; a 2011 Census table",
+  "robots": "https://datavis.nisra.gov.uk/robots.txt answers HTTP 200 with a web page and holds no crawling rule (read 31 December 2026)",
+  "note": "The 2011 base on the 11 current districts. Read by scripts/model/build_ni_base.mjs.",
+  "current": {
+    "fileName": "census-2011-commissioned-table-ct0156ni.ods",
+    "fileSha256": "169ca6904aed7fceaef1c40b3bbe5a47aab04eb1937902a162f5e1ddf9923d4c",
+    "sizeBytes": 79552,
+    "sourceUrl": "https://datavis.nisra.gov.uk/census/2011/census-2011-commissioned-table-ct0156ni.ods",
+    "landingPage": "https://datavis.nisra.gov.uk/census/census-2011-table-lookup.html"
+  },
+  "attempts": [
+    {
+      "url": "https://datavis.nisra.gov.uk/census/2011/census-2011-commissioned-table-ct0156ni.ods",
+      "attempted_at": "2026-12-31T10:15:02.038Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "allowed",
+      "blob_sha256": "169ca6904aed7fceaef1c40b3bbe5a47aab04eb1937902a162f5e1ddf9923d4c",
+      "bytes": 79552,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "census-2011-commissioned-table-ct0156ni.ods",
+      "landing_page": "https://datavis.nisra.gov.uk/census/census-2011-table-lookup.html",
+      "etag": "\"b1a636d45995d91:0\"",
+      "last_modified": "Fri, 02 Jun 2023 13:55:02 GMT"
+    }
+  ]
+}

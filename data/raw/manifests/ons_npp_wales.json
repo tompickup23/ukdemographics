@@ -1,0 +1,30 @@
+{
+  "dataset": "ons_npp_wales",
+  "publisher": "Office for National Statistics",
+  "cadence": "biennial (next: 2026-based, second half of 2028)",
+  "landing": "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z4zippedpopulationprojectionsdatafileswales",
+  "note": "National population projections for Wales, all variants, machine-readable. Pinned to the 2024based edition so it stays the counterpart of the held England file; scripts/model/build_uk_national_totals.mjs reads the edition, coverage and variant from the workbook's own cover. Not a v8.1 model input.",
+  "current": {
+    "fileName": "wa2.zip",
+    "fileSha256": "f432a4e8c4a0397909b7dfa03460ad42a08f79b20ef372e42f6595d53808045a",
+    "sizeBytes": 15434783,
+    "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z4zippedpopulationprojectionsdatafileswales/2024based/wa2.zip",
+    "heldAt": "~/ukdemographics/data/raw/ons_npp_wales"
+  },
+  "attempts": [
+    {
+      "url": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z4zippedpopulationprojectionsdatafileswales/2024based/wa2.zip",
+      "attempted_at": "2026-12-30T17:50:59.042Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "etag": "\"afac53849df196bdeccf6ff1582ebe93361a988b\"",
+      "last_modified": null,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "wa2.zip",
+      "held_at": "~/ukdemographics/data/raw/ons_npp_wales",
+      "blob_sha256": "f432a4e8c4a0397909b7dfa03460ad42a08f79b20ef372e42f6595d53808045a",
+      "bytes": 15434783
+    }
+  ]
+}

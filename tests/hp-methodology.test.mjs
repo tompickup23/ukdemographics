@@ -6,6 +6,10 @@ import {
   isV80Run, methodologyText, stochasticSentence, V80_METHODOLOGY, V80_STOCHASTIC_SENTENCE,
 } from "../scripts/model/lib/hp-methodology.mjs";
 
+import { ENGLAND_AND_WALES_SCHEME } from "../scripts/model/lib/group-schemes.mjs";
+
+const GROUPS = ENGLAND_AND_WALES_SCHEME.categories.map((c) => c.code);
+
 /**
  * The methodology string (V81_READINESS.md, blocker 5). A v8.0 run must write
  * the v8.0 text byte for byte; any other run must describe what it used.
@@ -35,7 +39,7 @@ describe("v8.0 methodology text", () => {
     const opts = parseHpOptions([], {});
     const settings = ratioSettings({ CCR_CEILING: "2" });
     expect(isV80Run(opts, settings)).toBe(false);
-    const text = methodologyText({ opts, settings, base2021: { areas: {} }, projected: ["E07000117"], control: null, capStats: newCapStats(), schoolData: null });
+    const text = methodologyText({ opts, settings, base2021: { ethnicGroups: GROUPS, areas: {} }, projected: ["E07000117"], control: null, capStats: newCapStats(), schoolData: null });
     expect(text).not.toBe(V80_METHODOLOGY);
     expect(text).toContain("growth ceiling of 2");
     expect(text).toContain("not the settings selected on the out-of-sample test");
@@ -49,6 +53,7 @@ describe("composed methodology text", () => {
   );
   const settings = ratioSettings({});
   const base2021 = {
+    ethnicGroups: GROUPS,
     estimatedAreas: { E07000124: {}, W06000001: {} },
     aggregatedAreas: { E06000066: {} },
     areas: {},
@@ -80,8 +85,19 @@ describe("composed methodology text", () => {
   });
 
   it("names the version, the coverage and Wales", () => {
-    expect(text).toMatch(/^Hamilton-Perry single-year-of-age model, version 8\.1, with 20 ethnic groups, projecting 6 authorities \(4 in England, 2 in Wales\)\./);
+    expect(text).toMatch(/^Hamilton-Perry single-year-of-age model, version 8\.1, with 19 ethnic groups, projecting 6 authorities \(4 in England, 2 in Wales\)\./);
     expect(text).toContain("for English and Welsh authorities");
+  });
+
+  it("counts the ethnic groups from the base, as the live file gives them", () => {
+    expect(GROUPS).toHaveLength(19);
+    const said = (t) => [...t.matchAll(/(\d+) ethnic groups(?! x|:)/g), ...t.matchAll(/x (\d+) ethnic groups x/g)].map((m) => Number(m[1]));
+    expect(said(text)).toEqual([19, 19, 19]);
+    expect(said(published.methodology)).toEqual([19, 19, 19]);
+    expect(text).not.toMatch(/20 ethnic groups/);
+    const shorter = methodologyText({ opts, settings, base2021: { ...base2021, ethnicGroups: GROUPS.slice(0, 7) }, projected, names, control, capStats, schoolData: null });
+    expect(said(shorter)).toEqual([7, 7, 7]);
+    expect(() => methodologyText({ opts, settings, base2021: { areas: {} }, projected, control, capStats, schoolData: null })).toThrow(/lists no ethnic groups/);
   });
 
   it("lists the estimated bases and says they are estimates", () => {
@@ -129,7 +145,7 @@ describe("composed methodology text", () => {
 
   it("says when there is no cap", () => {
     const off = parseHpOptions(["--snpp-cap", "off"], {});
-    const t = methodologyText({ opts: off, settings, base2021: { areas: {} }, projected: ["E07000117"], control: null, capStats: newCapStats(), schoolData: null });
+    const t = methodologyText({ opts: off, settings, base2021: { ethnicGroups: GROUPS, areas: {} }, projected: ["E07000117"], control: null, capStats: newCapStats(), schoolData: null });
     expect(t).toContain("No population control total is applied (cap off).");
   });
 });

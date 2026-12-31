@@ -1,0 +1,32 @@
+{
+  "dataset": "nisra_census_2011_dc2101ni",
+  "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+  "title": "2011 Census Detailed Characteristics table DC2101NI: Ethnic group by age by sex, administrative geographies",
+  "landing": "https://datavis.nisra.gov.uk/census/census-2011-table-lookup.html",
+  "cadence": "once; a 2011 Census table",
+  "robots": "https://datavis.nisra.gov.uk/robots.txt answers HTTP 200 with a web page and holds no crawling rule (read 31 December 2026)",
+  "note": "Northern Ireland and the 26 districts in use before 2015. Read by scripts/model/build_ni_base.mjs for Northern Ireland as a whole.",
+  "current": {
+    "fileName": "census-2011-dc2101ni-administrative-geographies.zip",
+    "fileSha256": "de59ae4154b8062f47c19b0022c2c328b9fc3eff7db7f936cfb858864e431e5f",
+    "sizeBytes": 628701,
+    "sourceUrl": "https://datavis.nisra.gov.uk/census/2011/census-2011-dc2101ni-administrative-geographies.zip",
+    "landingPage": "https://datavis.nisra.gov.uk/census/census-2011-table-lookup.html"
+  },
+  "attempts": [
+    {
+      "url": "https://datavis.nisra.gov.uk/census/2011/census-2011-dc2101ni-administrative-geographies.zip",
+      "attempted_at": "2026-12-31T10:15:02.535Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "allowed",
+      "blob_sha256": "de59ae4154b8062f47c19b0022c2c328b9fc3eff7db7f936cfb858864e431e5f",
+      "bytes": 628701,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "census-2011-dc2101ni-administrative-geographies.zip",
+      "landing_page": "https://datavis.nisra.gov.uk/census/census-2011-table-lookup.html",
+      "etag": "\"37adaaa7f387d91:0\"",
+      "last_modified": "Tue, 16 May 2023 12:40:54 GMT"
+    }
+  ]
+}
