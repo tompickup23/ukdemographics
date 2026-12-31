@@ -90,7 +90,7 @@ test.describe("two figures on a place page", () => {
       for (const scheme of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme: scheme });
         await disableMotion(page);
-        for (const d of await page.locator("#ethnic-composition .proj-table:not([open]) summary, #ethnic-composition .eth-table:not([open]) summary").all()) await d.click();
+        await page.locator("#ethnic-composition .proj-table, #ethnic-composition .eth-table").evaluateAll((all) => all.forEach((d) => d.setAttribute("open", "")));
         const result = await new AxeBuilder({ page }).include("#ethnic-composition").include(".place-key-stats").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
         expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join("; ")}`)).toEqual([]);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
