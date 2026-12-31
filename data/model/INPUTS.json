@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "description": "Every file the UK Demographics projection model reads that is not in git. Each input names the repo path a script reads, the store that holds the bytes and their sha256. scripts/model/link_inputs.mjs links them into a checkout and fails on a missing file or a changed hash. Committed files under src/data/live are not listed: git pins those.",
-  "updated": "2026-12-23",
+  "updated": "2026-12-30",
   "stores": {
     "asylumstats": {
       "default": "~/asylumstats/data",
@@ -846,8 +846,114 @@
       "manifest": "data/raw/manifests/ons_npp_england.json",
       "obtained": "scripts/fetch/fetch-projection-inputs.mjs, 12 Oct 2026",
       "usedBy": [
-        "build_control_totals.mjs"
+        "build_control_totals.mjs",
+        "build_uk_national_totals.mjs"
       ]
+    },
+    {
+      "id": "ons_npp_2024_wales_zip",
+      "path": "data/raw/ons_npp_wales/wa2.zip",
+      "store": "ukd",
+      "storePath": "raw/ons_npp_wales/wa2.zip",
+      "sha256": "f432a4e8c4a0397909b7dfa03460ad42a08f79b20ef372e42f6595d53808045a",
+      "bytes": 15434783,
+      "role": "raw",
+      "models": [],
+      "publisher": "Office for National Statistics",
+      "title": "National population projections, 2024-based, Wales, machine-readable files (wa2.zip; principal: wa_ppp_machine_readable.xlsx)",
+      "edition": "2024-based",
+      "published": "28 April 2026",
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z4zippedpopulationprojectionsdatafileswales/2024based/wa2.zip",
+      "manifest": "data/raw/manifests/ons_npp_wales.json",
+      "obtained": "scripts/fetch/fetch-projection-inputs.mjs --dataset ons_npp_wales, 30 Dec 2026",
+      "usedBy": [
+        "build_uk_national_totals.mjs"
+      ],
+      "note": "Not a v8.1 input. National control totals for the UK model, which is not live."
+    },
+    {
+      "id": "ons_npp_2024_scotland_zip",
+      "path": "data/raw/ons_npp_scotland/sc1.zip",
+      "store": "ukd",
+      "storePath": "raw/ons_npp_scotland/sc1.zip",
+      "sha256": "5519ad1080c06a3406655df9e08ee0aa3e23f17cdd65f192c76d7382ae6dfd9c",
+      "bytes": 15164313,
+      "role": "raw",
+      "models": [],
+      "publisher": "Office for National Statistics",
+      "title": "National population projections, 2024-based, Scotland, machine-readable files (sc1.zip; principal: sc_ppp_machine_readable.xlsx)",
+      "edition": "2024-based",
+      "published": "28 April 2026",
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z5zippedpopulationprojectionsdatafilesscotland/2024based/sc1.zip",
+      "manifest": "data/raw/manifests/ons_npp_scotland.json",
+      "obtained": "scripts/fetch/fetch-projection-inputs.mjs --dataset ons_npp_scotland, 30 Dec 2026",
+      "usedBy": [
+        "build_uk_national_totals.mjs"
+      ],
+      "note": "Not a v8.1 input. National control totals for the UK model, which is not live."
+    },
+    {
+      "id": "ons_npp_2024_northern_ireland_zip",
+      "path": "data/raw/ons_npp_northern_ireland/ni1.zip",
+      "store": "ukd",
+      "storePath": "raw/ons_npp_northern_ireland/ni1.zip",
+      "sha256": "0b70e0b8c717e8f86f0d55a4ed8a6d7353bb8d0cf29a07c9f81574b4d63164c0",
+      "bytes": 13163649,
+      "role": "raw",
+      "models": [],
+      "publisher": "Office for National Statistics",
+      "title": "National population projections, 2024-based, Northern Ireland, machine-readable files (ni1.zip; principal: ni_ppp_machine_readable.xlsx)",
+      "edition": "2024-based",
+      "published": "28 April 2026",
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z6zippedpopulationprojectionsdatafilesnorthernireland/2024based/ni1.zip",
+      "manifest": "data/raw/manifests/ons_npp_northern_ireland.json",
+      "obtained": "scripts/fetch/fetch-projection-inputs.mjs --dataset ons_npp_northern_ireland, 30 Dec 2026",
+      "usedBy": [
+        "build_uk_national_totals.mjs"
+      ],
+      "note": "Not a v8.1 input. National control totals for the UK model, which is not live."
+    },
+    {
+      "id": "ons_npp_2024_uk_zip",
+      "path": "data/raw/ons_npp_uk/uk1.zip",
+      "store": "ukd",
+      "storePath": "raw/ons_npp_uk/uk1.zip",
+      "sha256": "35f413a59eb6836b81fa0129ba49c916eb1c00ea49eab7f3c8483df9be008d69",
+      "bytes": 11351512,
+      "role": "raw",
+      "models": [],
+      "publisher": "Office for National Statistics",
+      "title": "National population projections, 2024-based, United Kingdom, machine-readable files (uk1.zip; principal: uk_ppp_machine_readable.xlsx)",
+      "edition": "2024-based",
+      "published": "28 April 2026",
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z1zippedpopulationprojectionsdatafilesuk/2024based/uk1.zip",
+      "manifest": "data/raw/manifests/ons_npp_uk.json",
+      "obtained": "scripts/fetch/fetch-projection-inputs.mjs --dataset ons_npp_uk, 30 Dec 2026",
+      "usedBy": [
+        "build_uk_national_totals.mjs"
+      ],
+      "note": "Not a v8.1 input. Read only to check that the nations add up to ONS's own figure."
+    },
+    {
+      "id": "ons_npp_2024_gb_zip",
+      "path": "data/raw/ons_npp_gb/gb1.zip",
+      "store": "ukd",
+      "storePath": "raw/ons_npp_gb/gb1.zip",
+      "sha256": "bf44e36321778f7d42656b91bd2b82975b6dfdebcf92f9546ff0c9291b8628a8",
+      "bytes": 14640558,
+      "role": "raw",
+      "models": [],
+      "publisher": "Office for National Statistics",
+      "title": "National population projections, 2024-based, Great Britain, machine-readable files (gb1.zip; principal: gb_ppp_machine_readable.xlsx)",
+      "edition": "2024-based",
+      "published": "28 April 2026",
+      "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/zippedpopulationprojectionsdatafilesgreatbritain/2024based/gb1.zip",
+      "manifest": "data/raw/manifests/ons_npp_gb.json",
+      "obtained": "scripts/fetch/fetch-projection-inputs.mjs --dataset ons_npp_gb, 30 Dec 2026",
+      "usedBy": [
+        "build_uk_national_totals.mjs"
+      ],
+      "note": "Not a v8.1 input. Read only to check that the nations add up to ONS's own figure."
     },
     {
       "id": "wg_lapp_2022",
