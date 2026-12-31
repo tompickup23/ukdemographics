@@ -1,4 +1,8 @@
 ---
+import { figureFor } from "../lib/projection-horizon";
+import { stoppedNotes } from "../lib/stopped-years";
+import { ukReleaseOn, yearLabel } from "../lib/uk-projections";
+import { v81PublishDay as longDay } from "../lib/v81-publish";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import StatCard from "../components/StatCard.astro";
 import DistributionChart from "../components/DistributionChart.astro";
@@ -9,6 +13,12 @@ const fr = fiscalResilience as any;
 const areasByName = Object.entries(fr.areas)
   .map(([code, d]: any) => ({ code, ...d }))
   .sort((a, b) => a.areaName.localeCompare(b.areaName));
+
+// The change to 2041 is held in this file from the run that made the scores, so it is shown
+// only where the published 2041 figure of the council is (src/lib/projection-horizon.ts).
+const changeText = (a: any) =>
+  figureFor(a.code, "published", "2041") === null ? "n/a" : `${a.wbiChange2021to2041 > 0 ? '+' : ''}${a.wbiChange2021to2041}pp`;
+const stopped2041 = stoppedNotes("2041", areasByName.map((a) => a.code));
 
 const high = areasByName.filter(a => a.category === 'High Pressure');
 const moderate = areasByName.filter(a => a.category === 'Moderate Pressure');
@@ -127,12 +137,12 @@ const CUTOFFS = [
         <span class="name">{a.areaName}</span>
         <span class="score" style={`color: ${a.serviceDemandPressureScore >= 70 ? 'var(--coral)' : a.serviceDemandPressureScore >= 45 ? 'var(--accent-3)' : 'var(--accent)'}`}>{a.serviceDemandPressureScore}</span>
         <span class="category">{categoryLabel(a.category)}</span>
-        <span class="change" >{a.wbiChange2021to2041 > 0 ? '+' : ''}{a.wbiChange2021to2041}pp</span>
+        <span class="change" >{changeText(a)}</span>
       </a>
     ))}
   </div>
 
-  <h2 class="section-title" style="margin-top: 2.5rem;">How the score is built</h2>
+  {stopped2041.map((n) => <p class="desc">{n} Its score still counts the change worked out in the earlier run.</p>)}{ukReleaseOn() && <p class="desc">The scores and the White British change were worked out on {longDay(fr.lastUpdated)} from an earlier model run, so the change shown here can differ from the council's own page. 2041 is labelled {yearLabel("2041").toLowerCase()}: no test reaches it.</p>}<h2 class="section-title" style="margin-top: 2.5rem;">How the score is built</h2>
   <p class="desc">Each component is the input value multiplied by a fixed weight, then capped at 20 points. The five capped values are summed, the total is capped at 100, and the result is rounded to a whole number. There is no normalisation and no weighting derived from data. The multipliers and the caps were chosen when the score was written.</p>
 
   <div class="table-scroll" tabindex="0" role="region" aria-label="Score components and weights">

@@ -3,8 +3,9 @@ import { geoMercator } from 'd3-geo';
 import { getPublicPlaceAreas, slugifyAreaName } from '../site';
 import { canonicalAreaCode } from '../area-codes';
 import { ETHNIC_PALETTE, type EthnicGroupKey } from '../ethnic-palette';
-import { censusGroupShares, getIndicator, colourFor, projectedGroupShare, PROJECTED_YEARS, SEQUENTIAL, DIVERGING, type Indicator } from './indicators';
+import { censusGroupShares, getIndicator, colourFor, projectedGroupShare, projectionStatus, PROJECTED_YEARS, SEQUENTIAL, DIVERGING, type Indicator } from './indicators';
 import { loadCouncils } from './geo';
+import { STOPPED_CELL } from './group-projection';
 import { projectionsOn } from './projection-surfaces';
 import { projectionRanges, type RangeGroup, type RangeYear } from '../projection-ranges';
 import { rangeText } from '../range-floor';
@@ -40,7 +41,8 @@ export function groupIndicator(group: EthnicGroupKey, change = false): Indicator
 }
 /**
  * The range around a projected share, worded as the place pages word it (src/lib/range-floor.ts),
- * or null where no value is shown: a range is never printed beside "n/a".
+ * or null where no value is shown: a range is never printed beside "n/a". A stopped figure
+ * gets a pointer to the note that gives the reason instead (frame, below).
  */
 export function projectedRange(code: string, year: number, group: string): string | null {
   if (projectedGroupShare(code, year, group) == null) return null;
@@ -55,7 +57,7 @@ export function frame(ind: Indicator, year: number, group?: string) {
     rows: timelineAreas.map(a => {
       const value = ind.value(a.areaCode, year);
       const cells = [value == null ? 'n/a' : ind.format(value), value == null ? '#6e747a' : colourFor(ind, value)];
-      if (projected) cells.push(value == null || !group ? '' : projectedRange(a.areaCode, year, group) ?? '');
+      if (projected) cells.push(!group ? '' : value == null ? (projectionStatus(a.areaCode, year, group) === 'withheld' ? STOPPED_CELL : '') : projectedRange(a.areaCode, year, group) ?? '');
       return cells as [string, string] | [string, string, string];
     }),
   };

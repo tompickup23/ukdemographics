@@ -15,10 +15,13 @@
  *
  * A file from a model before 8.1 is the older run: every council shows "n/a, older model
  * run". A council with no central projection shows "no projection", and a year the place
- * page withholds (src/lib/projection-plausibility.ts) is withheld here too.
+ * page does not show (src/lib/projection-horizon.ts) is withheld here too. A map has room for
+ * one figure, so it draws the published one or nothing, never the second.
  */
 import rawProjections from "../../data/live/ethnic-projections.json";
-import { plausibleThrough } from "../projection-plausibility";
+import { figureFor } from "../projection-horizon";
+import type { ProjectionYear, SixGroup } from "../uk-projection-types";
+import { LIVE_FILES, projectedYears, ukReleaseOn } from "../uk-projections";
 import { v81PublishDay } from "../v81-publish";
 import rawMye from "../../data/live/population-estimates.json";
 import rawCensusTotals from "../../../data/raw/manifests/census_ethnic_groups.json";
@@ -100,8 +103,12 @@ const summed2011 = new Set(censusTotals.resolution.baseline2011.predecessors.map
 export const isSummed2011 = (code: string): boolean => summed2011.has(code);
 
 export const MODEL_VERSION = model.modelVersion.split("-")[0];
-/** The projected years a map shows: the same years the ranges cover (2031 and 2041). */
-export const PROJECTED_YEARS = [2031, 2041];
+/**
+ * The projected years a map shows: the tested step and the one carried on from it, which are
+ * the years the ranges cover (2031 and 2041). An illustration year has no range, so no map
+ * draws one. Read from the files' yearBasis, so a later last year adds nothing here.
+ */
+export const PROJECTED_YEARS: number[] = projectedYears().filter((y) => LIVE_FILES.uk.yearBasis[y] !== "illustration").map(Number);
 /** The first model version whose projections a map draws. */
 export const MAP_MODEL_FROM = "8.1";
 
@@ -136,8 +143,7 @@ export function projectionStatus(code: string, y: number, group = "white_british
   if (!src.current) return "older_run";
   const p = src.areas[code];
   if (p?.projections?.[String(y)]?.[group] == null) return "no_projection";
-  const through = plausibleThrough(p as Parameters<typeof plausibleThrough>[0]);
-  return through != null && y <= through ? "ok" : "withheld";
+  return figureFor(code, "published", String(y) as ProjectionYear)?.[group as SixGroup] != null ? "ok" : "withheld";
 }
 
 /** A group's projected share for a council and year, or null where it is not shown. */
@@ -259,7 +265,9 @@ function whiteBritishShare(projections: boolean): Indicator {
         if (codes.some((c) => status(c, y) === "no_projection"))
           out.push(`n/a, no projection: the model run did not project ${codes.filter((c) => status(c, y) === "no_projection").length > 1 ? "these councils" : "this council"}.`);
         if (codes.some((c) => status(c, y) === "withheld"))
-          out.push("n/a, not published: a group's projected share runs away by this year, so the place page stops before it.");
+          out.push(ukReleaseOn()
+            ? "n/a, not published: the council's published figure is stopped before this year. Its own page gives the reason."
+            : "n/a, not published: a group's projected share runs away by this year, so the place page stops before it.");
       }
       return out;
     },

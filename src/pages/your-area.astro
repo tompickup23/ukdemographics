@@ -2,6 +2,8 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { PLACE_COUNT, PCON_COUNT } from "../lib/coverage";
 import { MYE_BASE_YEAR, MYE_LATEST_YEAR, MYE_SOURCE_LINE } from "../lib/population-headline";
+import { projectedYears, ukReleaseOn } from "../lib/uk-projections";
+const lastProjectionYear = projectedYears().at(-1);
 ---
 
 <BaseLayout
@@ -79,12 +81,17 @@ import { MYE_BASE_YEAR, MYE_LATEST_YEAR, MYE_SOURCE_LINE } from "../lib/populati
       <ol class="ya-steps">
         <li>
           <span class="ya-step-n">01</span>
-          <span>
-            <strong>Projection to 2061.</strong>
+          {ukReleaseOn() ? <span>
+            <strong>Projection to {lastProjectionYear}.</strong>
+            Ethnic composition decade by decade, on two ways of carrying the last decade forward. The published
+            figure has a range for 2031 and 2041, from a back-test of the method. The page also gives the decade the
+            area is projected to cross 50%, where that decade is carried by the trend rather than by where it started.
+          </span> : <span>
+            <strong>Projection to {lastProjectionYear}.</strong>
             Ethnic composition decade by decade, with a range for 2031 and 2041 from a
             back-test of the method rather than a single point estimate, and the year the area is projected to cross 50% where that year
             is carried by the trend rather than by where it started.
-          </span>
+          </span>}
         </li>
         <li>
           <span class="ya-step-n">02</span>

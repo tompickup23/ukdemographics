@@ -1,7 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { getPublicPlaceAreas, slugifyAreaName } from "../lib/site";
-import { compareProjection } from "../lib/compare-projection";
+import { COMPARE_PROJECTION_YEAR, compareProjection } from "../lib/compare-projection";
+import { ruleWords, stoppedCouncils } from "../lib/stopped-years";
+import { ukReleaseOn, yearLabel } from "../lib/uk-projections";
 import { formatPlaceCount } from "../lib/coverage";
 import rawProjections from "../data/live/ethnic-projections.json";
 import ninoDashboard from "../data/live/nino-dashboard.json";
@@ -23,6 +25,12 @@ import { MYE_BASE_YEAR, MYE_LATEST_YEAR, MYE_SOURCE_LINE, MYE_SERIES_SOURCE_LINE
 
 const areas = getPublicPlaceAreas();
 const sortedAreas = [...areas].sort((a, b) => a.areaName.localeCompare(b.areaName));
+
+// From the UK release a figure can stop for either of two reasons. The script's own note
+// knows one of them, so the reasons are given on the page itself, council by council, and
+// the script shows "n/a" for a stopped year.
+const ukRelease = ukReleaseOn();
+const stopped = ukRelease ? stoppedCouncils(COMPARE_PROJECTION_YEAR, areas.map((a) => a.areaCode)) : [];
 
 const indexBySlug: Record<string, any> = {};
 for (const a of areas) {
@@ -73,7 +81,7 @@ for (const a of areas) {
     population: popA?.population ?? null,
     wbi2021: (proj?.current?.census_groups ?? proj?.current?.groups)?.white_british ?? null,
     // 2051 only where the place page shows it (src/lib/projection-plausibility.ts).
-    ...compareProjection(proj),
+    ...(ukRelease ? { wbi2051: compareProjection(code).wbi2051 } : compareProjection(code)),
     foreignBornPct2021: proj?.foreignBornPct2021 ?? null,
     ninoLatest: nino?.totalRollingYear ?? null,
     ninoYoYPct: nino?.yearOnYearChangePct ?? null,
@@ -155,6 +163,14 @@ const crimePeriod = (crimeDashboard as any).period as string;
   </figure>
 
   <div id="cmp-results" class="cmp-results"></div>
+  {ukRelease && <section class="cmp-section" id="projected-2051">
+    <h2>The White British {COMPARE_PROJECTION_YEAR} row</h2>
+    <p class="cmp-section-note">This is the published projection: what happens {ruleWords("published")}. {COMPARE_PROJECTION_YEAR} is labelled {yearLabel(COMPARE_PROJECTION_YEAR).toLowerCase()}, because no test reaches it. Each council's own page has the second figure beside it.</p>
+    {stopped.length > 0 && <>
+      <p class="cmp-section-note">These councils have no published figure for {COMPARE_PROJECTION_YEAR}, so the row reads n/a:</p>
+      <ul class="cmp-section-note">{stopped.map((c) => <li>{c.name}. {c.reason}</li>)}</ul>
+    </>}
+  </section>}
   <p class="cmp-source">Population and median age rows: {MYE_SOURCE_LINE}. The Census 2021 row is the count on Census day, 21 March 2021.</p>
   <p class="cmp-source nino-caveat">NINo rows: {ninoPeriodTotalsText("each council total")} {ninoBreakdownText("by nationality")} The cumulative row sums each calendar year's count from 2002 to 2025. Read the <a href={DWP_NINO_BULLETIN.url}>DWP bulletin</a> and the <a href={DWP_NINO_METHODOLOGY.url}>methodology note</a>.</p>
 

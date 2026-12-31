@@ -20,6 +20,7 @@ import {
 import { buildAbsoluteUrl, buildConstituencyStructuredData, getPublicPlaceAreas, slugifyAreaName } from "../../lib/site";
 import { buildConstituencyDescription, generalElectionYear, pconDatasetDate } from "../../lib/search-listing";
 import { getPconDemographics } from "../../lib/pcon-demographics";
+import { ukReleaseOn, yearLabel } from "../../lib/uk-projections";
 import {
   ENGLAND_AND_WALES_POPULATION,
   PCON_POPULATION_DAY,
@@ -294,7 +295,7 @@ const structuredData = buildConstituencyStructuredData(pcon, {
           value={demog.wbi2051 != null ? `${demog.wbi2051.toFixed(1)}%` : "n/a"}
           label="White British 2051 projected (estimated)"
           accent="var(--accent)"
-          note="Projected"
+          note={ukReleaseOn() ? `Projected. ${yearLabel("2051")}` : "Projected"}
           trend={demog.wbi2021 != null && demog.wbi2051 != null ? `${(demog.wbi2051 - demog.wbi2021).toFixed(1)}pp` : null}
           trendDirection="neutral"
         />
