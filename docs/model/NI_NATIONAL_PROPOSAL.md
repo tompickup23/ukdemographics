@@ -116,6 +116,8 @@ From draft PR 281 (`claude/uk-model-ni-base`), made by `scripts/model/build_ni_b
 | `backtest/census_2011.json` | CT0156NI, 2011 Census, with QS103NILGD for single years | `52e45e5f6029f46e57ec44fa9add6e02b4587c90cf767dcf9164637b76ca58ac` |
 | `backtest/census_2021.json` | DT-0035, Census 2021, with C21002LGD for single years | `30ce84ab7563c150c9e7f283879d89baf067594268b685419e58ac81c1fad055` |
 
+**The 2021 base is 9 people short of NISRA's own figure for Northern Ireland.** The 11 districts add up to 1,903,166, and table C21002NI gives 1,903,175, because NISRA perturbs the two tables separately. The sum of the districts is kept. Using NISRA's row instead would move no group's share by as much as 0.00001 of a percentage point. The 2011 districts add up exactly. This paragraph was added after the approval, and before any run. It changes no limit, test or input file.
+
 The runner refuses any other file. If PR 281 changes one before the run, this table has to be changed first, and the reason written here.
 
 ## What each result allows
