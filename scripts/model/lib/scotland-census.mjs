@@ -330,7 +330,9 @@ export function readScotlandTable(tableId, text, { tolerance = 0, councils = sco
   if (!Object.values(has).some(Boolean)) throw new Error("the file has no total of any kind, so nothing can be checked against it");
   const dims = ["council", "sex", "age", "ethnic"];
   const partsOf = (i, v) => (v === "T" ? parts[dims[i]] : i === 3 && v.startsWith("=") ? table.sections[v.slice(1)] : null);
-  const wrong = [], steps = {}, finest = newTally();
+  /** @type {Record<string, { checked: number, equal: number, largest: number, at: string | null }>} */
+  const steps = {};
+  const wrong = [], finest = newTally();
   let checked = 0;
   for (const [k, total] of cells) {
     const at = k.split("|");
