@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { LIKE, ONE_AREA_LIMITS, PROPOSAL, proposalApproved, proposalInputs, reportOneArea, requireApproved, scoreOneArea } from "../scripts/model/lib/one-area-score.mjs";
 import { LABELS } from "../scripts/model/lib/backtest-score.mjs";
+import { peopleFrom } from "../scripts/model/lib/nation-run.mjs";
 import { applyFloor, belowFloor, FLOOR } from "../scripts/model/lib/figure-floor.mjs";
 
 const doc = readFileSync(PROPOSAL, "utf8");
@@ -41,6 +42,20 @@ describe("scoring one area", () => {
   it("refuses other groups, and a group under the floor", () => {
     expect(() => scoreOneArea({ ...row(0), error: { white: 0 } }, people)).toThrow(/the proposal scores/);
     expect(() => scoreOneArea(row(0), { ...people, other: FLOOR - 1 })).toThrow(/other: under the floor/);
+  });
+  it("prints the miss in people, as the Northern Ireland note worked it out by hand", () => {
+    // The scored run's own shares, kept in the repo, and the people in the note. Nothing is run again.
+    const kept = JSON.parse(readFileSync("docs/model/ni-back-test-2026-12-31.json", "utf8")), r = kept.runs.capped.areas[0];
+    const counted = { white: 1840158, asian: 30679, black: 11026, mixed: 14386, other: 6919 };
+    const s = scoreOneArea({ ...r, people: peopleFrom(r.predicted, counted) }, counted);
+    expect(s.outcome).toBe(kept.scores.capped.outcome);
+    for (const g of FIVE) for (const t of ["test1", "test2"]) expect(s.groups[g][t]).toEqual(kept.scores.capped.groups[g][t]);
+    const note = readFileSync("docs/model/NI_BACKTEST_RESULT.md", "utf8");
+    for (const g of FIVE) {
+      const p = s.groups[g].people, pct = Math.round(Math.abs(p.netPct)), way = p.net > 0 ? "many" : "few";
+      expect(note).toContain(`| ${LABELS[g]} | ${(Math.round(p.predicted / 100) * 100).toLocaleString("en-GB")} | ${p.actual.toLocaleString("en-GB")} | ${pct < 1 || g === "white" ? "under 1" : pct} per cent too ${way} |`);
+    }
+    expect(reportOneArea(s, "Test")).toMatch(/in people {11}5,900 projected, 11,026 counted: 5,126 too few, 46\.5 per cent of the group \(not a test\)/);
   });
   it("says in print that the districts are not tested", () => {
     const text = reportOneArea(scoreOneArea(row(0), people), "Test");

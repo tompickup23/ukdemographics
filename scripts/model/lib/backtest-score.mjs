@@ -47,6 +47,28 @@ const mean = (xs) => xs.reduce((t, x) => t + x, 0) / xs.length;
 const half = (row, g) => RANGE[g].q * (Math.abs(row.start.share2011[g] - row.start.share2001[g]) + RANGE[g].offset);
 const EPS = 1e-9; // so that a figure equal to its limit in print is not failed by the last binary digit
 
+/**
+ * Each group's miss in people and as a per cent of the group, beside the miss in
+ * points. For reading only: no test, limit or pass mark uses it. `net` lets the
+ * councils' misses cancel, as they do in the nation's figure; `gross` adds them up
+ * whichever way they go. Null where the rows do not hold persons.
+ */
+export function missInPeople(rows, g) {
+  if (!rows.every((r) => Number.isFinite(r.people?.actual[g]) && Number.isFinite(r.people?.predicted[g]))) return null;
+  const sum = (f) => rows.reduce((t, r) => t + f(r.people), 0);
+  const actual = sum((p) => p.actual[g]), predicted = sum((p) => p.predicted[g]), net = predicted - actual, gross = sum((p) => Math.abs(p.predicted[g] - p.actual[g]));
+  const pct = (v) => (actual > 0 ? (100 * v) / actual : null);
+  return { actual, predicted, net, netPct: pct(net), gross, grossPct: pct(gross) };
+}
+
+/** The same in words, for one area or several added up. */
+export function peopleLine(m, areas) {
+  if (!m) return null;
+  const n = (v) => Math.round(v).toLocaleString("en-GB"), pct = (v) => (v === null ? "nobody counted" : `${Math.abs(v).toFixed(1)} per cent of the group`);
+  const way = Math.round(m.net) === 0 ? "" : m.net > 0 ? " too many" : " too few";
+  return `in people           ${n(m.predicted)} projected, ${n(m.actual)} counted: ${n(Math.abs(m.net))}${way}, ${pct(m.netPct)}${areas > 1 ? `; councils' misses added up either way ${n(m.gross)}, ${pct(m.grossPct)}` : ""} (not a test)`;
+}
+
 /** Tests 1 to 4 for one group against one version of the actual shares. */
 export function scoreGroup(rows, g, limits, needed) {
   const miss = mean(rows.map((r) => Math.abs(r.error[g])));
@@ -55,7 +77,7 @@ export function scoreGroup(rows, g, limits, needed) {
   const known = rows.every((r) => Number.isFinite(r.start.share2001?.[g]));
   const inside = known ? rows.filter((r) => Math.abs(r.error[g]) <= half(r, g) + EPS).map((r) => r.code) : null;
   return {
-    miss, lean, noChange, inside,
+    miss, lean, noChange, inside, people: missInPeople(rows, g),
     test1: { value: miss, limit: limits.miss[g], pass: miss <= limits.miss[g] + EPS },
     test2: { value: Math.abs(lean), limit: limits.lean[g], pass: Math.abs(lean) <= limits.lean[g] + EPS },
     test3: { value: miss, limit: noChange, pass: miss < noChange - EPS },
@@ -145,6 +167,7 @@ export function reportScore(score, title) {
         `  1 size of the miss  ${n2(s.test1.value)}, limit ${n2(s.test1.limit)}: ${mark(s.test1)}`,
         `  2 lean              ${n2(s.lean)}, limit ${n2(s.test2.limit)} either way: ${mark(s.test2)}`,
         `  3 against no change ${n2(s.miss)}, no change ${n2(s.noChange)}: ${mark(s.test3)}`,
+        ...(s.people ? [`  ${peopleLine(s.people, score.councils)}`] : []),
       );
     }
     for (const [v, f] of Object.entries(score.figures ?? {})) {

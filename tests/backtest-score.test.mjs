@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { EVIDENCE, INSIDE, LABELS, LIMITS, RANGE, reportScore, scoreBackTest } from "../scripts/model/lib/backtest-score.mjs";
+import { EVIDENCE, INSIDE, LABELS, LIMITS, missInPeople, RANGE, reportScore, scoreBackTest } from "../scripts/model/lib/backtest-score.mjs";
 import { mulberry32 } from "../scripts/model/lib/error-bands.mjs";
 
 const DOC = "docs/model/UK_BACKTEST_CRITERIA.md";
@@ -112,6 +112,21 @@ describe("each test, on invented councils", () => {
     expect(text).toContain("councils with a figure: 24 of 32, miss 0.20");
     expect(text).toContain("All other groups (under 1,000 people at the latest census): in 8 of 32 councils, miss 0.02");
     expect(text).not.toMatch(/[–—]| - /);
+  });
+
+  it("prints each group's miss in people and as a per cent of the group, and changes no test for it", () => {
+    // Asian: 20 too many in the first council, 10 too few in the second, none out in the rest. 32 x 100 counted.
+    const rows = invented(32, ["asian"]), out = [20, -10];
+    const withPeople = rows.map((r, i) => ({ ...r, people: { actual: { asian: 100 }, predicted: { asian: 100 + (out[i] ?? 0) } } }));
+    const plain = score(rows), s = score(withPeople);
+    expect(s.groups.asian.versions.census.people).toEqual({ actual: 3200, predicted: 3210, net: 10, netPct: 0.3125, gross: 30, grossPct: 0.9375 });
+    expect(s.groups.asian.tests).toEqual(plain.groups.asian.tests);
+    expect(s.outcome).toBe(plain.outcome);
+    const text = reportScore(s, "Test nation");
+    expect(text).toContain("in people           3,210 projected, 3,200 counted: 10 too many, 0.3 per cent of the group; councils' misses added up either way 30, 0.9 per cent of the group (not a test)");
+    expect(text).not.toMatch(/[–—]| - /);
+    expect(reportScore(plain, "Test nation")).not.toContain("in people");
+    expect(missInPeople([{ people: { actual: { asian: 0 }, predicted: { asian: 5 } } }], "asian")).toMatchObject({ net: 5, netPct: null });
   });
 
   it("prints every group's result and the cells set to 1.0", () => {

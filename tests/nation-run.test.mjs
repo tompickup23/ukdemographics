@@ -190,6 +190,11 @@ describe("the back-test on invented councils", () => {
     expect(r.areas.every((a) => a.start.share2001 === null)).toBe(true);
     expect(new Set(r.areas.map((a) => a.predicted.black)).size).toBe(1); // equal councils, equal ratios
     expect(r.areas[0].error.black).toBeGreaterThan(0);
+    // Persons for the scorer: what was counted, and the projected shares of the same population.
+    const { actual, predicted } = r.areas[0].people, sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+    expect(actual.black).toBeCloseTo(40000, 6);
+    expect(sum(predicted)).toBeCloseTo(sum(actual), 6);
+    expect(predicted.black).toBeGreaterThan(actual.black);
   });
 
   it("scores Scotland against two versions of the 2021 mix", () => {
