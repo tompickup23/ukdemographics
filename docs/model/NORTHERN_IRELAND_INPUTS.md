@@ -1,81 +1,111 @@
 # Northern Ireland inputs for the UK population model
 
-Read on 30 December 2026. This note covers the 11 districts of Northern Ireland only. No data file was downloaded for it, so nothing here is a figure to publish. Each source is marked **confirmed** (read in the publisher's own page, table or metadata) or **not confirmed** (what is missing is stated).
+Sources found on 30 December 2026; files fetched, opened and checked on 31 December 2026. This note covers the 11 districts of Northern Ireland only. **Confirmed** means read in the publisher's own file, page or metadata.
 
 ## Verdict
 
-1. **The inputs exist on the 11 current districts for 2011 and for 2021.** Census 2021 has dataset DT-0035 and the 2011 Census has commissioned table CT0156NI. Both are ethnic group by age by sex on Local Government District 2014. A ten year Hamilton-Perry run (census of 27 March 2011 to census of 21 March 2021) can be built with no boundary conversion.
-2. **2001 exists only on the 26 older districts**, in standard table S303. The 26 do not nest exactly in the 11 (reasoning below). The back-test needs 2001 to 2011 ratios, so take them for Northern Ireland as a whole, or on the 26 districts, where 2001 (S303), 2011 (DC2101NI) and an approximated 2021 all exist.
-3. **District control totals are available by single year of age and sex to mid-2047**, NISRA's 2022-based projections, in data portal table PPMY01T06 (0 to 89 and 90 and over). After 2047 only a Northern Ireland total exists.
-4. **White cannot be split.** Northern Ireland publishes one White group. It cannot give White British, White Irish or Other White, so Northern Ireland can join a UK total for White combined and for no White subgroup.
-5. **Irish Traveller sits outside White in Northern Ireland's own grouping and inside White in England and Wales.** Any UK group has to settle this first.
-6. **Not yet known: whether the DT-0035 totals are consistent, and the exact categories inside the 2011 and 2001 files.** Those need the files on the list below.
+1. **Both bases are built on the 11 current districts, with no boundary conversion**: census day 2011 (CT0156NI) and census day 2021 (DT-0035), ten years apart.
+2. **Every group figure by single year of age is fitted.** NISRA publishes groups in age bands only. The fitted figures are inputs and must not be published as counts.
+3. **The tables reconcile.** 2011 is exact in every cell. In 2021 NISRA's own tables differ from one another by up to 7 persons, because each is perturbed on its own.
+4. **2001 by age and sex exists on the 26 older districts and not on the 11**, so the back-test has Northern Ireland ratios only. See Back-test for what that allows.
+5. **District projections run to mid-2047** (PPMY01T06) and add up exactly to Northern Ireland.
+6. **White cannot be split.** Northern Ireland publishes one White group, so it can join a UK total for White and for no White subgroup.
+7. **Most minority groups are small.** Seven of the ten groups have fewer than 500 people in more than half of the districts.
 
-## What Tom needs to download
+## How to build
 
-These five, with the portal tables named below, are enough to build and test. Save each file as published, with its own name.
+```
+node scripts/fetch/fetch-nisra-census-2021-ethnicity.mjs
+node scripts/fetch/fetch-nisra-census-2011-2001-ethnicity.mjs
+node scripts/fetch/fetch-nisra-model-tables.mjs
+node scripts/model/build_ni_base.mjs
+npx vitest run tests/ni-base.test.mjs
+```
 
-| No. | File | Where | Save to | Why a browser |
-|---|---|---|---|---|
-| 1 | DT-0035 as CSV | <https://build.nisra.gov.uk/en/standard/DT-0035>, then Download, then CSV | `data/raw/nisra_census_2021/` | See the note on DT-0035 below |
-| 2 | `SNPP22_SYA_Age_Bands.xlsx` (7 MB) | <https://www.nisra.gov.uk/publications/2022-based-population-projections-areas-within-northern-ireland>, "Local Government Districts - Population by age and sex (2022-2047)" | `data/raw/nisra_snpp_2022/` | robots.txt disallows `/*.xlsx` for all agents |
-| 3 | `census-2011-commissioned-table-ct0156ni.ods` (78 KB) | <https://datavis.nisra.gov.uk/census/2011/census-2011-commissioned-table-ct0156ni.ods> | `data/raw/nisra_census_2011/` | Not among the two downloads this task allowed. The host publishes no robots.txt rules, so a script could fetch it |
-| 4 | `census-2011-dc2101ni-administrative-geographies.zip` (614 KB) | <https://datavis.nisra.gov.uk/census/2011/census-2011-dc2101ni-administrative-geographies.zip> | `data/raw/nisra_census_2011/` | As above |
-| 5 | `census-2001-s303-administrative-geographies.zip` (130 KB) | <https://datavis.nisra.gov.uk/census/2001/census-2001-s303-administrative-geographies.zip> | `data/raw/nisra_census_2001/` | As above |
+The build writes the files `docs/model/UK_NATION_INPUT_CONTRACT.md` asks for, in `data/model/nations/northern-ireland/` (gitignored), and a committed record of every source, hash and check, `docs/model/ni-base-record.json`. It writes nothing if any check fails.
 
-Two custom tables would help and can only be made in a browser, because robots.txt disallows the table builder's own steps:
+**robots.txt, read on 31 December 2026.** `build.nisra.gov.uk` names eight paths under `/en/custom/` (dataset, level, geography, variables, categories, pivotdata, viewdata, rules) and ends `Allow: /`; only `/en/custom/table.csv`, which is not among them, was requested. `data.nisra.gov.uk` allows every path and `ws-data.nisra.gov.uk` has no robots.txt (404). `datavis.nisra.gov.uk/robots.txt` answers with a web page that holds no rule. `nisra.gov.uk` disallows `*.xlsx`, so none was requested.
 
-- Northern Ireland, `ETHNIC_GROUP_INTERMEDIATE` by `AGE_SYOA` by `UR_SEX`. This would give the shape within each five year band. **Not confirmed** that the builder's disclosure checks will return it. Try it by `LGD14` as well.
-- `LGD93` (the 26 older districts) by `ETHNIC_GROUP_INTERMEDIATE` by `AGE_BAND_5YR` by `UR_SEX`, for a back-test wholly on the older districts.
+**Still only in a browser, both from nisra.gov.uk:**
 
-**Note on DT-0035.** Its only CSV link is `https://build.nisra.gov.uk/en/custom/table.csv?d=PEOPLE&v=LGD14&v=ETHNIC_GROUP_INTERMEDIATE&v=AGE_BAND_5YR&v=UR_SEX`. The robots.txt of build.nisra.gov.uk names eight paths under `/en/custom/` for all agents (dataset, level, geography, variables, categories, pivotdata, viewdata, rules) and ends `Allow: /`. It does not name `table.csv`, so read literally that path is allowed. The brief for this task said `/en/custom` paths were disallowed, so the file was left alone and the point is one to decide. The ready-made page itself redirects to `/en/custom/data`, which robots.txt does not name either; it was opened once to read the table description.
-
-**Note on file 2.** The same release is in the NISRA data portal as PPMY01T06, whose host sets no bar to automated reading. A fetch script like `scripts/fetch/fetch-nisra-pc2024-estimates.mjs` could take it, which would make the browser download a cross-check and not a need.
+| File | What it would add |
+|---|---|
+| <https://www.nisra.gov.uk/system/files/statistics/census-2001-ks06.xlsx> | 2001 ethnic group for all ages. NISRA's lookup lists it on both the 11 and the 26 districts. It would fill `councilTotals` in the back-test, which is empty now |
+| <https://www.nisra.gov.uk/system/files/statistics/census-2011-usually-resident-population-by-single-year-of-age-and-sex-table.xlsx> | 2011 single years by sex. It would replace the fitted split between the sexes |
 
 ## Sources, one by one
 
-Publisher is the Northern Ireland Statistics and Research Agency (NISRA) unless stated. All were read on 30 December 2026. "Portal" is <https://data.nisra.gov.uk/>, read through its metadata service; only descriptions were read, not the counts.
+Publisher is the Northern Ireland Statistics and Research Agency (NISRA) unless stated. "Portal" is <https://data.nisra.gov.uk/>, read through its public data service.
 
 | Table | Exact title | Edition and date | Geography | Format | Status |
 |---|---|---|---|---|---|
-| DT-0035 | Ethnic Group by Age (19 Categories) by Sex | Census 2021 ready-made table | 11 districts (`LGD14`) | XLSX, CSV, CSVW, JSON from the Flexible Table Builder | Categories, bands and coverage **confirmed**. Totals **not confirmed** |
+| DT-0035 | Ethnic Group by Age (19 Categories) by Sex | Census 2021 ready-made table | 11 districts (`LGD14`) | XLSX, CSV, CSVW, JSON from the Flexible Table Builder | **Confirmed**, held |
 | C21002LGD | Single year of age and sex | Census 2021, portal, updated 24 May 2024 | 11 districts | Portal | **Confirmed**: 0 to 99 and 100 and over, female and male |
 | C21005LGD | Ethnic group | Census 2021, portal, updated 8 October 2024 | 11 districts | Portal | **Confirmed**: the same 13 categories as DT-0035, all ages |
 | PPMY01T06 | Mid-2022 based Population Projections | Published 12 February 2026, portal update 11 March 2026 | 11 districts and Northern Ireland | Portal | **Confirmed**: every year 2022 to 2047, single years 0 to 89 and 90 and over, females, males and all persons |
-| `SNPP22_SYA_Age_Bands.xlsx` | Local Government Districts - Population by age and sex (2022-2047) | 2022-based Population Projections for Areas within Northern Ireland, 12 February 2026 | 11 districts | XLSX, 7 MB | Exists. Contents **not confirmed**: file not opened |
+| `SNPP22_SYA_Age_Bands.xlsx` | Local Government Districts - Population by age and sex (2022-2047) | 2022-based Population Projections for Areas within Northern Ireland, 12 February 2026 | 11 districts | XLSX, 7 MB | Not held: same release as PPMY01T06 |
 | PPMY02T01 | Mid-2024 based Population Projection totals | Published 28 April 2026, portal update 19 May 2026 | Northern Ireland | Portal | **Confirmed**: every year 2024 to 2074, single years 0 to 89 and 90 and over, by sex |
 | MYE01T09 | Mid-year population estimates | Portal update 18 November 2026 | 11 districts and Northern Ireland | Portal | **Confirmed**: every year 2001 to 2025, single years 0 to 89 and 90 (top group), by sex |
-| CT0156NI | Ethnic group by age by sex | 2011 Census commissioned table | 11 districts (LGD2014) | ODS, 78 KB | Existence, district coverage and population ("All usual residents") **confirmed** in NISRA's 2011 Census table lookup. Categories and bands **not confirmed** |
-| DC2101NI | Ethnic group by age by sex (administrative geographies) | 2011 Census Detailed Characteristics. NISRA dates the ethnicity release 28 June 2013 | 26 older districts (LGD1992), health trusts, education boards, NUTS 3, Northern Ireland | ZIP, 614 KB | Existence and coverage **confirmed** in the lookup. Categories and bands **not confirmed** |
+| CT0156NI | Ethnic group by age by sex | 2011 Census commissioned table | 11 districts (LGD2014) | ODS, 78 KB | **Confirmed**, held: 12 categories, 16 bands |
+| DC2101NI | Ethnic group by age by sex (administrative geographies) | 2011 Census Detailed Characteristics. NISRA dates the ethnicity release 28 June 2013 | 26 older districts (LGD1992), health trusts, education boards, NUTS 3, Northern Ireland | ZIP, 614 KB | **Confirmed**, held: same categories and bands as CT0156NI |
 | KS201NILGD | Ethnic group | 2011 Census Key Statistics, portal update 7 May 2026 | 11 districts and Northern Ireland | Portal | **Confirmed**: 12 categories, all ages |
-| S303 | Sex and Age by Ethnic Group (administrative geographies) | 2001 Census Standard Tables. NISRA dates the report 20 March 2003 | 26 older districts (LGD1992), Assembly Areas of 1998, NUTS 3, boards, Northern Ireland | ZIP, 130 KB | Existence and coverage **confirmed** in NISRA's 2001 Census table lookup. Categories and bands **not confirmed** |
+| S303 | Sex and Age by Ethnic Group (administrative geographies) | 2001 Census Standard Tables. NISRA dates the report 20 March 2003 | 26 older districts (LGD1992), Assembly Areas of 1998, NUTS 3, boards, Northern Ireland | ZIP, 130 KB | **Confirmed**, held: 12 categories, 14 bands |
+| QS103NILGD | Age | 2011 Census Quick Statistics, portal update 7 May 2026 | 11 districts and Northern Ireland | Portal | **Confirmed**, held: single years 0 to 99 and 100 and over, both sexes together |
+| C21002NI, C21005NI | As C21002LGD and C21005LGD | Census 2021, portal | Northern Ireland | Portal | **Confirmed**, held: used as checks |
 | UK06 | Ethnic group - United Kingdom | Census-based statistics UK, 2021, portal update 4 November 2025 | UK, Great Britain, England and Wales, and each country | Portal | **Confirmed**: 5 groups by 20 age bands by sex |
 
 Addresses. Lookups: <https://datavis.nisra.gov.uk/census/census-2011-table-lookup.html> and <https://datavis.nisra.gov.uk/census/census-2001-table-lookup.html>. Portal tables: `https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/<table>/JSON-stat/2.0/en`. Category lists for Census 2021: <https://build.nisra.gov.uk/en/metadata/variable?d=PEOPLE&v=ETHNIC_GROUP_INTERMEDIATE>, and the same address with `AGE_BAND_5YR`, `AGE_SYOA`, `LGD14`, `LGD93` or `UR_SEX`.
 
-**2011 by single year.** The 2011 lookup also lists "Usually resident population by single year of age and sex" on both the 11 and the 26 districts, for everyone and not by ethnic group. It is an XLSX file on nisra.gov.uk, so Tom would need to download it: <https://www.nisra.gov.uk/system/files/statistics/census-2011-usually-resident-population-by-single-year-of-age-and-sex-table.xlsx>. It is the 2011 partner of C21002LGD. Contents **not confirmed**.
-
 **No single year table by ethnic group was found** in NISRA's Census 2021 table lookup, nor one for all ages in the 2011 lookup.
 
-**2001 on the 11 districts.** The 2001 lookup lists no ethnic group by age by sex table on the 11 districts. It does list KS06 Ethnic Group, all ages, on both the 11 and the 26, which would check district totals in a back-test. Two Northern Ireland only versions, EXT20040524 (five year age groups) and EXT20061114, are sent on request by NISRA and not published for download.
+**2001 on the 11 districts.** The 2001 lookup lists no ethnic group by age by sex table on the 11 districts. Two Northern Ireland only versions, EXT20040524 (five year age groups) and EXT20061114, are sent on request by NISRA and not published for download.
 
-## DT-0035 in detail
+## What the files hold
 
-**Ethnic categories (13), in the publisher's order:** White; Irish Traveller; Roma; Indian; Chinese; Filipino; Pakistani; Arab; Other Asian; Black African; Black Other; Mixed; Other ethnicities. NISRA's rule for the list is every group with a tick-box on the form, and any other group with a larger count than the smallest tick-box.
+**DT-0035 (2021).** 5,434 counts, none blank or suppressed: 11 districts, 13 categories, 19 bands (0-4 to 85-89, then 90+), 2 sexes. No total rows. 1,112 cells are nought. Categories in order: White; Irish Traveller; Roma; Indian; Chinese; Filipino; Pakistani; Arab; Other Asian; Black African; Black Other; Mixed; Other ethnicities.
 
-**Age bands (19):** five year bands from 0-4 to 85-89, then 90+. **Sex:** Female, Male. There is no "all ages", "all persons" or "all groups" row.
+**CT0156NI and DC2101NI (2011).** The same layout. Categories: White; Irish Traveller; Chinese; Indian; Pakistani; Bangladeshi; Other Asian; Black: Caribbean, African, Other; Mixed; Other. Bands: 0-4, 5-7, 8-9, 10-11, 12-15, 16-17, 18-19, 20-24, 25-29, 30-34, 35-39, 40-44, 45-54, 55-64, 65-74, 75 and over. **They do not add up to five year bands** (12-15 crosses 15, and from 45 they are ten years wide), so 2011 to 2021 ratios cannot be taken band to band without a split.
 
-**Coverage:** all 11 districts. The page gives the table as 5,434 counts, and 11 districts x 13 groups x 19 bands x 2 sexes is 5,434, so no district or group is missing.
+**S303 (2001).** Categories: White; Irish Traveller; Mixed; Indian; Pakistani; Bangladeshi; Other Asian; Black Caribbean; Black African; Other Black; Chinese; Other ethnic group. Bands: 0-4, 5-9, 10-14, 15, 16-17, 18-19, 20-24, 25-34, 35-44, 45-59, 60-64, 65-74, 75-84, 85 and over. A dash is read as nought.
 
-**Totals:** not checked, because the file is not held. When it is, compare for each district (a) the sum over groups, by sex and band, with C21002LGD, and (b) the sum over age and sex, by group, with C21005LGD. Expect small differences and record their size, for the reason in the next section. A difference larger than perturbation can explain means a wrong file.
+**Checks, all repeated by the build**
+
+| Check | Cells | Result |
+|---|---|---|
+| DT-0035 against C21002LGD, by district, sex and band | 418 | largest gap 7 persons |
+| DT-0035 against C21005LGD, by district and group | 143 | 38 equal, largest gap 6 |
+| C21005LGD districts against C21005NI, by group | 13 | 7 equal, largest gap 3 |
+| C21002LGD districts against C21002NI, by sex and band | 38 | largest gap 5 |
+| CT0156NI against QS103NILGD, by district and band | 176 | all equal |
+| CT0156NI against KS201NILGD, by district and group | 132 | all equal |
+| CT0156NI districts against DC2101NI, by group, sex and band | 384 | all equal |
+| S303 parts against its own totals, Northern Ireland sheet | every row and column | all equal |
+| PPMY01T06 districts against Northern Ireland, by sex, age and year | 4,732 | all equal |
+
+For 2021 the build refuses a gap above 10 persons. That limit was set after seeing that the largest was 7.
 
 ## Disclosure control
 
-**Census 2021, confirmed.** NISRA's Flexible Table Builder help page (<https://www.nisra.gov.uk/ftb-help>) lists three methods: record swapping for people and households with unusual characteristics; cell key perturbation, which stops one table being subtracted from another to find a person; and disclosure checks against sparse tables. It warns that a custom table may come back with some results missing or none. Perturbed cells do not have to add up to a separately published total.
+**2021.** NISRA's help page for its table builder (<https://www.nisra.gov.uk/ftb-help>) lists record swapping, cell key perturbation, and checks against sparse tables. Perturbation is why 2021 tables do not add up to one another.
 
-**2011 and 2001, not confirmed.** No NISRA statement was found that could be read here. The Census 2021 method paper is a PDF, which robots.txt on nisra.gov.uk disallows.
+**2011.** The metadata sheet in CT0156NI names record swapping as the main method applied. The tables add up exactly.
 
-**What it means for the model.** Most minority cells by district, sex and five year band will be small, so a ratio of two such cells is mostly noise. Ratios for minority groups should be taken for Northern Ireland as a whole, or shrunk hard towards it, and never from a single district.
+**2001.** The metadata in S303 says small counts in all tables issued for Northern Ireland are adjusted and that records were swapped. The smallest count printed on the Northern Ireland sheet is 3.
+
+**What it means for the model.** Most minority cells by district, sex and band are small, so a ratio of two of them is mostly noise. Take minority ratios for Northern Ireland as a whole, or shrink them hard towards it.
+
+| Group in 2021 (DT-0035) | Districts under 500 people | Districts under 1,000 |
+|---|---|---|
+| White | 0 | 0 |
+| Irish Traveller | 9 | 11 |
+| Indian | 6 | 8 |
+| Chinese | 6 | 10 |
+| Pakistani | 11 | 11 |
+| Other Asian, Bangladeshi and Filipino | 5 | 8 |
+| Black African | 8 | 9 |
+| Other Black and Black Caribbean | 8 | 10 |
+| Mixed | 1 | 5 |
+| Other, Arab and Roma | 7 | 10 |
 
 ## Do the 26 older districts nest in the 11?
 
@@ -107,95 +137,56 @@ The 2021 list is DT-0035. The 2011 list is KS201NILGD. The England and Wales cod
 
 **White.** ONS places both "Gypsy or Irish Traveller" and Roma inside White in England and Wales. NISRA's five group table TS015 says "'Other' includes 'Irish Traveller'". It does not say where Roma goes. ONS's Census 2021 dictionary (<https://www.ons.gov.uk/census/census2021dictionary/variablesbytopic/ethnicgroupnationalidentitylanguageandreligionvariablescensus2021/ethnicgroup>) rates the variable broadly comparable across the UK, and warns that the England and Wales version covers some different groups and so may not compare directly with Scotland or Northern Ireland.
 
+**Where UK06 puts them.** UK06 gives five groups for each country; its Scottish figures are interpolated. For Northern Ireland its White count is 1,837,584 and C21005LGD's White is 1,837,575, so Irish Traveller and Roma are outside White. Its Other count is 7,705, against 7,706 for Irish Traveller, Roma and Other ethnicities together. Its Asian count is 32,477, against 32,484 for the five Asian categories with Arab, and 30,667 without. So Arab appears to be counted as Asian there. This is worked out from the counts; no NISRA statement of it was found. The model counts Arab in Other for England and Wales. **So UK06 cannot check the model's UK groups until these three are moved.**
+
+The model follows `scripts/model/lib/group-schemes.mjs`: Irish Traveller counts towards White for the UK, Arab towards Other. Roma counts towards White where it is separate, but in the ten groups it sits in Other, because 2001 and 2011 had no Roma category. That puts 1,529 people (C21005NI) in Other who would be in White in England and Wales.
+
 NISRA also has a three way variable, `RACIAL_EQUALITY_TEO`, that divides White by national identity and religion. It is not ethnic group and must not be used as White British.
 
-**UK check.** UK06 gives five groups by age and sex for the UK and each country. Its description does not say which group holds Irish Traveller and Roma for Northern Ireland. Compare its Northern Ireland White count with C21005LGD to find out. Its Scottish figures are interpolated, and NISRA says the UK and Great Britain totals are not accredited official statistics.
+## From bands to single years
 
-## From five year bands to single years
+Method: iterative proportional fitting, `ipfCell()` in `scripts/model/lib/rm032-fallback.mjs`, already used for councils ONS suppresses. It meets each group's bands and everyone's single years together. Code: `scripts/model/lib/ni-base.mjs`.
 
-**The ratios need no split.** Over ten years a five year band moves exactly two bands, so 2011 to 2021 ratios can be taken band to band. This holds only if the CT0156NI bands add up to five year bands, which is not confirmed.
+* **2021.** DT-0035's bands are first scaled to C21002LGD in each district, sex and band (7 persons at most), then fitted to its single years. So the groups add up to the published totals, and a group's own band differs slightly from DT-0035.
+* **2011.** CT0156NI's bands are kept exactly. QS103NILGD has both sexes together, so it is first split between the sexes, using CT0156NI's totals and the shape of NISRA's mid-2011 estimates (MYE01T09). The 2011 single years are therefore fitted twice.
+* **2001, Northern Ireland only.** S303's bands are kept exactly, with the shape of the mid-2001 estimate inside each.
+* **Shape inside a band.** White starts from everyone's single years in the district. Each other group starts from a straight line through its own bands for Northern Ireland. From age 75 all start from everyone's. **This choice has not been tested against real single year counts**, since none were found for Northern Ireland by group.
 
-**The split is needed** to hold the result to the single year control totals and to match the other nations. It needs, for each district and sex:
+90 means 90 and over throughout. Figures stay on census day.
 
-1. DT-0035: each group's five year band total.
-2. C21002LGD: everyone by single year on census day, 0 to 100 and over. For the 2011 base, the 2011 single year table named above.
-3. A starting shape inside each band for each group. Best is the custom Northern Ireland table of ethnic group by single year of age, if the builder returns it. Failing that, a smooth curve through the bands. The all-person shape is mostly White's and should be the last choice for other groups.
-4. Fitting so that groups add to (2) in each single year and to (1) in each band. The two will not agree exactly, because each table is perturbed, so scale (1) to (2) first and record the change.
-5. MYE01T09 to move census day (21 March 2021) to mid-2021. The repo already holds the same estimates for the 11 districts, by single year of age and sex from mid-2011, in `src/data/live/age-pyramids-uk.json` (from ONS).
+## Control totals
 
-The top group differs: DT-0035 and the projections stop at 90 and over, C21002LGD runs to 100 and over. Use 90 and over throughout. Single year figures by group made this way are modelled. They are inputs and should not be published as counts.
+`council_projections.json` holds PPMY01T06 as published, mid-2022 to mid-2047. No NISRA district projection after that was found. The runner extends and scales it, as the contract sets out.
 
-## Control totals to 2061
+NISRA's district set is 2022-based and ONS's national projection is 2024-based, so they differ. Compared, not forced to agree:
 
-- **2022 to 2047:** PPMY01T06, by district, sex and single year.
-- **Newer national total:** PPMY02T01 is 2024-based and runs to 2074. NISRA says the district projections are constrained to the national ones, which for this set should mean the 2022-based ones. So scale the districts, by sex and age, to the 2024-based total if the other nations use it.
-- **2048 to 2061:** no district projection exists. For England and Wales the model extends growth ratios in a straight line from their 2043 to 2047 change, which is the site's own assumption (`scripts/model/build_control_totals.mjs`). PPMY01T06 has those years, so the same rule can be used here, and must be stated as an assumption.
+| Mid-year | NISRA 2022-based, Northern Ireland | ONS 2024-based, Northern Ireland | ONS minus NISRA | Per cent |
+|---|---|---|---|---|
+| 2024 | 1,927,057 | 1,927,855 | 798 | 0.04 |
+| 2025 | 1,933,375 | 1,931,301 | -2,074 | -0.11 |
+| 2031 | 1,949,857 | 1,940,634 | -9,223 | -0.47 |
+| 2041 | 1,942,528 | 1,927,624 | -14,904 | -0.77 |
+| 2047 | 1,931,941 | 1,914,584 | -17,357 | -0.90 |
+
+Sources: NISRA, Mid-2022 based Population Projections, table PPMY01T06, 12 February 2026; ONS, National population projections: 2024-based, principal projection, 28 April 2026. NISRA's mid-2025 estimate is 1,928,446 (MYE01T09), 4,929 below its own 2022-based projection.
 
 ## Back-test
 
-Census days were 29 April 2001, 27 March 2011 and 21 March 2021 (NISRA pages), so both gaps are close to ten years.
+Census days were 29 April 2001, 27 March 2011 and 21 March 2021, so both gaps are close to ten years.
 
-1. **Main test, 11 districts.** Take 2001 to 2011 ratios for Northern Ireland as a whole from S303 and DC2101NI. Apply them to the 2011 base in CT0156NI. Compare with DT-0035 for 2021, in the ten groups.
-2. **Second test, 26 older districts.** S303 to DC2101NI by district, projected to 2021 and compared with the custom `LGD93` table. Its boundaries are approximate, so read it as support for the first.
+**What a district back-test can use.** Ratios for 2001 to 2011 for Northern Ireland as a whole, applied to each district's own 2011 base, and compared with the district's 2021 census in the ten groups.
 
-Hold the projected totals to the actual 2021 population and it is a best case, as for England and Wales. If minority groups fail by district and pass for Northern Ireland, publish one projection for Northern Ireland and none for districts.
+**What it cannot use.** A district's own 2001 to 2011 change by age and sex. NISRA publishes 2001 on the 26 older districts only, and no conversion to the 11 is made here because the older districts do not nest in them. So:
 
-## Checks to run when the files arrive
+* it tests national ratios on districts, which is not the model the forecast would use if that takes each district's own ratios;
+* it does not meet rule 5 of `UK_BACKTEST_CRITERIA.md` as written, which asks for 2001 and 2011 by ethnic group, age and sex for today's councils;
+* test 4 also needs each district's 2001 totals by group, which wait for KS06 (above).
 
-1. Record bytes and sha256 before opening. Keep the publisher's file name.
-2. DT-0035: 5,434 rows, 11 district codes N09000001 to N09000011, 13 groups, 19 bands, 2 sexes, no blanks. Then the two total checks above.
-3. CT0156NI: list its categories and bands exactly. Sum over age and sex and compare with KS201NILGD.
-4. DC2101NI: compare its Northern Ireland row with the sum of the 11 districts in CT0156NI. NISRA does not say how CT0156NI was assigned to districts, so any gap matters.
-5. S303: list its categories, and whether it has the same ones as 2011.
-6. `SNPP22_SYA_Age_Bands.xlsx`: compare every cell with PPMY01T06.
+A test wholly on the 26 older districts would need 2021 on those districts, which NISRA offers only through its table builder and only as an approximation. It is not built.
 
-## Proposed `INPUTS.json` entries (text only, nothing added)
+## Not confirmed
 
-`sha256` and `bytes` come from the file when it is adopted. The entries for DC2101NI and S303 follow the CT0156NI one.
-
-```json
-[
-  {
-    "id": "nisra_census2021_dt0035",
-    "path": "data/raw/nisra_census_2021/DT-0035.csv",
-    "store": "ukd",
-    "storePath": "raw/nisra_census_2021/DT-0035.csv",
-    "sha256": null,
-    "bytes": null,
-    "role": "raw",
-    "models": [],
-    "publisher": "Northern Ireland Statistics and Research Agency",
-    "title": "Census 2021 ready-made table DT-0035: Ethnic Group by Age (19 Categories) by Sex, Local Government District 2014",
-    "sourceUrl": "https://build.nisra.gov.uk/en/standard/DT-0035",
-    "note": "13 ethnic groups, 5,434 counts. White is one group. Cell key perturbation applies."
-  },
-  {
-    "id": "nisra_snpp_2022_districts",
-    "path": "data/raw/nisra_snpp_2022/SNPP22_SYA_Age_Bands.xlsx",
-    "store": "ukd",
-    "storePath": "raw/nisra_snpp_2022/SNPP22_SYA_Age_Bands.xlsx",
-    "sha256": null,
-    "bytes": null,
-    "role": "raw",
-    "models": [],
-    "publisher": "Northern Ireland Statistics and Research Agency",
-    "title": "2022-based Population Projections for Areas within Northern Ireland: Local Government Districts - Population by age and sex (2022-2047), published 12 February 2026",
-    "sourceUrl": "https://www.nisra.gov.uk/system/files/statistics/2026-02/SNPP22_SYA_Age_Bands.xlsx",
-    "note": "The same release is portal table PPMY01T06. robots.txt on nisra.gov.uk disallows *.xlsx."
-  },
-  {
-    "id": "nisra_census2011_ct0156ni",
-    "path": "data/raw/nisra_census_2011/census-2011-commissioned-table-ct0156ni.ods",
-    "store": "ukd",
-    "storePath": "raw/nisra_census_2011/census-2011-commissioned-table-ct0156ni.ods",
-    "sha256": null,
-    "bytes": null,
-    "role": "raw",
-    "models": [],
-    "publisher": "Northern Ireland Statistics and Research Agency",
-    "title": "2011 Census commissioned table CT0156NI: Ethnic group by age by sex, Local Government District 2014",
-    "sourceUrl": "https://datavis.nisra.gov.uk/census/2011/census-2011-commissioned-table-ct0156ni.ods",
-    "note": "2011 base on the 11 current districts. Categories and bands to be recorded on adoption."
-  }
-]
-```
+* How written answers were coded into the categories in each census.
+* How NISRA assigned people to the 11 districts in CT0156NI. Its totals equal KS201NILGD and QS103NILGD exactly.
+* Whether the older districts' sheets in S303 and DC2101NI add up to Northern Ireland. They are held and not used.
+* The variant name of PPMY01T06. NISRA publishes one set and the table names no variant.

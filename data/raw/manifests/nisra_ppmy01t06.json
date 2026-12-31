@@ -1,0 +1,31 @@
+{
+  "dataset": "nisra_ppmy01t06",
+  "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+  "title": "Mid-2022 based Population Projections, by Local Government District, single year of age and sex (table PPMY01T06)",
+  "landing": "https://data.nisra.gov.uk/table/PPMY01T06",
+  "cadence": "every two years or so, with the sub-national projections",
+  "note": "Read by scripts/model/build_ni_base.mjs.",
+  "current": {
+    "fileName": "PPMY01T06.json",
+    "fileSha256": "82673cf80ba5ce43f3dd41d4dd070afc6b1d56345ca83925516e32911451f43a",
+    "sizeBytes": 1087547,
+    "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/PPMY01T06/JSON-stat/2.0/en",
+    "landingPage": "https://data.nisra.gov.uk/table/PPMY01T06"
+  },
+  "attempts": [
+    {
+      "url": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/PPMY01T06/JSON-stat/2.0/en",
+      "attempted_at": "2026-12-31T10:15:43.441Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "blob_sha256": "82673cf80ba5ce43f3dd41d4dd070afc6b1d56345ca83925516e32911451f43a",
+      "bytes": 1087547,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "PPMY01T06.json",
+      "landing_page": "https://data.nisra.gov.uk/table/PPMY01T06",
+      "etag": null,
+      "last_modified": null
+    }
+  ]
+}
