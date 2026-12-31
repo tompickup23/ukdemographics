@@ -71,6 +71,7 @@ const alt = ev.alternatives;
     <p>Each council's projected population is held to a control total by sex, single year of age and year. The control totals are UKD's own construction from published ONS and Welsh Government series. They are not an ONS or Welsh Government projection.</p>
     {p.byYear && <p>{p.byYear}</p>}
     {p.extension && <p>{p.extension}</p>}
+    <p id="wales-total"><strong>What this means for Wales.</strong> Because the Welsh councils are not scaled to a national projection, this model's population for Wales is above the <a href="https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z4zippedpopulationprojectionsdatafileswales">ONS 2024-based principal projection for Wales</a> from 2027, by more each year to 2061. In the 2050s the straight-line extension also leaves some older ages in Wales well above the ONS figure and others well below it.</p>
     <h3>Sources of the control totals</h3>
     <ul class="source-list">
       {CONTROL_TOTAL_SOURCES.map((s) => <li><strong>{s.publisher}, <a href={s.url}>{s.title}</a></strong>, edition {s.edition}, released {s.released}: {s.table}, file <code>{s.file}</code>. Used for {s.use}.</li>)}
