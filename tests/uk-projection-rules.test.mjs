@@ -39,6 +39,11 @@ describe("the nine rules", () => {
     expect(page(scottish(), "<table><tr><th>Group</th><th>Range</th></tr><tr><th>Asian</th><td>1.0 to 2.0</td></tr></table>")).toMatch(/range column where there is none/);
     expect(page("national/index.html", "<p>The range on the England and Wales total for 2031 is 1 to 2.</p>")).toMatch(/beside a total/);
   });
+  it("1 and 2: reads the range labels inside a chart drawing", () => {
+    expect(page(scottish(), "<svg><title>Asian, 2031: 5.1% to 16.6%</title></svg>")).toMatch(/range label where there is none/);
+    expect(page("places/burnley/index.html", "<svg><title>Asian, 2061: 5.1% to 16.6%</title></svg>")).toMatch(/range for 2051 or later/);
+    expect(page("places/burnley/index.html", "<svg><title>Asian, 2031: 5.1% to 16.6%</title></svg>")).toBe("");
+  });
   it("1: a sentence that says there is none, and the back-test table, are allowed", () => {
     expect(page(scottish(), "<p>No range is given for the 2031 projection.</p>")).toBe("");
     expect(page(scottish(), '<section id="back-test"><p>The ranges held 28 councils for these projections.</p></section>')).toBe("");
@@ -79,6 +84,7 @@ describe("the nine rules", () => {
   it("6: a range left in the file for a stopped year is never shown", () => {
     const rel = `places/${slugOf(stoppedCouncil.areaName)}/index.html`, y = stoppedCouncil.withheldYears[0];
     expect(page(rel, `<table><tr><th>Group</th><th>${y}</th></tr><tr><th>Asian</th><td>1.0% to 3.2%</td></tr></table>${LABELS}`)).toMatch(/range in a stopped year/);
+    for (const t of ["5.1% to 16.6%", "up to 32.2% (low end at the 0% floor)"]) expect(page(rel, `<svg><title>Asian, ${y}: ${t}</title></svg>`), t).toMatch(/range in a stopped year/);
   });
   it("reads the projected years from the file, so a later year is held to the same rules", () => {
     const f = inventedUk({ to: 2071 }).build().files, longer = ukContext({ site: f["ethnic-projections.json"], second: f["projections-second.json"], uk: f["uk-projections.json"] });

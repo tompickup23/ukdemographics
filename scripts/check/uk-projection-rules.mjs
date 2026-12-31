@@ -5,7 +5,8 @@
 //
 // Figures are found in tables: a cell belongs to a year, a group and an area through its own
 // row heading, column heading and caption, and on an area's own page to that area. Figures in
-// a chart's drawing are not read, so every chart needs the table the site already gives it.
+// a chart's drawing are not read, except the labels of ranges, so every chart needs the table
+// the site already gives it.
 import { visibleText } from './published-spacing.mjs';
 
 export const TOKENS = ['{{uk-publish-date}}', 'INVENTED VALUES, NOT A PROJECTION'];
@@ -92,6 +93,12 @@ function isStopped(area, year, group, { value, places }) {
   return places > 0 && at(area.stopped) && !at(area.shown);
 }
 
+/**
+ * Ranges given as labels, wherever they are on the page: the site writes each one as a title in the
+ * chart drawing ("Asian, 2041: 5.1% to 16.6%", src/lib/range-floor.ts).
+ */
+export const rangeLabels = (html) => [...squash(visibleText(html)).matchAll(/\b(20[3-9]1): (?:up to \d[\d.]*%|\d[\d.]*%? to \d[\d.]*%)/g)].map((m) => ({ year: m[1], text: m[0] }));
+
 const placeSlug = (rel) => /^places\/([^/]+)\/index\.html$/.exec(rel)?.[1] ?? /^data\/places\/([^/]+)\.csv$/.exec(rel)?.[1] ?? null;
 const nationSlug = (rel) => /^places\/([^/]+)\/population-projection\/index\.html$/.exec(rel)?.[1] ?? /^data\/projections\/([^/]+)\.csv$/.exec(rel)?.[1] ?? null;
 
@@ -116,8 +123,12 @@ export function pageProblems(rel, html, ctx, scottishOrNorthernIrish) {
   const cells = tableCells(body);
   if (noRange) for (const c of cells) if (/\b(?:range|low|high|lower|upper)\b/i.test(c.column) && /\d/.test(c.text) && !/life expectancy/i.test(c.caption)) say('range column where there is none', `${c.caption} ${c.row} ${c.column} ${c.text}`);
 
+  const labels = rangeLabels(body);
+  if (noRange) for (const l of labels) say('range label where there is none', l.text);
+
   // 2. No range for 2051 or later.
   if (slug || nation) {
+    for (const l of labels) if (l.year >= '2051') say('range for 2051 or later', l.text);
     for (const c of read) if (/\b20[5-9]1\b/.test(c) && !DENIES.test(c) && RANGE.test(c)) say('range for 2051 or later', c);
     for (const c of cells) if (/\b20[5-9]1\b/.test(`${c.row} ${c.column}`) && /\b(?:range|low|high)\b/i.test(`${c.row} ${c.column}`) && /\d/.test(c.text)) say('range for 2051 or later', `${c.row} ${c.column} ${c.text}`);
   }
@@ -158,9 +169,11 @@ export function pageProblems(rel, html, ctx, scottishOrNorthernIrish) {
     if (owner && isStopped(owner, c.year, c.group, c.share)) say('stopped figure', `${owner.name} ${c.year} ${c.group} ${c.text}`);
   }
   // A range left in the file for a stopped year (Enfield's 2041) is never shown.
+  const stoppedYear = (y) => area?.stopped.some((f) => f.role === 'published' && f.year === y);
+  for (const l of labels) if (stoppedYear(l.year)) say('range in a stopped year', `${area.name} ${l.text}`);
   if (area) for (const c of cells) {
     const year = yearIn(c.column) ?? yearIn(c.row) ?? yearIn(c.caption);
-    if (year && /\d(?:\.\d+)?\s*(?:%|per cent)? to \d/i.test(c.text) && area.stopped.some((f) => f.role === 'published' && f.year === year)) say('range in a stopped year', `${area.name} ${c.row} ${c.column} ${c.text}`);
+    if (year && /\d(?:\.\d+)?\s*(?:%|per cent)? to \d/i.test(c.text) && stoppedYear(year)) say('range in a stopped year', `${area.name} ${c.row} ${c.column} ${c.text}`);
   }
   if (area) for (const c of said) {
     const year = yearIn(c), group = year && Object.keys(SIX).find((g) => new RegExp(`\\b${g.replace('_', ' ')}\\b`, 'i').test(c));
