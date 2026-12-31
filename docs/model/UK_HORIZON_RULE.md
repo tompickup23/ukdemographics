@@ -1,6 +1,6 @@
 # How far ahead a figure may be shown: one rule for every nation
 
-**Superseded as a recommendation on 31 December 2026 by `UK_HORIZON_DESIGN.md`,** which is also proposed and not approved. This note is kept for its evidence and as the record of the first proposal.
+**Superseded as a recommendation on 31 December 2026 by `UK_HORIZON_DESIGN.md`,** which Tom adopted on 31 December 2026. This first rule was not adopted. This note is kept for its evidence and as the record of the first proposal.
 
 **Status: proposed, not approved.** Written on 31 December 2026, before any back-test or forecast of Scotland had been run. Nothing in the site or the runner uses it. `--horizon-check` prints what it would withhold and changes nothing.
 

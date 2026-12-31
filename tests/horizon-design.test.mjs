@@ -12,8 +12,8 @@ const NAMES = { white_other: "White Other", asian: "Asian", black: "Black", mixe
 const LATER = YEARS.slice(1);
 
 describe("the note", () => {
-  it("is marked as proposed, has every limit and no dash, and the first rule points to it", () => {
-    expect(doc).toMatch(/^\*\*Status: proposed, not approved\.\*\*/m);
+  it("is marked as approved, has every limit and no dash, and the first rule points to it", () => {
+    expect(doc).toMatch(/^\*\*Status: approved\.\*\*/m);
     expect(doc).not.toMatch(/[–—]| - |&[mn]dash;/);
     for (const g of FIVE) {
       expect(LIMITS[g]).toHaveLength(STARTS.length);

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Dry run of docs/model/UK_HORIZON_DESIGN.md (proposed, not approved): what it would
+ * Dry run of docs/model/UK_HORIZON_DESIGN.md (approved 31 December 2026, not yet used by the site): what it would
  * show and withhold in England and Wales and Northern Ireland, and the numbers in the
  * note. It reads held files, prints, and writes nothing. It never reads Scotland.
  *

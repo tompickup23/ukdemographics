@@ -1,6 +1,6 @@
 # How far ahead each nation may be shown: the design
 
-**Status: proposed, not approved.** Written on 31 December 2026, before any back-test or forecast of Scotland had been run. Nothing in the site or the runner uses it. It replaces the recommendation in `UK_HORIZON_RULE.md`, which Tom had not adopted. Every projected figure here is a working figure, not for publication.
+**Status: approved.** Adopted by Tom on 31 December 2026, with all six answers under "Questions for Tom" as recommended, before any back-test or forecast of Scotland had been run. The note was written the same day, also before any Scottish run. Nothing in the site or the runner uses it yet. It replaces the recommendation in `UK_HORIZON_RULE.md`, which Tom did not adopt. Every projected figure here is a working figure, not for publication.
 
 **Northern Ireland's forecast had been seen when this was written, under both growth rules. Scotland's had not, and none was worked out.**
 
@@ -250,6 +250,8 @@ The approved tests do not change, and GM's result never decides whether Scotland
 **If GM fails in Scotland,** the second figure is dropped and the limits hold the published figure alone. England and Wales keeps what it shows today, less the 7 council-years, which would then be blank. Northern Ireland, and with it the UK by group, stops at 2031. That is the first rule's result, on better grounds.
 
 ### Questions for Tom
+
+**Answered by Tom on 31 December 2026: all six as recommended.** The numbers and choices in this note are now fixed and are not to be changed after Scotland's result.
 
 1. **Adopt this design in place of the first rule, before Scotland is run?** Recommended: yes.
 2. **Show a second figure from a rule that is not the model?** Recommended: yes, as "the same number of people", never as the site's forecast.
