@@ -15,7 +15,10 @@ const overflow = (page: import("@playwright/test").Page) => page.evaluate(() => 
 test("with the switch off, no address exists or is listed", async ({ request }) => {
   test.skip(on, "the UK release is on");
   for (const path of PAGES) expect((await request.get(path)).status(), path).toBe(404);
-  for (const list of ["/sitemap.xml", "/search-index.json", "/llms.txt"]) expect(await (await request.get(list)).text(), list).not.toContain("population-projection");
+  for (const list of ["/sitemap.xml", "/search-index.json", "/llms.txt"]) {
+    const text = await (await request.get(list)).text();
+    for (const path of PAGES) expect(text, list).not.toContain(path);
+  }
 });
 
 test.describe("nation projection pages", () => {
