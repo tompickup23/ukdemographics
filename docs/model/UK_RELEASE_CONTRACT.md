@@ -1,6 +1,6 @@
 # The first UK release: the contract for the build sessions
 
-**Status: draft for the owner. Nothing here is published and no page changes with it.** Rewritten on 31 December 2026 for Scotland's result, which is now known. Checked against the code on this branch, which holds `claude/uk-model-scotland-run` at `b344caf`. The first draft (`f6e643d`) covered five possible results; the one that happened is below and the other four are gone (section 1.3).
+**Status: draft for the owner. Nothing here is published and no page changes with it.** Rewritten on 31 December 2026 for Scotland's result, which is now known. Checked against the code on this branch, which holds `claude/uk-model-scotland-run` at `e9bae53`, and so `main` with PRs 281, 283 and 284. The first draft (`f6e643d`) covered five possible results; the one that happened is below and the other four are gone (section 1.3).
 
 Every session in section 7 builds against this note and `src/lib/uk-projection-types.ts`, not against another session. A change to either goes through the manager session.
 
@@ -106,7 +106,7 @@ Every key and meaning stays. Added:
 
 ### 2.4 `uk-projections.json`
 
-* **Scottish councils:** `white_british`, `white_other`, `asian`, `black`, `mixed`, `other`. The mapping is the `broad` and `uk` field on each group in the run's own `groups.json`. It is not in `group-schemes.mjs`: that file's `SCHEMES` holds England and Wales only, and Scotland and Northern Ireland are still "awaiting source" there, so `sumUk()` throws. Session 2 supplies both through `withScheme()`, as `scotland-census.mjs` does for Scotland.
+* **Scottish councils:** `white_british`, `white_other`, `asian`, `black`, `mixed`, `other`. The mapping is the `broad` and `uk` field on each group in the run's own `groups.json`. It is not in `group-schemes.mjs`: that file's `SCHEMES` holds England and Wales only, and Scotland and Northern Ireland are still "awaiting source" there, so `sumUk()` throws. Session 2 supplies both through `withScheme()`: `scotland-census.mjs` already does it for Scotland, and `ni-base.mjs` holds the list for Northern Ireland.
 * **No `ranges` key, on any record.** Scotland and Northern Ireland have none. The publish script and the type both refuse it.
 * **Northern Ireland:** `white`, `asian`, `black`, `mixed`, `other`. One area. No record for any of the 11 districts.
 * **`nations`:** Scotland is `central-only` with `pass-without-ranges`. Northern Ireland is `central-only` with `pass`. England and Wales are `shown`; their record is `src/data/live/out-of-sample-validation.json`, and their result is `benchmark`, because the limits were made from their councils (a value session 1 adds to the type).
@@ -357,7 +357,7 @@ export function totalFor(code: string, role: Role, year: ProjectionYear, files?:
 
 | Reader | What it does now | Session |
 |---|---|---|
-| `src/pages/compare.astro`, line 74 | Shows the 2051 share with no check, live, for Barnet, Enfield, Hackney and Haringey. **Being fixed on its own by another session, ahead of this release** | 4 checks it |
+| `src/pages/compare.astro`, line 74 | Shows the 2051 share with no check, live, for Barnet, Enfield, Hackney and Haringey. **PR 289 (draft) fixes it on its own, ahead of this release** | 4 checks it |
 | `wbiPct2041` in `src/lib/site.ts`, line 185 | Read with no check by `national.astro`, `places/regions/[region].astro` and `places/index.astro`. Safe today; will show Enfield's 2041 after the release | 1 |
 | `src/lib/place-downloads.ts`, the 2031 and 2041 rows | Not checked against withheld years. The same | 3 |
 | `src/pages/pressure.astro`, line 130 | Shows each council's White British change from 2021 to 2041 from `fiscal-resilience.json`, a file of 7 September 2026 that no step of this release rewrites. Enfield's would stay on the page after its 2041 figure is stopped, and Welsh ones would no longer agree | 4 |
@@ -528,11 +528,11 @@ Full test suite, `astro check`, `BUILD_OG=1` build and Playwright green on the r
 
 `claude/uk-release`, cut by the manager session. It needs no merge to `main` first, but it must hold all of these, since they edit the same files:
 
-| What | State on 31 December 2026 | Conflicts |
+| What | State on 31 December 2026 | Conflicts with this branch |
 |---|---|---|
-| This branch (PR 287), with PR 286 and, through it, 280 and 285 | Draft | With `main`: `data/model/INPUTS.json` |
-| `main`, with PRs 281 (Northern Ireland's base files), 283 and 284 | Merged that evening. **281 is not on this branch, and session 2 cannot run Northern Ireland without it** | As above |
-| PR 288 (Scottish census block), stacked on 282 (Northern Ireland's) | Draft | With `main`: `data/model/INPUTS.json`, `tests/sitemap-lastmod.test.ts`. With this branch: `data/model/INPUTS.json`, `.gitignore` |
+| This branch (PR 287), with PR 286 and, through it, 280 and 285, and `main` with 281, 283 and 284 | Draft | |
+| PR 288 (Scottish census block), stacked on 282 (Northern Ireland's) | Draft | `.gitignore`, `data/model/INPUTS.json`, `tests/sitemap-lastmod.test.ts` |
+| PR 289 (the live fix to `/compare/`) | Draft | None |
 
 Keep both sides of each. Each session branches from `claude/uk-release` and merges back through the manager. Nothing under it reaches `main` with the switch on before the owner's yes.
 
@@ -581,7 +581,7 @@ Keep both sides of each. Each session branches from `claude/uk-release` and merg
 ### Session 4: national surfaces and maps
 
 * **Owns:** `src/pages/index.astro`, `national.astro`, `compare.astro`, `pressure.astro`, `src/pages/places/index.astro`, `places/regions/[region].astro`, `constituencies/[slug].astro`, `area-finder.json.ts`, `src/lib/national-share.ts`, `crossing.ts`, `pcon-demographics.ts`, `src/lib/map/`, and tests of these.
-* **Starts `compare.astro` from the live fix,** once that has merged.
+* **Starts `compare.astro` from PR 289,** which adds `src/lib/compare-projection.ts`; session 4 owns that too.
 * **Done when:** no surface shows a stopped year on any fixture; national shares equal `totals`; map values re-read from the files; map weight gates pass; county pages are the same as before except where a council is blank.
 
 ### Session 5: nations and Scottish councils
@@ -622,11 +622,11 @@ Asked at publish and not now: the yes to the release itself, and to the Welsh ch
 
 | Order | Who | Needs merged | Needs decided | Model |
 |---|---|---|---|---|
-| 1 | The manager cuts `claude/uk-release` (7.1) | Nothing in `main`; PRs 287 and 288 and `main` brought together on the branch | Nothing | Manager |
+| 1 | The manager cuts `claude/uk-release` (7.1) | Nothing in `main`; PRs 287, 288 and 289 brought together on the branch | Nothing | Manager |
 | 2 | **Session 1**, and **session 2** as far as 7.2 allows, side by side. Session 2's lock is its first commit | Step 1 | Nothing | Opus, both |
 | 2 | **Session 6**, methodology only, beside them | Step 1 | Nothing | Opus |
 | 3 | **Session 3**, `TwoFigures.astro` first | Session 1 | Nothing | Opus |
-| 3 | **Session 4**, beside it | Session 1, and the live fix to `/compare/` | Question 2, for the home page share only | Opus |
+| 3 | **Session 4**, beside it | Session 1 | Question 2, for the home page share only | Opus |
 | 3 | **Session 5**, a day behind session 3 | Session 1, `TwoFigures.astro` | Nothing for the fixtures. Question 3 to finish | Opus |
 | 4 | Every file, flag and test this note names, checked against the merged branch | Sessions 1 to 5 | Nothing | Sonnet |
 | 5 | **Session 2**, the release run and its report | All of the above | **Questions 3 and 4** | Opus |
@@ -649,7 +649,7 @@ Found on 31 December 2026 by checking it against the code, the notes and the bra
 8. **ONS totals come before the nations' forecasts,** which read them. The draft had them after (4.1).
 9. **`forecastFails()` gives no `test` name, and an unrounded multiple** (2.2).
 10. **The floor code does not join a second group to a lone one** (2.4). The draft did not say it was unwritten.
-11. **Out of date since the draft:** PRs 281, 283 and 284 have merged, the bar on merging before the scored run has lapsed, and Northern Ireland's base files are not on this branch (7.1).
+11. **Out of date since the draft:** PRs 281, 283 and 284 have merged, and the bar on merging before the scored run has lapsed (7.1).
 12. **The Ashfield constituency would have shown a figure for 5.4 per cent of itself** (section 5).
 13. **No session owned** `pcon-demographics.ts`, `constituencies/[slug].astro`, `pressure.astro` or `data/places/[slug].csv.ts`.
 14. **Session 4 was given to Sonnet.** It builds pages, so it is now Opus. Sonnet has the two checking steps.
