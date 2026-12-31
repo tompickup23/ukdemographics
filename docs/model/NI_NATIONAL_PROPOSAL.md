@@ -57,7 +57,7 @@ What other choices would have given, for comparison. None is proposed.
 | The 100 councils, each run alone as one area | 84% | 60% | 52% |
 | 33 London boroughs, each run alone as one area | 0% | 9% | 0% |
 
-**Northern Ireland could fail about 2 times in 5, or more, with a model that works as well there as in England and Wales.** Most of those failures come from test 2 in one group, usually Asian or Mixed. That is the price of asking every group to pass, which is the rule for the councils too.
+**Northern Ireland could fail about 2 times in 5, or more, with a model that works as well there as in England and Wales.** Most of those failures come from test 2 in one group. In the councils run alone it is most often Other (20 of the 100) or Black (17); in the published back-test, Asian (23) or Mixed (19). That is the price of asking every group to pass, which is the rule for the councils too.
 
 The middle row is the fairer guide. In the published back-test a council's thin cells are pulled towards a ratio pooled over all 318 councils. Northern Ireland has no such pool, so its ratios are its own, and a group with 5 people or fewer in a 2001 cell gets a ratio of 1.0, meaning no change. The run prints how many cells that was.
 
@@ -128,6 +128,10 @@ The runner refuses any other file. If PR 281 changes one before the run, this ta
 | Any group fails either test | No figures for Northern Ireland. No UK figure by ethnic group. Either would need another proposal |
 
 If it passes, the figures are described as tested on one area over one decade. A range from the England and Wales rule is shown for 2031 and 2041 only if all five 2021 shares fell inside theirs in the scored run, and never with a stated level. If not, no range is shown and the page says that none has been tested.
+
+## Corrections, 31 December 2026
+
+Made after the scored run. **The result is unchanged, and no limit, test or input file has changed.** An independent check found that the sentence under "How often a good area would fail" named Asian and Mixed as the usual failures without saying that this is the published back-test. It is corrected in place. The run file records the sha256 of this note as it stood at the run (commit `c3acd42`). The other corrections are in `NI_BACKTEST_RESULT.md`.
 
 ## Running it
 
