@@ -35,6 +35,9 @@ import { UK_COUNCIL_TOTAL_SOURCE_LINE, ukCouncils } from "./uk-councils";
 import { hasPubChange, pubChangeCountryCodes, pubChangeFor } from "./publisher-change";
 import { BIRTHS_HUB_PATH, NINO_HUB_PATH, TENURE_HUB_PATH } from "./dataset-hub-paths";
 import { CHANGE_LIST_PATH, DENSITY_LIST_PATH, LIFE_EXPECTANCY_LIST_PATH, MEDIAN_AGE_LIST_PATH, POPULATION_LIST_PATH } from "./council-list-paths";
+import { nationProjections, nationView, populationSpan } from "./nation-projections";
+import type { ProjectionFiles } from "./uk-projection-types";
+import { LIVE_FILES, ukReleaseOn } from "./uk-projections";
 import type { SearchEntry, SearchIndex, SearchSource, SearchSub } from "./search-match";
 
 export const SEARCH_INDEX_PATH = "/search-index.json";
@@ -66,6 +69,9 @@ export const SEARCH_SUBS: Record<string, SearchSub> = {
   pyramid: { suffix: "population-pyramid/", label: "Population pyramid", keywords: ["pyramid", "pyramids", "age", "ages"] },
   change: { suffix: "population-change/", label: "Population change", keywords: ["change", "births", "deaths", "components"] },
 };
+
+/** Added to the types only when the UK release is on, so the index is unchanged before it. */
+export const PROJECTION_TYPE = { "uk-projection": "Population projection" };
 
 interface StaticPage { path: string; name: string; type: string; words?: string }
 
@@ -143,7 +149,7 @@ function summed(members: string[]): [number, string] {
   return [s.latest.population, "mye-sum"];
 }
 
-export function searchSources(): Record<string, SearchSource> {
+export function searchSources(files: ProjectionFiles = LIVE_FILES): Record<string, SearchSource> {
   const sources: Record<string, SearchSource> = {
     mye: { label: `mid-${MYE_LATEST_YEAR}`, publisher: "ONS", line: `Councils: ${MYE_SOURCE_LINE}.` },
     "mye-sum": {
@@ -168,10 +174,16 @@ export function searchSources(): Record<string, SearchSource> {
     publisher: "NISRA",
     line: `Constituencies in Northern Ireland: ${NI_POPULATION_SOURCE_LINE}.`,
   };
+  // The projection pages show ONS's projected total, never an ethnic group's share.
+  const [projected] = nationProjections(files);
+  if (projected) {
+    const v = nationView(projected.code, files);
+    sources["uk-projection"] = { label: `projected, mid-${populationSpan(v).last.year}`, publisher: "ONS", line: `Projected population of the UK and its nations: ${v.population.source}.` };
+  }
   return sources;
 }
 
-export function buildSearchIndex(findings: readonly FindingInput[] = []): SearchIndex {
+export function buildSearchIndex(findings: readonly FindingInput[] = [], files: ProjectionFiles = LIVE_FILES): SearchIndex {
   const entries: SearchEntry[] = [];
   const add = (e: SearchEntry) => {
     entries.push(e);
@@ -255,6 +267,13 @@ export function buildSearchIndex(findings: readonly FindingInput[] = []): Search
     add({ path: c.path, name: c.name, type: "uk-change", codes: [code], pop: [c.values.end[c.values.end.length - 1], "uk"] });
   }
 
+  // The projection pages of the UK, Great Britain, Scotland and Northern Ireland, once the
+  // UK release is on (src/lib/nation-projections.ts).
+  for (const n of nationProjections(files)) {
+    const { last } = populationSpan(nationView(n.code, files));
+    add({ path: n.path, name: n.name, type: "uk-projection", codes: [n.code], words: `projection projections projected forecast forecasts future ethnic group ${last.year}`, pop: [last.population, "uk-projection"] });
+  }
+
   for (const pcon of getAllPcons()) {
     const population = getPconPopulation(pcon.code);
     const councils = [...new Set(pcon.constituentLas.map((l) => councilIndex.get(l.ladCode)).filter((i): i is number => i != null))];
@@ -292,10 +311,10 @@ export function buildSearchIndex(findings: readonly FindingInput[] = []): Search
   }
   for (const path of START_PATHS) if (!seen.has(path)) throw new Error(`site-search: start page ${path} is not indexed`);
 
-  const types = { ...SEARCH_TYPES };
+  const types: Record<string, string> = { ...SEARCH_TYPES, ...(ukReleaseOn(files) ? PROJECTION_TYPE : {}) };
   for (const e of entries) if (!types[e.type]) throw new Error(`site-search: no words for type ${e.type}`);
 
-  return { version: 2, types, sources: searchSources(), subs: SEARCH_SUBS, start: START_PATHS, entries };
+  return { version: 2, types, sources: searchSources(files), subs: SEARCH_SUBS, start: START_PATHS, entries };
 }
 
 /** Every address the index reaches: entries and the pages under them. */

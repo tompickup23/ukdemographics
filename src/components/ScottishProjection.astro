@@ -1,0 +1,50 @@
+---
+/**
+ * The projection section of a Scottish council page (docs/model/UK_RELEASE_CONTRACT.md,
+ * sections 2.6, 3 and 5): the site's two figures for each group, the words for a year or a
+ * group with none, and why there is no range. Drawn only when the UK release is on. The
+ * census count above it on the page is NRS's; the mix the projection starts from is an
+ * estimate for mid-2021, and is used only as the start of the lines.
+ */
+import TwoFigureChart from "./TwoFigureChart.astro";
+import TwoFigures from "./TwoFigures.astro";
+import { SCOTLAND } from "../lib/areas/registry";
+import { NO_RANGE_IN_SCOTLAND, SCOTTISH_START, nationProjectionPath, type CouncilProjection } from "../lib/nation-projections";
+import { stoppedBecause } from "../lib/projection-horizon";
+import { LIVE_FILES } from "../lib/uk-projections";
+
+interface Props { code: string; name: string; projection: CouncilProjection }
+const { code, name, projection: p } = Astro.props;
+const { record } = p;
+const figure = (role: "published" | "second") => ({ projections: p.figures[role], withheldBecause: stoppedBecause(code, role) });
+---
+
+<section class="ukc-section" id="projection" aria-labelledby="ukc-projection-title" data-ukc-projection={code} style="max-width:none;min-width:0">
+  <h2 id="ukc-projection-title">Projection by ethnic group</h2>
+  <div style="max-width:46rem">
+    <p>
+      This site projects the share of {name}'s residents in each group. Each year has up to two figures, from two rules. They are projections and not counts.
+      The groups are the ones this site uses for every council it projects, so they differ from the census categories above.
+    </p>
+    {!p.any && <p data-ukc-projection-none>No projected year can be shown for {name}. The reason is under each year.</p>}
+    {record.noFigureBecause && <p data-ukc-no-figure>{record.noFigureBecause}</p>}
+  </div>
+  {p.any && (
+    <TwoFigureChart
+      name={name}
+      figures={p.figures}
+      start={{ year: record.base2021.year, shares: record.base2021.groups, words: `The open circle is the mix the projection starts from, estimated for mid-${record.base2021.year}.` }}
+      source={`UK Demographics, ethnic group projections, model ${LIVE_FILES.uk.modelVersion}`}
+    />
+  )}
+  <TwoFigures published={figure("published")} second={figure("second")} scheme={record.scheme} notes={record.notes} yearsShown={p.shown} />
+  <div style="max-width:46rem">
+    <h3>Why no range is shown</h3>
+    <p data-ukc-no-range>{NO_RANGE_IN_SCOTLAND}</p>
+    <p data-ukc-start>{SCOTTISH_START}</p>
+    <p>
+      <a href={nationProjectionPath(SCOTLAND)}>Scotland population projection</a> has the back-test and the total for all of Scotland's councils.
+      The <a href="/methodology/">methodology</a> says how the model works.
+    </p>
+  </div>
+</section>

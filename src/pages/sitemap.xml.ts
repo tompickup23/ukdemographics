@@ -4,6 +4,7 @@ import { buildAbsoluteUrl, getIndexableSitePaths, publisherChangePaths, UK_PYRAM
 import { getCollection } from "astro:content";
 import rawProjections from "../data/live/ethnic-projections.json";
 import { pconDatasetDate } from "../lib/search-listing";
+import { getAllPcons } from "../lib/pcon-data";
 import { NI_PCON_BUILT, getNiPcons } from "../lib/ni-pcon";
 import { PYRAMID_HUB_PATH, PYRAMID_PUBLISHED_ISO, UK_PYRAMID_PUBLISHED_ISO } from "../lib/age-pyramid";
 import { CHANGE_HUB_PATH, CHANGE_PUBLISHED_ISO } from "../lib/population-change";
@@ -17,6 +18,8 @@ import { FLOWS_HUB_PATH } from "../lib/migration-flows";
 import { GROUPED_INDEX_PATHS, isGroupedChangePath } from "../lib/grouped-areas";
 import ukCouncilPages from "../data/lookups/uk-council-pages.json";
 import councilPyramidPages from "../data/lookups/council-pyramid-pages.json";
+import { nationProjections } from "../lib/nation-projections";
+import { LIVE_FILES } from "../lib/uk-projections";
 import { staticPageSources } from "../lib/static-page-sources";
 
 export const prerender = true;
@@ -29,6 +32,13 @@ function escapeXml(value: string): string {
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&apos;");
 }
+
+/**
+ * The council codes whose 2051 estimate the UK release changed, from the record its publish
+ * script writes. Read with a glob because there is no record until then.
+ */
+const publishRecords = import.meta.glob<{ moved2051?: string[] }>("../../docs/model/uk-publish-record.json", { eager: true, import: "default" });
+const moved2051 = new Set(Object.values(publishRecords).flatMap((r) => r.moved2051 ?? []));
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -94,6 +104,22 @@ export const GET: APIRoute = async () => {
     "src/lib/ni-pcon.ts",
     "src/data/live/ni-pcon-dataset.json",
   ]));
+  // The UK release changes the estimate for 2051 on a few of the 632 pages. Those take its
+  // date, and the rest keep the rule above.
+  const movedPconDate = latest(pconDate, moved2051.size ? LIVE_FILES.uk.lastUpdated : null);
+  const movedPconPaths = new Set(getAllPcons().filter((p) => p.constituentLas.some((l) => moved2051.has(l.ladCode))).map((p) => `/constituencies/${p.slug}/`));
+  // The projection pages of the UK, Great Britain, Scotland and Northern Ireland: the model
+  // run they draw, or the last commit to their own code. None while the release is off.
+  const nationProjectionPaths = new Set(nationProjections().map((n) => n.path));
+  const nationProjectionDate = nationProjectionPaths.size === 0 ? null : latest(LIVE_FILES.uk.lastUpdated, lastCommitDate([
+    "src/components/NationProjectionPage.astro",
+    "src/components/TwoFigureChart.astro",
+    "src/components/TwoFigures.astro",
+    "src/lib/nation-projections.ts",
+    "src/lib/two-figures.ts",
+    "src/data/live/uk-projections.json",
+    "src/data/live/projections-second.json",
+  ]));
   const niPconPaths = new Set(getNiPcons().map((p) => `/constituencies/${p.slug}/`));
   // Age pyramids are dated by the ONS edition they draw, or by the last change to
   // what they show if that is later. The council pages share their code with the hub
@@ -134,6 +160,7 @@ export const GET: APIRoute = async () => {
     "src/lib/ni-ethnic-group.ts",
     "src/data/live/ni-census-ethnic-group.json",
     "src/lib/scotland-ethnic-group.ts",
+    "src/components/ScottishProjection.astro",
     "src/data/live/scotland-census-ethnic-group.json",
   ]));
   // The 32 Scottish pages, the 11 Northern Irish pages and the 43 pyramids share their code,
@@ -218,6 +245,7 @@ export const GET: APIRoute = async () => {
   for (const path of paths) {
     const date = path in hubDate ? hubDate[path]
       : (UK_PYRAMID_PAGE_PATHS as readonly string[]).includes(path) ? ukPyramidDate
+      : nationProjectionPaths.has(path) ? nationProjectionDate
       : ukCouncilRecord.has(path) ? ukCouncilRecord.get(path)!
       : onsChangeSet.has(path) ? onsChangeDate
       : publisherChangeSet.has(path) ? publisherChangeDate
@@ -234,6 +262,7 @@ export const GET: APIRoute = async () => {
       : (COUNCIL_LIST_PATHS as readonly string[]).includes(path) ? councilListDate
       : /^\/places\/[^/]+\/$/.test(path) ? placeDate
       : niPconPaths.has(path) ? niPconDate
+      : movedPconPaths.has(path) ? movedPconDate
       : /^\/constituencies\/[^/]+\/$/.test(path) ? pconDate
       : staticDate(path);
     if (date) lastmod.set(path, date);
