@@ -116,7 +116,8 @@ export function makeFixture(name, live = read(`src/data/live/${FIXTURE_FILES.pub
 
   // England and Wales: the live records, with the stops of this release and an invented second figure.
   const published = { fixture: MARKER, ...structuredClone(live) };
-  published.modelVersion = "8.2";
+  // The version stays the live file's: its records are that run's, and pages check it.
+  const { modelVersion } = published;
   const yearBasis = Object.fromEntries(YEARS.map((y, i) => [y, ["tested", "carried-on"][i] ?? "illustration"]));
   published.yearBasis = yearBasis;
   published.withholding = { ...published.withholding, limits: { source: "scripts/model/lib/horizon-design.mjs", span: SPAN, starts: [...STARTS], byGroup: structuredClone(LIMITS) } };
@@ -221,7 +222,7 @@ export function makeFixture(name, live = read(`src/data/live/${FIXTURE_FILES.pub
   const benchmark = () => record("src/data/live/out-of-sample-validation.json", "benchmark", "the back-test of England and Wales");
   const ew = Object.keys(published.areas);
   const uk = {
-    fixture: MARKER, schema: "ukd-uk-projections/1", status: "published", modelVersion: "8.2", lastUpdated: live.lastUpdated,
+    fixture: MARKER, schema: "ukd-uk-projections/1", status: "published", modelVersion, lastUpdated: live.lastUpdated,
     yearBasis: { ...yearBasis }, rules: { published: "same-rate", second: "same-number" },
     nations: {
       E92000001: { status: "shown", backTest: benchmark(), areasTested: ew.filter((c) => c.startsWith("E")).length },
@@ -231,7 +232,7 @@ export function makeFixture(name, live = read(`src/data/live/${FIXTURE_FILES.pub
     },
     areas, totals, weights,
   };
-  const second = { fixture: MARKER, schema: "ukd-projections-second/1", status: "published", modelVersion: "8.2", lastUpdated: live.lastUpdated, rule: "same-number", areas: secondAreas };
+  const second = { fixture: MARKER, schema: "ukd-projections-second/1", status: "published", modelVersion, lastUpdated: live.lastUpdated, rule: "same-number", areas: secondAreas };
   return { published, second, uk };
 }
 

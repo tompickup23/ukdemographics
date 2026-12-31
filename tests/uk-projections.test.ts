@@ -175,7 +175,7 @@ describe("the check refuses", () => {
   it.each<[string, (f: any) => void, RegExp]>([
     ["one file published without the other", (f) => { f.second.status = "awaiting"; }, /files disagree/],
     ["an awaiting file with a record", (f) => { f.uk.status = f.second.status = "awaiting"; }, /awaiting holds areas/],
-    ["two model versions", (f) => { f.second.modelVersion = "8.1"; }, /one model version/],
+    ["two model versions", (f) => { f.second.modelVersion = "another"; }, /one model version/],
     ["a year the list does not name", (f) => { const p = f.uk.areas[council].published.projections; p["2091"] = p["2031"]; }, /yearBasis does not name/],
     ["a later year missing from one area", (f) => { f.uk.yearBasis["2071"] = f.published.yearBasis["2071"] = "illustration"; }, /2071: no shares/],
     ["a later year called tested", (f) => { f.uk.yearBasis["2051"] = "tested"; }, /2051 is not illustration/],
