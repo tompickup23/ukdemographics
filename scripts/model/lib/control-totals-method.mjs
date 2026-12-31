@@ -79,9 +79,11 @@ export function applyRatios(base, ratios, years) {
 export function rescaleToNational(areas, targets, years) {
   const codes = Object.keys(areas);
   let emptyCells = 0;
+  const factors = Object.fromEntries(SEXES.map((s) => [s, {}]));
   for (const s of SEXES) {
     for (const y of years) {
       const target = targets[s][y];
+      factors[s][y] = Array(91).fill(null);
       if (!target) throw new Error(`rescale: national target missing for ${s} ${y}`);
       for (let x = 0; x < 91; x++) {
         let sum = 0;
@@ -90,12 +92,19 @@ export function rescaleToNational(areas, targets, years) {
           emptyCells += 1;
           continue;
         }
-        const f = target[x] / sum;
+        const f = (factors[s][y][x] = target[x] / sum);
         for (const c of codes) areas[c][s][y][x] *= f;
       }
     }
   }
-  return { emptyCells };
+  return { emptyCells, factors };
+}
+
+/** The largest and the smallest factor of one year, as a sentence part. */
+export function factorNote(factors, year) {
+  const cells = SEXES.flatMap((s) => factors[s][year].flatMap((f, x) => (f === null ? [] : [{ f, who: `${s === "M" ? "men" : "women"} aged ${x}${x === 90 ? " and over" : ""}` }]))).sort((a, b) => a.f - b.f);
+  const low = cells[0], high = cells.at(-1);
+  return `at mid-${year} this multiplies ${high.who} by ${high.f.toFixed(2)} and ${low.who} by ${low.f.toFixed(2)}, with no limit on the factor`;
 }
 
 /** Sum predecessor areas into successors; predecessors are removed. */

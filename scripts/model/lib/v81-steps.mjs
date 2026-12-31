@@ -16,6 +16,7 @@
  *   writes    files written (hashed into the run record after it)
  *   stdout    a file the step's standard output is written to, if any
  */
+import { projectionYears } from "./projection-years.mjs";
 import path from "node:path";
 import { loadManifest } from "./inputs.mjs";
 import { declaredSchoolCensus } from "./school-census.mjs";
@@ -249,7 +250,7 @@ export function v81Steps({ outDir = "data/model/v81", withStochastic = false, si
 }
 
 /** The projected years the stochastic run simulates (2021 is the base, not simulated). */
-export const ZERO_NOISE_YEARS = Object.freeze(["2031", "2041", "2051", "2061"]);
+export const ZERO_NOISE_YEARS = Object.freeze(projectionYears().map(String));
 
 /**
  * Every count of the noise-free simulation equals the forward model's, as in

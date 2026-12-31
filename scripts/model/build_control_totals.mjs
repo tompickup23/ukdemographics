@@ -40,7 +40,8 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { listZip, readMye2, readMyeb1, readNppPopulation, readSnppSexCsv, readWelshProjections, read3596, unzipMember } from "./lib/control-totals-sources.mjs";
-import { aggregateSuccessors, applyRatios, extendRatios, growthRatios, range, rescaleToNational, zeros } from "./lib/control-totals-method.mjs";
+import { LAST_YEAR } from "./lib/projection-years.mjs";
+import { aggregateSuccessors, applyRatios, extendRatios, growthRatios, range, factorNote, rescaleToNational, zeros } from "./lib/control-totals-method.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => {
@@ -61,7 +62,7 @@ const PATHS = {
 const OUT = path.resolve(flag("out", "data/model/control_totals_v81.json"));
 const OUT_3596 = path.resolve(flag("out-3596", "data/model/control_totals_3596.json"));
 const SKIP_3596 = args.includes("--skip-3596");
-const TO = Number(flag("to", 2061));
+const TO = Number(flag("to", LAST_YEAR));
 const ENGLAND_CONTROL = flag("england-control", "npp-level");
 if (!["npp-level", "npp-change"].includes(ENGLAND_CONTROL)) throw new Error("--england-control: npp-level or npp-change");
 const WALES_CONTROL = flag("wales-control", "none");
@@ -205,6 +206,7 @@ function englandBlock() {
   return areas;
 }
 
+let welshFactors = null;
 function walesBlock() {
   const areas = {};
   for (const code of welsh) {
@@ -213,7 +215,11 @@ function walesBlock() {
     if (!w) throw new Error(`${code} (${est.name}) is missing from the Welsh Government file`);
     areas[code] = { M: anchored(est.M[ANCHOR], w.M, wgLastYear), F: anchored(est.F[ANCHOR], w.F, wgLastYear) };
   }
-  if (nppWales) counts.rescaleEmptyCells += rescaleToNational(areas, nationalTargets(welsh, nppWales, WALES_CONTROL), projYears).emptyCells;
+  if (nppWales) {
+    const made = rescaleToNational(areas, nationalTargets(welsh, nppWales, WALES_CONTROL), projYears);
+    counts.rescaleEmptyCells += made.emptyCells;
+    welshFactors = made.factors;
+  }
   return areas;
 }
 
@@ -256,7 +262,7 @@ const meta = {
           : `mid-2025 moved by each authority's SNPP growth, then scaled so England equals mid-2025 England moved by the NPP's own change since 2025, by age and sex`,
     },
     { years: `2026 to ${TO}`, areas: "Wales", source: "mid-2025 moved by the Welsh Government 2022-based principal projection's growth by age and sex for each authority; " + (nppWales
-      ? `then scaled so Wales equals ${WALES_CONTROL === "npp-level" ? "the ONS 2024-based NPP for Wales (principal)" : "mid-2025 Wales moved by the ONS 2024-based NPP's own change since 2025"}, by age and sex`
+      ? `then scaled so Wales equals ${WALES_CONTROL === "npp-level" ? "the ONS 2024-based NPP for Wales (principal)" : "mid-2025 Wales moved by the ONS 2024-based NPP's own change since 2025"}, by age and sex; ${factorNote(welshFactors, TO)}`
       : "no national rescale") },
   ],
   assumptions: [assumption("the SNPP", snppLastYear), assumption("the Welsh Government projection", wgLastYear)],
@@ -264,7 +270,7 @@ const meta = {
   sources,
   counts,
 };
-const doc = assemble({ ...eng, ...wal }, `UKD v8.1 control totals (${ENGLAND_CONTROL})`, meta);
+const doc = assemble({ ...eng, ...wal }, `UKD ${nppWales ? "v8.2" : "v8.1"} control totals (${ENGLAND_CONTROL}${nppWales ? ", Wales held to ONS too" : ""})`, meta);
 mkdirSync(path.dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify(doc));
 console.log(`Written ${OUT} (${Object.keys(doc.areas).length} areas, ${ALL_YEARS[0]} to ${TO})`);

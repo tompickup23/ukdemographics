@@ -6,19 +6,20 @@
  *   node scripts/model/run_v81.mjs --nation northern-ireland              # forecast
  *   node scripts/model/run_v81.mjs --nation northern-ireland --back-test  # the one scored back-test
  *   node scripts/model/run_v81.mjs --nation northern-ireland --horizon-check  # read the forecast already made and say which years the proposed rule would withhold
- *       [--national-control from-2026|after-2047] [--inputs <folder>] [--out-dir <folder>]
+ *       [--national-control from-2026|after-2047] [--national-totals <file>] [--inputs <folder>] [--out-dir <folder>]
  *
  * Scotland is run on its councils. Northern Ireland is run as one area, with no
- * districts, and its scored run is locked until docs/model/NI_NATIONAL_PROPOSAL.md
- * is marked as approved. Scotland's is locked until docs/model/SCOTLAND_PRE_RUN_CHECKLIST.md
- * is marked as complete, and is then made once, from committed code, in one place.
+ * districts. Each has had its one scored back-test, on 31 December 2026: the results are
+ * docs/model/SCOTLAND_BACKTEST_RESULT.md and docs/model/NI_BACKTEST_RESULT.md, and neither
+ * is made again. The locks that guarded them stay (docs/model/NI_NATIONAL_PROPOSAL.md and
+ * docs/model/SCOTLAND_PRE_RUN_CHECKLIST.md).
  * A group under 1,000 people in an area at the latest census
  * gets no figure there (lib/figure-floor.mjs).
  *
  * --movement and --births (docs/model/GROWTH_STUDY_PLAN.md) run a forecast under
- * another growth rule, for research. They are refused for a back-test, because a
- * nation has one scored run on the published rules, and for Scotland, where no
- * forecast is to be seen yet. The file is named after the rule.
+ * another growth rule: the second figure of the UK release, or research. They are refused
+ * for a back-test, because a nation has one scored run on the published rules, and for
+ * Scotland, whose forecasts wait for the owner's decision. The file is named after the rule.
  *
  * --comparisons (Scotland only) makes the two labelled comparisons that go beside the
  * scored run: GM, and a model with nothing fitted. With --back-test they are made after
@@ -35,8 +36,8 @@
  * Input files: docs/model/UK_NATION_INPUT_CONTRACT.md. The ratio settings are the
  * published ones and cannot be changed here. Everything is written to
  * data/model/nations/<id>/ (git-ignored); nothing is written under src/. A
- * forecast is a candidate and is not for publication: a nation needs its
- * back-test first (docs/model/UK_BACKTEST_CRITERIA.md).
+ * forecast is a candidate: only scripts/model/publish_uk.mjs publishes one, after its own
+ * checks (docs/model/UK_RELEASE_CONTRACT.md, section 4).
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, linkSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
@@ -53,6 +54,7 @@ import { nextVersion, reportNextVersion } from "./lib/next-version-rule.mjs";
 import { asOneArea, assertSound, backTest, controlAsOneArea, controlReader, forecast, forecastBase, forecastFigures, nationControlTotals, personsByGroup, scotlandBackTestBase } from "./lib/nation-run.mjs";
 import { PROPOSAL, reportOneArea, requireApproved, scoreOneArea } from "./lib/one-area-score.mjs";
 import { CHECKLIST, requireChecklist, requireChecklistInputs } from "./lib/pre-run-checklist.mjs";
+import { SCOTLAND_TREATMENT } from "./lib/scotland-treatment.mjs";
 
 export const CRITERIA = "docs/model/UK_BACKTEST_CRITERIA.md";
 /** No nation is scored while the note is marked as proposed. */
@@ -65,6 +67,9 @@ export const SCOTLAND_RESULT = "docs/model/SCOTLAND_BACKTEST_RESULT.md";
 export const SCOTLAND_FORECAST_PROPOSAL = "docs/model/SCOTLAND_FORECAST_PROPOSAL.md";
 /** One status line, and it starts with the word approved. "Proposal, not approved" does not. */
 export const forecastApproved = (text) => { const s = text.match(/^\*\*Status: .*$/gm) ?? []; return s.length === 1 && /^\*\*Status: approved\b/i.test(s[0]); };
+
+/** On every forecast made here. */
+const CANDIDATE = "A candidate. It is published only by scripts/model/publish_uk.mjs, on the owner's yes.";
 
 /** Which version of Scotland's 2021 mix decides. The plain one is printed beside it (docs/model/SCOTLAND_PRE_RUN_CHECKLIST.md). */
 export const SCORED_ON = "corrected";
@@ -88,7 +93,7 @@ const byBroad = (counts, groups) => {
 const pooledCells = (groups) => byBroad(Object.fromEntries(groups.map((g) => [g.code, 2 * 81])), groups);
 
 function main(argv) {
-  const value = new Set(["--nation", "--national-control", "--inputs", "--out-dir", "--movement", "--births"]), on = new Set(["--check", "--back-test", "--comparisons", "--horizon-check"]);
+  const value = new Set(["--nation", "--national-control", "--national-totals", "--inputs", "--out-dir", "--movement", "--births"]), on = new Set(["--check", "--back-test", "--comparisons", "--horizon-check"]);
   const opt = {};
   for (let i = 0; i < argv.length; i++) {
     if (on.has(argv[i])) opt[argv[i]] = true;
@@ -104,6 +109,7 @@ function main(argv) {
   }
   if (opt["--comparisons"] && (id !== "scotland" || opt["--check"] || opt["--horizon-check"])) throw new Error("--comparisons goes with Scotland's back-test only");
   const scoring = opt["--back-test"] || opt["--comparisons"];
+  const nationalTotals = opt["--national-totals"] ?? NATIONAL_TOTALS;
   const root = opt["--inputs"] ?? "data/model/nations";
   const outBase = path.join(opt["--out-dir"] ?? root, id);
   if (path.resolve(outBase).startsWith(path.resolve("src") + path.sep)) throw new Error("nothing is written under src/");
@@ -142,8 +148,8 @@ function main(argv) {
     problems.push(...p.problems);
     projections = p.doc;
     if (p.doc) files.push(p.file);
-    if (existsSync(NATIONAL_TOTALS)) files.push(NATIONAL_TOTALS);
-    else problems.push(`${NATIONAL_TOTALS}: missing (node scripts/model/build_uk_national_totals.mjs)`);
+    if (existsSync(nationalTotals)) files.push(nationalTotals);
+    else problems.push(`${nationalTotals}: missing (node scripts/model/build_uk_national_totals.mjs)`);
   }
   files.push(ESTIMATES);
   console.log(`${nation.name}: ${files.length} files read, ${problems.length} problem(s)`);
@@ -221,8 +227,8 @@ function main(argv) {
   function runForecast() {
     const { docs } = stages.forecast, groupList = docs.groups.groups, groups = groupList.map((g) => g.code);
     const nationalControl = opt["--national-control"] ?? "from-2026";
-    const national = JSON.parse(readFileSync(NATIONAL_TOTALS, "utf8")).nations[nation.name];
-    const totals = nationControlTotals({ projections, estimates2025: estimatesFor(id, estimates, 2025), national, nationalControl });
+    const national = JSON.parse(readFileSync(nationalTotals, "utf8")).nations[nation.name];
+    const totals = nationControlTotals({ projections, estimates2025: estimatesFor(id, estimates, 2025), national, nationalControl, to: nation.projectionYears.at(-1) });
     if (oneArea) totals.areas = controlAsOneArea(totals.areas, whole);
     const base = forecastBase(nation, {
       prior: one(docs[2011], groups), latest: one(docs[latest], groups), groups,
@@ -232,7 +238,8 @@ function main(argv) {
     const defaults = byBroad(run.pooledDefaults, groupList);
     write(path.join(outBase, "control_totals.json"), { label: `${nation.name} control totals (${nationalControl})`, meta: { ...record, construction: "the site's own, from the publisher's council projections and ONS's national projection; neither publisher's own series" }, ...totals });
     write(path.join(outBase, "run", isPublished(variant) ? "forecast.json" : `forecast-${variant.movement}-${variant.births}.json`), {
-      ...record, ...(isPublished(variant) ? {} : { growthVariant: variant }), candidate: oneArea ? "For review only. Whether any of it is published is the owner's decision." : "Not for publication: the nation has no approved back-test.", nationalControl,
+      ...record, ...(isPublished(variant) ? {} : { growthVariant: variant }), candidate: CANDIDATE, nationalControl,
+      ...(id === "scotland" ? { proposal: { path: SCOTLAND_FORECAST_PROPOSAL, sha256: sha256(SCOTLAND_FORECAST_PROPOSAL) }, treatment: SCOTLAND_TREATMENT } : {}),
       conversion: base.nation.conversion, conversionNotes: base.notes, groups: groupList, pooledDefaults: run.pooledDefaults, capStats: run.capStats,
       figures: `A group under ${FLOOR} people in an area at the ${latest} census has no figure there and is in all_other. Each area and the nation are held to this on their own counts.`,
       ...forecastFigures({ areas: run.areas, latestCensus: one(docs[latest], groups).areas, groupList }),

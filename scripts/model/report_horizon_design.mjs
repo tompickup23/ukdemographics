@@ -120,7 +120,7 @@ export function tables(d) {
 const why = (x, y) => x.reasons.filter((r) => r.year === y).map((r) => `${NAMES[r.group]} ${f2(r.multiple)} times${r.limit === null ? " its 2021 share and 25 per cent or more (the site's rule today)" : ` in twenty years, limit ${f2(r.limit)}`}`).join("; ");
 
 export function report(d) {
-  const out = [`Dry run of ${HORIZON_DESIGN}, which is proposed and not approved.`, "Nothing is withheld and no file is written. Working figures, not for publication."];
+  const out = [`Dry run of ${HORIZON_DESIGN}, approved on 31 December 2026.`, "Nothing is withheld and no file is written. Working figures, not for publication."];
   for (const { title, lines } of Object.values(tables(d))) out.push("", title, "", ...lines);
   out.push("", `* fewer than 20 councils of the group: all five groups together. Second figure inside the published range: ${d.inRange[2031]} of 1908 in 2031, ${d.inRange[2041]} of 1908 in 2041.`);
   out.push(`Growth since 2021 held to twenty years' growth, however long: ${d.strictly.published} councils on the published rule, ${d.strictly.second} on the second, Northern Ireland's second rule ${d.strictly.niSecond ? "over" : "within"}.`);

@@ -56,6 +56,8 @@ describe.skipIf(!HELD.every((f) => existsSync(f)))("--wales-control on the held 
     expect(worst).toBeLessThan(0.05); // 22 figures, each rounded to a thousandth
     expect(only(level, "E") === only(usual, "E")).toBe(true);
     expect(level.meta.walesControl).toBe("npp-level");
+    expect(level.label).toBe("UKD v8.2 control totals (npp-level, Wales held to ONS too)");
+    expect(level.meta.yearSources.at(-1).source).toMatch(/at mid-2061 this multiplies women aged 72 by 2\.63 and women aged 83 by 0\.56, with no limit on the factor$/);
     expect(level.meta.sources.some((x) => x.file === NPP)).toBe(true);
   });
 }, 120_000);
