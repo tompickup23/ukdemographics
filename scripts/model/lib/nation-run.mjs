@@ -175,18 +175,27 @@ export function peopleFrom(predictedShares, actual) {
  * @param {"age-sex"|"none"} p.capMode
  * @param {object} [p.startTotals]  2001 persons by council and group, where start is the whole nation
  * @param {object} [p.variant]  a growth variant, for the check that this path and
- *   validate_out_of_sample.mjs agree. run_nation.mjs never passes one: a nation is scored on the published rules only.
+ *   validate_out_of_sample.mjs agree, and for the labelled comparison beside Scotland's scored run.
+ *   The scored run itself never has one: a nation is scored on the published rules only.
+ * @param {boolean} [p.unfitted]  every cohort ratio 1.0, with births and the cap as published. A comparison, never the scored run.
  */
-export function backTest({ nation, start, wholeNation = false, startTotals, base, actual, groupList, settings, capMode, variant = PUBLISHED }) {
+export function backTest({ nation, start, wholeNation = false, startTotals, base, actual, groupList, settings, capMode, variant = PUBLISHED, unfitted = false }) {
   const bt = backTestNation(nation);
   const groups = groupList.map((g) => g.code), codes = Object.keys(base).sort();
   if (wholeNation && variant !== PUBLISHED) throw new Error("a growth variant needs the start population on councils");
+  if (unfitted && variant !== PUBLISHED) throw new Error("the unfitted model has no growth variant");
   const fit = wholeNation
     ? nationalRatios({ wholeStart: start, base, groups, settings, nation: bt })
     : computeRatios({ areas: base }, asPop2011(start, AGES), codes, groups, settings, bt);
+  if (unfitted) {
+    for (const k of fit.ccrs.keys()) fit.ccrs.set(k, 1);
+    fit.pooledDefaults = Object.fromEntries(groups.map((g) => [g, fit.ccrs.size / codes.length / groups.length])); // every cell
+  }
+  const mixed = groupList.filter((g) => g.broad === "mixed").map((g) => g.code);
+  const mixedChildren = (areaOf) => mixed.reduce((t, g) => t + SEXES.reduce((u, s) => { for (let a = 0; a < bt.step; a++) u += areaOf[g][s][a]; return u; }, 0), 0);
   const persons = Object.fromEntries(codes.map((c) => [c, Object.fromEntries(SEXES.map((s) => [s, { 2021: AGES.map((a) => groups.reduce((t, g) => t + (actual[c][g]?.[s]?.[a] || 0), 0)) }]))]));
   const capStats = newCapStats();
-  const ctx = { base2021: { areas: base }, groups, ages: AGES, ccrs: fit.ccrs, cwrs: fit.cwrs, control: capMode === "none" ? null : controlReader(persons), capMode: "age-sex", capStats, nation: bt, growth: variant === PUBLISHED ? null : growthFor(variant, { base, prior: asPop2011(start, AGES), codes, groupList, ccrs: fit.ccrs, nation: bt }) };
+  const ctx = { base2021: { areas: base }, groups, ages: AGES, ccrs: fit.ccrs, cwrs: fit.cwrs, control: capMode === "none" ? null : controlReader(persons), capMode: "age-sex", capStats, children: true, nation: bt, growth: variant === PUBLISHED ? null : growthFor(variant, { base, prior: asPop2011(start, AGES), codes, groupList, ccrs: fit.ccrs, nation: bt }) };
   const areas = codes.map((code) => {
     const out = projectArea(code, ctx)[2021];
     const predicted = sharesOf(out.eth, groupList), seen = sharesOf(totalsOf(actual[code], groupList), groupList);
@@ -198,6 +207,7 @@ export function backTest({ nation, start, wholeNation = false, startTotals, base
       row.error[g] = r2(predicted[g] - row.actual[g]);
     }
     row.people = peopleFrom(predicted, addUp(totalsOf(actual[code], groupList), groupList, "broad"));
+    if (mixed.length) row.mixedChildren = { counted2011: mixedChildren(base[code]), projected2021: mixed.reduce((t, g) => t + out.children[g], 0), counted2021: mixedChildren(actual[code]) };
     return row;
   });
   return { capMode, ratioBasis: wholeNation ? "nation" : "councils", settings, pooledDefaults: fit.pooledDefaults, capStats, areas };

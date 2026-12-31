@@ -42,7 +42,7 @@ const everyYear = (code) => ({ 2001: [code], 2011: [code], 2022: [code] });
 const ALL_BLACK = ["AFR", "OAF", "CAR", "BLK", "OCB"];
 const BLACK_NOTE = "NRS advises adding up all African, Caribbean and Black categories to compare 2011 with 2022, because the boxes on the form changed.";
 
-/** PROPOSED for the back-test: the finest groups 2001, 2011 and 2022 all have. members are category codes of TABLES. */
+/** For the back-test, accepted 31 December 2026 (docs/model/SCOTLAND_PRE_RUN_CHECKLIST.md): the finest groups 2001, 2011 and 2022 all have. members are category codes of TABLES. */
 export const BACKTEST_GROUPS = Object.freeze([
   G("WSC", "White Scottish", "white_british", "white", everyYear("WSC")),
   G("WOB", "Other White British", "white_british", "white", everyYear("WOB")),
@@ -61,7 +61,7 @@ export const BACKTEST_GROUPS = Object.freeze([
   G("OTH", "Other, with Arab", "other", "other", { 2001: ["OTH"], 2011: ["OTH", "ARB"], 2022: ["OTH", "ARB"] }, "2001 has no Arab category."),
 ]);
 
-/** PROPOSED for the forecast: the finest groups 2011 and 2022 both have. */
+/** For the forecast, accepted with it: the finest groups 2011 and 2022 both have. */
 export const FORECAST_GROUPS = Object.freeze(BACKTEST_GROUPS.flatMap((g) => {
   const later = ({ 2011: a, 2022: b }) => ({ 2011: a, 2022: b });
   if (g.code === "WOT") return [
@@ -82,7 +82,7 @@ export function groupsFile(groups, years) {
   const latest = TABLES[GROUP_TABLE[years.at(-1)]];
   return {
     nation: "scotland",
-    status: "Proposed by the input build. The merged list is for the manager session to accept before any run.",
+    status: "Accepted by the manager session on the owner's delegation, 31 December 2026 (docs/model/SCOTLAND_PRE_RUN_CHECKLIST.md).",
     source: { publisher: latest.publisher, title: latest.title, table: latest.table, edition: latest.edition },
     groups: groups.map(({ code, label, broad, uk, members, note }) => ({
       code, label, broad, uk,

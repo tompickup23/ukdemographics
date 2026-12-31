@@ -155,9 +155,14 @@ const ALLOWS = {
   "not tested": { 32: "Nothing: the nation is not tested, so it is not published.", 11: "Nothing: the nation is not tested, so it is not published." },
 };
 
-/** The result as text: every group, every test, the pooled defaults and what it allows. */
-export function reportScore(score, title) {
-  const n2 = (v) => v.toFixed(2), mark = (t) => (t.pass === null ? "not known" : t.pass ? "pass" : "FAIL");
+/**
+ * The result as text: every group, every test, the pooled defaults and what it allows.
+ * With { comparison: true } the same scores are printed for a model that is not being
+ * tested: against the same limits, with no pass or fail and nothing allowed.
+ */
+export function reportScore(score, title, { comparison = false } = {}) {
+  const [yes, no] = comparison ? ["within", "not within"] : ["pass", "FAIL"];
+  const n2 = (v) => v.toFixed(2), mark = (t) => (t.pass === null ? "not known" : t.pass ? yes : no);
   const lines = [title, `${score.councils} councils. Limits from docs/model/UK_BACKTEST_CRITERIA.md.`];
   for (const [g, r] of Object.entries(score.groups)) {
     lines.push("", LABELS[g]);
@@ -180,6 +185,7 @@ export function reportScore(score, title) {
   for (const [v, f] of Object.entries(score.figures ?? {})) {
     lines.push("", `All other groups (under ${FLOOR.toLocaleString("en-GB")} people at the latest census)${Object.keys(score.figures).length > 1 ? `, ${v}` : ""}: in ${f.allOther.councils} of ${score.councils} councils${f.allOther.councils ? `, miss ${n2(f.allOther.miss)}, lean ${n2(f.allOther.lean)}` : ""} (not a test)`);
   }
+  if (comparison) return [...lines, "", "A comparison and not a test. It does not change the result of the scored run, whatever it shows."].join("\n");
   lines.push("", `Result: ${score.outcome}`, ...score.why);
   if (ALLOWS[score.outcome][score.councils]) lines.push(`What it allows: ${ALLOWS[score.outcome][score.councils]}`);
   return lines.join("\n");

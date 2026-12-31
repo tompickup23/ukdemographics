@@ -44,7 +44,7 @@ describe("the record of the six downloads", () => {
   });
 });
 
-describe("the proposed merged groups", () => {
+describe("the merged groups", () => {
   it.each([["back-test", BACKTEST_GROUPS, [2001, 2011, 2022], 12], ["forecast", FORECAST_GROUPS, [2011, 2022], 14]])("%s: every printed category is in one group and the runner accepts the list", (stage, groups, years, n) => {
     expect(groups).toHaveLength(n);
     for (const y of years) checkMembers(groups, y);

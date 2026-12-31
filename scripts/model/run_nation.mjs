@@ -11,13 +11,21 @@
  * Scotland is run on its councils. Northern Ireland is run as one area, with no
  * districts, and its scored run is locked until docs/model/NI_NATIONAL_PROPOSAL.md
  * is marked as approved. Scotland's is locked until docs/model/SCOTLAND_PRE_RUN_CHECKLIST.md
- * is marked as complete. A group under 1,000 people in an area at the latest census
+ * is marked as complete, and is then made once, from committed code, in one place.
+ * A group under 1,000 people in an area at the latest census
  * gets no figure there (lib/figure-floor.mjs).
  *
  * --movement and --births (docs/model/GROWTH_STUDY_PLAN.md) run a forecast under
  * another growth rule, for research. They are refused for a back-test, because a
  * nation has one scored run on the published rules, and for Scotland, where no
  * forecast is to be seen yet. The file is named after the rule.
+ *
+ * --comparisons (Scotland only) makes the two labelled comparisons that go beside the
+ * scored run: GM, and a model with nothing fitted. With --back-test they are made after
+ * the scored run has been written; alone, they need that run to be there. They have
+ * files of their own, and the scored files are only read. No other variant can be run.
+ *
+ *   node scripts/model/run_v81.mjs --nation scotland --back-test --comparisons
  *
  * Input files: docs/model/UK_NATION_INPUT_CONTRACT.md. The ratio settings are the
  * published ones and cannot be changed here. Everything is written to
@@ -32,10 +40,11 @@ import { fileURLToPath } from "node:url";
 import { reportScore, scoreBackTest } from "./lib/backtest-score.mjs";
 import { FLOOR } from "./lib/figure-floor.mjs";
 import { horizonOfForecast, reportHorizon } from "./lib/horizon-rule.mjs";
-import { growthVariant, isPublished } from "./lib/growth-variants.mjs";
+import { growthVariant, isPublished, VARIANTS } from "./lib/growth-variants.mjs";
 import { ratioSettings } from "./lib/hp-core.mjs";
 import { nationConfig } from "./lib/nation-config.mjs";
 import { ESTIMATES, NATIONAL_TOTALS, estimatesFor, nationInfo, nationPaths, readProjections, readStage, sha256 } from "./lib/nation-inputs.mjs";
+import { nextVersion, reportNextVersion } from "./lib/next-version-rule.mjs";
 import { asOneArea, backTest, controlAsOneArea, controlReader, forecast, forecastBase, forecastFigures, nationControlTotals, personsByGroup, scotlandBackTestBase } from "./lib/nation-run.mjs";
 import { PROPOSAL, reportOneArea, requireApproved, scoreOneArea } from "./lib/one-area-score.mjs";
 import { CHECKLIST, requireChecklist, requireChecklistInputs } from "./lib/pre-run-checklist.mjs";
@@ -43,6 +52,15 @@ import { CHECKLIST, requireChecklist, requireChecklistInputs } from "./lib/pre-r
 export const CRITERIA = "docs/model/UK_BACKTEST_CRITERIA.md";
 /** No nation is scored while the note is marked as proposed. */
 export const criteriaApproved = (text) => !/\*\*Status: proposed, not approved/.test(text);
+
+/** The result note. Once it is written, the scored run has been made, whatever is on this disk. */
+export const SCOTLAND_RESULT = "docs/model/SCOTLAND_BACKTEST_RESULT.md";
+
+/** The only two models run beside Scotland's scored run (docs/model/SCOTLAND_PRE_RUN_CHECKLIST.md). */
+export const COMPARISONS = Object.freeze({
+  gm: Object.freeze({ label: "GM: cohorts that grew gain the same number of people, and Mixed births come from a rate shared across Asian, Black, Mixed and Other women", how: Object.freeze({ variant: VARIANTS.GM }) }),
+  unfitted: Object.freeze({ label: "Nothing fitted: every cohort ratio is 1.0, with births and the cap as published", how: Object.freeze({ unfitted: true }) }),
+});
 
 /** Published settings only (rule 1), whatever the environment says. */
 export const PUBLISHED_SETTINGS = ratioSettings({ CCR_SHRINKAGE: "1", CCR_SHRINK_K: "25" });
@@ -57,7 +75,7 @@ const byBroad = (counts, groups) => {
 const pooledCells = (groups) => byBroad(Object.fromEntries(groups.map((g) => [g.code, 2 * 81])), groups);
 
 function main(argv) {
-  const value = new Set(["--nation", "--national-control", "--inputs", "--out-dir", "--movement", "--births"]), on = new Set(["--check", "--back-test", "--horizon-check"]);
+  const value = new Set(["--nation", "--national-control", "--inputs", "--out-dir", "--movement", "--births"]), on = new Set(["--check", "--back-test", "--comparisons", "--horizon-check"]);
   const opt = {};
   for (let i = 0; i < argv.length; i++) {
     if (on.has(argv[i])) opt[argv[i]] = true;
@@ -68,9 +86,11 @@ function main(argv) {
   const oneArea = nation.unit === "nation";
   const variant = growthVariant({ movement: opt["--movement"], births: opt["--births"] });
   if (!isPublished(variant)) {
-    if (opt["--back-test"] || opt["--check"] || opt["--horizon-check"]) throw new Error("--movement and --births go with a forecast only: a nation is scored once, on the published rules");
+    if (opt["--back-test"] || opt["--comparisons"] || opt["--check"] || opt["--horizon-check"]) throw new Error("--movement and --births go with a forecast only: a nation is scored once, on the published rules");
     if (id !== "northern-ireland") throw new Error(`--movement and --births are not run for ${nation.name} (docs/model/GROWTH_STUDY_PLAN.md)`);
   }
+  if (opt["--comparisons"] && (id !== "scotland" || opt["--check"] || opt["--horizon-check"])) throw new Error("--comparisons goes with Scotland's back-test only");
+  const scoring = opt["--back-test"] || opt["--comparisons"];
   const root = opt["--inputs"] ?? "data/model/nations";
   const outBase = path.join(opt["--out-dir"] ?? root, id);
   if (path.resolve(outBase).startsWith(path.resolve("src") + path.sep)) throw new Error("nothing is written under src/");
@@ -84,10 +104,14 @@ function main(argv) {
     return 0;
   }
   // Before any file is read, so that nothing about Scotland's past is worked out while the list is open.
-  const checklist = opt["--back-test"] && id === "scotland" ? (existsSync(CHECKLIST) ? readFileSync(CHECKLIST, "utf8") : "") : null;
-  if (checklist !== null) requireChecklist(checklist);
+  const checklist = scoring && id === "scotland" ? (existsSync(CHECKLIST) ? readFileSync(CHECKLIST, "utf8") : "") : null;
+  if (checklist !== null) {
+    requireChecklist(checklist);
+    if (opt["--inputs"] || opt["--out-dir"]) throw new Error("Scotland's scored run is made once and kept in one place: --inputs and --out-dir are refused");
+    if (opt["--back-test"] && existsSync(SCOTLAND_RESULT)) throw new Error(`${SCOTLAND_RESULT} is there already. Scotland has had its one scored run.`);
+  }
   const estimates = JSON.parse(readFileSync(ESTIMATES, "utf8"));
-  const wanted = opt["--check"] ? ["forecast", "backtest"] : [opt["--back-test"] ? "backtest" : "forecast"];
+  const wanted = opt["--check"] ? ["forecast", "backtest"] : [scoring ? "backtest" : "forecast"];
 
   const problems = [], stages = {};
   for (const s of wanted) {
@@ -123,6 +147,7 @@ function main(argv) {
     settings: PUBLISHED_SETTINGS,
     inputs: files.map((f) => ({ path: f, sha256: sha256(f) })),
   };
+  if (checklist !== null && record.workingTreeChanged) throw new Error("Scotland's scored run is made from committed code: there are uncommitted changes");
   const write = (file, doc) => {
     if (existsSync(file) && lstatSync(file).isSymbolicLink()) throw new Error(`refusing to write through a symlink: ${file}`);
     mkdirSync(path.dirname(file), { recursive: true });
@@ -131,7 +156,16 @@ function main(argv) {
   };
   /** A census as the runner uses it: on its councils, or added into the one area. */
   const one = (doc, groups) => (oneArea && doc.coverage !== "nation" ? { ...doc, areas: asOneArea(doc.areas, groups, whole) } : doc);
-  return !opt["--back-test"] ? runForecast() : oneArea ? runOneAreaBackTest() : runBackTest();
+  if (!scoring) return runForecast();
+  if (oneArea) return runOneAreaBackTest();
+  if (!criteriaApproved(readFileSync(CRITERIA, "utf8"))) throw new Error(`${CRITERIA} is still marked as proposed. The limits have to be approved before a nation is scored.`);
+  const scoredFile = path.join(outBase, "run", "back-test.json"), comparisonFile = (k) => path.join(outBase, "run", `comparison-${k}.json`);
+  if (opt["--back-test"] && existsSync(scoredFile)) throw new Error(`${scoredFile} is there already. One scored run is kept for each nation, pass or fail.`);
+  if (opt["--comparisons"]) for (const k of Object.keys(COMPARISONS)) if (existsSync(comparisonFile(k))) throw new Error(`${comparisonFile(k)} is there already. Each comparison is run once and kept.`);
+  const councilRun = councilBackTest();
+  if (opt["--back-test"]) runBackTest(councilRun);
+  if (opt["--comparisons"]) runComparisons(councilRun);
+  return 0;
 
   function runOneAreaBackTest() {
     const { docs, files: read } = stages.backtest;
@@ -182,10 +216,8 @@ function main(argv) {
     return 0;
   }
 
-  function runBackTest() {
-    if (!criteriaApproved(readFileSync(CRITERIA, "utf8"))) throw new Error(`${CRITERIA} is still marked as proposed. The limits have to be approved before a nation is scored.`);
-    const out = path.join(outBase, "run", "back-test.json");
-    if (existsSync(out)) throw new Error(`${out} is there already. One scored run is kept for each nation, pass or fail.`);
+  /** The back-test on councils, ready to run for the scored model or a comparison. */
+  function councilBackTest() {
     const { docs, councils } = stages.backtest, groupList = docs.groups.groups, groups = groupList.map((g) => g.code);
     if (checklist !== null) requireChecklistInputs(checklist, Object.fromEntries(stages.backtest.files.map((f) => [path.relative(path.join(root, id), f), sha256(f)])));
     const wholeNation = docs[2001].coverage === "nation"; // nothing but the councils' own ratios can pass (rule 5)
@@ -199,23 +231,52 @@ function main(argv) {
       ({ start, base } = moved);
       actuals = moved.actual;
     }
-    const run = (capMode) => Object.fromEntries(Object.entries(actuals).map(([v, actual]) => [v, backTest({ nation, start, wholeNation, startTotals: docs[2001].councilTotals, base, actual, groupList, settings: PUBLISHED_SETTINGS, capMode })]));
+    const run = (capMode, how) => Object.fromEntries(Object.entries(actuals).map(([v, actual]) => [v, backTest({ nation, start, wholeNation, startTotals: docs[2001].councilTotals, base, actual, groupList, settings: PUBLISHED_SETTINGS, capMode, ...how })]));
     const score = (runs) => scoreBackTest({
       versions: Object.fromEntries(Object.entries(runs).map(([v, r]) => [v, r.areas])),
       codes: councils, pooledDefaults: byBroad(Object.values(runs)[0].pooledDefaults, groupList), pooledCells: pooledCells(groupList), pastTables: !wholeNation,
       persons: personsByGroup(docs[latest].areas, groupList),
     });
-    const capped = run("age-sex"), uncapped = run("none");
-    const scores = { capped: score(capped), uncapped: score(uncapped) };
+    /** Both cap modes, scored. With no argument it is the published model. */
+    return (how = {}) => {
+      const runs = { capped: run("age-sex", how), uncapped: run("none", how) };
+      return { scores: { capped: score(runs.capped), uncapped: score(runs.uncapped) }, runs };
+    };
+  }
+
+  function runBackTest(councilRun) {
+    const { scores, runs } = councilRun();
     const text = [
       reportScore(scores.capped, `${nation.name}, back-test, capped by age and sex to the 2021 population (the scored run, a best case)`),
       ...(id === "scotland" ? ["The 2021 mix scored against is an estimate carried back from the 2022 census, not a count."] : []),
       "", reportScore(scores.uncapped, `${nation.name}, the same run with no cap (reported beside it, not scored)`),
     ].join("\n");
-    write(out, { ...record, criteria: { path: CRITERIA, sha256: sha256(CRITERIA) }, ...(checklist !== null ? { checklist: { path: CHECKLIST, sha256: sha256(CHECKLIST) } } : {}), scores, runs: { capped, uncapped } });
+    write(scoredFile, { ...record, criteria: { path: CRITERIA, sha256: sha256(CRITERIA) }, ...(checklist !== null ? { checklist: { path: CHECKLIST, sha256: sha256(CHECKLIST) } } : {}), scores, runs });
     write(path.join(outBase, "run", "back-test.txt"), text + "\n");
     console.log(`\n${text}`);
-    return 0;
+  }
+
+  /** The two labelled comparisons. The scored record is read, never opened for writing, and checked again at the end. */
+  function runComparisons(councilRun) {
+    if (!existsSync(scoredFile)) throw new Error(`${scoredFile}: no scored run to set a comparison beside. The scored run comes first.`);
+    const before = sha256(scoredFile), scored = JSON.parse(readFileSync(scoredFile, "utf8"));
+    if (scored.commit !== record.commit || JSON.stringify(scored.inputs) !== JSON.stringify(record.inputs) || scored.checklist?.sha256 !== sha256(CHECKLIST)) throw new Error("a comparison is made from the same commit, checklist and input files as the scored run, and these are not");
+    const rows = (runs) => Object.fromEntries(Object.entries(runs.capped).map(([v, r]) => [v, r.areas]));
+    for (const [k, { label, how }] of Object.entries(COMPARISONS)) {
+      const { scores, runs } = councilRun(how);
+      // No outcome is kept: nothing here is a pass or a fail.
+      const kept = Object.fromEntries(Object.entries(scores).map(([c, s]) => [c, { councils: s.councils, groups: s.groups, figures: s.figures }]));
+      const next = k === "gm" ? nextVersion(rows(scored.runs), rows(runs)) : null;
+      const text = [
+        reportScore(scores.capped, `COMPARISON, NOT A TEST. ${nation.name}, ${label}. Capped by age and sex to the 2021 population`, { comparison: true }),
+        "", reportScore(scores.uncapped, `COMPARISON, NOT A TEST. ${nation.name}, the same with no cap`, { comparison: true }),
+        ...(next ? ["", reportNextVersion(next)] : []),
+      ].join("\n");
+      write(comparisonFile(k), { comparison: k, label, note: "A comparison and not a test. The result is the scored run's alone. In the scores, pass: true means only that a figure is within the limit.", scoredRun: { path: scoredFile, sha256: before }, ...record, checklist: { path: CHECKLIST, sha256: sha256(CHECKLIST) }, ...(next ? { nextVersion: next } : {}), scores: kept, runs });
+      write(comparisonFile(k).replace(/json$/, "txt"), text + "\n");
+      console.log(`\n${text}`);
+    }
+    if (sha256(scoredFile) !== before) throw new Error(`${scoredFile} changed while the comparisons ran`);
   }
 }
 

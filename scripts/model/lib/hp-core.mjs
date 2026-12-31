@@ -244,6 +244,7 @@ export function newCapStats() {
  *   control   a loadControlTotals() result, or null for no cap
  *   ageSex    true to keep each year's persons by sex and single year of age
  *   growth    a prepareGrowth() result, or absent for the published model
+ *   children  true to keep each projected year's children (ages below the step) by group
  * perturb (optional, the stochastic run's noise):
  *   ccr(ccr, code, eth, sex, fromAge, year) and cwr(cwr, code, eth, year), each
  *   returning the ratio to use. Without it the ratios are used as computed.
@@ -411,6 +412,7 @@ export function projectArea(code, ctx, perturb) {
       for (const s of SEXES) ageSex[s] = ages.map((a) => groups.reduce((sum, e) => sum + (newPop[e][s][a] || 0), 0));
       timeline[year].ageSex = ageSex;
     }
+    if (ctx.children) timeline[year].children = Object.fromEntries(groups.map((e) => [e, SEXES.reduce((t, s) => { for (let a = 0; a < step; a++) t += newPop[e][s][a] || 0; return t; }, 0)]));
     currentPop = newPop;
   }
   return timeline;

@@ -14,7 +14,7 @@ describe.skipIf(!haveHeld)("England and Wales through both programs", () => {
     const { start, base, actual } = load();
     const nation = { ...ENGLAND_AND_WALES, roundCells: false, zeroBirthRatioIsMissing: false };
     const script = (v) => new Promise((ok, no) => execFile(process.execPath, ["scripts/model/validate_out_of_sample.mjs", "--countries", "E,W", "--successors", "on", "--actual", HELD.base, "--cap-mode", "age-sex", "--json",
-      ...(v.movement === "ratio" ? [] : ["--ratio-mode", v.movement]), "--births", v.births], { maxBuffer: 2 ** 27 }, (e, out) => (e ? no(e) : ok(JSON.parse(out)))));
+      ...(v.movement === "ratio" ? [] : ["--ratio-mode", v.movement]), "--births", v.births, "--growth-detail"], { maxBuffer: 2 ** 27 }, (e, out) => (e ? no(e) : ok(JSON.parse(out)))));
     const names = Object.keys(VARIANTS).filter((k) => k !== "RO");
     const written = await Promise.all(names.map((k) => script(VARIANTS[k])));
     names.forEach((k, i) => {
@@ -22,6 +22,8 @@ describe.skipIf(!haveHeld)("England and Wales through both programs", () => {
       const by = new Map(written[i].areas.map((r) => [r.code, r]));
       expect(run.areas).toHaveLength(318);
       expect(Math.max(...run.areas.flatMap((r) => Object.keys(r.error).map((g) => Math.abs(r.error[g] - by.get(r.code).error[g])))), k).toBeLessThan(0.0101); // both are rounded to 0.01
+      // The Mixed children aged 0 to 9 that the rule for the next model version reads (next-version-rule.mjs).
+      for (const key of ["counted2011", "projected2021", "counted2021"]) expect(Math.max(...run.areas.map((r) => Math.abs(r.mixedChildren[key] - by.get(r.code).growth.mixedChildren[key]))), `${k} ${key}`).toBeLessThan(0.01);
     });
   }, 600_000);
 });
