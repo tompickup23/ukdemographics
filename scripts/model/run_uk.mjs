@@ -30,7 +30,6 @@ import { zeroNoiseMismatches } from "./lib/v81-steps.mjs";
 
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 
-/** Steps that would write where no step may, as sentences. */
 /** Records left by a run whose steps were numbered another way. They would speak for this one. */
 export const staleRecords = (names, steps) => {
   const now = new Set(steps.map((s, n) => recordName(n, s)));
@@ -38,6 +37,7 @@ export const staleRecords = (names, steps) => {
 };
 const recordName = (n, s) => `${String(n + 1).padStart(2, "0")}-${s.id}.run.json`;
 
+/** Steps that would write where no step may, as sentences. */
 export function badWrites(steps, root = process.cwd()) {
   const banned = ["src", "docs"].map((d) => path.resolve(root, d) + path.sep);
   return steps.flatMap((s) => s.writes.flatMap((w) => {
