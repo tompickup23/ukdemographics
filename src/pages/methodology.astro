@@ -1,10 +1,11 @@
 ---
 import MethodologyV81 from "../components/methodology/MethodologyV81.astro";
 import { v81Evidence } from "../lib/model-evidence";
+import { ukReleaseOn } from "../components/methodology/uk-evidence";
 
 // The model figures this page quotes, read and checked from the files that hold them
 // (src/lib/model-evidence.ts).
 const evidence = v81Evidence();
 ---
 
-<MethodologyV81 evidence={evidence} />
+<MethodologyV81 evidence={evidence} uk={ukReleaseOn()} />

@@ -5,7 +5,8 @@
  * the projection file's `methodology`, `modelVersion` and `rangesMeta`, and the
  * same-model alternatives (projection-scenarios.json).
  *
- * The build stops when the files are not v8.1 files: a model version that is not 8.1,
+ * The build stops when the files are not v8.1 files: a model version that is not 8.1 (or
+ * 8.2, the UK release, which keeps the v8.1 rule and file shape),
  * a back-test without the v8.1 breakdowns, ranges metadata that breaks the contract in
  * src/lib/projection-ranges.ts, or alternatives whose central run is not the projection.
  */
@@ -281,7 +282,7 @@ let cached: V81Evidence | undefined;
  */
 export function readEvidence(files: EvidenceFiles): V81Evidence {
   const projections = files.projections as ProjectionsHead;
-  if (!String(projections.modelVersion).startsWith("8.1")) throw new Error(`the projection file is model ${projections.modelVersion}, not 8.1`);
+  if (!/^8\.[12](?!\d)/.test(String(projections.modelVersion))) throw new Error(`the projection file is model ${projections.modelVersion}, not 8.1 or 8.2`);
   const backtest = files.backtest as PublishedBacktest;
   const errs = validatePublishedBacktest(backtest);
   if (errs.length) throw new Error(`the published back-test is not a v8.1 file:\n${errs.join("\n")}`);
