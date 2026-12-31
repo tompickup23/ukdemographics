@@ -38,6 +38,7 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { ANNUAL_CHANGE_NOTE, REPLACED, annualChangeFor } from "./annual_change.mjs";
+import { projectionYears, yearBasis, yearsIn } from "./lib/projection-years.mjs";
 import { FIVE, forecastFails, HORIZON_DESIGN, LIMITS, SPAN, STARTS, TODAY } from "./lib/horizon-design.mjs";
 
 export const FILE = "src/data/live/ethnic-projections.json";
@@ -48,7 +49,7 @@ const GROUPS_IN_RUN_TEXT = "20 ethnic groups";
 const GROUPS_HELD = "19 ethnic groups";
 
 /** What each projected year rests on (docs/model/UK_RELEASE_CONTRACT.md, section 1.2). */
-export const YEAR_BASIS = Object.freeze({ 2031: "tested", 2041: "carried-on", 2051: "illustration", 2061: "illustration" });
+export const YEAR_BASIS = Object.freeze(yearBasis(projectionYears()));
 /** From version 8.2 a file is held to the limits as well as to the 25 per cent rule. */
 export const heldToLimits = (data) => { const [major, minor] = String(data.modelVersion).split(".").map(Number); return major > 8 || (major === 8 && minor >= 2); };
 
@@ -58,8 +59,8 @@ export const heldToLimits = (data) => { const [major, minor] = String(data.model
  * @param {Record<string, number>} persons  people by group in 2021
  * @returns {{ withheldYears: number[], withheldBecause?: { firstYear: number, groups: string[], reasons: object[] } }}
  */
-export function stopped(shares, persons, where = "an area") {
-  const { from, reasons } = forecastFails(shares, persons);
+export function stopped(shares, persons, where = "an area", through = undefined) {
+  const { from, reasons } = forecastFails(shares, persons, undefined, through);
   if (from === null) return { withheldYears: [] };
   const kept = reasons.map(({ year, group, multiple, limit }) => {
     if (!Number.isFinite(multiple)) throw new Error(`${where}: ${group} starts from nought in 2021, so its growth to ${year} is not a number and cannot be written`);
@@ -67,7 +68,7 @@ export function stopped(shares, persons, where = "an area") {
   });
   const first = kept.filter((r) => r.year === from).map((r) => r.group);
   return {
-    withheldYears: Object.keys(YEAR_BASIS).map(Number).filter((y) => y >= from),
+    withheldYears: yearsIn(shares).filter((y) => y >= from),
     withheldBecause: { firstYear: from, groups: FIVE.filter((g) => first.includes(g)), reasons: kept },
   };
 }
@@ -140,10 +141,10 @@ function withholdingWithLimits(counts) {
 }
 
 /** Annotate a parsed projection file in place of a copy; returns the new object and a count by year. */
-export function annotateData(data, plaus) {
+export function annotateData(data, plaus, { through } = {}) {
   const out = strip(data);
   out.methodology = out.methodology.replaceAll(GROUPS_IN_RUN_TEXT, GROUPS_HELD);
-  if (heldToLimits(data)) return annotateWithLimits(out);
+  if (heldToLimits(data)) return annotateWithLimits(out, through);
   const counts = {};
   for (const [code, area] of Object.entries(out.areas)) {
     area.annualChangePp = annualChangeFor(area);
@@ -169,15 +170,16 @@ export function annotateData(data, plaus) {
   return { data: out, counts };
 }
 
-function annotateWithLimits(out) {
-  const counts = {};
+function annotateWithLimits(out, through) {
+  const counts = {}, all = Object.values(out.areas), years = yearsIn(all[0].projections);
+  for (const a of all) if (yearsIn(a.projections).join() !== years.join()) throw new Error(`${a.areaName}: projected for ${yearsIn(a.projections).join(", ")}, and ${all[0].areaName} for ${years.join(", ")}`);
   for (const area of Object.values(out.areas)) {
     area.annualChangePp = annualChangeFor(area);
-    Object.assign(area, stopped({ 2021: area.current.groups, ...area.projections }, area.current.groups_absolute, area.areaName));
+    Object.assign(area, stopped({ 2021: area.current.groups, ...area.projections }, area.current.groups_absolute, area.areaName, through));
     for (const y of area.withheldYears) counts[y] = (counts[y] ?? 0) + 1;
   }
   out.knownLimitations = [...(out.knownLimitations ?? []), LIMITATION_WITH_LIMITS];
-  out.yearBasis = { ...YEAR_BASIS };
+  out.yearBasis = yearBasis(years);
   out.withholding = withholdingWithLimits(counts);
   out.annualChange = ANNUAL_CHANGE_NOTE;
   return { data: out, counts };

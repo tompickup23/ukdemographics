@@ -40,6 +40,14 @@ describe.skipIf(!/^v?8\.1\b/.test(live.modelVersion))("the published figures in 
 });
 
 describe("the rule, on invented shares", () => {
+  it("refuses a year with no approved limit, and a forecast that skips a step", () => {
+    const flat = (...ys) => Object.fromEntries([2021, ...ys].map((y) => [y, { mixed: 2 }])), few = { mixed: 5000 };
+    expect(forecastFails(flat(2031, 2041, 2051, 2061), few).from).toBeNull();
+    expect(() => forecastFails(flat(2031, 2041, 2051, 2061, 2071), few)).toThrow(/no limit is approved for 2071/);
+    expect(forecastFails(flat(2031, 2041, 2051, 2061, 2071), few, LIMITS, 2071).from).toBeNull();
+    expect(() => forecastFails(flat(2031, 2051), few)).toThrow(/no 2041 share/);
+    expect(() => forecastFails(flat(), few)).toThrow(/no projected year/);
+  });
   const mixed = (...v) => Object.fromEntries(YEARS.map((y, i) => [y, { mixed: v[i] }])), people = { mixed: 5000 };
   it("holds at a limit, stops above it, and reads every twenty years from its own start", () => {
     expect(forecastFails(mixed(1, 2, 3.62, 4.9, 8), people)).toEqual({ from: null, reasons: [] }); // 2 to 4.9 is 2.45, 3.62 to 8 is 2.21

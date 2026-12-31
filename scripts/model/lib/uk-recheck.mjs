@@ -6,7 +6,7 @@
  * It imports nothing from build_uk_projections.mjs, annotate_withheld_years.mjs or
  * horizon-design.mjs, so a mistake there does not repeat itself here. The limits are passed in.
  */
-const Y = ["2031", "2041", "2051", "2061"], UK4 = ["asian", "black", "mixed", "other"], TESTED = ["white_other", ...UK4];
+const UK4 = ["asian", "black", "mixed", "other"], TESTED = ["white_other", ...UK4];
 const EW = { WBI: "white_british", WIR: "white_other", WGT: "white_other", WRO: "white_other", WHO: "white_other", IND: "asian", PAK: "asian", BAN: "asian", CHI: "asian", OAS: "asian", BAF: "black", BCA: "black", OBL: "black", MWA: "mixed", MWF: "mixed", MWC: "mixed", MOM: "mixed", ARB: "other", OOT: "other" };
 const FLOOR = 1000;
 const plus = (o, g, n) => { o[g] = (o[g] ?? 0) + n; };
@@ -39,14 +39,14 @@ function lineOf(counts, decided) {
 }
 
 /** The stopped years and reasons of one forecast. */
-function stopsOf(shares, start, limits) {
+function stopsOf(shares, start, limits, Y) {
   const why = [];
   for (const y of Y) for (const g of TESTED) {
     const now = shares[y][g], base = shares[2021][g];
     if (now === undefined) continue;
     if (now >= limits.ceilingPct && now >= limits.multiple * base) why.push({ year: +y, group: g, test: "quarter", multiple: +(now / base).toFixed(4), limit: null });
     const before = shares[+y - 20]?.[g];
-    if (y === "2031" || start[g] < FLOOR || !(before > 0)) continue;
+    if (+y === 2031 || start[g] < FLOOR || !(before > 0)) continue;
     let limit; limits.startingSharePct.forEach((s, i) => { if (before >= s) limit = limits.byGroup[g][i]; });
     if (+(now / before).toFixed(4) > limit) why.push({ year: +y, group: g, test: "counted-growth", multiple: +(now / before).toFixed(4), limit });
   }
@@ -64,10 +64,13 @@ const reasonKey = (r) => `${r.year} ${r.group} ${r.test} ${r.limit} ${r.multiple
  * @param {object} x.ons       people by nation code and year
  * @param {object} x.expected  number of areas by nation code
  * @param {object} x.aliases   area codes to the ones the files use
- * @param {object} x.limits    { ceilingPct, multiple, startingSharePct, byGroup }
+ * @param {object} x.limits    { ceilingPct, multiple, startingSharePct, byGroup, through }
+ * @param {number[]} x.years    the projected years
  * @returns {string[]} every difference
  */
-export function recheck({ files, runs, census, ons, expected, aliases, limits }) {
+export function recheck({ files, runs, census, ons, expected, aliases, limits, years }) {
+  const Y = years.map(String), late = years.filter((y) => y > limits.through);
+  if (late.length) return [`${late.join(", ")}: no limit is approved for a year after ${limits.through}`];
   const out = [], say = (m) => out.push(m);
   const site = files["ethnic-projections.json"], second = files["projections-second.json"], uk = files["uk-projections.json"];
   const areas = [];
@@ -109,7 +112,7 @@ export function recheck({ files, runs, census, ons, expected, aliases, limits })
     for (const [role, f] of [["published", filed], ["second", other]]) {
       const shares = Object.fromEntries(Y.map((y) => [y, pct(a.people[role][y])]));
       for (const y of Y) if (!same(pct(inLine(a.people[role][y], a.line)), f.projections[y])) say(`${a.code} ${y}: the ${role} shares are not the run's people`);
-      const s = stopsOf({ 2021: base, ...shares }, start, limits);
+      const s = stopsOf({ 2021: base, ...shares }, start, limits, Y);
       a.stop[role] = s.years;
       if (!same(s.years, f.withheldYears)) say(`${a.code}: the ${role} figure stops in ${s.years.join(", ") || "no year"} and the file says ${f.withheldYears.join(", ") || "no year"}`);
       const w = f.withheldBecause;

@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { backTestDifferences, outputDifferences, scotlandReady } from "../scripts/model/lib/uk-checks.mjs";
 import { SCOTLAND_TREATMENT, treatmentOf } from "../scripts/model/lib/scotland-treatment.mjs";
+import { DEFAULT_NATION } from "../scripts/model/lib/nation-config.mjs";
+import { LAST_YEAR, projectionYears } from "../scripts/model/lib/projection-years.mjs";
 import { UK_OUT, ukPaths, ukSteps, UK_VERSION } from "../scripts/model/lib/uk-steps.mjs";
 import { v81Steps } from "../scripts/model/lib/v81-steps.mjs";
 import { badWrites, staleRecords } from "../scripts/model/run_uk.mjs";
@@ -29,6 +31,13 @@ describe("the steps", () => {
   });
   it("never make a back-test of Scotland or Northern Ireland", () => {
     for (const s of steps) if (/scotland|northern-ireland/.test((s.args ?? []).join(" "))) expect(s.args.join(" "), s.id).not.toMatch(/back-?test|--score/);
+  });
+  it("take the last year from one setting", () => {
+    for (const id of ["control-totals", "uk-national-totals", "assemble"]) expect(step(id).args.join(" "), id).toContain(`--to ${LAST_YEAR}`);
+    expect(DEFAULT_NATION.projectionYears).toEqual(projectionYears());
+    expect(projectionYears(2071)).toEqual([2031, 2041, 2051, 2061, 2071]);
+    expect(() => projectionYears(2065)).toThrow(/whole number/);
+    for (const f of ["lib/uk-steps.mjs", "lib/uk-recheck.mjs", "run_uk.mjs", "build_uk_projections.mjs", "publish_uk.mjs", "report_uk_moves.mjs"]) expect(readFileSync(`scripts/model/${f}`, "utf8"), f).not.toMatch(/2051\D{1,6}2061/);
   });
   it("write inside the run folder only, and the runner refuses anything else", () => {
     expect(badWrites(steps)).toEqual([]);

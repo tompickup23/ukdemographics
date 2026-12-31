@@ -33,6 +33,8 @@ export const TODAY = Object.freeze({ ceilingPct: 25, multiple: 3 });
  *   the first year withheld (every later one goes with it) and everything that tripped
  */
 export function horizonFor(shares, persons) {
+  const beyond = Object.keys(shares).map(Number).filter((y) => y > LATER_YEARS.at(-1));
+  if (beyond.length) throw new Error(`the horizon rule has no limit for ${beyond.join(", ")}`);
   const reasons = [];
   for (const [group, limits] of Object.entries(LIMITS)) {
     const start = shares[BASE_YEAR]?.[group];

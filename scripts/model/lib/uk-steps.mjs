@@ -17,6 +17,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { loadManifest } from "./inputs.mjs";
 import { nationPaths } from "./nation-inputs.mjs";
+import { LAST_YEAR } from "./projection-years.mjs";
 import { v81Paths, v81Steps } from "./v81-steps.mjs";
 
 export const UK_VERSION = "8.2";
@@ -75,7 +76,7 @@ export function ukSteps({ outDir = UK_OUT, scotland = false } = {}) {
   for (const s of v81Steps({ outDir })) {
     if (s.id === "control-totals") {
       const wales = inputs.find((i) => i.id === "ons_npp_2024_wales_zip").path;
-      steps.push({ ...s, runOrder: "UK 1", args: withFlag(s.args, "--wales-control", WALES_CONTROL), reads: [...s.reads, wales], note: `${s.note}; Wales held to ONS's 2024-based principal projection` });
+      steps.push({ ...s, runOrder: "UK 1", args: withFlag(withFlag(s.args, "--wales-control", WALES_CONTROL), "--to", String(LAST_YEAR)), reads: [...s.reads, wales], note: `${s.note}; Wales held to ONS's 2024-based principal projection` });
     } else if (s.id === "forward") steps.push({ ...s, args: withFlag(s.args, "--model-version", UK_VERSION) });
     else steps.push(s);
     if (s.id === "det-raw") {
@@ -103,7 +104,7 @@ export function ukSteps({ outDir = UK_OUT, scotland = false } = {}) {
   });
   steps.push(
     {
-      id: "uk-national-totals", runOrder: "UK 5", script: "scripts/model/build_uk_national_totals.mjs", args: ["--out", p.nationalTotals],
+      id: "uk-national-totals", runOrder: "UK 5", script: "scripts/model/build_uk_national_totals.mjs", args: ["--out", p.nationalTotals, "--to", String(LAST_YEAR)],
       reads: [...npp, estimates], writes: [p.nationalTotals], note: "ONS's own figures; the nations' forecasts read them",
     },
     {
@@ -125,7 +126,7 @@ export function ukSteps({ outDir = UK_OUT, scotland = false } = {}) {
     nation("scotland", p.scotland, 2022, false),
     nation("scotland", p.scotland, 2022, true),
     {
-      id: "assemble", runOrder: "UK 8", script: "scripts/model/build_uk_projections.mjs", args: ["--dir", outDir, ...(scotland ? ["--with-scotland"] : [])],
+      id: "assemble", runOrder: "UK 8", script: "scripts/model/build_uk_projections.mjs", args: ["--dir", outDir, "--to", String(LAST_YEAR), ...(scotland ? ["--with-scotland"] : [])],
       reads: [
         p.candidate, p.detRaw, p.secondRaw, p.controlTotals, p.nationalTotals, p.ni.published, p.ni.second, p.ni.controlTotals,
         ...(scotland ? [p.scotland.published, p.scotland.second, p.scotland.controlTotals] : []),

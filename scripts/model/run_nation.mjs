@@ -228,7 +228,7 @@ function main(argv) {
     const { docs } = stages.forecast, groupList = docs.groups.groups, groups = groupList.map((g) => g.code);
     const nationalControl = opt["--national-control"] ?? "from-2026";
     const national = JSON.parse(readFileSync(nationalTotals, "utf8")).nations[nation.name];
-    const totals = nationControlTotals({ projections, estimates2025: estimatesFor(id, estimates, 2025), national, nationalControl });
+    const totals = nationControlTotals({ projections, estimates2025: estimatesFor(id, estimates, 2025), national, nationalControl, to: nation.projectionYears.at(-1) });
     if (oneArea) totals.areas = controlAsOneArea(totals.areas, whole);
     const base = forecastBase(nation, {
       prior: one(docs[2011], groups), latest: one(docs[latest], groups), groups,

@@ -12,10 +12,14 @@
  * census shares held with the back-test.
  */
 import { FLOOR } from "./figure-floor.mjs";
+import { BASE_YEAR, projectionYears, STEP, yearsIn } from "./projection-years.mjs";
 
 export const HORIZON_DESIGN = "docs/model/UK_HORIZON_DESIGN.md";
 export const FIVE = Object.freeze(["white_other", "asian", "black", "mixed", "other"]);
-export const YEARS = Object.freeze([2021, 2031, 2041, 2051, 2061]);
+/** The last year the limits are approved for. A later one is refused until the owner has approved limits for it. */
+export const LIMITS_THROUGH = 2061;
+/** The base year and the projected years. A forecast is judged on the years it holds, not on this list. */
+export const YEARS = Object.freeze([BASE_YEAR, ...projectionYears()]);
 /** Growth is compared over twenty years, the longest span the three censuses give. */
 export const SPAN = 20;
 /** A group with fewer observed councils than this at a starting share is held to all five groups together. */
@@ -57,22 +61,34 @@ export function limitsFrom(observed, { minObserved = MIN_OBSERVED, at = 1, upTo 
   })]));
 }
 
+/** The years of a forecast, refused if a step is missing or a year has no approved limit. */
+function yearsHeld(shares, through) {
+  const years = yearsIn(shares);
+  if (!years.length) throw new Error("the forecast holds no projected year");
+  years.forEach((y, i) => { if (y !== BASE_YEAR + STEP * (i + 1)) throw new Error(`no ${BASE_YEAR + STEP * (i + 1)} share: the forecast skips a step`); });
+  const beyond = years.filter((y) => y > through);
+  if (beyond.length) throw new Error(`no limit is approved for ${beyond.join(", ")}: the horizon design ends at ${through} (${HORIZON_DESIGN})`);
+  return years;
+}
+
 const startRow = (share) => STARTS.findLastIndex((s) => share >= s);
 
 /**
  * One forecast of one area against both rules.
  * @param {Record<number, Record<string, number>>} shares  per cent by year and group, to two decimals as published
  * @param {Record<string, number>} persons  people by group in 2021; a group under the floor is not held to the limits
+ * @param {number} [through]  the last year the limits hold for; only a test gives another
  * @returns {{ from: number|null, reasons: { year: number, group: string, multiple: number, limit: number|null }[] }}
  *   the first year this forecast may not be shown (every later one goes with it); limit is null for the site's rule today
  */
-export function forecastFails(shares, persons, limits = LIMITS) {
+export function forecastFails(shares, persons, limits = LIMITS, through = LIMITS_THROUGH) {
+  const years = yearsHeld(shares, through);
   const reasons = [];
   for (const group of FIVE) {
     const base = shares[2021]?.[group];
     if (base === undefined) continue; // not a group of this nation, or it has no figure
     if (!Number.isFinite(persons?.[group])) throw new Error(`the horizon design needs the number of people in ${group} in 2021`);
-    for (const year of YEARS.slice(1)) {
+    for (const year of years) {
       const share = shares[year]?.[group];
       if (!Number.isFinite(share)) throw new Error(`no ${year} share for ${group}`);
       if (share >= TODAY.ceilingPct && (base === 0 || share >= base * TODAY.multiple)) reasons.push({ year, group, multiple: base ? share / base : Infinity, limit: null });
@@ -92,6 +108,6 @@ export function whatToShow(published, second, persons, limits = LIMITS) {
   const open = (f, y) => f !== null && (f.from === null || y < f.from);
   return {
     published: p, second: s,
-    years: Object.fromEntries(YEARS.slice(1).map((y) => [y, open(p, y) ? (open(s, y) ? "both" : "published only") : open(s, y) ? "second only" : "withheld"])),
+    years: Object.fromEntries(yearsIn(published).map((y) => [y, open(p, y) ? (open(s, y) ? "both" : "published only") : open(s, y) ? "second only" : "withheld"])),
   };
 }

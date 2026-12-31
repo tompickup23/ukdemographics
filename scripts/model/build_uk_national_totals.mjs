@@ -27,6 +27,7 @@
  * The method and the comparison with the mid-year estimates are in
  * docs/model/UK_NATIONAL_TOTALS.md.
  */
+import { LAST_YEAR } from "./lib/projection-years.mjs";
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -173,7 +174,7 @@ function main() {
     return i >= 0 ? args[i + 1] : fallback;
   };
   const OUT = path.resolve(flag("out", "data/model/uk_national_totals.json"));
-  const TO = Number(flag("to", 2061));
+  const TO = Number(flag("to", LAST_YEAR));
   const ESTIMATES = "src/data/live/age-pyramids-uk.json";
   if (existsSync(OUT) && lstatSync(OUT).isSymbolicLink()) throw new Error(`refusing to write through a symlink: ${OUT}`);
 

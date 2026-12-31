@@ -20,6 +20,8 @@
  * centralMismatches() is the rule, and the build script refuses to write if it fails.
  */
 
+import { projectionYears } from "./projection-years.mjs";
+
 /** The six groups the site publishes, as sums of the model's 19 groups. */
 export const SIX_GROUPS = Object.freeze({
   white_british: ["WBI"],
@@ -30,7 +32,7 @@ export const SIX_GROUPS = Object.freeze({
   other: ["ARB", "OOT"],
 });
 
-export const SCENARIO_YEARS = Object.freeze(["2031", "2041", "2051", "2061"]);
+export const SCENARIO_YEARS = Object.freeze(projectionYears().map(String));
 
 /** run_hp_single_year.mjs toSimple(), unchanged: shares to two places, Math.round. */
 export function sixGroupShares(eth, total) {

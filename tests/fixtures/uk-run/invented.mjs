@@ -5,11 +5,12 @@
 import { readFileSync } from "node:fs";
 import { annualChangeFor } from "../../../scripts/model/annual_change.mjs";
 import { annotateData } from "../../../scripts/model/annotate_withheld_years.mjs";
-import { assemble, ENGLAND, NI, SCOTLAND, sharesOf, SIX, WALES, YEARS } from "../../../scripts/model/build_uk_projections.mjs";
+import { assemble, ENGLAND, NI, SCOTLAND, sharesOf, SIX, WALES } from "../../../scripts/model/build_uk_projections.mjs";
 import { ENGLAND_AND_WALES_SCHEME } from "../../../scripts/model/lib/group-schemes.mjs";
-import { LIMITS, STARTS, TODAY } from "../../../scripts/model/lib/horizon-design.mjs";
+import { LIMITS, LIMITS_THROUGH, STARTS, TODAY } from "../../../scripts/model/lib/horizon-design.mjs";
 import { groupsFile as niGroups } from "../../../scripts/model/lib/ni-base.mjs";
 import { FORECAST_GROUPS, groupsFile } from "../../../scripts/model/lib/scotland-base.mjs";
+import { LAST_YEAR, projectionYears } from "../../../scripts/model/lib/projection-years.mjs";
 import { SCORED } from "../../../scripts/model/lib/uk-steps.mjs";
 
 export const registry = JSON.parse(readFileSync("src/data/lookups/area-registry.json", "utf8"));
@@ -19,7 +20,7 @@ export const clone = (x) => structuredClone(x);
 function rng(seed) { let a = seed; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 /** People by the run's own groups for 2021 to 2061. `grow` is a decade's growth by broad group. */
-function forecast(groupList, start, grow, decimals) {
+function forecast(groupList, start, grow, decimals, YEARS) {
   const years = {};
   for (const [i, y] of ["2021", ...YEARS].entries()) {
     const eth = Object.fromEntries(groupList.map((g) => { const v = start[g.code] * grow(g.broad) ** i; return [g.code, decimals ? v : Math.round(v)]; }));
@@ -28,15 +29,17 @@ function forecast(groupList, start, grow, decimals) {
   return years;
 }
 const start = (groupList, total, mix) => { const n = {}; for (const g of groupList) n[g.broad] = (n[g.broad] ?? 0) + 1; return Object.fromEntries(groupList.map((g) => [g.code, Math.round((total * mix[g.broad]) / 100 / n[g.broad])])); };
-const controlOf = (years) => Object.fromEntries(["M", "F"].map((s) => [s, Object.fromEntries(YEARS.map((y) => [y, [years[y].total / 2]]))]));
+const controlOf = (years) => Object.fromEntries(["M", "F"].map((s) => [s, Object.fromEntries(Object.keys(years).filter((y) => y !== "2021").map((y) => [y, [years[y].total / 2]]))]));
 const slow = () => 1.05;
 
 /**
  * @param {object} opts
  * @param {string[]|null} [opts.noFigure]  groups given no figure in Scotland by decision; null leaves Scotland out
+ * @param {number} [opts.to]             the last projected year; the approved limits are then lent to it, in the test only
  * @param {string[]} [opts.bothStopped]    Scottish councils whose two figures are both stopped from 2041
  */
-export function inventedUk({ noFigure = [], bothStopped = [] } = {}) {
+export function inventedUk({ noFigure = [], bothStopped = [], to = LAST_YEAR, through = Math.max(to, LIMITS_THROUGH) } = {}) {
+  const YEARS = projectionYears(to).map(String);
   const r = rng(20261231), ew = ENGLAND_AND_WALES_SCHEME.categories, ewRuns = { published: { areas: {} }, second: { areas: {} }, controls: { areas: {} } }, areas = {};
   const codes = Object.values(registry.councils).filter((c) => /^[EW]/.test(c.code));
   for (const [n, c] of codes.entries()) {
@@ -44,7 +47,7 @@ export function inventedUk({ noFigure = [], bothStopped = [] } = {}) {
     const from = start(ew, 60000 + Math.round(200000 * r()), mix);
     const fast = n === 0 ? (g) => (g === "mixed" ? 2.6 : 1.02) : n === 1 ? (g) => (g === "other" ? 3 : 1.02) : slow; // two councils stop
     // One council is filed under its other code in the raw runs, as Barnsley and Sheffield are.
-    const raw = c.code, published = (ewRuns.published.areas[raw] = forecast(ew, from, fast)), second = (ewRuns.second.areas[raw] = forecast(ew, from, (g) => (g === "white_british" ? 1 : 1.04)));
+    const raw = c.code, published = (ewRuns.published.areas[raw] = forecast(ew, from, fast, false, YEARS)), second = (ewRuns.second.areas[raw] = forecast(ew, from, (g) => (g === "white_british" ? 1 : 1.04), false, YEARS));
     for (const y of YEARS) { second[y].total = published[y].total; }
     ewRuns.controls.areas[raw] = controlOf(published);
     const people = Object.fromEntries(SIX.map((g) => [g, ew.filter((x) => x.broad === g).reduce((t, x) => t + from[x.code], 0)])), before = Object.fromEntries(SIX.map((g) => [g, Math.round(people[g] * (g === "white_british" ? 1.02 : 0.8))]));
@@ -58,13 +61,13 @@ export function inventedUk({ noFigure = [], bothStopped = [] } = {}) {
     areas[site] = area;
   }
   const candidate = { source: "invented", methodology: "invented 19 ethnic groups", lastUpdated: "2026-12-31", modelVersion: "8.2", knownLimitations: [], areas };
-  const live = { ...clone(annotateData(candidate, null).data), modelVersion: "8.1" };
+  const live = { ...clone(annotateData(candidate, null, { through }).data), modelVersion: "8.1" };
 
   const nation = (groupList, list, extra) => {
     const run = (areasOf) => ({ groups: groupList, workings: { areas: areasOf }, belowFloor: {}, nationalControl: "from-2026", ...clone(extra) });
     const out = { published: run({}), second: run({}), controls: { areas: {} } }, counts = {};
     for (const { code, total, mix, grow = slow, growSecond = () => 1.04 } of list) {
-      const from = start(groupList, total, mix), p = forecast(groupList, from, grow, true), s = forecast(groupList, from, growSecond, true), broad = {};
+      const from = start(groupList, total, mix), p = forecast(groupList, from, grow, true, YEARS), s = forecast(groupList, from, growSecond, true, YEARS), broad = {};
       out.published.workings.areas[code] = p; out.second.workings.areas[code] = s; out.controls.areas[code] = controlOf(p);
       for (const g of groupList) broad[g.broad] = (broad[g.broad] ?? 0) + from[g.code];
       counts[code] = from;
@@ -89,7 +92,7 @@ export function inventedUk({ noFigure = [], bothStopped = [] } = {}) {
   });
   const scot = nation(scotList, scots, { treatment, proposal: { path: "invented", sha256: "invented" } });
 
-  const national = { years: Array.from({ length: 38 }, (_, i) => 2024 + i), nations: {} };
+  const national = { years: Array.from({ length: to - 2023 }, (_, i) => 2024 + i), nations: {} };
   const of = (run, keep = () => true) => Object.fromEntries(YEARS.map((y) => [y, Object.entries(run.controls.areas).filter(([c]) => keep(c)).reduce((t, [, a]) => t + a.M[y][0] + a.F[y][0], 0)]));
   for (const [name, people] of Object.entries({ England: of(ewRuns, (c) => c[0] === "E"), Wales: of(ewRuns, (c) => c[0] === "W"), Scotland: of(scot.out), "Northern Ireland": of(ni.out) })) {
     national.nations[name] = Object.fromEntries(["M", "F"].map((s) => [s, Object.fromEntries(national.years.map((y) => [y, [(people[y] ?? people["2031"]) / 2]]))]));
@@ -97,8 +100,8 @@ export function inventedUk({ noFigure = [], bothStopped = [] } = {}) {
   const outcome = (result, id) => ({ status: "central-only", backTest: { result, record: "invented", recordSha256: id ? SCORED[id].sha256 : "invented", note: "invented" }, areasTested: 1 });
   const census = { [NI]: printed(niList, 2021, ni.counts), [SCOTLAND]: printed(scotList, 2022, scot.counts) };
   const parts = {
-    candidate, englandWales: ewRuns, scotland: noFigure === null ? null : scot.out, northernIreland: ni.out, national, census, registry, aliases,
+    to, through, candidate, englandWales: ewRuns, scotland: noFigure === null ? null : scot.out, northernIreland: ni.out, national, census, registry, aliases,
     outcomes: { [ENGLAND]: outcome("benchmark"), [WALES]: outcome("benchmark"), [SCOTLAND]: outcome("pass-without-ranges", "scotland"), [NI]: outcome("pass", "northern-ireland") },
   };
-  return { parts, live, limits: { ...TODAY, startingSharePct: STARTS, byGroup: LIMITS }, build: () => assemble(parts), scottish: scots.map((s) => s.code) };
+  return { parts, live, limits: { ...TODAY, startingSharePct: STARTS, byGroup: LIMITS, through }, years: projectionYears(to), build: () => assemble(parts), scottish: scots.map((s) => s.code) };
 }

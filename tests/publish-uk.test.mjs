@@ -1,13 +1,14 @@
 // Every refusal of docs/model/UK_RELEASE_CONTRACT.md, section 4.2, set off one at a time on an
 // invented United Kingdom (tests/fixtures/uk-run/invented.mjs). No model runs here.
 import { beforeAll, describe, expect, it } from "vitest";
-import { checkRecordErrors, controlErrors, fileErrors, onsPeople, runErrors, scoredErrors, scotlandErrors, textErrors, totalsReportErrors } from "../scripts/model/publish_uk.mjs";
+import { checkRecordErrors, controlErrors, fileErrors, onsPeople, runErrors, scenarioErrors, scoredErrors, scotlandErrors, textErrors, totalsReportErrors } from "../scripts/model/publish_uk.mjs";
 import { recheck } from "../scripts/model/lib/uk-recheck.mjs";
+import { projectionYears } from "../scripts/model/lib/projection-years.mjs";
 import { RELEASE_FILES, SCORED, UK_VERSION } from "../scripts/model/lib/uk-steps.mjs";
 import { aliases, clone, inventedUk, registry } from "./fixtures/uk-run/invented.mjs";
 
 const [SITE, SECOND, UK] = RELEASE_FILES;
-const YEARS = ["2031", "2041", "2051", "2061"];
+const YEARS = projectionYears().map(String);
 const given = inventedUk({ noFigure: [] }), folded = inventedUk({ noFigure: ["mixed", "other"] });
 let made, madeFolded, ons;
 beforeAll(() => { made = given.build().files; madeFolded = folded.build().files; ons = onsPeople(given.parts.national); });
@@ -21,7 +22,7 @@ function after(change, { base = made, live = given.live } = {}) {
 const again = (change, u = given, base = made) => {
   const files = clone(base);
   change(files);
-  return recheck({ files, runs: u.parts, census: u.parts.census, ons: onsPeople(u.parts.national), expected: { E92000001: 296, W92000004: 22, S92000003: 32, N92000002: 1 }, aliases, limits: u.limits }).join("\n");
+  return recheck({ files, runs: u.parts, census: u.parts.census, ons: onsPeople(u.parts.national), expected: { E92000001: 296, W92000004: 22, S92000003: 32, N92000002: 1 }, aliases, limits: u.limits, years: u.years }).join("\n");
 };
 const scot = (f, code = given.scottish[4]) => f[UK].areas[code];
 const move = (shares, g, by) => { shares[g] = Math.round((shares[g] + by) * 100) / 100; };
@@ -38,7 +39,7 @@ describe("a whole release", () => {
 describe("the run", () => {
   const run = () => ({
     dir: "out", onBranch: (c) => c === "abc", hashOf: (p) => ({ "in.csv": "1", "out/a": "2", "out/b": "3" })[p] ?? null,
-    summary: { finished: "now", workingTreeChanged: false, held: [], commit: "abc" },
+    summary: { finished: "now", workingTreeChanged: false, held: [], commit: "abc", projectedYears: projectionYears() },
     records: [
       { step: "one", exitStatus: 0, commit: "abc", workingTreeChanged: false, reads: [{ path: "in.csv", sha256: "1" }], writes: [{ path: "out/a", sha256: "2" }] },
       { step: "two", exitStatus: 0, commit: "abc", workingTreeChanged: false, reads: [{ path: "out/a", sha256: "2" }], writes: [{ path: "out/b", sha256: "3" }] },
@@ -57,6 +58,7 @@ describe("the run", () => {
     ["with a missing input", (r) => { r.records[0].reads[0].sha256 = null; }, /was not there/],
     ["with a changed output", (r) => { r.records[1].writes[0].sha256 = "9"; }, /output out\/b is not the file/],
     ["with a file changed between steps", (r) => { r.records[1].reads[0].sha256 = "9"; }, /not the file the step before it wrote/],
+    ["for other years than the setting", (r) => { r.summary.projectedYears = [2031, 2041]; }, /the run projected 2031, 2041, and the setting is/],
     ["with no records", (r) => { r.records = []; }, /no records/],
   ])("is refused when %s", (_, change, message) => expect(errors(change)).toMatch(message));
 
@@ -144,10 +146,11 @@ describe("ranges and levels", () => {
     ["a range on a second figure", (f) => { f[SECOND].areas.E07000117.ranges = {}; }],
   ])("refuses %s", (_, change) => expect(after(change)).toMatch(/a range or a level, and there is none in this file/));
   it("refuses a range after 2041", () => expect(after((f, l) => { for (const x of [f[SITE], l]) x.areas.E07000117.ranges.years[2051] = {}; })).toMatch(/E07000117: a range for 2051/));
-  it("refuses a range in a stopped year in Wales, and one in England that is not the live file's", () => {
-    expect(after((f) => { f[SITE].areas.W06000015.withheldYears = [2041, 2051, 2061]; })).toMatch(/W06000015: a range for 2041, when its published figure is stopped/);
-    expect(after((f) => { f[SITE].areas.E07000117.withheldYears = [2041, 2051, 2061]; })).not.toMatch(/a range for 2041/);
-    expect(after((f) => { const a = f[SITE].areas.E07000117; a.withheldYears = [2041, 2051, 2061]; a.ranges.level = 1; })).toMatch(/E07000117: a range for 2041/);
+  it("leaves Enfield's 2041 range in the file when its 2041 figure is stopped, and refuses a change to it", () => {
+    const ENFIELD = "E09000010", stop = (f) => { f[SITE].areas[ENFIELD].withheldYears = [2041, 2051, 2061]; };
+    expect(made[SITE].areas[ENFIELD].areaName).toBe("Enfield");
+    expect(after(stop)).not.toMatch(/a range for/);
+    expect(after((f) => { stop(f); delete f[SITE].areas[ENFIELD].ranges.years[2041]; })).toMatch(/Enfield \(E09000010\): ranges/);
   });
 });
 
@@ -188,6 +191,58 @@ describe("worked out again from the run", () => {
     ["a Scottish base that is not the run's", (f) => { scot(f).base2021.groups_absolute.asian += 1; }],
     ["a weight changed within a person", (f) => { f[UK].weights.E07000117[2031] += 0.5; }],
   ])("finds %s", (_, change) => expect(again(change)).not.toBe(""));
+});
+
+describe("the projected years", () => {
+  it.each([
+    ["a year missing from a council", (f) => { delete f[SECOND].areas.E07000117.projections[2061]; }, /projections-second\.json E07000117: holds 2031, 2041, 2051, not/],
+    ["a year too many", (f) => { const s = scot(f).published.projections; s[2071] = s[2061]; }, /holds 2031, 2041, 2051, 2061, 2071, not/],
+    ["a weight for another year", (f) => { f[UK].weights.E07000117[2071] = 1; }, /weights E07000117: holds/],
+    ["another basis", (f) => { f[UK].yearBasis[2041] = "tested"; }, /uk-projections\.json: yearBasis is not/],
+  ])("refuses %s", (_, change, message) => expect(after(change)).toMatch(message));
+
+  describe("with a fifth step, to 2071", () => {
+    const longer = inventedUk({ noFigure: [], to: 2071 });
+    let files, ons5;
+    beforeAll(() => { files = longer.build().files; ons5 = onsPeople(longer.parts.national, longer.years); });
+    const errors = (change, opts = {}) => { const f = clone(files); change(f); return fileErrors({ files: f, live: longer.live, registry, ons: ons5, years: longer.years, through: 2071, ...opts }).join("\n"); };
+    const found = (change, limits = longer.limits) => { const f = clone(files); change(f); return recheck({ files: f, runs: longer.parts, census: longer.parts.census, ons: ons5, expected: { E92000001: 296, W92000004: 22, S92000003: 32, N92000002: 1 }, aliases, limits, years: longer.years }).join("\n"); };
+    it("assembles and passes every check", () => {
+      expect(files[UK].yearBasis).toEqual({ 2031: "tested", 2041: "carried-on", 2051: "illustration", 2061: "illustration", 2071: "illustration" });
+      expect(files[UK].totals.K04000001.published.years[2071]).toMatchObject({ complete: true, areasShown: 318 });
+      expect(errors(() => {})).toBe("");
+      expect(found(() => {})).toBe("");
+    });
+    it("stops the added year with the ones before it", () => {
+      const stopped = Object.values(files[SITE].areas).filter((a) => a.withheldYears.length);
+      expect(stopped.length).toBeGreaterThan(0);
+      for (const a of stopped) expect(a.withheldYears.at(-1)).toBe(2071);
+    });
+    it("still refuses a fault in the added year", () => {
+      expect(errors((f) => move(f[UK].totals.K02000001.second.years[2071].groups, "white", 0.05))).toMatch(/K02000001 2071 second: shares add up to/);
+      expect(errors((f) => { f[UK].weights[longer.scottish[0]][2071] += 1.5; })).toMatch(/Scotland 2071: the weights add up to/);
+      expect(errors((f) => { delete f[SITE].areas.E07000117.projections[2071]; })).toMatch(/E07000117: holds 2031, 2041, 2051, 2061, not/);
+      expect(found((f) => { const s = f[SECOND].areas.W06000015.projections[2071]; move(s, "asian", 0.01); move(s, "black", -0.01); })).toMatch(/W06000015 2071/);
+    });
+    it("is refused while the limits are approved to 2061 only", () => {
+      expect(errors(() => {}, { through: undefined })).toMatch(/2071: no limit is approved for a year after 2061/);
+      expect(found(() => {}, { ...longer.limits, through: 2061 })).toMatch(/2071: no limit is approved/);
+      expect(() => inventedUk({ to: 2071, through: 2061 })).toThrow(/no limit is approved for 2071/);
+      expect(errors(() => {}, { years: undefined })).toMatch(/yearBasis is not 2031, 2041, 2051, 2061/);
+    });
+  });
+});
+
+describe("the same-model alternatives", () => {
+  const scenarios = () => ({ modelVersion: UK_VERSION, years: [...YEARS], areas: Object.fromEntries(Object.entries(made[SITE].areas).map(([c, a]) => [c, { central: Object.fromEntries(YEARS.map((y) => [y, { total: 1, shares: clone(a.projections[y]) }])) }])) });
+  const errors = (change) => { const s = scenarios(); change(s); return scenarioErrors(s, made[SITE]).join("\n"); };
+  it.each([
+    ["another version", (s) => { s.modelVersion = "8.1"; }, /modelVersion is 8\.1/],
+    ["other years", (s) => { s.years.pop(); }, /years are 2031, 2041, 2051, not/],
+    ["a central share that differs", (s) => { s.areas.W06000015.central[2051].shares.asian += 0.01; }, /not the projection file in 1 places: W06000015 2051 asian/],
+    ["a council missing", (s) => { delete s.areas.E07000117; }, /E07000117: no central scenario/],
+  ])("refuses %s", (_, change, message) => expect(errors(change)).toMatch(message));
+  it("passes the same model, years and shares", () => expect(errors(() => {})).toBe(""));
 });
 
 describe("the text of the files", () => {

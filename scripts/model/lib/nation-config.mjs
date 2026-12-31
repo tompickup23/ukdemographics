@@ -22,6 +22,7 @@
  * (docs/model/NI_BACKTEST_RESULT.md, docs/model/SCOTLAND_BACKTEST_RESULT.md). The ratio
  * settings in hp-core.mjs (the shrinkage and the 1.65 ceiling) were chosen on England and Wales.
  */
+import { projectionYears } from "./projection-years.mjs";
 
 /** What a nation is projected as: each of its councils, or the nation as one area. */
 const UNITS = Object.freeze(["councils", "nation"]);
@@ -50,7 +51,7 @@ function defineNation(spec) {
 const SHARED = {
   unit: "councils",
   step: 10,
-  projectionYears: [2031, 2041, 2051, 2061],
+  projectionYears: projectionYears(),
   openAge: 90,
   openAgeSurvival: { years: 10, ratio: 0.3 },
   /**

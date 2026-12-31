@@ -40,6 +40,7 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { listZip, readMye2, readMyeb1, readNppPopulation, readSnppSexCsv, readWelshProjections, read3596, unzipMember } from "./lib/control-totals-sources.mjs";
+import { LAST_YEAR } from "./lib/projection-years.mjs";
 import { aggregateSuccessors, applyRatios, extendRatios, growthRatios, range, factorNote, rescaleToNational, zeros } from "./lib/control-totals-method.mjs";
 
 const args = process.argv.slice(2);
@@ -61,7 +62,7 @@ const PATHS = {
 const OUT = path.resolve(flag("out", "data/model/control_totals_v81.json"));
 const OUT_3596 = path.resolve(flag("out-3596", "data/model/control_totals_3596.json"));
 const SKIP_3596 = args.includes("--skip-3596");
-const TO = Number(flag("to", 2061));
+const TO = Number(flag("to", LAST_YEAR));
 const ENGLAND_CONTROL = flag("england-control", "npp-level");
 if (!["npp-level", "npp-change"].includes(ENGLAND_CONTROL)) throw new Error("--england-control: npp-level or npp-change");
 const WALES_CONTROL = flag("wales-control", "none");

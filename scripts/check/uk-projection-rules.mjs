@@ -13,7 +13,7 @@ const SIX = { white_british: /^white british\b/i, white_other: /^(white other|ot
 const DENIES = /\b(?:no|not|none|never|without|neither|nor|cannot)\b/i;
 const RANGE = /\b(?:range|ranges|interval|intervals|whiskers?|bands?|stated level)\b/i;
 const LEVEL = /\b(?:50|66|67|68|80|90|95|99)(?: per cent|%) (?:range|interval|band|confidence|prediction|chance|level|of (?:areas|councils|boroughs))/i;
-const PROJECTED = /\b(?:20[3-6]1|project(?:ed|ion|ions)|forecasts?|figures?|total)\b/i;
+const PROJECTED = /\b(?:20[3-9]1|project(?:ed|ion|ions)|forecasts?|figures?|total)\b/i;
 const TWO = /\b(?:two (?:figures|ways|lines|rules)|both figures|second figure|same (?:rate|number)|between the (?:two|lines))\b/i;
 const CLAIM = /\b(?:ranges?|highest|lowest|upper|lower|limits?|likel(?:y|iest)|cautious|conservative|best estimate|central estimate|most probable)\b/i;
 // Sentences from UK_HORIZON_DESIGN.md and the contract that deny it, taken out before rule 3 is read.
@@ -22,9 +22,9 @@ export const APPROVED = [
   'The one that is shown is not a best estimate.',
   'No range is given for this total. The ranges on council pages are for one council at a time, and there is none for Scotland or Northern Ireland.',
 ];
-const LABEL = { 2041: /carried on/i, 2051: /illustration/i, 2061: /illustration/i };
+// The words a year must have on the page, by what the file says the year rests on.
+const LABEL = { 'carried-on': /carried on/i, illustration: /illustration/i };
 const NATION_PAGE = { 'united-kingdom': 'K02000001', 'great-britain': 'K03000001', scotland: 'S92000003', 'northern-ireland': 'N92000002' };
-const YEARS = ['2031', '2041', '2051', '2061'];
 
 export const slugOf = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 const squash = (s) => s.replace(/\s+/g, ' ').trim();
@@ -55,7 +55,7 @@ export function tableCells(html) {
 }
 
 const groupIn = (heading) => { for (const part of heading.split('|').map(squash)) for (const [g, re] of Object.entries(SIX)) if (re.test(part)) return g; return null; };
-const yearIn = (heading) => /\b(20[3-6]1)\b/.exec(heading)?.[1] ?? null;
+const yearIn = (heading) => /\b(20[3-9]1)\b/.exec(heading)?.[1] ?? null;
 /** The one share a cell gives, with its decimal places. A cell of several numbers is not one figure. */
 function shareIn(text) {
   const m = /^(?:about )?(\d{1,3}(?:\.\d+)?)\s*(?:%|per cent)?$/i.exec(text);
@@ -73,6 +73,8 @@ export function projectedCells(html) {
 /** What the rules need to know, from the three files. */
 export function ukContext({ site, second, uk }) {
   if (uk?.status !== 'published') return null;
+  // The projected years are the ones the file names.
+  const YEARS = Object.keys(uk.yearBasis), labels = Object.fromEntries(YEARS.map((y) => [y, LABEL[uk.yearBasis[y]]]));
   const areas = new Map();
   const put = (code, name, published) => {
     const other = second.areas[code], shown = [], stopped = [];
@@ -81,7 +83,7 @@ export function ukContext({ site, second, uk }) {
   };
   for (const [code, a] of Object.entries(site.areas)) put(code, a.areaName, a);
   for (const [code, a] of Object.entries(uk.areas)) put(code, a.areaName, a.published);
-  return { areas, stoppedAreas: [...areas.values()].filter((a) => a.stopped.length), noted: [...areas.values()].filter((a) => a.notes.length), totals: uk.totals };
+  return { years: YEARS, labels, areas, stoppedAreas: [...areas.values()].filter((a) => a.stopped.length), noted: [...areas.values()].filter((a) => a.notes.length), totals: uk.totals };
 }
 
 /** True where a share is a stopped figure of this area and not also one that may be shown. */
@@ -109,15 +111,15 @@ export function pageProblems(rel, html, ctx, scottishOrNorthernIrish) {
   for (const c of read) {
     if (DENIES.test(c)) continue;
     if (noRange && (LEVEL.test(c) || (RANGE.test(c) && PROJECTED.test(c)))) say('range or level where there is none', c);
-    if (nearTotal && RANGE.test(c) && /\b(?:national share|total|England and Wales)\b/i.test(c) && /\b20[3-6]1\b/.test(c)) say('range or level beside a total', c);
+    if (nearTotal && RANGE.test(c) && /\b(?:national share|total|England and Wales)\b/i.test(c) && /\b20[3-9]1\b/.test(c)) say('range or level beside a total', c);
   }
   const cells = tableCells(body);
   if (noRange) for (const c of cells) if (/\b(?:range|low|high|lower|upper)\b/i.test(c.column) && /\d/.test(c.text) && !/life expectancy/i.test(c.caption)) say('range column where there is none', `${c.caption} ${c.row} ${c.column} ${c.text}`);
 
-  // 2. No range for 2051 or 2061.
+  // 2. No range for 2051 or later.
   if (slug || nation) {
-    for (const c of read) if (/\b20[56]1\b/.test(c) && !DENIES.test(c) && RANGE.test(c)) say('range for 2051 or 2061', c);
-    for (const c of cells) if (/\b20[56]1\b/.test(`${c.row} ${c.column}`) && /\b(?:range|low|high)\b/i.test(`${c.row} ${c.column}`) && /\d/.test(c.text)) say('range for 2051 or 2061', `${c.row} ${c.column} ${c.text}`);
+    for (const c of read) if (/\b20[5-9]1\b/.test(c) && !DENIES.test(c) && RANGE.test(c)) say('range for 2051 or later', c);
+    for (const c of cells) if (/\b20[5-9]1\b/.test(`${c.row} ${c.column}`) && /\b(?:range|low|high)\b/i.test(`${c.row} ${c.column}`) && /\d/.test(c.text)) say('range for 2051 or later', `${c.row} ${c.column} ${c.text}`);
   }
 
   // 3. The two figures are never a range, a highest and lowest, or a best estimate.
@@ -131,7 +133,7 @@ export function pageProblems(rel, html, ctx, scottishOrNorthernIrish) {
   const ukPage = nation && nation !== 'scotland';
   for (const c of said) {
     if (!/white british/i.test(c) || DENIES.test(c)) continue;
-    if (ukPage || (/\d(?:%| per cent)/.test(c) && /\b(?:20[3-6]1|project)/i.test(c) && /\b(?:of|in|across|for) (?:the )?(?:UK(?! Demographics)|United Kingdom|Great Britain|Northern Ireland)(?:'s)?\b/.test(c) && !history)) say('White British for the UK, Great Britain or Northern Ireland', c);
+    if (ukPage || (/\d(?:%| per cent)/.test(c) && /\b(?:20[3-9]1|project)/i.test(c) && /\b(?:of|in|across|for) (?:the )?(?:UK(?! Demographics)|United Kingdom|Great Britain|Northern Ireland)(?:'s)?\b/.test(c) && !history)) say('White British for the UK, Great Britain or Northern Ireland', c);
   }
 
   // The same in a table on any page, where the caption or a heading names the area.
@@ -139,7 +141,7 @@ export function pageProblems(rel, html, ctx, scottishOrNorthernIrish) {
   if (!history) for (const c of projected) if (c.group === 'white_british' && (ukPage || /\b(?:UK(?! Demographics)|United Kingdom|Great Britain|Northern Ireland)\b/.test(`${c.caption} ${c.row} ${c.column}`))) say('White British for the UK, Great Britain or Northern Ireland', `${c.caption} ${c.row} ${c.column} ${c.text}`);
 
   // 5. A total with an area missing is "the areas shown", never the nation.
-  if (total?.published) for (const y of YEARS) for (const role of ['published', 'second']) {
+  if (total?.published) for (const y of ctx.years) for (const role of ['published', 'second']) {
     if (total[role]?.years[y]?.complete !== false) continue;
     if (!/the areas shown/i.test(text)) say(`${y} total is not complete and the page does not say "the areas shown"`, total.name);
     for (const c of said) if (c.includes(y) && c.includes(total.name) && /\d(?:%| per cent)/.test(c) && !/areas shown/i.test(c)) say(`${y} total carries the nation's name and is not complete`, c);
@@ -155,6 +157,11 @@ export function pageProblems(rel, html, ctx, scottishOrNorthernIrish) {
     const owner = area ?? ctx.stoppedAreas.find((a) => c.row === a.name || c.row.startsWith(`${a.name} `) || c.column === a.name || c.caption.startsWith(`${a.name}:`));
     if (owner && isStopped(owner, c.year, c.group, c.share)) say('stopped figure', `${owner.name} ${c.year} ${c.group} ${c.text}`);
   }
+  // A range left in the file for a stopped year (Enfield's 2041) is never shown.
+  if (area) for (const c of cells) {
+    const year = yearIn(c.column) ?? yearIn(c.row) ?? yearIn(c.caption);
+    if (year && /\d(?:\.\d+)?\s*(?:%|per cent)? to \d/i.test(c.text) && area.stopped.some((f) => f.role === 'published' && f.year === year)) say('range in a stopped year', `${area.name} ${c.row} ${c.column} ${c.text}`);
+  }
   if (area) for (const c of said) {
     const year = yearIn(c), group = year && Object.keys(SIX).find((g) => new RegExp(`\\b${g.replace('_', ' ')}\\b`, 'i').test(c));
     if (group) for (const [, v] of c.matchAll(/(\d{1,2}\.\d{1,2})(?:%| per cent)/g)) if (isStopped(area, year, group, { value: v, places: v.split('.')[1].length })) say('stopped figure', c);
@@ -163,8 +170,8 @@ export function pageProblems(rel, html, ctx, scottishOrNorthernIrish) {
   // 7. Every year from 2041 says what it rests on.
   if (!history) {
     const shown = new Map(projected.map((c) => [c.year, c.caption]));
-    for (const c of said) if (/project|forecast/i.test(c) && /\d(?:%| per cent)/.test(c) && /\b(?:white (?:british|other)|asian|black|mixed|other group)\b/i.test(c)) for (const [y] of c.matchAll(/\b20[456]1\b/g)) if (!shown.has(y)) shown.set(y, c);
-    for (const [y, where] of shown) if (LABEL[y] && !LABEL[y].test(text)) say(`${y} figure on a page with no year label`, where);
+    for (const c of said) if (/project|forecast/i.test(c) && /\d(?:%| per cent)/.test(c) && /\b(?:white (?:british|other)|asian|black|mixed|other group)\b/i.test(c)) for (const [y] of c.matchAll(/\b20[4-9]1\b/g)) if (!shown.has(y)) shown.set(y, c);
+    for (const [y, where] of shown) if (ctx.labels[y] && !ctx.labels[y].test(text)) say(`${y} figure on a page with no year label`, where);
   }
 
   // 8. Mixed or Other for Scotland, Great Britain or the UK goes with the note.
@@ -187,11 +194,11 @@ export function csvProblems(rel, body, ctx, scottishOrNorthernIrish) {
   const head = split(lines[0]), area = ctx.areas.get(slug ?? nation), total = nation ? ctx.totals[NATION_PAGE[nation]] : null, noRange = !!nation || scottishOrNorthernIrish.has(slug);
   for (const line of lines.slice(1)) {
     const cells = split(line), get = (...names) => { for (const n of names) { const i = head.indexOf(n); if (i >= 0) return cells[i]; } return ''; };
-    const measure = get('measure'), year = get('year', 'period').match(/20[3-6]1/)?.[0], isProjection = /project/i.test(measure);
+    const measure = get('measure'), year = get('year', 'period').match(/20[3-9]1/)?.[0], isProjection = /project/i.test(measure);
     if (!isProjection) continue;
     const range = /range=([^;,"]+)/.exec(line)?.[1], level = /level=([^;,"]+)/.exec(line)?.[1], ranged = /_(?:low|high|range)\b|\brange\b/i.test(measure) || (range !== undefined && range !== 'none');
     if (noRange && (ranged || (level !== undefined && level !== 'none'))) say('range or level where there is none', line);
-    if (year >= '2051' && ranged) say('range for 2051 or 2061', line);
+    if (year >= '2051' && ranged) say('range for 2051 or later', line);
     const category = get('group', 'category').replaceAll('_', ' ');
     if (nation && nation !== 'scotland' && /white british/i.test(line)) say('White British for the UK, Great Britain or Northern Ireland', line);
     if (!year) continue;

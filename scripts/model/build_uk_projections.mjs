@@ -27,8 +27,10 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { annotateData, stopped, strip, YEAR_BASIS } from "./annotate_withheld_years.mjs";
+import { annotateData, stopped, strip } from "./annotate_withheld_years.mjs";
 import { ALL_OTHER, belowFloor, FLOOR } from "./lib/figure-floor.mjs";
+import { LIMITS_THROUGH } from "./lib/horizon-design.mjs";
+import { LAST_YEAR, projectionYears, yearBasis, yearsIn } from "./lib/projection-years.mjs";
 import { ENGLAND_AND_WALES_SCHEME, SCHEMES, sumUk, withScheme } from "./lib/group-schemes.mjs";
 import { SCHEME_INPUT_2021 } from "./lib/ni-base.mjs";
 import { TABLES } from "./lib/scotland-census.mjs";
@@ -36,7 +38,6 @@ import { SCORED, UK_OUT, UK_VERSION, ukPaths } from "./lib/uk-steps.mjs";
 
 export const SIX = Object.freeze(["white_british", "white_other", "asian", "black", "mixed", "other"]);
 export const FIVE_GROUPS = Object.freeze(["white", "asian", "black", "mixed", "other"]);
-export const YEARS = Object.freeze(["2031", "2041", "2051", "2061"]);
 export const ENGLAND = "E92000001", WALES = "W92000004", SCOTLAND = "S92000003", NI = "N92000002";
 const NATION_NAME = { [ENGLAND]: "England", [WALES]: "Wales", [SCOTLAND]: "Scotland", [NI]: "Northern Ireland" };
 
@@ -114,26 +115,27 @@ const rounded = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, 
 const countedBase = (year, basis, source, total, people) => ({ year, basis, source, total_population: Math.round(total), groups: sharesOf(people), groups_absolute: rounded(people) });
 
 /** One area's two forecasts as people, ready for its record and for the totals. */
-function forecastsOf({ published, second }, groupList, where, name) {
+function forecastsOf({ published, second }, groupList, where, name, { years: wanted, through }) {
   const roles = {};
   for (const [role, years] of Object.entries({ published, second })) {
     if (!years) throw new Error(`${where}: no ${role} forecast`);
     const broad = {}, uk = {};
-    for (const y of ["2021", ...YEARS]) {
+    if (yearsIn(years).join() !== wanted.join()) throw new Error(`${where}: the ${role} forecast is for ${yearsIn(years).join(", ") || "no year"}, not ${wanted.join(", ")}`);
+    for (const y of ["2021", ...wanted]) {
       if (!years[y]) throw new Error(`${where}: the ${role} forecast has no ${y}`);
       broad[y] = rollUpRun(years[y].eth, groupList, "broad", `${where} ${y}`);
       uk[y] = rollUpRun(years[y].eth, groupList, "uk", `${where} ${y}`);
     }
     const shares = Object.fromEntries(Object.entries(broad).map(([y, p]) => [y, sharesOf(p)]));
-    roles[role] = { eth: Object.fromEntries(YEARS.map((y) => [y, years[y].eth])), broad, uk, shares, stops: stopped(shares, broad[2021], name) };
+    roles[role] = { eth: Object.fromEntries(wanted.map((y) => [y, years[y].eth])), broad, uk, shares, stops: stopped(shares, broad[2021], name, through) };
   }
   return roles;
 }
 
-const projectionsOf = (role, folded) => Object.fromEntries(YEARS.map((y) => [y, sharesOf(fold(role.broad[y], folded))]));
+const projectionsOf = (role, folded) => Object.fromEntries(Object.keys(role.eth).map((y) => [y, sharesOf(fold(role.broad[y], folded))]));
 
 /** The records of a nation run by run_nation.mjs: Scotland on its councils, or Northern Ireland as one area. */
-function nationAreas({ code, runs, census, names, treatment }) {
+function nationAreas({ code, runs, census, names, treatment, horizon }) {
   const { published, second } = runs, groupList = published.groups, council = code === SCOTLAND;
   if (JSON.stringify(second.groups) !== JSON.stringify(groupList)) throw new Error(`${NATION_NAME[code]}: the two forecasts are not on the same groups`);
   const decided = treatment?.noFigure ?? [], out = {};
@@ -142,7 +144,7 @@ function nationAreas({ code, runs, census, names, treatment }) {
     const under = belowFloor(counted);
     if (JSON.stringify(under) !== JSON.stringify([...published.belowFloor[area]].sort())) throw new Error(`${name}: the published census puts ${under.join(", ") || "no group"} under ${FLOOR} people, the run ${published.belowFloor[area].join(", ") || "none"}`);
     const folded = foldedGroups(counted, decided);
-    const roles = forecastsOf({ published: published.workings.areas[area], second: second.workings.areas[area] }, groupList, area, name);
+    const roles = forecastsOf({ published: published.workings.areas[area], second: second.workings.areas[area] }, groupList, area, name, horizon);
     const line = fold(counted, folded), start = fold(roles.published.broad[2021], folded);
     const notes = notesFor(code).filter((n) => n.groups.some((g) => !folded.includes(g))).map((n) => ({ groups: n.groups.filter((g) => !folded.includes(g)), text: n.text }));
     const source = `${census.source}, table ${census.table}`;
@@ -174,9 +176,9 @@ export function notesFor(code) {
 }
 
 /** One total, one role: people added up over every area that may be counted. */
-function totalYears(areas, expected, population, { role, scheme, folded }) {
+function totalYears(areas, expected, population, { role, scheme, folded, projected }) {
   const level = scheme === "six" ? "broad" : "uk", years = {};
-  for (const y of YEARS) {
+  for (const y of projected) {
     const people = {}, filled = [];
     let shown = 0, weight = 0;
     for (const [code, a] of Object.entries(areas)) {
@@ -202,20 +204,22 @@ function totalYears(areas, expected, population, { role, scheme, folded }) {
  * The three files, from what the run made. Everything is passed in, so that an invented
  * nation can stand in for Scotland in a test.
  */
-export function assemble({ candidate, englandWales, scotland = null, northernIreland, national, census, registry, aliases, outcomes, version = UK_VERSION }) {
+export function assemble({ candidate, englandWales, scotland = null, northernIreland, national, census, registry, aliases, outcomes, version = UK_VERSION, to = LAST_YEAR, through = LIMITS_THROUGH }) {
+  const YEARS = projectionYears(to).map(String), horizon = { years: YEARS, through };
   if (String(candidate.modelVersion) !== version) throw new Error(`the England and Wales file is model ${candidate.modelVersion}, not ${version}`);
   const canon = (c) => aliases[c] ?? c, canonical = (areas) => Object.fromEntries(Object.entries(areas).map(([c, v]) => [canon(c), v]));
   const groupsEW = ENGLAND_AND_WALES_SCHEME.categories;
 
   const run = strip(candidate, null, { runSaid20: false });
-  const { data: projections } = annotateData(candidate, null);
+  const { data: projections } = annotateData(candidate, null, { through });
   const people = { published: canonical(englandWales.published.areas), second: canonical(englandWales.second.areas) }, controls = canonical(englandWales.controls.areas);
   const all = {}, secondAreas = {}, uk = {};
   for (const [code, area] of Object.entries(projections.areas)) {
-    const roles = forecastsOf({ published: people.published[code], second: people.second[code] }, groupsEW, code, area.areaName);
+    const roles = forecastsOf({ published: people.published[code], second: people.second[code] }, groupsEW, code, area.areaName, horizon);
+    if (yearsIn(area.projections).join() !== YEARS.join()) throw new Error(`${area.areaName}: the projection file holds ${yearsIn(area.projections).join(", ")}, not ${YEARS.join(", ")}`);
     for (const y of YEARS) if (JSON.stringify(sharesOf(roles.published.broad[y])) !== JSON.stringify(Object.fromEntries(SIX.map((g) => [g, area.projections[y][g]])))) throw new Error(`${area.areaName} ${y}: the projection file is not the run's people`);
     // Both forecasts start from the census shares the file holds, as every reader sees them.
-    const from2021 = (r) => stopped({ ...roles[r].shares, 2021: area.current.groups }, area.current.groups_absolute, area.areaName);
+    const from2021 = (r) => stopped({ ...roles[r].shares, 2021: area.current.groups }, area.current.groups_absolute, area.areaName, through);
     for (const r of ["published", "second"]) roles[r].stops = from2021(r);
     all[code] = { nation: code.startsWith("W") ? WALES : ENGLAND, roles, control: controls[code] };
     secondAreas[code] = { areaName: area.areaName, projections: Object.fromEntries(YEARS.map((y) => [y, roles.second.shares[y]])), ...roles.second.stops };
@@ -223,7 +227,7 @@ export function assemble({ candidate, englandWales, scotland = null, northernIre
   const nations = [[NI, northernIreland, null], ...(scotland ? [[SCOTLAND, scotland, scotland.published.treatment ?? null]] : [])];
   for (const [code, runs, treatment] of nations) {
     const names = Object.fromEntries([...Object.values(registry.councils).map((c) => [c.code, c.name]), [NI, NATION_NAME[NI]]]);
-    for (const [area, made] of Object.entries(nationAreas({ code, runs, census: census[code], names, treatment }))) {
+    for (const [area, made] of Object.entries(nationAreas({ code, runs, census: census[code], names, treatment, horizon }))) {
       all[area] = { nation: code, roles: made.roles, control: runs.controls.areas[area] };
       uk[area] = made.record;
       secondAreas[area] = made.second;
@@ -248,7 +252,7 @@ export function assemble({ candidate, englandWales, scotland = null, northernIre
     if (!Object.keys(parts).length) { totals[code] = { ...base, published: null, second: null, noneBecause: "No forecast of these areas is in this run." }; continue; }
     const start = Object.values(parts).reduce((into, a) => add(into, a.roles.published[t.scheme === "six" ? "broad" : "uk"][2021]), {});
     const decided = [...new Set(t.nations.flatMap((n) => nationLine[n] ?? []))], folded = decided.length ? foldedGroups(start, decided) : [];
-    const make = (role) => totalYears(parts, sum(t.nations.map((n) => expected[n])), population, { role, scheme: t.scheme, folded });
+    const make = (role) => totalYears(parts, sum(t.nations.map((n) => expected[n])), population, { role, scheme: t.scheme, folded, projected: YEARS });
     const notes = (scotland && t.nations.includes(SCOTLAND) ? notesFor(SCOTLAND) : []).concat(t.nations.includes(NI) ? notesFor(NI) : [])
       .map((n) => ({ ...n, groups: n.groups.filter((g) => !folded.includes(g)) })).filter((n) => n.groups.length);
     totals[code] = { ...base, ...(folded.length ? { noFigure: folded, noFigureBecause: FOLDED_SENTENCE } : {}), published: make("published"), second: make("second"), ...(notes.length ? { notes } : {}) };
@@ -268,7 +272,7 @@ export function assemble({ candidate, englandWales, scotland = null, northernIre
       "ethnic-projections.json": projections,
       "projections-second.json": { schema: "ukd-projections-second/1", status: "published", ...common, rule: "same-number", areas: byKey(secondAreas) },
       "uk-projections.json": {
-        schema: "ukd-uk-projections/1", status: "published", ...common, yearBasis: { ...YEAR_BASIS }, rules: { published: "same-rate", second: "same-number" },
+        schema: "ukd-uk-projections/1", status: "published", ...common, yearBasis: yearBasis(YEARS), rules: { published: "same-rate", second: "same-number" },
         nations: outcomes, areas: byKey(uk), totals, weights: byKey(weights),
       },
     },
@@ -284,7 +288,7 @@ export function assemble({ candidate, englandWales, scotland = null, northernIre
  */
 export function checkAgainstScheme({ all, totals, lists }) {
   const schemes = Object.entries(lists).reduce((s, [nation, { source, groups }]) => withScheme(s, { nation, source, categories: groups }), SCHEMES), out = [];
-  for (const y of YEARS) {
+  for (const y of Object.keys(totals.K02000001.second?.years ?? {})) {
     const total = totals.K02000001.second.years[y];
     if (!total?.complete || totals.K02000001.noFigure) continue;
     const parts = Object.fromEntries(Object.entries({ "england-wales": [ENGLAND, WALES], scotland: [SCOTLAND], "northern-ireland": [NI] }).map(([nation, codes]) => {
@@ -334,7 +338,7 @@ function main(argv) {
   const { files, run, all } = assemble({
     candidate: read(p.candidate), englandWales: { published: read(p.detRaw), second: read(p.secondRaw), controls: read(p.controlTotals) }, scotland, northernIreland,
     national: read(p.nationalTotals), census: censusFrom(live("ni-census-ethnic-group.json"), live("scotland-census-ethnic-group.json")),
-    registry: read("src/data/lookups/area-registry.json"), aliases: read("src/data/lookups/area-code-aliases.json").aliases, outcomes: outcomesFrom(live("out-of-sample-validation.json")),
+    registry: read("src/data/lookups/area-registry.json"), aliases: read("src/data/lookups/area-code-aliases.json").aliases, outcomes: outcomesFrom(live("out-of-sample-validation.json")), to: argv.includes("--to") ? Number(argv[argv.indexOf("--to") + 1]) : LAST_YEAR,
   });
   mkdirSync(path.dirname(p.buildRecord), { recursive: true });
   const outputs = {};

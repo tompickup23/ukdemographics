@@ -11,12 +11,13 @@ import { PUBLISHED } from "./growth-variants.mjs";
 import { computeRatios, newCapStats, prepareGrowth, projectArea } from "./hp-core.mjs";
 import { backTestNation, censusInterval, withConvertedBase } from "./nation-config.mjs";
 import { AGES } from "./nation-inputs.mjs";
+import { LAST_YEAR } from "./projection-years.mjs";
 
 const ANCHOR = 2025, SOURCE_END = 2047;
 export const NATIONAL_CONTROLS = ["from-2026", "after-2047"];
 
 /** England's rule for council totals (build_control_totals.mjs), for one nation. */
-export function nationControlTotals({ projections, estimates2025, national, nationalControl = "from-2026", to = 2061 }) {
+export function nationControlTotals({ projections, estimates2025, national, nationalControl = "from-2026", to = LAST_YEAR }) {
   if (!NATIONAL_CONTROLS.includes(nationalControl)) throw new Error(`--national-control: ${NATIONAL_CONTROLS.join(" or ")}, not "${nationalControl}"`);
   const years = range(ANCHOR + 1, to);
   const counts = { growthFallbackCells: 0, extensionHeldCells: 0, rescaleEmptyCells: 0 };

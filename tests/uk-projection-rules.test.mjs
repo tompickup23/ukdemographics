@@ -44,10 +44,10 @@ describe("the nine rules", () => {
     expect(page(scottish(), '<section id="back-test"><p>The ranges held 28 councils for these projections.</p></section>')).toBe("");
     expect(page(scottish(), '<section id="life-expectancy"><p>The 95% interval on this figure.</p></section>')).toBe("");
   });
-  it("2: no range for 2051 or 2061", () => {
+  it("2: no range for 2051 or later", () => {
     const rel = "places/burnley/index.html";
-    expect(page(rel, `<p>The 2051 range is 10 to 20. ${LABELS}</p>`)).toMatch(/range for 2051 or 2061/);
-    expect(page(rel, `<table><tr><th>Year</th><th>Range</th></tr><tr><th>2061</th><td>10 to 20</td></tr></table>`)).toMatch(/range for 2051 or 2061/);
+    expect(page(rel, `<p>The 2051 range is 10 to 20. ${LABELS}</p>`)).toMatch(/range for 2051 or later/);
+    expect(page(rel, `<table><tr><th>Year</th><th>Range</th></tr><tr><th>2061</th><td>10 to 20</td></tr></table>`)).toMatch(/range for 2051 or later/);
     expect(page(rel, "<p>The 2031 range is 10 to 20.</p>")).toBe("");
   });
   it("3: the two figures are not a range or an estimate, and the approved sentences pass", () => {
@@ -75,6 +75,16 @@ describe("the nine rules", () => {
     const csv = (year) => csvProblems(`data/places/${slugOf(stoppedCouncil.areaName)}.csv`, `area_code,area_name,measure,category,period,value\nx,y,projected_ethnic_group_share,${label},${year},${v}`, ctx, noRange).join();
     expect(csv(y)).toMatch(/stopped figure/);
     expect(csv(2031)).toBe("");
+  });
+  it("6: a range left in the file for a stopped year is never shown", () => {
+    const rel = `places/${slugOf(stoppedCouncil.areaName)}/index.html`, y = stoppedCouncil.withheldYears[0];
+    expect(page(rel, `<table><tr><th>Group</th><th>${y}</th></tr><tr><th>Asian</th><td>1.0% to 3.2%</td></tr></table>${LABELS}`)).toMatch(/range in a stopped year/);
+  });
+  it("reads the projected years from the file, so a later year is held to the same rules", () => {
+    const f = inventedUk({ to: 2071 }).build().files, longer = ukContext({ site: f["ethnic-projections.json"], second: f["projections-second.json"], uk: f["uk-projections.json"] });
+    expect(longer.years.at(-1)).toBe("2071");
+    expect(page("national/index.html", table("England and Wales", "2071", [["Asian", "12.8%"]]), longer)).toMatch(/2071 figure on a page with no year label/);
+    expect(page("places/burnley/index.html", `<p>The 2071 range is 10 to 20. ${LABELS}</p>`, longer)).toMatch(/range for 2051 or later/);
   });
   it("7: every year from 2041 says what it rests on", () => {
     expect(page("national/index.html", table("England and Wales", "2051", [["Asian", "12.8%"]]))).toMatch(/2051 figure on a page with no year label/);

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * The publishing step for the UK release: checks a finished `npm run model:uk` run and, with
- * --publish, writes its three files into src/data/live.
+ * --publish, writes its three files and projection-scenarios.json into src/data/live.
  *
  *   node scripts/model/publish_uk.mjs [--from data/model/uk]            # check only
  *   node scripts/model/publish_uk.mjs [--from data/model/uk] --publish  # check, then write
@@ -29,7 +29,9 @@ import { pathToFileURL } from "node:url";
 import { annotate, FILE } from "./annotate_withheld_years.mjs";
 import { REPLACED } from "./annual_change.mjs";
 import { censusFrom } from "./build_uk_projections.mjs";
-import { LIMITS, STARTS, TODAY } from "./lib/horizon-design.mjs";
+import { LIMITS, LIMITS_THROUGH, STARTS, TODAY } from "./lib/horizon-design.mjs";
+import { projectionYears, yearBasis, yearsIn } from "./lib/projection-years.mjs";
+import { centralMismatches } from "./lib/projection-scenarios.mjs";
 import { treatmentOf } from "./lib/scotland-treatment.mjs";
 import { NATIONAL_CONTROL, RELEASE_FILES, SCORED, UK_OUT, UK_VERSION, ukPaths, WALES_CONTROL } from "./lib/uk-steps.mjs";
 import { recheck } from "./lib/uk-recheck.mjs";
@@ -39,7 +41,9 @@ import { forecastApproved, SCOTLAND_FORECAST_PROPOSAL } from "./run_nation.mjs";
 export const UK_RECORD = "docs/model/uk-publish-record.json";
 export const CHECK_RECORD = "docs/model/uk-publish-check.json";
 const [SITE, SECOND_FILE, UK_FILE] = RELEASE_FILES;
-const YEARS = ["2031", "2041", "2051", "2061"], NATIONS = ["E92000001", "W92000004", "S92000003", "N92000002"];
+/** Published beside the three files: the methodology page stops the build unless it is the same model, years and central shares. */
+export const SCENARIOS = "projection-scenarios.json";
+const NATIONS = ["E92000001", "W92000004", "S92000003", "N92000002"];
 const NATION = { E: "England", W: "Wales", S: "Scotland", N: "Northern Ireland" };
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
@@ -52,6 +56,7 @@ export function runErrors({ summary, records, hashOf, onBranch, dir }) {
   if (summary.workingTreeChanged) out.push("the run was made from a working tree with uncommitted changes");
   if (summary.held?.length) out.push(`steps were held and not run: ${summary.held.map((h) => h.step).join(", ")}`);
   if (!onBranch(summary.commit)) out.push(`the run's commit ${summary.commit} is not on this branch`);
+  if (JSON.stringify(summary.projectedYears) !== JSON.stringify(projectionYears())) out.push(`the run projected ${summary.projectedYears?.join(", ") || "years it does not name"}, and the setting is ${projectionYears().join(", ")}`);
   const last = new Map();
   for (const r of records) {
     if (r.exitStatus !== 0) out.push(`step ${r.step} exited ${r.exitStatus}`);
@@ -119,11 +124,20 @@ function shareErrors(where, shares) {
 }
 
 /** The three files on their own and against the live one, with no reading of the run. */
-export function fileErrors({ files, live, registry, ons }) {
-  const out = [], site = files[SITE], second = files[SECOND_FILE], uk = files[UK_FILE];
+export function fileErrors({ files, live, registry, ons, years = projectionYears(), through = LIMITS_THROUGH }) {
+  const YEARS = years.map(String), out = [], site = files[SITE], second = files[SECOND_FILE], uk = files[UK_FILE];
   const scottish = Object.values(registry.councils).filter((c) => c.country === "S92000003").map((c) => c.code).sort();
   for (const [name, f] of Object.entries(files)) if (String(f.modelVersion) !== UK_VERSION) out.push(`${name}: modelVersion is ${f.modelVersion}, not ${UK_VERSION}`);
   for (const [name, f] of [[SECOND_FILE, second], [UK_FILE, uk]]) if (f.status !== "published") out.push(`${name}: status is ${f.status}`);
+
+  // The years: the same list everywhere, and none the limits are not approved for.
+  const late = years.filter((y) => y > through);
+  if (late.length) out.push(`${late.join(", ")}: no limit is approved for a year after ${through}`);
+  for (const [name, f] of [[SITE, site], [UK_FILE, uk]]) if (JSON.stringify(f.yearBasis) !== JSON.stringify(yearBasis(years))) out.push(`${name}: yearBasis is not ${YEARS.join(", ")}`);
+  const held = (where, byYear) => { if (yearsIn(byYear ?? {}).join() !== years.join()) out.push(`${where}: holds ${yearsIn(byYear ?? {}).join(", ") || "no year"}, not ${YEARS.join(", ")}`); };
+  for (const [name, areas] of [[SITE, site.areas], [SECOND_FILE, second.areas], [UK_FILE, Object.fromEntries(Object.entries(uk.areas).map(([c, a]) => [c, a.published]))]]) for (const [c, a] of Object.entries(areas)) held(`${name} ${c}`, a?.projections);
+  for (const [c, w] of Object.entries(uk.weights)) held(`weights ${c}`, w);
+  for (const [c, t] of Object.entries(uk.totals)) for (const role of ["published", "second"]) if (t?.[role]) held(`${c} ${role} total`, t[role].years);
 
   // The areas: 318, the registry's 32 and Northern Ireland as one.
   const set = (name, got, want) => {
@@ -166,15 +180,13 @@ export function fileErrors({ files, live, registry, ons }) {
     if (bare.length) out.push(`${c}: a figure for ${bare.join(" and ")} with no note`);
   }
 
-  // No range or level outside England and Wales, and none there after 2041 or in a stopped year.
+  // No range or level outside England and Wales, and none there after 2041. A range in a year whose
+  // figure is stopped stays in the file: 2.2 holds the English ranges equal to the live file (Enfield's
+  // 2041 is the known case), projection-ranges.ts gives none for it, and the built-site gate looks for one.
   const banned = (name, v) => walk(v, (k, x, at) => { if (/^(ranges|rangesMeta|stratum|low|high)$/.test(k) || (k === "level" && !["council", "nation"].includes(x))) out.push(`${name}${at}: a range or a level, and there is none in this file`); });
   banned(UK_FILE, uk);
   banned(SECOND_FILE, second);
-  for (const [c, a] of Object.entries(site.areas)) for (const y of Object.keys(a.ranges?.years ?? {})) {
-    if (Number(y) > 2041) out.push(`${c}: a range for ${y}`);
-    // An English range is the live file's own, which 2.2 holds equal. Readers drop it in a stopped year.
-    else if (a.withheldYears.includes(Number(y)) && !(c.startsWith("E") && JSON.stringify(a.ranges) === JSON.stringify(live.areas[c]?.ranges))) out.push(`${c}: a range for ${y}, when its published figure is stopped`);
-  }
+  for (const [c, a] of Object.entries(site.areas)) for (const y of Object.keys(a.ranges?.years ?? {})) if (Number(y) > 2041) out.push(`${c}: a range for ${y}`);
 
   // Totals.
   const contains = { K02000001: "EWSN", K03000001: "EWS", K04000001: "EW", E92000001: "E", W92000004: "W", S92000003: "S" };
@@ -210,6 +222,16 @@ export function fileErrors({ files, live, registry, ons }) {
   return out;
 }
 
+/** The alternatives from the same model: this version, these years, and a central line equal to the projection file. */
+export function scenarioErrors(scenarios, site, years = projectionYears()) {
+  const out = [];
+  if (scenarios.modelVersion !== site.modelVersion) out.push(`${SCENARIOS}: modelVersion is ${scenarios.modelVersion}, and the projection file is ${site.modelVersion}`);
+  if (JSON.stringify(scenarios.years) !== JSON.stringify(years.map(String))) out.push(`${SCENARIOS}: years are ${scenarios.years?.join(", ")}, not ${years.join(", ")}`);
+  const apart = centralMismatches(scenarios, site);
+  if (apart.length) out.push(`${SCENARIOS}: the central line is not the projection file in ${apart.length} places: ${some(apart)}`);
+  return out;
+}
+
 /** The independent check: there, on these bytes, and with nothing left unexplained. */
 export function checkRecordErrors(record, hashes) {
   if (!record) return [`there is no independent check record (${CHECK_RECORD})`];
@@ -221,7 +243,7 @@ export function checkRecordErrors(record, hashes) {
 }
 
 /** Every person at a nation and year in ONS's projection, from the run's own copy of ONS's file. */
-export const onsPeople = (national) => Object.fromEntries(Object.entries({ E92000001: "England", W92000004: "Wales", S92000003: "Scotland", N92000002: "Northern Ireland" }).map(([code, name]) => [code, Object.fromEntries(YEARS.map((y) => [y, ["M", "F"].reduce((t, s) => t + national.nations[name][s][y].reduce((a, b) => a + b, 0), 0)]))]));
+export const onsPeople = (national, years = projectionYears()) => Object.fromEntries(Object.entries({ E92000001: "England", W92000004: "Wales", S92000003: "Scotland", N92000002: "Northern Ireland" }).map(([code, name]) => [code, Object.fromEntries(years.map((y) => [y, ["M", "F"].reduce((t, s) => t + national.nations[name][s][y].reduce((a, b) => a + b, 0), 0)]))]));
 
 /** What the older check of the v8.1 run says of the England and Wales totals and shares. */
 export function totalsReportErrors(text) {
@@ -244,7 +266,7 @@ async function main(argv) {
   const summary = readJson(summaryFile), records = readdirSync(p.runs).filter((f) => f.endsWith(".run.json")).sort().map((f) => readJson(path.join(p.runs, f)));
   const onBranch = (c) => spawnSync("git", ["merge-base", "--is-ancestor", c, "HEAD"]).status === 0;
   errs.push(...runErrors({ summary, records, hashOf, onBranch, dir }), ...scoredErrors(hashOf));
-  const needed = [...Object.values(p.release), p.buildRecord, p.detRaw, p.secondRaw, p.controlTotals, p.nationalTotals, p.ni.published, p.ni.second, p.ni.controlTotals, p.report].filter((f) => !existsSync(f));
+  const needed = [...Object.values(p.release), p.buildRecord, p.detRaw, p.secondRaw, p.controlTotals, p.nationalTotals, p.ni.published, p.ni.second, p.ni.controlTotals, p.report, p.scenarios].filter((f) => !existsSync(f));
   if (needed.length) { errs.push(...needed.map((f) => `${f} is missing`)); return refuse(); }
 
   const texts = Object.fromEntries(RELEASE_FILES.map((f) => [f, readFileSync(p.release[f], "utf8")])), files = Object.fromEntries(Object.entries(texts).map(([f, t]) => [f, JSON.parse(t)]));
@@ -256,12 +278,14 @@ async function main(argv) {
   errs.push(...scotlandErrors({ forecasts: scotland && { published: scotland.published, second: scotland.second }, proposal, proposalSha: hashOf(SCOTLAND_FORECAST_PROPOSAL) }));
   errs.push(...controlErrors({ walesControl: controls.meta.walesControl, controls: { ...(scotland ? { Scotland: scotland.published.nationalControl, "Scotland's second": scotland.second.nationalControl } : {}), "Northern Ireland": northernIreland.published.nationalControl, "Northern Ireland's second": northernIreland.second.nationalControl } }));
   for (const [f, t] of Object.entries(texts)) errs.push(...textErrors(f, t));
+  const scenarioText = readFileSync(p.scenarios, "utf8");
+  errs.push(...textErrors(SCENARIOS, scenarioText), ...scenarioErrors(JSON.parse(scenarioText), files[SITE]));
   errs.push(...fileErrors({ files, live, registry, ons }), ...totalsReportErrors(readFileSync(p.report, "utf8")), ...(await rangeErrors(files[SITE])));
   const expected = Object.fromEntries(NATIONS.map((n) => [n, n === "N92000002" ? 1 : Object.values(registry.councils).filter((c) => c.country === n).length]));
   errs.push(...recheck({
     files, runs: { englandWales: { published: readJson(p.detRaw), second: readJson(p.secondRaw), controls }, scotland, northernIreland }, ons, expected,
     census: censusFrom(readJson("src/data/live/ni-census-ethnic-group.json"), readJson("src/data/live/scotland-census-ethnic-group.json")),
-    aliases: readJson("src/data/lookups/area-code-aliases.json").aliases, limits: { ...TODAY, startingSharePct: STARTS, byGroup: LIMITS },
+    aliases: readJson("src/data/lookups/area-code-aliases.json").aliases, limits: { ...TODAY, startingSharePct: STARTS, byGroup: LIMITS, through: LIMITS_THROUGH }, years: projectionYears(),
   }).map((e) => `worked out again: ${e}`));
   const check = existsSync(CHECK_RECORD) ? readJson(CHECK_RECORD) : null, checkErrs = checkRecordErrors(check, hashes);
   if (publish) errs.push(...checkErrs);
@@ -275,12 +299,16 @@ async function main(argv) {
   for (const r of records) for (const i of r.reads) if (!i.path.startsWith(dir + "/") && !inputs.has(i.path)) inputs.set(i.path, i.sha256);
   for (const i of readJson("data/model/INPUTS.json").inputs) if ((i.models ?? []).includes("v8.1")) inputs.set(i.path, i.sha256);
   for (const f of RELEASE_FILES) writeFileSync(path.join("src/data/live", f), texts[f]);
+  writeFileSync(path.join("src/data/live", SCENARIOS), scenarioText);
   writeFileSync(REPLACED, JSON.stringify({ about: `annualChangePp as the model v${UK_VERSION} run wrote it, before scripts/model/annual_change.mjs recomputed it. Not for publication.`, run: build.run, areas: Object.fromEntries(Object.entries(candidate.areas).map(([c, a]) => [c, a.annualChangePp])) }, null, 1) + "\n");
   writeFileSync(UK_RECORD, JSON.stringify({
     model: UK_VERSION, commit: summary.commit, runFrom: dir, steps: records.map((r) => r.step),
     inputs: [...inputs].sort(([a], [b]) => a.localeCompare(b)).map(([f, h]) => ({ path: f, sha256: h })),
     // As in the v8.1 record, the sha256 of the projection file here is the run's own file; the annotation below gives the published one.
-    published: RELEASE_FILES.map((f) => ({ path: path.join("src/data/live", f), from: p.release[f], sha256: f === SITE ? build.run : hashes[f] })),
+    published: [
+      ...RELEASE_FILES.map((f) => ({ path: path.join("src/data/live", f), from: p.release[f], sha256: f === SITE ? build.run : hashes[f] })),
+      { path: path.join("src/data/live", SCENARIOS), from: p.scenarios, sha256: sha(scenarioText) },
+    ],
     scored: SCORED, proposal: { path: SCOTLAND_FORECAST_PROPOSAL, sha256: hashOf(SCOTLAND_FORECAST_PROPOSAL), treatment: scotland.published.treatment },
     check: { path: CHECK_RECORD, sha256: hashOf(CHECK_RECORD) },
     annotations: [{ step: "annotate-withheld-years", script: "scripts/model/annotate_withheld_years.mjs", path: FILE, from: build.run, sha256: hashes[SITE], adds: "withheldYears, withheldBecause with reasons, withholding with limits, yearBasis, knownLimitations entry other_group_carry_forward", replaces: `areas.<code>.annualChangePp; the run's values are in ${REPLACED}`, councilsWithheldByYear: files[SITE].withholding.councilsWithheldByYear }],
@@ -288,7 +316,7 @@ async function main(argv) {
   }, null, 2) + "\n");
   const again = await annotate({ record: UK_RECORD });
   if (again.changed) throw new Error("the published file is not annotated as the rule says: do not commit it");
-  console.log(`Wrote ${RELEASE_FILES.length} files to src/data/live, and ${UK_RECORD}, from commit ${execFileSync("git", ["rev-parse", "--short", summary.commit], { encoding: "utf8" }).trim()}.`);
+  console.log(`Wrote ${RELEASE_FILES.length + 1} files to src/data/live, and ${UK_RECORD}, from commit ${execFileSync("git", ["rev-parse", "--short", summary.commit], { encoding: "utf8" }).trim()}.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) main(process.argv.slice(2)).catch((e) => { console.error(e.stack); process.exitCode = 1; });
