@@ -1,0 +1,30 @@
+{
+  "dataset": "ons_npp_northern_ireland",
+  "publisher": "Office for National Statistics",
+  "cadence": "biennial (next: 2026-based, second half of 2028)",
+  "landing": "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z6zippedpopulationprojectionsdatafilesnorthernireland",
+  "note": "National population projections for Northern Ireland, all variants, machine-readable. Pinned to the 2024based edition so it stays the counterpart of the held England file; scripts/model/build_uk_national_totals.mjs reads the edition, coverage and variant from the workbook's own cover. Not a v8.1 model input.",
+  "current": {
+    "fileName": "ni1.zip",
+    "fileSha256": "0b70e0b8c717e8f86f0d55a4ed8a6d7353bb8d0cf29a07c9f81574b4d63164c0",
+    "sizeBytes": 13163649,
+    "sourceUrl": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z6zippedpopulationprojectionsdatafilesnorthernireland/2024based/ni1.zip",
+    "heldAt": "~/ukdemographics/data/raw/ons_npp_northern_ireland"
+  },
+  "attempts": [
+    {
+      "url": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z6zippedpopulationprojectionsdatafilesnorthernireland/2024based/ni1.zip",
+      "attempted_at": "2026-12-30T17:51:23.992Z",
+      "outcome": "stored",
+      "http_status": 200,
+      "robots_status": "absent",
+      "etag": "\"92e4d389c16d4cd9751f0806a3dfb90dafe4ee47\"",
+      "last_modified": null,
+      "user_agent": "ukdemographics-data-fetch",
+      "file_name": "ni1.zip",
+      "held_at": "~/ukdemographics/data/raw/ons_npp_northern_ireland",
+      "blob_sha256": "0b70e0b8c717e8f86f0d55a4ed8a6d7353bb8d0cf29a07c9f81574b4d63164c0",
+      "bytes": 13163649
+    }
+  ]
+}
