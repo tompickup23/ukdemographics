@@ -17,13 +17,14 @@ Everything sits in `data/model/nations/<id>/`, which git ignores.
 | `backtest/census_2001.json` | input build | 2001 Census, today's councils, or the whole nation (see below) |
 | `backtest/census_2011.json` | input build | 2011 Census in the back-test's groups |
 | `backtest/census_2021.json` or `backtest/census_2022.json` | input build | latest census in the back-test's groups |
+| `backtest/estimates_2001.json` (Scotland only) | input build | mid-2001 estimates by council, sex and single year of age |
 | `council_projections.json` | input build | the publisher's own council projections, 2022 to 2047 |
 | `control_totals.json` | the runner | council totals by sex and age, 2025 to 2061 |
 | `run/` | the runner | outputs, back-test score and run records |
 
 The two folders exist because a back-test may need fewer groups than the forecast (England and Wales fits its back-test on 16 and its forecast on 19). Groups may be merged before a run and never after one (`UK_BACKTEST_CRITERIA.md`).
 
-The runner takes the mid-year estimates it needs from `src/data/live/age-pyramids-uk.json`, which is committed. **Do not supply them.** It takes the national totals from `data/model/uk_national_totals.json`.
+The runner takes the mid-year estimates it needs from `src/data/live/age-pyramids-uk.json`, which is committed. **Do not supply them**, except mid-2001 for Scotland: that file starts at mid-2011, and Scotland's 2001 and 2011 censuses are moved to mid-year together. It takes the national totals from `data/model/uk_national_totals.json`.
 
 ## Rules for every file
 
@@ -100,6 +101,14 @@ The same shape as the England and Wales base.
 
 Every year from 2022 to 2047, and 91 figures in each row. As published: no rescaling, no extension after 2047, no rounding of your own. The runner reads 2025 onwards.
 
+## `backtest/estimates_2001.json`, Scotland only
+
+```json
+{ "nation": "scotland", "year": 2001, "areas": { "S12000005": { "M": [900, 910], "F": [880, 890] } }, "sources": [] }
+```
+
+The publisher's mid-2001 estimate as now revised, on today's councils, 91 figures in each row. The back-test needs it; the forecast does not.
+
 ## What the runner does with them
 
 `control_totals.json` follows England's rule in `scripts/model/build_control_totals.mjs`:
@@ -111,10 +120,14 @@ Every year from 2022 to 2047, and 91 figures in each row. As published: no resca
 
 `--national-control after-2047` keeps the publisher's council figures up to 2047 and uses the national total only after that. It exists so that the two can be compared, and it puts a step into the series at mid-2048.
 
+The projection step is the England and Wales engine with the published ratio settings, and two differences. Cells are not rounded to whole people, because a group of twenty spread over 182 cells would vanish at the first step. A group with no children keeps a birth ratio of 0, where the England and Wales forecast uses 0.03.
+
 ## Checking your files
 
 ```
 node scripts/model/run_v81.mjs --nation northern-ireland --check
 ```
 
-This reads every file above, applies every rule on this page, and prints what is missing or wrong. It writes nothing. Run it before you hand over.
+This reads every file above, applies every rule on this page, and prints what is missing or wrong. It writes nothing. Run it before you hand over. `--inputs <folder>` reads another folder laid out in the same way, such as `../ukd-ni-base/data/model/nations`.
+
+Without `--check` the same command runs the forecast. `--back-test` makes the one scored run. It refuses while `UK_BACKTEST_CRITERIA.md` is still marked as proposed, and it refuses to replace a scored run that is there already.

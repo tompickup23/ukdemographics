@@ -46,6 +46,20 @@ const SHARED = {
   projectionYears: [2031, 2041, 2051, 2061],
   openAge: 90,
   openAgeSurvival: { years: 10, ratio: 0.3 },
+  /**
+   * v8.1 rounds every group, sex and age cell to whole persons at every step, and
+   * England and Wales keeps that so its output does not move. Nobody else does it:
+   * twenty people spread over 182 cells are 0.11 each and would all round to
+   * nothing at the first step. The back-test has never rounded.
+   */
+  roundCells: false,
+  /**
+   * A group with more than five women and no children has a child-woman ratio of 0.
+   * v8.1's forecast reads that 0 as missing and uses 0.03, so children appear where
+   * none were counted. England and Wales keeps that, so its output does not move.
+   * Elsewhere 0 stays 0, as it always has in the back-test.
+   */
+  zeroBirthRatioIsMissing: false,
 };
 
 const NOT_ENGLAND_SCHOOLS =
@@ -57,6 +71,8 @@ export const ENGLAND_AND_WALES = defineNation({
   ...SHARED,
   id: "england-wales",
   name: "England and Wales",
+  roundCells: true,
+  zeroBirthRatioIsMissing: true,
   codePrefixes: ["E", "W"],
   priorCensusYear: 2011,
   baseYear: 2021,
@@ -141,6 +157,14 @@ export function withConvertedBase(nation, { baseYear, priorYear, method } = {}) 
     conversion: { method: method.trim(), fromBaseYear: nation.baseYear, fromPriorCensusYear: nation.priorCensusYear },
   });
   return runnableNation(converted);
+}
+
+/**
+ * The nation one census earlier: ratios fitted on 2001 to 2011 and one step to
+ * 2021, which is the back-test England and Wales was scored on.
+ */
+export function backTestNation(nation) {
+  return runnableNation(defineNation({ ...nation, priorCensusYear: 2001, baseYear: 2011, projectionYears: [2021] }));
 }
 
 const checked = new WeakSet();
