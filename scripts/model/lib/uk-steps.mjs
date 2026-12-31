@@ -4,8 +4,7 @@
  * tests/run-uk.test.mjs.
  *
  * England and Wales is the v8.1 list (v81-steps.mjs) with two changes: Wales is held to
- * ONS's national projection, and the version. The v8.1 report is left out, because the last
- * step here reports every figure that moves. File names inside the run folder are the v8.1
+ * ONS's national projection, and the version. File names inside the run folder are the v8.1
  * ones, so "_v81" in a name is the name of the construction and not the version.
  *
  * Everything is written under the output folder, data/model/uk (git ignores it). A step has
@@ -74,7 +73,6 @@ export function ukSteps({ outDir = UK_OUT, scotland = false } = {}) {
   const p = ukPaths(outDir), steps = [];
   const held = scotland ? {} : { heldUntil: SCOTLAND_HELD };
   for (const s of v81Steps({ outDir })) {
-    if (s.id === "report") continue;
     if (s.id === "control-totals") {
       const wales = inputs.find((i) => i.id === "ons_npp_2024_wales_zip").path;
       steps.push({ ...s, runOrder: "UK 1", args: withFlag(s.args, "--wales-control", WALES_CONTROL), reads: [...s.reads, wales], note: `${s.note}; Wales held to ONS's 2024-based principal projection` });
