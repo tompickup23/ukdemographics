@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { csvResponse, SOURCES, toCsv } from "../../lib/place-downloads";
+import { csvResponse, projectionSourceRows, SOURCES, toCsv } from "../../lib/place-downloads";
 import {
   PYRAMID_BASE_YEAR,
   PYRAMID_PUBLISHED_DAY,
@@ -82,4 +82,4 @@ const UK_COUNCIL_ROWS = [
 const RANGES_ROW = [projectionRangesSource(projectionRanges().meta)];
 
 export const GET: APIRoute = () =>
-  csvResponse(toCsv(COLUMNS, [...(SOURCES as unknown as Array<Record<string, string>>), PYRAMID_ROW, CHANGE_ROW, UK_PYRAMID_ROW, ...UK_COUNCIL_ROWS, ...NI_ETHNIC_SOURCE_ROWS, ...SCOTLAND_ETHNIC_SOURCE_ROWS, ...RANGES_ROW]));
+  csvResponse(toCsv(COLUMNS, [...(SOURCES as unknown as Array<Record<string, string>>), PYRAMID_ROW, CHANGE_ROW, UK_PYRAMID_ROW, ...UK_COUNCIL_ROWS, ...NI_ETHNIC_SOURCE_ROWS, ...SCOTLAND_ETHNIC_SOURCE_ROWS, ...RANGES_ROW, ...(projectionSourceRows() as unknown as Array<Record<string, string>>)]));

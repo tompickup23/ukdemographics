@@ -106,7 +106,7 @@ test.describe("projection ranges", () => {
     const burnley = await read("burnley");
     expect(header(burnley).slice(-2)).toEqual(["low", "high"]);
     // The ranged rows are 2031 and 2041; the six 2051 rows and six 2061 rows give the central share only.
-    const centralOnly = (l: string) => l.includes(",2051 projection,") || l.includes(",2061 projection,");
+    const centralOnly = (l: string) => l.includes(",projected_ethnic_group_share,") && (l.includes(",2051 projection,") || l.includes(",2061 projection,"));
     const projected = (lines: string[]) => lines.filter((l) => l.includes(",projected_ethnic_group_share,") && !centralOnly(l));
     const ranged = projected(burnley);
     expect(ranged).toHaveLength(12);

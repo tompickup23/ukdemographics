@@ -17,6 +17,8 @@ interface LineData {
    * each year it covers and given as low and high rows in the table.
    */
   range?: Array<{ year: number; low: number; high: number }>;
+  /** The second figure from the UK release: its points from the last census on. Drawn dotted, in the same colour. */
+  second?: Array<{ year: number; value: number }>;
 }
 
 interface Props {
@@ -31,6 +33,8 @@ interface Props {
   takeaway?: string;
   /** Legend and table name for the whiskers, from rangeWording(). Needed when any line has a range. */
   rangeLabel?: string;
+  /** Set when the lines carry a second figure: the heading of each, and the first year labelled an illustration. */
+  figures?: { published: string; second: string; illustrationFrom: number | null };
 }
 
 const {
@@ -41,7 +45,8 @@ const {
   height: chartHeight = 220,
   source,
   takeaway,
-  rangeLabel = "Range"
+  rangeLabel = "Range",
+  figures
 } = Astro.props;
 
 // Two pictures of the same chart: a wide one for screens over 600 px and a narrow one
@@ -61,8 +66,9 @@ const LAYOUTS: Layout[] = [
 ];
 
 // Compute scales from all data
-const allYears = lines.flatMap(l => l.points.map(p => p.year));
-const allValues = lines.flatMap(l => l.points.map(p => p.value));
+const allPoints = lines.flatMap(l => [...l.points, ...(l.second ?? [])]);
+const allYears = allPoints.map(p => p.year);
+const allValues = allPoints.map(p => p.value);
 // Lines that carry a projection range, in line order: the whiskers sit side by side in
 // this order at each year, so they are told apart by position as well as colour.
 const rangeLines = lines.filter((l) => l.range && l.range.length > 0);
@@ -86,15 +92,22 @@ function projectedPoints(points: LineData["points"]) {
   return points.filter((p) => p.year >= nowYear);
 }
 
-const hasProjection = lines.some((l) => l.points.some((p) => p.year > nowYear));
+const hasProjection = allYears.some((year) => year > nowYear);
 
 function lastPoint(l: LineData) { return l.points[l.points.length - 1]; }
-function endText(l: LineData) { return `${l.label} ${lastPoint(l).value.toFixed(0)}%`; }
+// With two figures the end label names the group only: it stands for two lines, and sits at
+// the published one unless that stops first. The tables give the values.
+function labelPoint(l: LineData) {
+  const second = l.second?.at(-1);
+  return second && second.year > lastPoint(l).year ? second : lastPoint(l);
+}
+function endText(l: LineData) { return figures ? l.label : `${l.label} ${lastPoint(l).value.toFixed(0)}%`; }
 const labelled = lines.filter((l) => l.points.length > 0);
-const illustrative = maxYear > 2051;
+const illustrationFrom = figures ? figures.illustrationFrom : 2051;
+const illustrative = illustrationFrom !== null && (figures ? maxYear >= illustrationFrom : maxYear > illustrationFrom);
 
 // Year labels
-const labelYears = [minYear, nowYear, ...([2031, 2041, 2051, 2061].filter(yr => yr <= maxYear && yr > nowYear))].filter((v, i, a) => a.indexOf(v) === i);
+const labelYears = [...new Set([minYear, nowYear, ...allYears.filter(yr => yr > nowYear)])].sort((a, b) => a - b);
 
 // Every label is placed from the text boxes in src/lib/chart-text.ts, with a clear
 // margin between neighbours, so nothing prints over anything else even where a
@@ -127,7 +140,7 @@ function geometry(L: Layout) {
   // every value.
   const minY = illustrative ? baselineBelow(bandY, { size: L.label }, { size: L.label }) : Math.ceil(asc * L.label) + 1;
   const maxY = Math.min(height - pad.bottom, yearY - asc * L.tick - LABEL_MARGIN - desc * L.label);
-  const targets = labelled.map((l) => y(lastPoint(l).value) + 4);
+  const targets = labelled.map((l) => y(labelPoint(l).value) + 4);
   const spread =
     spreadLabels(targets, { gap: Math.ceil(textHeight(L.label) + LABEL_MARGIN), min: minY, max: maxY }) ??
     spreadLabels(targets, { gap: textHeight(L.label) + 0.5, min: minY, max: maxY });
@@ -143,9 +156,9 @@ const pictures = LAYOUTS.map(geometry);
 
 // Table twin. A third of readers have low graph literacy, and the values are
 // the product here, so they get a real table rather than a hover.
-const tableYears = Array.from(new Set(lines.flatMap((l) => l.points.map((p) => p.year)))).sort(
-  (a, b) => a - b
-);
+const tableYears = Array.from(new Set(allYears)).sort((a, b) => a - b);
+const publishedYears = new Set(lines.flatMap((l) => l.points.map((p) => p.year)));
+const secondYears = new Set(lines.flatMap((l) => (l.second ?? []).map((p) => p.year)).filter((year) => year > nowYear));
 function valueAt(line: LineData, year: number): number | null {
   return line.points.find((p) => p.year === year)?.value ?? null;
 }
@@ -190,9 +203,9 @@ const ariaLabel =
     <!-- 2051 boundary (if 2061 data exists) -->
     {illustrative && (
       <>
-        <line x1={g.x(2051)} y1={g.pad.top} x2={g.x(2051)} y2={g.pad.top + g.uh}
+        <line x1={g.x(illustrationFrom!)} y1={g.pad.top} x2={g.x(illustrationFrom!)} y2={g.pad.top + g.uh}
               stroke="color-mix(in srgb, var(--warning) 22%, transparent)" stroke-width="1" stroke-dasharray="2 4" />
-        <text x={g.x(2051) + 3} y={g.bandY} text-anchor="start" class="proj-now-label proj-illustrative">Illustrative</text>
+        <text x={g.x(illustrationFrom!) + 3} y={g.bandY} text-anchor="start" class="proj-now-label proj-illustrative">{figures ? "Illustration" : "Illustrative"}</text>
       </>
     )}
 
@@ -207,16 +220,19 @@ const ariaLabel =
           <path d={g.linePath(projectedPoints(line.points))} fill="none" stroke={line.color}
                 stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"
                 stroke-dasharray="5 4" opacity="0.9" />
+        )}{line.second && line.second.length > 1 && (
+          <path d={g.linePath(line.second)} fill="none" stroke={line.color} class="proj-second"
+                stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="0.1 5" />
         )}
         {/* End label */}
         {g.endLabelY.has(line) && (
           <>
-          {Math.abs(g.endLabelY.get(line)! - 4 - g.y(lastPoint(line).value)) > 2 && (
-            <line x1={g.x(lastPoint(line).year) + 3} y1={g.y(lastPoint(line).value)}
-                  x2={g.x(lastPoint(line).year) + 9} y2={g.endLabelY.get(line)! - 4}
+          {Math.abs(g.endLabelY.get(line)! - 4 - g.y(labelPoint(line).value)) > 2 && (
+            <line x1={g.x(labelPoint(line).year) + 3} y1={g.y(labelPoint(line).value)}
+                  x2={g.x(labelPoint(line).year) + 9} y2={g.endLabelY.get(line)! - 4}
                   stroke={line.color} stroke-width="1" />
           )}
-          <text x={g.x(lastPoint(line).year) + 11}
+          <text x={g.x(labelPoint(line).year) + 11}
                 y={g.endLabelY.get(line)}
                 class="proj-line-label">
             {endText(line)}
@@ -275,11 +291,17 @@ const ariaLabel =
     )}
   </div>
 
-  {hasProjection && (
+  {hasProjection && !figures && (
     <p class="proj-key">
       <span class="proj-key-solid" aria-hidden="true"></span> Census, observed
       <span class="proj-key-gap"></span>
       <span class="proj-key-dashed" aria-hidden="true"></span> Projected, modelled
+    </p>
+  )}{hasProjection && figures && (
+    <p class="proj-key">
+      {([["solid", "", "Census, observed"], ["dashed", "", figures.published], ["dashed", "border-top-style: dotted;", figures.second]] as const).map(([kind, style, words]) => (
+        <span style="display: inline-flex; align-items: center; gap: 0.4rem; margin-right: 0.6rem;"><span class={`proj-key-${kind}`} style={style || undefined} aria-hidden="true"></span> {words}</span>
+      ))}
     </p>
   )}
 
@@ -296,15 +318,15 @@ const ariaLabel =
       </thead>
       <tbody>
         {tableYears.map(yr => (
-          <><tr>
+          <>{publishedYears.has(yr) && <tr>
             <th scope="row">
-              {yr}{yr > nowYear ? <span class="proj-modelled"> modelled</span> : null}
+              {yr}{yr > nowYear ? <span class="proj-modelled"> modelled{figures ? ", same rate" : ""}</span> : null}
             </th>
             {lines.map(line => {
               const v = valueAt(line, yr);
               return <td>{v == null ? "" : `${v.toFixed(1)}%`}</td>;
             })}
-          </tr>{hasRanges && rangeYears.has(yr) && (["low", "high"] as const).map((side) => (
+          </tr>}{hasRanges && rangeYears.has(yr) && (["low", "high"] as const).map((side) => (
             <tr>
               <th scope="row">{yr} {side}<span class="proj-modelled"> of range</span></th>
               {lines.map((line) => {
@@ -312,7 +334,15 @@ const ariaLabel =
                 return <td>{b == null ? "" : side === "low" ? rangeLowCell(b.low) : `${b.high.toFixed(1)}%`}</td>;
               })}
             </tr>
-          ))}</>
+          ))}{secondYears.has(yr) && (
+            <tr>
+              <th scope="row">{yr}<span class="proj-modelled"> modelled, same number</span></th>
+              {lines.map((line) => {
+                const v = line.second?.find((p) => p.year === yr)?.value;
+                return <td>{v == null ? "" : `${v.toFixed(1)}%`}</td>;
+              })}
+            </tr>
+          )}</>
         ))}
       </tbody>
     </table>

@@ -1,10 +1,12 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
-import { COLUMNS, SOURCES, placeColumns, placeCodes, placeCsvPath, type PlaceColumn } from "../../lib/place-downloads";
+import { COLUMNS, PROJECTED_MEASURES, SOURCES, placeColumns, projectionSourceRows, placeCodes, placeCsvPath, type PlaceColumn } from "../../lib/place-downloads";
 import { longHorizonCaution } from "../../lib/long-horizon-caution";
 import { projectionRanges, projectionRangesSource } from "../../lib/projection-ranges";
-import { SITE_URL, buildAbsoluteUrl } from "../../lib/site";
+import { SITE_URL, UK_PROJECTION_PAGE_PATHS, buildAbsoluteUrl } from "../../lib/site";
+import { LIVE_FILES, figureHeading, projectedYears, ukReleaseOn, yearLabel } from "../../lib/uk-projections";
+import { NO_TEST_SENTENCE, listOf } from "../../lib/two-figures";
 import { formatPconCount, formatPlaceCount } from "../../lib/coverage";
 import rawProjections from "../../data/live/ethnic-projections.json";
 import { BIRTHS_CSV_PATH, BIRTHS_HUB_PATH, NINO_CSV_PATH, NINO_HUB_PATH, NINO_NATIONALITY_CSV_PATH, TENURE_CSV_PATH, TENURE_HUB_PATH } from "../../lib/dataset-hub-paths";
@@ -37,10 +39,21 @@ const COLUMN_NOTES: Record<(typeof COLUMNS)[number], string> = {
 
 // Model v8.1 projection ranges (src/lib/projection-ranges.ts).
 const ranges = projectionRanges();
-const caution = longHorizonCaution(2061)!;
+const caution = longHorizonCaution(Number(projectedYears().at(-1)))!;
 const columns = placeColumns();
-const dataScope = "\nThese files hold observed figures, the projected share of each group for 2031 and 2041 with the low and high of its range, and the central share for 2051 and 2061 with no range.\n";
-const rangeSources = [projectionRangesSource(ranges.meta)];
+// The UK release: two figures, and projections for Scotland's councils and the nations.
+const releaseOn = ukReleaseOn();
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const yearLabels = projectedYears().map((y) => `${y} is labelled ${yearLabel(y).toLowerCase()}`);
+const twoMeasures = `${PROJECTED_MEASURES.published} is the share ${lower(figureHeading("published"))}. ${PROJECTED_MEASURES.second} is the share ${lower(figureHeading("second"))}.`;
+// The notes that go with the Scottish groups' figures wherever they are given.
+const scottishNotes = [...new Set(Object.values(LIVE_FILES.uk.areas).filter((a) => a.level === "council").flatMap((a) => a.notes.map((n) => n.text)))];
+const nationFiles = UK_PROJECTION_PAGE_PATHS.map((path) => {
+  const slug = path.split("/")[2];
+  return { page: path, csv: `/data/projections/${slug}.csv`, name: slug === "united-kingdom" ? "the United Kingdom" : slug.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ") };
+});
+const dataScope = releaseOn ? "\nThese files hold observed figures and, for each projected year, two projected shares of each group. The first has a range for 2031 and 2041.\n" : "\nThese files hold observed figures, the projected share of each group for 2031 and 2041 with the low and high of its range, and the central share for 2051 and 2061 with no range.\n";
+const rangeSources = [projectionRangesSource(ranges.meta), ...projectionSourceRows()];
 const columnNotes: Record<PlaceColumn, string> = {
       ...COLUMN_NOTES,
       measure: `${COLUMN_NOTES.measure.replace(" or census_ethnic_group.", ", census_ethnic_group or projected_ethnic_group_share.")} projected_ethnic_group_share is modelled, not observed.`,
@@ -51,6 +64,15 @@ const columnNotes: Record<PlaceColumn, string> = {
       low: "projected_ethnic_group_share only: the low end of the projection range for 2031 or 2041. Blank on 2051 and 2061 rows and on every other row.",
       high: "projected_ethnic_group_share only: the high end of the projection range for 2031 or 2041. Blank on 2051 and 2061 rows and on every other row."
     };
+if (releaseOn) {
+  const both = `${PROJECTED_MEASURES.published} and ${PROJECTED_MEASURES.second}`;
+  columnNotes.measure = `${COLUMN_NOTES.measure.replace(" or census_ethnic_group.", `, census_ethnic_group, ${PROJECTED_MEASURES.published} or ${PROJECTED_MEASURES.second}.`)} The last two are modelled, not observed. ${twoMeasures}`;
+  columnNotes.period = `${COLUMN_NOTES.period} For ${both}, the projection year: ${listOf(yearLabels)}. A year in which a figure is not shown has no row.`;
+  columnNotes.value = `${COLUMN_NOTES.value} For ${both}, the model's projected share. From 2041: ${NO_TEST_SENTENCE} ${caution.lead} ${caution.reason}`;
+  columnNotes.source_locator = `${COLUMN_NOTES.source_locator} For ${PROJECTED_MEASURES.published}, the stratum of the range and its level: rest with the stated level, or london with none. Rows with no range say range=none: every year after 2041, every ${PROJECTED_MEASURES.second} row and every row for Scotland.`;
+  columnNotes.low = `${PROJECTED_MEASURES.published} only: the low end of the projection range for 2031 or 2041, in England and Wales. Blank on every other row.`;
+  columnNotes.high = `${PROJECTED_MEASURES.published} only: the high end of the projection range for 2031 or 2041, in England and Wales. Blank on every other row.`;
+}
 
 // Moves within the UK, one CSV per council, A to Z by the name the site uses.
 const movesFiles = movesCodes()
@@ -184,7 +206,18 @@ const structuredData = [
     </ul>
   </section>
 
-  <section class="dl-section">
+  {releaseOn && (
+    <section class="dl-section" aria-labelledby="dl-projections">
+      <h2 id="dl-projections">Projections: the United Kingdom and its nations</h2>
+      <p>
+        One file for each, with ONS's projected population and the projected share of each ethnic group under two rules, one row per figure.
+        Every row names its rule, the label of its year and its source. These files have their own columns, not the ones below.
+      </p>
+      <ul class="dl-places">
+        {nationFiles.map((f) => <li><a href={f.csv} download>{f.name}</a></li>)}
+      </ul>
+    </section>
+  )}<section class="dl-section">
     <h2>Columns</h2>
     <dl class="dl-columns">
       {columns.map((c) => (
@@ -223,8 +256,10 @@ const structuredData = [
       age bands for the first and latest year from table MYEB1 of the same workbook, and the median age worked out from single years of age.
       The files for Northern Ireland's districts also have the Census 2021 count of residents in NISRA's own ethnic group categories ({NI_ETHNIC_SOURCE_LINE})
       and the published total (table {NI_ETHNIC_SOURCES.districtTotals.table}). The files for Scotland's councils have the Census 2022 count in National Records of Scotland's own categories, with its section totals and total of all people ({SCOTLAND_ETHNIC_SOURCE_LINE}).
-      The two sets of categories differ from each other and from the ones in the England and Wales files. Neither country's councils have projection rows.
-    </p>
+      The two sets of categories differ from each other and from the ones in the England and Wales files. {releaseOn
+        ? "The files for Scotland's councils also have the projected share of each group under both measures, with no range, starting from a 2021 mix that is an estimate and not a count. A group with too few people for a figure of its own is counted in All other groups. Northern Ireland is projected as one area, so its districts have no projection rows."
+        : "Neither country's councils have projection rows."}
+    </p>{releaseOn && scottishNotes.map((text) => <p>{text}</p>)}
     {ukCountries.map((c) => (
       <>
         <h3 class="dl-country">{c.country}</h3>

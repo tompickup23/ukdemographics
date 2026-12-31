@@ -19,7 +19,11 @@ test("every built place page carries the caution exactly where a later year is s
     const key = found[0] ?? "none";
     years[key] = (years[key] ?? 0) + 1;
   }
-  expect(years).toEqual({ "2051 2061": 304, "2051": 10, none: 4 });
+  // Once the UK release is on, the second figure runs to the last year in every council.
+  const on = readFileSync(join(dist, "burnley", "index.html"), "utf8").includes("two-figures");
+  expect(Object.values(years).reduce((t, n) => t + n, 0)).toBe(318);
+  if (on) expect(Object.keys(years)).toHaveLength(1);
+  else expect(years).toEqual({ "2051 2061": 304, "2051": 10, none: 4 });
 });
 
 test("the caution reads without script, and is absent where the years are withheld", async ({ browser, baseURL }) => {
@@ -28,10 +32,10 @@ test("the caution reads without script, and is absent where the years are withhe
   await page.goto("/places/burnley/");
   const note = page.locator("#ethnic-composition .projection-caution");
   await expect(note).toBeVisible();
-  await expect(note).toContainText("Mixed and Other shares for 2051 and 2061");
+  await expect(note).toContainText(/Mixed and Other shares for 2051(?:,| and) 2061/);
   await expect(note.getByRole("link")).toHaveAttribute("href", "/methodology/#limitations");
   await page.goto("/places/enfield/");
-  await expect(page.locator(".projection-caution")).toHaveCount(0);
+  await expect(page.locator(".projection-caution")).toHaveCount((await page.locator(".two-figures").count()) ? 1 : 0);
   await context.close();
 });
 

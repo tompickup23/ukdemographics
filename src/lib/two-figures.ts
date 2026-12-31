@@ -152,3 +152,28 @@ export function twoFiguresView(props: TwoFiguresProps, files: ProjectionFiles = 
     floorNote: floored ? FLOOR_NOTE : null
   };
 }
+
+/** The first decade a figure takes the White British share below half, or null where it does not in the years shown. */
+export function crossingOf(startPct: number, shares: readonly { year: number; value: number }[]): { from: number; to: number } | null {
+  let from = 2021;
+  if (startPct < 50) return null;
+  for (const { year, value } of shares) {
+    if (value < 50) return { from, to: year };
+    from = year;
+  }
+  return null;
+}
+
+/**
+ * The words beside a council's range, held to the years its published figure is shown in.
+ * projection-ranges.ts writes them for a council with both range years; where 2041 is
+ * stopped (Enfield) the sentences on 2041 go. Throws if those sentences have changed.
+ */
+export function rangeWords(range: { wording: { sentence: string }; horizonRule: string; points: readonly { year: number }[] }): string {
+  if (range.points.some((p) => p.year === 2041)) return `${range.wording.sentence} ${range.horizonRule}`;
+  const cut = range.wording.sentence
+    .replace(/The whisker at 2041 is [^.]*\. /, "")
+    .replace("No range is drawn after 2041.", "No range is drawn after 2031, because the figure it goes with is not shown after that year.");
+  if (cut.includes("2041") || !cut.includes("after 2031")) throw new Error("the range wording has changed: read it for a council whose 2041 is stopped");
+  return cut;
+}
