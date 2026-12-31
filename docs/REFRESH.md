@@ -186,6 +186,15 @@ NISRA publishes each edition first as workbooks on nisra.gov.uk, whose robots.tx
 
 The build refuses to write unless every seat's single years of age add to its all ages figure for each sex and year, that figure equals MYE01T021's unrounded total, and the 18 seats add to NISRA's Northern Ireland figure in every year. The 2024 result (House of Commons Library candidacies, as for Great Britain) and the council lookup (the ONS Postcode Directory counts in UK Elections' crosswalk) do not change between general elections. A sitting MP listed under a different party from the one that won the seat needs an entry in `src/data/lookups/ni-mp-party-changes.json`, from the Members API's own party record, or `tests/ni-pcon.test.ts` fails.
 
+## Northern Ireland: Census 2021 ethnic group
+
+`src/data/live/ni-census-ethnic-group.json` holds NISRA's Census 2021 count of usual residents by ethnic group for the 11 local government districts and Northern Ireland (since 31 December 2026). A census table, so it is fetched again only if NISRA corrects it:
+
+1. `node scripts/fetch/fetch-nisra-census-ethnic-group.mjs` holds tables C21005LGD, C21005NI and C21001LGD from NISRA's data portal API and NISRA's Census 2021 questions and answers page. `ws-data.nisra.gov.uk` serves no robots.txt. The workbook MS-B01 on nisra.gov.uk is not requested, because that site's robots.txt disallows `*.xlsx`. Put any new hash in `data/model/INPUTS.json`.
+2. `node scripts/build/build-ni-census-ethnic-group.mjs`, with `--check` first to see the differences without writing.
+
+NISRA adds noise to its tables, so they do not add up exactly: the districts miss the Northern Ireland row in six categories, and eight districts' categories miss their published total. The build records every difference and refuses one over 3. That is the largest found in these tables, not a limit NISRA states. `tests/ni-census-ethnic-group.test.ts` pins each difference. If one changes, read the tables before changing the test. Counts are never adjusted, and the Northern Ireland figure is NISRA's own row, never the sum of the districts.
+
 ## Datasets that need a key
 
 The workflow sets no secrets and none of the steps below runs in it today. Adding a repository secret on its own changes nothing: a workflow step that reads it has to be added as well.

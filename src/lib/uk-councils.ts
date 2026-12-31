@@ -10,8 +10,9 @@
  * the file unless every council's MYEB1 total equals its MYEB3 population in every year,
  * and every country's councils add up to ONS's own country row in MYEB4.
  *
- * No ethnicity, Census topic or projection: the site's model and its Census tables cover
- * England and Wales only. No births, deaths and migration: for Scotland ONS's published
+ * Since 31 December 2026 the 11 Northern Irish districts also have NISRA's Census 2021
+ * count by ethnic group (src/lib/ni-ethnic-group.ts). No other Census topic and no
+ * projection: the site's model and its other Census tables cover England and Wales only. No births, deaths and migration: for Scotland ONS's published
  * parts do not add up to the change in population (the refusal in
  * population-change-uk.json, kept by the owner on 12 December 2026), and for Northern
  * Ireland's councils this page set does not add them.
@@ -40,6 +41,7 @@ import { NORTHERN_IRELAND, SCOTLAND, getCouncil } from "./areas/registry";
 import { canReport } from "./areas/dataset-coverage";
 import { slugifyAreaName } from "./site";
 import { fitTitle, plainTitleForms } from "./area-headline";
+import { niEthnicCsvRows } from "./ni-ethnic-group";
 import rawUk from "../data/live/age-pyramids-uk.json";
 
 export const UK_COUNCILS_DATASET = "age-pyramids-uk";
@@ -290,5 +292,6 @@ export function ukCouncilCsvRows(code: string): UkCouncilCsvRow[] {
     }
     push("median_age", "all persons, worked out by UK Demographics from single years of age", `mid-${s.year}`, s.medianAge.toFixed(1), "years", "ons-myeb1-uk", `${span};column=population_${s.year};worked out, not published by ONS`);
   }
+  for (const r of niEthnicCsvRows(code)) push(r.measure, r.category, r.period, r.value, "persons", r.source_id, r.source_locator);
   return rows;
 }

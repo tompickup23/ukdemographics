@@ -3,7 +3,9 @@
  * The short page for a Scottish or Northern Irish council (src/lib/uk-councils.ts): the
  * population at mid-2025, the question block the England and Wales place pages carry,
  * the population each year from mid-2011, the age bands and median age, and links to the
- * pyramid, the country pyramid and the national statistics body. Not the place profile:
+ * pyramid, the country pyramid and the national statistics body. The 11 districts of
+ * Northern Ireland also have NISRA's Census 2021 count by ethnic group
+ * (src/lib/ni-ethnic-group.ts). Not the place profile:
  * it says what it does not have, and why.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -30,6 +32,7 @@ import {
   ukCouncil
 } from "../lib/uk-councils";
 import { ukPopulationQuestion } from "../lib/population-question";
+import { NI_ETHNIC_DISCLOSURE, NI_ETHNIC_SOURCES, NI_ETHNIC_SOURCE_LINE, NI_TOTAL_SOURCE_LINE, niEthnicGroup, shareText } from "../lib/ni-ethnic-group";
 import { NOT_HELD, hasPubChange, pubChangeFor } from "../lib/publisher-change";
 import { SCOTLAND } from "../lib/areas/registry";
 import { fitDescription } from "../lib/meta-description";
@@ -46,6 +49,8 @@ const lead = leadSentence(c);
 const isScotland = c.country === "Scotland";
 // Births, deaths and migration from the country's own publisher, where this site holds them.
 const pubChange = hasPubChange(code) ? pubChangeFor(code) : null;
+// NISRA's Census 2021 count by ethnic group: the 11 districts of Northern Ireland only.
+const eth = niEthnicGroup(code);
 const description = fitDescription([
   `${c.name} population: ${headlineFigure(c)}, ONS's estimate (table MYEB3, published ${UK_COUNCIL_PUBLISHED_DAY}).`,
   `Every year from mid-${PYRAMID_BASE_YEAR}, age bands and the median age.`,
@@ -98,12 +103,12 @@ const structuredData: StructuredDataNode[] = [
     ...(UK_COUNCIL_PUBLISHED_ISO ? { dateModified: UK_COUNCIL_PUBLISHED_ISO } : {}),
     temporalCoverage: `${PYRAMID_BASE_YEAR}/${PYRAMID_LATEST_YEAR}`,
     spatialCoverage: { "@id": `${canonicalUrl}#place` },
-    variableMeasured: ["Usual resident population at 30 June", "Usual resident population by age band"],
-    isBasedOn: UK_COUNCIL_LANDING,
+    variableMeasured: ["Usual resident population at 30 June", "Usual resident population by age band", ...(eth ? ["Usual residents by ethnic group, Census 2021 (NISRA categories)"] : [])],
+    isBasedOn: eth ? [UK_COUNCIL_LANDING, NI_ETHNIC_SOURCES.districts.landing, NI_ETHNIC_SOURCES.districtTotals.landing] : UK_COUNCIL_LANDING,
     includedInDataCatalog: { "@type": "DataCatalog", name: "UK Demographics data downloads", url: buildAbsoluteUrl("/data/") },
     distribution: [{
       "@type": "DataDownload",
-      name: `${c.name}: population each year and by age band`,
+      name: `${c.name}: population each year and by age band${eth ? ", and Census 2021 ethnic group" : ""}`,
       encodingFormat: "text/csv",
       contentUrl: buildAbsoluteUrl(c.csvPath),
       license: DATA_LICENCE_URL,
@@ -124,8 +129,9 @@ const structuredData: StructuredDataNode[] = [
       <h1>{c.name} population</h1>
       <p class="lede" data-ukc-lead>{lead}</p>
       <p class="ukc-producer">
-        The figures for {c.country} are produced by {c.producer.prose} and published by ONS in its edition for the whole UK.
-        This page has the population and its age only: see <a href="#ukc-not-here">what it does not have</a>.
+        The figures for {c.country} are produced by {c.producer.prose} and published by ONS in its edition for the whole UK.{eth
+          ? " The Census 2021 count by ethnic group is NISRA's own. This page has nothing from the census beyond that count, and no projection: see"
+          : "\n        This page has the population and its age only: see"} <a href="#ukc-not-here">what it does not have</a>.
       </p>
     </header>
 
@@ -218,17 +224,55 @@ const structuredData: StructuredDataNode[] = [
       </p>
     </section>
 
-    <LifeExpectancy code={code} name={c.name} sectionClass="ukc-section" listLink={false} />
+    <LifeExpectancy code={code} name={c.name} sectionClass="ukc-section" listLink={false} />{eth && (
+    <section class="ukc-section" id="ukc-ethnic-group" aria-labelledby="ukc-ethnic-title" data-ni-ethnic={c.code}>
+      <h2 id="ukc-ethnic-title">Ethnic group, Census {eth.year}</h2>
+      <p>
+        Usual residents of {c.name} on {eth.censusDay}, the day of the census, in the {eth.rows.length} categories {c.producer.prose} (NISRA) uses,
+        with its labels and in its order. The categories are NISRA's and are not the ones used for England and Wales on this site.
+      </p>
+      <div class="ukc-table-wrap">
+        <table class="ukc-table" data-ni-ethnic-table>
+          <caption>{c.name}: usual residents by ethnic group, Census {eth.year}, and the share in Northern Ireland (NI) as a whole</caption>
+          <thead><tr><th scope="col">Ethnic group</th><th scope="col">Residents</th><th scope="col">Share</th><th scope="col">NI share</th></tr></thead>
+          <tbody>
+            {eth.rows.map((r) => (
+              <tr data-category={r.id} data-value={r.count}><th scope="row">{r.label}</th><td>{count(r.count)}</td><td>{shareText(r.share)}</td><td>{shareText(r.niShare)}</td></tr>
+            ))}
+            <tr data-row="sum"><th scope="row">Sum of the {eth.rows.length} categories</th><td>{count(eth.sumOfCategories)}</td><td>100%</td><td>100%</td></tr>
+            <tr data-row="published-total"><th scope="row">Usual residents, as published in table {NI_ETHNIC_SOURCES.districtTotals.table}</th><td>{count(eth.publishedTotal)}</td><td></td><td></td></tr>
+            {eth.difference !== 0 && (
+              <tr data-row="difference"><th scope="row">Difference (worked out by this site)</th><td>{eth.difference > 0 ? "+" : "-"}{count(Math.abs(eth.difference))}</td><td></td><td></td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <p class="ukc-note" data-ni-ethnic-shares>
+        This site works out the shares from NISRA's counts: each is the count divided by the sum of the {eth.rows.length} categories, so before rounding they add up to 100%.
+        For Northern Ireland that sum is {count(eth.niSum)}, from NISRA's own Northern Ireland table ({NI_ETHNIC_SOURCES.northernIreland.table}).
+      </p>
+      <p class="ukc-note" data-ni-ethnic-noise>
+        The counts are as NISRA published them. {eth.difference !== 0
+          ? `The categories add up to ${count(Math.abs(eth.difference))} ${eth.difference > 0 ? "more" : "fewer"} than the total in table ${NI_ETHNIC_SOURCES.districtTotals.table}, a different table.`
+          : `Here the categories add up to the total in table ${NI_ETHNIC_SOURCES.districtTotals.table}, a different table; for some districts they do not.`}
+        NISRA says: "{NI_ETHNIC_DISCLOSURE.quote}" (<a href={NI_ETHNIC_DISCLOSURE.url} target="_blank" rel="noopener">{NI_ETHNIC_DISCLOSURE.pageTitle}</a>, read {NI_ETHNIC_DISCLOSURE.readDay}).
+      </p>
+      <p class="ukc-note">NISRA's definition: "{eth.definition}"</p>
+      <p class="ukc-note" data-ni-ethnic-source>
+        Source: <a href={NI_ETHNIC_SOURCES.districts.landing} target="_blank" rel="noopener">{NI_ETHNIC_SOURCE_LINE}</a>. Published total: <a href={NI_ETHNIC_SOURCES.districtTotals.landing} target="_blank" rel="noopener">{NI_TOTAL_SOURCE_LINE}</a>.
+      </p>
+    </section>
+    )}
 
     <section class="ukc-section" id="ukc-not-here" aria-labelledby="ukc-not-title">
       <h2 id="ukc-not-title">What this page does not have, and why</h2>
       <ul>
         <li>
-          <strong>Ethnicity, Census topics and projections.</strong> The site's projection model and its Census tables cover
+          <strong>{isScotland ? "Ethnicity, Census topics and projections." : "Other Census topics and projections."}</strong> The site's projection model and its {isScotland ? "" : "other "}Census tables cover
           England and Wales only, from ONS's Census 2021 tables.
           {isScotland
             ? " Scotland's census was held in 2022, a year later, and is published by National Records of Scotland, not ONS."
-            : " Northern Ireland's Census 2021 is published by the Northern Ireland Statistics and Research Agency in its own tables, which this site does not hold."}
+            : " Northern Ireland's Census 2021 is published by the Northern Ireland Statistics and Research Agency in its own tables, and its count by ethnic group is the only one on this page."}
         </li>
         {!pubChange && (
         <li>
@@ -265,7 +309,7 @@ const structuredData: StructuredDataNode[] = [
         <li>Each figure is the estimated usual resident population at 30 June of that year. Councils are those in place since April 2023.</li>
         <li>ONS's cover sheet: "{UK_PYRAMID_SOURCE_DATA.consistentWith}"</li>
         <li>{PYRAMID_ACCURACY_NOTE}</li>
-        <li><a href={c.csvPath} download>Download every year and the age bands for {c.name} (CSV)</a>, with the source on every row.</li>
+        <li><a href={c.csvPath} download>Download every year{eth ? ", the age bands and the Census 2021 ethnic group count" : " and the age bands"} for {c.name} (CSV)</a>, with the source on every row.</li>
       </ul>
     </section>
 
