@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { csvResponse, projectionSourceRows, SOURCES, toCsv } from "../../lib/place-downloads";
+import { projectionSourceRows as nationProjectionSourceRows } from "../../lib/nation-projections";
 import {
   PYRAMID_BASE_YEAR,
   PYRAMID_PUBLISHED_DAY,
@@ -81,5 +82,8 @@ const UK_COUNCIL_ROWS = [
 /** The model's projection ranges (src/lib/projection-ranges.ts). */
 const RANGES_ROW = [projectionRangesSource(projectionRanges().meta)];
 
+/** The ids the nation downloads (/data/projections/<slug>.csv) cite. Empty while the UK release is off. */
+const NATION_ROWS = nationProjectionSourceRows() as unknown as Array<Record<string, string>>;
+
 export const GET: APIRoute = () =>
-  csvResponse(toCsv(COLUMNS, [...(SOURCES as unknown as Array<Record<string, string>>), PYRAMID_ROW, CHANGE_ROW, UK_PYRAMID_ROW, ...UK_COUNCIL_ROWS, ...NI_ETHNIC_SOURCE_ROWS, ...SCOTLAND_ETHNIC_SOURCE_ROWS, ...RANGES_ROW, ...(projectionSourceRows() as unknown as Array<Record<string, string>>)]));
+  csvResponse(toCsv(COLUMNS, [...(SOURCES as unknown as Array<Record<string, string>>), PYRAMID_ROW, CHANGE_ROW, UK_PYRAMID_ROW, ...UK_COUNCIL_ROWS, ...NI_ETHNIC_SOURCE_ROWS, ...SCOTLAND_ETHNIC_SOURCE_ROWS, ...RANGES_ROW, ...(projectionSourceRows() as unknown as Array<Record<string, string>>), ...NATION_ROWS]));
