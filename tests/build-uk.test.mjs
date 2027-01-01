@@ -3,7 +3,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { annotateData, heldToLimits, stopped, strip, YEAR_BASIS } from "../scripts/model/annotate_withheld_years.mjs";
-import { censusByGroup, fold, foldedGroups, notesFor, rollUpRun, SCOTLAND, sharesOf } from "../scripts/model/build_uk_projections.mjs";
+import { censusByGroup, fold, foldedGroups, notesFor, NOT_TESTED_IN_SCOTLAND, SCOTLAND_WORDS, rollUpRun, SCOTLAND, sharesOf } from "../scripts/model/build_uk_projections.mjs";
 import { moves } from "../scripts/model/report_uk_moves.mjs";
 import { clone, inventedUk } from "./fixtures/uk-run/invented.mjs";
 
@@ -36,6 +36,12 @@ describe("the pieces", () => {
   it("reads Scotland's note from the scored record", () => {
     const g = JSON.parse(readFileSync("docs/model/scotland-back-test-2026-12-31.json", "utf8")).scores.capped.groups;
     for (const k of ["mixed", "other"]) expect(notesFor(SCOTLAND)[0].text).toContain(Math.abs(g[k].versions.corrected.people.netPct).toFixed(1));
+  });
+  it("gives the approved words to the letter, and says the treatment was not tested", () => {
+    const proposal = readFileSync("docs/model/SCOTLAND_FORECAST_PROPOSAL.md", "utf8"), text = notesFor(SCOTLAND)[0].text;
+    expect(proposal).toContain(`> ${SCOTLAND_WORDS}\n`);
+    expect(proposal).toContain(`"${NOT_TESTED_IN_SCOTLAND}"`);
+    expect(text.startsWith(`${NOT_TESTED_IN_SCOTLAND}. ${SCOTLAND_WORDS}`)).toBe(true);
   });
 });
 

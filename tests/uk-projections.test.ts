@@ -22,6 +22,7 @@ import {
   projectionFileErrors,
   totalName,
   totalRecord,
+  totalYears,
   ukAreaRecord,
   ukReleaseOn,
   yearLabel,
@@ -104,7 +105,7 @@ describe.each(sets)("%s", (name, files) => {
       const sum = Object.entries(uk.weights).filter(([c]) => c.startsWith(prefix)).reduce((t, [, w]) => t + w[y], 0);
       expect(Math.abs(sum - uk.totals[code].population.years[y]), `${code} ${y}`).toBeLessThanOrEqual(1);
     }
-    for (const [code, t] of Object.entries(uk.totals)) expect(Object.keys(t.population.years).map(Number), code).toEqual(Array.from({ length: Number(UK_YEARS.at(-1)) - 2023 }, (_, i) => 2024 + i));
+    for (const [code, t] of Object.entries(uk.totals)) expect(Object.keys(t.population.years).map(Number), code).toEqual(Array.from({ length: Number(totalYears(code, files).at(-1)) - 2023 }, (_, i) => 2024 + i));
   });
 
   it("gives every total its members' shares, weighted, with the second figure where the published one is stopped", () => {
@@ -155,6 +156,14 @@ describe("the words and names", () => {
     expect(years.map((y) => yearLabel(y, longer))).toEqual(["Tested step", "Carried on", ...years.slice(2).map(() => "Illustration")]);
     expect(() => yearLabel(years.at(-1)!, files)).toThrow(/not a projected year/);
   });
+  it("name the further year of three totals, and leave every other list of years alone", () => {
+    const f = fixture("further"), last = String(Number(projectedYears(files).at(-1)) + 10) as ProjectionYear;
+    expect(projectedYears(f)).toEqual(projectedYears(files));
+    for (const code of [EW, "E92000001", "W92000004"]) expect(totalYears(code, f), code).toEqual([...projectedYears(f), last]);
+    for (const code of [SCOTLAND, GB, UK, NI]) expect(totalYears(code, f), code).toEqual(projectedYears(f));
+    expect(yearLabel(last, f)).toBe("Illustration, fifty years on");
+    expect(f.uk.totals[EW].published!.years[last]).toMatchObject({ complete: true, areasShown: 318, neitherFigure: [expect.any(String)] });
+  });
   it("head a figure by the rule its file names, whichever role it has", () => {
     expect(figureHeading("published")).toBe("If each group keeps growing at the same rate");
     expect(figureHeading("second")).toBe("If each group keeps adding the same number of people");
@@ -193,6 +202,22 @@ describe("the check refuses", () => {
     ["a record with no weight", (f) => { delete f.uk.weights[council]; }, /no weight/],
     ["a second figure for an area with no record", (f) => { f.second.areas.N09000003 = f.second.areas[council]; }, /no published record/],
   ])("%s", (_, change, expected) => expect(broken(change)).toMatch(expected));
+  it.each<[string, (f: any) => void, RegExp]>([
+    ["the further year on a council", (f) => { const p = f.published.areas.E07000117.projections; p["2071"] = p["2061"]; }, /E07000117 published 2071: a year yearBasis does not name/],
+    ["the further year on a council's second figure", (f) => { const p = f.second.areas.E07000117.projections; p["2071"] = p["2061"]; }, /E07000117 second 2071/],
+    ["the further year in Scotland", (f) => { const y = f.uk.totals[SCOTLAND].published.years; y["2071"] = y["2061"]; }, /S92000003 published 2071: a year this total may not hold/],
+    ["the further year in the United Kingdom", (f) => { const y = f.uk.totals[UK].second.years; y["2071"] = y["2061"]; }, /K02000001 second 2071: a year this total may not hold/],
+    ["the United Kingdom among the further totals", (f) => { f.uk.furtherTotals.codes.push(UK); }, /only England and Wales, England, and Wales/],
+    ["a weight for the further year", (f) => { f.uk.weights.E07000117["2071"] = 1; }, /a weight for a year/],
+    ["the further year among the projected years", (f) => { f.uk.furtherTotals.yearBasis = { "2061": "fifty-years" }; }, /ten after the last projected year/],
+    ["a further year called an illustration only", (f) => { f.uk.furtherTotals.yearBasis["2071"] = "illustration"; }, /on the basis fifty-years/],
+    ["two further years", (f) => { f.uk.furtherTotals.yearBasis["2081"] = "fifty-years"; }, /is one year/],
+    ["a further total missing", (f) => { delete f.uk.totals[EW].second.years["2071"]; }, /K04000001 second 2071: missing/],
+    ["a range on a further total", (f) => { f.uk.totals[EW].published.years["2071"].ranges = {}; }, /no total has a range/],
+    ["a further total that does not say who has neither figure", (f) => { delete f.uk.totals[EW].published.years["2071"].neitherFigure; }, /are named in the further year/],
+    ["a council with neither figure named before the further year", (f) => { f.uk.totals[EW].published.years["2061"].neitherFigure = []; }, /and in no other/],
+    ["a population that stops short", (f) => { delete f.uk.totals[EW].population.years["2071"]; }, /does not end at 2071/],
+  ])("%s", (_, change, expected) => expect(broken(change, "further")).toMatch(expected));
   it("and stops the build", () => {
     const f = fixture("complete");
     f.second.status = "awaiting";

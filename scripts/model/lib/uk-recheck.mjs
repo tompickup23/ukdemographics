@@ -54,6 +54,53 @@ function stopsOf(shares, start, limits, Y) {
   return { years: first === null ? [] : Y.map(Number).filter((y) => y >= first), first, why };
 }
 
+/**
+ * The further year, from the runs made to it. Every count to the last year must be the run's own;
+ * each council must keep its share of its nation by sex and age after that year; and the
+ * councils stopped, those with neither figure and the three totals are found again.
+ */
+function furtherAgain({ further, areas, runs, site, uk, aliases, limits, Y, say }) {
+  const y = String(further.year), last = String(further.after), all = [...Y, y], councils = [], own = runs.englandWales;
+  for (const [raw, made] of Object.entries(further.published.areas)) {
+    const code = aliases[raw] ?? raw, people = {}, stopped = {}, record = site.areas[code];
+    if (!record) { say(`${code}: a forecast to ${y} and no record`); continue; }
+    for (const [role, source, before] of [["published", made, own.published.areas[raw]], ["second", further.second.areas[raw], own.second.areas[raw]]]) {
+      for (const k of Y) if (!same(source[k].eth, before?.[k]?.eth)) say(`${code} ${k}: the ${role} forecast to ${y} is not the run's`);
+      const shares = Object.fromEntries(all.map((k) => [k, pct(group(source[k].eth, EW))]));
+      people[role] = group(source[y].eth, EW);
+      stopped[role] = stopsOf({ 2021: record.current.groups, ...shares }, record.current.groups_absolute, limits, all).years.includes(+y);
+    }
+    councils.push({ code, nation: code[0], people, stopped });
+  }
+  if (councils.length !== areas.filter((a) => /^[EW]/.test(a.code)).length) say(`${y}: ${councils.length} councils were forecast`);
+
+  for (const [nation, name, id] of [["E", "England", "E92000001"], ["W", "Wales", "W92000004"]]) {
+    const mine = Object.entries(further.controls.areas).filter(([c]) => c[0] === nation), held = further.national.nations[name];
+    const people = mine.reduce((t, [, a]) => t + total(a.M[y]) + total(a.F[y]), 0);
+    if (!(Math.abs(people - further.ons[id][y]) <= 1)) say(`${name} ${y}: the control totals add up to ${people.toFixed(1)} and ONS has ${further.ons[id][y]}`);
+    for (const [c, a] of mine) {
+      const before = own.controls.areas[c] ?? own.controls.areas[aliases[c] ?? c];
+      for (const s of ["M", "F"]) a[s][y].forEach((v, x) => {
+        if (a[s][last][x] !== before[s][last][x]) say(`${c} ${s} ${x}: the ${last} control total is not the run's`);
+        // Both cells are kept to a thousandth of a person, so the ratio can carry that rounding with it.
+        const ratio = held[s][y][x] / held[s][last][x];
+        if (!(Math.abs(v - a[s][last][x] * ratio) <= 0.0006 * (1 + ratio))) say(`${c} ${s} ${x}: does not keep its ${last} share of ${name} in ${y}`);
+      });
+    }
+  }
+
+  for (const code of further.codes) for (const role of ["published", "second"]) {
+    const mine = councils.filter((c) => code === "K04000001" || c.nation === code[0]), sums = {}, got = uk.totals[code]?.[role]?.years[y];
+    for (const c of mine) for (const [g, n] of Object.entries(c.people[role === "second" || c.stopped.published ? "second" : "published"])) plus(sums, g, n);
+    const want = {
+      groups: pct(sums), complete: true, areasShown: mine.length, areasInTotal: mine.length, populationShownPct: 100,
+      filledFromSecond: role === "second" ? [] : mine.filter((c) => c.stopped.published).map((c) => c.code).sort(),
+      neitherFigure: mine.filter((c) => c.stopped.second && (role === "second" || c.stopped.published)).map((c) => c.code).sort(),
+    };
+    if (!same(got, want)) say(`${code} ${y}: the ${role} total is not the one found again`);
+  }
+}
+
 const reasonKey = (r) => `${r.year} ${r.group} ${r.test} ${r.limit} ${r.multiple.toFixed(3)}`;
 
 /**
@@ -66,9 +113,10 @@ const reasonKey = (r) => `${r.year} ${r.group} ${r.test} ${r.limit} ${r.multiple
  * @param {object} x.aliases   area codes to the ones the files use
  * @param {object} x.limits    { ceilingPct, multiple, startingSharePct, byGroup, through }
  * @param {number[]} x.years    the projected years
+ * @param {object} [x.further]  the step past the last year for some totals: { year, after, codes, published, second, controls, national, ons }
  * @returns {string[]} every difference
  */
-export function recheck({ files, runs, census, ons, expected, aliases, limits, years }) {
+export function recheck({ files, runs, census, ons, expected, aliases, limits, years, further = null }) {
   const Y = years.map(String), late = years.filter((y) => y > limits.through);
   if (late.length) return [`${late.join(", ")}: no limit is approved for a year after ${limits.through}`];
   const out = [], say = (m) => out.push(m);
@@ -125,6 +173,8 @@ export function recheck({ files, runs, census, ons, expected, aliases, limits, y
     for (const y of Y) if (!(Math.abs(a.weight[y] - (uk.weights[a.code]?.[y] ?? NaN)) <= 0.01)) say(`${a.code} ${y}: the weight is not the control total`);
   }
   for (const c of Object.keys(uk.weights)) if (!areas.some((a) => a.code === c)) say(`${c}: a weight with no forecast`);
+
+  if (further) furtherAgain({ further, areas, runs, site, uk, aliases, limits, Y, say });
 
   const parts = { K02000001: "EWSN", K03000001: "EWS", K04000001: "EW", E92000001: "E", W92000004: "W", S92000003: "S" };
   for (const [code, letters] of Object.entries(parts)) {

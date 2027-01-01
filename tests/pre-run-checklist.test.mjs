@@ -64,6 +64,13 @@ describe("the lock on Scotland's scored run", () => {
       expect(r.stderr).toMatch(/No forecast of Scotland is made until .*SCOTLAND_FORECAST_PROPOSAL\.md is there and marked as approved/);
     }
   });
+  it("refuses a bare forecast of Scotland now that the note is approved: it is a step of the UK run", () => {
+    for (const more of [[], ["--movement", "gain", "--births", "shared"]]) {
+      const r = spawnSync(process.execPath, ["scripts/model/run_v81.mjs", "--nation", "scotland", "--inputs", "no-such-folder", ...more], { encoding: "utf8" });
+      expect([r.status, r.stdout]).toEqual([2, ""]);
+      expect(r.stderr).toMatch(/only as a step of the UK run/);
+    }
+  });
   it("keeps its own list free of dashes", () => {
     expect(doc).not.toMatch(/[–—]|\S - /); // a nested list item starts with one
     if (checklistGaps(doc).length) expect(Object.keys(checklistInputs(doc)).length).toBeLessThanOrEqual(CHECKLIST_FILES.length);

@@ -19,7 +19,8 @@ export type Shares = Partial<Record<GroupKey, number>>;
 export type Counts = Partial<Record<GroupKey, number>>;
 
 /** How a year is described on every surface. */
-export type YearBasis = "tested" | "carried-on" | "illustration";
+/** fifty-years is the one further year of furtherTotals, and never a year of yearBasis. */
+export type YearBasis = "tested" | "carried-on" | "illustration" | "fifty-years";
 /** same-rate: each group keeps growing at the same rate. same-number: it keeps adding the same number of people. */
 export type GrowthRule = "same-rate" | "same-number";
 /** published is the site's figure; second is shown beside it. The rule is named apart from the role. */
@@ -83,12 +84,18 @@ export interface TotalYear {
   populationShownPct: number;
   /** Published total only: codes whose published figure was stopped and whose second figure stands in. */
   filledFromSecond: string[];
+  /**
+   * Only in the year of furtherTotals, and always there: codes with neither figure left, which
+   * go in on their second figure. complete is then still true, and the page says how many there are.
+   * In the published total each is in filledFromSecond too.
+   */
+  neitherFigure?: string[];
 }
 
 export interface TotalRecord {
   name: string;
   scheme: "six" | "five";
-  /** ONS projection, people, for every year from mid-2024 to the last projected year. Always present: it depends on no model result. */
+  /** ONS projection, people, for every year from mid-2024 to the last year this total holds. Always present: it depends on no model result. */
   population: { source: string; years: Record<string, number> };
   /** null for Northern Ireland only: its figures are its own area record. */
   published: { years: Partial<Record<ProjectionYear, TotalYear>> } | null;
@@ -123,6 +130,12 @@ export interface UkProjectionsFile {
   lastUpdated: string | null;
   /** Its keys are the list of projected years, for all three files. */
   yearBasis: Record<ProjectionYear, YearBasis>;
+  /**
+   * One step past the last projected year, for the totals it names and nothing else (contract,
+   * section 13.5). It is kept out of yearBasis, so projectedYears() and every page that reads it end where they
+   * did. Absent when no total has one.
+   */
+  furtherTotals?: { yearBasis: Record<ProjectionYear, "fifty-years">; codes: string[] };
   rules: Record<Role, GrowthRule>;
   nations: Partial<Record<"E92000001" | "W92000004" | "S92000003" | "N92000002", NationOutcome>>;
   areas: Record<string, UkAreaRecord>;

@@ -24,7 +24,11 @@ export const APPROVED = [
   'No range is given for this total. The ranges on council pages are for one council at a time, and there is none for Scotland or Northern Ireland.',
 ];
 // The words a year must have on the page, by what the file says the year rests on.
-const LABEL = { 'carried-on': /carried on/i, illustration: /illustration/i };
+const LABEL = { 'carried-on': /carried on/i, illustration: /illustration/i, 'fifty-years': /fifty years on/i };
+// Rule 10: the one further year, for England and Wales, England, and Wales only (contract, section 13.5).
+const FURTHER_AREAS = /\b(?:England|Wales)\b/, OTHER_NATIONS = /\b(?:UK(?! Demographics)|United Kingdom|Great Britain|Scotland|Northern Ireland)\b/;
+const ENDS_BEFORE = /^(?:places|maps|constituencies|compare|your-area|pressure|data\/)/;
+const HALF = /\b(?:fewer than half|less than half|below half|under half|half or less|(?:below|under|fewer than|less than) 50(?:%| per cent)?|minority)\b/i;
 const NATION_PAGE = { 'united-kingdom': 'K02000001', 'great-britain': 'K03000001', scotland: 'S92000003', 'northern-ireland': 'N92000002' };
 
 export const slugOf = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
@@ -76,6 +80,8 @@ export function ukContext({ site, second, uk }) {
   if (uk?.status !== 'published') return null;
   // The projected years are the ones the file names.
   const YEARS = Object.keys(uk.yearBasis), labels = Object.fromEntries(YEARS.map((y) => [y, LABEL[uk.yearBasis[y]]]));
+  const further = uk.furtherTotals ? Object.keys(uk.furtherTotals.yearBasis)[0] : null;
+  if (further) labels[further] = LABEL[uk.furtherTotals.yearBasis[further]];
   const areas = new Map();
   const put = (code, name, published) => {
     const other = second.areas[code], shown = [], stopped = [];
@@ -84,7 +90,7 @@ export function ukContext({ site, second, uk }) {
   };
   for (const [code, a] of Object.entries(site.areas)) put(code, a.areaName, a);
   for (const [code, a] of Object.entries(uk.areas)) put(code, a.areaName, a.published);
-  return { years: YEARS, labels, areas, stoppedAreas: [...areas.values()].filter((a) => a.stopped.length), noted: [...areas.values()].filter((a) => a.notes.length), totals: uk.totals };
+  return { years: YEARS, further, labels, areas, stoppedAreas: [...areas.values()].filter((a) => a.stopped.length), noted: [...areas.values()].filter((a) => a.notes.length), totals: uk.totals };
 }
 
 /** True where a share is a stopped figure of this area and not also one that may be shown. */
@@ -105,7 +111,7 @@ const nationSlug = (rel) => /^places\/([^/]+)\/population-projection\/index\.htm
 /** Rule 9, on any file, whatever the switch says. */
 export const leftovers = (body) => TOKENS.filter((t) => body.includes(t)).map((t) => ['fixture marker or unfilled date', t]);
 
-/** Rules 1 to 8 on one page. Returns [rule, text] pairs. */
+/** Rules 1 to 8 and 10 on one page. Returns [rule, text] pairs. */
 export function pageProblems(rel, html, ctx, scottishOrNorthernIrish) {
   if (!ctx) return [];
   const out = [], say = (rule, text) => out.push([rule, text]), body = main(html), slug = placeSlug(rel), nation = nationSlug(rel);
@@ -187,6 +193,28 @@ export function pageProblems(rel, html, ctx, scottishOrNorthernIrish) {
     for (const [y, where] of shown) if (ctx.labels[y] && !ctx.labels[y].test(text)) say(`${y} figure on a page with no year label`, where);
   }
 
+  // 10. The further year is for three totals, with no range, and the crossing is a decade on both figures.
+  if (ctx.further && !history) {
+    const y = ctx.further, ends = ENDS_BEFORE.test(rel);
+    for (const c of projected) if (c.year === y) {
+      const heads = `${c.caption} | ${c.row} | ${c.column}`, council = [c.row, c.column].some((h) => h.split('|').some((x) => ctx.areas.has(slugOf(x)) && !/^(?:england|wales)/i.test(x.trim())));
+      if (ends || council || !FURTHER_AREAS.test(heads) || OTHER_NATIONS.test(heads)) say(`${y} figure for an area that ends before it`, `${heads} ${c.text}`);
+    }
+    for (const c of said) if (c.includes(y)) {
+      const figure = /\d(?:%| per cent)/.test(c);
+      if (figure && (ends || OTHER_NATIONS.test(c)) && /\b(?:white|asian|black|mixed|other)\b/i.test(c)) say(`${y} figure for an area that ends before it`, c);
+      if (RANGE.test(c) && !DENIES.test(c) && (figure || PROJECTED.test(c))) say(`range for ${y}`, c);
+    }
+    for (const l of labels) if (l.year === y) say(`range for ${y}`, l.text);
+    said.forEach((c, i) => {
+      if (!/white british/i.test(c) || !HALF.test(c) || !FURTHER_AREAS.test(c) || !/\b20[3-9]\d\b/.test(c) || /\b(?:councils?|boroughs?|areas?|places?|seats?)\b/i.test(c)) return;
+      if (/\b(?:not|never|still)\b/i.test(c)) return; // says that it does not cross
+      const decade = /\bbetween (20\d1) and (20\d1)\b/i.exec(c);
+      if (!decade || Number(decade[2]) - Number(decade[1]) !== 10) say('crossing not given as the decade between two projected years', c);
+      if (!/\b(?:same number|second figure)\b/i.test(said.slice(Math.max(0, i - 2), i + 3).join('. '))) say('crossing given on one figure', c);
+    });
+  }
+
   // 8. Mixed or Other for Scotland, Great Britain or the UK goes with the note.
   const notes = nation && nation !== 'northern-ireland' ? total?.notes ?? [] : area?.notes ?? [];
   for (const c of nation || area ? [] : projected.filter((x) => ['mixed', 'other'].includes(x.group))) {
@@ -199,9 +227,10 @@ export function pageProblems(rel, html, ctx, scottishOrNorthernIrish) {
   return out;
 }
 
-/** Rules 1, 2, 4, 5 and 6 on one CSV. */
+/** Rules 1, 2, 4, 5, 6 and 10 on one CSV. */
 export function csvProblems(rel, body, ctx, scottishOrNorthernIrish) {
   const slug = placeSlug(rel), nation = nationSlug(rel);
+  if (ctx?.further) { const late = body.split(/\r?\n/).filter((l) => new RegExp(`\\b${ctx.further}\\b`).test(l) && /project/i.test(l)); if (late.length) return late.map((l) => [`${ctx.further} figure in a download that ends before it`, l]); }
   if (!ctx || (!slug && !nation)) return [];
   const out = [], say = (rule, text) => out.push([rule, text]), lines = body.split(/\r?\n/).filter(Boolean), split = (l) => [...l.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].map((m) => m[1].replace(/^"|"$/g, '').replaceAll('""', '"'));
   const head = split(lines[0]), area = ctx.areas.get(slug ?? nation), total = nation ? ctx.totals[NATION_PAGE[nation]] : null, noRange = !!nation || scottishOrNorthernIrish.has(slug);

@@ -35,15 +35,23 @@ import { loadControlTotals } from "./lib/control-totals.mjs";
 import { parseHpOptions } from "./lib/hp-options.mjs";
 import { isV80Run, methodologyText } from "./lib/hp-methodology.mjs";
 import { successors2011 } from "./lib/geography.mjs";
+import { ENGLAND_AND_WALES } from "./lib/nation-config.mjs";
+import { projectionYears } from "./lib/projection-years.mjs";
 import { growthVariant, isPublished, variantName } from "./lib/growth-variants.mjs";
 import { applyBrexitDamp, applySchoolCalibration, computeRatios, newCapStats, PROJ_YEARS, prepareGrowth, projectArea, ratioSettings, SEXES } from "./lib/hp-core.mjs";
 
 // Growth variants (docs/model/GROWTH_STUDY_PLAN.md), research only: --movement and
 // --births. As published unless given, and never written in the site's format.
-let OPTS, VARIANT;
+// --to: one or more further steps, raw output only. Off unless given, and the site's format always ends at the setting.
+let OPTS, VARIANT, LONGER;
 try {
-  OPTS = parseHpOptions(process.argv.slice(2), process.env, { extraFlags: ["movement", "births"] });
-  VARIANT = growthVariant(OPTS.extra);
+  OPTS = parseHpOptions(process.argv.slice(2), process.env, { extraFlags: ["movement", "births", "to"] });
+  const { to, ...variant } = OPTS.extra;
+  VARIANT = growthVariant(variant);
+  if (to !== undefined) {
+    if (OPTS.format !== "raw") throw new Error("--to needs --format raw: the site's file ends at the last projected year");
+    LONGER = { ...ENGLAND_AND_WALES, projectionYears: projectionYears(Number(to)) };
+  }
   if (!isPublished(VARIANT)) {
     if (OPTS.format !== "raw") throw new Error("a growth variant is research: it needs --format raw");
     if (OPTS.output === OPTS.siteInput || OPTS.output.startsWith(path.resolve("src") + path.sep)) throw new Error("a growth variant is never written under src/: give --output");
@@ -254,7 +262,7 @@ console.log("\nProjecting...");
 const projections = {};
 const projectionCtx = {
   base2021, groups: ETHNIC_GROUPS, ages: AGES, ccrs, cwrs, control,
-  capMode: OPTS.capMode, capStats, ageSex: OPTS.format === "raw", growth,
+  capMode: OPTS.capMode, capStats, ageSex: OPTS.format === "raw", growth, ...(LONGER ? { nation: LONGER } : {}),
 };
 for (const code of areaCodes) projections[code] = projectArea(code, projectionCtx);
 

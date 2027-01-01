@@ -6,6 +6,7 @@ import { SCOTLAND_TREATMENT, treatmentOf } from "../scripts/model/lib/scotland-t
 import { DEFAULT_NATION } from "../scripts/model/lib/nation-config.mjs";
 import { LAST_YEAR, projectionYears } from "../scripts/model/lib/projection-years.mjs";
 import { UK_OUT, ukPaths, ukSteps, UK_VERSION } from "../scripts/model/lib/uk-steps.mjs";
+import { FORECAST_GROUPS } from "../scripts/model/lib/scotland-base.mjs";
 import { v81Steps } from "../scripts/model/lib/v81-steps.mjs";
 import { badWrites, staleRecords } from "../scripts/model/run_uk.mjs";
 
@@ -39,6 +40,17 @@ describe("the steps", () => {
     expect(() => projectionYears(2065)).toThrow(/whole number/);
     for (const f of ["lib/uk-steps.mjs", "lib/uk-recheck.mjs", "run_uk.mjs", "build_uk_projections.mjs", "publish_uk.mjs", "report_uk_moves.mjs"]) expect(readFileSync(`scripts/model/${f}`, "utf8"), f).not.toMatch(/2051\D{1,6}2061/);
   });
+  it("take three totals one step further in files of their own, and leave every other step as it is without it", () => {
+    const on = ukSteps({ scotland: true }), off = ukSteps({ scotland: true, further: null }), added = on.filter((s) => !off.some((o) => o.id === s.id));
+    expect(added.map((s) => s.id)).toEqual(["control-totals-2071", "uk-national-totals-2071", "published-2071", "second-2071", "same-to-2061"]);
+    for (const o of off) if (o.id !== "assemble") expect(on.find((s) => s.id === o.id), o.id).toEqual(o);
+    const before = new Set(off.flatMap((s) => s.writes));
+    for (const w of added.flatMap((s) => s.writes)) expect(before.has(w), w).toBe(false);
+    expect(added[0].args.join(" ")).toMatch(/--to 2071 --hold-shares-after 2061$/);
+    for (const s of added.slice(2, 4)) expect(s.args.join(" ")).toMatch(/--format raw .*--to 2071$/);
+    expect(added[3].args.join(" ")).toContain("--movement gain --births shared");
+    expect(off.find((s) => s.id === "assemble").args).not.toContain("--totals-to");
+  });
   it("write inside the run folder only, and the runner refuses anything else", () => {
     expect(badWrites(steps)).toEqual([]);
     expect(steps.flatMap((s) => s.writes).filter((w) => !w.startsWith(`${UK_OUT}/`))).toEqual([]);
@@ -69,8 +81,15 @@ describe("Scotland", () => {
     expect(scotlandReady({ proposal: "**Status: proposed.**\n\n**Treatment: hold**\n", treatment: t })).toBe(false);
     expect(scotlandReady({ proposal: "", treatment: t })).toBe(false);
   });
-  it("has no treatment yet, and reads one only from a single line", () => {
-    expect(SCOTLAND_TREATMENT).toBeNull();
+  it("is open with the owner's approved proposal, and holds Mixed and Other apart from Arab", () => {
+    expect(scotlandReady()).toBe(true);
+    expect(SCOTLAND_TREATMENT.id).toBe(treatmentOf(readFileSync("docs/model/SCOTLAND_FORECAST_PROPOSAL.md", "utf8")));
+    expect(SCOTLAND_TREATMENT.noFigure).toEqual([]);
+    const held = FORECAST_GROUPS.filter((g) => ["mixed", "other"].includes(g.broad) && g.label !== "Arab").map((g) => g.code);
+    expect(held).toHaveLength(2);
+    expect([...SCOTLAND_TREATMENT.hold].sort()).toEqual(held.sort());
+  });
+  it("reads a treatment only from a single line", () => {
     expect(treatmentOf("**Treatment: hold**")).toBe("hold");
     expect(treatmentOf("**Treatment: hold**\n**Treatment: fold**")).toBeNull();
     expect(treatmentOf("no line")).toBeNull();

@@ -29,6 +29,7 @@ import { pathToFileURL } from "node:url";
 import { annotate, FILE } from "./annotate_withheld_years.mjs";
 import { REPLACED } from "./annual_change.mjs";
 import { censusFrom } from "./build_uk_projections.mjs";
+import { FURTHER } from "./lib/further-year.mjs";
 import { LIMITS, LIMITS_THROUGH, STARTS, TODAY } from "./lib/horizon-design.mjs";
 import { projectionYears, yearBasis, yearsIn } from "./lib/projection-years.mjs";
 import { centralMismatches } from "./lib/projection-scenarios.mjs";
@@ -57,6 +58,7 @@ export function runErrors({ summary, records, hashOf, onBranch, dir }) {
   if (summary.held?.length) out.push(`steps were held and not run: ${summary.held.map((h) => h.step).join(", ")}`);
   if (!onBranch(summary.commit)) out.push(`the run's commit ${summary.commit} is not on this branch`);
   if (JSON.stringify(summary.projectedYears) !== JSON.stringify(projectionYears())) out.push(`the run projected ${summary.projectedYears?.join(", ") || "years it does not name"}, and the setting is ${projectionYears().join(", ")}`);
+  if (summary.furtherTotals !== FURTHER.year) out.push(`the run took the three totals to ${summary.furtherTotals ?? "no further year"}, and ${FURTHER.year} is approved`);
   const last = new Map();
   for (const r of records) {
     if (r.exitStatus !== 0) out.push(`step ${r.step} exited ${r.exitStatus}`);
@@ -123,8 +125,11 @@ function shareErrors(where, shares) {
   return out;
 }
 
-/** The three files on their own and against the live one, with no reading of the run. */
-export function fileErrors({ files, live, registry, ons, years = projectionYears(), through = LIMITS_THROUGH }) {
+/**
+ * The three files on their own and against the live one, with no reading of the run.
+ * `further` is the one year the totals it names hold past the last projected year. Nothing else may hold it.
+ */
+export function fileErrors({ files, live, registry, ons, years = projectionYears(), through = LIMITS_THROUGH, further = years.at(-1) === FURTHER.after ? FURTHER : null }) {
   const YEARS = years.map(String), out = [], site = files[SITE], second = files[SECOND_FILE], uk = files[UK_FILE];
   const scottish = Object.values(registry.councils).filter((c) => c.country === "S92000003").map((c) => c.code).sort();
   for (const [name, f] of Object.entries(files)) if (String(f.modelVersion) !== UK_VERSION) out.push(`${name}: modelVersion is ${f.modelVersion}, not ${UK_VERSION}`);
@@ -137,7 +142,16 @@ export function fileErrors({ files, live, registry, ons, years = projectionYears
   const held = (where, byYear) => { if (yearsIn(byYear ?? {}).join() !== years.join()) out.push(`${where}: holds ${yearsIn(byYear ?? {}).join(", ") || "no year"}, not ${YEARS.join(", ")}`); };
   for (const [name, areas] of [[SITE, site.areas], [SECOND_FILE, second.areas], [UK_FILE, Object.fromEntries(Object.entries(uk.areas).map(([c, a]) => [c, a.published]))]]) for (const [c, a] of Object.entries(areas)) held(`${name} ${c}`, a?.projections);
   for (const [c, w] of Object.entries(uk.weights)) held(`weights ${c}`, w);
-  for (const [c, t] of Object.entries(uk.totals)) for (const role of ["published", "second"]) if (t?.[role]) held(`${c} ${role} total`, t[role].years);
+  for (const [c, t] of Object.entries(uk.totals)) for (const role of ["published", "second"]) if (t?.[role]) {
+    const own = { ...t[role].years };
+    if (further?.codes.includes(c)) { if (!own[further.year]) out.push(`${c} ${role} total: holds no ${further.year}`); delete own[further.year]; }
+    held(`${c} ${role} total`, own);
+  }
+  for (const [c, t] of Object.entries(uk.totals)) {
+    const last = further?.codes.includes(c) ? further.year : years.at(-1);
+    if (Object.keys(t?.population?.years ?? {}).join() !== Array.from({ length: last - 2023 }, (_, i) => 2024 + i).join()) out.push(`${c}: ONS's population is not given for every year from 2024 to ${last}`);
+  }
+  if (JSON.stringify(uk.furtherTotals) !== JSON.stringify(further ? { yearBasis: { [further.year]: further.basis }, codes: further.codes } : undefined)) out.push(`${UK_FILE}: furtherTotals is not ${further ? `${further.year} for ${further.codes.join(", ")}` : "left out"}`);
 
   // The areas: 318, the registry's 32 and Northern Ireland as one.
   const set = (name, got, want) => {
@@ -212,6 +226,18 @@ export function fileErrors({ files, live, registry, ons, years = projectionYears
     }
   }
 
+  // The further year: every council is in it, and one with neither figure is named.
+  if (further) for (const code of further.codes) for (const role of ["published", "second"]) {
+    const at = `${code} ${further.year} ${role}`, v = uk.totals[code]?.[role]?.years[further.year];
+    if (!v) continue; // said above
+    const inside = councils.filter((c) => code === "K04000001" || c[0] === code[0]);
+    out.push(...shareErrors(at, v.groups));
+    if (Object.keys(v.groups).join() !== "white_british,white_other,asian,black,mixed,other") out.push(`${at}: not the six groups`);
+    if (!v.complete || v.areasShown !== inside.length || v.areasInTotal !== inside.length || v.populationShownPct !== 100) out.push(`${at}: not every council is in the total`);
+    if (!Array.isArray(v.neitherFigure)) out.push(`${at}: does not say which councils have neither figure`);
+    else if ([...v.neitherFigure, ...v.filledFromSecond].some((c) => !inside.includes(c)) || (role === "published" && v.neitherFigure.some((c) => !v.filledFromSecond.includes(c)))) out.push(`${at}: names a council wrongly`);
+  }
+
   // Each nation's weights against ONS.
   for (const n of NATIONS) for (const y of YEARS) {
     const got = Object.entries(uk.weights).filter(([c]) => c[0] === n[0]).reduce((s, [, w]) => s + w[y], 0);
@@ -266,14 +292,14 @@ async function main(argv) {
   const summary = readJson(summaryFile), records = readdirSync(p.runs).filter((f) => f.endsWith(".run.json")).sort().map((f) => readJson(path.join(p.runs, f)));
   const onBranch = (c) => spawnSync("git", ["merge-base", "--is-ancestor", c, "HEAD"]).status === 0;
   errs.push(...runErrors({ summary, records, hashOf, onBranch, dir }), ...scoredErrors(hashOf));
-  const needed = [...Object.values(p.release), p.buildRecord, p.detRaw, p.secondRaw, p.controlTotals, p.nationalTotals, p.ni.published, p.ni.second, p.ni.controlTotals, p.report, p.scenarios].filter((f) => !existsSync(f));
+  const needed = [...Object.values(p.release), p.buildRecord, p.detRaw, p.secondRaw, p.controlTotals, p.nationalTotals, ...Object.values(p.further), p.ni.published, p.ni.second, p.ni.controlTotals, p.report, p.scenarios].filter((f) => !existsSync(f));
   if (needed.length) { errs.push(...needed.map((f) => `${f} is missing`)); return refuse(); }
 
   const texts = Object.fromEntries(RELEASE_FILES.map((f) => [f, readFileSync(p.release[f], "utf8")])), files = Object.fromEntries(Object.entries(texts).map(([f, t]) => [f, JSON.parse(t)]));
   const hashes = Object.fromEntries(Object.entries(texts).map(([f, t]) => [f, sha(t)]));
   const nation = (n) => ({ published: readJson(n.published), second: readJson(n.second), controls: readJson(n.controlTotals) });
   const scotland = existsSync(p.scotland.published) && existsSync(p.scotland.second) ? nation(p.scotland) : null, northernIreland = nation(p.ni);
-  const registry = readJson("src/data/lookups/area-registry.json"), ons = onsPeople(readJson(p.nationalTotals)), controls = readJson(p.controlTotals), live = readJson(FILE);
+  const registry = readJson("src/data/lookups/area-registry.json"), ons = onsPeople(readJson(p.nationalTotals)), furtherNational = readJson(p.further.national), controls = readJson(p.controlTotals), live = readJson(FILE);
   const proposal = existsSync(SCOTLAND_FORECAST_PROPOSAL) ? readFileSync(SCOTLAND_FORECAST_PROPOSAL, "utf8") : "";
   errs.push(...scotlandErrors({ forecasts: scotland && { published: scotland.published, second: scotland.second }, proposal, proposalSha: hashOf(SCOTLAND_FORECAST_PROPOSAL) }));
   errs.push(...controlErrors({ walesControl: controls.meta.walesControl, controls: { ...(scotland ? { Scotland: scotland.published.nationalControl, "Scotland's second": scotland.second.nationalControl } : {}), "Northern Ireland": northernIreland.published.nationalControl, "Northern Ireland's second": northernIreland.second.nationalControl } }));
@@ -286,12 +312,13 @@ async function main(argv) {
     files, runs: { englandWales: { published: readJson(p.detRaw), second: readJson(p.secondRaw), controls }, scotland, northernIreland }, ons, expected,
     census: censusFrom(readJson("src/data/live/ni-census-ethnic-group.json"), readJson("src/data/live/scotland-census-ethnic-group.json")),
     aliases: readJson("src/data/lookups/area-code-aliases.json").aliases, limits: { ...TODAY, startingSharePct: STARTS, byGroup: LIMITS, through: LIMITS_THROUGH }, years: projectionYears(),
+    further: { year: FURTHER.year, after: FURTHER.after, codes: FURTHER.codes, published: readJson(p.further.published), second: readJson(p.further.second), controls: readJson(p.further.controls), national: furtherNational, ons: onsPeople(furtherNational, [FURTHER.year]) },
   }).map((e) => `worked out again: ${e}`));
   const check = existsSync(CHECK_RECORD) ? readJson(CHECK_RECORD) : null, checkErrs = checkRecordErrors(check, hashes);
   if (publish) errs.push(...checkErrs);
   if (errs.length) return refuse();
 
-  console.log(`Checked ${dir}: 318 councils, 32 Scottish councils, Northern Ireland and six totals; England equal to the live file in ${SAME_IN_ENGLAND.length} fields; every share, stop, reason and total worked out again.`);
+  console.log(`Checked ${dir}: 318 councils, 32 Scottish councils, Northern Ireland and six totals, three of them to ${FURTHER.year}; England equal to the live file in ${SAME_IN_ENGLAND.length} fields; every share, stop, reason and total worked out again.`);
   if (!publish) { console.log(`Check only.${checkErrs.length ? ` Before publishing: ${checkErrs.join("; ")}.` : ""} Pass --publish to write src/data/live.`); return; }
 
   // ---- Write ----
@@ -312,7 +339,7 @@ async function main(argv) {
     scored: SCORED, proposal: { path: SCOTLAND_FORECAST_PROPOSAL, sha256: hashOf(SCOTLAND_FORECAST_PROPOSAL), treatment: scotland.published.treatment },
     check: { path: CHECK_RECORD, sha256: hashOf(CHECK_RECORD) },
     annotations: [{ step: "annotate-withheld-years", script: "scripts/model/annotate_withheld_years.mjs", path: FILE, from: build.run, sha256: hashes[SITE], adds: "withheldYears, withheldBecause with reasons, withholding with limits, yearBasis, knownLimitations entry other_group_carry_forward", replaces: `areas.<code>.annualChangePp; the run's values are in ${REPLACED}`, councilsWithheldByYear: files[SITE].withholding.councilsWithheldByYear }],
-    moved2051: m.moved2051, stops: m.stops,
+    moved2051: m.moved2051, stops: m.stops, further: build.further,
   }, null, 2) + "\n");
   const again = await annotate({ record: UK_RECORD });
   if (again.changed) throw new Error("the published file is not annotated as the rule says: do not commit it");

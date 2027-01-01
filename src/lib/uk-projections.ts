@@ -48,12 +48,20 @@ export const projectedYears = (files: ProjectionFiles = LIVE_FILES): ProjectionY
 
 /** The basis of each year, the same in every nation (section 1.2): one tested step, one carried on, illustrations after. */
 const basisOf = (position: number): YearBasis => (position === 0 ? "tested" : position === 1 ? "carried-on" : "illustration");
-const YEAR_LABELS: Readonly<Record<YearBasis, string>> = { tested: "Tested step", "carried-on": "Carried on", illustration: "Illustration" };
-/** "Tested step", "Carried on" or "Illustration". */
+const YEAR_LABELS: Readonly<Record<YearBasis, string>> = { tested: "Tested step", "carried-on": "Carried on", illustration: "Illustration", "fifty-years": "Illustration, fifty years on" };
+/** "Tested step", "Carried on", "Illustration", or "Illustration, fifty years on" for the further year of three totals. */
 export function yearLabel(year: ProjectionYear, files: ProjectionFiles = LIVE_FILES): string {
-  const basis = files.uk.yearBasis[year];
+  const basis = files.uk.yearBasis[year] ?? files.uk.furtherTotals?.yearBasis[year];
   if (!basis) throw new Error(`${year} is not a projected year in uk-projections.json`);
   return YEAR_LABELS[basis];
+}
+
+/** The only totals that may hold a further year: England and Wales, England, and Wales (contract, section 13.5). */
+const FURTHER_CODES: readonly string[] = ["K04000001", "E92000001", "W92000004"];
+/** The years a total holds: the projected years and, for the three totals that have one, the further year. */
+export function totalYears(code: string, files: ProjectionFiles = LIVE_FILES): ProjectionYear[] {
+  const further = files.uk.furtherTotals;
+  return [...projectedYears(files), ...(further?.codes.includes(code) ? (Object.keys(further.yearBasis) as ProjectionYear[]) : [])];
 }
 
 const RULE_HEADINGS: Readonly<Record<GrowthRule, string>> = {
@@ -146,9 +154,14 @@ export function projectionFileErrors(files: ProjectionFiles): string[] {
     if (Number(y) !== 2031 + 10 * i) errs.push(`uk-projections.json: the projected years are not every tenth year from 2031`);
   });
   if (!years.length) errs.push("uk-projections.json: yearBasis names no year");
+  if (uk.furtherTotals) {
+    const further = Object.entries(uk.furtherTotals.yearBasis ?? {}), codes = uk.furtherTotals.codes ?? [];
+    if (further.length !== 1 || Number(further[0][0]) !== Number(years.at(-1)) + 10 || further[0][1] !== "fifty-years") errs.push("uk-projections.json: furtherTotals is one year, ten after the last projected year, on the basis fifty-years");
+    if (String([...codes].sort()) !== String([...FURTHER_CODES].sort())) errs.push("uk-projections.json: only England and Wales, England, and Wales have a further year");
+  }
   if (uk.rules?.second !== second.rule || uk.rules?.published === uk.rules?.second) errs.push("the rules of the two figures are not named apart");
   if (uk.status === "awaiting") {
-    for (const [name, held] of Object.entries({ areas: uk.areas, totals: uk.totals, weights: uk.weights, nations: uk.nations, "second areas": second.areas }))
+    for (const [name, held] of Object.entries({ areas: uk.areas, totals: uk.totals, weights: uk.weights, nations: uk.nations, "a further year": uk.furtherTotals, "second areas": second.areas }))
       if (Object.keys(held ?? {}).length) errs.push(`a file that is awaiting holds ${name}`);
     return errs;
   }
@@ -179,22 +192,30 @@ export function projectionFileErrors(files: ProjectionFiles): string[] {
     if (hasRange(a)) errs.push(`${code}: a second figure has no range`);
   }
   for (const code of held) for (const y of years) if (!(uk.weights[code]?.[y] > 0)) errs.push(`${code} ${y}: no weight`);
+  for (const [code, w] of Object.entries(uk.weights)) for (const y of Object.keys(w)) if (!years.includes(y as ProjectionYear)) errs.push(`${code} ${y}: a weight for a year yearBasis does not name`);
   for (const code of Object.keys(uk.weights)) if (!held.has(code)) errs.push(`${code}: a weight with no record`);
 
   for (const [code, t] of Object.entries(uk.totals)) {
     if (hasRange(t)) errs.push(`${code}: no total has a range`);
     if ((code === "K02000001" || code === "K03000001") && t.scheme !== "five") errs.push(`${code}: White British is not given for ${t.name}`);
+    const mine = totalYears(code, files);
+    if (Object.keys(t.population?.years ?? {}).at(-1) !== mine.at(-1)) errs.push(`${code}: the population does not end at ${mine.at(-1)}`);
     if (!t.published || !t.second) {
       if (code !== "N92000002" || t.published || t.second || !t.noneBecause) errs.push(`${code}: a total with no figures`);
       continue;
     }
-    for (const role of ["published", "second"] as const) for (const y of years) {
+    for (const role of ["published", "second"] as const) for (const y of Object.keys(t[role]!.years)) if (!mine.includes(y as ProjectionYear)) errs.push(`${code} ${role} ${y}: a year this total may not hold`);
+    for (const role of ["published", "second"] as const) for (const y of mine) {
       const at = `${code} ${role} ${y}`, row = t[role]?.years[y];
       if (!row) { errs.push(`${at}: missing`); continue; }
       if (hasRange(row)) errs.push(`${at}: no total has a range`);
       errs.push(...shareErrors(at, row.groups, groupsOf(t.scheme, t.noFigure)));
       if (row.complete !== (row.areasShown === row.areasInTotal)) errs.push(`${at}: complete is wrong`);
       if (role === "second" && row.filledFromSecond.length) errs.push(`${at}: the second total is filled from nothing`);
+      const neither = row.neitherFigure;
+      if (Array.isArray(neither) === years.includes(y)) errs.push(`${at}: the councils with neither figure are named in the further year and in no other`);
+      else if (neither && role === "published" && neither.some((c) => !row.filledFromSecond.includes(c))) errs.push(`${at}: a council with neither figure is not among those on their second`);
+      if (neither && !row.complete) errs.push(`${at}: every council is in the further year`);
     }
   }
   return errs;

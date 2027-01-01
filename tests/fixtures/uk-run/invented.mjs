@@ -7,6 +7,7 @@ import { annualChangeFor } from "../../../scripts/model/annual_change.mjs";
 import { annotateData } from "../../../scripts/model/annotate_withheld_years.mjs";
 import { assemble, ENGLAND, NI, SCOTLAND, sharesOf, SIX, WALES } from "../../../scripts/model/build_uk_projections.mjs";
 import { ENGLAND_AND_WALES_SCHEME } from "../../../scripts/model/lib/group-schemes.mjs";
+import { FURTHER } from "../../../scripts/model/lib/further-year.mjs";
 import { LIMITS, LIMITS_THROUGH, STARTS, TODAY } from "../../../scripts/model/lib/horizon-design.mjs";
 import { groupsFile as niGroups } from "../../../scripts/model/lib/ni-base.mjs";
 import { FORECAST_GROUPS, groupsFile } from "../../../scripts/model/lib/scotland-base.mjs";
@@ -37,17 +38,18 @@ const slow = () => 1.05;
  * @param {string[]|null} [opts.noFigure]  groups given no figure in Scotland by decision; null leaves Scotland out
  * @param {number} [opts.to]             the last projected year; the approved limits are then lent to it, in the test only
  * @param {string[]} [opts.bothStopped]    Scottish councils whose two figures are both stopped from 2041
+ * @param {boolean} [opts.further]         the step past the last year for three totals, with one English council that has neither figure in it
  */
-export function inventedUk({ noFigure = [], bothStopped = [], to = LAST_YEAR, through = Math.max(to, LIMITS_THROUGH) } = {}) {
+export function inventedUk({ noFigure = [], bothStopped = [], to = LAST_YEAR, through = Math.max(to, LIMITS_THROUGH), further = to === LAST_YEAR } = {}) {
   const YEARS = projectionYears(to).map(String);
   const r = rng(20261231), ew = ENGLAND_AND_WALES_SCHEME.categories, ewRuns = { published: { areas: {} }, second: { areas: {} }, controls: { areas: {} } }, areas = {};
   const codes = Object.values(registry.councils).filter((c) => /^[EW]/.test(c.code));
   for (const [n, c] of codes.entries()) {
     const site = aliases[c.code] ?? c.code, other = 0.5 + 2 * r(), mixed = 1 + 2 * r(), mix = { white_british: 100 - 8 - other - mixed, white_other: 3, asian: 3, black: 2, mixed, other };
     const from = start(ew, 60000 + Math.round(200000 * r()), mix);
-    const fast = n === 0 ? (g) => (g === "mixed" ? 2.6 : 1.02) : n === 1 ? (g) => (g === "other" ? 3 : 1.02) : slow; // two councils stop
+    const fast = n === 0 ? (g) => (g === "mixed" ? 2.6 : 1.02) : n === 1 ? (g) => (g === "other" ? 3 : 1.02) : further && n === 2 ? (g) => (g === "asian" ? 1.7 : 1.02) : slow; // two councils stop, and a third in the further year only
     // One council is filed under its other code in the raw runs, as Barnsley and Sheffield are.
-    const raw = c.code, published = (ewRuns.published.areas[raw] = forecast(ew, from, fast, false, YEARS)), second = (ewRuns.second.areas[raw] = forecast(ew, from, (g) => (g === "white_british" ? 1 : 1.04), false, YEARS));
+    const raw = c.code, published = (ewRuns.published.areas[raw] = forecast(ew, from, fast, false, YEARS)), second = (ewRuns.second.areas[raw] = forecast(ew, from, further && n === 2 ? (g) => (g === "asian" ? 1.69 : 1.02) : (g) => (g === "white_british" ? 1 : 1.04), false, YEARS));
     for (const y of YEARS) { second[y].total = published[y].total; }
     ewRuns.controls.areas[raw] = controlOf(published);
     const people = Object.fromEntries(SIX.map((g) => [g, ew.filter((x) => x.broad === g).reduce((t, x) => t + from[x.code], 0)])), before = Object.fromEntries(SIX.map((g) => [g, Math.round(people[g] * (g === "white_british" ? 1.02 : 0.8))]));
@@ -97,10 +99,20 @@ export function inventedUk({ noFigure = [], bothStopped = [], to = LAST_YEAR, th
   for (const [name, people] of Object.entries({ England: of(ewRuns, (c) => c[0] === "E"), Wales: of(ewRuns, (c) => c[0] === "W"), Scotland: of(scot.out), "Northern Ireland": of(ni.out) })) {
     national.nations[name] = Object.fromEntries(["M", "F"].map((s) => [s, Object.fromEntries(national.years.map((y) => [y, [(people[y] ?? people["2031"]) / 2]]))]));
   }
+  /** The same people with one more step, in files of their own, as the run leaves them. */
+  let longer = null;
+  if (further) {
+    const y = String(FURTHER.year), stretch = (run) => ({ areas: Object.fromEntries(Object.entries(run.areas).map(([c, a]) => { const eth = Object.fromEntries(Object.entries(a[2061].eth).map(([g, v]) => [g, Math.round((v * v) / (a[2051].eth[g] || 1))])); return [c, { ...clone(a), [y]: { total: Object.values(eth).reduce((t, v) => t + v, 0), eth } }]; })) });
+    longer = { published: stretch(ewRuns.published), second: stretch(ewRuns.second), national: clone(national) };
+    const control = clone(ewRuns.controls), nationOf = (c) => (c[0] === "E" ? "England" : "Wales");
+    for (let k = to + 1; k <= FURTHER.year; k++) { longer.national.years.push(k); for (const n of Object.values(longer.national.nations)) for (const s of ["M", "F"]) n[s][k] = n[s][to].map((v) => v * 1.05); }
+    for (const [c, a] of Object.entries(control.areas)) for (const s of ["M", "F"]) a[s][y] = a[s][to].map((v, i) => v * (longer.national.nations[nationOf(c)][s][y][i] / national.nations[nationOf(c)][s][to][i]));
+    longer.controls = control;
+  }
   const outcome = (result, id) => ({ status: "central-only", backTest: { result, record: "invented", recordSha256: id ? SCORED[id].sha256 : "invented", note: "invented" }, areasTested: 1 });
   const census = { [NI]: printed(niList, 2021, ni.counts), [SCOTLAND]: printed(scotList, 2022, scot.counts) };
   const parts = {
-    to, through, candidate, englandWales: ewRuns, scotland: noFigure === null ? null : scot.out, northernIreland: ni.out, national, census, registry, aliases,
+    to, through, further: longer, candidate, englandWales: ewRuns, scotland: noFigure === null ? null : scot.out, northernIreland: ni.out, national, census, registry, aliases,
     outcomes: { [ENGLAND]: outcome("benchmark"), [WALES]: outcome("benchmark"), [SCOTLAND]: outcome("pass-without-ranges", "scotland"), [NI]: outcome("pass", "northern-ireland") },
   };
   return { parts, live, limits: { ...TODAY, startingSharePct: STARTS, byGroup: LIMITS, through }, years: projectionYears(to), build: () => assemble(parts), scottish: scots.map((s) => s.code) };

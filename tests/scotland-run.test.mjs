@@ -10,9 +10,10 @@ import path from "node:path";
 import { VARIANTS } from "../scripts/model/lib/growth-variants.mjs";
 import { SCOTLAND } from "../scripts/model/lib/nation-config.mjs";
 import { AGES, nationPaths, sha256 } from "../scripts/model/lib/nation-inputs.mjs";
-import { assertSound, backTest, scotlandBackTestBase } from "../scripts/model/lib/nation-run.mjs";
+import { assertSound, backTest, controlReader, forecast, forecastBase, scotlandBackTestBase } from "../scripts/model/lib/nation-run.mjs";
 import { nextVersion, reportNextVersion } from "../scripts/model/lib/next-version-rule.mjs";
 import { CHECKLIST, checklistGaps } from "../scripts/model/lib/pre-run-checklist.mjs";
+import { SCOTLAND_TREATMENT } from "../scripts/model/lib/scotland-treatment.mjs";
 import { mulberry32 } from "../scripts/model/lib/error-bands.mjs";
 import { COMPARISONS, CRITERIA, PUBLISHED_SETTINGS, SCOTLAND_FORECAST_PROPOSAL, SCOTLAND_RESULT, forecastApproved } from "../scripts/model/run_nation.mjs";
 
@@ -177,6 +178,60 @@ describe("Scotland's run, rehearsed on invented counts", () => {
     expect(run(second, "--national-control", "after-2047")).toMatchObject(locked);
     expect(kept(second)).toEqual([]);
   });
+
+  // The whole command on invented counts: Scotland's own codes for the two held groups, and Arab.
+  const CODE = { AAA: "WSC", BBB: "WOT", CCC: "PAK", DDD: "BLA", EEE: "MIX", FFF: "OTH" };
+  const list = [...groupList.map((g) => ({ ...g, code: CODE[g.code] })), { code: "ARB", label: "Invented Arab", broad: "other", uk: "other", from: { 2011: ["Invented Arab"], 2022: ["Invented Arab"] } }];
+  const withArab = (area, y) => {
+    const out = Object.fromEntries(Object.entries(area).map(([g, v]) => [CODE[g], v])), part = (row, k) => Object.fromEntries(Object.entries(row).map(([a, n]) => [a, n * k]));
+    const k = y === 2011 ? 0.4 : 0.5; // Arab is taken out of Other
+    return { ...out, OTH: { M: part(area.FFF.M, 1 - k), F: part(area.FFF.F, 1 - k) }, ARB: { M: part(area.FFF.M, k), F: part(area.FFF.F, k) } };
+  };
+  const GM = ["--movement", "gain", "--births", "shared"], FOLDERS = ["--inputs", "data/model/nations", "--out-dir", "data/model/nations"], doc = (f) => JSON.parse(read(second, f));
+  const approve = (t) => put(second, SCOTLAND_FORECAST_PROPOSAL, `# A note\n\n**Status: approved, in a test.**\n\n**Treatment: ${t}**\n`);
+
+  it("then makes it only by the treatment the note settles, from committed code, and as a step of the UK run", () => {
+    const p = nationPaths("scotland", "data/model/nations"), codes = list.map((g) => g.code), codesSorted = Object.keys(withArab(people[2011][CODES[0]], 2011));
+    expect(codesSorted.sort()).toEqual([...codes].sort());
+    put(second, p.forecast.groups, { nation: "scotland", source: { publisher: "Nobody", title: "Invented", table: "Invented", edition: "Invented" }, groups: list });
+    for (const y of [2011, 2022]) put(second, p.forecast[y], {
+      nation: "scotland", year: y, censusDay: DAYS[y], coverage: "councils", ethnicGroups: codes, ages: AGES, areas: Object.fromEntries(CODES.map((c) => [c, withArab(people[y][c], y)])), ageMethod: "invented", recoded: {}, sources: [{ id: "x", file: "x", sha256: "0".repeat(64) }],
+    });
+    const years = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i), flat = (k) => Object.fromEntries(years(2022, 2047).map((y) => [y, AGES.map((a) => 20 * k + a)]));
+    put(second, p.projections, { nation: "scotland", publisher: "Nobody", title: "Invented", edition: "Invented", variant: "principal", years: years(2022, 2047), ages: AGES, sources: [], areas: Object.fromEntries(CODES.map((c, k) => [c, { name: NAMES[c], M: flat(k + 1), F: flat(k + 2) }])) });
+    put(second, "data/model/uk_national_totals.json", { nations: { Scotland: Object.fromEntries(SEXES.map((s) => [s, Object.fromEntries(years(2024, 2061).map((y) => [y, AGES.map((a) => 30000 - 300 * a)]))])) } });
+    const est = JSON.parse(readFileSync(path.join(second, "src/data/live/age-pyramids-uk.json"), "utf8"));
+    est.years.push(2025);
+    for (const c of CODES) for (const s of SEXES) est.areas[c][s].push(est.areas[c][s].at(-1));
+    put(second, "src/data/live/age-pyramids-uk.json", est);
+
+    approve("another");
+    commitAll(second);
+    expect(run(second, ...FOLDERS)).toMatchObject({ status: 2, out: expect.stringMatching(/settles the treatment "another", and the one in the runner is "hold-mixed-other"/) });
+    approve(SCOTLAND_TREATMENT.id);
+    expect(run(second, ...FOLDERS)).toMatchObject({ status: 2, out: expect.stringMatching(/made from committed code/) });
+    commitAll(second);
+    expect(run(second)).toMatchObject({ status: 2, out: expect.stringMatching(/only as a step of the UK run/) });
+    for (const v of [["--movement", "gain"], ["--births", "shared"], ["--movement", "half"]]) expect(run(second, ...FOLDERS, ...v)).toMatchObject({ status: 2, out: expect.stringMatching(/only other rule is the second figure's/) });
+    expect(run(second, "--back-test", ...GM)).toMatchObject({ status: 2, out: expect.stringMatching(/scored once/) });
+    expect(kept(second)).toEqual([]);
+  });
+
+  it("writes both figures with the treatment in them, and the figures are the ones the treatment gives", () => {
+    for (const v of [[], GM]) { const r = run(second, ...FOLDERS, ...v); expect(r.status, r.out).toBe(0); }
+    expect(kept(second)).toEqual(["forecast-gain-shared.json", "forecast.json"]);
+    const moved = forecastBase(SCOTLAND, { prior: { areas: Object.fromEntries(CODES.map((c) => [c, withArab(people[2011][c], 2011)])), censusDay: DAYS[2011] }, latest: { areas: Object.fromEntries(CODES.map((c) => [c, withArab(people[2022][c], 2022)])), censusDay: DAYS[2022] }, groups: list.map((g) => g.code), estimates2011: estimated[0], estimates2021: estimated[1] });
+    const control = controlReader(JSON.parse(readFileSync(path.join(second, "data/model/nations/scotland/control_totals.json"), "utf8")).areas);
+    for (const [f, variant] of [["forecast.json", VARIANTS.RO], ["forecast-gain-shared.json", VARIANTS.GM]]) {
+      const made = doc(f), make = (hold) => forecast({ ...moved, groups: list.map((g) => g.code), groupList: list, variant, control, settings: PUBLISHED_SETTINGS, hold });
+      expect(made.treatment).toEqual(SCOTLAND_TREATMENT);
+      expect(made.proposal.sha256).toBe(sha256(path.join(second, SCOTLAND_FORECAST_PROPOSAL)));
+      expect(made.held).toMatchObject({ groups: ["MIX", "OTH"], ratios: 32 * 2 * 81, nobodyBefore: 0 });
+      const c = CODES[5], want = make(["MIX", "OTH"]).areas[c][2061].eth, without = make([]).areas[c][2061].eth;
+      for (const g of Object.keys(want)) expect(made.workings.areas[c][2061].eth[g], `${f} ${g}`).toBeCloseTo(want[g], 6);
+      expect(Math.abs(want.MIX - without.MIX)).toBeGreaterThan(1);
+    }
+  }, 60_000);
 
   it("reads approval from one status line that starts with the word", () => {
     expect(forecastApproved("")).toBe(false);

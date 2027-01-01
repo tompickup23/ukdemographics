@@ -29,6 +29,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { annotateData, stopped, strip } from "./annotate_withheld_years.mjs";
 import { ALL_OTHER, belowFloor, FLOOR } from "./lib/figure-floor.mjs";
+import { FURTHER, withoutFurther } from "./lib/further-year.mjs";
 import { LIMITS_THROUGH } from "./lib/horizon-design.mjs";
 import { LAST_YEAR, projectionYears, yearBasis, yearsIn } from "./lib/projection-years.mjs";
 import { ENGLAND_AND_WALES_SCHEME, SCHEMES, sumUk, withScheme } from "./lib/group-schemes.mjs";
@@ -168,22 +169,32 @@ function nationAreas({ code, runs, census, names, treatment, horizon }) {
 const scored = (code) => JSON.parse(readFileSync(SCORED[code].path, "utf8")).scores.capped.groups;
 const tooFew = (people) => { if (!(people.netPct < 0)) throw new Error("the scored run did not project too few people"); return Math.abs(people.netPct).toFixed(1); };
 
+/** The owner's words for Scotland's Mixed group (docs/model/SCOTLAND_FORECAST_PROPOSAL.md, "Words for the page"), to the letter. */
+export const SCOTLAND_WORDS = "Scotland's Mixed group tripled between the 2011 and 2022 censuses, and grew among people of every age. Births cannot explain that, and people may have answered the question differently. We do not assume it will happen again. If it does, this figure will be too low.";
+/** In place of "Tested step" for Mixed and Other in Scotland: the scored run does not cover how they are treated. */
+export const NOT_TESTED_IN_SCOTLAND = "Not tested in Scotland";
+
 /** The sentences that go wherever these groups' figures are shown. Scotland's figures are read from the scored record. */
 export function notesFor(code) {
   if (code === NI) return [{ groups: ["black", "other"], text: "Tested on one area over one decade, the model missed about half of the people in the Black and Other groups in Northern Ireland. No range has been tested there, and the rule behind the second figure was not tested there." }];
   const g = scored("scotland"), at = (k) => tooFew(g[k].versions.corrected.people);
-  return [{ groups: ["mixed", "other"], text: `Tested over one decade in Scotland, the model projected ${at("mixed")} per cent too few people in the Mixed group and ${at("other")} per cent too few in the Other group. A change in how people answered the census question, or in how their answers were coded, may be part of it.` }];
+  return [{ groups: ["mixed", "other"], text: `${NOT_TESTED_IN_SCOTLAND}. ${SCOTLAND_WORDS} Here Scotland's Mixed group, and its Other group apart from Arab, are carried forward at the rate of everyone of the same sex and age in the same council, and births are added. The one test made in Scotland, from 2011 to 2021, used the rule the other groups are on. That rule projected ${at("mixed")} per cent too few people in the Mixed group and ${at("other")} per cent too few in the Other group.` }];
 }
 
-/** One total, one role: people added up over every area that may be counted. */
-function totalYears(areas, expected, population, { role, scheme, folded, projected }) {
+/**
+ * One total, one role: people added up over every area that may be counted. An area with
+ * neither figure is left out, except in the further year (neitherOnSecond): there it goes in
+ * with its second figure and is named (UK_RELEASE_CONTRACT.md, section 13.5).
+ */
+function totalYears(areas, expected, population, { role, scheme, folded, projected, neitherOnSecond = false }) {
   const level = scheme === "six" ? "broad" : "uk", years = {};
   for (const y of projected) {
-    const people = {}, filled = [];
+    const people = {}, filled = [], neither = [];
     let shown = 0, weight = 0;
     for (const [code, a] of Object.entries(areas)) {
       const open = (r) => !a.roles[r].stops.withheldYears.includes(Number(y));
-      const use = open(role) ? role : role === "published" && open("second") ? "second" : null;
+      let use = open(role) ? role : role === "published" && open("second") ? "second" : null;
+      if (!use && neitherOnSecond) { use = "second"; neither.push(code); }
       if (!use) continue;
       if (use !== role) filled.push(code);
       add(people, a.roles[use][level][y]);
@@ -194,17 +205,47 @@ function totalYears(areas, expected, population, { role, scheme, folded, project
     const complete = shown === expected;
     years[y] = {
       groups: sharesOf(fold(people, folded)), complete, areasShown: shown, areasInTotal: expected,
-      populationShownPct: complete ? 100 : Math.round((weight / population[y]) * 10000) / 100, filledFromSecond: filled.sort(),
+      populationShownPct: complete ? 100 : Math.round((weight / population[y]) * 10000) / 100, filledFromSecond: filled.sort(), ...(neitherOnSecond ? { neitherFigure: neither.sort() } : {}),
     };
   }
   return Object.keys(years).length ? { years } : null;
 }
 
 /**
+ * The further year of the three totals, written into them. `further` is the runs made to that
+ * year: { published, second, controls, national }. They must be the run's own to the last
+ * projected year, in every count and every stop. Returns the councils stopped in the year.
+ */
+function addFurther({ further, all, projections, totals, YEARS, ons, populationOf, canonical, groupsEW }) {
+  const y = String(FURTHER.year), years = [...YEARS, y], horizon = { years, through: FURTHER.limitsThrough };
+  const people = { published: canonical(further.published.areas), second: canonical(further.second.areas) }, controls = canonical(further.controls.areas), parts = {}, stoppedIn = { published: [], second: [] };
+  for (const [n, name] of Object.entries(NATION_NAME)) for (const at of Object.keys(ons[n])) if (ons[n][at] !== sum(["M", "F"].flatMap((s) => further.national.nations[name][s][at]))) throw new Error(`${name} ${at}: ONS's figure is not the same in the longer file`);
+  for (const [code, area] of Object.entries(projections.areas)) {
+    const own = all[code].roles, roles = forecastsOf({ published: people.published[code], second: people.second[code] }, groupsEW, code, area.areaName, horizon);
+    for (const r of ["published", "second"]) {
+      for (const at of YEARS) if (JSON.stringify(roles[r].eth[at]) !== JSON.stringify(own[r].eth[at])) throw new Error(`${area.areaName} ${at}: the longer ${r} forecast is not the run's`);
+      roles[r].stops = stopped({ ...roles[r].shares, 2021: area.current.groups }, area.current.groups_absolute, area.areaName, FURTHER.limitsThrough);
+      if (roles[r].stops.withheldYears.filter((at) => at <= FURTHER.after).join() !== own[r].stops.withheldYears.join()) throw new Error(`${area.areaName}: the longer ${r} forecast stops in another year`);
+      if (roles[r].stops.withheldYears.length) stoppedIn[r].push({ code, areaName: area.areaName, firstYear: roles[r].stops.withheldBecause.firstYear, reasons: roles[r].stops.withheldBecause.reasons.filter((x) => x.year === FURTHER.year) });
+    }
+    if (!controls[code]) throw new Error(`${code}: no control totals for ${y}`);
+    parts[code] = { nation: all[code].nation, roles, weights: { [y]: controlTotal(controls[code], y) } };
+  }
+  for (const code of FURTHER.codes) {
+    const t = totals[code], mine = Object.fromEntries(Object.entries(parts).filter(([, a]) => TOTALS[code].nations.includes(a.nation)));
+    const population = populationOf(TOTALS[code].nations, further.national);
+    t.population.years = rounded(population);
+    for (const role of ["published", "second"]) Object.assign(t[role].years, totalYears(mine, Object.keys(mine).length, population, { role, scheme: t.scheme, folded: [], projected: [y], neitherOnSecond: true }).years);
+  }
+  const byCode = (a, b) => (a.code < b.code ? -1 : 1);
+  return { year: FURTHER.year, councilsStopped: { published: stoppedIn.published.sort(byCode), second: stoppedIn.second.sort(byCode) } };
+}
+
+/**
  * The three files, from what the run made. Everything is passed in, so that an invented
  * nation can stand in for Scotland in a test.
  */
-export function assemble({ candidate, englandWales, scotland = null, northernIreland, national, census, registry, aliases, outcomes, version = UK_VERSION, to = LAST_YEAR, through = LIMITS_THROUGH }) {
+export function assemble({ candidate, englandWales, scotland = null, northernIreland, national, census, registry, aliases, outcomes, version = UK_VERSION, to = LAST_YEAR, through = LIMITS_THROUGH, further = null }) {
   const YEARS = projectionYears(to).map(String), horizon = { years: YEARS, through };
   if (String(candidate.modelVersion) !== version) throw new Error(`the England and Wales file is model ${candidate.modelVersion}, not ${version}`);
   const canon = (c) => aliases[c] ?? c, canonical = (areas) => Object.fromEntries(Object.entries(areas).map(([c, v]) => [canon(c), v]));
@@ -241,8 +282,8 @@ export function assemble({ candidate, englandWales, scotland = null, northernIre
 
   const expected = { [ENGLAND]: 0, [WALES]: 0, [SCOTLAND]: 0, [NI]: 1 };
   for (const c of Object.values(registry.councils)) if (c.country !== NI) expected[c.country]++;
-  const ons = Object.fromEntries(Object.entries(NATION_NAME).map(([code, name]) => [code, Object.fromEntries(national.years.map((y) => [y, sum(["M", "F"].flatMap((s) => national.nations[name][s][y]))]))]));
-  const populationOf = (parts) => Object.fromEntries(national.years.map((y) => [y, sum(parts.map((n) => ons[n][y]))]));
+  const onsIn = (d) => Object.fromEntries(Object.entries(NATION_NAME).map(([code, name]) => [code, Object.fromEntries(d.years.map((y) => [y, sum(["M", "F"].flatMap((s) => d.nations[name][s][y]))]))])), ons = onsIn(national);
+  const populationOf = (parts, d = national) => { const people = d === national ? ons : onsIn(d); return Object.fromEntries(d.years.map((y) => [y, sum(parts.map((n) => people[n][y]))])); };
   /** Groups a nation gives no figure for anywhere, by decision or because it is one area under the floor. */
   const nationLine = { [SCOTLAND]: scotland?.published.treatment?.noFigure ?? [], [NI]: uk[NI].noFigure };
   const totals = {};
@@ -266,18 +307,22 @@ export function assemble({ candidate, englandWales, scotland = null, northernIre
     } });
     if (apart.length) throw new Error(`the UK groups do not add up a second way: ${apart.join("; ")}`);
   }
+  if (further && to !== FURTHER.after) throw new Error(`the further year follows ${FURTHER.after}, and this release ends at ${to}`);
+  const beyond = further ? addFurther({ further, all, projections, totals, YEARS, ons, populationOf, canonical, groupsEW }) : null;
   const common = { modelVersion: version, lastUpdated: candidate.lastUpdated };
   return {
     files: {
       "ethnic-projections.json": projections,
       "projections-second.json": { schema: "ukd-projections-second/1", status: "published", ...common, rule: "same-number", areas: byKey(secondAreas) },
       "uk-projections.json": {
-        schema: "ukd-uk-projections/1", status: "published", ...common, yearBasis: yearBasis(YEARS), rules: { published: "same-rate", second: "same-number" },
+        schema: "ukd-uk-projections/1", status: "published", ...common, yearBasis: yearBasis(YEARS),
+        ...(further ? { furtherTotals: { yearBasis: { [FURTHER.year]: FURTHER.basis }, codes: [...FURTHER.codes] } } : {}), rules: { published: "same-rate", second: "same-number" },
         nations: outcomes, areas: byKey(uk), totals, weights: byKey(weights),
       },
     },
     run,
     all,
+    further: beyond,
   };
 }
 
@@ -334,12 +379,22 @@ function main(argv) {
   const read = (f) => JSON.parse(readFileSync(f, "utf8"));
   const nation = (n) => ({ published: read(n.published), second: read(n.second), controls: read(n.controlTotals) });
   const scotland = argv.includes("--with-scotland") ? nation(p.scotland) : null;
-  const northernIreland = nation(p.ni);
-  const { files, run, all } = assemble({
-    candidate: read(p.candidate), englandWales: { published: read(p.detRaw), second: read(p.secondRaw), controls: read(p.controlTotals) }, scotland, northernIreland,
+  const totalsTo = argv.includes("--totals-to") ? Number(argv[argv.indexOf("--totals-to") + 1]) : null;
+  if (totalsTo !== null && totalsTo !== FURTHER.year) throw new Error(`--totals-to: ${FURTHER.year} is the one further year that is approved`);
+  // Read afresh for each assembly, so that neither can leave anything behind for the other.
+  const parts = () => ({
+    candidate: read(p.candidate), englandWales: { published: read(p.detRaw), second: read(p.secondRaw), controls: read(p.controlTotals) }, scotland: scotland && nation(p.scotland), northernIreland: nation(p.ni),
     national: read(p.nationalTotals), census: censusFrom(live("ni-census-ethnic-group.json"), live("scotland-census-ethnic-group.json")),
     registry: read("src/data/lookups/area-registry.json"), aliases: read("src/data/lookups/area-code-aliases.json").aliases, outcomes: outcomesFrom(live("out-of-sample-validation.json")), to: argv.includes("--to") ? Number(argv[argv.indexOf("--to") + 1]) : LAST_YEAR,
   });
+  const texts = (files) => Object.fromEntries(Object.entries(files).map(([name, doc]) => [name, JSON.stringify(doc, null, 2)]));
+  const plain = totalsTo === null ? null : texts(assemble(parts()).files);
+  const { files, run, all, further } = assemble({ ...parts(), ...(plain ? { further: { published: read(p.further.published), second: read(p.further.second), controls: read(p.further.controls), national: read(p.further.national) } } : {}) });
+  if (plain) {
+    // With the further year taken out, the files are the ones made without it, byte for byte.
+    const cut = texts({ ...files, "uk-projections.json": withoutFurther(files["uk-projections.json"]) });
+    for (const name of Object.keys(plain)) if (cut[name] !== plain[name]) throw new Error(`${name}: the step to ${FURTHER.year} changed something else`);
+  }
   mkdirSync(path.dirname(p.buildRecord), { recursive: true });
   const outputs = {};
   for (const [name, doc] of Object.entries(files)) {
@@ -351,9 +406,11 @@ function main(argv) {
   writeFileSync(p.buildRecord, JSON.stringify({
     about: "Written by scripts/model/build_uk_projections.mjs. run is the sha256 of the England and Wales file as the run wrote it, before any flag was added.",
     modelVersion: UK_VERSION, run: sha(JSON.stringify(run, null, 2)), outputs, scotland: scotland ? { proposal: scotland.published.proposal ?? null, treatment: scotland.published.treatment ?? null } : null,
+    ...(further ? { further: { ...further, withoutIt: { note: `The sha256 of each file made from the same run with the step to ${FURTHER.year} switched off. With ${FURTHER.year} taken out, the files above are these, byte for byte.`, outputs: Object.fromEntries(Object.entries(plain).map(([n, t]) => [n, sha(t)])) } } } : {}),
   }, null, 2) + "\n");
   const stops = (areas) => areas.filter((a) => a.withheldYears.length).length;
   console.log(`Assembled ${Object.keys(all).length} areas${scotland ? "" : ". NO SCOTTISH FORECAST: Great Britain and the UK are incomplete, and this cannot be published"}.`);
+  if (further) console.log(`${further.year}, for three totals only: published figure stopped in ${further.councilsStopped.published.length} councils, second in ${further.councilsStopped.second.length}. Without it the three files are the same, byte for byte.`);
   console.log(`Published figure stopped in ${stops(Object.values(files["ethnic-projections.json"].areas))} of 318 councils; second figure in ${stops(Object.values(files["projections-second.json"].areas))} areas.`);
 }
 

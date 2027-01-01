@@ -18,8 +18,8 @@
  *
  * --movement and --births (docs/model/GROWTH_STUDY_PLAN.md) run a forecast under
  * another growth rule: the second figure of the UK release, or research. They are refused
- * for a back-test, because a nation has one scored run on the published rules, and for
- * Scotland, whose forecasts wait for the owner's decision. The file is named after the rule.
+ * for a back-test, because a nation has one scored run on the published rules. For Scotland
+ * the second figure's rule is the only one allowed. The file is named after the rule.
  *
  * --comparisons (Scotland only) makes the two labelled comparisons that go beside the
  * scored run: GM, and a model with nothing fitted. With --back-test they are made after
@@ -27,9 +27,11 @@
  * files of their own, and the scored files are only read. No other variant can be run.
  *
  * A forecast of Scotland is refused until docs/model/SCOTLAND_BACKTEST_RESULT.md is there.
- * It is also refused until docs/model/SCOTLAND_FORECAST_PROPOSAL.md is there and its one status
- * line says it is approved: the owner decides how Mixed and Other are treated before any
- * forecast of Scotland is made.
+ * It is also refused until docs/model/SCOTLAND_FORECAST_PROPOSAL.md is there, its one status
+ * line says it is approved, and the treatment it settles is the one written into
+ * lib/scotland-treatment.mjs. It is made from committed code, and only as a step of the UK run
+ * (npm run model:uk), which names the folders: a bare command, with no --inputs and --out-dir,
+ * is refused.
  *
  *   node scripts/model/run_v81.mjs --nation scotland --back-test --comparisons
  *
@@ -54,7 +56,7 @@ import { nextVersion, reportNextVersion } from "./lib/next-version-rule.mjs";
 import { asOneArea, assertSound, backTest, controlAsOneArea, controlReader, forecast, forecastBase, forecastFigures, nationControlTotals, personsByGroup, scotlandBackTestBase } from "./lib/nation-run.mjs";
 import { PROPOSAL, reportOneArea, requireApproved, scoreOneArea } from "./lib/one-area-score.mjs";
 import { CHECKLIST, requireChecklist, requireChecklistInputs } from "./lib/pre-run-checklist.mjs";
-import { SCOTLAND_TREATMENT } from "./lib/scotland-treatment.mjs";
+import { SCOTLAND_TREATMENT, treatmentOf } from "./lib/scotland-treatment.mjs";
 
 export const CRITERIA = "docs/model/UK_BACKTEST_CRITERIA.md";
 /** No nation is scored while the note is marked as proposed. */
@@ -105,7 +107,7 @@ function main(argv) {
   const variant = growthVariant({ movement: opt["--movement"], births: opt["--births"] });
   if (!isPublished(variant)) {
     if (opt["--back-test"] || opt["--comparisons"] || opt["--check"] || opt["--horizon-check"]) throw new Error("--movement and --births go with a forecast only: a nation is scored once, on the published rules");
-    if (id !== "northern-ireland") throw new Error(`--movement and --births are not run for ${nation.name} (docs/model/GROWTH_STUDY_PLAN.md)`);
+    if (id === "scotland" && !(variant.movement === VARIANTS.GM.movement && variant.births === VARIANTS.GM.births)) throw new Error("for Scotland the only other rule is the second figure's: --movement gain --births shared");
   }
   if (opt["--comparisons"] && (id !== "scotland" || opt["--check"] || opt["--horizon-check"])) throw new Error("--comparisons goes with Scotland's back-test only");
   const scoring = opt["--back-test"] || opt["--comparisons"];
@@ -123,7 +125,13 @@ function main(argv) {
     return 0;
   }
   if (id === "scotland" && !scoring && !opt["--check"] && !existsSync(SCOTLAND_RESULT)) throw new Error(`No forecast of Scotland is made before its back-test result is written up in ${SCOTLAND_RESULT}. To check the input files, add --check.`);
-  if (id === "scotland" && !scoring && !opt["--check"] && !forecastApproved(existsSync(SCOTLAND_FORECAST_PROPOSAL) ? readFileSync(SCOTLAND_FORECAST_PROPOSAL, "utf8") : "")) throw new Error(`No forecast of Scotland is made until ${SCOTLAND_FORECAST_PROPOSAL} is there and marked as approved. To check the input files, add --check.`);
+  const scottish = id === "scotland" && !scoring && !opt["--check"];
+  if (scottish) {
+    const proposal = existsSync(SCOTLAND_FORECAST_PROPOSAL) ? readFileSync(SCOTLAND_FORECAST_PROPOSAL, "utf8") : "";
+    if (!forecastApproved(proposal)) throw new Error(`No forecast of Scotland is made until ${SCOTLAND_FORECAST_PROPOSAL} is there and marked as approved. To check the input files, add --check.`);
+    if (!SCOTLAND_TREATMENT || treatmentOf(proposal) !== SCOTLAND_TREATMENT.id) throw new Error(`${SCOTLAND_FORECAST_PROPOSAL} settles the treatment "${treatmentOf(proposal) ?? "none"}", and the one in the runner is "${SCOTLAND_TREATMENT?.id ?? "none"}"`);
+    if (!opt["--inputs"] || !opt["--out-dir"]) throw new Error("A forecast of Scotland is made only as a step of the UK run: npm run model:uk");
+  }
   // Before any file is read, so that nothing about Scotland's past is worked out while the list is open.
   const checklist = scoring && id === "scotland" ? (existsSync(CHECKLIST) ? readFileSync(CHECKLIST, "utf8") : "") : null;
   if (checklist !== null) {
@@ -170,6 +178,7 @@ function main(argv) {
     settings: PUBLISHED_SETTINGS,
     inputs: files.map((f) => ({ path: f, sha256: sha256(f) })),
   };
+  if (scottish && record.workingTreeChanged) throw new Error("A forecast of Scotland is made from committed code: there are uncommitted changes");
   if (checklist !== null && record.workingTreeChanged) throw new Error("Scotland's scored run is made from committed code: there are uncommitted changes");
   if (checklist !== null) {
     const strays = execFileSync("git", ["status", "--porcelain", "--untracked-files=all", "--", "scripts"], { encoding: "utf8" }).split("\n").filter((l) => l.startsWith("??")).map((l) => l.slice(3));
@@ -234,19 +243,19 @@ function main(argv) {
       prior: one(docs[2011], groups), latest: one(docs[latest], groups), groups,
       estimates2011: estimatesFor(id, estimates, 2011), estimates2021: estimatesFor(id, estimates, 2021),
     });
-    const run = forecast({ ...base, groups, control: controlReader(totals.areas), settings: PUBLISHED_SETTINGS, ...(isPublished(variant) ? {} : { variant, groupList }) });
+    const run = forecast({ ...base, groups, control: controlReader(totals.areas), settings: PUBLISHED_SETTINGS, ...(isPublished(variant) ? {} : { variant, groupList }), ...(id === "scotland" ? { hold: SCOTLAND_TREATMENT.hold } : {}) });
     const defaults = byBroad(run.pooledDefaults, groupList);
     write(path.join(outBase, "control_totals.json"), { label: `${nation.name} control totals (${nationalControl})`, meta: { ...record, construction: "the site's own, from the publisher's council projections and ONS's national projection; neither publisher's own series" }, ...totals });
     write(path.join(outBase, "run", isPublished(variant) ? "forecast.json" : `forecast-${variant.movement}-${variant.births}.json`), {
       ...record, ...(isPublished(variant) ? {} : { growthVariant: variant }), candidate: CANDIDATE, nationalControl,
-      ...(id === "scotland" ? { proposal: { path: SCOTLAND_FORECAST_PROPOSAL, sha256: sha256(SCOTLAND_FORECAST_PROPOSAL) }, treatment: SCOTLAND_TREATMENT } : {}),
+      ...(id === "scotland" ? { proposal: { path: SCOTLAND_FORECAST_PROPOSAL, sha256: sha256(SCOTLAND_FORECAST_PROPOSAL) }, treatment: SCOTLAND_TREATMENT, held: run.held } : {}),
       conversion: base.nation.conversion, conversionNotes: base.notes, groups: groupList, pooledDefaults: run.pooledDefaults, capStats: run.capStats,
       figures: `A group under ${FLOOR} people in an area at the ${latest} census has no figure there and is in all_other. Each area and the nation are held to this on their own counts.`,
       ...forecastFigures({ areas: run.areas, latestCensus: one(docs[latest], groups).areas, groupList }),
       workings: { note: "The model's own groups in every area, with no floor. For adding up only, never for publication.", areas: run.areas },
     });
     console.log(`  pooled cells set to 1.0: ${Object.entries(defaults).map(([g, n]) => `${g} ${n} of ${pooledCells(groupList)[g]}`).join(", ")}`);
-    console.log(`  cap: ${JSON.stringify(run.capStats)}; control totals: ${JSON.stringify(totals.counts)}`);
+    console.log(`  ${run.held ? `held to everyone's ratio: ${JSON.stringify(run.held)}; ` : ""}cap: ${JSON.stringify(run.capStats)}; control totals: ${JSON.stringify(totals.counts)}`);
     return 0;
   }
 
