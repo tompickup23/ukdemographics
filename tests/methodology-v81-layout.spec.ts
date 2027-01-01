@@ -45,7 +45,7 @@ test.describe("methodology, model v8.1", () => {
     const text = await page.locator("main").innerText();
     expect(text).not.toContain(STALE);
     expect(text).not.toContain("Monte Carlo simulations with stochastic perturbation");
-    expect(text).toMatch(/Model v8\.\d+ covers all/);
+    expect(text).toMatch(/Model v8\.\d+ covers (all|the whole UK)/);
   });
 
   test("never states a level for London", async ({ page }) => {
