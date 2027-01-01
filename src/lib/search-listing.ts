@@ -350,7 +350,7 @@ export function placeDirectAnswerSentences(areaCode: string): string[] | null {
     );
     const through = plausibleThrough(area as any);
     if (through != null && through < LISTING_HORIZON_YEAR) {
-      sentences.push(`Years after ${through} are withheld for this area because the model stops being plausible there.`);
+      sentences.push(`After ${through} this area has no published figure, because the figure fails the model's checks there.`);
     }
   } else {
     sentences.push("No projection is published for this area, because the model's first projected decade fails the plausibility check.");
