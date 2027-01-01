@@ -35,6 +35,12 @@ const pick = (html, re, what, page) => {
   if (!found) throw new Error(`${page}: no ${what}`);
   return found.join("\n");
 };
+// The copyright line in a page's JSON-LD carries the year of the build (BaseLayout.astro), so
+// on 1 January it changes on every page with nothing a reader sees having changed. The year
+// is left out of the fingerprint, so that a new year alone does not re-date these pages. A
+// page whose words change with the year (the population question on the council pages) still
+// changes its <main>, and is re-dated.
+const withoutCopyrightYear = (jsonLd) => jsonLd.replace(/("copyrightNotice":"© ukdemographics\.co\.uk) \d{4}/g, "$1");
 /** One sha256 over what each page says. `paths` are site paths with both slashes. */
 function fingerprint(paths) {
   const hash = createHash("sha256");
@@ -43,7 +49,7 @@ function fingerprint(paths) {
     hash.update(`${path}\n`);
     hash.update(pick(html, /<title>[\s\S]*?<\/title>/g, "title", path));
     hash.update(pick(html, /<meta name="description"[^>]*>/g, "description", path));
-    hash.update(pick(html, /<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "JSON-LD", path));
+    hash.update(withoutCopyrightYear(pick(html, /<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "JSON-LD", path)));
     hash.update(pick(html, /<main[\s\S]*?<\/main>/g, "main", path));
   }
   return hash.digest("hex");
