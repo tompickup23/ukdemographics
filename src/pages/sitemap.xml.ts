@@ -4,7 +4,6 @@ import { buildAbsoluteUrl, getIndexableSitePaths, publisherChangePaths, UK_PYRAM
 import { getCollection } from "astro:content";
 import rawProjections from "../data/live/ethnic-projections.json";
 import { pconDatasetDate } from "../lib/search-listing";
-import { getAllPcons } from "../lib/pcon-data";
 import { NI_PCON_BUILT, getNiPcons } from "../lib/ni-pcon";
 import { PYRAMID_HUB_PATH, PYRAMID_PUBLISHED_ISO, UK_PYRAMID_PUBLISHED_ISO } from "../lib/age-pyramid";
 import { CHANGE_HUB_PATH, CHANGE_PUBLISHED_ISO } from "../lib/population-change";
@@ -32,13 +31,6 @@ function escapeXml(value: string): string {
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&apos;");
 }
-
-/**
- * The council codes whose 2051 estimate the UK release changed, from the record its publish
- * script writes. Read with a glob because there is no record until then.
- */
-const publishRecords = import.meta.glob<{ moved2051?: string[] }>("../../docs/model/uk-publish-record.json", { eager: true, import: "default" });
-const moved2051 = new Set(Object.values(publishRecords).flatMap((r) => r.moved2051 ?? []));
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -104,10 +96,6 @@ export const GET: APIRoute = async () => {
     "src/lib/ni-pcon.ts",
     "src/data/live/ni-pcon-dataset.json",
   ]));
-  // The UK release changes the estimate for 2051 on a few of the 632 pages. Those take its
-  // date, and the rest keep the rule above.
-  const movedPconDate = latest(pconDate, moved2051.size ? LIVE_FILES.uk.lastUpdated : null);
-  const movedPconPaths = new Set(getAllPcons().filter((p) => p.constituentLas.some((l) => moved2051.has(l.ladCode))).map((p) => `/constituencies/${p.slug}/`));
   // The projection pages of the UK, Great Britain, Scotland and Northern Ireland: the model
   // run they draw, or the last commit to their own code. None while the release is off.
   const nationProjectionPaths = new Set(nationProjections().map((n) => n.path));
@@ -262,7 +250,6 @@ export const GET: APIRoute = async () => {
       : (COUNCIL_LIST_PATHS as readonly string[]).includes(path) ? councilListDate
       : /^\/places\/[^/]+\/$/.test(path) ? placeDate
       : niPconPaths.has(path) ? niPconDate
-      : movedPconPaths.has(path) ? movedPconDate
       : /^\/constituencies\/[^/]+\/$/.test(path) ? pconDate
       : staticDate(path);
     if (date) lastmod.set(path, date);
