@@ -28,7 +28,7 @@ const sortedAreas = [...areas].sort((a, b) => a.areaName.localeCompare(b.areaNam
 
 // From the UK release a figure can stop for either of two reasons. The script's own note
 // knows one of them, so the reasons are given on the page itself, council by council, and
-// the script shows "n/a" for a stopped year.
+// the script shows "no figure" for a stopped year.
 const ukRelease = ukReleaseOn();
 /** From the release the reasons are in the page's own section, so the cell only says that there is no figure. */
 const releaseProjection = (code: string) => {

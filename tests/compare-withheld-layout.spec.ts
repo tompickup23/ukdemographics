@@ -12,7 +12,7 @@ const sound = areas.filter((a) => a.withheldYears.length === 0).map((a) => a.are
 // The slug rule of slugifyAreaName (src/lib/site.ts), which Node cannot import here.
 const slugifyAreaName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 const compare = (a: string, b: string) => `/compare/?a=${slugifyAreaName(a)}&b=${slugifyAreaName(b)}`;
-// From the UK release the script shows n/a and the page itself names each council with the reason.
+// From the UK release the cell says "no figure" and the page itself names each council with the reason.
 const ukRelease = JSON.parse(readFileSync(`${held}/uk-projections.json`, "utf8")).status === "published";
 const LABEL = "White British 2051 projected (%)";
 
@@ -24,11 +24,11 @@ test.describe("/compare/ withheld projection years", () => {
     expect(held[slugifyAreaName(sound[0])].wbi2051).not.toBeNull();
   });
 
-  test("from the UK release, shows n/a and gives each council's reason on the page", async ({ page }) => {
+  test("from the UK release, says no figure and gives each council's reason on the page", async ({ page }) => {
     test.skip(!ukRelease, "the release switch is off");
     for (const name of withheld) {
       await page.goto(compare(name, sound[0]));
-      await expect(page.locator("#cmp-results tr", { hasText: LABEL }).locator("td").nth(1)).toHaveText("n/a");
+      await expect(page.locator("#cmp-results tr", { hasText: LABEL }).locator("td").nth(1)).toHaveText("no figure");
       await expect(page.locator("#projected-2051 li", { hasText: name })).toBeVisible();
     }
   });
