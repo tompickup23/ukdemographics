@@ -75,9 +75,9 @@ describe("projected county and region maps", () => {
     for (const f of frames) {
       const g = groupProjection(f);
       expect(g.svg).toContain('data-j-years="2031 2041"');
-      expect(g.svg).toContain("PROJECTION · MODEL 8.1");
+      expect(g.svg).toContain("PROJECTION · MODEL 8.2");
       expect(g.svg).toMatch(/data-j-t-2041="2041 projection"|2031 projection/);
-      expect(g.notes[0]).toBe("2031 and 2041 figures are projections from model 8.1: central figures, not counts. No range is drawn on the map; the range for each council is in the table.");
+      expect(g.notes[0]).toBe("2031 and 2041 figures are projections from model 8.2: central figures, not counts. No range is drawn on the map; the range for each council is in the table.");
     }
   });
 
@@ -88,7 +88,7 @@ describe("projected county and region maps", () => {
       expect(g.rows.map((r) => r.code)).toEqual(f.members);
       expect(g.rows.map((r) => r.name)).toEqual([...g.rows.map((r) => r.name)].sort((a, b) => a.localeCompare(b)));
       for (const r of g.rows) for (const c of r.years) {
-        if (c.value === "n/a") { expect(c.range).toBe(""); continue; }
+        if (c.value === "n/a") { expect(c.range).toBe(proj.areas[r.code].withheldYears.includes(c.year) ? "Stopped: see the note under the table" : ""); continue; }
         expect(c.value).toBe(`${proj.areas[r.code].projections[String(c.year)].white_british.toFixed(1)}%`);
         const b = proj.areas[r.code].ranges.years[String(c.year)].white_british;
         expect(c.range).toBe(b.low <= 0 ? `up to ${b.high.toFixed(1)}% (low end at the 0% floor)` : `${b.low.toFixed(1)}% to ${b.high.toFixed(1)}%`);

@@ -18,10 +18,10 @@ const published = JSON.parse(readFileSync("src/data/live/ethnic-projections.json
 const DASHES = /[–—]| - |&[mn]dash;/;
 
 describe("v8.0 methodology text", () => {
-  it("is no longer the published text: the live file is a v8.1 run's, with no simulation", () => {
-    expect(published.modelVersion).toBe("8.1");
+  it("is no longer the published text: the live file is a v8.2 run's, with no simulation", () => {
+    expect(published.modelVersion).toBe("8.2");
     expect(published.methodology).not.toBe(V80_METHODOLOGY + V80_STOCHASTIC_SENTENCE);
-    expect(published.methodology.startsWith("Hamilton-Perry single-year-of-age model, version 8.1,")).toBe(true);
+    expect(published.methodology.startsWith("Hamilton-Perry single-year-of-age model, version 8.2,")).toBe(true);
     expect(published.methodology).not.toMatch(/Monte Carlo|stochastic|simulation/i);
     expect(published.methodology).not.toMatch(DASHES);
   });

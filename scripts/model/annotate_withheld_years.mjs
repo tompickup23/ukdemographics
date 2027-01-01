@@ -7,7 +7,7 @@
  *
  *   node scripts/model/annotate_withheld_years.mjs           # check only: exit 1 if the file is not annotated as the rule says
  *   node scripts/model/annotate_withheld_years.mjs --write   # annotate, then record the step in the publish record
- *       [--record docs/model/uk-publish-record.json]        # which record; docs/model/v81-publish-record.json by default
+ *       [--record docs/model/uk-publish-record.json]        # which record; by default the one of the file's own modelVersion
  *
  * Two rules, and the file's own modelVersion says which. A model 8.1 file is held to the
  * site's 25 per cent rule. From version 8.2 (the UK release) a file is held to that and to
@@ -47,6 +47,9 @@ export const LIMITATION_ID = "other_group_carry_forward";
 const STEP = "annotate-withheld-years";
 const GROUPS_IN_RUN_TEXT = "20 ethnic groups";
 const GROUPS_HELD = "19 ethnic groups";
+
+/** The publish record of the run a file came from: the UK release has its own from version 8.2. */
+const recordFor = (data) => (heldToLimits(data) ? "docs/model/uk-publish-record.json" : RECORD);
 
 /** What each projected year rests on (docs/model/UK_RELEASE_CONTRACT.md, section 1.2). */
 export const YEAR_BASIS = Object.freeze(yearBasis(projectionYears()));
@@ -186,9 +189,10 @@ function annotateWithLimits(out, through) {
 }
 
 /** Annotate the file on disk. Refuses unless the stripped file is byte-identical to the run's published file. */
-export async function annotate({ root = process.cwd(), write = false, record: recordFile = RECORD } = {}) {
+export async function annotate({ root = process.cwd(), write = false, record: named } = {}) {
   const text = readFileSync(path.join(root, FILE), "utf8");
   const parsed = JSON.parse(text);
+  const recordFile = named ?? recordFor(parsed);
   const limits = heldToLimits(parsed);
   const plaus = limits ? null : await rule(root);
   // A file fresh from a run holds the run's own annualChangePp; one already corrected says so.
@@ -231,7 +235,7 @@ export async function annotate({ root = process.cwd(), write = false, record: re
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const write = process.argv.includes("--write"), at = process.argv.indexOf("--record");
-  const record = at > 0 ? process.argv[at + 1] : RECORD;
+  const record = at > 0 ? process.argv[at + 1] : recordFor(JSON.parse(readFileSync(FILE, "utf8")));
   try {
     const r = await annotate({ write, record });
     const summary = Object.entries(r.counts).map(([y, n]) => `${n} at ${y}`).join(", ");

@@ -259,6 +259,12 @@ describe("Scottish and Northern Irish councils: the CSV", () => {
       const rows = ukCouncilCsvRows(code).filter((r) => !String(r.measure).startsWith("census_"));
       for (const r of rows) {
         expect(Object.keys(r)).toEqual([...UK_COUNCIL_CSV_COLUMNS]);
+        // A projected share, and the mix it starts from, are this site's own (Scottish councils, from release 8.2).
+        if (r.source_id === "ukd-uk-projections") {
+          expect(code).toMatch(/^S12/);
+          expect(String(r.source_locator)).toMatch(/range=none;level=none$|an estimate and not a count$/);
+          continue;
+        }
         expect(r.source_id).toMatch(/^ons-myeb[13]-uk$/);
         expect(String(r.source_locator)).toMatch(/^sheet=MYEB[13];row/);
       }

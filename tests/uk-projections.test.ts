@@ -125,9 +125,9 @@ describe.each(sets)("%s", (name, files) => {
         shown++; people += w;
         const shares = (use === "second" ? second.areas[c] : of(c)).projections[y], none = uk.areas[c]?.noFigure ?? [];
         for (const g of Object.keys(row.groups) as GroupKey[]) {
-          const own = g === "white" ? shares.white ?? shares.white_british! + shares.white_other!
+          const own = g === "white" ? shares.white ?? shares.white_british! + (shares.white_other ?? 0)
             : g === "all_other" ? uk.totals[code].noFigure!.reduce((t, k) => t + (shares[k] ?? 0), 0) : shares[g] ?? 0;
-          const line = g === "all_other" ? uk.totals[code].noFigure!.filter((k) => none.includes(k)) : none.includes(g) ? [g] : [];
+          const line = g === "all_other" ? uk.totals[code].noFigure!.filter((k) => none.includes(k)) : none.includes(g) ? [g] : g === "white" && none.includes("white_other") ? [g] : [];
           const certain = g === "all_other" && line.length === none.length ? shares.all_other ?? 0 : 0;
           low[g] = (low[g] ?? 0) + w * (own + certain);
           high[g] = (high[g] ?? 0) + w * (own + (line.length ? shares.all_other! : 0));

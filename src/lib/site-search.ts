@@ -178,7 +178,7 @@ export function searchSources(files: ProjectionFiles = LIVE_FILES): Record<strin
   const [projected] = nationProjections(files);
   if (projected) {
     const v = nationView(projected.code, files);
-    sources["uk-projection"] = { label: `projected, mid-${populationSpan(v).last.year}`, publisher: "ONS", line: `Projected population of the UK and its nations: ${v.population.source}.` };
+    sources["uk-projection"] = { label: `projected, mid-${populationSpan(v).last.year}`, publisher: "ONS", line: `Population of the UK and its nations, projected, ${populationSpan(v).last.year}: ${v.population.source}.` };
   }
   return sources;
 }

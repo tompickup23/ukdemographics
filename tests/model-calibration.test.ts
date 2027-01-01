@@ -55,7 +55,7 @@ describe("published projections carry the calibrated model", () => {
   const meta = projections as any;
 
   it("records the model version the calibration belongs to", () => {
-    expect(meta.modelVersion).toBe("8.1");
+    expect(meta.modelVersion).toBe("8.2");
     expect((oos as any).capMode).toBe("age-sex");
   });
 

@@ -2,11 +2,11 @@
   "about": "The dates the sitemap gives the pages of the Scottish and Northern Irish councils, each with a fingerprint of what those pages say when built: the 32 Scottish council pages and the 11 Northern Irish district pages (/places/<slug>/), and the 43 population pyramids of both. They share their code, so each set has its own date and a change to one does not re-date the others. scripts/check/council-pyramid-revision.mjs fails when a set no longer matches its fingerprint; --update records the new fingerprint with that day's date. On 2027-01-01 the year in the JSON-LD copyright line was left out of the fingerprints. The 43 pyramids were shown to be otherwise the same as on 2026-12-24 and kept that date; the council and district pages ask about the year of the build, so they changed with the year and were re-dated.",
   "scotland": {
     "revised": "2027-01-01",
-    "sha256": "5178fa43fd9abc5657105702fb6d20590c2a646d053f9126e8bf1d58cf1fabc9"
+    "sha256": "f7c264cadce782f6779f464bb609f45142de69f483126b2d9d4ea9de4ea4b800"
   },
   "northernIreland": {
     "revised": "2027-01-01",
-    "sha256": "dfa13f1e0a14fd5904001a23bcdd56ac80d348be732470270045baf94e2a633e"
+    "sha256": "8d5ee9c79f581c913a2570c8c569286a1a255968ad2b3f9adf46aa76469d4d71"
   },
   "pyramids": {
     "revised": "2026-12-24",

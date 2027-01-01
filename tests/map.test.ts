@@ -360,16 +360,18 @@ describe("map renderer, projected years", () => {
     const runaway = (y: number) => Object.entries(a.projections[String(y)] as Record<string, number>)
       .some(([g, t]) => g !== "white_british" && g !== "white_other" && t >= 25 && (!(a.current.groups[g] > 0) || t >= 3 * a.current.groups[g]));
     for (const y of [2031, 2041, 2051, 2061]) if (y <= year && a.projections[String(y)] && runaway(y)) return "n/a";
+    // From release 8.2 a limit on counted growth stops a year as well, and the file lists the years.
+    if (a.withheldYears.includes(year)) return "n/a";
     return `${v.toFixed(1)}%`;
   }
 
   it("reads the published file, names its version, and shows only 2031 and 2041", () => {
     const src = projectionSource();
-    expect(src).toMatchObject({ version: "8.1", current: true });
-    expect(cand.modelVersion).toBe("8.1");
+    expect(src).toMatchObject({ version: "8.2", current: true });
+    expect(cand.modelVersion).toBe("8.2");
     expect(PROJECTED_YEARS).toEqual([2031, 2041]);
     expect(wbP().years).toEqual([2011, 2021, 2031, 2041]);
-    expect(KIND_TAG.projection).toBe("PROJECTION · MODEL 8.1");
+    expect(KIND_TAG.projection).toBe("PROJECTION · MODEL 8.2");
   });
 
   it("marks no council as an older run, and none as unprojected", () => {
@@ -386,7 +388,7 @@ describe("map renderer, projected years", () => {
     for (const res of getProjSamples()) {
       const said = res.texts.map((t) => t.content).join(" ");
       for (const y of new Set(res.drawn.map((d) => d.year))) {
-        expect(said).toContain("PROJECTION · MODEL 8.1");
+        expect(said).toContain("PROJECTION · MODEL 8.2");
         const yearStated = said.includes(`${y} projection`) || res.texts.some((t) => t.content === String(y));
         expect(yearStated, `${res.layout.frame.id}/${res.layout.tk} ${y}`).toBe(true);
       }
@@ -426,14 +428,16 @@ describe("map renderer, projected years", () => {
     }
   });
 
-  it("draws 2031 and 2041 for every council", { timeout: 240_000 }, () => {
+  it("draws 2031 and 2041 for every council, but for Enfield's 2041, which is stopped", { timeout: 240_000 }, () => {
     const ind = wbP();
-    const failures: string[] = [];
+    const failures: string[] = [], stopped: string[] = [];
     for (const code of placeCodes()) for (const y of PROJECTED_YEARS) {
+      if (cand.areas[code].withheldYears.includes(y)) { stopped.push(`${code} ${y}`); expect(ind.status(code, y)).toBe("withheld"); continue; }
       if (ind.status(code, y) !== "ok") { failures.push(`${code} ${y}: ${ind.status(code, y)}`); continue; }
       if (ind.value(code, y) !== cand.areas[code].projections[String(y)].white_british) failures.push(`${code} ${y}: value`);
     }
     expect(failures).toEqual([]);
+    expect(stopped).toEqual(["E09000010 2041"]);
     for (const code of [BURNLEY, "E09000030", "W06000015"]) for (const tk of TEMPLATE_KEYS) expect(qa(renderStill(focusFrame(code), ind, tk, 2041))).toEqual([]);
   });
 });

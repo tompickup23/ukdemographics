@@ -80,3 +80,25 @@ describe.skipIf(ukReleaseOn())("withheld years in ethnic-projections.json", () =
     expect(JSON.stringify(lim) + JSON.stringify(data.withholding)).not.toMatch(/[\u2013\u2014]| - /);
   });
 });
+
+// The published file of release 8.2. tests/projection-horizon.test.ts works every stop out again.
+describe.runIf(ukReleaseOn())("the published file of release 8.2", () => {
+  const at = (y: number) => areas.filter(([, a]) => a.withheldYears.includes(y)).map(([, a]) => a.areaName).sort();
+  it("withholds the years of the release run: one council at 2041, five at 2051, nineteen at 2061", () => {
+    expect(at(2031)).toEqual([]);
+    expect(at(2041)).toEqual(["Enfield"]);
+    expect(at(2051)).toEqual(["Ashfield", "Barnet", "Enfield", "Hackney", "Haringey"]);
+    expect(at(2061)).toEqual([
+      "Ashfield", "Barnet", "Brent", "Caerphilly", "Camden", "Dartford", "Ealing", "Enfield", "Hackney", "Haringey",
+      "Harrow", "Hounslow", "Islington", "Lambeth", "North Warwickshire", "Rhondda Cynon Taf", "Southwark", "Sunderland", "Swindon",
+    ]);
+    expect(data.withholding.councilsWithheldByYear).toEqual({ "2041": 1, "2051": 5, "2061": 19 });
+  });
+  it("is the run's file with the annotation, by the UK publish record and the independent check", async () => {
+    const record = JSON.parse(readFileSync("docs/model/uk-publish-record.json", "utf8")), check = JSON.parse(readFileSync("docs/model/uk-publish-check.json", "utf8"));
+    const sha = (s: string) => createHash("sha256").update(s).digest("hex");
+    expect(record.annotations[0].sha256).toBe(sha(text));
+    for (const [name, hash] of Object.entries(check.files)) expect(sha(readFileSync(`src/data/live/${name}`, "utf8")), name).toBe(hash);
+    expect((await annotate()).changed).toBe(false);
+  }, 60_000);
+});
