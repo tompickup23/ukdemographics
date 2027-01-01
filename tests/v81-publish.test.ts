@@ -3,6 +3,7 @@
  * every surface that carries it to that constant, so moving the date is one edit.
  * scripts/check/published-projection-levels.mjs fails if the token reaches a built page.
  */
+import { UK_PUBLISH_TOKEN } from "../src/lib/uk-release";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -29,12 +30,13 @@ describe("model v8.1 publish date", () => {
       // `updated` is the token, unless the finding was corrected again after the publish day:
       // then it is that later date, and a notice on the page carries the same day.
       const updated = text.match(/^updated: "(.*)"$/m)?.[1] ?? "";
-      if (updated !== V81_PUBLISH_TOKEN) {
+      if (updated === UK_PUBLISH_TOKEN) expect(text, f).toContain(`> **Correction, ${UK_PUBLISH_TOKEN}.**`);
+      else if (updated !== V81_PUBLISH_TOKEN) {
         expect(updated > V81_PUBLISH_DATE, `${f} updated ${updated}`).toBe(true);
         expect(text, f).toContain(`> **Correction, ${v81PublishDay(updated)}.**`);
       }
       expect(text, f).toContain(`> **Correction, ${V81_PUBLISH_TOKEN}.**`);
-      expect(text, f).toMatch(/^model_version: "v8\.1"$/m);
+      expect(text, f).toMatch(updated === UK_PUBLISH_TOKEN ? /^model_version: "v8\.2"$/m : /^model_version: "v8\.1"$/m);
     }
   });
 

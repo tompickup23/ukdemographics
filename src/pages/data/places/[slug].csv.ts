@@ -11,7 +11,8 @@ const names = (rawProjections as unknown as { areas: Record<string, { areaName: 
 
 // The 318 councils of England and Wales, then the 32 Scottish and 11 Northern Irish councils,
 // whose files hold the population each year, the age bands and the median age from ONS's
-// UK edition (src/lib/uk-councils.ts), in the same first nine columns.
+// UK edition (src/lib/uk-councils.ts), in the same first nine columns. With the UK release
+// on, ukCouncilCsvRows() gives Scotland's councils their projected shares too, with no range.
 export const getStaticPaths: GetStaticPaths = () => [
   ...placeCodes().map((code) => ({ params: { slug: slugifyAreaName(names[code].areaName) }, props: { code } })),
   ...UK_COUNCIL_CODES.map((code) => ({ params: { slug: slugifyAreaName(ukCouncilName(code)!) }, props: { code } }))

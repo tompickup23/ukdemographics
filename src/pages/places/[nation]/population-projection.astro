@@ -1,0 +1,17 @@
+---
+/**
+ * /places/<nation>/population-projection/ for the United Kingdom, Great Britain, Northern
+ * Ireland and Scotland (src/components/NationProjectionPage.astro). One dynamic route and not
+ * four fixed ones: Astro builds a fixed route whatever its getStaticPaths returns, and none
+ * of these addresses may exist until the UK release is on (docs/model/UK_RELEASE_CONTRACT.md).
+ */
+import type { GetStaticPaths } from "astro";
+import NationProjectionPage from "../../../components/NationProjectionPage.astro";
+import { nationProjections } from "../../../lib/nation-projections";
+
+export const getStaticPaths: GetStaticPaths = () => nationProjections().map((n) => ({ params: { nation: n.slug }, props: { code: n.code } }));
+
+const { code } = Astro.props as { code: string };
+---
+
+<NationProjectionPage code={code} />

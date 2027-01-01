@@ -37,7 +37,7 @@ test.describe("place CSV 2051 central share", () => {
       await page.goto(`/places/${slug}/`);
       const table = page.locator("#ethnic-composition .projection-chart").first().locator("table");
       const groups = (await table.locator("thead th").allTextContents()).slice(1).map((t) => t.trim());
-      const row = table.locator("tbody tr").filter({ has: page.locator("th", { hasText: /^\s*2051 modelled\s*$/ }) });
+      const row = table.locator("tbody tr").filter({ has: page.locator("th", { hasText: /^\s*2051 modelled(?:, same rate)?\s*$/ }) });
       await expect(row).toHaveCount(1);
       const shown = (await row.locator("td").allTextContents()).map((t) => t.trim());
       expect(groups.length).toBeGreaterThan(3);
@@ -46,7 +46,7 @@ test.describe("place CSV 2051 central share", () => {
         expect(r, g).toBeTruthy();
         expect(`${Number(r!.value).toFixed(1)}%`, g).toBe(shown[i]);
       });
-      const card = page.locator(".stat-card").filter({ hasText: "White British (2051)" }).locator(".stat-card-value");
+      const card = page.locator(".stat-card").filter({ hasText: /White British \(2051(?:, illustration)?\)/ }).locator(".stat-card-value");
       const wb = csv.find((c) => c.category === "White British")!;
       await expect(card).toHaveText(`${Number(wb.value).toFixed(1)}%`);
     });
@@ -55,7 +55,7 @@ test.describe("place CSV 2051 central share", () => {
   test(`${WITHHELD}: the page withholds 2051 and the CSV has no 2051 row`, async ({ page, request }) => {
     expect(await rows2051(request, WITHHELD)).toEqual([]);
     await page.goto(`/places/${WITHHELD}/`);
-    await expect(page.locator(".stat-card").filter({ hasText: "White British (2051)" })).toHaveCount(0);
-    await expect(page.locator("#ethnic-composition tbody th", { hasText: "2051" })).toHaveCount(0);
+    await expect(page.locator(".stat-card").filter({ hasText: /White British \(2051(?:, illustration)?\)/ })).toHaveCount(0);
+    await expect(page.locator("#ethnic-composition tbody th", { hasText: /^\s*2051(?!.*same number)/ })).toHaveCount(0);
   });
 });

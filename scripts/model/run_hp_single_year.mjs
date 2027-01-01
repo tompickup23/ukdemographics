@@ -35,15 +35,23 @@ import { loadControlTotals } from "./lib/control-totals.mjs";
 import { parseHpOptions } from "./lib/hp-options.mjs";
 import { isV80Run, methodologyText } from "./lib/hp-methodology.mjs";
 import { successors2011 } from "./lib/geography.mjs";
+import { ENGLAND_AND_WALES } from "./lib/nation-config.mjs";
+import { projectionYears } from "./lib/projection-years.mjs";
 import { growthVariant, isPublished, variantName } from "./lib/growth-variants.mjs";
-import { applyBrexitDamp, applySchoolCalibration, computeRatios, newCapStats, prepareGrowth, projectArea, ratioSettings, SEXES } from "./lib/hp-core.mjs";
+import { applyBrexitDamp, applySchoolCalibration, computeRatios, newCapStats, PROJ_YEARS, prepareGrowth, projectArea, ratioSettings, SEXES } from "./lib/hp-core.mjs";
 
 // Growth variants (docs/model/GROWTH_STUDY_PLAN.md), research only: --movement and
 // --births. As published unless given, and never written in the site's format.
-let OPTS, VARIANT;
+// --to: one or more further steps, raw output only. Off unless given, and the site's format always ends at the setting.
+let OPTS, VARIANT, LONGER;
 try {
-  OPTS = parseHpOptions(process.argv.slice(2), process.env, { extraFlags: ["movement", "births"] });
-  VARIANT = growthVariant(OPTS.extra);
+  OPTS = parseHpOptions(process.argv.slice(2), process.env, { extraFlags: ["movement", "births", "to"] });
+  const { to, ...variant } = OPTS.extra;
+  VARIANT = growthVariant(variant);
+  if (to !== undefined) {
+    if (OPTS.format !== "raw") throw new Error("--to needs --format raw: the site's file ends at the last projected year");
+    LONGER = { ...ENGLAND_AND_WALES, projectionYears: projectionYears(Number(to)) };
+  }
   if (!isPublished(VARIANT)) {
     if (OPTS.format !== "raw") throw new Error("a growth variant is research: it needs --format raw");
     if (OPTS.output === OPTS.siteInput || OPTS.output.startsWith(path.resolve("src") + path.sep)) throw new Error("a growth variant is never written under src/: give --output");
@@ -254,7 +262,7 @@ console.log("\nProjecting...");
 const projections = {};
 const projectionCtx = {
   base2021, groups: ETHNIC_GROUPS, ages: AGES, ccrs, cwrs, control,
-  capMode: OPTS.capMode, capStats, ageSex: OPTS.format === "raw", growth,
+  capMode: OPTS.capMode, capStats, ageSex: OPTS.format === "raw", growth, ...(LONGER ? { nation: LONGER } : {}),
 };
 for (const code of areaCodes) projections[code] = projectArea(code, projectionCtx);
 
@@ -275,12 +283,12 @@ function natSummary(year) {
 
 if (OPTS.allPersons) {
   console.log("\n=== ALL-PERSONS HP NATIONAL SUMMARY ===");
-  for (const y of [2021, 2031, 2041, 2051, 2061]) console.log(`${y}: Total=${(natSummary(y).total / 1e6).toFixed(2)}M`);
+  for (const y of [2021, ...PROJ_YEARS]) console.log(`${y}: Total=${(natSummary(y).total / 1e6).toFixed(2)}M`);
   finish();
 }
 
 console.log("\n=== 20-GROUP HP NATIONAL SUMMARY ===");
-for (const y of [2021, 2031, 2041, 2051, 2061]) {
+for (const y of [2021, ...PROJ_YEARS]) {
   const s = natSummary(y);
   console.log(`${y}: WBI=${s.wbi}%, Total=${(s.total / 1e6).toFixed(1)}M`);
 }
@@ -374,7 +382,7 @@ for (const code of areaCodes) {
   // Projections with detail
   area.projections = {};
   area.projections_detail = {};
-  for (const y of [2031, 2041, 2051, 2061]) {
+  for (const y of PROJ_YEARS) {
     if (d[y]) {
       area.projections[String(y)] = toSimple(d[y].eth, d[y].total);
       area.projections_detail[String(y)] = toDetail(d[y].eth, d[y].total);
@@ -383,7 +391,7 @@ for (const code of areaCodes) {
 
   // Thresholds
   area.thresholds = [];
-  const wbs = [2021, 2031, 2041, 2051, 2061].map(y => ({
+  const wbs = [2021, ...PROJ_YEARS].map(y => ({
     year: y, wb: d[y] ? d[y].eth.WBI / d[y].total * 100 : 100
   }));
   for (let i = 0; i < wbs.length - 1; i++) {

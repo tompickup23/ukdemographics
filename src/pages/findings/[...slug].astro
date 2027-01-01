@@ -5,6 +5,7 @@ import ShareButton from "../../components/ShareButton.astro";
 import { getCollection, render } from "astro:content";
 import { buildAbsoluteUrl } from "../../lib/site";
 import { fitDescription } from "../../lib/meta-description";
+import { findingYearNote } from "../../lib/finding-years";
 
 export async function getStaticPaths() {
   const findings = await getCollection("findings");
@@ -58,6 +59,10 @@ const modelVersion = finding.data.model_version;
 // No frontmatter field holds a short description, so the summary is cut at the last
 // sentence or clause end inside 160 characters (src/lib/meta-description.ts).
 const metaDescription = fitDescription([finding.data.summary]);
+// What a projected year after 2031 rests on: for this piece's own figures, or for those in the related headlines.
+const current = (finding.body ?? "").split("\n").filter((line) => !line.startsWith(">")).join("\n");
+const ownYears = findingYearNote([finding.data.headline, finding.data.stat_label, finding.data.summary], current);
+const relatedYears = ownYears ? null : findingYearNote(relatedFindings.flatMap((f) => [f.data.headline, f.data.stat_value]));
 ---
 
 <BaseLayout
@@ -110,6 +115,8 @@ const metaDescription = fitDescription([finding.data.summary]);
       <span class="fds-label">{finding.data.stat_label}</span>
     </div>
 
+    {ownYears && <p class="finding-year-note" data-year-note>{ownYears}</p>}
+
     <div class="finding-detail-body">
       <Content />
     </div>
@@ -159,6 +166,7 @@ const metaDescription = fitDescription([finding.data.summary]);
             </a>
           ))}
         </div>
+        {relatedYears && <p class="finding-year-note" data-year-note>{relatedYears}</p>}
       </div>
     )}
   </article>
@@ -240,6 +248,14 @@ const metaDescription = fitDescription([finding.data.summary]);
   .finding-detail-body :global(p) {
     margin: 0 0 1rem;
   }
+
+  .finding-year-note {
+    margin: 0 0 1.5rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .finding-related-grid + .finding-year-note { margin: 1rem 0 0; }
 
   .finding-detail-footer {
     margin-top: 2.5rem;

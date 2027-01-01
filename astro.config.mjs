@@ -1,4 +1,6 @@
 import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import { satteri } from "@astrojs/markdown-satteri";
 import { publishDatePlugin } from "./src/lib/markdown-publish-date.ts";
@@ -16,7 +18,40 @@ const placeRedirects = Object.fromEntries(
   Object.entries(placeIdentities.redirects).map(([from, code]) => [from, `/places/${placeSlug(placeAreas[code].areaName)}/`])
 );
 
+// UKD_UK_FIXTURE=<name> builds the site on one of the invented UK projection fixtures
+// (tests/fixtures/uk-projections/make.mjs), to work on the pages of the UK release before
+// its figures exist. The projection files are swapped wherever they are imported, and
+// the marker goes into every built page, where scripts/check/ and a reader both find it.
+// CI and deploy never set it, and with it unset nothing below adds anything to the build.
+async function ukFixture(name) {
+  const { MARKER, writeFixture } = await import("./tests/fixtures/uk-projections/make.mjs");
+  const swap = Object.values(writeFixture(name)).map((file) => ({
+    find: new RegExp(`^(?:.*/)?data/live/${path.basename(file).replace(".", "\\.")}$`),
+    replacement: file,
+  }));
+  const banner = `<aside aria-label="Test build"><p>${MARKER}</p></aside>`;
+  return {
+    vite: { resolve: { alias: swap } },
+    integrations: [{
+      name: "uk-fixture-marker",
+      hooks: {
+        "astro:build:done": ({ dir }) => {
+          const root = fileURLToPath(dir);
+          for (const file of fs.readdirSync(root, { recursive: true })) {
+            if (!file.endsWith(".html")) continue;
+            const page = path.join(root, file), html = fs.readFileSync(page, "utf8");
+            const end = html.lastIndexOf("</body>");
+            fs.writeFileSync(page, end < 0 ? html + banner : html.slice(0, end) + banner + html.slice(end));
+          }
+        },
+      },
+    }],
+  };
+}
+const fixture = process.env.UKD_UK_FIXTURE ? await ukFixture(process.env.UKD_UK_FIXTURE) : {};
+
 export default defineConfig({
+  ...fixture,
   site: "https://ukdemographics.co.uk",
 
   // Astro 7 changed the default to "jsx", which applies JSX whitespace rules:
@@ -26,7 +61,8 @@ export default defineConfig({
   // scripts/check/published-spacing.mjs fails the build checks if it returns.
   compressHTML: true,
 
-  // Fills the model v8.1 publish date (src/lib/v81-publish.ts) into the findings' text.
+  // Fills the model v8.1 publish date (src/lib/v81-publish.ts) and the UK release date
+  // (src/lib/uk-release.ts) into the findings' text.
   markdown: { processor: satteri({ mdastPlugins: [publishDatePlugin] }) },
 
   redirects: {

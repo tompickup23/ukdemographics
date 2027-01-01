@@ -1,0 +1,344 @@
+---
+/**
+ * The population projection of the United Kingdom, Great Britain, Northern Ireland or
+ * Scotland (docs/model/UK_RELEASE_CONTRACT.md, section 5): ONS's projected total for every
+ * year it is held for, then the site's own two figures for each ethnic group, with no range.
+ * What a year may show, and what a total may be called, is asked of src/lib/nation-projections.ts,
+ * so the page reads as finished whether every area has a figure or some have none, and
+ * whether a group has a figure of its own or shares a line. Built only when the UK release
+ * is on. Every style is inline, so nothing reaches another page or stylesheet.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
+import CiteThisPage from "./CiteThisPage.astro";
+import StatCard from "./StatCard.astro";
+import TwoFigureChart from "./TwoFigureChart.astro";
+import TwoFigures from "./TwoFigures.astro";
+import { niEvidence, scotlandEvidence } from "./methodology/uk-evidence";
+import { PYRAMID_HUB_PATH, PYRAMID_LATEST_YEAR, ukPyramidPath } from "../lib/age-pyramid";
+import { topicTitle } from "../lib/area-headline";
+import { GREAT_BRITAIN, NORTHERN_IRELAND, SCOTLAND, UNITED_KINGDOM } from "../lib/areas/registry";
+import { fitDescription } from "../lib/meta-description";
+import {
+  GROUP_ORDER,
+  NI_ROMA_PLACEMENT,
+  PROJECTION_CITE,
+  SCOTTISH_CLOSE_FIGURES,
+  scottishOtherGrowth,
+  SCOTTISH_START,
+  coverageSentences,
+  filledSentences,
+  mixRows,
+  nationLead,
+  nationProjections,
+  nationView,
+  noRangeSentences,
+  populationSpan,
+  scottishCouncilsShown,
+} from "../lib/nation-projections";
+import { stoppedBecause } from "../lib/projection-horizon";
+import { hasPubChange, pubChangeCouncils, pubChangeFor } from "../lib/publisher-change";
+import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../lib/site";
+import { GROUP_LABELS, listOf } from "../lib/two-figures";
+import type { ProjectionYear, Role, Shares } from "../lib/uk-projection-types";
+import { LIVE_FILES, NOT_TESTED_IN_SCOTLAND, projectedCouncilCounts } from "../lib/uk-projections";
+import { SERIES_GEOMETRY as G, seriesPicture } from "../lib/uk-councils";
+
+interface Props { code: string }
+const { code } = Astro.props;
+const v = nationView(code);
+const count = (n: number) => n.toLocaleString("en-GB");
+const isNi = code === NORTHERN_IRELAND, isScotland = code === SCOTLAND;
+const { first, last, change, changePct } = populationSpan(v);
+const canonicalUrl = buildAbsoluteUrl(v.path);
+const pageTitle = topicTitle(v.name, "population projection", "total and ethnic group", `to ${last.year}`);
+const lead = nationLead(v);
+const description = fitDescription([lead, "By ethnic group, up to two figures for each year and no range.", "Up to two figures for each ethnic group."]);
+const released = LIVE_FILES.uk.lastUpdated;
+
+const sharesOf = (role: Role) => Object.fromEntries(v.years.flatMap((y) => (v.figures[role][y] ? [[y, v.figures[role][y]!.shares]] : []))) as Partial<Record<ProjectionYear, Shares>>;
+const figures: Record<Role, Partial<Record<ProjectionYear, Shares>>> = { published: sharesOf("published"), second: sharesOf("second") };
+const figure = (role: Role) => ({ projections: figures[role], withheldBecause: v.record ? stoppedBecause(code, role) : null });
+const groups = GROUP_ORDER.filter((g) => (["published", "second"] as const).some((r) => v.years.some((y) => figures[r][y]?.[g] !== undefined)));
+const groupNames = listOf(groups.map((g) => (g === "all_other" ? "one line for all other groups" : GROUP_LABELS[g])));
+const start = v.record?.base2021 ?? null;
+const coverage = coverageSentences(v);
+const filled = filledSentences(v);
+const counts = projectedCouncilCounts();
+const modelSource = PROJECTION_CITE;
+
+const every = [...new Set([first.year, ...v.years.map(Number), last.year])];
+const picture = seriesPicture(v.population.series, every);
+const at = (year: number) => v.population.series.find((p) => p.year === year)!;
+const chartLabel = `Column chart of ONS's projected population of ${v.prose} at mid-year, ${first.year} to ${last.year}: ${listOf(every.map((y) => `${count(at(y).population)} in ${y}`))}. The axis starts at zero.`;
+
+const scotland = isScotland ? scotlandEvidence() : null;
+const ni = isNi ? niEvidence() : null;
+// Read from the scores, so a changed record cannot leave the sentence behind.
+const failed = (test: number) => scotland!.rows.filter((r) => !r.tests[test]).map((r) => r.label);
+const verdict = scotland && ([0, 1, 2].every((t) => failed(t).length === 0)
+  ? `Every group passed tests 1 to 3. ${failed(3).length ? `${listOf(failed(3))} failed test 4.` : "Every group passed test 4."}`
+  : `Failed, by test: ${[0, 1, 2, 3].map((t) => `test ${t + 1}, ${listOf(failed(t)) || "none"}`).join("; ")}.`);
+const councils = isScotland ? scottishCouncilsShown() : [];
+const pubChange = hasPubChange(code) ? pubChangeFor(code) : null;
+const pubCouncils = isNi ? pubChangeCouncils(NORTHERN_IRELAND).length : 0;
+const others = nationProjections().filter((n) => n.code !== code);
+const trail = [{ label: "Population pyramids", href: PYRAMID_HUB_PATH }, { label: v.name }];
+
+const citation = `UK Demographics (${(released ?? String(last.year)).slice(0, 4)}) ${pageTitle.replace(/ \| UK Demographics$/, "")}. Data: ${v.population.source}; ${modelSource}. Available at: ${canonicalUrl} (Accessed: [date]).`;
+const structuredData: StructuredDataNode[] = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [{ label: "Home", href: "/" }, ...trail].map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.label, item: buildAbsoluteUrl(t.href ?? v.path) }))
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: `${v.name}: projected population, mid-${first.year} to mid-${last.year}, and share by ethnic group`,
+    description,
+    url: canonicalUrl,
+    identifier: code,
+    isAccessibleForFree: true,
+    license: DATA_LICENCE_URL,
+    ...(released ? { dateModified: released } : {}),
+    temporalCoverage: `${first.year}/${last.year}`,
+    spatialCoverage: { "@type": "AdministrativeArea", name: v.name, identifier: code },
+    variableMeasured: ["Projected usual resident population at mid-year", "Projected share of residents by ethnic group"],
+    isBasedOn: v.onsLanding,
+    includedInDataCatalog: { "@type": "DataCatalog", name: "UK Demographics data downloads", url: buildAbsoluteUrl("/data/") },
+    distribution: [{
+      "@type": "DataDownload",
+      name: `${v.name}: projected population and share by ethnic group`,
+      encodingFormat: "text/csv",
+      contentUrl: buildAbsoluteUrl(v.csvPath),
+      license: DATA_LICENCE_URL,
+      ...(released ? { dateModified: released } : {})
+    }],
+    creator: { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` }
+  }
+];
+---
+
+<BaseLayout title={pageTitle} description={description} structuredData={structuredData}>
+  <article class="npp shell" data-nation-projection={code}>
+    <Breadcrumbs items={trail} />
+
+    <header class="npp-header">
+      <p class="eyebrow">Projection, mid-{first.year} to mid-{last.year}</p>
+      <h1>{v.name} population projection</h1>
+      <p class="lede" data-npp-lead>{lead}</p>
+      <p class="npp-muted">
+        The total is ONS's own projection. The shares by ethnic group are this site's, with up to two figures for each year
+        from two rules, and are held to ONS's total. Neither is a count or an estimate of the people who live there now: for that, see the
+        {" "}<a href={ukPyramidPath(code)}>{v.name} population pyramid</a>, which runs to mid-{PYRAMID_LATEST_YEAR}.
+      </p>
+    </header>
+
+    <div class="stat-card-row npp-cards">
+      <StatCard value={count(first.population)} label={`Projected residents, mid-${first.year}`} note="ONS projection" />
+      <StatCard value={count(last.population)} label={`Projected residents, mid-${last.year}`} note="ONS projection" />
+      <StatCard value={`${change >= 0 ? "+" : "-"}${count(Math.abs(change))}`} label={`Change, mid-${first.year} to mid-${last.year}`} trend={`${change >= 0 ? "+" : "-"}${Math.abs(changePct).toFixed(1)}%`} trendDirection="neutral" />
+    </div>
+
+    <section class="npp-section" aria-labelledby="npp-total-title">
+      <h2 id="npp-total-title">Total population</h2>
+      <figure class="npp-chart">
+        <svg viewBox={`0 0 ${G.width} ${G.height}`} role="img" aria-label={chartLabel} data-npp-chart>
+          {picture.ticks.map((t) => (
+            <>
+              <line x1={G.left} x2={G.width - G.right} y1={t.y} y2={t.y} class={t.value === 0 ? "npp-base" : "npp-grid"} />
+              <text x={G.left - 6} y={t.y + G.text * 0.35} text-anchor="end" class="npp-tick" font-size={G.text}>{t.label}</text>
+            </>
+          ))}
+          {picture.bars.map((b) => <rect x={b.x} y={b.y} width={b.width} height={b.height} class="npp-bar" data-year={b.year} data-value={b.population} />)}
+          {picture.years.map((y) => <text x={y.year === last.year ? G.width - G.right : y.x} y={G.height - 6} text-anchor={y.year === last.year ? "end" : "middle"} class="npp-tick" font-size={G.text}>{y.year}</text>)}
+        </svg>
+        <figcaption>Projected residents at 30 June each year. Source: {v.population.source}.</figcaption>
+      </figure>
+      <p class="npp-muted">
+        This is a projection from mid-{first.year}. It differs a little from ONS's later estimates for the same years, so the two are not joined in one chart.
+      </p>
+      <details class="npp-details">
+        <summary>Every year, mid-{first.year} to mid-{last.year}</summary>
+        <table class="npp-table" data-npp-population>
+          <caption>{v.name}: projected residents at 30 June each year</caption>
+          <thead><tr><th scope="col">Year</th><th scope="col">Residents</th></tr></thead>
+          <tbody>
+            {v.population.series.map((p) => <tr data-year={p.year} data-value={p.population}><th scope="row">Mid-{p.year}</th><td>{count(p.population)}</td></tr>)}
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="npp-section npp-wide" id="ethnic-group" aria-labelledby="npp-groups-title">
+      <h2 id="npp-groups-title">Share of residents by ethnic group</h2>
+      <p data-npp-groups>The groups shown are {groupNames}.</p>
+      {!isScotland && <p class="npp-muted">Northern Ireland's census does not count White British apart, so White is one group {isNi ? "here" : "in every figure for the UK and Great Britain"}.</p>}
+      {v.noFigureBecause && <p class="npp-muted" data-npp-no-figure>{v.noFigureBecause}</p>}
+      {coverage.length > 0 && <p class="npp-notice" data-npp-coverage>{coverage.join(" ")}</p>}
+      <TwoFigureChart
+        code={code}
+        name={coverage.length ? `areas shown in ${v.prose}` : v.name}
+        figures={figures}
+        start={start && { year: start.year, shares: start.groups, words: `The open circle is the Census ${start.year} count.` }}
+        source={modelSource}
+      />
+      <TwoFigures published={figure("published")} second={figure("second")} scheme={v.scheme} notes={v.notes} yearsShown={v.shown} code={code} />
+      {isScotland && <p class="tf-note" data-npp-close>{SCOTTISH_CLOSE_FIGURES}</p>}
+      {isScotland && <p class="tf-note" data-other-growth>{scottishOtherGrowth()}</p>}
+      <h3>Why no range is shown</h3>
+      {noRangeSentences(code).map((s) => <p data-npp-no-range>{s}</p>)}
+      {isScotland && <p data-npp-start>{SCOTTISH_START}</p>}
+    </section>
+
+    {!isNi && (
+      <section class="npp-section" aria-labelledby="npp-made-title">
+        <h2 id="npp-made-title">How the total is made</h2>
+        <p>
+          Each total adds up the people projected for its parts:
+          {!isScotland && ` the ${count(counts.englandAndWales)} councils of England and Wales,`}
+          {` the ${count(counts.scotland)} councils of Scotland`}{code === UNITED_KINGDOM && ", and Northern Ireland as one area"}. The share is worked out from those people, once.
+        </p>
+        <p data-npp-filled>{filled!.join(" ")}</p>
+      </section>
+    )}
+
+    {scotland && (
+      <section class="npp-section" id="back-test" aria-labelledby="npp-test-title">
+        <h2 id="npp-test-title">How the method did when tested in Scotland</h2>
+        <p>
+          The model was fitted on the 2001 and 2011 Censuses, run one step to 2021 and compared with Scotland's 2021 mix, held to the actual population of each council.
+          That makes it a best case. <strong>{verdict}</strong>
+        </p>
+        <ul>
+          <li><strong>Test 1:</strong> the average miss is within the limit.</li>
+          <li><strong>Test 2:</strong> the average miss with its sign kept is within the limit.</li>
+          <li><strong>Test 3:</strong> the average miss is smaller than if nothing had changed since 2011.</li>
+          <li><strong>Test 4:</strong> the 2021 share falls inside the England and Wales range in at least {scotland.by.mixed.needed} of the {scotland.councils} councils.</li>
+        </ul>
+        <div class="npp-scroll" tabindex="0" role="region" aria-label="Scotland's back-test by group">
+          <table class="npp-table" data-npp-back-test>
+            <caption>Scotland's back-test by group, {scotland.councils} councils. Misses are in points of a council's population.</caption>
+            <thead><tr><th scope="col">Group</th><th scope="col">Average miss</th><th scope="col">Limit</th><th scope="col">Miss if no change</th><th scope="col">Councils inside</th><th scope="col">Tests 1 to 3</th><th scope="col">Test 4</th></tr></thead>
+            <tbody>
+              {scotland.rows.map((r) => (
+                <tr data-group={r.group}>
+                  <th scope="row">{r.label}</th><td>{r.miss}</td><td>{r.missLimit}</td><td>{r.noChange}</td><td>{r.inside} of {scotland.councils}</td>
+                  <td>{r.tests.slice(0, 3).every(Boolean) ? "Pass" : <strong>Fail</strong>}</td><td>{r.tests[3] ? "Pass" : <strong>Fail</strong>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="npp-muted">The full scores and what followed from them are in the <a href="/methodology/#scotland-back-test">methodology</a>.</p>
+      </section>
+    )}
+
+    {ni && (
+      <section class="npp-section" id="back-test" aria-labelledby="npp-test-title">
+        <h2 id="npp-test-title">How the method did when tested in Northern Ireland</h2>
+        <p>
+          The model was fitted on the 2001 and 2011 Censuses, run one step to 2021 and compared with Census 2021, held to the actual 2021 population. That makes it a best case.
+          It was tested on one area over one decade. Every group passed, and that is weak evidence: a model that had learned nothing from the past passed the same tests.
+        </p>
+        <div class="npp-scroll" tabindex="0" role="region" aria-label="Northern Ireland's back-test by group">
+          <table class="npp-table" data-npp-back-test>
+            <caption>Northern Ireland's back-test: projected and Census 2021 shares, per cent of residents, and the miss in points</caption>
+            <thead><tr><th scope="col">Group</th><th scope="col">Projected</th><th scope="col">Census</th><th scope="col">Miss</th><th scope="col">Limit</th><th scope="col">Miss if no change</th></tr></thead>
+            <tbody>
+              {ni.rows.map((r) => <tr data-group={r.group}><th scope="row">{r.label}</th><td>{r.projected}</td><td>{r.census}</td><td>{r.miss}</td><td>{r.limit}</td><td>{r.noChange}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+        <p>The test missed about half of the Black and Other groups. The rule headed "If each group keeps adding the same number of people" was not tested in Northern Ireland.</p>
+        <p class="npp-muted">The full scores are in the <a href="/methodology/#northern-ireland-back-test">methodology</a>.</p>
+      </section>
+    )}
+
+    {start && (
+      <section class="npp-section" aria-labelledby="npp-start-title">
+        <h2 id="npp-start-title">Where the projection starts</h2>
+        <table class="npp-table" data-npp-start-mix>
+          <caption>{v.name}: residents by ethnic group, Census {start.year}</caption>
+          <thead><tr><th scope="col">Group</th><th scope="col">Residents</th><th scope="col">Share</th></tr></thead>
+          <tbody>{mixRows(start.groups).map((r) => <tr><th scope="row">{r.label}</th><td>{count(start.groups_absolute[r.group]!)}</td><td>{r.share.toFixed(1)}%</td></tr>)}</tbody>
+        </table>
+        <p class="npp-muted">Source: {start.source}.</p>
+        {isNi && <p data-npp-roma>{NI_ROMA_PLACEMENT}</p>}
+        <p>Northern Ireland is projected as one area. Its {pubCouncils} local government districts have no projection, because the 2001 Census table by ethnic group, age and sex covers older districts that do not fit inside today's.</p>
+      </section>
+    )}
+
+    {councils.length > 0 && (
+      <section class="npp-section npp-wide" aria-labelledby="npp-councils-title">
+        <h2 id="npp-councils-title">Scotland's councils, A to Z</h2>
+        <ul class="npp-councils" data-npp-councils>
+          {councils.map((c) => <li><a href={`${c.path}#projection`}>{c.name}</a> <span>{c.shown}</span></li>)}
+        </ul>
+      </section>
+    )}
+
+    <section class="npp-section" aria-labelledby="npp-more-title">
+      <h2 id="npp-more-title">More on {v.prose}</h2>
+      <ul class="npp-links">
+        <li><a href={ukPyramidPath(code)}>{v.name} population pyramid</a>: age and sex, estimates to mid-{PYRAMID_LATEST_YEAR}</li>
+        {pubChange && <li><a href={pubChange.path}>{v.name} population change</a>: births, deaths and migration each year</li>}
+        {others.map((n) => <li><a href={n.path}>{n.name} population projection</a></li>)}
+        {(code === UNITED_KINGDOM || code === GREAT_BRITAIN) && <li><a href="/national/">National picture</a>: England and Wales</li>}
+        <li><a href="/methodology/#two-figures">What the two figures are, and when one stops</a></li>
+      </ul>
+    </section>
+
+    <section class="npp-section npp-notes" aria-labelledby="npp-notes-title">
+      <h2 id="npp-notes-title">About these figures</h2>
+      <ul>
+        <li>Total population: {v.population.source}. <a href={v.onsLanding} target="_blank" rel="noopener">Source data</a></li>
+        <li>Shares by ethnic group: {modelSource}{released && `, made on ${new Date(`${released}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}`}. <a href="/methodology/">Method</a></li>
+        <li>Each year has a label. It says what the year rests on, and nothing about how well any one group did in a test.{!isNi && ` A group marked "${NOT_TESTED_IN_SCOTLAND}" does not have the year's label: no test covers the way it is carried forward there.`}</li>
+        <li><a href={v.csvPath} download>Download every figure on this page (CSV)</a>, with the rule, the year's label and the source on every row.</li>
+      </ul>
+    </section>
+
+    <CiteThisPage citation={citation} csvPath={v.csvPath} placeName={`${v.name} projection`} csvNote="The CSV holds ONS's projected total and this site's projected shares, with a source column for each row" />
+  </article>
+</BaseLayout>
+
+<style is:inline>
+  .npp { padding-block: var(--space-6, 1.5rem) var(--space-8, 3rem); }
+  .npp-header h1 { margin: 0 0 0.75rem; }
+  .npp-header .eyebrow { margin: 1rem 0 0.35rem; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); }
+  .npp-header .lede, .npp-muted { max-width: 46rem; }
+  .npp-muted { color: var(--text-muted); font-size: 0.95rem; }
+  .npp-cards { margin: 1.25rem 0; }
+  .npp-section { margin-top: 2rem; max-width: 46rem; min-width: 0; }
+  .npp-wide { max-width: none; }
+  .npp-wide > p { max-width: 46rem; }
+  .npp-section h2 { font-size: 1.25rem; }
+  .npp-section > h3 { margin: 1.5rem 0 0.4rem; font-size: 1.05rem; }
+  .npp-section ul { padding-left: 1.2rem; }
+  .npp-section li { margin: 0 0 0.5rem; }
+  .npp-notice { padding: 0.75rem 1rem; background: var(--bg-subtle); border-left: 3px solid var(--border-strong); border-radius: var(--radius-sm); }
+  .npp-chart { margin: 0.75rem 0 0; max-width: 480px; }
+  .npp-chart svg { display: block; width: 100%; height: auto; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  .npp-chart figcaption { margin-top: 0.4rem; font-size: 0.85rem; color: var(--text-muted); }
+  .npp-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 5; }
+  .npp-base { stroke: var(--border-strong); stroke-width: 1; }
+  .npp-bar { fill: var(--accent); }
+  .npp-tick { font-family: var(--font-display); fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .npp-details summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 0.6rem 0; min-height: 44px; }
+  .npp-details summary:focus-visible, .npp-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .npp-scroll { max-width: 100%; overflow-x: auto; }
+  .npp-table { border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .npp-table caption { text-align: left; color: var(--text-muted); padding-bottom: 0.3rem; }
+  .npp-table th, .npp-table td { padding: 0.3rem 0.6rem; text-align: right; vertical-align: bottom; border-bottom: 1px solid var(--border); }
+  .npp-table tbody th, .npp-table thead th:first-child { text-align: left; font-weight: 600; }
+  .npp-councils { list-style: none; padding: 0 !important; columns: 2 18rem; column-gap: 1.5rem; }
+  .npp-councils li { break-inside: avoid; }
+  .npp-councils a { display: inline-block; min-height: 24px; }
+  .npp-councils span { display: block; font-size: 0.85rem; color: var(--text-muted); }
+  .npp-links { list-style: none; padding: 0 !important; }
+  .npp-links li { padding: 0.25rem 0; }
+  @media (max-width: 480px) { .npp-table th, .npp-table td { padding: 0.3rem 0.35rem; } }
+</style>

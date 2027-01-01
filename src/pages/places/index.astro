@@ -3,8 +3,12 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import { buildAbsoluteUrl, buildHubStructuredData, getPublicPlaceAreas, slugifyAreaName } from "../../lib/site";
 import { plainPlaceName } from "../../lib/place-names";
 import rawProjections from "../../data/live/ethnic-projections.json";
-import { censusWhiteBritish2021, crossingDecade } from "../../lib/crossing";
-import { plausibleThrough } from "../../lib/projection-plausibility";
+import { PROJECTION_DECADES, censusWhiteBritish2021, crossingDecadeFor } from "../../lib/crossing";
+import { figureFor } from "../../lib/projection-horizon";
+import { NO_TEST_REACHES } from "../../lib/national-share";
+import { listOf, ruleWords, stoppedNotes } from "../../lib/stopped-years";
+import { projectedCouncilCounts, projectedYears, ukReleaseOn, yearLabel } from "../../lib/uk-projections";
+import type { Role } from "../../lib/uk-projection-types";
 import { ukCouncilsByCountry } from "../../lib/uk-councils";
 import { UK_ONLY_COUNCIL_COUNT, formatObservedCouncilCount } from "../../lib/coverage";
 import { PYRAMID_BASE_YEAR } from "../../lib/age-pyramid";
@@ -12,10 +16,11 @@ import { COUNTY_COUNT } from "../../lib/coverage";
 import { countyPath, publicCounties } from "../../lib/counties";
 import { CEREMONIAL_INDEX_PATH, COMBINED_INDEX_PATH, METRO_INDEX_PATH, POLICE_INDEX_PATH } from "../../lib/grouped-areas";
 
-// Scotland's and Northern Ireland's councils, each A to Z: short pages, population and age only.
+// Scotland's and Northern Ireland's councils, each A to Z: short pages, with no projection.
 const ukCountries = ukCouncilsByCountry();
 
 const projData = rawProjections as any;
+const modelVersion = String(projData.modelVersion).split("-")[0];
 const areas = getPublicPlaceAreas();
 
 // The decade the published projection takes an area below a 50% White British share:
@@ -27,15 +32,28 @@ const areas = getPublicPlaceAreas();
 const CROSSING_MIN_BASE_PCT = 53;
 
 type Cross = { kind: "already" } | { kind: "decade"; from: number; to: number } | { kind: "none"; through: number | null } | { kind: "near" };
-function crossing(code: string): Cross {
+/** The last projected year one figure of a council shows. */
+const shownTo = (code: string, role: Role): number | null => {
+  const last = projectedYears().filter((y) => figureFor(code, role, y)).at(-1);
+  return last ? Number(last) : null;
+};
+function crossing(code: string, role: Role = "published"): Cross {
   const a = projData?.areas?.[code];
-  const d = crossingDecade(a);
+  const d = crossingDecadeFor(code, role);
   if (d === "already") return { kind: "already" };
   const now = censusWhiteBritish2021(a);
   if (now != null && now < CROSSING_MIN_BASE_PCT) return { kind: "near" };
   if (d) return { kind: "decade", ...d };
-  return { kind: "none", through: plausibleThrough(a) };
+  return { kind: "none", through: shownTo(code, role) };
 }
+const crossText = (c: Cross): string =>
+  c.kind === "already" ? "already"
+    : c.kind === "decade" ? `${c.from} to ${c.to}`
+    : c.kind === "near" ? "n/a"
+    : c.through != null ? `not by ${c.through}` : "n/a";
+const ukRelease = ukReleaseOn();
+const counts = projectedCouncilCounts();
+const stopped2041 = ukRelease ? stoppedNotes("2041", areas.map((a) => a.areaCode)) : [];
 
 const rows = areas.map((area) => {
   const cross = crossing(area.areaCode);
@@ -49,7 +67,9 @@ const rows = areas.map((area) => {
     w21,
     w41,
     change: w21 != null && w41 != null ? w41 - w21 : null,
-    cross
+    cross,
+    // The second figure's decade, where the two are not the same answer.
+    second: ukRelease && (cross.kind === "decade" || cross.kind === "none") ? crossText(crossing(area.areaCode, "second")) : null
   };
 });
 
@@ -61,7 +81,7 @@ const maxAbsChange = Math.max(...rows.map((r) => Math.abs(r.change ?? 0)), 1);
 const alreadyBelow = rows.filter((r) => r.cross.kind === "already").length;
 
 const hubTitle = "Every council in the UK, A to Z";
-const hubDescription = `Every council A to Z: ${areas.length} in England and Wales with Census 2021 and projections, and ${UK_ONLY_COUNCIL_COUNT} in Scotland and Northern Ireland with population and age only.`;
+const hubDescription = `Every council A to Z: ${areas.length} in England and Wales with Census 2021 and projections, and ${UK_ONLY_COUNCIL_COUNT} in Scotland and Northern Ireland with population and age.`;
 // ItemList of every place profile, in the A to Z order of the table below.
 const codeBySlug = new Map(areas.map((a) => [slugifyAreaName(a.areaName), a.areaCode]));
 const structuredData = buildHubStructuredData({
@@ -84,7 +104,7 @@ import { LISTS, LIST_KEYS } from "../../lib/council-lists";
 >
   <span class="page-eyebrow">{formatObservedCouncilCount()}: {areas.length} in England and Wales, {UK_ONLY_COUNCIL_COUNT} in Scotland and Northern Ireland</span>
   <h1>Every council in the UK</h1>
-  <p><a href="/places/counties/">Browse county council areas</a>. <a href="#pl-uk-title">Scotland and Northern Ireland</a> are below the table, population and age only.</p>
+  <p><a href="/places/counties/">Browse county council areas</a>. <a href="#pl-uk-title">Scotland and Northern Ireland</a> are below the table, on shorter pages.</p>
   <nav class="pl-groups" aria-label="Counties and other groups of councils">
     <p class="pl-groups-head">The {COUNTY_COUNT} county council areas, A to Z:</p>
     <ul class="pl-county-list">
@@ -157,10 +177,7 @@ import { LISTS, LIST_KEYS } from "../../lib/council-lists";
           <span class="pl-num pl-figure pl-change-val">{r.change != null ? `${r.change.toFixed(1)}pp` : "n/a"}</span>
         </span>
         <span class={`pl-num pl-figure pl-cross${r.cross.kind === "already" ? " pl-cross-now" : ""}${r.cross.kind === "none" || r.cross.kind === "near" ? " pl-cross-none" : ""}`}>
-          {r.cross.kind === "already" ? "already"
-            : r.cross.kind === "decade" ? `${r.cross.from} to ${r.cross.to}`
-            : r.cross.kind === "near" ? "n/a"
-            : r.cross.through != null ? `not by ${r.cross.through}` : "n/a"}
+          {crossText(r.cross)}{r.second && " "}{r.second && <small class="pl-second">second: {r.second}</small>}
         </span>
         <span class="pl-num pl-pop">{r.pop.toLocaleString()}</span>
       </a>
@@ -169,21 +186,30 @@ import { LISTS, LIST_KEYS } from "../../lib/council-lists";
     <p class="pl-note">
       Change is the projected shift in White British share, 2021 to 2041; the bar encodes
       percentage points, not the level. The crossing column gives the decade in which the
-      projection first puts the White British share below half; the model projects 2031,
-      2041, 2051 and 2061 only, so it never gives a single year. It reads n/a where the area
+      projection first puts the White British share below half; the model projects {`${PROJECTION_DECADES[0]},\n      ${listOf(PROJECTION_DECADES.slice(1))}`} only, so it never gives a single year. It reads n/a where the area
       is within about two model errors of 50% today, because there the decade is carried by
       where it started rather than by the trend.
-      Source: Census 2021 (ONS), Hamilton-Perry v8.1.
-    </p>
+      Source: Census 2021 (ONS), Hamilton-Perry v{modelVersion}.
+    </p>{ukRelease && <div class="pl-uk-notes">
+      <p>The 2041 and Change columns give the published figure: what happens {ruleWords("published")}. 2041 is labelled {yearLabel("2041").toLowerCase()}, the tested step taken twice. The crossing column gives the published figure's decade and, on the line marked second, the decade {ruleWords("second")}. {NO_TEST_REACHES}</p>
+      {stopped2041.map((n) => <p>{n} Its second figure is on its own page.</p>)}
+      <style is:inline>.pl-uk-notes { padding: 0 1.15rem 0.9rem; font-size: 0.85rem; color: var(--text-muted); } .pl-second { display: block; font-family: var(--font-sans); font-size: 0.75rem; font-weight: 400; color: var(--text-muted); }</style>
+    </div>}
   </div>
 
   <section class="pl-uk" aria-labelledby="pl-uk-title">
-    <h2 id="pl-uk-title">Scotland and Northern Ireland: population and age only</h2>
-    <p>
+    <h2 id="pl-uk-title">Scotland and Northern Ireland: population and age</h2>
+    {ukRelease ? <p>
       Each of these {UK_ONLY_COUNCIL_COUNT} councils has a short page with ONS's population estimate for every year from mid-{PYRAMID_BASE_YEAR},
-      the age bands and a population pyramid, from ONS's edition for the whole UK. They have no ethnicity, Census or
-      projection figures, because this site's projection model and Census tables cover England and Wales only.
-    </p>
+      the age bands and a population pyramid, from ONS's edition for the whole UK. Each also has its nation's own
+      census count by ethnic group: National Records of Scotland's for 2022, NISRA's for 2021. The {counts.scotland} Scottish
+      councils also have a projection by ethnic group. No district of Northern Ireland has one: Northern Ireland is projected as one area.
+    </p> : <p>
+      Each of these {UK_ONLY_COUNCIL_COUNT} councils has a short page with ONS's population estimate for every year from mid-{PYRAMID_BASE_YEAR},
+      the age bands and a population pyramid, from ONS's edition for the whole UK. Each also has its nation's own
+      census count by ethnic group: National Records of Scotland's for 2022, NISRA's for 2021. None has a projection, because this site's
+      projection model and its other Census tables cover England and Wales only.
+    </p>}
     {ukCountries.map((g) => (
       <div class="pl-uk-country" data-pl-country={g.code}>
         <h3>{g.country}</h3>

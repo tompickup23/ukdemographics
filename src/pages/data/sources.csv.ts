@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { csvResponse, SOURCES, toCsv } from "../../lib/place-downloads";
+import { projectionSourceRows } from "../../lib/nation-projections";
 import {
   PYRAMID_BASE_YEAR,
   PYRAMID_PUBLISHED_DAY,
@@ -11,6 +12,8 @@ import {
   UK_COUNCIL_PYRAMID_SOURCE_ID
 } from "../../lib/age-pyramid";
 import { UK_COUNCIL_TOTAL_SOURCE_ID } from "../../lib/uk-councils";
+import { NI_ETHNIC_SOURCE_ROWS } from "../../lib/ni-ethnic-group";
+import { SCOTLAND_ETHNIC_SOURCE_ROWS } from "../../lib/scotland-ethnic-group";
 import { projectionRanges, projectionRangesSource } from "../../lib/projection-ranges";
 import { CHANGE_BASE_YEAR, CHANGE_PUBLISHED_DAY, CHANGE_SOURCE, CHANGE_SOURCE_ID } from "../../lib/population-change";
 
@@ -79,5 +82,8 @@ const UK_COUNCIL_ROWS = [
 /** The model's projection ranges (src/lib/projection-ranges.ts). */
 const RANGES_ROW = [projectionRangesSource(projectionRanges().meta)];
 
+/** The ids the projected rows of the UK release cite. Empty while it is off. */
+const PROJECTION_ROWS = projectionSourceRows() as unknown as Array<Record<string, string>>;
+
 export const GET: APIRoute = () =>
-  csvResponse(toCsv(COLUMNS, [...(SOURCES as unknown as Array<Record<string, string>>), PYRAMID_ROW, CHANGE_ROW, UK_PYRAMID_ROW, ...UK_COUNCIL_ROWS, ...RANGES_ROW]));
+  csvResponse(toCsv(COLUMNS, [...(SOURCES as unknown as Array<Record<string, string>>), PYRAMID_ROW, CHANGE_ROW, UK_PYRAMID_ROW, ...UK_COUNCIL_ROWS, ...NI_ETHNIC_SOURCE_ROWS, ...SCOTLAND_ETHNIC_SOURCE_ROWS, ...RANGES_ROW, ...PROJECTION_ROWS]));

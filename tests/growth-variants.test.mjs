@@ -118,8 +118,9 @@ describe("the growth flags", () => {
     expect(run("run_stochastic_hp.mjs", "--movement", "gain").out).toMatch(/unknown flag --movement/);
   });
 
-  it("are refused for Scotland and for any scored run, before a file is read", () => {
-    expect(run("run_v81.mjs", "--nation", "scotland", "--movement", "gain")).toMatchObject({ status: 2, out: expect.stringMatching(/not run for Scotland/) });
+  it("are refused for any scored run, and for Scotland but for the second figure's rule, before a file is read", () => {
+    expect(run("run_v81.mjs", "--nation", "scotland", "--movement", "gain")).toMatchObject({ status: 2, out: expect.stringMatching(/only other rule is the second figure's/) });
+    expect(run("run_v81.mjs", "--nation", "scotland", "--back-test", "--movement", "gain", "--births", "shared")).toMatchObject({ status: 2, out: expect.stringMatching(/scored once/) });
     expect(run("run_v81.mjs", "--nation", "northern-ireland", "--back-test", "--births", "shared")).toMatchObject({ status: 2, out: expect.stringMatching(/scored once/) });
     expect(run("validate_out_of_sample.mjs", "--ratio-mode", "gains").status).toBe(2);
     expect(run("validate_out_of_sample.mjs", "--births", "shared", "--simulations", "5").out).toMatch(/perturbs ratios only/);

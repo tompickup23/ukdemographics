@@ -5,6 +5,7 @@ import ledger from "../src/data/lookups/projection-claims.json";
 import projections from "../src/data/live/ethnic-projections.json";
 import outOfSample from "../src/data/live/out-of-sample-validation.json";
 import schoolValidation from "../src/data/live/school-validation.json";
+import ukProjections from "../src/data/live/uk-projections.json";
 import newethpop from "../src/data/live/newethpop-validation.json";
 import {
   RULES,
@@ -44,6 +45,7 @@ const model: ModelOutputs = {
   outOfSample,
   schoolValidation,
   newethpop,
+  uk: ukProjections,
 };
 const claims = (ledger as { claims: Claim[] }).claims;
 const texts = new Map<string, string>();

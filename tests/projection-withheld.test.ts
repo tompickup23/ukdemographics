@@ -5,13 +5,16 @@ import { join, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { plausibleThrough, publishableYears, withheldYearsFor, PROJECTION_YEARS } from "../src/lib/projection-plausibility";
 import { annotate, strip, FILE, RECORD, LIMITATION_ID } from "../scripts/model/annotate_withheld_years.mjs";
+import { ukReleaseOn } from "../src/lib/uk-projections";
 import { REPLACED } from "../scripts/model/annual_change.mjs";
 
 const text = readFileSync(FILE, "utf8");
 const data = JSON.parse(text);
 const areas = Object.entries(data.areas) as [string, any][];
 
-describe("withheld years in ethnic-projections.json", () => {
+// From release 8.2 the flag is written from the horizon design and held by
+// tests/projection-horizon.test.ts. This file holds the old rule while the switch is off.
+describe.skipIf(ukReleaseOn())("withheld years in ethnic-projections.json", () => {
   it("every council's flag is what the pages' rule gives", () => {
     for (const [code, area] of areas) {
       const w = withheldYearsFor(area);
@@ -19,7 +22,7 @@ describe("withheld years in ethnic-projections.json", () => {
       if (w.years.length) expect(area.withheldBecause, code).toEqual({ firstYear: w.firstYear, groups: w.groups });
       else expect(area.withheldBecause, code).toBeUndefined();
       // The pages publish through plausibleThrough/publishableYears: the flag is exactly what they drop.
-      const shown = publishableYears(area, PROJECTION_YEARS as unknown as number[]);
+      const shown = publishableYears(area, PROJECTION_YEARS);
       const all = PROJECTION_YEARS.filter((y) => area.projections?.[String(y)]);
       expect([...shown, ...area.withheldYears].sort(), code).toEqual([...all].sort());
       const through = plausibleThrough(area);
@@ -76,4 +79,26 @@ describe("withheld years in ethnic-projections.json", () => {
     expect(lim.description).toMatch(/Any other ethnic group \(OOT\)/);
     expect(JSON.stringify(lim) + JSON.stringify(data.withholding)).not.toMatch(/[\u2013\u2014]| - /);
   });
+});
+
+// The published file of release 8.2. tests/projection-horizon.test.ts works every stop out again.
+describe.runIf(ukReleaseOn())("the published file of release 8.2", () => {
+  const at = (y: number) => areas.filter(([, a]) => a.withheldYears.includes(y)).map(([, a]) => a.areaName).sort();
+  it("withholds the years of the release run: one council at 2041, five at 2051, nineteen at 2061", () => {
+    expect(at(2031)).toEqual([]);
+    expect(at(2041)).toEqual(["Enfield"]);
+    expect(at(2051)).toEqual(["Ashfield", "Barnet", "Enfield", "Hackney", "Haringey"]);
+    expect(at(2061)).toEqual([
+      "Ashfield", "Barnet", "Brent", "Caerphilly", "Camden", "Dartford", "Ealing", "Enfield", "Hackney", "Haringey",
+      "Harrow", "Hounslow", "Islington", "Lambeth", "North Warwickshire", "Rhondda Cynon Taf", "Southwark", "Sunderland", "Swindon",
+    ]);
+    expect(data.withholding.councilsWithheldByYear).toEqual({ "2041": 1, "2051": 5, "2061": 19 });
+  });
+  it("is the run's file with the annotation, by the UK publish record and the independent check", async () => {
+    const record = JSON.parse(readFileSync("docs/model/uk-publish-record.json", "utf8")), check = JSON.parse(readFileSync("docs/model/uk-publish-check.json", "utf8"));
+    const sha = (s: string) => createHash("sha256").update(s).digest("hex");
+    expect(record.annotations[0].sha256).toBe(sha(text));
+    for (const [name, hash] of Object.entries(check.files)) expect(sha(readFileSync(`src/data/live/${name}`, "utf8")), name).toBe(hash);
+    expect((await annotate()).changed).toBe(false);
+  }, 60_000);
 });

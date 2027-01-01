@@ -1,5 +1,5 @@
 ---
-import { PROJECTION_DECADES, censusWhiteBritish2021, crossingDecade } from "../lib/crossing";
+import { PROJECTION_DECADES, censusWhiteBritish2021, crossingDecade, crossingDecadeFor } from "../lib/crossing";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import DataFreshness from "../components/DataFreshness.astro";
 import ShareButton from "../components/ShareButton.astro";
@@ -10,7 +10,10 @@ import rawProjections from "../data/live/ethnic-projections.json";
 import { slugifyAreaName, SITE_URL, getPublicPlaceAreas } from "../lib/site";
 import { PLACE_COUNT, PCON_COUNT } from "../lib/coverage";
 import { census2011WhiteBritish, census2021WhiteBritish } from "../lib/census-national";
-import { nationalWhiteBritishAggregate } from "../lib/national-share";
+import { HOME_SHARE_WEIGHTING, NO_RANGE_FOR_TOTAL, NO_TEST_REACHES, nationalShareRows, nationalShareWords, nationalWhiteBritishAggregate } from "../lib/national-share";
+import { listOf, ruleWords, stoppedCouncils } from "../lib/stopped-years";
+import { figureHeading, ukReleaseOn, yearLabel } from "../lib/uk-projections";
+import type { Role } from "../lib/uk-projection-types";
 import { getCollection } from "astro:content";
 import { coveredSeries, MYE_LATEST_YEAR, MYE_SERIES_SOURCE_LINE, MYE_SOURCE_LINE } from "../lib/population-headline";
 import outOfSampleRaw from "../data/live/out-of-sample-validation.json";
@@ -43,7 +46,9 @@ function fmtPct1(n: number) { return `${n.toFixed(1)}%`; }
 // Brent among the 33 omitted.
 const below2051 = getAreasBelowWhiteBritishMajority(2051);
 const areasBelow50 = below2051.count;
-const below2061 = getAreasBelowWhiteBritishMajority(2061);
+// The last projected year, whatever the files hold.
+const lastYear = PROJECTION_DECADES.at(-1)!;
+const below2061 = getAreasBelowWhiteBritishMajority(lastYear);
 const areasBelow50by2061 = below2061.count;
 
 // Dynamic demographic counts
@@ -76,7 +81,13 @@ const census2021 = census2021WhiteBritish(allAreaCodes);
 if (!census2011 || !census2021) throw new Error("Census White British totals missing; run scripts/build/rebase-census-groups.mjs");
 const natWb2011 = census2011.pct;
 const natWb2021 = census2021.pct;
-const natWb2051 = natAgg.wb2051;
+// From the UK release the share covers every council in every projected year, on both
+// figures (src/lib/national-share.ts). Null while the switch is off.
+const ukRelease = ukReleaseOn();
+const shareRows = nationalShareRows(HOME_SHARE_WEIGHTING);
+const shareWords = ukRelease ? nationalShareWords(shareRows, HOME_SHARE_WEIGHTING, { whiteBritish: natWb2021, allWhite: census2021WhiteBritish(allAreaCodes, ["white_british", "white_other"])!.pct }) : null;
+const share2051 = shareRows.find((r) => r.year === "2051") ?? null;
+const natWb2051 = share2051 ? share2051.published.share : natAgg.wb2051;
 const natWb2061 = natAgg.wb2061;
 
 // Population first (decision R359, 4 November 2026). The first chart and the first stat
@@ -138,18 +149,22 @@ const regionsByName = [...regionCounts.entries()]
 // British today (60% or more at the 2021 Census): for an area next to the line the
 // decade is carried by where it started, inside the model's own error.
 const CROSSING_MIN_BASE_PCT = 60;
-const crossingByDecade = PROJECTION_DECADES.map((to, k) => {
+const crossingsBy = (find: (code: string) => ReturnType<typeof crossingDecade>) => PROJECTION_DECADES.map((to, k) => {
   const from = k === 0 ? 2021 : PROJECTION_DECADES[k - 1];
   const areas = publicAreas
     .filter((area) => {
       const rec = projData.areas[area.areaCode];
-      const d = crossingDecade(rec);
+      const d = find(area.areaCode);
       const now = censusWhiteBritish2021(rec);
       return d !== null && d !== "already" && d.to === to && now != null && now >= CROSSING_MIN_BASE_PCT;
     })
     .sort((a, b) => a.areaName.localeCompare(b.areaName));
   return { from, to, areas };
 }).filter((d) => d.areas.length > 0);
+// One list while the switch is off; from the UK release one for each figure.
+const crossingLists: Array<{ role: Role | null; decades: ReturnType<typeof crossingsBy> }> = ukRelease
+  ? (["published", "second"] as const).map((role) => ({ role, decades: crossingsBy((code) => crossingDecadeFor(code, role)) }))
+  : [{ role: null, decades: crossingsBy((code) => crossingDecade(projData.areas[code])) }];
 
 const crossingAlready = publicAreas.filter((area) => crossingDecade(projData.areas[area.areaCode]) === "already").length;
 
@@ -182,18 +197,18 @@ function findingColor(verdict: string): string {
 
 <BaseLayout
   title="UK demographics: population and projections for every area"
-  description={`Population, ethnicity and projections to 2061 for ${fmtInt(totalAreas)} local authorities and profiles of ${fmtInt(PCON_COUNT)} constituencies, from the Census and official statistics.`}
+  description={`Population, ethnicity and projections to ${lastYear} for ${fmtInt(totalAreas)} local authorities and profiles of ${fmtInt(PCON_COUNT)} constituencies, from the Census and official statistics.`}
   structuredData={[websiteSearchNode]}
 >
   <!-- HERO -->
   <section class="hero-section">
     <div class="hero-inner">
       <div class="hero-main">
-      <div class="hero-eyebrow">ONS estimates to mid-{popSeries.latest.year} &middot; Census 2021 projected to 2061 &middot; model v{modelVersion}</div>
+      <div class="hero-eyebrow">ONS estimates to mid-{popSeries.latest.year} &middot; Census 2021 projected to {lastYear} &middot; model v{modelVersion}</div>
       <h1 class="hero-headline">How is your area changing?</h1>
       <p class="hero-subline">
         Put in a postcode and get the whole picture for that community: how its population
-        has changed since {popSeries.base.year}, the ethnic projection to 2061, who is arriving
+        has changed since {popSeries.base.year}, the ethnic projection to {lastYear}, who is arriving
         and why, school and housing pressure, and the constituency it sits in. Twenty three
         datasets, one page, every figure sourced.
       </p>
@@ -285,7 +300,9 @@ function findingColor(verdict: string): string {
           {[
             { yr: "2011", v: natWb2011, kind: "past", gloss: "four in five" },
             { yr: "2021", v: natWb2021, kind: "now", gloss: "three in four" },
-            { yr: "2051", v: natWb2051, kind: "proj", gloss: "just over half" }
+            ...(ukRelease
+              ? shareRows.map((r) => ({ yr: r.year, v: r.published.share, kind: "proj", gloss: r.label }))
+              : [{ yr: "2051", v: natWb2051, kind: "proj", gloss: "just over half" }])
           ].map((r) => (
             <div class="hero-traj-row">
               <span class="hero-traj-year">{r.yr}</span>
@@ -301,7 +318,22 @@ function findingColor(verdict: string): string {
           <span><i class="hero-key-sw hero-key-sw--now"></i>Census</span>
           <span><i class="hero-key-sw hero-key-sw--proj"></i>Projected</span>
         </div>
+        {shareWords ? <>
         <p class="hero-panel-note">
+          Census years are England and Wales as a whole, each weighted by its own population:
+          2011 from Census table KS201EW across {fmtInt(census2011.areas)} authorities on 2011
+          boundaries, 2021 from TS021 across all {fmtInt(census2021.areas)} areas. The projected bars are the
+          published figure: what happens {ruleWords("published")}. {shareWords.coverage} {shareWords.weighting}
+        </p>
+        <p class="hero-panel-note">
+          {figureHeading("second")}, the share is {listOf(shareRows.map((r) => `${fmtPct1(r.second.share)} in ${r.year}`))}. <strong data-share-crossing>{shareWords.crossing}</strong> {shareWords.allWhite}
+        </p>
+        {shareWords.further && <p class="hero-panel-note" data-share-further>{shareWords.further.year} is labelled {shareWords.further.label.toLowerCase()}. {shareWords.further.words}</p>}
+        <p class="hero-panel-note">
+          For every year after {shareRows[0].year}: {NO_TEST_REACHES} {NO_RANGE_FOR_TOTAL}
+          <a href="/national/#white-british-share">England and Wales apart, year by year</a>.
+        </p>
+        </> : <p class="hero-panel-note">
           Census years are England and Wales as a whole, each weighted by its own population:
           2011 from Census table KS201EW across {fmtInt(census2011.areas)} authorities on 2011
           boundaries, 2021 from TS021 across all {fmtInt(census2021.areas)} areas. 2051 covers the {natAgg.n2051} where
@@ -313,7 +345,7 @@ function findingColor(verdict: string): string {
           earlier run the current code cannot reproduce, {natAgg.legacyPopPct.toFixed(1)}% of the
           weighted population. Across the {natAgg.nCurrent} areas the current model produces, 2051
           is {fmtPct1(natAgg.wb2051Current)}.
-        </p>
+        </p>}
       </aside>
       </div>
     </div>
@@ -349,16 +381,18 @@ function findingColor(verdict: string): string {
       <div class="impact-item impact-item--ethnic">
         <span class="impact-number">{fmtPct1(natWb2021)} &rarr; {fmtPct1(natWb2051)}</span>
         <span class="impact-label">White British share, 2021 &rarr; 2051</span>
-        <span class="impact-context">Observed Census 2021 across {fmtInt(totalAreas)} local authorities, against the Hamilton-Perry projection across the {natAgg.n2051} where 2051 is publishable.</span>
-        <span class="impact-calc">2061, across the {natAgg.n2061} areas the model reaches that far: {fmtPct1(natAgg.wb2051on2061Geo)} in 2051 to {fmtPct1(natWb2061)}. Those same {natAgg.n2061} areas, not the {natAgg.n2051} above. Full trajectory in the model below.</span>
+        {share2051 ? <><span class="impact-context">Observed Census 2021 across {fmtInt(totalAreas)} local authorities, against the Hamilton-Perry projection for {share2051.published.complete ? "the same" : "the"} {share2051.published.councils}. 2051 is an illustration: {share2051.published.filled} of the councils stand on their second figure.</span>
+        <span class="impact-calc">{figureHeading("second")}: {fmtPct1(share2051.second.share)} in 2051. {NO_TEST_REACHES}</span>
+        </> : <><span class="impact-context">Observed Census 2021 across {fmtInt(totalAreas)} local authorities, against the Hamilton-Perry projection across the {natAgg.n2051} where 2051 is publishable.</span>
+        <span class="impact-calc">2061, across the {natAgg.n2061} areas the model reaches that far: {fmtPct1(natAgg.wb2051on2061Geo)} in 2051 to {fmtPct1(natWb2061)}. Those same {natAgg.n2061} areas, not the {natAgg.n2051} above. Full trajectory in the model below.</span></>}
       </div>
       <div class="impact-item">
         <span class="impact-number">{areasBelow50}</span>
         <span class="impact-label">of {below2051.covered} areas below 50% White British by 2051</span>
-        <span class="impact-context">{areasBelow50by2061} of the {below2061.covered} areas the model reaches by 2061. Click any area for its 2011 to 2061 trajectory.</span>
+        <span class="impact-context">{areasBelow50by2061} of the {below2061.covered} areas the model reaches by {lastYear}. Click any area for its 2011 to {lastYear} trajectory.</span>
       </div>
     </div>
-    <p class="impact-source">Population: ONS mid-year estimates. Ethnicity: Census 2011 and 2021 observed. 2051 and 2061 projected by Hamilton-Perry CCR model v{modelVersion} for all {fmtInt(totalAreas)} councils. Projecting 2021 from 2011 with the same method and scoring it against Census 2021, the model missed the White British share by {fix2(btAll.mae)} percentage points on average across {backTest.areasScored} councils, with a bias of {signed2(btAll.bias)} points, and by {fix2(btLondon.mae)} points in the {btLondon.n} London boroughs. That test held each council to its actual 2021 population, so it is a best case. Areas where the model diverged are withheld. <a href="/methodology/">Full methodology &rarr;</a></p>
+    <p class="impact-source">Population: ONS mid-year estimates. Ethnicity: Census 2011 and 2021 observed. {listOf(PROJECTION_DECADES.filter((y) => y >= 2051))} projected by Hamilton-Perry CCR model v{modelVersion}{ukRelease ? "" : ` for all ${fmtInt(totalAreas)} councils`}. Projecting 2021 from 2011 with the same method and scoring it against Census 2021, the model missed the White British share by {fix2(btAll.mae)} percentage points on average across {backTest.areasScored} councils, with a bias of {signed2(btAll.bias)} points, and by {fix2(btLondon.mae)} points in the {btLondon.n} London boroughs. That test held each council to its actual 2021 population, so it is a best case. {ukRelease ? `The model is run for every council. Where a council's figure would take one group past a limit on growth, that figure stops: ${listOf(PROJECTION_DECADES.filter((y) => y >= 2051).map((y) => `${stoppedCouncils(`${y}` as const).length} councils have no published figure for ${y}`))}.` : "Areas where the model diverged are withheld."} <a href="/methodology/">Full methodology &rarr;</a></p>
   </section>
 
   <!-- ═══ DEMOGRAPHIC PROJECTIONS ═══ -->
@@ -381,7 +415,7 @@ function findingColor(verdict: string): string {
         />
         <StatCard
           value={areasBelow50by2061.toString()}
-          label={`areas White British under 50% by 2061, of ${below2061.covered} projected`}
+          label={`areas White British under 50% by ${lastYear}, of ${below2061.covered} projected`}
           accent="var(--accent-3)"
         />
       </div>
@@ -392,11 +426,11 @@ function findingColor(verdict: string): string {
         <p class="cross-desc">
           Areas with a White British share of 60% or more at the 2021 Census, grouped by the
           decade in which the projection first puts the share below half, A to Z. The model
-          projects 2031, 2041, 2051 and 2061 only, so the decade is as precise as it can be.
+          projects {listOf(PROJECTION_DECADES)} only, so the decade is as precise as it can be.
           Areas closer to the line are left out: their decade is carried by where they started
           rather than by the trend. {crossingAlready} areas were already below half at the 2021 Census.
         </p>
-        {crossingByDecade.map((d) => (
+        {crossingLists.map((list) => <>{list.role && <h4 class="cross-figure">{figureHeading(list.role)}</h4>}{list.decades.map((d) => (
           <details class="cross-decade">
             <summary><span class="cross-span">Between {d.from} and {d.to}</span> <span class="cross-count">{d.areas.length} {d.areas.length === 1 ? "area" : "areas"}</span></summary>
             <ul class="cross-list">
@@ -405,7 +439,7 @@ function findingColor(verdict: string): string {
               ))}
             </ul>
           </details>
-        ))}
+        ))}</>)}{ukRelease && <p class="cross-note">2041 is labelled {yearLabel("2041").toLowerCase()}, the tested step taken twice. Each later year is an illustration. {NO_TEST_REACHES}</p>}
         <p class="cross-note">
           Source: Census 2021 (ONS, table TS021) projected with Hamilton-Perry v{modelVersion}, mean absolute
           error {fix2(btAll.mae)}pp on a back-test of 2021 projected from 2011, {fix2(btLondon.mae)}pp in London. Projected years past an area's
@@ -427,7 +461,7 @@ function findingColor(verdict: string): string {
       <span class="chip accent" style="margin-bottom: 0.5rem;">Explore the data</span>
       <h2 class="section-title">What does your area look like in 2051?</h2>
       <p class="section-desc" style="max-width: 600px;">
-        {fmtInt(totalAreas)} local authority profiles. Ethnic group projections to 2061, religion and country of birth from the Census, shift-share analysis, school data, economic profiles.
+        {fmtInt(totalAreas)} local authority profiles. Ethnic group projections to {lastYear}, religion and country of birth from the Census, shift-share analysis, school data, economic profiles.
       </p>
       <div class="future-search">
         <input
@@ -461,7 +495,7 @@ function findingColor(verdict: string): string {
             Population: {MYE_SOURCE_LINE}. White British: Census 2021 (ONS, table TS021), then the
             Hamilton-Perry projection, model v{modelVersion}, where the place page shows 2051.
           </p>
-          <a class="cta-btn cta-btn--primary" id="future-link" href="/places/">See the full profile &rarr;</a>
+          {ukRelease && <p class="future-label" style="margin: 0 0 1rem; font-size: 0.8rem; line-height: 1.5; color: var(--muted)">2051 is an illustration, given here on the published figure only: what happens {ruleWords("published")}. The place page has the second figure beside it.</p>}<a class="cta-btn cta-btn--primary" id="future-link" href="/places/">See the full profile &rarr;</a>
         </div>
       </div>
       <a href="/places/" class="cta-link" style="margin-top: 1rem;">Browse all {fmtInt(totalAreas)} areas &rarr;</a>
@@ -505,7 +539,7 @@ function findingColor(verdict: string): string {
         <ShareButton
           url={SITE_URL}
           title="UK demographics: population and projections for every area"
-          text={`${fmtInt(totalAreas)} local authorities. Ethnic projections to 2061. See the data: ${SITE_URL}`}
+          text={`${fmtInt(totalAreas)} local authorities. Ethnic projections to ${lastYear}. See the data: ${SITE_URL}`}
           compact
         />
       </div>

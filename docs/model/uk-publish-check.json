@@ -1,0 +1,26 @@
+{
+  "what": "Independent check of release 8.2 asked for in docs/model/UK_RELEASE_CONTRACT.md, section 6.3",
+  "date": "2027-01-01",
+  "verdict": "Reproduced with one stated exception: how Northern Ireland's 1,529 Roma residents are placed in the 2021 census row. No projected figure differs.",
+  "runCommit": "de9ff74624043e2a1e18b1734ddc627c19db93af",
+  "files": {
+    "ethnic-projections.json": "07da530da0bb9411620fb8fece532b8b9f1e0337263b600563d07950e485b118",
+    "projections-second.json": "4d82d252e9905bf0ce9c8a0b2c525ca433867725e10493c0a4b83f2aa6f47722",
+    "uk-projections.json": "37507f17c0e367f43e57af948e94c793fc690aa7475ca7ea0650c26cf73b9190"
+  },
+  "method": "A separate Python program that imports nothing from the repository and copies no function from it. It rebuilt the control totals, both forecasts for every council and group, and the assembled files.",
+  "compared": {
+    "controlTotalCells": {"England to 2071": 2531984, "Wales to 2071": 188188, "Scotland to 2061": 215488, "Northern Ireland to 2061": 6734, "differ": 0},
+    "forecastGroupCountsPerFigure": {"England and Wales to 2071": 30210, "Scotland to 2061": 1792, "Northern Ireland to 2061": 40, "differ": 0},
+    "forecastAgeSexCellsPerFigure": {"England and Wales to 2071": 289380, "Scotland to 2061": 23296, "Northern Ireland to 2061": 728, "differ": 0},
+    "assembledFilesLiveFileAndPullRequest": {"comparisons": 56352, "differ": 4},
+    "censusBaseEnglandAndWales": {"councilsReadDirectly": 301, "cells": 1040858, "differ": 0}
+  },
+  "notCompared": ["built pages and built CSV files", "enrichment fields that are not projected shares", "the out-of-sample back-tests"],
+  "differences": [
+    {"at": "uk-projections.json, N92000002, census and base2021, groups_absolute", "theirs": {"white": 1840185, "other": 6914}, "mine": {"white": 1841714, "other": 5385}, "explained": "The 1,529 people NISRA counts as Roma. The run keeps them in Other; this check put them in White, as the England, Wales and Scotland figures do. The run's choice is written down in docs/model/NORTHERN_IRELAND_INPUTS.md, because Northern Ireland's 2011 Census had no Roma category and the group cannot be followed between censuses. Moving 1,529 makes the two equal. Not an arithmetic error."},
+    {"at": "uk-projections.json, N92000002, census and base2021, groups", "theirs": {"white": 96.69, "other": 0.36}, "mine": {"white": 96.77, "other": 0.28}, "explained": "The same 1,529 people, as shares."},
+    {"at": "Pull request 302, Northern Ireland table, census 2021, white", "theirs": 96.69, "mine": 96.77, "explained": "The same 1,529 people."},
+    {"at": "Pull request 302, Northern Ireland table, census 2021, other", "theirs": 0.36, "mine": 0.28, "explained": "The same 1,529 people."}
+  ]
+}

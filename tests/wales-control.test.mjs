@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { furtherDifferences } from "../scripts/model/lib/further-year.mjs";
 import { listZip, readNppPopulation, unzipMember } from "../scripts/model/lib/control-totals-sources.mjs";
 
 /**
@@ -44,6 +45,21 @@ describe.skipIf(!HELD.every((f) => existsSync(f)))("--wales-control on the held 
     expect(JSON.stringify({ ...usual, meta }) === JSON.stringify(v81)).toBe(true);
   });
 
+  it("holds each council's 2061 share after it with --hold-shares-after, and moves no year to 2061", () => {
+    const longer = build("--wales-control", "npp-level", "--to", "2071", "--hold-shares-after", "2061");
+    expect(furtherDifferences("controls", level, longer)).toEqual([]);
+    for (const [letter, zip, prefix] of [["E", "data/raw/ons_npp_england/en1.zip", "en"], ["W", NPP, "wa"]]) {
+      const member = listZip(zip).find((m) => m.toLowerCase() === `${prefix}_ppp_machine_readable.xlsx`), npp = readNppPopulation(unzipMember(zip, member), member).population;
+      const codes = Object.keys(longer.areas).filter((c) => c.startsWith(letter));
+      let gap = 0, drift = 0;
+      for (const s of ["M", "F"]) for (let y = 2062; y <= 2071; y++) for (let a = 0; a <= 90; a++) {
+        gap = Math.max(gap, Math.abs(codes.reduce((t, c) => t + longer.areas[c][s][y][a], 0) - npp[s][y][a]));
+        for (const c of codes) drift = Math.max(drift, Math.abs(longer.areas[c][s][y][a] - (longer.areas[c][s][2061][a] * npp[s][y][a]) / npp[s][2061][a]));
+      }
+      expect(gap, letter).toBeLessThan(0.5); // up to 296 figures, each rounded to a thousandth
+      expect(drift, letter).toBeLessThan(0.003);
+    }
+  }, 60_000);
   it("makes the 22 councils add up to ONS's projection for Wales, and leaves England alone", () => {
     const member = listZip(NPP).find((m) => /^wa_ppp_machine_readable\.xlsx$/i.test(m));
     const npp = readNppPopulation(unzipMember(NPP, member), member).population;
@@ -56,6 +72,8 @@ describe.skipIf(!HELD.every((f) => existsSync(f)))("--wales-control on the held 
     expect(worst).toBeLessThan(0.05); // 22 figures, each rounded to a thousandth
     expect(only(level, "E") === only(usual, "E")).toBe(true);
     expect(level.meta.walesControl).toBe("npp-level");
+    expect(level.label).toBe("UKD v8.2 control totals (npp-level, Wales held to ONS too)");
+    expect(level.meta.yearSources.at(-1).source).toMatch(/at mid-2061 this multiplies women aged 72 by 2\.63 and women aged 83 by 0\.56, with no limit on the factor$/);
     expect(level.meta.sources.some((x) => x.file === NPP)).toBe(true);
   });
 }, 120_000);

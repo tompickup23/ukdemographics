@@ -55,7 +55,7 @@ for (const path of ['/places/counties/lancashire/', '/places/regions/london/', '
       await page.goto(path);
       const block = page.locator('[data-group-projection]');
       await expect(block).toBeVisible();
-      await expect(block.locator('svg')).toContainText('PROJECTION · MODEL 8.1');
+      await expect(block.locator('svg')).toContainText(/PROJECTION · MODEL 8\.\d+/);
       await expect(block.locator('svg')).toContainText('2031 projection');
       await block.getByRole('button', { name: '2041 projection' }).click();
       await expect(block.getByRole('button', { name: '2041 projection' })).toHaveAttribute('aria-pressed', 'true');

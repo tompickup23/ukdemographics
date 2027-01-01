@@ -8,7 +8,8 @@
  * the region pages. Under it, every council A to Z with the Census 2021 share and each
  * projected year's central figure and range, worded as the place pages word it.
  *
- * A council with status no_projection or withheld shows "n/a" and no range. Every render
+ * A council with status no_projection shows "n/a" and no range; a withheld one shows "n/a",
+ * points to the note, and is named there with the reason (src/lib/stopped-years.ts). Every render
  * goes through the QA gates (qa in render.ts), which require each projected frame to say
  * it is a projection, name the model version and state the year.
  */
@@ -16,6 +17,9 @@ import { areaName, type Frame } from "./geo";
 import { getIndicator, PROJECTED_YEARS, projectionSource, type Indicator } from "./indicators";
 import { qa, renderChecked, renderStill } from "./render";
 import { projectionRanges, statedLevel, type RangeYear } from "../projection-ranges";
+import { stoppedNotes } from "../stopped-years";
+import type { ProjectionYear } from "../uk-projection-types";
+import { ukReleaseOn, yearLabel } from "../uk-projections";
 import { FLOOR_NOTE, lowAtFloor, rangeText } from "../range-floor";
 
 /** The data- key the projected map's per-year attributes carry. */
@@ -48,6 +52,9 @@ export function projectedOnly(): Indicator {
 
 const pct = (v: number | null) => (v == null ? "n/a" : `${v.toFixed(1)}%`);
 
+/** Stands in the range cell of a council whose published figure is stopped, so the row says why it is blank. */
+export const STOPPED_CELL = "Stopped: see the note under the table";
+
 /** What the ranges in the table mean, for the councils on this map. No level beside 2041, none for London. */
 export function rangeNotes(codes: string[]): string[] {
   const meta = projectionRanges().meta;
@@ -60,6 +67,11 @@ export function rangeNotes(codes: string[]): string[] {
   else out.push("Each range comes from how far this method missed when it projected 2021 from 2011.");
   if (london) out.push(`London boroughs carry a range with no stated level: the method missed London by more, and on ${meta.strata.london.areas} boroughs the test cannot support one.`);
   out.push(`The ${PROJECTED_YEARS[PROJECTED_YEARS.length - 1]} range is the same rule taken twice as far, an assumption with no stated level.`);
+  // From the UK release: what each year rests on, and why a council has no figure.
+  if (ukReleaseOn()) {
+    out.push(`Each figure is the published one. ${PROJECTED_YEARS.map((y) => `${y} is labelled ${yearLabel(String(y) as ProjectionYear).toLowerCase()}`).join(", and ")}.`);
+    out.push(...PROJECTED_YEARS.flatMap((y) => stoppedNotes(String(y) as ProjectionYear, codes)));
+  }
   return out;
 }
 
@@ -89,14 +101,14 @@ export function groupProjection(frame: Frame): GroupProjection {
       const v = ind.value(code, year);
       const r = v == null ? undefined : ranges[code]?.years[String(year) as RangeYear]?.white_british;
       if (r && lowAtFloor(r.low)) floor = true;
-      return { year, value: pct(v), range: r ? rangeText(r.low, r.high) : "" };
+      return { year, value: pct(v), range: r ? rangeText(r.low, r.high) : ind.status(code, year) === "withheld" ? STOPPED_CELL : "" };
     })
   }));
   const version = projectionSource().version;
   const notes = [
     `${PROJECTED_YEARS.join(" and ")} figures are projections from model ${version}: central figures, not counts. No range is drawn on the map; the range for each council is in the table.`,
     // The registry's own lines for a council it cannot show (no projection, not published).
-    ...new Set(PROJECTED_YEARS.flatMap((y) => ind.notes(y, frame.members)).filter((n) => n.startsWith("n/a"))),
+    ...new Set(PROJECTED_YEARS.flatMap((y) => ind.notes(y, frame.members)).filter((n) => n.startsWith("n/a") && !(ukReleaseOn() && n.startsWith("n/a, not published")))),
     ...rangeNotes(frame.members)
   ];
   if (floor) notes.push(FLOOR_NOTE);

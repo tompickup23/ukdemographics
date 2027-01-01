@@ -1,10 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   yearHasDiverged,
   plausibleThrough,
+  plausibleThroughBy,
   isTruncated,
   publishableValue,
   publishableYears,
+  withheldYearsFor,
 } from "../src/lib/projection-plausibility";
 import rawProjections from "../src/data/live/ethnic-projections.json";
 
@@ -138,5 +140,44 @@ describe("the live dataset", () => {
     expect(publishableValue(pendle, 2051, pendle.projections["2051"].white_british)).toBeCloseTo(
       pendle.projections["2051"].white_british
     );
+  });
+});
+
+describe("the area's own flag, from release 8.2", () => {
+  // Nothing here breaks the rule, so only the flag can stop a year.
+  const flagged = {
+    projections: { "2031": { other: 13 }, "2041": { other: 14 }, "2051": { other: 15 }, "2061": { other: 16 } },
+    current: { groups: base },
+    withheldYears: [2041, 2051, 2061],
+  };
+  const diverged = { ...flagged, projections: { ...flagged.projections, "2061": { other: 70 } }, withheldYears: [] };
+  const { withheldYears: _, ...unflagged } = diverged;
+
+  it("is read when the switch is on and not when it is off", () => {
+    expect(plausibleThroughBy(flagged, true)).toBe(2031);
+    expect(plausibleThroughBy(flagged, false)).toBe(2061);
+    expect(plausibleThroughBy(diverged, true)).toBe(2061);
+    expect(plausibleThroughBy({ ...flagged, withheldYears: [2031, 2041, 2051, 2061] }, true)).toBeNull();
+    expect(plausibleThroughBy(null, true)).toBeNull();
+  });
+
+  it("falls back to the rule for an area with no flag", () => expect(plausibleThroughBy(unflagged, true)).toBe(2051));
+
+  it("is what every exported reader follows once the switch is on, and withheldYearsFor never does", async () => {
+    vi.resetModules();
+    vi.doMock("../src/lib/uk-projections", async (actual) => ({ ...(await actual<typeof import("../src/lib/uk-projections")>()), ukReleaseOn: () => true }));
+    try {
+      const on = await import("../src/lib/projection-plausibility");
+      expect(on.plausibleThrough(flagged)).toBe(2031);
+      expect(on.isTruncated(flagged)).toBe(true);
+      expect(on.publishableYears(flagged, [2031, 2041, 2051])).toEqual([2031]);
+      expect(on.publishableValue(flagged, 2041, 14)).toBeNull();
+      expect(on.withheldYearsFor(flagged)).toEqual({ years: [], firstYear: null, groups: [] });
+      expect(on.withheldYearsFor(diverged)).toEqual(withheldYearsFor(diverged));
+      expect(on.withheldYearsFor(diverged).years).toEqual([2061]);
+    } finally {
+      vi.doUnmock("../src/lib/uk-projections");
+      vi.resetModules();
+    }
   });
 });

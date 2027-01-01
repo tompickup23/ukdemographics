@@ -1,7 +1,8 @@
 /**
  * Council pages for the 32 councils of Scotland and the 11 of Northern Ireland
- * (src/lib/uk-councils.ts, src/components/UkCouncilPage.astro): population and age only,
- * from ONS's UK detailed time series, release MYE25UK. Every figure the page states is
+ * (src/lib/uk-councils.ts, src/components/UkCouncilPage.astro): population and age
+ * from ONS's UK detailed time series, release MYE25UK. NISRA's census count by ethnic group on
+ * the Northern Irish pages is in tests/ni-census-ethnic-group.test.ts. Every figure the page states is
  * re-read here from the committed file; a handful of workbook cells are pinned by sheet
  * and cell, and re-read from the workbook itself where it is held (it is not in CI).
  */
@@ -254,9 +255,16 @@ describe("Scottish and Northern Irish councils: the words", () => {
 describe("Scottish and Northern Irish councils: the CSV", () => {
   it("gives a source and a locator on every row", () => {
     for (const code of UK_COUNCIL_CODES) {
-      const rows = ukCouncilCsvRows(code);
+      // The Northern Irish districts' census rows, from NISRA, are held by tests/ni-census-ethnic-group.test.ts.
+      const rows = ukCouncilCsvRows(code).filter((r) => !String(r.measure).startsWith("census_"));
       for (const r of rows) {
         expect(Object.keys(r)).toEqual([...UK_COUNCIL_CSV_COLUMNS]);
+        // A projected share, and the mix it starts from, are this site's own (Scottish councils, from release 8.2).
+        if (r.source_id === "ukd-uk-projections") {
+          expect(code).toMatch(/^S12/);
+          expect(String(r.source_locator)).toMatch(/range=none;level=none$|an estimate and not a count$/);
+          continue;
+        }
         expect(r.source_id).toMatch(/^ons-myeb[13]-uk$/);
         expect(String(r.source_locator)).toMatch(/^sheet=MYEB[13];row/);
       }

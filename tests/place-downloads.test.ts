@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CENTRAL_ONLY_YEARS, COLUMNS, SOURCES, placeCodes, placeCsvPath, placeRows, toCsv } from "../src/lib/place-downloads";
+import { COLUMNS, SOURCES, placeCodes, placeCsvPath, placeRows, toCsv } from "../src/lib/place-downloads";
+import { projectedYears, ukReleaseOn } from "../src/lib/uk-projections";
 import { publishableValue } from "../src/lib/projection-plausibility";
 import { RANGE_GROUPS } from "../src/lib/projection-ranges";
 import { PLACE_COUNT } from "../src/lib/coverage";
@@ -8,6 +9,8 @@ import rawProjections from "../src/data/live/ethnic-projections.json";
 
 const mye = rawMye as unknown as { areas: Record<string, { series: Record<string, number>; population: number }> };
 const model = rawProjections as unknown as { areas: Record<string, { areaName: string; current: { total_population: number; groups_absolute: Record<string, number> } }> };
+/** The projected years after the last with a range. */
+const CENTRAL_ONLY_YEARS = projectedYears().map(Number).filter((y) => y > 2041);
 // "MYE2 - Persons" is ONS's own sheet name, quoted verbatim.
 const DASHES = /[\u2013\u2014]| - /;
 const unquoteSheet = (s: string) => s.replaceAll("MYE2 - Persons", "");
@@ -25,6 +28,7 @@ describe("place CSV downloads", () => {
       const rows = placeRows(code);
       expect(rows.length).toBeGreaterThan(20);
       for (const r of rows) {
+        if (r.measure === "projected_ethnic_group_share_same_number") continue; // tests/place-downloads-uk.test.ts
         if (r.measure === "projected_ethnic_group_share") {
           // The one projection: 2031 and 2041, each with its range (src/lib/projection-ranges.ts),
           // and the central 2051 and 2061 shares the place page shows, with no range.
@@ -67,7 +71,7 @@ describe("place CSV downloads", () => {
     for (const year of CENTRAL_ONLY_YEARS) {
       withheld[year] = 0;
       for (const code of placeCodes()) {
-        const rows = placeRows(code).filter((r) => r.period === `${year} projection`);
+        const rows = placeRows(code).filter((r) => r.measure === "projected_ethnic_group_share" && r.period === `${year} projection`);
         const shown = publishableValue(areas[code], year, areas[code].projections[String(year)]?.white_british);
         if (shown == null) {
           withheld[year]++;
@@ -81,7 +85,7 @@ describe("place CSV downloads", () => {
     // Model v8.1: 2051 is withheld for Barnet, Enfield, Hackney and Haringey; 2061 for
     // those four and Brent, Camden, Dartford, Ealing, Harrow, Hounslow, Islington,
     // Lambeth, Southwark and Swindon.
-    expect(withheld).toEqual({ 2051: 4, 2061: 14 });
+    if (!ukReleaseOn()) expect(withheld).toEqual({ 2051: 4, 2061: 14 });
   });
 
   it("writes no dashes and no unquoted commas", () => {

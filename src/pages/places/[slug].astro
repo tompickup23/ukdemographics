@@ -83,8 +83,12 @@ import {
   profileUpdatedDate,
   modelProvenance,
 } from "../../lib/search-listing";
-import { placeRange } from "../../lib/projection-ranges";
+import { placeRange, projectionRanges } from "../../lib/projection-ranges";
 import { longHorizonCaution } from "../../lib/long-horizon-caution";
+import TwoFigures from "../../components/TwoFigures.astro";
+import { figureFor, statedIn2051, yearsShown } from "../../lib/projection-horizon";
+import { LIVE_FILES, figureHeading, projectedYears, ukReleaseOn, yearLabel } from "../../lib/uk-projections";
+import { crossingOf, listOf, rangeWords } from "../../lib/two-figures";
 import outOfSampleRaw from "../../data/live/out-of-sample-validation.json";
 import { fix2 } from "../../lib/model-evidence";
 import { describeRank } from "../../lib/percentile";
@@ -344,10 +348,11 @@ if (payrollRegion?.byIndustry) {
 // Since model v8.1 every area has one (projections_detail is the signal); until then
 // 49 areas carried projections from an earlier run and were left out here.
 const modelSpread = (projData?.projections_detail
-  ? projData?.modelSpread2051
+  ? statedIn2051(area.areaCode)?.modelSpread2051
   : undefined) as { hamiltonPerry: number; cohortComponent: number; spreadPp: number } | undefined;
 
-const headlineStat = projData?.headlineStat;
+// Both state the 2051 share, so both go with it where that year is not shown.
+const headlineStat = statedIn2051(area.areaCode)?.headlineStat;
 
 // The stored trend string ends in a model tag ("20-group HP, Census-direct,
 // SNPP-constrained") that no longer describes model v8.1, which is held to this
@@ -403,17 +408,56 @@ const publishableTimeline = (ethnicTimeline ?? []).filter(
 // Model v8.1 projection ranges (src/lib/projection-ranges.ts): 2031 and 2041 only, never
 // past the area's horizon.
 const projRange = placeRange(area.areaCode, projHorizon);
-const projCaution = longHorizonCaution(projHorizon);
+
+// The UK release (docs/model/UK_RELEASE_CONTRACT.md): two figures side by side. Null while
+// the switch in uk-projections.json is off, and then nothing below changes the page. Which
+// year and figure is shown is projection-horizon.ts's answer.
+const twoFigures = ukReleaseOn() ? (() => {
+  const years = projectedYears();
+  const at = (role: "published" | "second") => years.flatMap((year) => {
+    const groups = figureFor(area.areaCode, role, year) as Record<string, number> | null;
+    return groups ? [{ year: Number(year), groups }] : [];
+  });
+  const published = at("published"), second = at("second");
+  const stopped = years.filter((year) => !published.some((p) => p.year === Number(year)));
+  return {
+    shown: yearsShown(area.areaCode),
+    published,
+    second,
+    secondWb: (year: number) => second.find((p) => p.year === year)?.groups.white_british ?? null,
+    basis: (year: number) => yearLabel(`${year}`),
+    headings: { published: figureHeading("published"), second: figureHeading("second") },
+    illustrationFrom: Number(years.find((year) => yearLabel(year) === "Illustration") ?? 0) || null,
+    notShown: stopped.length ? `Not shown for ${listOf(stopped)}. The tables above give the reason.` : "",
+    last: Math.max(0, ...published.map((p) => p.year), ...second.map((p) => p.year)) || null
+  };
+})() : null;
+const projCaution = longHorizonCaution(twoFigures ? twoFigures.last : projHorizon);
+// The bars: the censuses, then one for each figure shown in each year.
+const compositionBars = twoFigures
+  ? [
+      ...publishableTimeline.filter((t: any) => !t.isProjection),
+      ...(["published", "second"] as const).flatMap((figure) => twoFigures[figure].map(({ year, groups }) => ({ year: String(year), groups, isProjection: true, figure, basis: twoFigures.basis(year) })))
+    ]
+  : publishableTimeline;
 
 const ethChartLines = publishableTimeline.length > 0
   ? (Object.keys(GROUP_LABELS) as Array<keyof typeof GROUP_LABELS>)
-      .filter((g) => Math.max(...publishableTimeline.map((t: any) => t.groups[g] ?? 0)) > 3)
+      .filter((g) => Math.max(...compositionBars.map((t: any) => t.groups[g] ?? 0)) > 3)
       .map((g) => ({
         label: GROUP_LABELS[g],
         color: GROUP_COLORS[g],
         points: publishableTimeline.map((t: any) => ({ year: Number(t.year), value: t.groups[g] ?? 0 })),
         ...(projRange
           ? { range: projRange.points.filter((p) => p.group === g).map(({ year, low, high }) => ({ year, low, high })) }
+          : {}),
+        ...(twoFigures
+          ? {
+              second: [
+                ...publishableTimeline.filter((t: any) => !t.isProjection).slice(-1).map((t: any) => ({ year: Number(t.year), value: t.groups[g] ?? 0 })),
+                ...twoFigures.second.map(({ year, groups }) => ({ year, value: groups[g] ?? 0 })),
+              ],
+            }
           : {}),
       }))
   : [];
@@ -655,6 +699,17 @@ const crossing = crossingDecade(projData as any);
 const crossingSpan = crossing && crossing !== "already" ? crossing : null;
 const CROSSING_MIN_BASE_PCT = 53;
 const showCrossing = crossingSpan != null && wbi2021 != null && wbi2021 >= CROSSING_MIN_BASE_PCT;
+// The same question asked of the second figure, for the sentence beside the first.
+const secondCrossing = twoFigures && wbi2021 != null
+  ? crossingOf(wbi2021, twoFigures.second.map(({ year, groups }) => ({ year, value: groups.white_british })))
+  : null;
+const secondCrossingText = !twoFigures || twoFigures.second.length === 0 ? null
+  : secondCrossing ? `${twoFigures.headings.second}, it falls below half ${decadePhrase(secondCrossing)}.`
+  : `${twoFigures.headings.second}, it is still ${fmtPct(twoFigures.second.at(-1)!.groups.white_british)} in ${twoFigures.second.at(-1)!.year} (${twoFigures.basis(twoFigures.second.at(-1)!.year).toLowerCase()}).`;
+const secondCardText = (year: number) => twoFigures && twoFigures.secondWb(year) != null
+  ? `This is the figure if each group keeps growing at the same rate. ${twoFigures.headings.second}: ${fmtPct(twoFigures.secondWb(year))}.`
+  : null;
+const cardYear = (year: number) => twoFigures ? `${year}, ${twoFigures.basis(year).toLowerCase()}` : `${year}`;
 const wbiHeadcount = projData?.current?.groups_absolute?.white_british ?? null;
 
 // Plain-words comparisons beside the two observed headline figures (R504):
@@ -820,7 +875,7 @@ const contentsGroups = SECTION_GROUPS
       <ShareButton
         url={canonicalUrl}
         title={`${area.areaName} demographic profile, UK Demographics`}
-        text={wbi2051 != null
+        text={wbi2051 != null && !twoFigures
           ? `${area.areaName}: White British ${fmtPct(wbi2021)} (2021) to ${fmtPct(wbi2051)} (2051). See the full profile.`
           : `${area.areaName}: White British ${fmtPct(wbi2021)} at the 2021 Census. See the full profile.`}
         compact
@@ -831,7 +886,9 @@ const contentsGroups = SECTION_GROUPS
   {(showCrossing || (wbi2021 != null && wbi2021 < 50)) && (
     <p class="place-trajectory">
       {showCrossing
-        ? `The projection takes the White British share below half ${decadePhrase(crossingSpan!)}.`
+        ? twoFigures
+          ? `${twoFigures.headings.published}, the White British share falls below half ${decadePhrase(crossingSpan!)}.`
+          : `The projection takes the White British share below half ${decadePhrase(crossingSpan!)}.`
         : "Already below a White British majority at the 2021 Census."}
     </p>
   )}
@@ -847,10 +904,8 @@ const contentsGroups = SECTION_GROUPS
         {wbiHeadcount != null && (
           <><strong>{fmtInt(wbiHeadcount)}</strong> of {area.areaName}&rsquo;s {fmtInt(population)} residents
           identified as White British at the 2021 Census. </>
-        )}
-        The projection takes that share from {fmtPct(wbi2021)} at the 2021 Census to
-        {fmtPct(projData?.projections?.[String(crossingSpan!.to)]?.white_british)} in {crossingSpan!.to}.
-        The model projects 2031, 2041, 2051 and 2061 only, so a decade is as precise as it can be.
+        )}{/* The line breaks in these strings keep the built page as it was while the release is off. */}{twoFigures ? `${twoFigures.headings.published}, that share goes` : "\nThe projection takes that share"} from {fmtPct(wbi2021)} at the 2021 Census to
+        {fmtPct(projData?.projections?.[String(crossingSpan!.to)]?.white_british)} in {crossingSpan!.to}{twoFigures ? ` (${twoFigures.basis(crossingSpan!.to).toLowerCase()}). ${secondCrossingText ?? ""} ` : ".\n        "}The model projects {listOf(projectedYears())} only, so a decade is as precise as it can be.
       </p>
     </div>
   )}
@@ -862,6 +917,9 @@ const contentsGroups = SECTION_GROUPS
         label={heroTrendLabel}
         accent="var(--accent)"
         note="Projected"
+        compare={twoFigures && wbi2021 != null && twoFigures.secondWb(2051) != null
+          ? `${cardYear(2051)}. This is the change if each group keeps growing at the same rate. ${twoFigures.headings.second}: ${(twoFigures.secondWb(2051)! - wbi2021).toFixed(1)}pp.`
+          : null}
       />
     </div>
   )}
@@ -887,7 +945,8 @@ const contentsGroups = SECTION_GROUPS
     {wbi2041 != null && (
     <StatCard
       value={fmtPct(wbi2041)}
-      label="White British (2041)"
+      label={`White British (${cardYear(2041)})`}
+      compare={secondCardText(2041)}
       accent="var(--accent)"
       note="Projected"
       trend={wbi2021 != null && wbi2041 != null ? `${(wbi2041 - wbi2021).toFixed(1)}pp` : null}
@@ -897,7 +956,8 @@ const contentsGroups = SECTION_GROUPS
     {wbi2051 != null && (
     <StatCard
       value={fmtPct(wbi2051)}
-      label="White British (2051)"
+      label={`White British (${cardYear(2051)})`}
+      compare={secondCardText(2051)}
       accent="var(--accent)"
       note="Projected"
       trend={wbi2021 != null && wbi2051 != null ? `${(wbi2051 - wbi2021).toFixed(1)}pp` : null}
@@ -941,15 +1001,15 @@ const contentsGroups = SECTION_GROUPS
   {ethnicProjection && ethChartLines.length > 0 && (
     <section class="section" id="ethnic-composition">
       <h2>Ethnic composition trajectory</h2>
-      <p class="section-desc">
-        Solid to 2021 is Census. Dashed after that is the model. Projecting 2021 from 2011
-        with the same method, it missed the White British share by {fix2(btNational.mae)} percentage
+      <p class="section-desc">{twoFigures
+          ? "Solid to 2021 is Census. After that the model gives two figures: dashed if each group keeps growing at the same rate, dotted if each group keeps adding the same number of people. Projecting 2021 from 2011 at the same rate,"
+          : "\nSolid to 2021 is Census. Dashed after that is the model. Projecting 2021 from 2011\n        with the same method,"} it missed the White British share by {fix2(btNational.mae)} percentage
         points on average across all {backTest.areasScored} councils in England and Wales, projecting it
         {fix2(Math.abs(btNational.bias))} points too {btWay(btNational.bias)} on average{isLondonBorough
           ? `, and by ${fix2(btLondon.mae)} points in the ${backTest.london.n} London boroughs, where it projected the share ${fix2(Math.abs(btLondon.bias))} points too ${btWay(btLondon.bias)} on average`
           : ""}. That test held each council to its actual 2021 population, so it is a best case.
       </p>
-      {projTruncated && (
+      {projTruncated && !twoFigures && (
         <p class="section-note projection-withheld">
           This area is shown to {projHorizon ?? "2021"} rather than 2061. Past that
           point the model puts a residual Census category above a quarter of the
@@ -967,12 +1027,21 @@ const contentsGroups = SECTION_GROUPS
           yLabel="%"
           height={260}
           source="Census 2011 and Census 2021 (ONS) observed; 2031 onward projected by the Hamilton-Perry model. See /methodology/ for the known limitations."
-          takeaway={`Line chart of ethnic group shares in ${area.areaName}. Census 2011 and 2021 observed, then projected to ${projHorizon ?? 2021}. White British is ${fmtPct(wbi2021)} at the 2021 Census${wbi2051 != null ? `, projected ${fmtPct(wbi2051)} for 2051` : ""}.${projRange ? ` Whiskers at ${[...new Set(projRange.points.map((p) => p.year))].join(" and ")} show the projection range; the table gives each low and high.` : ""}`}
+          takeaway={`Line chart of ethnic group shares in ${area.areaName}. Census 2011 and 2021 observed, ${twoFigures ? `then two projected figures for each group to ${twoFigures.last ?? 2021}` : `then projected to ${projHorizon ?? 2021}`}. White British is ${fmtPct(wbi2021)} at the 2021 Census${wbi2051 != null ? `, projected ${fmtPct(wbi2051)} for 2051${twoFigures?.secondWb(2051) != null ? ` at the same rate and ${fmtPct(twoFigures.secondWb(2051))} adding the same number of people` : ""}` : ""}.${projRange ? ` Whiskers at ${[...new Set(projRange.points.map((p) => p.year))].join(" and ")} show the projection range; the table gives each low and high.` : ""}`}
           rangeLabel={projRange?.wording.label}
+          figures={twoFigures ? { ...twoFigures.headings, illustrationFrom: twoFigures.illustrationFrom } : undefined}
         />
-      </div>{projRange && (
+      </div>{twoFigures && (
+        <TwoFigures
+          published={projData}
+          second={LIVE_FILES.second.areas[area.areaCode]}
+          ranges={projectionRanges().areas[area.areaCode]?.years}
+          scheme="six"
+          yearsShown={twoFigures.shown}
+        />
+      )}{projRange && (
         <p class="section-note projection-range-note" data-range-stratum={projRange.stratum}>
-          <strong>{projRange.wording.label}.</strong> {projRange.wording.sentence} {projRange.horizonRule}
+          <strong>{projRange.wording.label}.</strong> {twoFigures ? `${rangeWords(projRange)} The figure that adds the same number of people has no range.` : `${projRange.wording.sentence} ${projRange.horizonRule}`}
         </p>
       )}
       {projCaution && (
@@ -982,7 +1051,7 @@ const contentsGroups = SECTION_GROUPS
       )}
       {publishableTimeline.length > 0 && (
         <div class="chart-holder" style="margin-top: 1.25rem;">
-          <EthnicityTimeline timeline={publishableTimeline as any} areaName={area.areaName} />
+          <EthnicityTimeline timeline={compositionBars as any} areaName={area.areaName} figures={twoFigures ? { ...twoFigures.headings, notShown: twoFigures.notShown } : undefined} />
         </div>
       )}
 
@@ -1009,7 +1078,7 @@ const contentsGroups = SECTION_GROUPS
           <p class="model-compare-note">
             Two independent models trained on the same Census base disagree by {Number(modelSpread.spreadPp ?? 0).toFixed(1)}pp on White British share in {area.areaName} by 2051.
             HP captures observed 2011 to 2021 cohort dynamics. The cohort-component model adds explicit fertility assumptions that pull projections toward the national mean.
-            The chart above shows HP. See the <a href="/methodology/#two-models">methodology</a> for why both numbers are published.
+            The chart above shows HP{twoFigures ? " as the dashed lines" : ""}. See the <a href="/methodology/#two-models">methodology</a> for why both numbers are published.
           </p>
         </div>
         </details>

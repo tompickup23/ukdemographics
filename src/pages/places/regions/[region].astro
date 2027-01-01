@@ -15,6 +15,8 @@ import { withArticle } from "../../../lib/place-comparisons";
 import { CHANGE_BASE_YEAR } from "../../../lib/population-change";
 import { areaHeadline, areaTitle, headlineSentence } from "../../../lib/area-headline";
 import { councilListLinks } from "../../../lib/council-lists";
+import { stoppedNotes } from "../../../lib/stopped-years";
+import { ukReleaseOn, yearLabel } from "../../../lib/uk-projections";
 
 const allAreas = getPublicPlaceAreas();
 const regions = getPublicPlaceRegions();
@@ -31,6 +33,8 @@ const { regionName } = Astro.props;
 const regionAreas = allAreas
   .filter(a => a.regionName === regionName)
   .sort((a, b) => a.areaName.localeCompare(b.areaName));
+// A council whose published 2041 is stopped shows n/a, with the reason under the table.
+const stopped2041 = stoppedNotes("2041", regionAreas.map((a) => a.areaCode));
 const totalPop = regionAreas.reduce((s, a) => s + (a.population ?? 0), 0);
 
 // Same treatment as arm A of the place listing test (src/lib/listing-arm.ts):
@@ -116,11 +120,13 @@ const structuredData = buildHubStructuredData({
       <a href={`/places/${slugifyAreaName(area.areaName)}/`} class="area-row">
         <span class="area-name">{area.areaName}</span>
         <span class="area-wbi">{area.wbiPct2021?.toFixed(1) ?? "-"}%</span>
-        <span class="area-wbi-proj">{area.wbiPct2041?.toFixed(1) ?? "-"}%</span>
+        <span class="area-wbi-proj">{area.wbiPct2041 != null ? `${area.wbiPct2041.toFixed(1)}%` : "n/a"}</span>
         <span class="area-pop">{area.population?.toLocaleString() ?? "-"}</span>
       </a>
     ))}
   </div>
+  {stopped2041.map((n) => <p class="region-source">{n}</p>)}
+  {ukReleaseOn() && <p class="region-source">WBI is White British. The 2041 column is the published figure, labelled {yearLabel("2041").toLowerCase()}: the tested step taken twice. No test reaches 2041.</p>}
 </BaseLayout>
 
 <style>

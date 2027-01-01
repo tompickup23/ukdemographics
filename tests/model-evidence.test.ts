@@ -46,12 +46,12 @@ describe("formatting", () => {
   });
 });
 
-describe("the published v8.1 files", () => {
+describe("the published v8.2 files", () => {
   const ev = v81Evidence();
 
   // What the build publishes today. If the data files change, the page changes with them.
-  it("reads model v8.1 for every council in England and Wales", () => {
-    expect(ev.version).toBe("v8.1");
+  it("reads model v8.2 for every council in England and Wales", () => {
+    expect(ev.version).toBe("v8.2");
     expect(ev.counts).toEqual({ all: 318, england: 296, wales: 22 });
     expect(ev.backtest.areasScored).toBe(318);
     expect(ev.backtest.london.n + ev.backtest.outsideLondon.n).toBe(318);

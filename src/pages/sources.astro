@@ -5,6 +5,8 @@ import sourceScope from "../data/live/source-scope.json";
 import birthsHistory from "../data/live/births-history-national.json";
 import ltim from "../data/live/ons-ltim.json";
 import { formatDay } from "../lib/section-dates";
+import { nationProjections } from "../lib/nation-projections";
+import { ukReleaseOn } from "../lib/uk-projections";
 
 const sitemapDate = (fetched: string) => new Date(fetched).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
@@ -37,6 +39,23 @@ const ltimPeriod: string = ltimSource.headline.latest.period_long;
         <p>Subnational Population Projections. Used as total population envelope constraint for the HP model.</p>
         <a href="https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections" target="_blank" rel="noopener">ons.gov.uk</a>
       </div>
+      {ukReleaseOn() && <>
+      <div class="source-card">
+        <h3>ONS National Population Projections, 2024-based</h3>
+        <p>The principal projection for the UK and each nation by single year of age and sex, published 28 April 2026. Every projection by ethnic group here is held to it, and the four nation pages give its totals: {nationProjections().map((n, i) => <>{i > 0 && ", "}<a href={n.path}>{n.name}</a></>)}.</p>
+        <a href={nationProjections()[0].onsLanding} target="_blank" rel="noopener">ons.gov.uk</a>
+      </div>
+      <div class="source-card">
+        <h3>Scotland's censuses, 2001, 2011 and 2022</h3>
+        <p>National Records of Scotland, ethnic group by age and sex: 2001 Census table S235, 2011 Census table DC2101SC, and Scotland's Census 2022 tables UV201a and UV102a. The base of the projections for Scotland's councils.</p>
+        <a href="https://www.scotlandscensus.gov.uk/" target="_blank" rel="noopener">scotlandscensus.gov.uk</a>
+      </div>
+      <div class="source-card">
+        <h3>Northern Ireland's censuses, 2001, 2011 and 2021</h3>
+        <p>Northern Ireland Statistics and Research Agency, ethnic group by age and sex: 2001 Census table S303, 2011 Census table CT0156NI and Census 2021 table DT-0035. The base of the projection for Northern Ireland as one area.</p>
+        <a href="https://www.nisra.gov.uk/statistics/census" target="_blank" rel="noopener">nisra.gov.uk</a>
+      </div>
+      </>}
       <div class="source-card">
         <h3>DfE School Census</h3>
         <p>Pupil ethnicity by school and local authority, 2014/15 to 2024/25. Independent validation for ages 0-15.</p>

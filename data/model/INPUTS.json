@@ -1423,8 +1423,10 @@
       "manifest": "data/raw/manifests/nrs_census_tables.json",
       "obtained": "in a browser by the manager session, under NRS's guest terms accepted with the owner's yes, 2026-12-31, format \"CSV String Value\"; recorded by scripts/fetch/adopt-scotland-census.mjs",
       "usedBy": [
-        "scripts/model/build_scotland_base.mjs"
-      ]
+        "scripts/model/build_scotland_base.mjs",
+        "scripts/build/build-scotland-census-ethnic-group.mjs"
+      ],
+      "note": "A model input, and also read for the Scottish council pages. NRS randomly adjusts cells and totals, so they do not add up exactly. The table has no row for Scotland."
     },
     {
       "id": "nrs_census2022_uv102a",
@@ -1525,6 +1527,120 @@
       "usedBy": [
         "scripts/model/build_scotland_base.mjs"
       ]
+    },
+    {
+      "id": "nisra_census_2021_ethnic_group_lgd",
+      "path": "data/raw/nisra_census_2021_ethnic_group/C21005LGD.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2021_ethnic_group/C21005LGD.json",
+      "sha256": "543d417f12ee270de25d0bcf433f5b9c86b9d762f730e1a7902ae574e96c7bf8",
+      "bytes": 7525,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+      "title": "Census 2021: Ethnic group, by local government district (table C21005LGD)",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21005LGD/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_census_2021_ethnic_group_lgd.json",
+      "obtained": "scripts/fetch/fetch-nisra-census-ethnic-group.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-ni-census-ethnic-group.mjs"
+      ],
+      "note": "Not a model input. Table C21005LGD holds 13 categories and no total. Its cells carry NISRA disclosure control noise, so districts do not add up exactly to C21005NI."
+    },
+    {
+      "id": "nisra_census_2021_ethnic_group_ni",
+      "path": "data/raw/nisra_census_2021_ethnic_group/C21005NI.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2021_ethnic_group/C21005NI.json",
+      "sha256": "f82133cd204a32479d08568b5081a7dbed52ec6d6e4114d7b88507fa17272b6e",
+      "bytes": 4890,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+      "title": "Census 2021: Ethnic group, Northern Ireland (table C21005NI)",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21005NI/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_census_2021_ethnic_group_ni.json",
+      "obtained": "scripts/fetch/fetch-nisra-census-ethnic-group.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-ni-census-ethnic-group.mjs"
+      ],
+      "note": "Not a model input. Northern Ireland as a whole. The 13 categories add up to 1,903,175."
+    },
+    {
+      "id": "nisra_census_2021_ethnic_group_district_totals",
+      "path": "data/raw/nisra_census_2021_ethnic_group/C21001LGD.json",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2021_ethnic_group/C21001LGD.json",
+      "sha256": "5e202baa4b9f0772816744bd46a95306534ee5c3c09ed41a1a721078e78a1bda",
+      "bytes": 4874,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+      "title": "Census 2021: Usual resident population, by local government district (table C21001LGD)",
+      "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21001LGD/JSON-stat/2.0/en",
+      "manifest": "data/raw/manifests/nisra_census_2021_ethnic_group_district_totals.json",
+      "obtained": "scripts/fetch/fetch-nisra-census-ethnic-group.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-ni-census-ethnic-group.mjs"
+      ],
+      "note": "Not a model input. The published total for each district, which C21005LGD does not give."
+    },
+    {
+      "id": "nisra_census_2021_faq",
+      "path": "data/raw/nisra_census_2021_ethnic_group/census-2021-frequently-asked-questions.html",
+      "store": "ukd",
+      "storePath": "raw/nisra_census_2021_ethnic_group/census-2021-frequently-asked-questions.html",
+      "sha256": "ed24791ab8bd99c901251ace1716c86b0884ae1ee3f2ea870b5e54722b423d1b",
+      "bytes": 1123323,
+      "role": "raw",
+      "models": [],
+      "publisher": "Northern Ireland Statistics and Research Agency (NISRA)",
+      "title": "Census 2021 frequently asked questions",
+      "sourceUrl": "https://datavis.nisra.gov.uk/census/census-2021-frequently-asked-questions.html",
+      "manifest": "data/raw/manifests/nisra_census_2021_faq.json",
+      "obtained": "scripts/fetch/fetch-nisra-census-ethnic-group.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-ni-census-ethnic-group.mjs"
+      ],
+      "note": "Not a model input. Quoted for NISRA's words on disclosure control and on adding up smaller areas."
+    },
+    {
+      "id": "nrs_census_2022_ethnic_group_variable",
+      "path": "data/raw/nrs_census_2022_ethnic_group_pages/ethnic-group-variable.html",
+      "store": "ukd",
+      "storePath": "raw/nrs_census_2022_ethnic_group_pages/ethnic-group-variable.html",
+      "sha256": "095a2337f129628eab6093e8f362359602d13f788f442caf96868f2e35b87254",
+      "bytes": 101745,
+      "role": "raw",
+      "models": [],
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census: Ethnic group (metadata)",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/metadata/ethnic-group/",
+      "manifest": "data/raw/manifests/nrs_census_2022_ethnic_group_variable.json",
+      "obtained": "scripts/fetch/fetch-nrs-census-ethnic-group-pages.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-scotland-census-ethnic-group.mjs"
+      ],
+      "note": "Not a model input. Quoted for NRS's definition and its caution about the Roma count."
+    },
+    {
+      "id": "nrs_census_2022_ethnic_group_report",
+      "path": "data/raw/nrs_census_2022_ethnic_group_pages/ethnic-group-report.html",
+      "store": "ukd",
+      "storePath": "raw/nrs_census_2022_ethnic_group_pages/ethnic-group-report.html",
+      "sha256": "e5d14a4ce5943c25c705d8327f618fc72aecb12f4675b2a39e3eb7a2db41406e",
+      "bytes": 8470935,
+      "role": "raw",
+      "models": [],
+      "publisher": "National Records of Scotland",
+      "title": "Scotland's Census 2022 - Ethnic group, national identity, language and religion",
+      "sourceUrl": "https://www.scotlandscensus.gov.uk/2022-results/scotland-s-census-2022-ethnic-group-national-identity-language-and-religion/",
+      "manifest": "data/raw/manifests/nrs_census_2022_ethnic_group_report.json",
+      "obtained": "scripts/fetch/fetch-nrs-census-ethnic-group-pages.mjs, 31 Dec 2026",
+      "usedBy": [
+        "scripts/build/build-scotland-census-ethnic-group.mjs"
+      ],
+      "note": "Not a model input. Read for the census day, 20 March 2022, and the day NRS published its ethnic group results."
     }
   ]
 }

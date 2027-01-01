@@ -9,7 +9,11 @@ import { birthsCounts, birthsSeries, compact, ninoSeries } from "../lib/national
 import { fitDescription } from "../lib/meta-description";
 import { getAreasBelowWhiteBritishMajority } from "../lib/ethnic-projections";
 import rawProjections from "../data/live/ethnic-projections.json";
-import { buildAbsoluteUrl, getPublicPlaceAreas, slugifyAreaName, type StructuredDataNode } from "../lib/site";
+import { census2021WhiteBritish } from "../lib/census-national";
+import { ENGLAND_AND_WALES, NO_RANGE_FOR_TOTAL, NO_TEST_REACHES, SHARE_TOTALS, allWhite, nationalShareRows, nationalShareWords } from "../lib/national-share";
+import { stoppedNotes } from "../lib/stopped-years";
+import { figureHeading, projectedYears, totalRecord, ukReleaseOn, yearLabel } from "../lib/uk-projections";
+import { buildAbsoluteUrl, getPublicPlaceAreas, slugifyAreaName, UK_PROJECTION_PAGE_PATHS, type StructuredDataNode } from "../lib/site";
 import ninoHistorical from "../data/live/nino-historical.json";
 import { DWP_NINO_BULLETIN_DECEMBER, DWP_NINO_METHODOLOGY, ninoTotalsText } from "../lib/nino-caveat";
 import birthsHistory from "../data/live/births-history-national.json";
@@ -35,14 +39,31 @@ const areas = getPublicPlaceAreas();
 // count leaves out every area that was already below 50% at the 2021 Census,
 // which is 33 of them and includes Birmingham, Leicester, Luton and Slough.
 const shifts2051 = getAreasBelowWhiteBritishMajority(2051);
-const shifts2061 = getAreasBelowWhiteBritishMajority(2061);
+const lastYear = Number(projectedYears().at(-1));
+const shiftsLast = getAreasBelowWhiteBritishMajority(lastYear);
+
+// The White British share of England and Wales on both figures, read from the totals in
+// uk-projections.json (src/lib/national-share.ts). Nothing here while the switch is off.
+const ukRelease = ukReleaseOn();
+const shareRows = nationalShareRows("projected");
+const shareTotals = !ukRelease ? [] : SHARE_TOTALS.map((code) => {
+  const codes = areas.map((a) => a.areaCode).filter((c) => code === ENGLAND_AND_WALES || c[0] === code[0]);
+  const now = { whiteBritish: census2021WhiteBritish(codes)!.pct, allWhite: census2021WhiteBritish(codes, ["white_british", "white_other"])!.pct };
+  const rows = nationalShareRows("projected", undefined, code);
+  return { code, name: totalRecord(code)!.name, now, rows, words: nationalShareWords(rows, "projected", now, undefined, code) };
+});
+const shareWords = shareTotals[0]?.words ?? null;
+const nationNames: Record<string, string> = { "united-kingdom": "the United Kingdom", "great-britain": "Great Britain", "northern-ireland": "Northern Ireland", scotland: "Scotland" };
+const nationPages = UK_PROJECTION_PAGE_PATHS.map((path) => ({ path, name: nationNames[path.split("/")[2]] }));
 
 // The "Muslim majority by 2051" card was removed in December 2026: the religion
 // series it counted is not part of the ethnic model (tests/no-birthplace-religion-projection.test.ts).
 
 const areasByName = [...areas]
-  .filter((a) => a.wbiPct2021 != null && a.wbiPct2041 != null)
+  .filter((a) => a.wbiPct2021 != null)
   .sort((a, b) => a.areaName.localeCompare(b.areaName));
+// A council whose published 2041 figure is stopped stays in the table, with the reason under it.
+const stopped2041 = stoppedNotes("2041", areasByName.map((a) => a.areaCode));
 
 // --- NINo national arc 2002-2025 ---
 const nh = ninoHistorical as any;
@@ -115,7 +136,7 @@ const structuredData: StructuredDataNode[] = [
 >
   <Breadcrumbs items={[{ label: "National" }]} />
   <h1>National demographic outlook</h1>
-  <p class="desc">Projections for England and Wales from Census 2021 to 2061. Anchored to two national time series that do not share the same footprint: {ninoYears.length} years of UK-wide National Insurance number (NINo) registrations from overseas, and {bhYears.length} years of England and Wales births by mother's country of birth. Every section heading below carries the geography its source actually covers.</p>
+  <p class="desc">Projections for England and Wales from Census 2021 to {lastYear}{shareWords?.further && `, and to ${shareWords.further.year} for three national shares`}. Anchored to two national time series that do not share the same footprint: {ninoYears.length} years of UK-wide National Insurance number (NINo) registrations from overseas, and {bhYears.length} years of England and Wales births by mother's country of birth. Every section heading below carries the geography its source actually covers.</p>
 
   <DataFreshness updated={projData.lastUpdated ?? "2026-04-14"} source="Census 2021, ONS SNPP, DWP NINo, ONS births by parents' COB" sourceUrl="https://www.ons.gov.uk/census" />
 
@@ -136,11 +157,56 @@ const structuredData: StructuredDataNode[] = [
       accent="var(--coral)"
     />
     <StatCard
-      value={shifts2061.count.toString()}
-      label={`WBI under 50% by 2061, of ${shifts2061.covered} projected`}
+      value={shiftsLast.count.toString()}
+      label={`WBI under 50% by ${lastYear}, of ${shiftsLast.covered} projected`}
       accent="var(--accent-3)"
     />
   </section>
+
+  {shareWords && (
+    <section class="chart-section national-share" id="white-british-share">
+      <h2>White British share, Census 2021 and projected <span class="scope-tag">England and Wales</span></h2>
+      {shareTotals.map((t) => (
+        <div class="national-share-total" id={`white-british-share-${slugifyAreaName(t.name)}`} data-share-total={t.code}>
+          <h3>{t.name}</h3>
+          <p class="national-share-lead" data-share-crossing>{t.words.crossing}</p>
+          <div class="national-share-scroll" tabindex="0" role="region" aria-label={`${t.name}: White British and all White groups by projected year`}>
+            <table>
+              <caption>{t.name}: share of the population by projected year, per cent. At the 2021 Census White British was {t.now.whiteBritish.toFixed(1)}% and all White groups together {t.now.allWhite.toFixed(1)}%.</caption>
+              <thead>
+                <tr><th scope="col">Group</th><th scope="colgroup" colspan="2">White British</th><th scope="colgroup" colspan="2">All White groups</th></tr>
+                <tr><th scope="col">Year</th>{[0, 1].map(() => <><th scope="col">{figureHeading("published")}</th><th scope="col">{figureHeading("second")}</th></>)}</tr>
+              </thead>
+              <tbody>
+                {t.rows.map((r) => <tr data-year={r.year}><th scope="row">{r.year} <small>{r.label}</small></th><td>{r.published.share.toFixed(1)}%</td><td>{r.second.share.toFixed(1)}%</td><td>{allWhite(r.published).toFixed(1)}%</td><td>{allWhite(r.second).toFixed(1)}%</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+          <p class="section-note" data-share-all-white>{t.words.allWhite}</p>
+          <p class="section-note" data-share-coverage>{t.words.coverage}</p>
+        </div>
+      ))}
+      {shareWords.further && <p class="section-note" data-share-further><strong>{shareWords.further.year}, {shareWords.further.label.toLowerCase()}.</strong> {shareWords.further.words} It is given for these three totals only. Every council ends at {lastYear}.</p>}
+      <p class="section-note">The model gives every tenth year, so a crossing is stated as a decade. {NO_TEST_REACHES} That holds for every year after {shareRows[0].year}.</p>
+      <p class="section-note">{shareWords.weighting} {NO_RANGE_FOR_TOTAL}</p>
+      <p class="section-note">Projections of a whole nation by ethnic group: {nationPages.map((p, i) => <>{i > 0 && ", "}<a href={p.path}>{p.name}</a></>)}. White British is not given for the United Kingdom, Great Britain or Northern Ireland, because Northern Ireland's census counts White as one group.</p>
+      <p class="section-note">Source: Census 2021 (ONS, table TS021) and UK Demographics model {projData.modelVersion}, held to ONS and Welsh Government population projections.</p>
+      <style is:inline>
+        .national-share-scroll { overflow-x: auto; max-width: 720px; }
+        .national-share table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .national-share caption { text-align: left; color: var(--muted); font-size: 0.82rem; padding-bottom: 0.5rem; }
+        .national-share th, .national-share td { text-align: right; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--border); vertical-align: bottom; }
+        .national-share th:first-child { text-align: left; }
+        .national-share-total + .national-share-total { margin-top: 1.75rem; }
+        .national-share h3 { margin: 1rem 0 0.35rem; }
+        .national-share-lead { max-width: 46rem; margin: 0 0 0.75rem; }
+        .national-share thead th[colspan] { text-align: center; }
+        @media (max-width: 480px) { .national-share th, .national-share td { padding: 0.5rem 0.25rem; } .national-share thead th { font-size: 0.75rem; } }
+        .national-share thead th { font-size: 0.78rem; font-weight: 600; color: var(--muted); letter-spacing: 0; text-transform: none; }
+        .national-share small { display: block; font-weight: 400; color: var(--muted); }
+      </style>
+    </section>
+  )}
 
   {bhYears.length > 1 && bhLatestPct != null && bhFirstPct != null && (
     <section class="bh-headline">
@@ -229,11 +295,11 @@ const structuredData: StructuredDataNode[] = [
         <a href={`/places/${slugifyAreaName(a.areaName)}/`} class="area-row">
           <span class="name">{a.areaName}</span>
           <span class="val">{a.wbiPct2021?.toFixed(1)}%</span>
-          <span class="val proj">{a.wbiPct2041?.toFixed(1)}%</span>
-          <span class="val change">{((a.wbiPct2041 ?? 0) - (a.wbiPct2021 ?? 0)).toFixed(1)}pp</span>
+          <span class="val proj">{a.wbiPct2041 != null ? `${a.wbiPct2041.toFixed(1)}%` : "n/a"}</span>
+          <span class="val change">{a.wbiPct2041 != null ? `${(a.wbiPct2041 - a.wbiPct2021!).toFixed(1)}pp` : "n/a"}</span>
         </a>
       ))}
-    </div>
+    </div>{stopped2041.map((n) => <p class="section-note">{n}</p>)}{ukRelease && <p class="section-note">WBI and the 2041 column are the published figure for White British. 2041 is labelled {yearLabel("2041").toLowerCase()}: the tested step taken twice.</p>}
   </section>
 </BaseLayout>
 

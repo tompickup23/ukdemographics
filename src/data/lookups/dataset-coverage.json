@@ -265,6 +265,16 @@
    "level": "none",
    "extent": null
   },
+  "ni-census-ethnic-group": {
+   "level": "council",
+   "extent": "K02000001",
+   "councils": "partial",
+   "count": 11,
+   "completeWithin": [
+    "N92000002"
+   ],
+   "note": "Northern Ireland's 11 local government districts and NISRA's own Northern Ireland row: Census 2021 usual residents in NISRA's 13 ethnic group categories (tables C21005LGD and C21005NI). Not the England and Wales groups, and never added to them. For Northern Ireland use NISRA's row, not the sum of the districts, which differs from it by a few people in six categories."
+  },
   "ni-pcon-dataset": {
    "level": "constituency",
    "extent": "N92000002",
@@ -446,6 +456,16 @@
    "count": 142,
    "note": "Upper-tier councils in England with a School Census comparison, and the councils whose 2021 base is fitted rather than observed."
   },
+  "scotland-census-ethnic-group": {
+   "level": "council",
+   "extent": "K03000001",
+   "councils": "partial",
+   "count": 32,
+   "completeWithin": [
+    "S92000003"
+   ],
+   "note": "Scotland's 32 council areas: Census 2022 usual residents in National Records of Scotland's 21 ethnic group categories and five section totals (table UV201a). Not the England and Wales groups or NISRA's, and never added to them. The table has no row for Scotland: its scotland entry is the 32 councils added together. NRS adjusts cells at random, so the categories differ from the printed totals by a few people."
+  },
   "send-dashboard": {
    "level": "upper-tier",
    "extent": "E92000001",
@@ -503,6 +523,40 @@
   "work-visas-by-occupation": {
    "level": "none",
    "extent": null
+  },
+  "projections-second": {
+   "level": "council-and-nation",
+   "extent": "K02000001",
+   "councils": "partial",
+   "count": 350,
+   "completeWithin": [
+    "K03000001"
+   ],
+   "oneArea": [
+    "N92000002"
+   ],
+   "note": "The second projected figure of the UK release, for every council of England, Wales and Scotland and for Northern Ireland as one area. Empty while the file says awaiting."
+  },
+  "uk-projections": {
+   "level": "council-and-nation",
+   "extent": "K02000001",
+   "councils": "partial",
+   "count": 32,
+   "completeWithin": [
+    "S92000003"
+   ],
+   "oneArea": [
+    "N92000002"
+   ],
+   "totals": [
+    "K04000001",
+    "E92000001",
+    "W92000004",
+    "S92000003",
+    "K03000001",
+    "K02000001"
+   ],
+   "note": "The published projected figure for the councils of Scotland and for Northern Ireland as one area, and the totals of every nation and union. The councils of England and Wales are in ethnic-projections.json. Empty while the file says awaiting."
   }
  }
 }

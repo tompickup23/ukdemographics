@@ -16,14 +16,19 @@ interface EthnicSnapshot {
     other: number;
   };
   isProjection: boolean;
+  /** Which of the two figures a projected bar shows, once the UK release is on, and what its year is labelled. */
+  figure?: "published" | "second";
+  basis?: string;
 }
 
 interface Props {
   timeline: EthnicSnapshot[];
   areaName: string;
+  /** Set with a second figure: the heading of each, and the years the published one is not shown. */
+  figures?: { published: string; second: string; notShown: string };
 }
 
-const { timeline, areaName } = Astro.props;
+const { timeline, areaName, figures } = Astro.props;
 // The caption names the last year drawn: the bars stop at each council's own horizon.
 const lastProjected = timeline.filter((t) => t.isProjection).map((t) => t.year).pop();
 
@@ -39,6 +44,8 @@ const barData = timeline.map(snap => {
   return {
     year: snap.year,
     isProjection: snap.isProjection,
+    figure: snap.figure,
+    basis: snap.basis,
     segments: groupKeys.map(k => ({
       key: k,
       label: groupLabels[k],
@@ -49,14 +56,24 @@ const barData = timeline.map(snap => {
   };
 });
 
+// One run of bars; with two figures, the censuses and then each figure under its heading.
+const runs = figures
+  ? [
+      { head: null, note: "", bars: barData.filter((b) => !b.isProjection) },
+      { head: figures.published, note: figures.notShown, bars: barData.filter((b) => b.figure === "published") },
+      { head: figures.second, note: "", bars: barData.filter((b) => b.figure === "second") }
+    ]
+  : [{ head: null, note: "", bars: barData }];
+const FIGURE_WORDS = { published: "same rate", second: "same number" } as const;
+
 // Whether any value is left out of the bars, so the sentence under them says so only when true.
 const leftOut = timeline.some((snap) => groupKeys.some((k) => !(snap.groups[k] > 1)));
 const pct = (v: number | undefined) => (typeof v === "number" ? `${v.toFixed(1)}%` : "");
-const yearsSpoken = timeline.map((t) => t.year).join(", ");
+const yearsSpoken = [...new Set(timeline.map((t) => t.year))].join(", ");
 // The accessible name says what the bars show; the table under them gives every value.
 const ariaLabel =
   `Stacked bar chart of the ethnic composition of ${areaName}, in percentages, one bar for each of ${yearsSpoken}` +
-  (lastProjected ? `, Census 2011 and 2021 observed and later years projected` : "") +
+  (lastProjected ? `, Census 2011 and 2021 observed and later years projected${figures ? ", with a bar for each of two projected figures" : ""}` : "") +
   `. Every value is in the table below the chart.`;
 ---
 
@@ -67,11 +84,11 @@ const ariaLabel =
   </div>
 
   <div class="eth-bars" role="img" aria-label={ariaLabel}>
-    {barData.map(bar => (
-      <div class={`eth-bar-row ${bar.isProjection ? "eth-projected" : ""}`}>
-        <span class="eth-year">
+    {runs.map((run) => <>{run.head && <p style="margin: 0.6rem 0 0; font-size: 0.82rem; font-weight: 600;">{run.head}</p>}{run.note && <p style="margin: 0; font-size: 0.78rem; color: var(--muted);">{run.note}</p>}{run.bars.map(bar => (
+      <div class={`eth-bar-row ${bar.isProjection ? "eth-projected" : ""}`} style={figures ? "grid-template-columns: 5rem 1fr;" : undefined}>
+        <span class="eth-year" style={figures ? "flex-direction: column; align-items: flex-start; gap: 0;" : undefined}>
           {bar.year}
-          {bar.isProjection && <span class="eth-proj-badge">proj</span>}
+          {bar.isProjection && (bar.basis ? <span style="font-size: 0.75rem; font-weight: 400; color: var(--muted);">{bar.basis}</span> : <span class="eth-proj-badge">proj</span>)}
         </span>
         <div class="eth-bar-track">
           {bar.segments.map(seg => (
@@ -87,7 +104,7 @@ const ariaLabel =
           ))}
         </div>
       </div>
-    ))}
+    ))}</>)}
   </div>
 
   {leftOut && (
@@ -112,7 +129,7 @@ const ariaLabel =
           <tr>
             <th scope="col">Group</th>
             {timeline.map((t) => (
-              <th scope="col">{t.year}{t.isProjection ? <span class="eth-modelled"> projected</span> : null}</th>
+              <th scope="col">{t.year}{t.isProjection ? <span class="eth-modelled"> projected{t.figure ? `, ${FIGURE_WORDS[t.figure]}` : ""}</span> : null}</th>
             ))}
           </tr>
         </thead>

@@ -13,6 +13,10 @@ import rawProjections from "../data/live/ethnic-projections.json";
 import validation from "../data/live/out-of-sample-validation.json";
 import { COUNTY_COUNT, formatPconCount, formatPlaceCount } from "../lib/coverage";
 import { CITATIONS, citationDay } from "../lib/citations";
+import { formatProjectedCouncilCount, ukReleaseOn } from "../lib/uk-projections";
+
+// From the UK release (docs/model/UK_RELEASE_CONTRACT.md) projections cover the whole UK, with two figures.
+const uk = ukReleaseOn();
 
 const modelVersion = `v${String((rawProjections as { modelVersion: string }).modelVersion).split("-")[0]}`;
 const wb = validation.summary.white_british;
@@ -44,10 +48,11 @@ const ISSUES_URL = "https://github.com/tompickup23/ukdemographics/issues";
         Each local authority profile brings together official statistics that are
         otherwise spread across several departments. The site also publishes {COUNTY_COUNT} county
         council area profiles, a page for each English region and Wales, and pages
-        for {formatPconCount("constituencies")}.
+        for {formatPconCount("constituencies")}.{uk && <>{" "}Scotland and Northern Ireland have shorter council pages.
+        Projections by ethnic group cover {formatProjectedCouncilCount("councils in Great Britain")}, and Northern Ireland as one area.</>}
       </p>
       <ul>
-        <li><strong>Office for National Statistics:</strong> Census 2021 tables TS021 (ethnic group), TS029 (English proficiency), RM134 (tenure by ethnic group) and RM043 (health by ethnic group), Census 2011 table KS201EW, and the mid year population estimates (MYE4).</li>
+        <li><strong>Office for National Statistics:</strong> Census 2021 tables TS021 (ethnic group), TS029 (English proficiency), RM134 (tenure by ethnic group) and RM043 (health by ethnic group), Census 2011 table KS201EW, and the mid year population estimates (MYE4).{uk && " For every projection, the 2024-based national population projections."}</li>
         <li><strong>Department for Work and Pensions:</strong> National Insurance number registrations by nationality and Personal Independence Payment claimants, both from Stat-Xplore.</li>
         <li><strong>Department for Education:</strong> the School Census, for pupil ethnicity and first language.</li>
       </ul>
@@ -62,7 +67,7 @@ const ISSUES_URL = "https://github.com/tompickup23/ukdemographics/issues";
         Figures for future years are modelled, not observed, and the pages label them
         as projections. They come from a Hamilton-Perry cohort change model, currently
         {modelVersion}, which carries each age, sex and ethnic group forward from the
-        2011 and 2021 Censuses.
+        {uk ? "2011 and 2021 Censuses, and in Scotland the 2011 and 2022 Censuses. Each year has up to two figures: one if each group keeps growing at the same rate, and one if it keeps adding the same number of people. They are not a highest and a lowest, and the outcome can fall outside both." : "2011 and 2021 Censuses."}
       </p>
       <p>
         The model is scored before publication. Fitted on the 2001 and 2011 Censuses
@@ -70,7 +75,7 @@ const ISSUES_URL = "https://github.com/tompickup23/ukdemographics/issues";
         share by {mae} percentage points on average across {scored} local authorities,
         with a bias of {bias} points, and by {londonMae} points in the {londonN} London
         boroughs. That test held each council to its actual 2021 population, so it is a
-        best case. The <a href="/methodology/">methodology page</a> sets
+        best case. {uk && "Scotland and Northern Ireland were each tested once, and neither has a range. "}The <a href="/methodology/">methodology page</a> sets
         out the test, the settings it chose and what it does not establish.
       </p>
     </section>

@@ -1,5 +1,6 @@
 import rawProjections from "../data/live/ethnic-projections.json";
 import { plausibleThrough } from "./projection-plausibility";
+import type { GroupKey, ProjectionYear, StopReason, YearBasis } from "./uk-projection-types";
 
 export interface EthnicGroup {
   white_british: number;
@@ -52,6 +53,10 @@ export interface AreaEthnicProjection {
   current: EthnicSnapshot;
   annualChangePp: EthnicGroup;
   projections: Record<string, EthnicGroup>;
+  /** Projected years that may not be shown. The shares stay in the file: read a year through projection-horizon.ts. */
+  withheldYears?: number[];
+  /** Where a year is withheld. reasons is written from release 8.2. */
+  withheldBecause?: { firstYear: number; groups: GroupKey[]; reasons?: StopReason[] };
   thresholds: EthnicThreshold[];
   headlineStat: { value: string; trend: string } | null;
   // v6 additions
@@ -91,6 +96,8 @@ interface EthnicProjectionsData {
   source: string;
   methodology: string;
   lastUpdated: string;
+  /** How each projected year is described. Written from release 8.2. */
+  yearBasis?: Record<ProjectionYear, YearBasis>;
   areas: Record<string, AreaEthnicProjection>;
 }
 

@@ -44,13 +44,13 @@ export function census2011WhiteBritish(): CensusShare | null {
   return { pct: (t.groups.white_british / t.total) * 100, areas: t.areas, residents: t.total, table: "KS201EW" };
 }
 
-/** Census 2021 White British share, summed from the given areas' Census counts. */
-export function census2021WhiteBritish(areaCodes: Iterable<string>): CensusShare | null {
+/** Census 2021 White British share, summed from the given areas' Census counts. `groups` adds others to it: every White group, say. */
+export function census2021WhiteBritish(areaCodes: Iterable<string>, groups: readonly string[] = ["white_british"]): CensusShare | null {
   let wb = 0, total = 0, areas = 0;
   for (const code of areaCodes) {
     const c = projections.areas[code]?.current;
     if (c?.year !== 2021 || !c.groups_absolute || !(c.total_population && c.total_population > 0)) continue;
-    wb += c.groups_absolute.white_british ?? 0;
+    for (const g of groups) wb += c.groups_absolute[g] ?? 0;
     total += c.total_population;
     areas++;
   }

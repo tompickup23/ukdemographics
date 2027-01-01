@@ -37,7 +37,7 @@ test.describe("place CSV 2061 central share", () => {
       await page.goto(`/places/${slug}/`);
       const table = page.locator("#ethnic-composition .projection-chart").first().locator("table");
       const groups = (await table.locator("thead th").allTextContents()).slice(1).map((t) => t.trim());
-      const row = table.locator("tbody tr").filter({ has: page.locator("th", { hasText: /^\s*2061 modelled\s*$/ }) });
+      const row = table.locator("tbody tr").filter({ has: page.locator("th", { hasText: /^\s*2061 modelled(?:, same rate)?\s*$/ }) });
       await expect(row).toHaveCount(1);
       const shown = (await row.locator("td").allTextContents()).map((t) => t.trim());
       expect(groups.length).toBeGreaterThan(3);
@@ -53,6 +53,6 @@ test.describe("place CSV 2061 central share", () => {
     expect(await projectedRows(request, WITHHELD, 2061)).toEqual([]);
     expect((await projectedRows(request, WITHHELD, 2051)).length).toBe(6);
     await page.goto(`/places/${WITHHELD}/`);
-    await expect(page.locator("#ethnic-composition tbody th", { hasText: "2061" })).toHaveCount(0);
+    await expect(page.locator("#ethnic-composition tbody th", { hasText: /^\s*2061(?!.*same number)/ })).toHaveCount(0);
   });
 });

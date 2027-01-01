@@ -47,7 +47,7 @@ export const PLACE_COUNT = Object.keys(
   (rawProjections as unknown as { areas: Record<string, unknown> }).areas
 ).length;
 
-/** The Scottish and Northern Irish councils with a short page (population and age only), from age-pyramids-uk.json. */
+/** The Scottish and Northern Irish councils with a short page (population, age and the nation's census ethnic group count), from age-pyramids-uk.json. */
 export const UK_ONLY_COUNCIL_COUNT = Object.keys((rawUk as unknown as { areas: Record<string, unknown> }).areas).length;
 
 /**
@@ -85,9 +85,12 @@ export function formatObservedCouncilCount(noun = "councils"): string {
  * The menu line under "Places": the full profiles for England and Wales and the
  * shorter population and age pages for Scotland and Northern Ireland, kept apart so
  * the 43 are not read as full profiles. One line in the desktop menu at 1280 px
- * (tests/menu-desktop-layout.spec.ts) and short enough for the mobile menu.
+ * (tests/menu-desktop-layout.spec.ts) and short enough for the mobile menu. `released`
+ * is ukReleaseOn(), passed in: this module may not read the UK projection files, because
+ * every page that imports it would take their date (src/lib/static-page-sources.ts).
  */
-export function formatPlacesMenuLine(): string {
+export function formatPlacesMenuLine(released = false): string {
+  if (released) return `${PLACE_COUNT} full profiles; ${UK_ONLY_COUNCIL_COUNT} shorter, Scotland and NI`;
   return `${PLACE_COUNT} full profiles; ${UK_ONLY_COUNCIL_COUNT} in Scotland and NI: population, age`;
 }
 

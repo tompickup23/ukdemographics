@@ -19,7 +19,8 @@ test("the built page is the v8.1 page, with no simulation band", async ({}, test
   const file = resolve("dist/methodology/index.html");
   expect(existsSync(file)).toBe(true);
   const html = readFileSync(file, "utf8");
-  expect(html).toContain("Model v8.1");
+  // The page names the version the published file carries: v8.1, then v8.2 from the UK release.
+  expect(html).toMatch(/Model v8\.\d+/);
   expect(html).toContain('id="correction"');
   expect(html).not.toContain("Out-of-sample forecast error, Census 2021 target, 285 areas");
 });
@@ -44,7 +45,7 @@ test.describe("methodology, model v8.1", () => {
     const text = await page.locator("main").innerText();
     expect(text).not.toContain(STALE);
     expect(text).not.toContain("Monte Carlo simulations with stochastic perturbation");
-    expect(text).toContain("Model v8.1 covers all");
+    expect(text).toMatch(/Model v8\.\d+ covers (all|the whole UK)/);
   });
 
   test("never states a level for London", async ({ page }) => {

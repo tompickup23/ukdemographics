@@ -14,14 +14,20 @@
 //    are left out of rules 1 to 3.
 // 4. The publish-date token (src/lib/v81-publish.ts) reaches a built page unfilled.
 //
+// 5. The UK release (docs/model/UK_RELEASE_CONTRACT.md, section 6.2): nine rules on ranges,
+//    totals, stopped figures, labels and notes, in uk-projection-rules.mjs. Eight of them are
+//    off while src/data/live/uk-projections.json is absent or says "awaiting".
+//
 // Levels are read in clauses (text between . ; : ! ?), so a sentence that gives the
 // 2031 level and then says 2041 has none passes, and one that ties a level to 2041 fails.
 import fs from 'node:fs';
 import path from 'node:path';
 import { visibleText } from './published-spacing.mjs';
+import { csvProblems, leftovers, pageProblems, slugOf, ukContext } from './uk-projection-rules.mjs';
 
 const DIST = path.resolve(process.argv[2] ?? 'dist');
-const PROJECTIONS = path.resolve('src/data/live/ethnic-projections.json');
+const LIVE = path.resolve(process.argv[3] ?? 'src/data/live');
+const PROJECTIONS = path.join(LIVE, 'ethnic-projections.json');
 const TOKEN = '{{v81-publish-date}}';
 
 if (!fs.existsSync(DIST)) {
@@ -30,7 +36,13 @@ if (!fs.existsSync(DIST)) {
 }
 
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-const areas = JSON.parse(fs.readFileSync(PROJECTIONS, 'utf8')).areas;
+const site = JSON.parse(fs.readFileSync(PROJECTIONS, 'utf8'));
+const areas = site.areas;
+const optional = (f) => (fs.existsSync(path.join(LIVE, f)) ? JSON.parse(fs.readFileSync(path.join(LIVE, f), 'utf8')) : null);
+const UK = ukContext({ site, second: optional('projections-second.json'), uk: optional('uk-projections.json') });
+// The 32 council areas and 11 districts: no range or level on their pages or CSVs.
+const REGISTRY = JSON.parse(fs.readFileSync(path.resolve('src/data/lookups/area-registry.json'), 'utf8')).councils;
+const NO_RANGE = new Set(Object.values(REGISTRY).filter((c) => /^[SN]/.test(c.code)).map((c) => slugOf(c.name)));
 const LONDON = new Set(Object.entries(areas).filter(([code]) => code.startsWith('E09')).map(([, a]) => slug(a.areaName)));
 if (LONDON.size !== 33) {
   console.error(`published-projection-levels: expected 33 London boroughs, found ${LONDON.size}`);
@@ -76,6 +88,7 @@ for (const file of files) {
   if (file.endsWith('.html')) {
     pages++;
     const html = fs.readFileSync(file, 'utf8');
+    for (const [rule, text] of [...leftovers(html), ...pageProblems(rel, html, UK, NO_RANGE)]) fail(file, rule, text);
     if (html.includes(TOKEN)) fail(file, 'publish-date token not filled', TOKEN);
     const text = visibleText(withoutObserved(html));
     const placeSlug = /^places\/([^/]+)\/index\.html$/.exec(rel)?.[1];
@@ -92,7 +105,9 @@ for (const file of files) {
     }
   } else if (file.endsWith('.csv')) {
     csvs++;
-    const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+    const csv = fs.readFileSync(file, 'utf8');
+    for (const [rule, text] of [...leftovers(csv), ...csvProblems(rel, csv, UK, NO_RANGE)]) fail(file, rule, text);
+    const lines = csv.split(/\r?\n/);
     const head = lines[0].split(',');
     const yearAt = head.indexOf('year');
     const londonFile = /^data\/places\/([^/]+)\.csv$/.exec(rel)?.[1];
@@ -107,6 +122,7 @@ for (const file of files) {
     if (rel !== 'data/life-expectancy-by-council.csv' && SIMULATION.test(lines.join('\n'))) fail(file, 'simulation band or Monte Carlo in a CSV', 'csv');
   } else if (/\.(xml|txt|json)$/.test(file)) {
     const body = fs.readFileSync(file, 'utf8');
+    for (const [rule, text] of leftovers(body)) fail(file, rule, text);
     if (body.includes(TOKEN)) fail(file, 'publish-date token not filled', TOKEN);
   }
 }
@@ -116,4 +132,4 @@ if (failures.length) {
   for (const f of failures.slice(0, 50)) console.error(`  ${f}`);
   process.exit(1);
 }
-console.log(`published-projection-levels: ${pages} pages and ${csvs} CSVs checked; no London or 2041 level, no simulation band, publish date filled`);
+console.log(`published-projection-levels: ${pages} pages and ${csvs} CSVs checked; no London or 2041 level, no simulation band, publish date filled; ${UK ? 'UK release rules applied' : 'UK release rules off (awaiting)'}`);

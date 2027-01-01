@@ -1,0 +1,338 @@
+{
+ "about": "Census 2021, usual residents by ethnic group, Northern Ireland and its 11 local government districts, as NISRA published them. Built by scripts/build/build-ni-census-ethnic-group.mjs. cells are the positions of each figure in the table's value array.",
+ "publisher": "Northern Ireland Statistics and Research Agency",
+ "title": "Census 2021",
+ "censusDay": "2021-03-21",
+ "sources": {
+  "districts": {
+   "table": "C21005LGD",
+   "label": "Ethnic group",
+   "updated": "2024-10-08",
+   "landing": "https://data.nisra.gov.uk/table/C21005LGD",
+   "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21005LGD/JSON-stat/2.0/en",
+   "fileName": "C21005LGD.json",
+   "fileSha256": "543d417f12ee270de25d0bcf433f5b9c86b9d762f730e1a7902ae574e96c7bf8",
+   "read": "2026-12-31"
+  },
+  "northernIreland": {
+   "table": "C21005NI",
+   "label": "Ethnic group",
+   "updated": "2024-10-08",
+   "landing": "https://data.nisra.gov.uk/table/C21005NI",
+   "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21005NI/JSON-stat/2.0/en",
+   "fileName": "C21005NI.json",
+   "fileSha256": "f82133cd204a32479d08568b5081a7dbed52ec6d6e4114d7b88507fa17272b6e",
+   "read": "2026-12-31"
+  },
+  "districtTotals": {
+   "table": "C21001LGD",
+   "label": "Usual resident population",
+   "updated": "2024-05-24",
+   "landing": "https://data.nisra.gov.uk/table/C21001LGD",
+   "sourceUrl": "https://ws-data.nisra.gov.uk/public/api.restful/PxStat.Data.Cube_API.ReadDataset/C21001LGD/JSON-stat/2.0/en",
+   "fileName": "C21001LGD.json",
+   "fileSha256": "5e202baa4b9f0772816744bd46a95306534ee5c3c09ed41a1a721078e78a1bda",
+   "read": "2026-12-31"
+  }
+ },
+ "definition": "A person's ethnic group as stated in the census. The ethnic groups reported are those for which there was a tick-box on the census questionnaire, plus any ethnic group with more counts than the smallest tick-box.",
+ "disclosure": {
+  "pageTitle": "Census 2021 frequently asked questions",
+  "url": "https://datavis.nisra.gov.uk/census/census-2021-frequently-asked-questions.html",
+  "read": "2026-12-31",
+  "fileSha256": "ed24791ab8bd99c901251ace1716c86b0884ae1ee3f2ea870b5e54722b423d1b",
+  "quote": "Census information released by NISRA is subjected to disclosure control. This process adds ‘noise’ to the data to protect against the disclosure of information on individuals"
+ },
+ "categories": [
+  {
+   "id": "1",
+   "label": "White"
+  },
+  {
+   "id": "2",
+   "label": "Irish Traveller"
+  },
+  {
+   "id": "3",
+   "label": "Roma"
+  },
+  {
+   "id": "4",
+   "label": "Indian"
+  },
+  {
+   "id": "5",
+   "label": "Chinese"
+  },
+  {
+   "id": "6",
+   "label": "Filipino"
+  },
+  {
+   "id": "7",
+   "label": "Pakistani"
+  },
+  {
+   "id": "8",
+   "label": "Arab"
+  },
+  {
+   "id": "9",
+   "label": "Other Asian"
+  },
+  {
+   "id": "10",
+   "label": "Black African"
+  },
+  {
+   "id": "11",
+   "label": "Black Other"
+  },
+  {
+   "id": "12",
+   "label": "Mixed"
+  },
+  {
+   "id": "13",
+   "label": "Other ethnicities"
+  }
+ ],
+ "northernIreland": {
+  "code": "N92000002",
+  "name": "Northern Ireland",
+  "counts": [1837575, 2610, 1529, 9879, 9495, 4449, 1599, 1817, 5241, 8068, 2963, 14382, 3568],
+  "cells": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+  "sumOfCategories": 1903175
+ },
+ "areas": {
+  "N09000001": {
+   "name": "Antrim and Newtownabbey",
+   "counts": [140880, 65, 10, 1340, 622, 386, 167, 107, 270, 430, 119, 1049, 219],
+   "cells": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+   "sumOfCategories": 145664,
+   "publishedTotal": 145661,
+   "publishedTotalCell": 0,
+   "difference": 3
+  },
+  "N09000002": {
+   "name": "Armagh City, Banbridge and Craigavon",
+   "counts": [211429, 534, 205, 617, 683, 406, 278, 116, 581, 1132, 519, 1652, 506],
+   "cells": [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25],
+   "sumOfCategories": 218658,
+   "publishedTotal": 218656,
+   "publishedTotalCell": 1,
+   "difference": 2
+  },
+  "N09000003": {
+   "name": "Belfast",
+   "counts": [321053, 299, 314, 4361, 4738, 1637, 492, 1014, 1680, 4127, 513, 4159, 1032],
+   "cells": [26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38],
+   "sumOfCategories": 345419,
+   "publishedTotal": 345418,
+   "publishedTotalCell": 2,
+   "difference": 1
+  },
+  "N09000004": {
+   "name": "Causeway Coast and Glens",
+   "counts": [139696, 42, 15, 208, 313, 139, 41, 44, 148, 176, 53, 721, 150],
+   "cells": [39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51],
+   "sumOfCategories": 141746,
+   "publishedTotal": 141746,
+   "publishedTotalCell": 3,
+   "difference": 0
+  },
+  "N09000005": {
+   "name": "Derry City and Strabane",
+   "counts": [147349, 218, 13, 818, 350, 225, 103, 88, 174, 208, 89, 933, 189],
+   "cells": [52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64],
+   "sumOfCategories": 150757,
+   "publishedTotal": 150756,
+   "publishedTotalCell": 4,
+   "difference": 1
+  },
+  "N09000006": {
+   "name": "Fermanagh and Omagh",
+   "counts": [114810, 293, 26, 207, 249, 136, 51, 67, 121, 144, 66, 495, 146],
+   "cells": [65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77],
+   "sumOfCategories": 116811,
+   "publishedTotal": 116812,
+   "publishedTotalCell": 5,
+   "difference": -1
+  },
+  "N09000007": {
+   "name": "Lisburn and Castlereagh",
+   "counts": [143240, 109, 17, 1267, 967, 734, 193, 152, 352, 408, 150, 1292, 225],
+   "cells": [78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90],
+   "sumOfCategories": 149106,
+   "publishedTotal": 149106,
+   "publishedTotalCell": 6,
+   "difference": 0
+  },
+  "N09000008": {
+   "name": "Mid and East Antrim",
+   "counts": [135902, 133, 747, 176, 398, 211, 92, 16, 152, 225, 55, 691, 194],
+   "cells": [91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103],
+   "sumOfCategories": 138992,
+   "publishedTotal": 138994,
+   "publishedTotalCell": 7,
+   "difference": -2
+  },
+  "N09000009": {
+   "name": "Mid Ulster",
+   "counts": [144294, 550, 81, 206, 326, 111, 30, 103, 1132, 709, 1155, 1257, 338],
+   "cells": [104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116],
+   "sumOfCategories": 150292,
+   "publishedTotal": 150293,
+   "publishedTotalCell": 8,
+   "difference": -1
+  },
+  "N09000010": {
+   "name": "Newry, Mourne and Down",
+   "counts": [179030, 342, 82, 293, 349, 158, 62, 82, 166, 201, 109, 897, 303],
+   "cells": [117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129],
+   "sumOfCategories": 182074,
+   "publishedTotal": 182074,
+   "publishedTotalCell": 9,
+   "difference": 0
+  },
+  "N09000011": {
+   "name": "Ards and North Down",
+   "counts": [159892, 24, 19, 388, 500, 308, 87, 28, 468, 309, 135, 1236, 266],
+   "cells": [130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142],
+   "sumOfCategories": 163660,
+   "publishedTotal": 163659,
+   "publishedTotalCell": 10,
+   "difference": 1
+  }
+ },
+ "differences": {
+  "note": "Worked out by UK Demographics. largestFound is the largest difference found in these tables, not a limit NISRA states.",
+  "largestFound": 3,
+  "districtsMinusNorthernIreland": [
+   {
+    "id": "1",
+    "districts": 1837575,
+    "northernIreland": 1837575,
+    "difference": 0
+   },
+   {
+    "id": "2",
+    "districts": 2609,
+    "northernIreland": 2610,
+    "difference": -1
+   },
+   {
+    "id": "3",
+    "districts": 1529,
+    "northernIreland": 1529,
+    "difference": 0
+   },
+   {
+    "id": "4",
+    "districts": 9881,
+    "northernIreland": 9879,
+    "difference": 2
+   },
+   {
+    "id": "5",
+    "districts": 9495,
+    "northernIreland": 9495,
+    "difference": 0
+   },
+   {
+    "id": "6",
+    "districts": 4451,
+    "northernIreland": 4449,
+    "difference": 2
+   },
+   {
+    "id": "7",
+    "districts": 1596,
+    "northernIreland": 1599,
+    "difference": -3
+   },
+   {
+    "id": "8",
+    "districts": 1817,
+    "northernIreland": 1817,
+    "difference": 0
+   },
+   {
+    "id": "9",
+    "districts": 5244,
+    "northernIreland": 5241,
+    "difference": 3
+   },
+   {
+    "id": "10",
+    "districts": 8069,
+    "northernIreland": 8068,
+    "difference": 1
+   },
+   {
+    "id": "11",
+    "districts": 2963,
+    "northernIreland": 2963,
+    "difference": 0
+   },
+   {
+    "id": "12",
+    "districts": 14382,
+    "northernIreland": 14382,
+    "difference": 0
+   },
+   {
+    "id": "13",
+    "districts": 3568,
+    "northernIreland": 3568,
+    "difference": 0
+   }
+  ],
+  "categoriesMinusPublishedTotal": [
+   {
+    "code": "N09000001",
+    "difference": 3
+   },
+   {
+    "code": "N09000002",
+    "difference": 2
+   },
+   {
+    "code": "N09000003",
+    "difference": 1
+   },
+   {
+    "code": "N09000004",
+    "difference": 0
+   },
+   {
+    "code": "N09000005",
+    "difference": 1
+   },
+   {
+    "code": "N09000006",
+    "difference": -1
+   },
+   {
+    "code": "N09000007",
+    "difference": 0
+   },
+   {
+    "code": "N09000008",
+    "difference": -2
+   },
+   {
+    "code": "N09000009",
+    "difference": -1
+   },
+   {
+    "code": "N09000010",
+    "difference": 0
+   },
+   {
+    "code": "N09000011",
+    "difference": 1
+   }
+  ]
+ }
+}

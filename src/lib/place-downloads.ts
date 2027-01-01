@@ -13,16 +13,24 @@
  * group in 2031 and 2041 with its low and high, in two extra columns that only those rows
  * fill, and the central share for 2051 and 2061, as the place page shows them, with those
  * columns empty.
+ *
+ * Once the UK release is on (src/lib/uk-projections.ts) the second figure has rows of its
+ * own, under its own measure name and with no range. Scotland's councils and the nations
+ * have theirs from nation-projections.ts, which also holds the source rows of both. Which years have a row is figureFor()'s answer (projection-horizon.ts).
  */
 import rawProjections from "../data/live/ethnic-projections.json";
 import rawMye from "../data/live/population-estimates.json";
 import rawCensusManifest from "../../data/raw/manifests/census_ethnic_groups.json";
 import { ETHNIC_PALETTE } from "./ethnic-palette";
 import { getAreaDensity } from "./area-density";
-import { slugifyAreaName } from "./site";
-import { RANGE_GROUPS, projectionRanges, statedLevel } from "./projection-ranges";
+import { buildAbsoluteUrl, slugifyAreaName } from "./site";
+import { expectedStratum, projectionRanges, statedLevel, type RangeYear } from "./projection-ranges";
 import { CSV_FLOOR_MARK, lowAtFloor } from "./range-floor";
-import { publishableYears } from "./projection-plausibility";
+import { SECOND_FIGURE_SOURCE_ID } from "./nation-projections";
+import { figureFor } from "./projection-horizon";
+import { GROUP_LABELS } from "./two-figures";
+import type { GroupKey, Role } from "./uk-projection-types";
+import { LIVE_FILES, SIX_GROUPS, projectedYears, ukReleaseOn } from "./uk-projections";
 
 interface CensusSide {
   year: number;
@@ -118,8 +126,11 @@ export const SOURCES: DownloadSource[] = [
 export const COLUMNS = ["area_code", "area_name", "measure", "category", "period", "value", "unit", "source_id", "source_locator"] as const;
 export type DownloadRow = Record<(typeof COLUMNS)[number], string | number>;
 
-/** The projected years a place CSV gives as a central figure only, with no range. */
-export const CENTRAL_ONLY_YEARS = [2051, 2061] as const;
+/** The measure of each figure. The published one keeps the name it has always had. */
+export const PROJECTED_MEASURES: Readonly<Record<Role, string>> = {
+  published: "projected_ethnic_group_share",
+  second: "projected_ethnic_group_share_same_number"
+};
 
 /** The range columns. */
 export const RANGE_COLUMNS = ["low", "high"] as const;
@@ -194,64 +205,47 @@ export function placeRows(code: string): DownloadRow[] {
       push("census_ethnic_group", g.label, `Census ${side.year}`, side.groups_absolute[g.key], "persons", id, loc);
   }
 
-  // The locator names the stratum and the level stated for that year: a figure only
-  // for 2031 outside London, "none" for London and for 2041.
-  const ranges = projectionRanges();
-  const r = ranges.areas[code];
-  if (r) {
-    const label = new Map(ETHNIC_PALETTE.map((g) => [g.key, g.label]));
-    for (const year of ["2031", "2041"] as const) {
-      const stated = statedLevel(ranges.meta, r.stratum, year);
-      const level = stated == null ? "none" : String(stated);
-      const groups = r.years[year];
-      if (!groups) continue;
-      for (const g of RANGE_GROUPS) {
-        const central = c.projections?.[year]?.[g];
-        if (central == null) continue;
-        rows.push({
-          area_code: code,
-          area_name: name,
-          measure: "projected_ethnic_group_share",
-          category: label.get(g) ?? g,
-          period: `${year} projection`,
-          value: central,
-          unit: "per cent of residents",
-          source_id: "ukd-projection-ranges",
-          source_locator: `stratum=${r.stratum};level=${level}${lowAtFloor(groups[g].low) ? `;${CSV_FLOOR_MARK}` : ""}`,
-          low: groups[g].low,
-          high: groups[g].high
-        } as DownloadRow);
-      }
-    }
-  }
+  return [...rows, ...projectedRows(code, name)];
+}
 
-  // The central 2051 and 2061 shares the place page shows (its White British 2051 figure
-  // and the chart table), for the same six groups. The site states no range past 2041, so
-  // low and high are empty and the locator says so. A year the page withholds
-  // (projection-plausibility.ts: 2051 for Barnet, Enfield, Hackney and Haringey on model
-  // v8.1, 2061 for those four and ten more) gets no row either.
-  if (r) {
-    const label = new Map(ETHNIC_PALETTE.map((g) => [g.key, g.label]));
-    for (const y of publishableYears(c, CENTRAL_ONLY_YEARS)) {
-      const year = String(y);
-      for (const g of RANGE_GROUPS) {
-        const central = c.projections?.[year]?.[g];
-        if (central == null) continue;
-        rows.push({
-          area_code: code,
-          area_name: name,
-          measure: "projected_ethnic_group_share",
-          category: label.get(g) ?? g,
-          period: `${year} projection`,
-          value: central,
-          unit: "per cent of residents",
-          source_id: "ukd-projection-ranges",
-          source_locator: `stratum=${r.stratum};level=none;range=none`
-        } as DownloadRow);
-      }
-    }
-  }
-  return rows;
+/**
+ * The projected share of each group in each year a figure is shown, published figure first,
+ * for a council of England and Wales. No row for a stopped year. Any other code gives none:
+ * Scotland's councils have theirs from councilProjectionCsvRows() in nation-projections.ts.
+ *
+ * The locator names the stratum of the range and the level stated for that year: a figure
+ * only for 2031 outside London, "none" for London and for 2041. A row with no range (after
+ * 2041, the second figure) says range=none, and its low and high are empty.
+ */
+export function projectedRows(code: string, name: string): DownloadRow[] {
+  if (!Object.hasOwn(model.areas, code)) return [];
+  const ranges = projectionRanges();
+  const stratum = `stratum=${expectedStratum(code)};`;
+  if (ukReleaseOn() && LIVE_FILES.uk.rules.second !== "same-number") throw new Error("the measure name of the second figure says same_number and the file names another rule");
+  return (["published", "second"] as const).flatMap((role) => projectedYears().flatMap((year) => {
+    const shares = figureFor(code, role, year);
+    if (!shares) return [];
+    const area = role === "published" ? ranges.areas[code] : undefined;
+    const bounds = area?.years[year as RangeYear];
+    const stated = area && bounds ? statedLevel(ranges.meta, area.stratum, year as RangeYear) : null;
+    return [...SIX_GROUPS, "all_other" as const].filter((g: GroupKey) => shares[g] != null).map((g: GroupKey) => {
+      const b = bounds?.[g as keyof typeof bounds];
+      return {
+        area_code: code,
+        area_name: name,
+        measure: PROJECTED_MEASURES[role],
+        category: GROUP_LABELS[g],
+        period: `${year} projection`,
+        value: shares[g]!,
+        unit: "per cent of residents",
+        source_id: role === "second" ? SECOND_FIGURE_SOURCE_ID : "ukd-projection-ranges",
+        source_locator: b
+          ? `${stratum}level=${stated ?? "none"}${lowAtFloor(b.low) ? `;${CSV_FLOOR_MARK}` : ""}`
+          : `${stratum}level=none;range=none`,
+        ...(b ? { low: b.low, high: b.high } : {})
+      } as DownloadRow;
+    });
+  }));
 }
 
 export const placeCsvPath = (areaName: string) => `/data/places/${slugifyAreaName(areaName)}.csv`;
