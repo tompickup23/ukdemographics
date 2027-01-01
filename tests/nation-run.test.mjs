@@ -205,7 +205,6 @@ describe("Scotland's treatment of Mixed and Other, on an invented nation", () =>
   const size = { WSC: 900, PAK: 60, BLA: 30, MIX: 20, ARB: 9, OTH: 15 }, growth = { WSC: 0.97, PAK: 1.3, BLA: 1.4, MIX: 2.9, ARB: 1.2, OTH: 2.2 };
   const made = (y) => Object.fromEntries(areas.map((c) => [c, Object.fromEntries(groups.map((g) => [g, Object.fromEntries(SEXES.map((s) => [s, row((a) => size[g] * (y ? growth[g] : 1) * (0.5 + rand()) * (a < 60 ? 1 : (95 - a) / 35))]))]))]));
   const prior = made(0), base = made(1), nation = { ...SCOTLAND, baseYear: 2021 };
-  const control = controlReader(Object.fromEntries(areas.map((c, k) => [c, Object.fromEntries(SEXES.map((s) => [s, Object.fromEntries([2031, 2041, 2051, 2061].map((y) => [y, AGES.map((a) => 900 + 40 * k + a)]))]))])));
   const run = (hold, variant, over = {}) => forecast({ nation, prior, base, groups, groupList: LISTED, control: null, settings: PUBLISHED_SETTINGS, variant, hold, ...over });
   const RULES = [["the published rule", VARIANTS.RO], ["the second figure's rule", VARIANTS.GM]];
 
@@ -219,10 +218,11 @@ describe("Scotland's treatment of Mixed and Other, on an invented nation", () =>
   });
 
   it.each(RULES)("keeps the others in the same proportions to each other once a cell is held to its population, under %s", (_, variant) => {
-    // One age and sex at a time: the base is emptied of everyone outside one cell, so the area is that cell. They are women of 44, past the ages that have children by the next step.
-    const only = (pop, age) => Object.fromEntries(areas.map((c) => [c, Object.fromEntries(groups.map((g) => [g, Object.fromEntries(SEXES.map((s) => [s, row((a) => (s === "F" && a === age ? pop[c][g][s][a] : 0))]))]))]));
-    const one = only(base, 44), c = areas[2], at = (hold) => run(hold, variant, { base: one, prior: only(prior, 34), control }).areas[c][2031].eth;
-    const on = at(HOLD), off = at([]);
+    // The population is put in one cell and the rest held to nobody, so that the area in 2031 is that cell.
+    const cell = controlReader(Object.fromEntries(areas.map((c) => [c, Object.fromEntries(SEXES.map((s) => [s, Object.fromEntries([2031, 2041, 2051, 2061].map((y) => [y, AGES.map((a) => (s === "M" && a === 60 ? 1000 : 0))]))]))])));
+    const c = areas[2], at = (hold) => run(hold, variant, { control: cell }).areas[c][2031], on = at(HOLD).eth, off = at([]).eth;
+    expect(at(HOLD).total).toBeCloseTo(1000, 6);
+    expect(on.WSC).not.toBeCloseTo(off.WSC, 3); // fewer in the held groups leaves more of the cell to the others
     for (const g of REST.slice(1)) expect(on[g] / on.WSC).toBeCloseTo(off[g] / off.WSC, 12);
   });
 
