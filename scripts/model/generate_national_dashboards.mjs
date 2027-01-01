@@ -11,7 +11,7 @@
  * Outputs:
  *   - economic-profile.json (Census 2021 economic activity, tenure, qualifications)
  *   - school-pressure.json (DfE School Census pupil ethnicity + projections)
- *   - housing-demand.json (Census tenure by ethnic group × ethnic projections)
+ *   - housing-demand.json (Census 2021 RM134 tenure, and 2041 from the projected mix of groups)
  *   - health-demand.json (socioeconomic proxy for health demand)
  *   - dependency-ratios.json (employment rate as a working-age proxy)
  *   - language-projections.json (Census 2021 English proficiency)
@@ -217,86 +217,120 @@ console.log('2. Generating school-pressure.json...');
 }
 
 // ─── 3. Housing Demand ───
+// 2021 is the council's own row in Census 2021 table RM134 (households by tenure and ethnic
+// group of the Household Reference Person). 2041 holds each group's 2021 tenure fixed and
+// scales its households by the change in its projected share of the population.
+// Until January 2027 this section read housingTenure in ethnic-projections.json, which holds
+// rates for four of the six groups, so the Asian and Black groups added nothing.
 console.log('3. Generating housing-demand.json...');
 {
+  const rm134 = readJSON('census-tenure-ethnic.json');
+  const successors = JSON.parse(readFileSync(resolve('src/data/lookups/lad22-to-lad23.json'), 'utf8')).successors;
+
+  const TENURES = {
+    ownership: 'Owned',
+    socialRent: 'Rented: Social rented',
+    privateRent: 'Rented: Private rented or lives rent free',
+  };
+  const TENURE_KEYS = Object.keys(TENURES);
+  const GROUP_ROWS = {
+    white_british: ['White: English, Welsh, Scottish, Northern Irish or British'],
+    white_other: ['White: Irish', 'White: Gypsy or Irish Traveller, Roma or Other White'],
+    asian: ['Asian, Asian British or Asian Welsh'],
+    black: ['Black, Black British, Black Welsh, Caribbean or African'],
+    mixed: ['Mixed or Multiple ethnic groups'],
+    other: ['Other ethnic group'],
+  };
+
+  const round1 = (n) => Math.round(n * 10) / 10;
+  const sum = (list) => list.reduce((s, n) => s + n, 0);
+
+  /** Households by tenure, added over whole RM134 areas and group rows. Stops on a missing cell. */
+  function households(sources, rows) {
+    const cell = (code, row, key) => {
+      const n = rm134.areas[code].byEthnic[row]?.[key];
+      if (!Number.isInteger(n)) throw new Error(`RM134 ${code}: no count for "${row}", "${key}"`);
+      return n;
+    };
+    const add = (key) => sum(sources.flatMap((code) => rows.map((row) => cell(code, row, key))));
+    const out = { total: add('Total') };
+    for (const t of TENURE_KEYS) out[t] = add(TENURES[t]);
+    if (sum(TENURE_KEYS.map((t) => out[t])) !== out.total) {
+      throw new Error(`RM134 ${sources.join('+')}: tenures do not add up to the total for ${rows.join(', ')}`);
+    }
+    return out;
+  }
+
+  const shares = (h) => {
+    const total = sum(TENURE_KEYS.map((t) => h[t]));
+    return Object.fromEntries(TENURE_KEYS.map((t) => [t, (h[t] / total) * 100]));
+  };
+  const published = (s) => ({
+    ownershipPct: round1(s.ownership),
+    socialRentPct: round1(s.socialRent),
+    privateRentPct: round1(s.privateRent),
+  });
+
   const areas = {};
   let withData = 0;
 
   for (const [code, data] of Object.entries(ep.areas)) {
-    const ht = data.housingTenure;
-    const impact = data.impactProjections;
-    const proj = data.projections;
-    const current = data.current;
-
-    if (!ht) {
+    // The council's own row, or every one of the 2022 districts it replaced. Never an estimate.
+    const predecessors = successors[code]?.predecessors;
+    const sources = rm134.areas[code] ? [code] : (predecessors ?? []).map((p) => p.code);
+    if (!sources.length || sources.some((c) => !rm134.areas[c])) {
       areas[code] = { areaName: data.areaName, dataAvailable: false };
       continue;
     }
     withData++;
 
-    // Compute current tenure mix (weighted by ethnic composition)
-    const groups = current?.groups || {};
-    let socialDemand = 0, privateDemand = 0, ownerDemand = 0;
-
-    for (const [group, pct] of Object.entries(groups)) {
-      const w = pct / 100;
-      const gKey = group.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
-        .replace('White British', 'White British').replace('White Other', 'White Other');
-      const entry = ht[gKey] || ht[group];
-      if (entry) {
-        socialDemand += (entry.socialRentRate ?? 0) * w;
-        privateDemand += (entry.privateRentRate ?? 0) * w;
-        ownerDemand += (entry.ownershipRate ?? 0) * w;
-      }
+    const total = households(sources, ['Total']);
+    const byGroup = Object.fromEntries(Object.entries(GROUP_ROWS).map(([g, rows]) => [g, households(sources, rows)]));
+    for (const key of ['total', ...TENURE_KEYS]) {
+      const added = sum(Object.values(byGroup).map((h) => h[key]));
+      if (added !== total[key]) throw new Error(`RM134 ${code} ${data.areaName}: six groups add up to ${added} for ${key}, not ${total[key]}`);
     }
+    const now = shares(total);
 
-    // Project 2041 tenure mix using projected ethnic composition
     // No 2041 tenure where the council's 2041 figure is stopped (withheldYears in the projection file).
-    const proj2041 = (data.withheldYears ?? []).includes(2041) ? null : proj?.['2041'];
-    let socialDemand2041 = 0, privateDemand2041 = 0, ownerDemand2041 = 0;
-
+    const proj2041 = (data.withheldYears ?? []).includes(2041) ? null : data.projections?.['2041'];
+    let then = null;
     if (proj2041) {
-      for (const [group, pct] of Object.entries(proj2041)) {
-        const w = pct / 100;
-        const gKey = group.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
-          .replace('White British', 'White British').replace('White Other', 'White Other');
-        const entry = ht[gKey] || ht[group];
-        if (entry) {
-          socialDemand2041 += (entry.socialRentRate ?? 0) * w;
-          privateDemand2041 += (entry.privateRentRate ?? 0) * w;
-          ownerDemand2041 += (entry.ownershipRate ?? 0) * w;
+      const scaled = Object.fromEntries(TENURE_KEYS.map((t) => [t, 0]));
+      for (const [group, h] of Object.entries(byGroup)) {
+        if (h.total === 0) continue;
+        const from = data.current.groups[group];
+        const to = proj2041[group];
+        if (!(from > 0) || !Number.isFinite(to)) {
+          throw new Error(`${code} ${data.areaName}: ${h.total} ${group} households but shares of ${from} in 2021 and ${to} in 2041`);
         }
+        for (const t of TENURE_KEYS) scaled[t] += h[t] * (to / from);
       }
+      then = shares(scaled);
     }
 
+    const impact = data.impactProjections;
     areas[code] = {
       areaName: data.areaName,
       dataAvailable: true,
-      population: current?.total_population,
-      currentTenure: {
-        ownershipPct: Math.round(ownerDemand * 10) / 10,
-        socialRentPct: Math.round(socialDemand * 10) / 10,
-        privateRentPct: Math.round(privateDemand * 10) / 10,
-      },
-      projectedTenure2041: proj2041 ? {
-        ownershipPct: Math.round(ownerDemand2041 * 10) / 10,
-        socialRentPct: Math.round(socialDemand2041 * 10) / 10,
-        privateRentPct: Math.round(privateDemand2041 * 10) / 10,
-      } : null,
-      socialRentChangePp: proj2041 ? Math.round((socialDemand2041 - socialDemand) * 10) / 10 : null,
+      population: data.current?.total_population,
+      households: total.total,
+      ...(sources[0] === code ? {} : { derivedFrom: predecessors.map((p) => ({ code: p.code, name: p.name })) }),
+      currentTenure: published(now),
+      projectedTenure2041: then ? published(then) : null,
+      socialRentChangePp: then ? round1(then.socialRent - now.socialRent) : null,
       foreignBornGrowthPp: impact?.housingDemand?.foreignBornGrowthPp ?? null,
       housingImplication: impact?.housingDemand?.implication ?? null,
-      tenureByGroup: ht,
     };
   }
 
   writeJSON('housing-demand.json', {
-    source: 'Census 2021 tenure by ethnicity × Hamilton-Perry ethnic projections',
-    methodology: 'Current Census tenure patterns per ethnic group applied to projected ethnic composition to estimate future tenure demand',
+    source: "ONS, Census 2021, RM134 Tenure by ethnic group, Household Reference Persons; 2041 from this site's projected shares by ethnic group (ethnic-projections.json)",
+    methodology: "2021: the council's households in each tenure as a share of all its households, from the Total row of RM134. A council formed in April 2023 is the sum of the districts it replaced. 2041: each ethnic group's households in 2021, by the ethnic group of the Household Reference Person, are scaled by the change in the group's projected share of the population between 2021 and 2041, with the group's 2021 tenure held fixed, and the shares are worked out again from the sum.",
     lastUpdated: NOW,
     totalAreas: areaCodes.length,
     areasWithData: withData,
-    caveat: 'Assumes tenure patterns by ethnicity remain constant. Actual tenure will be affected by housing policy, affordability, and economic conditions.',
+    caveat: 'The 2041 figures are an assumption about the mix of groups, not a forecast of housing. They take no account of house building, prices, policy, household size or any change in tenure within a group. Private rent includes households living rent free. No 2041 figure is given where the projected shares for 2041 are stopped.',
     areas
   });
 }

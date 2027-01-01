@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import StatCard from "../components/StatCard.astro";
 import DistributionChart from "../components/DistributionChart.astro";
+import { formatPlaceCount } from "../lib/coverage";
 import { slugifyAreaName } from "../lib/site";
 import housingDemand from "../data/live/housing-demand.json";
 import { TENURE_HUB_PATH } from "../lib/dataset-hub-paths";
@@ -16,20 +17,21 @@ const areasWithData = Object.entries(hd.areas)
 // A council whose 2041 figure is stopped has no 2041 tenure in the file (the generator leaves it out).
 const stopped2041 = stoppedNotes("2041", areasWithData.map((a) => a.code));
 const with2041 = areasWithData.filter((a) => a.socialRentChangePp != null);
-const risingDemand = areasWithData.filter(a => (a.socialRentChangePp ?? 0) > 0).length;
+const risingSocialRent = areasWithData.filter(a => (a.socialRentChangePp ?? 0) > 0).length;
 ---
 
 <BaseLayout
-  title="Housing demand projections"
-  description={`Housing tenure projections for ${areasWithData.length} local authorities. Census 2021 tenure patterns by ethnicity × population projections.`}
+  title="Housing tenure by council, 2021 and projected for 2041"
+  description={`Share of households owning and in social rent at Census 2021 for ${formatPlaceCount()}, and a projection for 2041 from the projected mix of ethnic groups.`}
 >
-  <h1>Housing demand projections</h1>
-  <p class="desc">Census 2021 tenure patterns (ownership, social rent, private rent) by ethnic group, projected forward using demographic composition changes. {areasWithData.length} areas.</p>
-  <p class="desc">The Census figures behind these projections: <a href={TENURE_HUB_PATH}>home ownership and renting by ethnic group, Census 2021</a>, for every council, with a CSV.</p>
+  <h1>Housing tenure, 2021 and projected for 2041</h1>
+  <p class="desc">The 2021 figures are the share of each council's households that own their home or rent from a social landlord, from Census 2021. The 2041 figures keep each ethnic group's 2021 tenure fixed and scale its households by the change in its projected share of the population. That is an assumption, not a forecast of housing: it takes no account of house building, prices or policy.</p>
+  <p class="desc">Source for 2021: ONS, Census 2021, <cite>RM134 Tenure by ethnic group, Household Reference Persons</cite>. Councils formed in April 2023 are the sum of the districts they replaced. Each change is worked out before rounding, so it can differ by 0.1 from the two figures beside it.</p>
+  <p class="desc">The Census figures for each group: <a href={TENURE_HUB_PATH}>home ownership and renting by ethnic group, Census 2021</a>, for every council, with a CSV.</p>
 
   <div class="stat-card-row">
-    <StatCard value={areasWithData.length.toString()} label="Areas modelled" accent="var(--accent)" />
-    <StatCard value={risingDemand.toString()} label="Areas with rising social rent demand" accent="var(--coral)" />
+    <StatCard value={areasWithData.length.toString()} label="Councils with Census 2021 tenure" accent="var(--accent)" />
+    <StatCard value={risingSocialRent.toString()} label="Councils where the social rent share rises by 2041, projected" accent="var(--coral)" />
   </div>
 
   <DistributionChart
@@ -42,7 +44,7 @@ const risingDemand = areasWithData.filter(a => (a.socialRentChangePp ?? 0) > 0).
     unit="pp"
     noun="councils"
     markers={[{ at: 0, label: "No change" }]}
-    source="Census 2021 tenure by ethnic group, applied to this site's Hamilton-Perry ethnic projections; src/data/live/housing-demand.json"
+    source="ONS, Census 2021, RM134 Tenure by ethnic group, Household Reference Persons, with this site's projected shares by ethnic group; src/data/live/housing-demand.json"
     note="A projection: it holds each group's 2021 tenure pattern fixed and changes only the mix of groups. Each bar counts councils; none is named or ranked."
   />
 
