@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getCollection } from "astro:content";
+import { findingYearNote } from "../../lib/finding-years";
 import { buildAbsoluteUrl, buildHubStructuredData } from "../../lib/site";
 
 const allContent = (await getCollection("findings")).sort(
@@ -35,6 +36,9 @@ const structuredData = buildHubStructuredData({
   order: "descending",
 });
 
+// What a projected year after 2031 in the cards below rests on.
+const yearNote = findingYearNote(allContent.flatMap((f) => [f.data.headline, f.data.stat_value, f.data.stat_label, f.data.summary]));
+
 const categoryLabel: Record<string, string> = {
   spending: "Spending",
   routes: "Routes",
@@ -61,6 +65,7 @@ const categoryLabel: Record<string, string> = {
       carries. Where one has been recomputed the correction stays on the page rather than
       being quietly swapped out.
     </p>
+    {yearNote && <p class="findings-intro" data-year-note>{yearNote}</p>}
   </section>
 
   <!-- ARTICLES (long-form) -->

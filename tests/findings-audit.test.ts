@@ -108,12 +108,12 @@ describe("86 areas: the table, the named areas and the model test", () => {
     }
   });
 
-  it("names the four areas whose 2051 is withheld", () => {
+  it("names the five areas whose 2051 is withheld", () => {
     const withheld = Object.values(areas)
       .filter((a) => a.projections?.["2051"]?.white_british != null && !((plausibleThrough(a) ?? 0) >= 2051))
       .map((a) => a.areaName)
       .sort();
-    const [list] = grab(text, /still withheld: ([A-Za-z, ]+)\. Those four/, "withheld");
+    const [list] = grab(text, /still withheld: ([A-Za-z, ]+)\. Those five/, "withheld");
     expect(list.replace(" and ", ", ").split(", ").sort()).toEqual(withheld);
   });
 

@@ -273,7 +273,7 @@ describe("the prose quotes the figures the data gives", () => {
 
     // Model v8.1 projects every council from one run: no area carries an earlier run.
     expect(n.nLegacy).toBe(0);
-    expect(body).toContain("Every one of them now comes from one run of model v8.1");
+    expect(body).toContain("Every one of them now comes from one run of model v8.2");
   });
 
   it("methodology: every council reaches 2061 from one run, so nothing is legacy output", () => {

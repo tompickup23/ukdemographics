@@ -27,6 +27,8 @@ export interface ModelOutputs {
   schoolValidation?: any;
   /** src/data/live/newethpop-validation.json (scripts/validate-newethpop.mjs; not a model output) */
   newethpop?: any;
+  /** src/data/live/uk-projections.json, the totals of the UK release */
+  uk?: any;
 }
 
 export type Derivation = { rule: string } & Record<string, unknown>;
@@ -262,6 +264,13 @@ export const RULES: Record<string, Rule> = {
       if (d.comparison === "==") return then === now * k;
       return then >= now * k;
     }).length;
+  },
+
+  /** One total of uk-projections.json, as the homepage and /national/ read it: a group's share, or how many areas it holds or takes from the second figure. */
+  totalShare: (m, d) => {
+    const row = m.uk?.totals?.[String(d.total)]?.[String(d.role)]?.years?.[String(d.year)];
+    if (!row) return null;
+    return d.measure === "filled" ? row.filledFromSecond.length : d.measure === "areas" ? row.areasShown : row.groups[String(d.group)] ?? null;
   },
 
   /** A top-level field of the projection file, such as the stated level of a range in rangesMeta. */

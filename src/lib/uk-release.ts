@@ -10,7 +10,7 @@
 import { v81PublishDay as longDay } from "./v81-publish";
 
 export const UK_RELEASE_VERSION = "8.2";
-export const UK_RELEASE_DATE: string | null = null;
+export const UK_RELEASE_DATE: string | null = "2027-01-01";
 export const UK_PUBLISH_TOKEN = "{{uk-publish-date}}";
 
 /** The release date, or an error where something asks for it before it is set. */

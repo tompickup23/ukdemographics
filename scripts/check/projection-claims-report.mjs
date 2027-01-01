@@ -12,6 +12,7 @@
  *   node scripts/check/projection-claims-report.mjs --candidate <ethnic-projections.json>
  *     [--out-of-sample <out-of-sample-validation.json>]
  *     [--school <school-validation.json>]
+ *     [--uk <uk-projections.json>]
  *     [--changed]   only the rows whose sentence needs to change, or that cannot be worked out
  *     [--json]      machine-readable rows instead of the table
  *
@@ -51,12 +52,14 @@ const current = {
   outOfSample: live("out-of-sample-validation.json"),
   schoolValidation: live("school-validation.json"),
   newethpop: live("newethpop-validation.json"),
+  uk: live("uk-projections.json"),
 };
 const candidate = {
   projections: readJson(candidatePath),
   outOfSample: opt("--out-of-sample") ? readJson(opt("--out-of-sample")) : current.outOfSample,
   schoolValidation: opt("--school") ? readJson(opt("--school")) : current.schoolValidation,
   newethpop: current.newethpop,
+  uk: opt("--uk") ? readJson(opt("--uk")) : current.uk,
 };
 
 const { claims } = readJson("src/data/lookups/projection-claims.json");

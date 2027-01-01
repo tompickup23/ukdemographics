@@ -1,16 +1,26 @@
 ---
 headline: "87 local authorities projected minority White British by 2051"
 date: "2026-04-14"
-updated: "2026-12-25"
-model_version: "v8.1"
+updated: "{{uk-publish-date}}"
+model_version: "v8.2"
 category: demographics
 stat_value: "87"
 stat_label: "Areas WBI <50% by 2051"
 verdict: alert
 source_url: "https://www.ons.gov.uk/census"
-source_label: "Census 2021 + Hamilton-Perry v8.1 projection model"
-summary: "87 local authorities in England and Wales are projected below 50% White British by 2051 on model v8.1. 58 of those had a White British majority at the 2021 Census."
+source_label: "Census 2021 + Hamilton-Perry v8.2 projection model"
+summary: "87 local authorities in England and Wales are projected below 50% White British by 2051 on model v8.2. 58 of those had a White British majority at the 2021 Census."
 ---
+
+> **Correction, {{uk-publish-date}}.** Model v8.2 replaces model v8.1. No projected
+> figure changes for any council in England, every Welsh council's moves a little, and the
+> count for 2051 stays at **87**. A new limit stops a projection in which a group grows
+> faster than it did in any council in England and Wales between the 2001 and 2021
+> Censuses. It stops Enfield's figure from 2041 and Ashfield's from 2051. So the count for
+> 2041 is **63**, not 64, and **five** councils have no 2051 figure, not four. On this
+> piece's own weighting the 2051 share is **57.7%** across 313 areas, not 57.8% across 314,
+> and the cohort-component model gives **54.3%**, not 54.4%. The homepage now gives a
+> different figure, **57.5%**, which covers all 318 councils.
 
 > **Correction, 25 December 2026.** The piece gave a White British crude fertility
 > rate of 1.31 as a driver of the projection. That rate is
@@ -76,8 +86,9 @@ summary: "87 local authorities in England and Wales are projected below 50% Whit
 
 **87 councils. Minority White British by 2051.**
 
-64 by 2041. 87 by 2051. The 64 includes Barnet, Enfield, Hackney and Haringey, whose
-2051 figures are withheld and left out of the 87; without them it is 60. These are not forecasts. They are Hamilton-Perry
+63 by 2041. 87 by 2051. The 63 includes Barnet, Hackney and Haringey, whose 2051 figures
+are withheld and left out of the 87; without them it is 60. Enfield was already below half
+in 2021, but its figure is withheld from 2041, so it is in neither count. These are not forecasts. They are Hamilton-Perry
 projections extrapolating Census 2011-to-2021 cohort change ratios forward, held
 by age and sex to this site's control totals, built from ONS and Welsh Government
 estimates and projections. Projecting 2021 from 2011 with the same method, the
@@ -123,15 +134,19 @@ Birmingham (42.9%), Leicester (33.2%), Luton (31.8%), Slough (24.0%), Newham
 
 **The national picture.** England and Wales White British share: 74.4% (Census
 2021, ONS TS021). This site's own weighting gives the same 74.4% across all 318
-areas in the dataset, and **57.8% by 2051** across the 314 areas where 2051 is
-publishable, which is the figure the homepage carries. Those 314 areas were 75.3%
-White British in 2021. Every one of them now
-comes from one run of model v8.1; until {{v81-publish-date}} the figure blended
-that model with an earlier run for 49 councils. The cohort-component model, which
-assumes ethnic fertility rates converge partway to the national mean, gives 54.4%
-on the same weighting and the same 314 areas.
+areas in the dataset. The homepage carries **57.5%** for 2051. That covers all 318
+councils, weighted by their projected populations, and the five whose published 2051
+figure is stopped are in it on their second figure.
 
-The two models are 3.4 points apart on this weighting, 57.8% against 54.4%. This
+To compare the two models, this piece weights by 2021 populations and leaves those
+five out. That gives 57.7% by 2051 across the 313 areas where 2051 is publishable.
+Those 313 areas were 75.3% White British in 2021. Every one of them now
+comes from one run of model v8.2; until {{v81-publish-date}} the figures for
+49 councils came from an earlier run. The cohort-component model, which
+assumes ethnic fertility rates converge partway to the national mean, gives 54.3%
+on the same weighting and the same 313 areas.
+
+The two models are 3.4 points apart on this weighting, 57.7% against 54.3%. This
 piece previously said they agreed to within half a point and called that a check
 on the recalibration; that agreement came from a cohort-component run with an
 error in it, and it does not hold on the corrected run.
@@ -150,19 +165,22 @@ compound, and with the old growth ceiling of 5.0 a group could quintuple in a
 decade, which is 625 times over four steps. That produced projections that were
 arithmetic rather than demographic in 108 areas: Enfield's "Other" category
 reached 67% by 2051, Barnsley's White Other went from 4.3% to 45.3%. The ceiling
-selected on the out-of-sample test cuts that to four areas whose 2051 is still
-withheld: Barnet, Enfield, Hackney and Haringey. Those four do not appear in the
-87.
+selected on the out-of-sample test cuts that to five areas whose 2051 is still
+withheld: Ashfield, Barnet, Enfield, Hackney and Haringey. Those five do not appear in
+the 87. In four of them the Other group passes a quarter of the population at three
+times its 2021 share or more. In Ashfield the Mixed group would grow faster than it did
+in any council in England and Wales over twenty years, from a similar starting share.
 
 The data is on every place page on this site. Search your area.
 
 **Source:** Census 2021 custom dataset (19 ethnic groups): direct observations for
 302 councils, and bases fitted to Census tables RM032 and TS009 for the 16 it
 suppresses, the City of London among them. The 2021 shares are from table TS021.
-Hamilton-Perry v8.1 single-year CCR model for all 318 councils in England and
+Hamilton-Perry v8.2 single-year CCR model for all 318 councils in England and
 Wales, Census 2011 DC2101EW base, held by age and sex to this site's control
 totals from ONS and Welsh Government estimates and projections. Ratios shrunk
 toward the national ratio by cell size and capped at 1.65 growth per decade, both
 selected in August 2026 on an out-of-sample test of 285 English areas fitting 2001
 to 2011 and forecasting 2021 (MAE 1.56pp, bias +0.05pp). Model v8.1's own
-back-test, across all 318 councils: MAE 1.41pp, bias +0.24pp.
+back-test, across all 318 councils: MAE 1.41pp, bias +0.24pp. Model v8.2 repeats that test with
+the same result.

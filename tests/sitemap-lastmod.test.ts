@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { staticPageSources } from "../src/lib/static-page-sources";
+import { UK_PUBLISH_TOKEN, UK_RELEASE_DATE } from "../src/lib/uk-release";
 import { ukCouncils } from "../src/lib/uk-councils";
 
 /**
@@ -53,7 +54,9 @@ describe.skipIf(!built)("sitemap lastmod on the built site", () => {
   const newestFinding = () => {
     const dir = path.join("src", "content", "findings");
     return fs.readdirSync(dir).filter((f) => f.endsWith(".md")).map((f) => {
-      const front = fs.readFileSync(path.join(dir, f), "utf8").split(/^---$/m)[1];
+      const front = fs.readFileSync(path.join(dir, f), "utf8").split(/^---$/m)[1]
+        // A date given by the UK release's token reads as its date, as in src/content.config.ts.
+        .replaceAll(UK_PUBLISH_TOKEN, UK_RELEASE_DATE ?? "");
       const field = (name: string) => front.match(new RegExp(`^${name}:\\s*["']?(\\d{4}-\\d{2}-\\d{2})`, "m"))?.[1];
       return (field("updated") ?? field("date"))!;
     }).sort().at(-1)!;
