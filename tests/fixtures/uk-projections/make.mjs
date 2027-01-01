@@ -13,6 +13,9 @@
  *   longer      complete, with one more projected year after the live file's last (2071 while
  *               that is 2061), so that nothing fixes the last year. Its extra year repeats
  *               the year before it, in every area, and says nothing about any real one.
+ *   further     complete, with 2071 for England and Wales, England, and Wales as totals and
+ *               nowhere else (contract, section 13.5). Its figures are those of the year before
+ *               it, and one council is named as having neither.
  *
  * Every Scottish and Northern Irish figure, every second figure, every weight and every
  * population is flat and invented here. The published figures of England and Wales are the
@@ -31,7 +34,7 @@ import { fileURLToPath } from "node:url";
 import { FIVE, LIMITS, STARTS, SPAN, forecastFails } from "../../../scripts/model/lib/horizon-design.mjs";
 
 export const MARKER = "INVENTED VALUES, NOT A PROJECTION";
-export const FIXTURES = Object.freeze(["complete", "incomplete", "folded", "longer"]);
+export const FIXTURES = Object.freeze(["complete", "incomplete", "folded", "longer", "further"]);
 /** The live file each part of a fixture stands in for. */
 export const FIXTURE_FILES = Object.freeze({ published: "ethnic-projections.json", second: "projections-second.json", uk: "uk-projections.json" });
 /** Scottish councils the fixtures give a part to. The other 29 show both figures in every year. */
@@ -220,12 +223,23 @@ export function makeFixture(name, live = read(`src/data/live/${FIXTURE_FILES.pub
     noneBecause: `${MARKER}: Northern Ireland is one area, and its figures are in its own record`,
   };
 
+  // The further year, for its three totals only. Invented: the last year's figures again.
+  const more = name === "further" ? String(Number(YEARS.at(-1)) + 10) : null, FURTHER_CODES = ["K04000001", "E92000001", "W92000004"];
+  if (more) for (const code of FURTHER_CODES) {
+    const t = totals[code], lastYear = YEARS.at(-1), ending = t.population.years[lastYear], one = parts.find((m) => (code === "W92000004" ? m.nation === code : m.nation === "E92000001")).code;
+    for (let y = Number(lastYear) + 1; y <= Number(more); y++) t.population.years[y] = ending;
+    for (const role of ["published", "second"]) {
+      const before = t[role].years[lastYear];
+      t[role].years[more] = { ...structuredClone(before), filledFromSecond: role === "published" ? [...new Set([...before.filledFromSecond, one])].sort() : [], neitherFigure: [one] };
+    }
+  }
+
   const record = (file, result, note) => ({ result, record: file, recordSha256: sha(file), note: `${MARKER}: ${note}` });
   const benchmark = () => record("src/data/live/out-of-sample-validation.json", "benchmark", "the back-test of England and Wales");
   const ew = Object.keys(published.areas);
   const uk = {
     fixture: MARKER, schema: "ukd-uk-projections/1", status: "published", modelVersion, lastUpdated: live.lastUpdated,
-    yearBasis: { ...yearBasis }, rules: { published: "same-rate", second: "same-number" },
+    yearBasis: { ...yearBasis }, ...(more ? { furtherTotals: { yearBasis: { [more]: "fifty-years" }, codes: FURTHER_CODES } } : {}), rules: { published: "same-rate", second: "same-number" },
     nations: {
       E92000001: { status: "shown", backTest: benchmark(), areasTested: ew.filter((c) => c.startsWith("E")).length },
       W92000004: { status: "shown", backTest: benchmark(), areasTested: ew.filter((c) => c.startsWith("W")).length },

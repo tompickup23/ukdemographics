@@ -3,8 +3,10 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { checkRecordErrors, controlErrors, fileErrors, onsPeople, runErrors, scenarioErrors, scoredErrors, scotlandErrors, textErrors, totalsReportErrors } from "../scripts/model/publish_uk.mjs";
 import { recheck } from "../scripts/model/lib/uk-recheck.mjs";
+import { FURTHER, furtherDifferences, withoutFurther } from "../scripts/model/lib/further-year.mjs";
 import { projectionYears } from "../scripts/model/lib/projection-years.mjs";
 import { RELEASE_FILES, SCORED, UK_VERSION } from "../scripts/model/lib/uk-steps.mjs";
+import { assemble } from "../scripts/model/build_uk_projections.mjs";
 import { aliases, clone, inventedUk, registry } from "./fixtures/uk-run/invented.mjs";
 
 const [SITE, SECOND, UK] = RELEASE_FILES;
@@ -19,10 +21,11 @@ function after(change, { base = made, live = given.live } = {}) {
   change(files, l);
   return fileErrors({ files, live: l, registry, ons }).join("\n");
 }
+const furtherOf = (u) => u.parts.further && { ...FURTHER, ...u.parts.further, ons: onsPeople(u.parts.further.national, [FURTHER.year]) };
 const again = (change, u = given, base = made) => {
   const files = clone(base);
   change(files);
-  return recheck({ files, runs: u.parts, census: u.parts.census, ons: onsPeople(u.parts.national), expected: { E92000001: 296, W92000004: 22, S92000003: 32, N92000002: 1 }, aliases, limits: u.limits, years: u.years }).join("\n");
+  return recheck({ files, runs: u.parts, census: u.parts.census, ons: onsPeople(u.parts.national), expected: { E92000001: 296, W92000004: 22, S92000003: 32, N92000002: 1 }, aliases, limits: u.limits, years: u.years, further: furtherOf(u) }).join("\n");
 };
 const scot = (f, code = given.scottish[4]) => f[UK].areas[code];
 const move = (shares, g, by) => { shares[g] = Math.round((shares[g] + by) * 100) / 100; };
@@ -39,7 +42,7 @@ describe("a whole release", () => {
 describe("the run", () => {
   const run = () => ({
     dir: "out", onBranch: (c) => c === "abc", hashOf: (p) => ({ "in.csv": "1", "out/a": "2", "out/b": "3" })[p] ?? null,
-    summary: { finished: "now", workingTreeChanged: false, held: [], commit: "abc", projectedYears: projectionYears() },
+    summary: { finished: "now", workingTreeChanged: false, held: [], commit: "abc", projectedYears: projectionYears(), furtherTotals: 2071 },
     records: [
       { step: "one", exitStatus: 0, commit: "abc", workingTreeChanged: false, reads: [{ path: "in.csv", sha256: "1" }], writes: [{ path: "out/a", sha256: "2" }] },
       { step: "two", exitStatus: 0, commit: "abc", workingTreeChanged: false, reads: [{ path: "out/a", sha256: "2" }], writes: [{ path: "out/b", sha256: "3" }] },
@@ -59,6 +62,7 @@ describe("the run", () => {
     ["with a changed output", (r) => { r.records[1].writes[0].sha256 = "9"; }, /output out\/b is not the file/],
     ["with a file changed between steps", (r) => { r.records[1].reads[0].sha256 = "9"; }, /not the file the step before it wrote/],
     ["for other years than the setting", (r) => { r.summary.projectedYears = [2031, 2041]; }, /the run projected 2031, 2041, and the setting is/],
+    ["without the further year", (r) => { delete r.summary.furtherTotals; }, /no further year, and 2071 is approved/],
     ["with no records", (r) => { r.records = []; }, /no records/],
   ])("is refused when %s", (_, change, message) => expect(errors(change)).toMatch(message));
 
@@ -191,6 +195,60 @@ describe("worked out again from the run", () => {
     ["a Scottish base that is not the run's", (f) => { scot(f).base2021.groups_absolute.asian += 1; }],
     ["a weight changed within a person", (f) => { f[UK].weights.E07000117[2031] += 0.5; }],
   ])("finds %s", (_, change) => expect(again(change)).not.toBe(""));
+});
+
+describe("the further year, for three totals only", () => {
+  const Y = FURTHER.year, off = { ...given.parts, further: null };
+  const at = (f, code = "K04000001", role = "published") => f[UK].totals[code][role].years[Y];
+  it("is in the three totals, with the council that has neither figure named", () => {
+    for (const code of FURTHER.codes) for (const role of ["published", "second"]) expect(at(made, code, role), code).toMatchObject({ complete: true, populationShownPct: 100 });
+    expect(at(made)).toMatchObject({ areasShown: 318, areasInTotal: 318, neitherFigure: [expect.stringMatching(/^E/)] });
+    expect(at(made).filledFromSecond).toContain(at(made).neitherFigure[0]);
+    expect(at(made, "K04000001", "second")).toMatchObject({ filledFromSecond: [], neitherFigure: at(made).neitherFigure });
+    expect(at(made, "W92000004").neitherFigure).toEqual([]);
+    expect(made[UK].yearBasis).not.toHaveProperty(String(Y));
+    for (const [c, t] of Object.entries(made[UK].totals)) if (!FURTHER.codes.includes(c)) expect(JSON.stringify(t), c).not.toContain(`"${Y}"`);
+    for (const x of [made[SITE], made[SECOND], made[UK].weights, made[UK].areas]) expect(JSON.stringify(x)).not.toContain(`"${Y}"`);
+  });
+  it("changes nothing else: taken out, the files are the ones made with it switched off, byte for byte", () => {
+    const plain = assemble(off).files;
+    expect(plain[UK]).not.toHaveProperty("furtherTotals");
+    for (const f of [SITE, SECOND]) expect(JSON.stringify(made[f]) === JSON.stringify(plain[f])).toBe(true);
+    expect(JSON.stringify(withoutFurther(made[UK])) === JSON.stringify(plain[UK])).toBe(true);
+    expect(after(() => {}, { base: plain })).toMatch(/K04000001 published total: holds no 2071/);
+  });
+  it("stops assembly when the longer forecast or ONS's figures are not the run's own before it", () => {
+    const moved = clone(given.parts.further), eth = Object.values(moved.published.areas)[5][2041].eth;
+    eth.WBI += 1;
+    expect(() => assemble({ ...given.parts, further: moved })).toThrow(/2041: the longer published forecast is not the run's/);
+    expect(furtherDifferences("forecast", given.parts.englandWales.published, moved.published)).toHaveLength(1);
+    expect(furtherDifferences("forecast", given.parts.englandWales.published, given.parts.further.published)).toEqual([]);
+    const national = clone(given.parts.further.national);
+    national.nations.Wales.M[2031][0] += 1;
+    expect(() => assemble({ ...given.parts, further: { ...given.parts.further, national } })).toThrow(/Wales 2031: ONS's figure is not the same/);
+  });
+  it.each([
+    ["on a council", (f) => { const p = f[SITE].areas.E07000117.projections; p[Y] = p[2061]; }, /holds 2031, 2041, 2051, 2061, 2071, not/],
+    ["on a Scottish council's second figure", (f) => { const p = f[SECOND].areas[given.scottish[3]].projections; p[Y] = p[2061]; }, /holds 2031, 2041, 2051, 2061, 2071, not/],
+    ["for Scotland", (f) => { const y = f[UK].totals.S92000003.published.years; y[Y] = y[2061]; }, /S92000003 published total: holds/],
+    ["for the United Kingdom", (f) => { const y = f[UK].totals.K02000001.second.years; y[Y] = y[2061]; }, /K02000001 second total: holds/],
+    ["for Great Britain's population", (f) => { f[UK].totals.K03000001.population.years[2062] = 1; }, /K03000001: ONS's population is not given/],
+    ["under another list of totals", (f) => { f[UK].furtherTotals.codes.push("K02000001"); }, /furtherTotals is not 2071/],
+    ["as a projected year", (f) => { f[UK].yearBasis[Y] = "illustration"; }, /yearBasis is not/],
+    ["with a range", (f) => { at(f).ranges = {}; }, /a range or a level, and there is none/],
+    ["with a council left out", (f) => { at(f).areasShown = 317; }, /not every council is in the total/],
+    ["without naming those with neither figure", (f) => { delete at(f).neitherFigure; }, /does not say which councils/],
+    ["with shares that do not add up", (f) => move(at(f).groups, "asian", 0.05), /2071 published: shares add up to/],
+  ])("is refused %s", (_, change, message) => expect(after(change)).toMatch(message));
+  const on = (change) => { const parts = { ...given.parts, further: clone(given.parts.further) }; change(parts.further); return { ...given, parts }; };
+  it.each([
+    ["a further total moved", (f) => { const g = at(f).groups; move(g, "asian", 0.01); move(g, "black", -0.01); }, given],
+    ["a council with neither figure left off", (f) => { at(f).neitherFigure = []; }, given],
+    ["a filled council left off", (f) => { at(f).filledFromSecond.pop(); }, given],
+    ["a count before it that is not the run's", () => {}, on((x) => { Object.values(x.second.areas)[9][2051].eth.IND += 1; })],
+    ["control totals that are not ONS's", () => {}, on((x) => { Object.values(x.controls.areas)[0].M[Y][0] += 5; })],
+    ["a council that gains on another after 2061", () => {}, on((x) => { const [a, b] = Object.values(x.controls.areas); a.M[Y][0] += 5; b.M[Y][0] -= 5; })],
+  ])("finds %s", (_, change, u) => expect(again(change, u)).not.toBe(""));
 });
 
 describe("the projected years", () => {

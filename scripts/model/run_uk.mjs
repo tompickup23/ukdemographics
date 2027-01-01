@@ -25,6 +25,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { linkInput, loadManifest, sha256File, verifyInput } from "./lib/inputs.mjs";
 import { backTestDifferences, outputDifferences, scotlandReady } from "./lib/uk-checks.mjs";
+import { FURTHER, furtherDifferences } from "./lib/further-year.mjs";
 import { LIMITS_THROUGH } from "./lib/horizon-design.mjs";
 import { LAST_YEAR, projectionYears } from "./lib/projection-years.mjs";
 import { ukSteps, UK_OUT } from "./lib/uk-steps.mjs";
@@ -53,6 +54,7 @@ export function badWrites(steps, root = process.cwd()) {
 function checkStep(s) {
   if (s.compare) return zeroNoiseMismatches(...s.compare.map(readJson));
   if (s.sameScores) return backTestDifferences(...s.sameScores.map(readJson));
+  if (s.sameToLast) return s.sameToLast.flatMap(([kind, own, longer]) => furtherDifferences(kind, readJson(own), readJson(longer)));
   if (s.sameOutputs) return outputDifferences(...s.sameOutputs.map(readJson));
   return [];
 }
@@ -103,7 +105,7 @@ async function main(argv) {
   for (const f of staleRecords(readdirSync(runs), steps)) rmSync(path.join(runs, f));
   const done = [];
   const summarise = (finished) => writeFileSync(summaryFile, JSON.stringify({
-    commit, workingTreeChanged: dirty, projectedYears: projectionYears(), finished, startedFrom: steps[startAt].id, held: held.map((s) => ({ step: s.id, because: s.heldUntil })), steps: done,
+    commit, workingTreeChanged: dirty, projectedYears: projectionYears(), furtherTotals: FURTHER.year, finished, startedFrom: steps[startAt].id, held: held.map((s) => ({ step: s.id, because: s.heldUntil })), steps: done,
   }, null, 2) + "\n");
   summarise(false);
 

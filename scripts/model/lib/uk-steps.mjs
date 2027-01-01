@@ -12,9 +12,11 @@
  *   heldUntil    the step is not run until this is settled; the run says so and is not publishable
  *   sameOutputs  [committed record, new record]: every output sha256 must be the same
  *   sameScores   [live back-test, raw back-test]: every score must be the same
+ *   sameToLast   [kind, the run's file, the file with the further year]: equal to the last projected year
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { FURTHER } from "./further-year.mjs";
 import { loadManifest } from "./inputs.mjs";
 import { nationPaths } from "./nation-inputs.mjs";
 import { LAST_YEAR } from "./projection-years.mjs";
@@ -52,6 +54,7 @@ export function ukPaths(outDir = UK_OUT) {
     ...v81Paths(outDir),
     secondRaw: o("raw", "second-gain-shared.json"),
     nationalTotals: o("inputs", "uk_national_totals.json"),
+    further: { controls: o("inputs", `control_totals_${FURTHER.year}.json`), national: o("inputs", `uk_national_totals_${FURTHER.year}.json`), published: o("raw", `published-${FURTHER.year}.json`), second: o("raw", `second-gain-shared-${FURTHER.year}.json`) },
     nations, ni: of("northern-ireland"), scotland: of("scotland"),
     niBaseRecord: o("raw", "ni-base-record.json"), scotlandBaseRecord: o("raw", "scotland-base-record.json"),
     release: Object.fromEntries(RELEASE_FILES.map((f) => [f, o("release", f)])),
@@ -65,12 +68,33 @@ const withFlag = (args, name, value) => {
   return at < 0 ? [...args, name, value] : args.map((a, i) => (i === at + 1 ? value : a));
 };
 
+/** The step to the further year, in files of its own, and the check that it is the run's own work to the last projected year. */
+function furtherSteps(made, p, npp, estimates, { year, after }) {
+  const like = (id) => made.find((s) => s.id === id), f = p.further, controls = like("control-totals"), to = String(year);
+  const forecast = (id, of, out, note) => ({
+    ...like(of), id, runOrder: "UK 8a", args: [...withFlag(withFlag(like(of).args, "--control-totals", f.controls), "--output", out), "--to", to],
+    reads: like(of).reads.map((r) => (r === p.controlTotals ? f.controls : r)), writes: [out], scriptRecord: `${out}.run.json`, note,
+  });
+  const pairs = [["controls", p.controlTotals, f.controls], ["national", p.nationalTotals, f.national], ["forecast", p.detRaw, f.published], ["forecast", p.secondRaw, f.second]];
+  return [
+    {
+      id: `control-totals-${year}`, runOrder: "UK 8a", script: controls.script, args: ["--out", f.controls, "--skip-3596", "--wales-control", WALES_CONTROL, "--to", to, "--hold-shares-after", String(after)],
+      reads: controls.reads, writes: [f.controls], note: `after ${after} each council keeps its ${after} share of its nation, by sex and age`,
+    },
+    { id: `uk-national-totals-${year}`, runOrder: "UK 8a", script: "scripts/model/build_uk_national_totals.mjs", args: ["--out", f.national, "--to", to], reads: [...npp, estimates], writes: [f.national], note: "ONS's own figures" },
+    forecast(`published-${year}`, "det-raw", f.published, "the published figure for England and Wales with one more step, for the three totals only"),
+    forecast(`second-${year}`, "second-england-wales", f.second, "the second figure with one more step, for the three totals only"),
+    { id: `same-to-${after}`, runOrder: "UK 8a", script: null, args: [], sameToLast: pairs, reads: pairs.flatMap(([, a, b]) => [a, b]), writes: [], note: `every control total, count and national total of the longer files equals the run's own, value for value, to ${after}` },
+  ];
+}
+
 /**
  * @param {object} opts
  * @param {string} [opts.outDir]
  * @param {boolean} [opts.scotland]  true once the proposal is approved and the treatment is in the runner
+ * @param {object|null} [opts.further]  the step past the last year, for three totals (further-year.mjs); null leaves it out
  */
-export function ukSteps({ outDir = UK_OUT, scotland = false } = {}) {
+export function ukSteps({ outDir = UK_OUT, scotland = false, further = FURTHER } = {}) {
   const p = ukPaths(outDir), steps = [];
   const held = scotland ? {} : { heldUntil: SCOTLAND_HELD };
   for (const s of v81Steps({ outDir })) {
@@ -125,11 +149,13 @@ export function ukSteps({ outDir = UK_OUT, scotland = false } = {}) {
     },
     nation("scotland", p.scotland, 2022, false),
     nation("scotland", p.scotland, 2022, true),
+    ...(further ? furtherSteps(steps, p, npp, estimates, further) : []),
     {
-      id: "assemble", runOrder: "UK 8", script: "scripts/model/build_uk_projections.mjs", args: ["--dir", outDir, "--to", String(LAST_YEAR), ...(scotland ? ["--with-scotland"] : [])],
+      id: "assemble", runOrder: "UK 8", script: "scripts/model/build_uk_projections.mjs", args: ["--dir", outDir, "--to", String(LAST_YEAR), ...(scotland ? ["--with-scotland"] : []), ...(further ? ["--totals-to", String(further.year)] : [])],
       reads: [
         p.candidate, p.detRaw, p.secondRaw, p.controlTotals, p.nationalTotals, p.ni.published, p.ni.second, p.ni.controlTotals,
         ...(scotland ? [p.scotland.published, p.scotland.second, p.scotland.controlTotals] : []),
+        ...(further ? Object.values(p.further) : []),
         ...Object.values(SCORED).map((r) => r.path), `${LIVE}/out-of-sample-validation.json`, `${LIVE}/ni-census-ethnic-group.json`, `${LIVE}/scotland-census-ethnic-group.json`,
         "src/data/lookups/area-registry.json", "src/data/lookups/area-code-aliases.json",
       ],

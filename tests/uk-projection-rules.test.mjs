@@ -112,6 +112,34 @@ describe("the nine rules", () => {
   });
 });
 
+describe("10: the further year", () => {
+  const H = `${LABELS} 2071 is an illustration, fifty years on.`, both = "On the same number of people added, White British people are still more than half of England and Wales in 2071.";
+  const cross = (s, rest = both) => page("national/index.html", `<p>${s}</p><p>${rest}</p><p>${H}</p>`);
+  it("is read from the file", () => expect([ctx.further, ctx.years.at(-1)]).toEqual(["2071", "2061"]));
+  it("is given for England and Wales, England, and Wales, with its label", () => {
+    for (const a of ["England and Wales", "England", "Wales"]) expect(page("national/index.html", table(a, "2071", [["White British", "46.2%"]]) + H), a).toBe("");
+    expect(page("national/index.html", table("England and Wales", "2071", [["Asian", "12.8%"]]) + LABELS)).toMatch(/2071 figure on a page with no year label/);
+  });
+  it("is refused anywhere else", () => {
+    const t = (c) => table(c, "2071", [["Asian", "12.8%"]]) + H, no = /2071 figure for an area that ends before it/;
+    expect(page("places/burnley/index.html", t("Shares"))).toMatch(no);
+    expect(page("places/burnley/index.html", `<p>The Asian share is projected to be 12 per cent in 2071. ${H}</p>`)).toMatch(no);
+    expect(page("maps/index.html", t("England and Wales"))).toMatch(no);
+    expect(page("national/index.html", t("Great Britain"))).toMatch(no);
+    expect(page("places/scotland/population-projection/index.html", t("Scotland"))).toMatch(no);
+    expect(page("findings/x/index.html", `<table><caption>Asian share, England</caption><tr><th>Council</th><th>2071</th></tr><tr><th>Burnley</th><td>12.8%</td></tr></table>${H}`)).toMatch(no);
+    expect(csvProblems("data/places.csv", "area,measure,year,value\nBurnley,projected_share,2071,12", ctx, noRange).join()).toMatch(/2071 figure in a download/);
+  });
+  it("has no range", () => expect(page("national/index.html", `<p>The projected range for 2071 is 40 to 50 per cent. ${H}</p>`)).toMatch(/range for 2071/));
+  it("lets the crossing be stated as a decade on both figures only", () => {
+    const words = "White British people become fewer than half of the population of England and Wales between 2061 and 2071.";
+    expect(cross(words)).toBe("");
+    expect(cross("White British people become fewer than half of the population of England and Wales in 2063.")).toMatch(/crossing not given as the decade/);
+    expect(cross("White British people become fewer than half of England and Wales between 2061 and 2081.")).toMatch(/crossing not given as the decade/);
+    expect(cross(words, "Plain.")).toMatch(/crossing given on one figure/);
+  });
+});
+
 describe("the reading of a page", () => {
   it("does not run a legend into the years beside it, or take the site's name for the UK", () => {
     expect(page("places/burnley/index.html", `<div>2051</div><div>2061</div><ul><li>Range, 2031 and 2041</li></ul><p>${LABELS}</p>`)).toBe("");

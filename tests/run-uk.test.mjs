@@ -40,6 +40,17 @@ describe("the steps", () => {
     expect(() => projectionYears(2065)).toThrow(/whole number/);
     for (const f of ["lib/uk-steps.mjs", "lib/uk-recheck.mjs", "run_uk.mjs", "build_uk_projections.mjs", "publish_uk.mjs", "report_uk_moves.mjs"]) expect(readFileSync(`scripts/model/${f}`, "utf8"), f).not.toMatch(/2051\D{1,6}2061/);
   });
+  it("take three totals one step further in files of their own, and leave every other step as it is without it", () => {
+    const on = ukSteps({ scotland: true }), off = ukSteps({ scotland: true, further: null }), added = on.filter((s) => !off.some((o) => o.id === s.id));
+    expect(added.map((s) => s.id)).toEqual(["control-totals-2071", "uk-national-totals-2071", "published-2071", "second-2071", "same-to-2061"]);
+    for (const o of off) if (o.id !== "assemble") expect(on.find((s) => s.id === o.id), o.id).toEqual(o);
+    const before = new Set(off.flatMap((s) => s.writes));
+    for (const w of added.flatMap((s) => s.writes)) expect(before.has(w), w).toBe(false);
+    expect(added[0].args.join(" ")).toMatch(/--to 2071 --hold-shares-after 2061$/);
+    for (const s of added.slice(2, 4)) expect(s.args.join(" ")).toMatch(/--format raw .*--to 2071$/);
+    expect(added[3].args.join(" ")).toContain("--movement gain --births shared");
+    expect(off.find((s) => s.id === "assemble").args).not.toContain("--totals-to");
+  });
   it("write inside the run folder only, and the runner refuses anything else", () => {
     expect(badWrites(steps)).toEqual([]);
     expect(steps.flatMap((s) => s.writes).filter((w) => !w.startsWith(`${UK_OUT}/`))).toEqual([]);
