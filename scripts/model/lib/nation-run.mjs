@@ -120,14 +120,45 @@ const growthFor = (variant, { base, prior, codes, groupList, ccrs, nation }) => 
   broadOf: Object.fromEntries(groupList.map((g) => [g.code, g.broad])),
 });
 
-/** variant and groupList are for the growth study (growth-variants.mjs); without them the run is the published model. */
-export function forecast({ nation, prior, base, groups, control, settings, variant = PUBLISHED, groupList }) {
+/**
+ * Puts the cohorts of some groups on the ratio of everyone of the same area, sex and age:
+ * all the people there in the base over all the people ten years younger in the prior
+ * population. Each such cohort then gains and loses as everyone does. The ratio is the counted
+ * one, with no shrinkage and no floor or ceiling, as the options were tested
+ * (research/scotland_mixed_other_options.mjs). A held cohort has no gain of its own under the
+ * second rule either. Births are not touched. Changes ccrs and growth, and returns what it did.
+ */
+export function holdToEveryone({ hold, prior, base, groups, ccrs, growth, nation, settings }) {
+  const unknown = hold.filter((g) => !groups.includes(g));
+  if (unknown.length) throw new Error(`cannot hold ${unknown.join(", ")}: not a group of this run (${groups.join(", ")})`);
+  const { step, openAge } = nation, done = { groups: [...hold], ratios: 0, aboveCeiling: 0, belowFloor: 0, nobodyBefore: 0 };
+  for (const c of Object.keys(base)) for (const s of SEXES) for (let a = 0; a <= openAge - step; a++) {
+    let before = 0, after = 0;
+    for (const g of groups) { before += prior[c][g][s][a]; after += base[c][g][s][a + step]; }
+    const ratio = before > 0 ? after / before : 1;
+    done.ratios++;
+    if (!(before > 0)) done.nobodyBefore++;
+    if (ratio > settings.ceiling) done.aboveCeiling++;
+    if (ratio < settings.floor) done.belowFloor++;
+    for (const g of hold) { const key = `${c}|${g}|${s}|${a}`; ccrs.set(key, ratio); growth?.gains?.delete(key); }
+  }
+  return done;
+}
+
+/**
+ * variant and groupList are for the second figure and the growth study (growth-variants.mjs);
+ * without them the run is the published model. hold is Scotland's treatment
+ * (scotland-treatment.mjs) and is refused for any other nation; without it nothing changes.
+ */
+export function forecast({ nation, prior, base, groups, control, settings, variant = PUBLISHED, groupList, hold = [] }) {
   const codes = Object.keys(base), priorPop = asPop2011(prior, AGES);
   const { ccrs, cwrs, pooledDefaults } = computeRatios({ areas: base }, priorPop, codes, groups, settings, nation);
   const growth = groupList ? growthFor(variant, { base, prior: priorPop, codes, groupList, ccrs, nation }) : null;
+  if (hold.length && nation.id !== "scotland") throw new Error(`only Scotland has groups held to everyone's ratio, not ${nation.name}`);
+  const held = hold.length ? holdToEveryone({ hold, prior, base, groups, ccrs, growth, nation, settings }) : null;
   const capStats = newCapStats();
   const ctx = { base2021: { areas: base }, groups, ages: AGES, ccrs, cwrs, control, capMode: "age-sex", capStats, ageSex: true, nation, growth };
-  return { areas: Object.fromEntries(codes.map((c) => [c, projectArea(c, ctx)])), capStats, pooledDefaults };
+  return { areas: Object.fromEntries(codes.map((c) => [c, projectArea(c, ctx)])), capStats, pooledDefaults, ...(held ? { held } : {}) };
 }
 
 /** Ratios for councils when the start population is held for the whole nation only: each council takes the nation's. */

@@ -168,11 +168,16 @@ function nationAreas({ code, runs, census, names, treatment, horizon }) {
 const scored = (code) => JSON.parse(readFileSync(SCORED[code].path, "utf8")).scores.capped.groups;
 const tooFew = (people) => { if (!(people.netPct < 0)) throw new Error("the scored run did not project too few people"); return Math.abs(people.netPct).toFixed(1); };
 
+/** The owner's words for Scotland's Mixed group (docs/model/SCOTLAND_FORECAST_PROPOSAL.md, "Words for the page"), to the letter. */
+export const SCOTLAND_WORDS = "Scotland's Mixed group tripled between the 2011 and 2022 censuses, and grew among people of every age. Births cannot explain that, and people may have answered the question differently. We do not assume it will happen again. If it does, this figure will be too low.";
+/** In place of "Tested step" for Mixed and Other in Scotland: the scored run does not cover how they are treated. */
+export const NOT_TESTED_IN_SCOTLAND = "Not tested in Scotland";
+
 /** The sentences that go wherever these groups' figures are shown. Scotland's figures are read from the scored record. */
 export function notesFor(code) {
   if (code === NI) return [{ groups: ["black", "other"], text: "Tested on one area over one decade, the model missed about half of the people in the Black and Other groups in Northern Ireland. No range has been tested there, and the rule behind the second figure was not tested there." }];
   const g = scored("scotland"), at = (k) => tooFew(g[k].versions.corrected.people);
-  return [{ groups: ["mixed", "other"], text: `Tested over one decade in Scotland, the model projected ${at("mixed")} per cent too few people in the Mixed group and ${at("other")} per cent too few in the Other group. A change in how people answered the census question, or in how their answers were coded, may be part of it.` }];
+  return [{ groups: ["mixed", "other"], text: `${NOT_TESTED_IN_SCOTLAND}. ${SCOTLAND_WORDS} Here Scotland's Mixed group, and its Other group apart from Arab, are carried forward at the rate of everyone of the same sex and age in the same council, and births are added. The one test made in Scotland, from 2011 to 2021, used the rule the other groups are on. That rule projected ${at("mixed")} per cent too few people in the Mixed group and ${at("other")} per cent too few in the Other group.` }];
 }
 
 /** One total, one role: people added up over every area that may be counted. */

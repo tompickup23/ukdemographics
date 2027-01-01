@@ -6,6 +6,7 @@ import { SCOTLAND_TREATMENT, treatmentOf } from "../scripts/model/lib/scotland-t
 import { DEFAULT_NATION } from "../scripts/model/lib/nation-config.mjs";
 import { LAST_YEAR, projectionYears } from "../scripts/model/lib/projection-years.mjs";
 import { UK_OUT, ukPaths, ukSteps, UK_VERSION } from "../scripts/model/lib/uk-steps.mjs";
+import { FORECAST_GROUPS } from "../scripts/model/lib/scotland-base.mjs";
 import { v81Steps } from "../scripts/model/lib/v81-steps.mjs";
 import { badWrites, staleRecords } from "../scripts/model/run_uk.mjs";
 
@@ -69,8 +70,15 @@ describe("Scotland", () => {
     expect(scotlandReady({ proposal: "**Status: proposed.**\n\n**Treatment: hold**\n", treatment: t })).toBe(false);
     expect(scotlandReady({ proposal: "", treatment: t })).toBe(false);
   });
-  it("has no treatment yet, and reads one only from a single line", () => {
-    expect(SCOTLAND_TREATMENT).toBeNull();
+  it("is open with the owner's approved proposal, and holds Mixed and Other apart from Arab", () => {
+    expect(scotlandReady()).toBe(true);
+    expect(SCOTLAND_TREATMENT.id).toBe(treatmentOf(readFileSync("docs/model/SCOTLAND_FORECAST_PROPOSAL.md", "utf8")));
+    expect(SCOTLAND_TREATMENT.noFigure).toEqual([]);
+    const held = FORECAST_GROUPS.filter((g) => ["mixed", "other"].includes(g.broad) && g.label !== "Arab").map((g) => g.code);
+    expect(held).toHaveLength(2);
+    expect([...SCOTLAND_TREATMENT.hold].sort()).toEqual(held.sort());
+  });
+  it("reads a treatment only from a single line", () => {
     expect(treatmentOf("**Treatment: hold**")).toBe("hold");
     expect(treatmentOf("**Treatment: hold**\n**Treatment: fold**")).toBeNull();
     expect(treatmentOf("no line")).toBeNull();

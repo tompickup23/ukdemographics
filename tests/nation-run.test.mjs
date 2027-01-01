@@ -9,6 +9,9 @@ import { asOneArea, backTest, controlAsOneArea, controlReader, forecast, forecas
 import { criteriaApproved, PUBLISHED_SETTINGS } from "../scripts/model/run_nation.mjs";
 import { scoreBackTest } from "../scripts/model/lib/backtest-score.mjs";
 import { ONE_AREA_LIMITS } from "../scripts/model/lib/one-area-score.mjs";
+import { asPop2011 } from "../scripts/model/lib/census-interval.mjs";
+import { computeRatios } from "../scripts/model/lib/hp-core.mjs";
+import { VARIANTS } from "../scripts/model/lib/growth-variants.mjs";
 import { mulberry32 } from "../scripts/model/lib/error-bands.mjs";
 import { G16, groupList, haveHeld, load } from "./held-census.mjs";
 
@@ -193,6 +196,64 @@ describe("the forecast", () => {
     expect(persons).toBeCloseTo(estimatesFor("scotland", estimates, 2021)[c].F[30], 6);
     expect(NORTHERN_IRELAND.baseYear - NORTHERN_IRELAND.priorCensusYear).toBe(10);
     expect(base.notes).toBeNull();
+  });
+});
+
+describe("Scotland's treatment of Mixed and Other, on an invented nation", () => {
+  const LISTED = [["WSC", "white_british"], ["PAK", "asian"], ["BLA", "black"], ["MIX", "mixed"], ["ARB", "other"], ["OTH", "other"]].map(([code, broad]) => ({ code, label: code, broad, uk: broad === "white_british" ? "white" : broad }));
+  const groups = LISTED.map((g) => g.code), HOLD = ["MIX", "OTH"], REST = groups.filter((g) => !HOLD.includes(g)), areas = SCOT.slice(0, 4), rand = mulberry32(2027);
+  const size = { WSC: 900, PAK: 60, BLA: 30, MIX: 20, ARB: 9, OTH: 15 }, growth = { WSC: 0.97, PAK: 1.3, BLA: 1.4, MIX: 2.9, ARB: 1.2, OTH: 2.2 };
+  const made = (y) => Object.fromEntries(areas.map((c) => [c, Object.fromEntries(groups.map((g) => [g, Object.fromEntries(SEXES.map((s) => [s, row((a) => size[g] * (y ? growth[g] : 1) * (0.5 + rand()) * (a < 60 ? 1 : (95 - a) / 35))]))]))]));
+  const prior = made(0), base = made(1), nation = { ...SCOTLAND, baseYear: 2021 };
+  const control = controlReader(Object.fromEntries(areas.map((c, k) => [c, Object.fromEntries(SEXES.map((s) => [s, Object.fromEntries([2031, 2041, 2051, 2061].map((y) => [y, AGES.map((a) => 900 + 40 * k + a)]))]))])));
+  const run = (hold, variant, over = {}) => forecast({ nation, prior, base, groups, groupList: LISTED, control: null, settings: PUBLISHED_SETTINGS, variant, hold, ...over });
+  const RULES = [["the published rule", VARIANTS.RO], ["the second figure's rule", VARIANTS.GM]];
+
+  it.each(RULES)("leaves every other group's people exactly as they were under %s", (_, variant) => {
+    const on = run(HOLD, variant), off = run([], variant);
+    for (const c of areas) for (const y of [2031, 2041, 2051, 2061]) {
+      for (const g of REST) expect(on.areas[c][y].eth[g], `${c} ${y} ${g}`).toBe(off.areas[c][y].eth[g]);
+      for (const g of HOLD) expect(on.areas[c][y].eth[g], `${c} ${y} ${g}`).not.toBe(off.areas[c][y].eth[g]);
+    }
+    expect(off).not.toHaveProperty("held");
+  });
+
+  it.each(RULES)("keeps the others in the same proportions to each other once a cell is held to its population, under %s", (_, variant) => {
+    // One age and sex at a time: the base is emptied of everyone outside one cell, so the area is that cell. They are women of 44, past the ages that have children by the next step.
+    const only = (pop, age) => Object.fromEntries(areas.map((c) => [c, Object.fromEntries(groups.map((g) => [g, Object.fromEntries(SEXES.map((s) => [s, row((a) => (s === "F" && a === age ? pop[c][g][s][a] : 0))]))]))]));
+    const one = only(base, 44), c = areas[2], at = (hold) => run(hold, variant, { base: one, prior: only(prior, 34), control }).areas[c][2031].eth;
+    const on = at(HOLD), off = at([]);
+    for (const g of REST.slice(1)) expect(on[g] / on.WSC).toBeCloseTo(off[g] / off.WSC, 12);
+  });
+
+  it.each(RULES)("carries a held cohort at everyone's ratio and adds births, worked out here from the words, under %s", (_, variant) => {
+    const got = run(HOLD, variant), { ccrs } = computeRatios({ areas: base }, asPop2011(prior, AGES), areas, groups, PUBLISHED_SETTINGS, nation);
+    for (const c of areas) for (const g of HOLD) {
+      const all = (pop, s, a) => groups.reduce((t, x) => t + pop[c][x][s][a], 0), next = { M: [], F: [] };
+      for (const s of SEXES) { for (let a = 10; a <= 90; a++) next[s][a] = base[c][g][s][a - 10] * (all(base, s, a) / all(prior, s, a - 10)); next[s][90] += 0.3 * base[c][g][s][90]; }
+      const sum = (pop, lo, hi) => { let t = 0; for (let a = lo; a <= hi; a++) t += pop[a]; return t; };
+      const older = sum(next.M, 10, 90) + sum(next.F, 10, 90), rate = (sum(base[c][g].M, 0, 9) + sum(base[c][g].F, 0, 9)) / sum(base[c][g].F, 15, 44);
+      if (g === "OTH" || variant === VARIANTS.RO) { expect(got.areas[c][2031].eth[g], `${c} ${g}`).toBeCloseTo(older + rate * sum(next.F, 15, 44), 6); continue; }
+      // Mixed births in the second figure: one rate across mothers of every group but White, with 100 women at the nation's rate added.
+      const mothers = ["PAK", "BLA", "MIX", "ARB", "OTH"], counted = (k) => mothers.reduce((t, x) => t + sum(base[k][x].F, 15, 44), 0), children = (k) => sum(base[k].MIX.M, 0, 9) + sum(base[k].MIX.F, 0, 9);
+      const total = (f) => areas.reduce((t, k) => t + f(k), 0), shared = (children(c) + (100 * total(children)) / total(counted)) / (counted(c) + 100);
+      const inTen = (x) => { let t = 0; for (let a = 15; a <= 44; a++) { const was = prior[c][x].F[a - 10], now = base[c][x].F[a], r = HOLD.includes(x) ? all(base, "F", a) / all(prior, "F", a - 10) : ccrs.get(`${c}|${x}|F|${a - 10}`); t += HOLD.includes(x) || !(r > 1) ? base[c][x].F[a - 10] * r : Math.max(0, base[c][x].F[a - 10] + now - was); } return t; };
+      expect(got.areas[c][2031].eth[g], `${c} ${g}`).toBeCloseTo(older + shared * mothers.reduce((t, x) => t + inTen(x), 0), 6);
+    }
+  });
+
+  it("counts the ratios outside the limits the other groups are held to, and does not change them", () => {
+    const surge = structuredClone(base);
+    for (const g of groups) surge[areas[0]][g].F[20] *= 4;
+    const { held, areas: out } = run(HOLD, VARIANTS.RO, { base: surge });
+    expect(held.aboveCeiling).toBe(run(HOLD, VARIANTS.RO).held.aboveCeiling + 1);
+    expect(held).toMatchObject({ groups: HOLD, ratios: 4 * 2 * 81, nobodyBefore: 0 });
+    expect(out[areas[1]]).toEqual(run(HOLD, VARIANTS.RO, { base: surge }).areas[areas[1]]);
+  });
+
+  it("is refused for another nation and for a group the run does not have", () => {
+    expect(() => run(["MIX"], VARIANTS.RO, { nation: NORTHERN_IRELAND })).toThrow(/only Scotland/);
+    expect(() => run(["MIX", "ROM"], VARIANTS.RO)).toThrow(/cannot hold ROM/);
   });
 });
 
