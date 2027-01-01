@@ -8,7 +8,10 @@ vi.mock("../src/data/live/ethnic-projections.json", async () => { Object.assign(
 vi.mock("../src/data/live/projections-second.json", async () => { const f = Object.keys(files).length ? files : Object.assign(files, makeFixture("longer")); return { default: f.second }; });
 vi.mock("../src/data/live/uk-projections.json", async () => { const f = Object.keys(files).length ? files : Object.assign(files, makeFixture("longer")); return { default: f.uk }; });
 
-const { COLUMNS, PROJECTED_MEASURES, SOURCES, placeCodes, placeRows, projectedRows, projectionSourceRows, toCsv } = await import("../src/lib/place-downloads");
+const { COLUMNS, PROJECTED_MEASURES, SOURCES, placeCodes, placeRows, projectedRows, toCsv } = await import("../src/lib/place-downloads");
+const { projectionSourceRows } = await import("../src/lib/nation-projections");
+const { ukCouncilCsvRows } = await import("../src/lib/uk-councils");
+const { GET: placeCsv } = await import("../src/pages/data/places/[slug].csv");
 const { GROUP_LABELS, rangeWords } = await import("../src/lib/two-figures");
 const { placeRange } = await import("../src/lib/projection-ranges");
 const { UK_COUNCIL_CODES } = await import("../src/lib/age-pyramid");
@@ -50,17 +53,31 @@ describe("the place CSVs with two figures", () => {
 
   it("give Scotland's councils both figures with no range, and Northern Ireland's districts none", () => {
     for (const code of UK_COUNCIL_CODES) {
-      const rows = projectedRows(code, "x") as Row[];
+      const rows = (ukCouncilCsvRows(code) as unknown as Row[]).filter((r) => String(r.measure).startsWith("projected_"));
+      expect(projectedRows(code, "x")).toEqual([]);
       if (code.startsWith("N")) { expect(rows).toEqual([]); continue; }
       expect(read(rows), code).toEqual(expected(code));
-      for (const r of rows) { expect(r.source_locator).toBe("range=none;level=none"); expect(r.low).toBeUndefined(); }
+      for (const r of rows) {
+        expect(r.source_locator).toContain("range=none;level=none"); expect(r.low).toBeUndefined();
+        expect(/not tested in Scotland/i.test(String(r.source_locator)), `${code} ${r.category}`).toBe(["Mixed", "Other"].includes(String(r.category)) || (r.category === "All other groups" && files.uk.areas[code].noFigure.some((g: string) => ["mixed", "other"].includes(g))));
+      }
     }
-    expect((projectedRows(SCOTTISH.floorLine, "x") as Row[]).some((r) => r.category === "All other groups")).toBe(true);
+    expect((ukCouncilCsvRows(SCOTTISH.floorLine) as unknown as Row[]).some((r) => r.category === "All other groups")).toBe(true);
+  });
+
+  it("give every projected figure once in the file a reader downloads", async () => {
+    for (const code of UK_COUNCIL_CODES) {
+      const text = await (await placeCsv({ props: { code } } as any) as Response).text();
+      const keys = text.split("\n").filter((l) => l.includes(",projected_")).map((l) => l.split(",").slice(0, 5).join(","));
+      expect(new Set(keys).size, code).toBe(keys.length);
+      expect(keys.length, code).toBe(code.startsWith("N") ? 0 : Object.keys(expected(code)).length);
+    }
   });
 
   it("name a source that sources.csv holds, with no dash and a cell for every column", () => {
     const ids = new Set([...SOURCES, ...projectionSourceRows()].map((s) => s.id).concat("ukd-projection-ranges"));
-    for (const code of ["E07000117", "E09000010", "W06000015", SCOTTISH.both]) for (const r of projectedRows(code, "x")) expect(ids.has(String(r.source_id))).toBe(true);
+    expect(projectionSourceRows().map((s) => s.id)).toEqual(["ukd-projection-second", "ukd-uk-projections", "ons-npp-2024"]);
+    for (const code of ["E07000117", "E09000010", "W06000015", SCOTTISH.both]) for (const r of (code.startsWith("S") ? ukCouncilCsvRows(code) : projectedRows(code, "x")) as unknown as Row[]) if (String(r.measure).startsWith("projected_")) expect(ids.has(String(r.source_id))).toBe(true);
     const text = toCsv(COLUMNS, projectedRows("E07000117", "Burnley")) + projectionSourceRows().map((s) => Object.values(s).join(" ")).join("\n");
     expect(text).not.toMatch(/[–—]| - /);
     for (const s of projectionSourceRows()) expect(s.url).toMatch(/^https:\/\//);

@@ -11,6 +11,9 @@ import {
   ENGLAND_AND_WALES,
   NO_RANGE_FOR_TOTAL,
   NO_TEST_REACHES,
+  SHARE_TOTALS,
+  allWhite,
+  crossingStatement,
   nationalShareRows,
   nationalShareWords,
   nationalWhiteBritishShare,
@@ -18,7 +21,7 @@ import {
 import { LEAST_SEAT_SHARE, getPconDemographics } from "../src/lib/pcon-demographics";
 import { stoppedNotes, stoppedReason } from "../src/lib/stopped-years";
 import type { ProjectionFiles, ProjectionYear, Role } from "../src/lib/uk-projection-types";
-import { projectedYears, ukReleaseOn } from "../src/lib/uk-projections";
+import { projectedYears, totalYears, ukReleaseOn } from "../src/lib/uk-projections";
 import rawPcon from "../src/data/live/pcon-dataset.json";
 
 const fixtures = FIXTURES.map((n): [string, ProjectionFiles] => [n, makeFixture(n) as unknown as ProjectionFiles]);
@@ -55,7 +58,7 @@ describe.each(fixtures)("national share, %s", (_name, files) => {
   it("by projected population is the file's total, for every year and both figures", () => {
     for (const role of ROLES) for (const y of projectedYears(files)) {
       const t = files.uk.totals[ENGLAND_AND_WALES][role]!.years[y]!, s = nationalWhiteBritishShare(role, y, "projected", files)!;
-      expect(s).toEqual({ share: t.groups.white_british, councils: t.areasShown, filled: t.filledFromSecond.length, complete: t.complete });
+      expect(s).toEqual({ share: t.groups.white_british, groups: t.groups, neither: [], councils: t.areasShown, filled: t.filledFromSecond.length, complete: t.complete });
       expect(Math.abs(s.share - again(role, y, (c) => files.uk.weights[c][y]))).toBeLessThan(0.02);
     }
   });
@@ -69,16 +72,59 @@ describe.each(fixtures)("national share, %s", (_name, files) => {
   });
 
   it("gives a row for every projected year, the count stated, and a crossing as two model years", () => {
-    const years = projectedYears(files);
     for (const w of ["projected", "census2021"] as const) {
-      const rows = nationalShareRows(w, files), words = nationalShareWords(rows, w, 74.4, files);
+      const years = w === "projected" ? totalYears(ENGLAND_AND_WALES, files) : projectedYears(files);
+      const rows = nationalShareRows(w, files), words = nationalShareWords(rows, w, { whiteBritish: 74.4, allWhite: 81.7 }, files);
       expect(rows.map((r) => r.year)).toEqual(years);
       expect(words.coverage).toContain(`all ${codes.length} councils`);
       for (const r of rows) expect(words.coverage).toMatch(new RegExp(`(none|\\d+ councils?) in ${r.year}`));
       expect(words.crossing).not.toMatch(/\b(in|around|by) 20\d[^1]/);
       for (const m of words.crossing.matchAll(/between (\d{4}) and (\d{4})/g)) expect(Number(m[2]) - Number(m[1])).toBe(10);
-      expect(Object.values(words).join(" ")).not.toMatch(/[–—]| - |\brange\b/);
+      expect(JSON.stringify(words)).not.toMatch(/[–—]| - |\brange\b/);
     }
+  });
+});
+
+describe("the further year of the national share", () => {
+  const files = fixtures.find(([n]) => n === "further")![1], now = { whiteBritish: 74.4, allWhite: 81.7 };
+  const of = (code: string) => nationalShareWords(nationalShareRows("projected", files, code), "projected", now, files, code);
+
+  it("is given for the three totals only, with the approved words, and names the council with neither figure", () => {
+    const paper = fs.readFileSync("docs/model/UK_HORIZON_AMENDMENT_2071.md", "utf8").replace(/\s+/g, " ");
+    for (const code of SHARE_TOTALS) {
+      const rows = nationalShareRows("projected", files, code), w = of(code), neither = files.uk.totals[code].published!.years["2071"]!.neitherFigure!;
+      expect(rows.at(-1)!.year).toBe("2071");
+      expect(w.further).toMatchObject({ year: "2071", label: "Illustration, fifty years on" });
+      expect(paper).toContain(w.further!.words);
+      expect(w.coverage).toContain(`One council has neither figure left in 2071, and goes into both totals with the second: ${files.published.areas[neither[0]].areaName}.`);
+      const last = rows.at(-1)!;
+      expect(w.allWhite).toContain(`in 2071 are ${allWhite(last.published).toFixed(1)} per cent`);
+    }
+    for (const code of ["K02000001", "K03000001", "S92000003"]) expect(totalYears(code, files)).toEqual(projectedYears(files));
+  });
+
+  it("is absent where the file has none", () => {
+    const complete = fixtures[0][1];
+    expect(nationalShareWords(nationalShareRows("projected", complete), "projected", now, complete).further).toBeNull();
+  });
+});
+
+describe("the crossing words", () => {
+  const files = fixtures[0][1];
+  const rows = (published: number[], second: number[]) => published.map((p, i) => ({ year: String(2031 + 10 * i), label: "", published: { share: p }, second: { share: second[i] } })) as any;
+  const say = (p: number[], s: number[], area = "England and Wales") => crossingStatement(rows(p, s), 74.4, area, files);
+
+  it("give a decade, and of the figure that has not crossed only where it is", () => {
+    const t = say([70, 65, 58, 52, 46], [71, 67, 62, 57, 53]);
+    expect(t).toBe("If each group keeps growing at the same rate, White British people become fewer than half of the population of England and Wales between 2061 and 2071. If each group keeps adding the same number of people, they are still more than half in 2071, at 53 per cent. Nobody can yet say which is closer.");
+  });
+  it("say about half, with no decade, within a point of it", () => {
+    const t = say([70, 65, 58, 50.16, 45.14], [71, 67, 62, 57, 52.05], "England");
+    expect(t).toContain("White British people are about half of the population of England in 2061.");
+    expect(t).not.toContain("between");
+  });
+  it("say two thirds where both are above it", () => {
+    expect(say([90, 85, 80, 74, 68.3], [91, 87, 83, 79, 75.7], "Wales")).toBe("White British people are still more than two thirds of the population of Wales in 2071 on both figures: 68 per cent if each group keeps growing at the same rate, and 76 per cent if each group keeps adding the same number of people.");
   });
 });
 

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { NOT_TESTED_IN_SCOTLAND, figureHeading, projectedYears, ukReleaseOn, yearLabel } from "../lib/uk-projections";
 
 interface Term {
   term: string;
@@ -49,6 +50,18 @@ const terms: Term[] = [
   { term: "NAO", slug: "nao", definition: "National Audit Office. The independent body that scrutinises public spending on behalf of Parliament. Their reports on asylum accommodation costs are a primary source for this site." },
   { term: "Home Office", slug: "home-office", definition: "The government department responsible for immigration, asylum, policing, and national security. Makes all decisions on asylum claims and manages the asylum support system through contractors." }
 ];
+
+// The terms of the UK release (docs/model/UK_RELEASE_CONTRACT.md, section 1.2), once it is on.
+if (ukReleaseOn()) {
+  const [tested, carried, ...later] = projectedYears();
+  terms.splice(terms.findIndex((t) => t.slug === "exposure-index" || t.slug === "pressure-index"), 0,
+    { term: "Published figure and second figure", slug: "two-figures", definition: `The two projected figures this site gives for an area. The published figure is what happens ${figureHeading("published").replace(/^I/, "i")}. The second is what happens ${figureHeading("second").replace(/^I/, "i")}. They are two ways of carrying the last decade forward. They are not a highest and a lowest, and the outcome can fall outside both.` },
+    { term: "Tested step, carried on and illustration", slug: "year-labels", definition: `What each projected year rests on. ${tested} is the "${yearLabel(tested).toLowerCase()}": one step of ten years, the length of step that was tested. ${carried} is "${yearLabel(carried).toLowerCase()}": the same step taken twice. Each year from ${later[0]} is an "${yearLabel(later[0]).toLowerCase()}". The label describes the year and not how well any group did in a test.` },
+    { term: NOT_TESTED_IN_SCOTLAND, slug: "not-tested-in-scotland", definition: "The label on the Mixed and Other groups wherever Scotland is part of a projected figure. In Scotland these two groups are carried forward at the rate of everyone of the same sex and age, except Arab, and no test there covers that." },
+    { term: "Stopped figure", slug: "stopped-figure", definition: "A projected figure that is not shown from a given year, because it would take one group past a limit on growth. It stops for every group in that area and for every later year. The methodology page gives the limits." },
+    { term: "NPP (national population projections)", slug: "npp", definition: "ONS's projections of the population of the UK and each of its nations by age and sex. The 2024-based edition was published on 28 April 2026. This site's projections by ethnic group are held to its principal projection in every nation." },
+  );
+}
 ---
 
 <BaseLayout

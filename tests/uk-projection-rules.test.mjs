@@ -77,6 +77,9 @@ describe("the nine rules", () => {
     expect(page(rel, table("Shares", y, [[label, `${v}%`]]) + LABELS)).toMatch(/stopped figure/);
     expect(page("maps/index.html", `<table><caption>${label} share</caption><tr><th>Council</th><th>${y}</th></tr><tr><th>${stoppedCouncil.areaName}</th><td>${v}%</td></tr></table>${LABELS}`)).toMatch(/stopped figure/);
     expect(page(rel, `<p>The ${label} share in ${y} is ${v} per cent. ${LABELS}</p>`)).toMatch(/stopped figure/);
+    const card = (year, x) => `<article class="stat-card"><span class="stat-card-value"> ${x}% </span><span class="stat-card-label">${label}, ${year} projection</span></article>${LABELS}`;
+    for (const places of [0, 1, 2]) expect(page(rel, card(y, v.toFixed(places))), `card, ${places} places`).toMatch(/stopped figure/);
+    expect(page(rel, card(2031, stoppedCouncil.projections[2031][g].toFixed(1)))).toBe("");
     const csv = (year) => csvProblems(`data/places/${slugOf(stoppedCouncil.areaName)}.csv`, `area_code,area_name,measure,category,period,value\nx,y,projected_ethnic_group_share,${label},${year},${v}`, ctx, noRange).join();
     expect(csv(y)).toMatch(/stopped figure/);
     expect(csv(2031)).toBe("");
@@ -98,17 +101,58 @@ describe("the nine rules", () => {
     expect(page("national/index.html", table("England and Wales", "2051", [["Asian", "12.8%"]]) + LABELS)).toBe("");
   });
   it("8: Mixed and Other in Scotland, Great Britain and the UK go with their note", () => {
-    const t = table("Shares", "2031", [["Mixed", `${scot.published.projections[2031].mixed}%`]]);
+    const t = table("Shares", "2031", [["Mixed Not tested in Scotland", `${scot.published.projections[2031].mixed}%`]]);
     expect(page(scottish(), t)).toMatch(/without its note/);
     expect(page(scottish(), `${t}<p>${scotNote}</p>`)).toBe("");
     expect(page(UK_PAGE, t)).toMatch(/without its note/);
-    expect(page("national/index.html", table("United Kingdom", "2031", [["Mixed", "4.0%"]]))).toMatch(/figure for United Kingdom without its note/);
+    expect(page("national/index.html", table("United Kingdom", "2031", [["Mixed Not tested in Scotland", "4.0%"]]))).toMatch(/figure for United Kingdom without its note/);
     expect(page("national/index.html", table("United Kingdom", "2031", [["Asian", "4.0%"]]))).toBe("");
   });
   it("9: no unfilled date or fixture marker, whatever the switch says", () => {
     expect(leftovers("a {{uk-publish-date}} b")).toHaveLength(1);
     expect(leftovers("INVENTED VALUES, NOT A PROJECTION")).toHaveLength(1);
     expect(leftovers("plain")).toEqual([]);
+  });
+});
+
+describe("12: where the growth of Scotland's Other group comes from", () => {
+  const no = /Other without where its growth comes from/, words = "<p>In Scotland, nearly all the growth projected for the Other group by 2061 is the Arab group.</p>";
+  const t = (group) => table("Shares", "2031", [[`${group} Not tested in Scotland`, "4.0%"]]);
+  it("is said on every Scottish page that projects Other, or the line that holds it", () => {
+    for (const rel of [scottish(), "places/scotland/population-projection/index.html"]) for (const g of ["Other", "All other groups"]) {
+      expect(page(rel, t(g)), `${rel} ${g}`).toMatch(no);
+      expect(page(rel, t(g) + words), `${rel} ${g}`).not.toMatch(no);
+    }
+  });
+  it("is not asked of another group or another nation", () => {
+    expect(page(scottish(), t("Asian"))).not.toMatch(no);
+    for (const rel of [UK_PAGE, "places/burnley/index.html", "places/northern-ireland/population-projection/index.html"]) expect(page(rel, t("Other")), rel).not.toMatch(no);
+  });
+});
+
+describe("11: Mixed and Other where Scotland is part of the figure", () => {
+  const no = /Mixed or Other without "Not tested in Scotland"/, t = (group, caption = "Shares") => table(caption, "2031", [[group, "4.0%"]]);
+  it("carry the label on every page that gives them", () => {
+    for (const rel of [scottish(), UK_PAGE, "places/great-britain/population-projection/index.html", "places/scotland/population-projection/index.html"]) for (const g of ["Mixed", "Other"]) {
+      expect(page(rel, t(g)), `${rel} ${g}`).toMatch(no);
+      expect(page(rel, t(`${g} Not tested in Scotland`)), `${rel} ${g}`).not.toMatch(no);
+      expect(page(rel, t(`${g} Tested step`)), `${rel} ${g}`).toMatch(no);
+    }
+    expect(page("national/index.html", t("Mixed", "United Kingdom"))).toMatch(no);
+  });
+  it("is not asked of another group, or of England, Wales or Northern Ireland", () => {
+    expect(page(scottish(), t("Asian"))).toBe("");
+    for (const rel of ["places/burnley/index.html", "places/northern-ireland/population-projection/index.html"]) expect(page(rel, t("Mixed")), rel).not.toMatch(no);
+    expect(page("national/index.html", t("Mixed", "England and Wales"))).toBe("");
+  });
+  it("covers the line that holds them, and the downloads", () => {
+    const f = clone(files), a = f["uk-projections.json"].areas[scot === undefined ? "" : u.scottish[4]];
+    a.noFigure = ["mixed", "other"];
+    const folded = ukContext({ site: f["ethnic-projections.json"], second: f["projections-second.json"], uk: f["uk-projections.json"] });
+    expect(page(scottish(), t("All other groups"), folded)).toMatch(no);
+    const csv = (label) => csvProblems("data/projections/united-kingdom.csv", `measure,category,year,value,year_label\nprojected_share,Mixed,2031,4,${label}`, ctx, noRange).join();
+    expect(csv("Tested step")).toMatch(no);
+    expect(csv("Not tested in Scotland")).toBe("");
   });
 });
 
@@ -125,6 +169,8 @@ describe("10: the further year", () => {
     expect(page("places/burnley/index.html", t("Shares"))).toMatch(no);
     expect(page("places/burnley/index.html", `<p>The Asian share is projected to be 12 per cent in 2071. ${H}</p>`)).toMatch(no);
     expect(page("maps/index.html", t("England and Wales"))).toMatch(no);
+    for (const rel of ["regional/index.html", "schools/index.html", "places/england/population-projection/index.html"]) expect(page(rel, t("England and Wales")), rel).toMatch(no);
+    expect(page("places/burnley/index.html", table("Shares", "2071", [["All White groups", "60.0%"]]) + H)).toMatch(no);
     expect(page("national/index.html", t("Great Britain"))).toMatch(no);
     expect(page("places/scotland/population-projection/index.html", t("Scotland"))).toMatch(no);
     expect(page("findings/x/index.html", `<table><caption>Asian share, England</caption><tr><th>Council</th><th>2071</th></tr><tr><th>Burnley</th><td>12.8%</td></tr></table>${H}`)).toMatch(no);
@@ -132,6 +178,7 @@ describe("10: the further year", () => {
   });
   it("has no range", () => expect(page("national/index.html", `<p>The projected range for 2071 is 40 to 50 per cent. ${H}</p>`)).toMatch(/range for 2071/));
   it("lets the crossing be stated as a decade on both figures only", () => {
+    expect(page("findings/index.html", "<p>87 local authorities in England and Wales are below 50% White British by 2051.</p>" + H)).not.toMatch(/crossing/);
     const words = "White British people become fewer than half of the population of England and Wales between 2061 and 2071.";
     expect(cross(words)).toBe("");
     expect(cross("White British people become fewer than half of the population of England and Wales in 2063.")).toMatch(/crossing not given as the decade/);

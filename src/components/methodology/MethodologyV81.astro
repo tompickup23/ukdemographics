@@ -17,6 +17,7 @@ import MigrationDataSources from "./MigrationDataSources.astro";
 import EvidenceStandard from "./EvidenceStandard.astro";
 import UkRelease from "./UkRelease.astro";
 import { TYPED, yearText } from "./uk-evidence";
+import { projectedCouncilCounts } from "../../lib/uk-projections";
 import ltim from "../../data/live/ons-ltim.json";
 import { EVIDENCE_GROUPS, GROUP_LABELS, errorRows, fix2, signed2, type V81Evidence } from "../../lib/model-evidence";
 import { CONTROL_TOTAL_SOURCES, CENSUS_SOURCES } from "../../lib/model-v81-sources";
@@ -50,7 +51,7 @@ const FIRST = "v8.1";
 /** The last projected year: from the horizon design once the UK release is on. */
 const last = uk ? yearText().last : 2061;
 const summary = uk
-  ? `How the UK Demographics projection model ${ev.version} works: Hamilton-Perry ratios for ${num(ev.counts.all)} councils in England and Wales, Scotland's 32 councils and Northern Ireland, with every back-test result.`
+  ? `How the UK Demographics projection model ${ev.version} works: Hamilton-Perry ratios for ${num(ev.counts.all)} councils in England and Wales, Scotland's ${projectedCouncilCounts().scotland} councils and Northern Ireland, with every back-test result.`
   : `How the UK Demographics projection model ${ev.version} works: Hamilton-Perry ratios for ${num(ev.counts.all)} councils, control totals, a back-test of every council and ranges built from its errors.`;
 ---
 

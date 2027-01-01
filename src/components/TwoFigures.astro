@@ -10,6 +10,8 @@
  *   scheme      "six" or "five": the order of the groups. Rows are the groups the shares hold,
  *               so a line of folded groups needs nothing here
  *   notes       { groups, text }[]: printed where any of those groups has a figure
+ *   code        the area's code, for Scotland's councils and the nation pages: Mixed and Other are
+ *               then marked "Not tested in Scotland" where Scotland is part of the figure
  *   yearsShown  yearsShown(code) from src/lib/projection-horizon.ts: this decides what is shown
  *
  * The words and the choice of rows are in src/lib/two-figures.ts. The gap between the two
@@ -31,7 +33,7 @@ const view = twoFiguresView(Astro.props);
         <h3>{b.year} <span class="tf-basis">{b.label}</span></h3>
         {b.roles.length > 0 && (
           <table>
-            <caption>{b.year}, {b.label.toLowerCase()}: projected share of residents by ethnic group, per cent</caption>
+            <caption>{b.year}, {b.label.toLowerCase()}{b.rows.some((r) => r.basis) && ", except where a row says otherwise"}: projected share of residents by ethnic group, per cent</caption>
             <thead>
               <tr>
                 <th scope="col">Group</th>
@@ -46,7 +48,7 @@ const view = twoFiguresView(Astro.props);
             <tbody>
               {b.rows.map((r) => (
                 <tr>
-                  <th scope="row">{r.label}</th>
+                  <th scope="row">{r.label}{r.basis && " "}{r.basis && <span class="tf-untested" data-not-tested>{r.basis}</span>}</th>
                   {b.roles.map((role) => (
                     <>
                       <td>{r[role]}</td>
@@ -77,6 +79,7 @@ const view = twoFiguresView(Astro.props);
   .tf-year thead th { font-size: 0.75rem; font-weight: 600; line-height: 1.3; color: var(--muted); background: none; text-transform: none; letter-spacing: 0; }
   .tf-year tbody th, .tf-year thead th:first-child { padding-left: 0; text-align: left; }
   .tf-year tbody th { font-size: inherit; font-weight: 400; white-space: nowrap; }
+  .tf-year .tf-untested { display: block; font-size: 0.75rem; line-height: 1.3; color: var(--muted); white-space: normal; }
   .tf-year tbody tr:last-child > * { border-bottom: 0; }
   .tf-year td { font-weight: 600; color: var(--ink); }
   .tf-year .tf-range { font-size: 0.75rem; font-weight: 400; color: var(--muted); }

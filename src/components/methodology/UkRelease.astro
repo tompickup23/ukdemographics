@@ -3,15 +3,18 @@
  * The UK release on /methodology/: what each nation is given, both nations' back-tests, the
  * two figures, the year labels, the growth limits and the floor. Shown only when the
  * release switch is on (MethodologyV81.astro). Every score is read from the scored records
- * by ./uk-evidence.ts. The one gap, #scotland-mixed-other, waits for a decision.
+ * by ./uk-evidence.ts. The words in #scotland-mixed-other and #further-step are the approved ones.
  */
-import { GAP_MARK, SCOTLAND_MIXED_OTHER, TYPED, floorPeople, limitRows, limitStarts, niEvidence, quarterRule, scotlandEvidence, yearText } from "./uk-evidence";
+import { NOT_TESTED_IN_SCOTLAND } from "../../lib/uk-projections";
+import { SCOTTISH_CLOSE_FIGURES, SCOTTISH_MIXED_OTHER_WARNING, SCOTTISH_PAST_MISSES, scottishOtherGrowth } from "../../lib/nation-projections";
+import { TYPED, floorPeople, furtherStep, limitRows, limitStarts, niEvidence, quarterRule, scotlandEvidence, yearText } from "./uk-evidence";
 
 interface Props { councils: number }
 const { councils } = Astro.props;
 const s = scotlandEvidence();
 const ni = niEvidence();
 const years = yearText();
+const further = furtherStep();
 const verdict = (pass: boolean) => (pass ? "Pass" : "Fail");
 const lowest = Math.min(...TYPED.between.map((r) => r.between));
 const highest = Math.max(...TYPED.between.map((r) => r.between));
@@ -89,7 +92,7 @@ const small = TYPED.smallCouncils;
     <h3>What follows from the result</h3>
     <ul>
       <li><strong>Scotland's councils have figures.</strong> The rules fixed before the run say that tests 1 to 3 decide this. The separate design for how far ahead figures run did not name a nation that fails test 4 alone, and after the result it was confirmed that those rules apply as written.</li>
-      <li><strong>They have no ranges.</strong> Test 4 decides that. The ranges made in England and Wales left out too many Scottish councils for Mixed, so they are not used for any group.</li>
+      <li><strong>They have no ranges.</strong> {SCOTTISH_PAST_MISSES} Test 4 decides that. The ranges made in England and Wales left out too many Scottish councils for Mixed, so they are not used for any group.</li>
       <li><strong>No level is stated for Scotland.</strong> {s.councils} councils are too few to support one. The same rule applies to London's boroughs.</li>
     </ul>
     <p>A model with nothing fitted, in which each age group keeps its size as it grows older, was run beside the scored run as a comparison. Its average miss was larger than the model's in every group. But on tests 1 to 3 it went over a limit in one group, White British. For the other five groups, passing those tests is weak evidence for the model.</p>
@@ -104,7 +107,13 @@ const small = TYPED.smallCouncils;
   <section id="scotland-mixed-other">
     <h2>Scotland's Mixed and Other groups</h2>
     <p>These are the two groups the model missed by most. Scotland's census recorded {s.mixed2011} people as Mixed in 2011 and {s.mixed2022} in 2022 (National Records of Scotland, tables DC2101SC and UV201a). A ratio between two censuses cannot tell growth from a change in how people answered or how answers were coded, and how much of the rise is each is not known.</p>
-    {SCOTLAND_MIXED_OTHER ? SCOTLAND_MIXED_OTHER.map((text) => <p>{text}</p>) : <p data-gap="scotland-mixed-other"><mark>{GAP_MARK}</mark></p>}
+    <p data-scottish-warning>{SCOTTISH_MIXED_OTHER_WARNING}</p>
+    <p><strong>How they are projected.</strong> In Scotland only, the Mixed group, and the Other group apart from Arab, are carried forward at the rate of everyone of the same sex and age in the same council. Births are then added. So each group keeps the share of every birth cohort it had at the start, and grows or shrinks with the whole cohort. This is done in both figures. Arab, and every other group, keeps the model's own rule. Each group still has a figure of its own, held to the same limits as any other.</p>
+    <p><strong>How they are labelled.</strong> The scored run above used the model's own rule for these groups, so it is not a test of this one. Wherever Scotland is part of the figure they are labelled "{NOT_TESTED_IN_SCOTLAND}", in the year that is a tested step for the other groups as well. That covers Scotland's councils, Scotland, Great Britain and the UK.</p>
+    <p>{SCOTTISH_CLOSE_FIGURES} Growth from people arriving is left out of both, so both figures may be too low, and more so for Other apart from Arab.</p>
+    <p data-other-growth>{scottishOtherGrowth()}</p>
+    <p>In the totals for Great Britain and the UK, most of both groups is in England and Wales, where nothing changes. By the latest censuses Scotland has {TYPED.scottishPart.mixed} per cent of the UK's Mixed people and {TYPED.scottishPart.other} per cent of those in Other.</p>
+    <p class="source-line">Source: the working is in <code>docs/model/SCOTLAND_FORECAST_PROPOSAL.md</code>.</p>
   </section>
 
   <section id="northern-ireland-back-test">
@@ -171,9 +180,10 @@ const small = TYPED.smallCouncils;
       <thead><tr><th scope="col">Year</th><th scope="col">Label</th><th scope="col">What it rests on</th></tr></thead>
       <tbody>
         {years.labels.map((y) => <tr><th scope="row">{y.years}</th><td>{y.label}</td><td>{y.rests}</td></tr>)}
+        {further && <tr data-further-year={further.year}><th scope="row">{further.year}</th><td>{further.label}</td><td>{further.rests} Given as a total for each of {further.names}. Nothing else has it.</td></tr>}
       </tbody>
     </table>
-    <p>The label describes the year. It does not say that a group did well in the test.</p>
+    <p>The label describes the year. It does not say that a group did well in the test. Mixed and Other do not take it where Scotland is part of the figure: they are labelled "{NOT_TESTED_IN_SCOTLAND}".</p>
     <p>Each figure for each area is held to two checks. The first applies in every projected year: a figure stops where any group other than White British or White reaches {quarterRule.ceilingPct} per cent of the population at three times its 2021 share or more. The second, the growth limit, starts at 2041: a figure stops where a group's share grows by more in twenty years than it did in any council of England and Wales from 2001 to 2021, from a like starting share. The table gives those limits. Every twenty years in the projection is checked: {years.spans}.</p>
     <table class="method-table limits">
       <caption>The most a group's share may multiply in twenty years, by its share at the start</caption>
@@ -187,6 +197,17 @@ const small = TYPED.smallCouncils;
     <p>A limit means faster than anything counted in England and Wales. It does not mean impossible. In Northern Ireland the Mixed group went from {ni.mixed2001} per cent of the population in 2001 to {ni.mixed2021} in 2021. That growth was counted, and it is more than {ni.mixedLimit} times, the limit for a group starting that small.</p>
     <p class="source-line">Source of the limits: ONS, Census 2001, table ST101; Census 2021, custom dataset by ethnic group, sex and single year of age. The working is in <code>docs/model/UK_HORIZON_DESIGN.md</code>.</p>
   </section>
+
+  {further && (
+    <section id="further-step">
+      <h2>One more step, to {further.year}, for three totals</h2>
+      <p>{further.names} have one more ten year step than any other area. No council, map or download has it, and neither do Scotland, Northern Ireland, Great Britain or the United Kingdom, which all end at {years.last}.</p>
+      <p><strong>The people.</strong> ONS projects each nation past {further.year}, so the size and age of England and of Wales are ONS's own. No publisher projects councils that far. To {years.last} the councils follow the lines described under <a href="#control-totals">control totals</a>. After {years.last} each council keeps the share it had in {years.last} of its nation's people, for each sex and single year of age, and the nation moves as ONS projects. So no council gains on another at any age after {years.last}. No figure for {years.last} or earlier depends on this.</p>
+      <p><strong>The councils that stop.</strong> The same limits apply, with one more stretch of twenty years. In {further.year} the published figure is stopped in {further.stopped} of the {further.councils} councils, and each goes into the published total with its second figure. {further.neitherCount === 1 ? "One has" : `${further.neitherCount} have`} neither figure left: {further.neither}. In this year only, {further.neitherCount === 1 ? "it goes" : "they go"} into both totals with the second figure. Without that the totals could not be called England and Wales.</p>
+      <p><strong>When White British falls below half.</strong> This is stated as the ten years between two projected years and never as a single year, because the model gives every tenth year only. It is always stated on both figures. Where a figure is within one point of half in a projected year, the page says "about half in that year" and names no decade. Of a figure that has not crossed, it says only where it stands in the last year. The measure is White British, a census group, and the share of all White groups is given beside it. The figures are on the <a href="/national/#white-british-share">national page</a>.</p>
+      <p class="source-line">Source: the working is in <code>docs/model/UK_HORIZON_AMENDMENT_{further.year}.md</code>. ONS, <i>National population projections: 2024-based</i>, principal projection, published 28 April 2026.</p>
+    </section>
+  )}
 
   <section id="small-groups">
     <h2>Small groups in Scotland</h2>

@@ -119,6 +119,9 @@ Every key and meaning stays. Added:
 
 **If the decision is that Mixed and Other get no figure in Scotland,** the format already holds it: both go in `noFigure` on all 32 councils and on the Scottish total, and `all_other` is their line. The UK and Great Britain then have White, Asian, Black and `all_other`, because a UK group is given only where every nation has it. No key is added either way. So files and pages read their groups from the record and never from a fixed list.
 
+* **`furtherTotals`** (added 1 January 2027, section 13.5): `{ "yearBasis": { "2071": "fifty-years" }, "codes": ["K04000001", "E92000001", "W92000004"] }`. It names the one year past the last projected year and the only totals that have it. The year is **not** in the top `yearBasis`, so a reader that takes its years from there never meets it. Both figures of each named total hold the year under `years`, and its `population.years` runs to it. The key is absent where there is no further year. Readers: `totalYears(code)` gives a total's own years and `yearLabel()` the label "Illustration, fifty years on". The publish check refuses the year anywhere else in the three files.
+* **Mixed and Other in Scotland:** a page does not work out the label. `notTestedInScotland(code, group)` and `groupYearLabel(code, group, year)` in `src/lib/uk-projections.ts` give it for the Scottish councils, Scotland, Great Britain and the UK, and for `all_other` where it holds either group.
+
 ### 2.5 Totals
 
 1. **Totals:** England and Wales (`K04000001`), England (`E92000001`), Wales (`W92000004`), Scotland (`S92000003`), Great Britain (`K03000001`), the United Kingdom (`K02000001`). The first four are in six groups, the last two in five. White British is never given for the UK or Great Britain. Northern Ireland's own figures are its area record; its entry in `totals` holds population only, with `noneBecause` pointing there.
@@ -130,6 +133,7 @@ Every key and meaning stays. Added:
 7. `population` is ONS, *National population projections: 2024-based*, principal projection, published 28 April 2026, every year from mid-2024 to mid-2061. It differs from the mid-2025 estimate, so no chart joins the two with one line.
 8. With the Welsh control on, and `--national-control from-2026` for the other two nations (the default), every nation's `weights` add up to ONS's figure for it at 2031, 2041, 2051 and 2061. The publish script checks this to within one person for each nation and year. The other setting, `after-2047`, would not add up in 2031 or 2041, and is refused.
 9. A page never adds up shares. It reads a total.
+10. **`neitherFigure`** is a list of council codes on a total's year, in the year of `furtherTotals` only. Each has neither figure left in that year, and by section 13.5 goes into **both** totals with its second figure. In the published total the same codes are also in `filledFromSecond`; in the second total they are in `neitherFigure` alone, because that total uses the second figure everywhere. `complete` stays true. In every other year an area with neither figure makes the total "the areas shown" (rule 5). A page that gives the year names these councils.
 
 ### 2.6 Words and the switch
 
@@ -687,4 +691,17 @@ Tom approved all of these on 1 January 2027, each as recommended. Where one diff
 4. **Release 8.2 goes ahead on the present rule** (question 4). The yes to publishing it, and to the Welsh change by name, is still asked at publish.
 5. **One more step, 2071 (`UK_HORIZON_AMENDMENT_2071.md`, all six answers).** 2071 is given for three totals only: England and Wales, England, and Wales. Council pages, maps and council CSVs end at 2061, and so do Scotland, Northern Ireland, Great Britain and the United Kingdom. The crossing is stated as a decade on both figures ("between 2061 and 2071" on the published figure beside what the second shows), never as a single year, and always as White British, with the share of all White groups given beside it. After 2061 each council keeps its 2061 share of its nation in the control totals, in place of the straight line; no figure to 2061 may change, and the run proves it. The three councils with neither figure in 2071 go into the totals with their second figure, with the number stated. It is part of 8.2. The rule that every area and total holds the same years is loosened for these three totals and nothing else; the limits for 2071 are the amendment's.
 6. **Still the owner's own jobs, and not waited for:** the NRS write-in workbook and tables MV202 and UV203, which need a browser. **Still to be written:** a separate note that looks at Northern Ireland's Mixed group in the same way (its cohorts grew 1.59 times, against 1.08 the decade before); it is wanted before the independent check reads the release.
+7. **Scotland's Arab group: the release run stands.** Decided on 1 January 2027, after the run. Arab stays on its own rule in Scotland, as approved in point 2. There is no new run, no hold and no stop for it. Every Scottish surface that gives a projected figure for the Other group, or for the line that holds it, carries one sentence on where the growth comes from: `scottishOtherGrowth()` in `src/lib/nation-projections.ts`, on the council pages, Scotland's page, the methodology page and the `ukd-uk-projections` line of `sources.csv`. It gives no cause for the rise from 2011 to 2022, and it is not a range. Its wording was approved on 1 January 2027; a change to it needs a new yes. So was the line beside it on why the two figures can be close (`SCOTTISH_CLOSE_FIGURES`), which covers Mixed, and Other apart from Arab, and not Arab.
+
+   What the sentence rests on, from the run's workings (every council added up, people):
+
+   | Year | Arab, published | Other apart from Arab, published | Arab, second | Other apart from Arab, second |
+   |---|---|---|---|---|
+   | 2021 | 21,152 | 25,471 | 21,152 | 25,471 |
+   | 2031 | 41,234 | 29,518 | 36,734 | 28,499 |
+   | 2041 | 73,036 | 31,270 | 53,070 | 29,712 |
+   | 2051 | 122,797 | 30,844 | 70,816 | 29,463 |
+   | 2061 | 194,807 | 28,781 | 89,219 | 28,201 |
+
+   So Arab is 98 per cent of the growth in Other from 2021 to 2061 on the published figure, and 83 per cent of it to 2031, which is why the sentence says "by 2061". On the published figure Arab grows 1.95, 1.77, 1.68 and 1.59 times in the four decades. The rate slows, but the number of people added rises each decade, so the sentence says "at a rate that slows". The second figure is much lower by 2061 and not in 2031. A new run needs these three statements checked again.
 

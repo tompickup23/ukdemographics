@@ -39,6 +39,8 @@ test.describe("projection by ethnic group", () => {
         if (shown === "withheld") await expect(block).toContainText("So neither figure is shown for this year.");
       }
       await expect(section.locator("[data-ukc-no-range]")).toContainText("no range is shown for any Scottish council");
+      await expect(section.locator("[data-ukc-past-misses]")).toContainText("We tested the method once in Scotland");
+      await expect(section.locator("[data-not-tested]").first()).toContainText("ot tested in Scotland");
       await expect(section.locator("[data-ukc-start]")).toContainText("an estimate and not a count");
       await expect(page.locator(".ukc-producer")).not.toContainText("no projection");
       await expect(page.locator("#ukc-not-here")).not.toContainText("projection");

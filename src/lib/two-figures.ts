@@ -9,7 +9,7 @@
 import { FLOOR_NOTE, lowAtFloor, rangeLowCell } from "./range-floor";
 import type { Shown } from "./projection-horizon";
 import type { GroupKey, ProjectionFiles, ProjectionYear, Role, Shares, StopReason } from "./uk-projection-types";
-import { FIVE_GROUPS, LIVE_FILES, SIX_GROUPS, figureHeading, projectedYears, yearLabel } from "./uk-projections";
+import { FIVE_GROUPS, LIVE_FILES, NOT_TESTED_IN_SCOTLAND, SIX_GROUPS, figureHeading, notTestedInScotland, projectedYears, yearLabel } from "./uk-projections";
 
 /** One figure: its shares by year and, where it stops, why. A Forecast is one; so is a total's years as shares. */
 export interface Figure {
@@ -27,6 +27,8 @@ export interface TwoFiguresProps {
   scheme: "six" | "five";
   notes?: { groups: GroupKey[]; text: string }[];
   yearsShown: Record<ProjectionYear, Shown>;
+  /** The area's code, where Scotland is part of the figure: its Mixed and Other rows say they were not tested there. */
+  code?: string;
 }
 
 export const GROUP_LABELS: Readonly<Record<GroupKey, string>> = {
@@ -82,7 +84,8 @@ export interface YearBlock {
   /** The figures shown, in order: the published one first. */
   roles: Role[];
   hasRange: boolean;
-  rows: { group: GroupKey; label: string; published: string; range: string; second: string }[];
+  /** `basis` is "Not tested in Scotland" on the rows that were not, and empty on every other. */
+  rows: { group: GroupKey; label: string; basis: string; published: string; range: string; second: string }[];
   /** What the year rests on, and why a figure is not shown. */
   words: string[];
 }
@@ -100,6 +103,7 @@ const pct = (v: number | undefined) => (typeof v === "number" ? `${v.toFixed(1)}
 export function twoFiguresView(props: TwoFiguresProps, files: ProjectionFiles = LIVE_FILES): TwoFiguresView {
   const { scheme, ranges, yearsShown } = props;
   const figures: Record<Role, Figure | null> = { published: props.published, second: props.second };
+  const untested = (g: GroupKey) => props.code !== undefined && notTestedInScotland(props.code, g, files);
   const order: GroupKey[] = [...(scheme === "six" ? SIX_GROUPS : FIVE_GROUPS), "all_other"];
   const given = new Set<GroupKey>();
   let floored = false;
@@ -123,6 +127,7 @@ export function twoFiguresView(props: TwoFiguresProps, files: ProjectionFiles = 
       return {
         group,
         label: GROUP_LABELS[group],
+        basis: untested(group) ? NOT_TESTED_IN_SCOTLAND : "",
         published: pct(shares.published?.[group]),
         range: r ? `${rangeLowCell(r.low)} to ${pct(r.high)}` : "",
         second: pct(shares.second?.[group])
@@ -130,7 +135,10 @@ export function twoFiguresView(props: TwoFiguresProps, files: ProjectionFiles = 
     });
 
     const words: string[] = [];
-    if (files.uk.yearBasis[year] === "tested") words.push(ONE_STEP_SENTENCE);
+    if (files.uk.yearBasis[year] === "tested") {
+      const not = rows.filter((r) => r.basis).map((r) => r.label);
+      words.push(ONE_STEP_SENTENCE, ...(not.length ? [`That does not hold for ${not.join(" and ")}, which ${not.length > 1 ? "were" : "was"} not tested in Scotland.`] : []));
+    }
     else if (shown === "both") words.push(NO_TEST_SENTENCE);
     else words.push("No test reaches this year.");
     const missing = ROLES.filter((role) => !has(shown, role));

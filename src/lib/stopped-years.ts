@@ -4,11 +4,11 @@
  * those of docs/model/UK_HORIZON_DESIGN.md, section 1. No page prints a multiple.
  */
 import { figureFor, stoppedBecause } from "./projection-horizon";
-import type { GroupKey, ProjectionFiles, ProjectionYear, Role } from "./uk-projection-types";
+import { listOf, stopSentence } from "./two-figures";
+import type { ProjectionFiles, ProjectionYear, Role } from "./uk-projection-types";
 import { LIVE_FILES, figureHeading } from "./uk-projections";
 
-const GROUP_WORDS: Partial<Record<GroupKey, string>> = { white_other: "White Other", asian: "Asian", black: "Black", mixed: "Mixed", other: "Other" };
-export const listOf = (items: readonly (string | number)[]): string => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
+export { listOf };
 
 /** The rule of a figure inside a sentence: "if each group keeps growing at the same rate". */
 export const ruleWords = (role: Role, files: ProjectionFiles = LIVE_FILES): string => figureHeading(role, files).replace(/^./, (c) => c.toLowerCase());
@@ -16,14 +16,7 @@ export const ruleWords = (role: Role, files: ProjectionFiles = LIVE_FILES): stri
 /** Why an area's figure stops, as one sentence. Null where it does not stop. */
 export function stoppedReason(code: string, role: Role = "published", files: ProjectionFiles = LIVE_FILES): string | null {
   const why = stoppedBecause(code, role, files);
-  if (!why) return null;
-  const at = files.uk.rules[role] === "same-rate" ? "At the same rate" : "Adding the same number of people";
-  const counted = [...new Set((why.reasons ?? []).filter((r) => r.year === why.firstYear && r.test === "counted-growth").map((r) => r.group))];
-  if (counted.length === 0) return `${at}, one group would pass a quarter of the population at three times its 2021 share or more.`;
-  const names = listOf(counted.map((g) => GROUP_WORDS[g] ?? "combined"));
-  return counted.length === 1
-    ? `${at}, the ${names} group would grow faster than it did in any council in England and Wales over twenty years, from a similar starting share.`
-    : `${at}, the ${names} groups would each grow faster than they did in any council in England and Wales over twenty years, from a similar starting share.`;
+  return why ? stopSentence(role, why, files) : null;
 }
 
 export interface StoppedCouncil { code: string; name: string; reason: string }

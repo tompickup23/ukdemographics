@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import {
-  GAP_MARK, POOLED, SCOTLAND_MIXED_OTHER, TYPED, limitRows, limitStarts, niEvidence, releaseIsOn, scotlandEvidence, ukReleaseOn, yearText,
+  POOLED, TYPED, furtherStep, limitRows, limitStarts, niEvidence, scotlandEvidence, yearText,
 } from "../src/components/methodology/uk-evidence";
+import { SCOTTISH_MIXED_OTHER_WARNING, SCOTTISH_PAST_MISSES } from "../src/lib/nation-projections";
+import type { ProjectionFiles } from "../src/lib/uk-projection-types";
+import { makeFixture } from "./fixtures/uk-projections/make.mjs";
 
 // The UK release text on /methodology/ (src/components/methodology/UkRelease.astro): scores
 // from the two scored records, typed figures from the notes that hold them, and the switch.
@@ -11,7 +14,6 @@ import {
 const read = (f: string) => readFileSync(f, "utf8");
 const sha = (f: string) => createHash("sha256").update(readFileSync(f)).digest("hex");
 const SCOT = "docs/model/scotland-back-test-2026-12-31.json", NI = "docs/model/ni-back-test-2026-12-31.json";
-const LIVE = "src/data/live/uk-projections.json";
 /** The cells of a markdown table row that starts with the label, after the heading given. */
 const row = (note: string, after: string, label: string) => {
   const from = note.indexOf(after);
@@ -105,14 +107,35 @@ describe("the projected years", () => {
   });
 });
 
-describe("the switch and the gap", () => {
-  it("is on only when the UK file is published", () => {
-    expect([undefined, {}, { status: "awaiting" }, { status: "published" }].map(releaseIsOn)).toEqual([false, false, false, true]);
-    expect(ukReleaseOn()).toBe(existsSync(LIVE) && JSON.parse(read(LIVE)).status === "published");
+describe("Mixed and Other in Scotland", () => {
+  const proposal = read("docs/model/SCOTLAND_FORECAST_PROPOSAL.md"), page = read("src/components/methodology/UkRelease.astro");
+
+  it("has the warning and the past misses word for word as approved, and the page shows both", () => {
+    for (const s of [SCOTTISH_MIXED_OTHER_WARNING, SCOTTISH_PAST_MISSES]) expect(proposal.replace(/\s+/g, " ").replaceAll("> ", ""), s).toContain(s);
+    expect(page).toContain("{SCOTTISH_MIXED_OTHER_WARNING}");
+    expect(page).toContain("{SCOTTISH_PAST_MISSES}");
+    expect(page).not.toMatch(/data-gap|<mark>/i);
   });
 
-  it("does not go on while the paragraph on Mixed and Other is unwritten", () => {
-    expect(ukReleaseOn() && SCOTLAND_MIXED_OTHER === null, GAP_MARK).toBe(false);
+  it("gives Scotland's part of the UK's two groups as the proposal works it out", () => {
+    expect(proposal).toContain(`Scotland holds ${TYPED.scottishPart.mixed} per cent of the UK's Mixed people and ${TYPED.scottishPart.other} per cent of Other`);
+  });
+
+  it("the past misses agree with the scored record", () => {
+    const miss = Object.fromEntries(scotlandEvidence().rows.map((r) => [r.label, r.miss]));
+    expect(SCOTTISH_PAST_MISSES).toContain(`White British share of a council by ${miss["White British"]} percentage points on average, White Other by ${miss["White Other"]}, Asian by ${miss.Asian} and Black by ${miss.Black}.`);
+  });
+});
+
+describe("the further step", () => {
+  const further = makeFixture("further") as unknown as ProjectionFiles;
+  it("is read from the file, and absent where the file has none", () => {
+    expect(furtherStep(makeFixture("complete") as unknown as ProjectionFiles)).toBeNull();
+    const t = further.uk.totals.K04000001.published!.years["2071"]!;
+    expect(furtherStep(further)).toMatchObject({
+      year: "2071", label: "Illustration, fifty years on", names: "England and Wales, England, and Wales", councils: t.areasInTotal, stopped: t.filledFromSecond.length, neitherCount: 1,
+      neither: further.published.areas[t.neitherFigure![0]].areaName,
+    });
   });
 });
 

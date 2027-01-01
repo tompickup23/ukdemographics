@@ -68,7 +68,7 @@ function opening(words: string): string {
 const mark = (part: string, value = "") => ({ [`data-${eth?.key}${part}`]: value });
 const description = fitDescription([
   `${c.name} population: ${headlineFigure(c)}, ONS's estimate (table MYEB3, published ${UK_COUNCIL_PUBLISHED_DAY}).`,
-  ...(projection
+  ...(projection?.any
     ? [["With a projection by ethnic group.", "With a projection."]]
     : [`Every year from mid-${PYRAMID_BASE_YEAR}, age bands and the median age.`, `Every year from mid-${PYRAMID_BASE_YEAR}.`]),
 ]);

@@ -30,6 +30,11 @@ const sortedAreas = [...areas].sort((a, b) => a.areaName.localeCompare(b.areaNam
 // knows one of them, so the reasons are given on the page itself, council by council, and
 // the script shows "n/a" for a stopped year.
 const ukRelease = ukReleaseOn();
+/** From the release the reasons are in the page's own section, so the cell only says that there is no figure. */
+const releaseProjection = (code: string) => {
+  const { wbi2051, wbi2051Withheld } = compareProjection(code);
+  return { wbi2051, ...(wbi2051Withheld ? { noFigure2051: true } : {}) };
+};
 const stopped = ukRelease ? stoppedCouncils(COMPARE_PROJECTION_YEAR, areas.map((a) => a.areaCode)) : [];
 
 const indexBySlug: Record<string, any> = {};
@@ -81,7 +86,7 @@ for (const a of areas) {
     population: popA?.population ?? null,
     wbi2021: (proj?.current?.census_groups ?? proj?.current?.groups)?.white_british ?? null,
     // 2051 only where the place page shows it (src/lib/projection-plausibility.ts).
-    ...(ukRelease ? { wbi2051: compareProjection(code).wbi2051 } : compareProjection(code)),
+    ...(ukRelease ? releaseProjection(code) : compareProjection(code)),
     foreignBornPct2021: proj?.foreignBornPct2021 ?? null,
     ninoLatest: nino?.totalRollingYear ?? null,
     ninoYoYPct: nino?.yearOnYearChangePct ?? null,
@@ -167,7 +172,7 @@ const crimePeriod = (crimeDashboard as any).period as string;
     <h2>The White British {COMPARE_PROJECTION_YEAR} row</h2>
     <p class="cmp-section-note">This is the published projection: what happens {ruleWords("published")}. {COMPARE_PROJECTION_YEAR} is labelled {yearLabel(COMPARE_PROJECTION_YEAR).toLowerCase()}, because no test reaches it. Each council's own page has the second figure beside it.</p>
     {stopped.length > 0 && <>
-      <p class="cmp-section-note">These councils have no published figure for {COMPARE_PROJECTION_YEAR}, so the row reads n/a:</p>
+      <p class="cmp-section-note">These councils have no published figure for {COMPARE_PROJECTION_YEAR}, so the row says "no figure":</p>
       <ul class="cmp-section-note">{stopped.map((c) => <li>{c.name}. {c.reason}</li>)}</ul>
     </>}
   </section>}
@@ -374,7 +379,7 @@ const crimePeriod = (crimeDashboard as any).period as string;
     appendRow(tbody, "Population (Census 2021)", num(a.population), num(b.population), null);
     appendRow(tbody, "Region", a.region, b.region, null);
     appendRow(tbody, "White British 2021 (%)", pct(a.wbi2021), pct(b.wbi2021), deltaSpan(a.wbi2021, b.wbi2021, { suffix2: "pp" }));
-    const projected = (o) => (o.wbi2051Withheld ? "withheld" : pct(o.wbi2051));
+    const projected = (o) => (o.noFigure2051 ? "no figure" : o.wbi2051Withheld ? "withheld" : pct(o.wbi2051));
     appendRow(tbody, "White British 2051 projected (%)", projected(a), projected(b), deltaSpan(a.wbi2051, b.wbi2051, { suffix2: "pp" }));
     appendRow(tbody, "Foreign-born 2021 (%)", pct(a.foreignBornPct2021), pct(b.foreignBornPct2021), deltaSpan(a.foreignBornPct2021, b.foreignBornPct2021, { suffix2: "pp" }));
     appendRow(tbody, "Non-UK-born 2011 (%)", pct(a.cobNonUkPct2011), pct(b.cobNonUkPct2011), deltaSpan(a.cobNonUkPct2011, b.cobNonUkPct2011, { suffix2: "pp" }));

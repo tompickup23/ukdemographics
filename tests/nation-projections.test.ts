@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { FIXTURES, MARKER, SCOTTISH, makeFixture } from "./fixtures/uk-projections/make.mjs";
 import { GREAT_BRITAIN, NORTHERN_IRELAND, SCOTLAND, UNITED_KINGDOM } from "../src/lib/areas/registry";
 import {
-  GROUP_ORDER, NO_RANGE_FOR_TOTAL, NO_RANGE_IN_NORTHERN_IRELAND, NO_RANGE_IN_SCOTLAND, ROLES,
+  GROUP_ORDER, NO_RANGE_FOR_TOTAL, NO_RANGE_IN_NORTHERN_IRELAND, NO_RANGE_IN_SCOTLAND, ROLES, SCOTTISH_PAST_MISSES,
   councilProjection, councilProjectionCsvRows, coverageSentences, filledSentences, groupPanels, nationCsvRows,
-  nationProjectionPath, nationProjections, nationView, noRangeSentences, projectionSourceRows, scottishCouncilsShown, shownWords,
+  nationProjectionPath, nationProjections, nationView, noRangeSentences, projectionSourceRows, SCOTTISH_ARAB_COUNTS, SCOTTISH_CLOSE_FIGURES, scottishCouncilsShown, scottishOtherGrowth, shownWords,
 } from "../src/lib/nation-projections";
 import { niEvidence, scotlandEvidence } from "../src/components/methodology/uk-evidence";
 import { UK_PROJECTION_PAGE_PATHS } from "../src/lib/site";
@@ -127,10 +127,47 @@ describe.each(FIXTURES)("on the %s fixture", (name) => {
   });
 });
 
+describe("where the growth of Scotland's Other group comes from", () => {
+  const f = files.complete, last = projectedYears(f).at(-1)!;
+  /** Scotland's Other share in the last year set by hand, on each figure. */
+  const withOther = (first: number, second: number, complete = true) => {
+    const g = structuredClone(f), t = g.uk.totals[SCOTLAND];
+    for (const [role, v] of [["published", first], ["second", second]] as const) Object.assign(t[role]!.years[last]!, { complete, groups: { ...t[role]!.years[last]!.groups, other: v } });
+    return g;
+  };
+  it("gives the counts of the held tables: the council rows for 2022, and the proposal's table for both years", () => {
+    const c = JSON.parse(fs.readFileSync("src/data/live/scotland-census-ethnic-group.json", "utf8"));
+    const at = c.categories.findIndex((x: { label: string }) => x.label === "Other ethnic groups: Arab, Arab Scottish or Arab British");
+    const councils = Object.values(c.areas) as Array<{ counts: number[] }>;
+    expect(councils).toHaveLength(32);
+    expect(councils.reduce((n, a) => n + a.counts[at], 0)).toBe(SCOTTISH_ARAB_COUNTS[2022]);
+    expect(fs.readFileSync("docs/model/SCOTLAND_FORECAST_PROPOSAL.md", "utf8")).toContain("| Arab | no category | 9,366 | 22,311 | 2.38 |");
+    expect(scottishOtherGrowth(f)).toContain("counted 9,366 Arab people in Scotland in 2011 and 22,311 in 2022");
+  });
+  it("reads Scotland's two shares from the files, and says it grows much less only where it does", () => {
+    expect(scottishOtherGrowth(withOther(4.18, 2.21))).toContain(`the Other group grows much less: it is 2.2 per cent of Scotland's residents in ${last}, against 4.2 per cent on the first.`);
+    for (const g of [withOther(4.18, 3.9), withOther(4.18, 2.21, false)]) expect(scottishOtherGrowth(g)).not.toContain("much less");
+  });
+  it("gives no cause, is not worded as a range, and does not clash with the line on close figures", () => {
+    const s = scottishOtherGrowth(withOther(4.18, 2.21));
+    expect(s).not.toMatch(/\b(?:because|due to|range|between|highest|lowest|at least|at most|asylum|refugee|students?)\b/i);
+    expect(s).not.toMatch(DASH);
+    expect(SCOTTISH_CLOSE_FIGURES).toContain("Other group apart from Arab");
+  });
+  it("is the one wording every surface uses", () => {
+    for (const p of ["src/components/ScottishProjection.astro", "src/components/NationProjectionPage.astro", "src/components/methodology/UkRelease.astro"]) {
+      const page = fs.readFileSync(p, "utf8");
+      expect(page, p).toContain("{scottishOtherGrowth()}");
+      expect(page, p).not.toMatch(/9,366|22,311/);
+    }
+    expect(projectionSourceRows(f).find((r) => r.id === "ukd-uk-projections")!.note).toContain(scottishOtherGrowth(f));
+  });
+});
+
 describe("what a page says", () => {
   it("gives the reason for no range on every nation page", () => {
     expect(noRangeSentences(UNITED_KINGDOM)).toEqual([NO_RANGE_FOR_TOTAL]);
-    expect(noRangeSentences(SCOTLAND)).toEqual([NO_RANGE_FOR_TOTAL, NO_RANGE_IN_SCOTLAND]);
+    expect(noRangeSentences(SCOTLAND)).toEqual([NO_RANGE_FOR_TOTAL, SCOTTISH_PAST_MISSES, NO_RANGE_IN_SCOTLAND]);
     expect(noRangeSentences(NORTHERN_IRELAND)).toEqual([NO_RANGE_IN_NORTHERN_IRELAND]);
   });
 
