@@ -11,7 +11,7 @@ import { slugifyAreaName, SITE_URL, getPublicPlaceAreas } from "../lib/site";
 import { PLACE_COUNT, PCON_COUNT } from "../lib/coverage";
 import { census2011WhiteBritish, census2021WhiteBritish } from "../lib/census-national";
 import { HOME_SHARE_WEIGHTING, NO_RANGE_FOR_TOTAL, NO_TEST_REACHES, nationalShareRows, nationalShareWords, nationalWhiteBritishAggregate } from "../lib/national-share";
-import { listOf, ruleWords } from "../lib/stopped-years";
+import { listOf, ruleWords, stoppedCouncils } from "../lib/stopped-years";
 import { figureHeading, ukReleaseOn, yearLabel } from "../lib/uk-projections";
 import type { Role } from "../lib/uk-projection-types";
 import { getCollection } from "astro:content";
@@ -85,7 +85,7 @@ const natWb2021 = census2021.pct;
 // figures (src/lib/national-share.ts). Null while the switch is off.
 const ukRelease = ukReleaseOn();
 const shareRows = nationalShareRows(HOME_SHARE_WEIGHTING);
-const shareWords = ukRelease ? nationalShareWords(shareRows, HOME_SHARE_WEIGHTING, natWb2021) : null;
+const shareWords = ukRelease ? nationalShareWords(shareRows, HOME_SHARE_WEIGHTING, { whiteBritish: natWb2021, allWhite: census2021WhiteBritish(allAreaCodes, ["white_british", "white_other"])!.pct }) : null;
 const share2051 = shareRows.find((r) => r.year === "2051") ?? null;
 const natWb2051 = share2051 ? share2051.published.share : natAgg.wb2051;
 const natWb2061 = natAgg.wb2061;
@@ -326,7 +326,12 @@ function findingColor(verdict: string): string {
           published figure: what happens {ruleWords("published")}. {shareWords.coverage} {shareWords.weighting}
         </p>
         <p class="hero-panel-note">
-          {figureHeading("second")}, the share is {listOf(shareRows.map((r) => `${fmtPct1(r.second.share)} in ${r.year}`))}. {shareWords.crossing} {NO_TEST_REACHES} {NO_RANGE_FOR_TOTAL}
+          {figureHeading("second")}, the share is {listOf(shareRows.map((r) => `${fmtPct1(r.second.share)} in ${r.year}`))}. <strong data-share-crossing>{shareWords.crossing}</strong> {shareWords.allWhite}
+        </p>
+        {shareWords.further && <p class="hero-panel-note" data-share-further>{shareWords.further.year} is labelled {shareWords.further.label.toLowerCase()}. {shareWords.further.words}</p>}
+        <p class="hero-panel-note">
+          For every year after {shareRows[0].year}: {NO_TEST_REACHES} {NO_RANGE_FOR_TOTAL}
+          <a href="/national/#white-british-share">England and Wales apart, year by year</a>.
         </p>
         </> : <p class="hero-panel-note">
           Census years are England and Wales as a whole, each weighted by its own population:
@@ -387,7 +392,7 @@ function findingColor(verdict: string): string {
         <span class="impact-context">{areasBelow50by2061} of the {below2061.covered} areas the model reaches by {lastYear}. Click any area for its 2011 to {lastYear} trajectory.</span>
       </div>
     </div>
-    <p class="impact-source">Population: ONS mid-year estimates. Ethnicity: Census 2011 and 2021 observed. {listOf(PROJECTION_DECADES.filter((y) => y >= 2051))} projected by Hamilton-Perry CCR model v{modelVersion} for all {fmtInt(totalAreas)} councils. Projecting 2021 from 2011 with the same method and scoring it against Census 2021, the model missed the White British share by {fix2(btAll.mae)} percentage points on average across {backTest.areasScored} councils, with a bias of {signed2(btAll.bias)} points, and by {fix2(btLondon.mae)} points in the {btLondon.n} London boroughs. That test held each council to its actual 2021 population, so it is a best case. Areas where the model diverged are withheld. <a href="/methodology/">Full methodology &rarr;</a></p>
+    <p class="impact-source">Population: ONS mid-year estimates. Ethnicity: Census 2011 and 2021 observed. {listOf(PROJECTION_DECADES.filter((y) => y >= 2051))} projected by Hamilton-Perry CCR model v{modelVersion}{ukRelease ? "" : ` for all ${fmtInt(totalAreas)} councils`}. Projecting 2021 from 2011 with the same method and scoring it against Census 2021, the model missed the White British share by {fix2(btAll.mae)} percentage points on average across {backTest.areasScored} councils, with a bias of {signed2(btAll.bias)} points, and by {fix2(btLondon.mae)} points in the {btLondon.n} London boroughs. That test held each council to its actual 2021 population, so it is a best case. {ukRelease ? `The model is run for every council. Where a council's figure would take one group past a limit on growth, that figure stops: ${listOf(PROJECTION_DECADES.filter((y) => y >= 2051).map((y) => `${stoppedCouncils(`${y}` as const).length} councils have no published figure for ${y}`))}.` : "Areas where the model diverged are withheld."} <a href="/methodology/">Full methodology &rarr;</a></p>
   </section>
 
   <!-- ═══ DEMOGRAPHIC PROJECTIONS ═══ -->

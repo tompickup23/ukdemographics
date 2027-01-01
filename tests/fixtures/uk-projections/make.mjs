@@ -14,8 +14,8 @@
  *               that is 2061), so that nothing fixes the last year. Its extra year repeats
  *               the year before it, in every area, and says nothing about any real one.
  *   further     complete, with 2071 for England and Wales, England, and Wales as totals and
- *               nowhere else (contract, section 13.5). Its figures are those of the year before
- *               it, and one council is named as having neither.
+ *               nowhere else (contract, section 13.5). Its White British share is the
+ *               year before's less an invented number of points, given to Asian, and one council is named as having neither.
  *
  * Every Scottish and Northern Irish figure, every second figure, every weight and every
  * population is flat and invented here. The published figures of England and Wales are the
@@ -223,14 +223,15 @@ export function makeFixture(name, live = read(`src/data/live/${FIXTURE_FILES.pub
     noneBecause: `${MARKER}: Northern Ireland is one area, and its figures are in its own record`,
   };
 
-  // The further year, for its three totals only. Invented: the last year's figures again.
+  // The further year, for its three totals only. Invented: points moved from White British to Asian, more on the first figure.
   const more = name === "further" ? String(Number(YEARS.at(-1)) + 10) : null, FURTHER_CODES = ["K04000001", "E92000001", "W92000004"];
   if (more) for (const code of FURTHER_CODES) {
     const t = totals[code], lastYear = YEARS.at(-1), ending = t.population.years[lastYear], one = parts.find((m) => (code === "W92000004" ? m.nation === code : m.nation === "E92000001")).code;
     for (let y = Number(lastYear) + 1; y <= Number(more); y++) t.population.years[y] = ending;
     for (const role of ["published", "second"]) {
       const before = t[role].years[lastYear];
-      t[role].years[more] = { ...structuredClone(before), filledFromSecond: role === "published" ? [...new Set([...before.filledFromSecond, one])].sort() : [], neitherFigure: [one] };
+      const moved = role === "published" ? 12 : 3, groups = { ...before.groups, white_british: r2(before.groups.white_british - moved), asian: r2(before.groups.asian + moved) };
+      t[role].years[more] = { ...structuredClone(before), groups, filledFromSecond: role === "published" ? [...new Set([...before.filledFromSecond, one])].sort() : [], neitherFigure: [one] };
     }
   }
 

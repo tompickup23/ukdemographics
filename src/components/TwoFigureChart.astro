@@ -9,16 +9,18 @@
 import { PANEL as G, ROLES, groupPanels } from "../lib/nation-projections";
 import { listOf } from "../lib/two-figures";
 import type { ProjectionYear, Role, Shares } from "../lib/uk-projection-types";
-import { figureHeading } from "../lib/uk-projections";
+import { NOT_TESTED_IN_SCOTLAND, figureHeading, notTestedInScotland } from "../lib/uk-projections";
 
 interface Props {
+  /** The area's code: a group not tested in Scotland says so on its panel. */
+  code: string;
   name: string;
   figures: Record<Role, Partial<Record<ProjectionYear, Shares>>>;
   /** The mix the projection starts from. A total has none. */
   start?: { year: number; shares: Shares; words: string } | null;
   source: string;
 }
-const { name, figures, start = null, source } = Astro.props;
+const { code, name, figures, start = null, source } = Astro.props;
 const panels = groupPanels(figures, start);
 const drawn = ROLES.filter((role) => panels.some((p) => p.lines.some((l) => l.role === role && l.points.length)));
 const label = (p: (typeof panels)[number]) => `${p.label}, ${name}: ${[
@@ -36,7 +38,7 @@ const label = (p: (typeof panels)[number]) => `${p.label}, ${name}: ${[
   <div class="tfc-panels">
     {panels.map((p) => (
       <div class="tfc-panel">
-        <p class="tfc-title">{p.label}</p>
+        <p class="tfc-title">{p.label}{notTestedInScotland(code, p.group) && <span class="tfc-untested">{NOT_TESTED_IN_SCOTLAND}</span>}</p>
         <svg viewBox={`0 0 ${G.width} ${G.height}`} role="img" aria-label={label(p)} data-group={p.group}>
           {p.ticks.map((t) => (
             <>
@@ -69,6 +71,7 @@ const label = (p: (typeof panels)[number]) => `${p.label}, ${name}: ${[
   .tfc-panel { min-width: 0; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--panel); }
   .tfc-panel svg { display: block; width: 100%; height: auto; }
   .tfc-title { margin: 0 0 0.25rem; font-size: 0.9rem; font-weight: 600; color: var(--ink); }
+  .tfc-untested { margin-left: 0.5rem; font-size: 0.78rem; font-weight: 400; color: var(--muted); }
   .tfc-text { font-family: var(--font-display); fill: var(--muted); font-variant-numeric: tabular-nums; }
   .tfc-grid { stroke: var(--border); stroke-width: 1; }
   .tfc-line { fill: none; stroke-width: 2; }

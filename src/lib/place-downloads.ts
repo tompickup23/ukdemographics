@@ -15,21 +15,18 @@
  * columns empty.
  *
  * Once the UK release is on (src/lib/uk-projections.ts) the second figure has rows of its
- * own, under its own measure name and with no range, and Scotland's councils have rows for
- * both figures. Which years have a row is figureFor()'s answer (projection-horizon.ts).
+ * own, under its own measure name and with no range. Scotland's councils and the nations
+ * have theirs from nation-projections.ts, which also holds the source rows of both. Which years have a row is figureFor()'s answer (projection-horizon.ts).
  */
 import rawProjections from "../data/live/ethnic-projections.json";
 import rawMye from "../data/live/population-estimates.json";
 import rawCensusManifest from "../../data/raw/manifests/census_ethnic_groups.json";
-import nppUk from "../../data/raw/manifests/ons_npp_uk.json";
-import nppGb from "../../data/raw/manifests/ons_npp_gb.json";
-import nppNi from "../../data/raw/manifests/ons_npp_northern_ireland.json";
-import nppScotland from "../../data/raw/manifests/ons_npp_scotland.json";
 import { ETHNIC_PALETTE } from "./ethnic-palette";
 import { getAreaDensity } from "./area-density";
 import { buildAbsoluteUrl, slugifyAreaName } from "./site";
 import { expectedStratum, projectionRanges, statedLevel, type RangeYear } from "./projection-ranges";
 import { CSV_FLOOR_MARK, lowAtFloor } from "./range-floor";
+import { SECOND_FIGURE_SOURCE_ID } from "./nation-projections";
 import { figureFor } from "./projection-horizon";
 import { GROUP_LABELS } from "./two-figures";
 import type { GroupKey, Role } from "./uk-projection-types";
@@ -134,16 +131,6 @@ export const PROJECTED_MEASURES: Readonly<Record<Role, string>> = {
   published: "projected_ethnic_group_share",
   second: "projected_ethnic_group_share_same_number"
 };
-export const SECOND_FIGURE_SOURCE_ID = "ukd-projection-second";
-export const SCOTLAND_PROJECTION_SOURCE_ID = "ukd-projection-scotland";
-/** The source ids of /data/projections/<slug>.csv: the shares, and ONS's population for each area. */
-export const NATION_PROJECTION_SOURCE_ID = "ukd-projection-nations";
-export const NATION_POPULATION_SOURCE_IDS = {
-  "united-kingdom": "ons-npp-2024-uk",
-  "great-britain": "ons-npp-2024-gb",
-  "northern-ireland": "ons-npp-2024-ni",
-  scotland: "ons-npp-2024-scotland"
-} as const;
 
 /** The range columns. */
 export const RANGE_COLUMNS = ["low", "high"] as const;
@@ -223,17 +210,17 @@ export function placeRows(code: string): DownloadRow[] {
 
 /**
  * The projected share of each group in each year a figure is shown, published figure first,
- * for a council of England and Wales or, with the UK release on, of Scotland. No row for a
- * stopped year. A code with no projection gives none.
+ * for a council of England and Wales. No row for a stopped year. Any other code gives none:
+ * Scotland's councils have theirs from councilProjectionCsvRows() in nation-projections.ts.
  *
  * The locator names the stratum of the range and the level stated for that year: a figure
  * only for 2031 outside London, "none" for London and for 2041. A row with no range (after
- * 2041, the second figure, Scotland) says range=none, and its low and high are empty.
+ * 2041, the second figure) says range=none, and its low and high are empty.
  */
 export function projectedRows(code: string, name: string): DownloadRow[] {
+  if (!Object.hasOwn(model.areas, code)) return [];
   const ranges = projectionRanges();
-  const scottish = Object.hasOwn(LIVE_FILES.uk.areas, code);
-  const stratum = scottish ? "" : `stratum=${expectedStratum(code)};`;
+  const stratum = `stratum=${expectedStratum(code)};`;
   if (ukReleaseOn() && LIVE_FILES.uk.rules.second !== "same-number") throw new Error("the measure name of the second figure says same_number and the file names another rule");
   return (["published", "second"] as const).flatMap((role) => projectedYears().flatMap((year) => {
     const shares = figureFor(code, role, year);
@@ -251,40 +238,14 @@ export function projectedRows(code: string, name: string): DownloadRow[] {
         period: `${year} projection`,
         value: shares[g]!,
         unit: "per cent of residents",
-        source_id: scottish ? SCOTLAND_PROJECTION_SOURCE_ID : role === "second" ? SECOND_FIGURE_SOURCE_ID : "ukd-projection-ranges",
+        source_id: role === "second" ? SECOND_FIGURE_SOURCE_ID : "ukd-projection-ranges",
         source_locator: b
           ? `${stratum}level=${stated ?? "none"}${lowAtFloor(b.low) ? `;${CSV_FLOOR_MARK}` : ""}`
-          : scottish ? "range=none;level=none" : `${stratum}level=none;range=none`,
+          : `${stratum}level=none;range=none`,
         ...(b ? { low: b.low, high: b.high } : {})
       } as DownloadRow;
     });
   }));
-}
-
-/** The sources.csv rows of the UK release: the second figure, Scotland, the nations and ONS's population projections. Empty while the UK release is off. */
-export function projectionSourceRows(): DownloadSource[] {
-  if (!ukReleaseOn()) return [];
-  const row = (id: string, table: string, file: string, note: string): DownloadSource => ({
-    id, publisher: "UK Demographics", title: `Ethnic group projections, model ${String(LIVE_FILES.uk.modelVersion).split("-")[0]}`, table, edition: "",
-    url: buildAbsoluteUrl("/methodology/"), file, sha256: "", note
-  });
-  return [
-    row(SECOND_FIGURE_SOURCE_ID, "areas", "projections-second.json",
-      `Projected share of residents in each group if each group keeps adding the same number of people, under the measure ${PROJECTED_MEASURES.second}. ` +
-      `${PROJECTED_MEASURES.published} is the share if each group keeps growing at the same rate. ` +
-      "They are two ways of carrying the last decade forward. They are not a highest and a lowest, and the outcome can fall outside both. " +
-      "This figure has no range. A year in which it is not shown has no row. Modelled figures, not observed ones."),
-    row(SCOTLAND_PROJECTION_SOURCE_ID, "areas", "uk-projections.json and projections-second.json",
-      "Projected share of residents in each group for the councils of Scotland, both figures, each under its own measure. No range and no level: the ranges of England and Wales did not hold in Scotland. " +
-      "The 2021 mix the projection starts from is an estimate, not a count. A year in which a figure is not shown has no row. Modelled figures, not observed ones."),
-    row(NATION_PROJECTION_SOURCE_ID, "areas and totals", "uk-projections.json and projections-second.json",
-      "Projected share of residents in each group for the United Kingdom, Great Britain, Scotland and Northern Ireland, both figures. No range is given for any of them. Modelled figures, not observed ones."),
-    ...([["united-kingdom", "the United Kingdom", nppUk], ["great-britain", "Great Britain", nppGb], ["northern-ireland", "Northern Ireland", nppNi], ["scotland", "Scotland", nppScotland]] as const).map(([slug, area, m]) => ({
-      id: NATION_POPULATION_SOURCE_IDS[slug], publisher: m.publisher, title: "National population projections: 2024-based", table: "Principal projection, sheet Population",
-      edition: "published 28 April 2026", url: m.landing, file: m.current.fileName, sha256: m.current.fileSha256,
-      note: `Projected population of ${area} at mid-year, principal projection. It is a projection from mid-2024, so it differs from the mid-2025 estimate.`
-    }))
-  ];
 }
 
 export const placeCsvPath = (areaName: string) => `/data/places/${slugifyAreaName(areaName)}.csv`;

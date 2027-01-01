@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { FIXTURES, MARKER, SCOTTISH, makeFixture } from "./fixtures/uk-projections/make.mjs";
 import { GREAT_BRITAIN, NORTHERN_IRELAND, SCOTLAND, UNITED_KINGDOM } from "../src/lib/areas/registry";
 import {
-  GROUP_ORDER, NO_RANGE_FOR_TOTAL, NO_RANGE_IN_NORTHERN_IRELAND, NO_RANGE_IN_SCOTLAND, ROLES,
+  GROUP_ORDER, NO_RANGE_FOR_TOTAL, NO_RANGE_IN_NORTHERN_IRELAND, NO_RANGE_IN_SCOTLAND, ROLES, SCOTTISH_PAST_MISSES,
   councilProjection, councilProjectionCsvRows, coverageSentences, filledSentences, groupPanels, nationCsvRows,
   nationProjectionPath, nationProjections, nationView, noRangeSentences, projectionSourceRows, scottishCouncilsShown, shownWords,
 } from "../src/lib/nation-projections";
@@ -130,7 +130,7 @@ describe.each(FIXTURES)("on the %s fixture", (name) => {
 describe("what a page says", () => {
   it("gives the reason for no range on every nation page", () => {
     expect(noRangeSentences(UNITED_KINGDOM)).toEqual([NO_RANGE_FOR_TOTAL]);
-    expect(noRangeSentences(SCOTLAND)).toEqual([NO_RANGE_FOR_TOTAL, NO_RANGE_IN_SCOTLAND]);
+    expect(noRangeSentences(SCOTLAND)).toEqual([NO_RANGE_FOR_TOTAL, SCOTTISH_PAST_MISSES, NO_RANGE_IN_SCOTLAND]);
     expect(noRangeSentences(NORTHERN_IRELAND)).toEqual([NO_RANGE_IN_NORTHERN_IRELAND]);
   });
 

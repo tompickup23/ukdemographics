@@ -56,6 +56,27 @@ export function yearLabel(year: ProjectionYear, files: ProjectionFiles = LIVE_FI
   return YEAR_LABELS[basis];
 }
 
+/**
+ * Scotland's Mixed and Other groups are carried forward in a way no test in Scotland covers
+ * (contract, section 13.2), so neither may be called a tested step wherever Scotland is part
+ * of the figure: its councils, Scotland, Great Britain and the United Kingdom.
+ */
+export const NOT_TESTED_IN_SCOTLAND = "Not tested in Scotland";
+const HOLDS_SCOTLAND: readonly string[] = ["S92000003", "K02000001", "K03000001"];
+const UNTESTED_GROUPS: readonly GroupKey[] = ["mixed", "other"];
+/** True for Mixed, Other, and a line of several groups that holds either, in a figure for Scotland or with Scotland in it. */
+export function notTestedInScotland(code: string, group: GroupKey, files: ProjectionFiles = LIVE_FILES): boolean {
+  const record = ukAreaRecord(code, files) ?? totalRecord(code, files);
+  if (!record || !(HOLDS_SCOTLAND.includes(code) || ("nation" in record && record.nation === "S92000003"))) return false;
+  return group === "all_other" ? (record.noFigure ?? []).some((g) => UNTESTED_GROUPS.includes(g)) : UNTESTED_GROUPS.includes(group);
+}
+/** The label of one group's figure in one year: the year's own, or that it was not tested in Scotland. */
+export function groupYearLabel(code: string, group: GroupKey, year: ProjectionYear, files: ProjectionFiles = LIVE_FILES): string {
+  const label = yearLabel(year, files);
+  if (!notTestedInScotland(code, group, files)) return label;
+  return files.uk.yearBasis[year] === "tested" ? NOT_TESTED_IN_SCOTLAND : `${label}, ${NOT_TESTED_IN_SCOTLAND.replace(/^N/, "n")}`;
+}
+
 /** The only totals that may hold a further year: England and Wales, England, and Wales (contract, section 13.5). */
 const FURTHER_CODES: readonly string[] = ["K04000001", "E92000001", "W92000004"];
 /** The years a total holds: the projected years and, for the three totals that have one, the further year. */

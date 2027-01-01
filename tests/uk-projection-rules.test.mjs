@@ -98,17 +98,43 @@ describe("the nine rules", () => {
     expect(page("national/index.html", table("England and Wales", "2051", [["Asian", "12.8%"]]) + LABELS)).toBe("");
   });
   it("8: Mixed and Other in Scotland, Great Britain and the UK go with their note", () => {
-    const t = table("Shares", "2031", [["Mixed", `${scot.published.projections[2031].mixed}%`]]);
+    const t = table("Shares", "2031", [["Mixed Not tested in Scotland", `${scot.published.projections[2031].mixed}%`]]);
     expect(page(scottish(), t)).toMatch(/without its note/);
     expect(page(scottish(), `${t}<p>${scotNote}</p>`)).toBe("");
     expect(page(UK_PAGE, t)).toMatch(/without its note/);
-    expect(page("national/index.html", table("United Kingdom", "2031", [["Mixed", "4.0%"]]))).toMatch(/figure for United Kingdom without its note/);
+    expect(page("national/index.html", table("United Kingdom", "2031", [["Mixed Not tested in Scotland", "4.0%"]]))).toMatch(/figure for United Kingdom without its note/);
     expect(page("national/index.html", table("United Kingdom", "2031", [["Asian", "4.0%"]]))).toBe("");
   });
   it("9: no unfilled date or fixture marker, whatever the switch says", () => {
     expect(leftovers("a {{uk-publish-date}} b")).toHaveLength(1);
     expect(leftovers("INVENTED VALUES, NOT A PROJECTION")).toHaveLength(1);
     expect(leftovers("plain")).toEqual([]);
+  });
+});
+
+describe("11: Mixed and Other where Scotland is part of the figure", () => {
+  const no = /Mixed or Other without "Not tested in Scotland"/, t = (group, caption = "Shares") => table(caption, "2031", [[group, "4.0%"]]);
+  it("carry the label on every page that gives them", () => {
+    for (const rel of [scottish(), UK_PAGE, "places/great-britain/population-projection/index.html", "places/scotland/population-projection/index.html"]) for (const g of ["Mixed", "Other"]) {
+      expect(page(rel, t(g)), `${rel} ${g}`).toMatch(no);
+      expect(page(rel, t(`${g} Not tested in Scotland`)), `${rel} ${g}`).not.toMatch(no);
+      expect(page(rel, t(`${g} Tested step`)), `${rel} ${g}`).toMatch(no);
+    }
+    expect(page("national/index.html", t("Mixed", "United Kingdom"))).toMatch(no);
+  });
+  it("is not asked of another group, or of England, Wales or Northern Ireland", () => {
+    expect(page(scottish(), t("Asian"))).toBe("");
+    for (const rel of ["places/burnley/index.html", "places/northern-ireland/population-projection/index.html"]) expect(page(rel, t("Mixed")), rel).not.toMatch(no);
+    expect(page("national/index.html", t("Mixed", "England and Wales"))).toBe("");
+  });
+  it("covers the line that holds them, and the downloads", () => {
+    const f = clone(files), a = f["uk-projections.json"].areas[scot === undefined ? "" : u.scottish[4]];
+    a.noFigure = ["mixed", "other"];
+    const folded = ukContext({ site: f["ethnic-projections.json"], second: f["projections-second.json"], uk: f["uk-projections.json"] });
+    expect(page(scottish(), t("All other groups"), folded)).toMatch(no);
+    const csv = (label) => csvProblems("data/projections/united-kingdom.csv", `measure,category,year,value,year_label\nprojected_share,Mixed,2031,4,${label}`, ctx, noRange).join();
+    expect(csv("Tested step")).toMatch(no);
+    expect(csv("Not tested in Scotland")).toBe("");
   });
 });
 
@@ -125,6 +151,8 @@ describe("10: the further year", () => {
     expect(page("places/burnley/index.html", t("Shares"))).toMatch(no);
     expect(page("places/burnley/index.html", `<p>The Asian share is projected to be 12 per cent in 2071. ${H}</p>`)).toMatch(no);
     expect(page("maps/index.html", t("England and Wales"))).toMatch(no);
+    for (const rel of ["regional/index.html", "schools/index.html", "places/england/population-projection/index.html"]) expect(page(rel, t("England and Wales")), rel).toMatch(no);
+    expect(page("places/burnley/index.html", table("Shares", "2071", [["All White groups", "60.0%"]]) + H)).toMatch(no);
     expect(page("national/index.html", t("Great Britain"))).toMatch(no);
     expect(page("places/scotland/population-projection/index.html", t("Scotland"))).toMatch(no);
     expect(page("findings/x/index.html", `<table><caption>Asian share, England</caption><tr><th>Council</th><th>2071</th></tr><tr><th>Burnley</th><td>12.8%</td></tr></table>${H}`)).toMatch(no);

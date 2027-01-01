@@ -41,11 +41,18 @@ test.describe("national surfaces", () => {
   test("the national table is the file's totals, both figures side by side", async ({ page }) => {
     test.skip(!on, "the release switch is off");
     await page.goto("/national/");
-    const rows = page.locator("#white-british-share tbody tr");
-    const both = uk.totals.K04000001;
-    for (const y of Object.keys(both.published.years)) {
-      const row = rows.filter({ hasText: y });
-      for (const role of ["published", "second"]) await expect(row).toContainText(`${both[role].years[y].groups.white_british.toFixed(1)}%`);
+    for (const code of ["K04000001", "E92000001", "W92000004"]) {
+      const both = uk.totals[code], total = page.locator(`[data-share-total="${code}"]`);
+      for (const y of Object.keys(both.published.years)) {
+        const row = total.locator(`tr[data-year="${y}"]`);
+        for (const role of ["published", "second"]) {
+          const g = both[role].years[y].groups;
+          await expect(row).toContainText(`${g.white_british.toFixed(1)}%`);
+          await expect(row).toContainText(`${(g.white_british + g.white_other).toFixed(1)}%`);
+        }
+      }
+      await expect(total.locator("[data-share-all-white]")).toContainText("All White groups together");
     }
+    await expect(page.locator("[data-share-further]")).toHaveCount(uk.furtherTotals ? 1 : 0);
   });
 });

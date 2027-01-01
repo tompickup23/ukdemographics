@@ -22,6 +22,7 @@ import { fitDescription } from "../lib/meta-description";
 import {
   GROUP_ORDER,
   PROJECTION_CITE,
+  SCOTTISH_CLOSE_FIGURES,
   SCOTTISH_START,
   coverageSentences,
   filledSentences,
@@ -38,7 +39,7 @@ import { hasPubChange, pubChangeCouncils, pubChangeFor } from "../lib/publisher-
 import { DATA_LICENCE_URL, SITE_URL, buildAbsoluteUrl, type StructuredDataNode } from "../lib/site";
 import { GROUP_LABELS, listOf } from "../lib/two-figures";
 import type { ProjectionYear, Role, Shares } from "../lib/uk-projection-types";
-import { LIVE_FILES, projectedCouncilCounts } from "../lib/uk-projections";
+import { LIVE_FILES, NOT_TESTED_IN_SCOTLAND, projectedCouncilCounts } from "../lib/uk-projections";
 import { SERIES_GEOMETRY as G, seriesPicture } from "../lib/uk-councils";
 
 interface Props { code: string }
@@ -50,7 +51,7 @@ const { first, last, change, changePct } = populationSpan(v);
 const canonicalUrl = buildAbsoluteUrl(v.path);
 const pageTitle = topicTitle(v.name, "population projection", "total and ethnic group", `to ${last.year}`);
 const lead = nationLead(v);
-const description = fitDescription([lead, "By ethnic group, two figures for each year and no range.", "Two figures for each ethnic group."]);
+const description = fitDescription([lead, "By ethnic group, up to two figures for each year and no range.", "Up to two figures for each ethnic group."]);
 const released = LIVE_FILES.uk.lastUpdated;
 
 const sharesOf = (role: Role) => Object.fromEntries(v.years.flatMap((y) => (v.figures[role][y] ? [[y, v.figures[role][y]!.shares]] : []))) as Partial<Record<ProjectionYear, Shares>>;
@@ -127,7 +128,7 @@ const structuredData: StructuredDataNode[] = [
       <h1>{v.name} population projection</h1>
       <p class="lede" data-npp-lead>{lead}</p>
       <p class="npp-muted">
-        The total is ONS's own projection. The shares by ethnic group are this site's, with two figures for each year
+        The total is ONS's own projection. The shares by ethnic group are this site's, with up to two figures for each year
         from two rules, and are held to ONS's total. Neither is a count or an estimate of the people who live there now: for that, see the
         {" "}<a href={ukPyramidPath(code)}>{v.name} population pyramid</a>, which runs to mid-{PYRAMID_LATEST_YEAR}.
       </p>
@@ -176,12 +177,14 @@ const structuredData: StructuredDataNode[] = [
       {v.noFigureBecause && <p class="npp-muted" data-npp-no-figure>{v.noFigureBecause}</p>}
       {coverage.length > 0 && <p class="npp-notice" data-npp-coverage>{coverage.join(" ")}</p>}
       <TwoFigureChart
+        code={code}
         name={coverage.length ? `areas shown in ${v.prose}` : v.name}
         figures={figures}
         start={start && { year: start.year, shares: start.groups, words: `The open circle is the Census ${start.year} count.` }}
         source={modelSource}
       />
-      <TwoFigures published={figure("published")} second={figure("second")} scheme={v.scheme} notes={v.notes} yearsShown={v.shown} />
+      <TwoFigures published={figure("published")} second={figure("second")} scheme={v.scheme} notes={v.notes} yearsShown={v.shown} code={code} />
+      {isScotland && <p class="tf-note" data-npp-close>{SCOTTISH_CLOSE_FIGURES}</p>}
       <h3>Why no range is shown</h3>
       {noRangeSentences(code).map((s) => <p data-npp-no-range>{s}</p>)}
       {isScotland && <p data-npp-start>{SCOTTISH_START}</p>}
@@ -289,7 +292,7 @@ const structuredData: StructuredDataNode[] = [
       <ul>
         <li>Total population: {v.population.source}. <a href={v.onsLanding} target="_blank" rel="noopener">Source data</a></li>
         <li>Shares by ethnic group: {modelSource}{released && `, made on ${new Date(`${released}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}`}. <a href="/methodology/">Method</a></li>
-        <li>Each year has a label. It says what the year rests on, and nothing about how well any one group did in a test.</li>
+        <li>Each year has a label. It says what the year rests on, and nothing about how well any one group did in a test.{!isNi && ` A group marked "${NOT_TESTED_IN_SCOTLAND}" does not have the year's label: no test covers the way it is carried forward there.`}</li>
         <li><a href={v.csvPath} download>Download every figure on this page (CSV)</a>, with the rule, the year's label and the source on every row.</li>
       </ul>
     </section>

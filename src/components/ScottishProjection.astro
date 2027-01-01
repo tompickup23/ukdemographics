@@ -9,7 +9,7 @@
 import TwoFigureChart from "./TwoFigureChart.astro";
 import TwoFigures from "./TwoFigures.astro";
 import { SCOTLAND } from "../lib/areas/registry";
-import { NO_RANGE_IN_SCOTLAND, PROJECTION_CITE, SCOTTISH_START, nationProjectionPath, type CouncilProjection } from "../lib/nation-projections";
+import { NO_RANGE_IN_SCOTLAND, PROJECTION_CITE, SCOTTISH_CLOSE_FIGURES, SCOTTISH_PAST_MISSES, SCOTTISH_START, nationProjectionPath, type CouncilProjection } from "../lib/nation-projections";
 import { stoppedBecause } from "../lib/projection-horizon";
 
 interface Props { code: string; name: string; projection: CouncilProjection }
@@ -30,15 +30,18 @@ const figure = (role: "published" | "second") => ({ projections: p.figures[role]
   </div>
   {p.any && (
     <TwoFigureChart
+      code={code}
       name={name}
       figures={p.figures}
       start={{ year: record.base2021.year, shares: record.base2021.groups, words: `The open circle is the mix the projection starts from, estimated for mid-${record.base2021.year}.` }}
       source={PROJECTION_CITE}
     />
   )}
-  <TwoFigures published={figure("published")} second={figure("second")} scheme={record.scheme} notes={record.notes} yearsShown={p.shown} />
+  <TwoFigures published={figure("published")} second={figure("second")} scheme={record.scheme} notes={p.notes} yearsShown={p.shown} code={code} />
+  {p.any && p.notes.length > 0 && <p class="tf-note" data-ukc-close>{SCOTTISH_CLOSE_FIGURES}</p>}
   <div style="max-width:46rem">
     <h3>Why no range is shown</h3>
+    <p data-ukc-past-misses>{SCOTTISH_PAST_MISSES}</p>
     <p data-ukc-no-range>{NO_RANGE_IN_SCOTLAND}</p>
     <p data-ukc-start>{SCOTTISH_START}</p>
     <p>

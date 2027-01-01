@@ -19,7 +19,7 @@ import { figureFor, totalFor, yearsShown, type Shown } from "./projection-horizo
 import { UK_PROJECTION_PAGE_PATHS, buildAbsoluteUrl, slugifyAreaName } from "./site";
 import type { GroupKey, ProjectionFiles, ProjectionYear, Role, Shares, UkAreaRecord } from "./uk-projection-types";
 import { GROUP_LABELS, listOf } from "./two-figures";
-import { LIVE_FILES, figureHeading, projectedYears, totalName, totalRecord, ukAreaRecord, ukReleaseOn, yearLabel } from "./uk-projections";
+import { LIVE_FILES, NOT_TESTED_IN_SCOTLAND, figureHeading, groupYearLabel, notTestedInScotland, projectedYears, totalName, totalRecord, ukAreaRecord, ukReleaseOn } from "./uk-projections";
 
 export const ROLES: readonly Role[] = ["published", "second"];
 
@@ -159,9 +159,18 @@ export const NO_RANGE_IN_SCOTLAND = "The ranges made in England and Wales did no
 export const NO_RANGE_IN_NORTHERN_IRELAND = "No range is given for Northern Ireland. The projection was tested there on one area over one decade, and no range has been shown to hold.";
 export const SCOTTISH_START = "The projection starts from Scotland's mix at mid-2021. That mix is an estimate and not a count, because Scotland's census was in March 2022.";
 
+/** What one test in Scotland found, in place of a range (contract, section 13.3): word for word from docs/model/SCOTLAND_FORECAST_PROPOSAL.md, Part 2. */
+export const SCOTTISH_PAST_MISSES =
+  "We tested the method once in Scotland, projecting 2021 from 2011. It missed the White British share of a council by 1.07 percentage points on average, White Other by 0.56, Asian by 0.28 and Black by 0.12. Scotland's figures have no range, because one test on 32 councils is too little to make one.";
+/** What goes with Scotland's Mixed and Other (contract, section 13.2): word for word from the same file, Part 1. */
+export const SCOTTISH_MIXED_OTHER_WARNING =
+  "Scotland's Mixed group tripled between the 2011 and 2022 censuses, and grew among people of every age. Births cannot explain that, and people may have answered the question differently. We do not assume it will happen again. If it does, this figure will be too low.";
+/** The same file: "The page must not let that closeness look like certainty." */
+export const SCOTTISH_CLOSE_FIGURES = "For Scotland's Mixed and Other groups the two figures are close because most of each is made the same way. That does not make them more certain.";
+
 /** Why the page shows no range, for a nation. */
 export const noRangeSentences = (code: string): string[] =>
-  code === NORTHERN_IRELAND ? [NO_RANGE_IN_NORTHERN_IRELAND] : code === SCOTLAND ? [NO_RANGE_FOR_TOTAL, NO_RANGE_IN_SCOTLAND] : [NO_RANGE_FOR_TOTAL];
+  code === NORTHERN_IRELAND ? [NO_RANGE_IN_NORTHERN_IRELAND] : code === SCOTLAND ? [NO_RANGE_FOR_TOTAL, SCOTTISH_PAST_MISSES, NO_RANGE_IN_SCOTLAND] : [NO_RANGE_FOR_TOTAL];
 
 /** What a council's page shows, in a few words: "both figures to 2061", "both figures in 2031, one from 2041". */
 export function shownWords(code: string, files: ProjectionFiles = LIVE_FILES): string {
@@ -189,6 +198,8 @@ export interface CouncilProjection {
   years: ProjectionYear[];
   shown: Record<ProjectionYear, Shown>;
   figures: Record<Role, Partial<Record<ProjectionYear, Shares>>>;
+  /** The record's notes, and the warning on Mixed and Other where either is inside the line for all other groups. */
+  notes: UkAreaRecord["notes"];
   /** False where every year of both figures is stopped. */
   any: boolean;
 }
@@ -199,7 +210,11 @@ export function councilProjection(code: string, files: ProjectionFiles = LIVE_FI
   if (!record || record.level !== "council") return null;
   const years = projectedYears(files), shown = yearsShown(code, files);
   const figures = Object.fromEntries(ROLES.map((role) => [role, Object.fromEntries(years.flatMap((y) => { const f = figureFor(code, role, y, files); return f ? [[y, f]] : []; }))])) as CouncilProjection["figures"];
-  return { record, years, shown, figures, any: years.some((y) => shown[y] !== "withheld") };
+  const warned = record.notes.some((n) => n.text.includes(SCOTTISH_MIXED_OTHER_WARNING));
+  const notes = notTestedInScotland(code, "all_other", files) && !warned
+    ? [...record.notes, { groups: ["all_other" as GroupKey], text: `${NOT_TESTED_IN_SCOTLAND}. ${SCOTTISH_MIXED_OTHER_WARNING}` }]
+    : record.notes;
+  return { record, years, shown, figures, notes, any: years.some((y) => shown[y] !== "withheld") };
 }
 
 /** Rows of a counted or estimated mix, in the page's order. */
@@ -253,15 +268,23 @@ export function groupPanels(figures: Record<Role, Partial<Record<ProjectionYear,
 /** How a source line names the site's own figures. */
 export const PROJECTION_CITE = `UK Demographics, ethnic group projections, model ${LIVE_FILES.uk.modelVersion}`;
 
+/** Scotland's councils and the four nations, both figures: cited by their place and projection CSVs. */
 export const PROJECTION_SOURCE_ID = "ukd-uk-projections";
+/** The second figure of the councils of England and Wales. Their published figure is ukd-projection-ranges. */
+export const SECOND_FIGURE_SOURCE_ID = "ukd-projection-second";
 export const ONS_PROJECTION_SOURCE_ID = "ons-npp-2024";
 
-/** The rows these files need in /data/sources.csv. */
+/** The one set of rows the UK release adds to /data/sources.csv: an id for each source a download cites, and no other. */
 export const projectionSourceRows = (files: ProjectionFiles = LIVE_FILES) => (!ukReleaseOn(files) ? [] : [
+  {
+    id: SECOND_FIGURE_SOURCE_ID, publisher: "UK Demographics", title: `Ethnic group projections, model ${files.uk.modelVersion}`, table: "second figure, no range", edition: files.uk.lastUpdated ?? "",
+    url: buildAbsoluteUrl("/methodology/"), file: "projections-second.json", sha256: "",
+    note: `For the councils of England and Wales: projected share of residents by ethnic group ${ruleInside("second", files)}, under the measure ${shareMeasure("second", files)}. ${shareMeasure("published", files)} is the share ${ruleInside("published", files)}. They are two ways of carrying the last decade forward. They are not a highest and a lowest, and the outcome can fall outside both. This figure has no range. A year in which it is not shown has no row. Modelled figures, not observed ones.`,
+  },
   {
     id: PROJECTION_SOURCE_ID, publisher: "UK Demographics", title: `Ethnic group projections, model ${files.uk.modelVersion}`, table: "two figures, no range", edition: files.uk.lastUpdated ?? "",
     url: buildAbsoluteUrl("/methodology/"), file: "uk-projections.json", sha256: "",
-    note: "Projected share of residents by ethnic group for Scotland's councils, Scotland, Northern Ireland, Great Britain and the United Kingdom. Each year has up to two figures, one for each rule, and the rule is on every row. They are not a highest and a lowest. No range is given. A figure that is stopped has no row. Modelled figures, not observed ones.",
+    note: "Projected share of residents by ethnic group for Scotland's councils, Scotland, Northern Ireland, Great Britain and the United Kingdom. Each year has up to two figures, one for each rule, and the rule is on every row. They are not a highest and a lowest. No range is given. A figure that is stopped has no row. The mix each Scottish council starts from is an estimate and not a count. Rows for the Mixed and Other groups in Scotland, Great Britain and the United Kingdom say they were not tested in Scotland. " + SCOTTISH_MIXED_OTHER_WARNING + " Modelled figures, not observed ones.",
   },
   {
     id: ONS_PROJECTION_SOURCE_ID, publisher: nppUk.publisher, title: "National population projections: 2024-based", table: "principal projection, sheet Population", edition: "published 28 April 2026",
@@ -270,16 +293,17 @@ export const projectionSourceRows = (files: ProjectionFiles = LIVE_FILES) => (!u
   },
 ]);
 
+const ruleInside = (role: Role, files: ProjectionFiles) => figureHeading(role, files).replace(/^./, (c) => c.toLowerCase());
 /** projected_ethnic_group_share for the published figure; the rule's name is added for the second. */
 export const shareMeasure = (role: Role, files: ProjectionFiles = LIVE_FILES): string =>
   role === "published" ? "projected_ethnic_group_share" : `projected_ethnic_group_share_${files.uk.rules.second.replace("-", "_")}`;
 
 export interface ShareRow { measure: string; category: string; year: ProjectionYear; value: number; rule: string; label: string }
 
-/** A row for each group of each figure that is shown. A stopped figure has none. */
-export function shareRows(figures: Record<Role, Partial<Record<ProjectionYear, Shares>>>, files: ProjectionFiles = LIVE_FILES): ShareRow[] {
+/** A row for each group of each figure that is shown, with its own label for the year. A stopped figure has none. */
+export function shareRows(code: string, figures: Record<Role, Partial<Record<ProjectionYear, Shares>>>, files: ProjectionFiles = LIVE_FILES): ShareRow[] {
   return ROLES.flatMap((role) => projectedYears(files).flatMap((year) => (figures[role][year] ? mixRows(figures[role][year]!) : [])
-    .map((r) => ({ measure: shareMeasure(role, files), category: r.label, year, value: r.share, rule: files.uk.rules[role], label: yearLabel(year, files) }))));
+    .map((r) => ({ measure: shareMeasure(role, files), category: r.label, year, value: r.share, rule: files.uk.rules[role], label: groupYearLabel(code, r.group, year, files) }))));
 }
 
 export const NATION_CSV_COLUMNS = ["area_code", "area_name", "measure", "category", "period", "value", "unit", "rule", "year_label", "source_id", "source_locator"] as const;
@@ -298,7 +322,7 @@ export function nationCsvRows(code: string, files: ProjectionFiles = LIVE_FILES)
     const f = v.figures[role][year];
     if (!f) return [];
     // A total with an area missing is not the nation, so it does not carry the nation's code.
-    return shareRows({ published: {}, second: {}, [role]: { [year]: f.shares } }, files).map((r): NationCsvRow => ({
+    return shareRows(code, { published: {}, second: {}, [role]: { [year]: f.shares } }, files).map((r): NationCsvRow => ({
       area_code: f.complete ? code : "", area_name: f.name, measure: r.measure, category: r.category, period: `${year} projection`, value: r.value, unit: "per cent of residents",
       rule: r.rule, year_label: r.label, source_id: PROJECTION_SOURCE_ID,
       source_locator: `areas_shown=${f.areasShown}/${f.areasInTotal};with_second_figure=${f.filled.length};range=none;level=none`,
@@ -315,7 +339,7 @@ export function councilProjectionCsvRows(code: string, files: ProjectionFiles = 
     measure: "starting_mix_estimate", category: r.label, period: `mid-${p.record.base2021.year} estimate`, value: r.share, unit: "per cent of residents",
     source_id: PROJECTION_SOURCE_ID, source_locator: "the mix the projection starts from, an estimate and not a count",
   }));
-  return [...start, ...shareRows(p.figures, files).map((r) => ({
+  return [...start, ...shareRows(code, p.figures, files).map((r) => ({
     measure: r.measure, category: r.category, period: `${r.year} projection`, value: r.value, unit: "per cent of residents",
     source_id: PROJECTION_SOURCE_ID, source_locator: `rule=${r.rule};year_label=${r.label};range=none;level=none`,
   }))];

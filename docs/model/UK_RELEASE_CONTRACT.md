@@ -119,6 +119,9 @@ Every key and meaning stays. Added:
 
 **If the decision is that Mixed and Other get no figure in Scotland,** the format already holds it: both go in `noFigure` on all 32 councils and on the Scottish total, and `all_other` is their line. The UK and Great Britain then have White, Asian, Black and `all_other`, because a UK group is given only where every nation has it. No key is added either way. So files and pages read their groups from the record and never from a fixed list.
 
+* **`furtherTotals`** (added 1 January 2027, section 13.5): `{ "yearBasis": { "2071": "fifty-years" }, "codes": ["K04000001", "E92000001", "W92000004"] }`. It names the one year past the last projected year and the only totals that have it. The year is **not** in the top `yearBasis`, so a reader that takes its years from there never meets it. Both figures of each named total hold the year under `years`, and its `population.years` runs to it. The key is absent where there is no further year. Readers: `totalYears(code)` gives a total's own years and `yearLabel()` the label "Illustration, fifty years on". The publish check refuses the year anywhere else in the three files.
+* **Mixed and Other in Scotland:** a page does not work out the label. `notTestedInScotland(code, group)` and `groupYearLabel(code, group, year)` in `src/lib/uk-projections.ts` give it for the Scottish councils, Scotland, Great Britain and the UK, and for `all_other` where it holds either group.
+
 ### 2.5 Totals
 
 1. **Totals:** England and Wales (`K04000001`), England (`E92000001`), Wales (`W92000004`), Scotland (`S92000003`), Great Britain (`K03000001`), the United Kingdom (`K02000001`). The first four are in six groups, the last two in five. White British is never given for the UK or Great Britain. Northern Ireland's own figures are its area record; its entry in `totals` holds population only, with `noneBecause` pointing there.
@@ -130,6 +133,7 @@ Every key and meaning stays. Added:
 7. `population` is ONS, *National population projections: 2024-based*, principal projection, published 28 April 2026, every year from mid-2024 to mid-2061. It differs from the mid-2025 estimate, so no chart joins the two with one line.
 8. With the Welsh control on, and `--national-control from-2026` for the other two nations (the default), every nation's `weights` add up to ONS's figure for it at 2031, 2041, 2051 and 2061. The publish script checks this to within one person for each nation and year. The other setting, `after-2047`, would not add up in 2031 or 2041, and is refused.
 9. A page never adds up shares. It reads a total.
+10. **`neitherFigure`** is a list of council codes on a total's year, in the year of `furtherTotals` only. Each has neither figure left in that year, and by section 13.5 goes into **both** totals with its second figure. In the published total the same codes are also in `filledFromSecond`; in the second total they are in `neitherFigure` alone, because that total uses the second figure everywhere. `complete` stays true. In every other year an area with neither figure makes the total "the areas shown" (rule 5). A page that gives the year names these councils.
 
 ### 2.6 Words and the switch
 

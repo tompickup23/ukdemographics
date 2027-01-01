@@ -41,7 +41,7 @@ test.describe("nation projection pages", () => {
       await page.locator(".npp-details summary").click();
       await expect(page.locator("[data-npp-population] tbody tr").first()).toBeVisible();
     }
-    await expect(page.locator("[data-npp-no-range]").nth(1)).toContainText("did not hold for the Mixed group in Scotland");
+    await expect(page.locator("[data-npp-no-range]").last()).toContainText("did not hold for the Mixed group in Scotland");
     await expect(page.locator("[data-npp-councils] li")).toHaveCount(32);
     await context.close();
   });

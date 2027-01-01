@@ -8,36 +8,17 @@
  * file holds are in TYPED below, each with the note it is in; tests/methodology-uk.test.ts
  * reads those notes and fails if a figure here differs.
  *
- * Nothing here is shown until the release: see ukReleaseOn().
+ * Nothing here is shown until the release: the switch is ukReleaseOn() in src/lib/uk-projections.ts.
  */
 import scotlandRecord from "../../../docs/model/scotland-back-test-2026-12-31.json";
 import niRecord from "../../../docs/model/ni-back-test-2026-12-31.json";
 import scotlandBase from "../../../docs/model/scotland-base-record.json";
 import { LIMITS, SPAN, STARTS, TODAY, YEARS } from "../../../scripts/model/lib/horizon-design.mjs";
 import { FLOOR } from "../../../scripts/model/lib/figure-floor.mjs";
-
-// ---------------------------------------------------------------- the switch
-
-/** The switch of contract section 2.6: on only when the UK file says it is published. */
-export const releaseIsOn = (file: unknown): boolean => (file as { status?: string } | undefined)?.status === "published";
-
-/**
- * Read with a glob and not an import, because the file is added by another branch: with no
- * file the release is off. Once src/lib/uk-projections.ts is merged, delete this and import
- * its ukReleaseOn(), which reads the same field and also follows a fixture build.
- */
-const ukFiles = import.meta.glob<{ default: unknown }>("../../data/live/uk-projections.json", { eager: true });
-export const ukReleaseOn = (): boolean => releaseIsOn(Object.values(ukFiles)[0]?.default);
-
-// ------------------------------------------------------------------- the gap
-
-/**
- * THE GAP. How Scotland's Mixed and Other groups are treated in a forecast is not decided
- * (contract section 8, question 3). Once it is, put the paragraphs here, one string each.
- * tests/methodology-uk.test.ts fails if the release is switched on while this is null.
- */
-export const SCOTLAND_MIXED_OTHER: string[] | null = null;
-export const GAP_MARK = "[TO BE WRITTEN BEFORE RELEASE: how Scotland's Mixed and Other groups are projected and shown]";
+import { fiftyYearsWords } from "../../lib/national-share";
+import { totalFor } from "../../lib/projection-horizon";
+import type { ProjectionFiles, ProjectionYear } from "../../lib/uk-projection-types";
+import { LIVE_FILES, yearLabel } from "../../lib/uk-projections";
 
 // -------------------------------------------------------------------- groups
 
@@ -205,6 +186,23 @@ export function yearText(all: readonly number[] = YEARS) {
   };
 }
 
+/**
+ * The one step past the last projected year, for three totals (contract, section 13.5), with
+ * the councils that stand on their second figure in it. Null where the file has none.
+ */
+export function furtherStep(files: ProjectionFiles = LIVE_FILES) {
+  const given = files.uk.furtherTotals;
+  if (!given) return null;
+  const year = Object.keys(given.yearBasis)[0] as ProjectionYear, total = totalFor("K04000001", "published", year, files);
+  if (!total) return null;
+  const neither = (total.neitherFigure ?? []).map((c) => files.published.areas[c].areaName).sort((a, b) => a.localeCompare(b));
+  return {
+    year, label: yearLabel(year, files), rests: fiftyYearsWords(year),
+    names: list(given.codes.map((c) => files.uk.totals[c].name)),
+    councils: total.areasInTotal, stopped: total.filledFromSecond.length, neither: list(neither), neitherCount: neither.length,
+  };
+}
+
 // ------------------------------------------------- figures typed from a note
 
 export const TYPED = {
@@ -218,10 +216,13 @@ export const TYPED = {
     { label: "Other", between: 9, above: 293, below: 16 },
   ],
   /**
-   * UK_NATIONAL_TOTALS.md: what holding Wales to ONS does to two ages at mid-2061. WORKING
-   * FIGURES. Read both again from the release run before the switch goes on (contract 4.4).
+   * UK_NATIONAL_TOTALS.md: what holding Wales to ONS does to two ages at mid-2061. Read again
+   * from the release run of 1 January 2027, as contract 4.4 asks: the run's own control totals
+   * (control_totals_v81.json, meta.yearSources, Wales) state the same two factors.
    */
   walesFactors: { women72: 2.63, women83: 0.56 },
   /** UK_BACKTEST_CRITERIA.md, "Few councils" and "Small groups". */
   smallCouncils: { asian: 4, mixed: 1, white_other: 1 },
+  /** SCOTLAND_FORECAST_PROPOSAL.md, "Great Britain and the UK": Scotland's part of the UK's people in each group, per cent. */
+  scottishPart: { mixed: 3.4, other: 3.8 },
 } as const;
