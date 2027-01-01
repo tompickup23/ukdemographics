@@ -179,7 +179,7 @@ const small = TYPED.smallCouncils;
       <thead><tr><th scope="col">Year</th><th scope="col">Label</th><th scope="col">What it rests on</th></tr></thead>
       <tbody>
         {years.labels.map((y) => <tr><th scope="row">{y.years}</th><td>{y.label}</td><td>{y.rests}</td></tr>)}
-        {further && <tr data-further-year={further.year}><th scope="row">{further.year}</th><td>{further.label}</td><td>{further.rests} Given for {further.names} as totals, and for nothing else.</td></tr>}
+        {further && <tr data-further-year={further.year}><th scope="row">{further.year}</th><td>{further.label}</td><td>{further.rests} Given as a total for each of {further.names}. Nothing else has it.</td></tr>}
       </tbody>
     </table>
     <p>The label describes the year. It does not say that a group did well in the test. Mixed and Other do not take it where Scotland is part of the figure: they are labelled "{NOT_TESTED_IN_SCOTLAND}".</p>

@@ -195,10 +195,11 @@ export function furtherStep(files: ProjectionFiles = LIVE_FILES) {
   if (!given) return null;
   const year = Object.keys(given.yearBasis)[0] as ProjectionYear, total = totalFor("K04000001", "published", year, files);
   if (!total) return null;
-  const neither = (total.neitherFigure ?? []).map((c) => files.published.areas[c].areaName).sort((a, b) => a.localeCompare(b));
+  const neither = (total.neitherFigure ?? []).map((c) => files.published.areas[c].areaName).sort();
   return {
     year, label: yearLabel(year, files), rests: fiftyYearsWords(year),
-    names: list(given.codes.map((c) => files.uk.totals[c].name)),
+    // "England and Wales, England, and Wales": without the last comma the three read as two.
+    names: given.codes.map((c) => files.uk.totals[c].name).join(", ").replace(/, ([^,]*)$/, ", and $1"),
     councils: total.areasInTotal, stopped: total.filledFromSecond.length, neither: list(neither), neitherCount: neither.length,
   };
 }

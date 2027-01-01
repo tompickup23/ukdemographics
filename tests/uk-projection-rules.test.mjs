@@ -77,6 +77,9 @@ describe("the nine rules", () => {
     expect(page(rel, table("Shares", y, [[label, `${v}%`]]) + LABELS)).toMatch(/stopped figure/);
     expect(page("maps/index.html", `<table><caption>${label} share</caption><tr><th>Council</th><th>${y}</th></tr><tr><th>${stoppedCouncil.areaName}</th><td>${v}%</td></tr></table>${LABELS}`)).toMatch(/stopped figure/);
     expect(page(rel, `<p>The ${label} share in ${y} is ${v} per cent. ${LABELS}</p>`)).toMatch(/stopped figure/);
+    const card = (year, x) => `<article class="stat-card"><span class="stat-card-value"> ${x}% </span><span class="stat-card-label">${label}, ${year} projection</span></article>${LABELS}`;
+    for (const places of [0, 1, 2]) expect(page(rel, card(y, v.toFixed(places))), `card, ${places} places`).toMatch(/stopped figure/);
+    expect(page(rel, card(2031, stoppedCouncil.projections[2031][g].toFixed(1)))).toBe("");
     const csv = (year) => csvProblems(`data/places/${slugOf(stoppedCouncil.areaName)}.csv`, `area_code,area_name,measure,category,period,value\nx,y,projected_ethnic_group_share,${label},${year},${v}`, ctx, noRange).join();
     expect(csv(y)).toMatch(/stopped figure/);
     expect(csv(2031)).toBe("");
@@ -160,6 +163,7 @@ describe("10: the further year", () => {
   });
   it("has no range", () => expect(page("national/index.html", `<p>The projected range for 2071 is 40 to 50 per cent. ${H}</p>`)).toMatch(/range for 2071/));
   it("lets the crossing be stated as a decade on both figures only", () => {
+    expect(page("findings/index.html", "<p>87 local authorities in England and Wales are below 50% White British by 2051.</p>" + H)).not.toMatch(/crossing/);
     const words = "White British people become fewer than half of the population of England and Wales between 2061 and 2071.";
     expect(cross(words)).toBe("");
     expect(cross("White British people become fewer than half of the population of England and Wales in 2063.")).toMatch(/crossing not given as the decade/);

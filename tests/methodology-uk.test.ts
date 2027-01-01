@@ -133,7 +133,7 @@ describe("the further step", () => {
     expect(furtherStep(makeFixture("complete") as unknown as ProjectionFiles)).toBeNull();
     const t = further.uk.totals.K04000001.published!.years["2071"]!;
     expect(furtherStep(further)).toMatchObject({
-      year: "2071", label: "Illustration, fifty years on", names: "England and Wales, England and Wales", councils: t.areasInTotal, stopped: t.filledFromSecond.length, neitherCount: 1,
+      year: "2071", label: "Illustration, fifty years on", names: "England and Wales, England, and Wales", councils: t.areasInTotal, stopped: t.filledFromSecond.length, neitherCount: 1,
       neither: further.published.areas[t.neitherFigure![0]].areaName,
     });
   });

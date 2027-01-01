@@ -38,7 +38,7 @@ const label = (p: (typeof panels)[number]) => `${p.label}, ${name}: ${[
   <div class="tfc-panels">
     {panels.map((p) => (
       <div class="tfc-panel">
-        <p class="tfc-title">{p.label}{notTestedInScotland(code, p.group) && <span class="tfc-untested">{NOT_TESTED_IN_SCOTLAND}</span>}</p>
+        <p class="tfc-title">{p.label}{notTestedInScotland(code, p.group) && " "}{notTestedInScotland(code, p.group) && <span class="tfc-untested">{NOT_TESTED_IN_SCOTLAND}</span>}</p>
         <svg viewBox={`0 0 ${G.width} ${G.height}`} role="img" aria-label={label(p)} data-group={p.group}>
           {p.ticks.map((t) => (
             <>

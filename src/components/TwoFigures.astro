@@ -48,7 +48,7 @@ const view = twoFiguresView(Astro.props);
             <tbody>
               {b.rows.map((r) => (
                 <tr>
-                  <th scope="row">{r.label}{r.basis && <span class="tf-untested" data-not-tested>{r.basis}</span>}</th>
+                  <th scope="row">{r.label}{r.basis && " "}{r.basis && <span class="tf-untested" data-not-tested>{r.basis}</span>}</th>
                   {b.roles.map((role) => (
                     <>
                       <td>{r[role]}</td>

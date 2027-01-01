@@ -99,9 +99,9 @@ export function ukContext({ site, second, uk }) {
 }
 
 /** True where a share is a stopped figure of this area and not also one that may be shown. */
-function isStopped(area, year, group, { value, places }) {
+function isStopped(area, year, group, { value, places }, least = 1) {
   const at = (list) => list.some((f) => f.year === year && f.shares[group] !== undefined && f.shares[group].toFixed(places) === Number(value).toFixed(places));
-  return places > 0 && at(area.stopped) && !at(area.shown);
+  return places >= least && at(area.stopped) && !at(area.shown);
 }
 
 /**
@@ -109,6 +109,13 @@ function isStopped(area, year, group, { value, places }) {
  * chart drawing ("Asian, 2041: 5.1% to 16.6%", src/lib/range-floor.ts).
  */
 export const rangeLabels = (html) => [...squash(visibleText(html)).matchAll(/\b(20[3-9]1): (?:up to \d[\d.]*%|\d[\d.]*%? to \d[\d.]*%)/g)].map((m) => ({ year: m[1], text: m[0] }));
+
+/** Every stat card (StatCard.astro) that gives one share: its words hold the year and the group. */
+export const cardShares = (html) => [...html.matchAll(/<article\b[^>]*\bclass="[^"]*\bstat-card\b[^"]*"[^>]*>([\s\S]*?)<\/article>/gi)].flatMap(([, inner]) => {
+  const share = shareIn(squash(visibleText(/<span\b[^>]*\bclass="[^"]*\bstat-card-value\b[^"]*"[^>]*>([\s\S]*?)<\/span>/i.exec(inner)?.[1] ?? '')));
+  const label = squash(visibleText(/<span\b[^>]*\bclass="[^"]*\bstat-card-label\b[^"]*"[^>]*>([\s\S]*?)<\/span>/i.exec(inner)?.[1] ?? '')), year = yearIn(label), group = year && Object.keys(SIX).find((g) => new RegExp(`\\b${g.replace('_', ' ')}\\b`, 'i').test(label));
+  return share && year && group ? [{ share, year, group, label }] : [];
+});
 
 const placeSlug = (rel) => /^places\/([^/]+)\/index\.html$/.exec(rel)?.[1] ?? /^data\/places\/([^/]+)\.csv$/.exec(rel)?.[1] ?? null;
 const nationSlug = (rel) => /^places\/([^/]+)\/population-projection\/index\.html$/.exec(rel)?.[1] ?? /^data\/projections\/([^/]+)\.csv$/.exec(rel)?.[1] ?? null;
@@ -179,6 +186,8 @@ export function pageProblems(rel, html, ctx, scottishOrNorthernIrish) {
     const owner = area ?? ctx.stoppedAreas.find((a) => c.row === a.name || c.row.startsWith(`${a.name} `) || c.column === a.name || c.caption.startsWith(`${a.name}:`));
     if (owner && isStopped(owner, c.year, c.group, c.share)) say('stopped figure', `${owner.name} ${c.year} ${c.group} ${c.text}`);
   }
+  // The same in a card, where a figure may be rounded to a whole number.
+  if (area) for (const c of cardShares(body)) if (isStopped(area, c.year, c.group, c.share, 0)) say('stopped figure', `${area.name} card: ${c.label} ${c.share.value}`);
   // A range left in the file for a stopped year (Enfield's 2041) is never shown.
   const stoppedYear = (y) => area?.stopped.some((f) => f.role === 'published' && f.year === y);
   for (const l of labels) if (stoppedYear(l.year)) say('range in a stopped year', `${area.name} ${l.text}`);
@@ -212,7 +221,7 @@ export function pageProblems(rel, html, ctx, scottishOrNorthernIrish) {
     }
     for (const l of labels) if (l.year === y) say(`range for ${y}`, l.text);
     said.forEach((c, i) => {
-      if (!/white british/i.test(c) || !HALF.test(c) || !FURTHER_AREAS.test(c) || !/\b20[3-9]\d\b/.test(c) || /\b(?:councils?|boroughs?|areas?|places?|seats?)\b/i.test(c)) return;
+      if (!/white british/i.test(c) || !HALF.test(c) || !FURTHER_AREAS.test(c) || !/\b20[3-9]\d\b/.test(c) || /\b(?:councils?|boroughs?|areas?|places?|seats?|(?:local )?authorit(?:y|ies))\b/i.test(c)) return;
       if (/\b(?:not|never|still)\b/i.test(c)) return; // says that it does not cross
       const decade = /\bbetween (20\d1) and (20\d1)\b/i.exec(c);
       if (!decade || Number(decade[2]) - Number(decade[1]) !== 10) say('crossing not given as the decade between two projected years', c);

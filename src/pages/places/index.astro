@@ -177,7 +177,7 @@ import { LISTS, LIST_KEYS } from "../../lib/council-lists";
           <span class="pl-num pl-figure pl-change-val">{r.change != null ? `${r.change.toFixed(1)}pp` : "n/a"}</span>
         </span>
         <span class={`pl-num pl-figure pl-cross${r.cross.kind === "already" ? " pl-cross-now" : ""}${r.cross.kind === "none" || r.cross.kind === "near" ? " pl-cross-none" : ""}`}>
-          {crossText(r.cross)}{r.second && <small class="pl-second">second: {r.second}</small>}
+          {crossText(r.cross)}{r.second && " "}{r.second && <small class="pl-second">second: {r.second}</small>}
         </span>
         <span class="pl-num pl-pop">{r.pop.toLocaleString()}</span>
       </a>
