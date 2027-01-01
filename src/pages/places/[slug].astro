@@ -1964,7 +1964,7 @@ const contentsGroups = SECTION_GROUPS
               </>
             )}
           </div>
-          <p class="section-note">Source for 2021: ONS, Census 2021, <cite>RM134 Tenure by ethnic group, Household Reference Persons</cite>.{housing.derivedFrom && ` Added up from the districts ${area.areaName} replaced in April 2023: ${listOf(housing.derivedFrom.map((d: any) => d.name))}.`} Private rent includes households living rent free.{housing.projectedTenure2041 && " Source for 2041: this site's projected shares by ethnic group. The change is worked out before rounding."}</p>
+          <p class="section-note">Source for 2021: ONS, Census 2021, <cite>RM134 Tenure by ethnic group, Household Reference Persons</cite>.{housing.derivedFrom && ` Added up from the districts ${area.areaName} replaced in April 2023: ${listOf(housing.derivedFrom.map((d: any) => d.name))}.`} Ownership includes shared ownership. Private rent includes households living rent free.{housing.projectedTenure2041 && " Source for 2041: this site's projected shares by ethnic group. The change is worked out before rounding."}</p>
           {/* The housing data flag was a threshold on the 2021 to 2051 foreign-born
               projection, which this site no longer shows (December 2026). */}
         </details>
