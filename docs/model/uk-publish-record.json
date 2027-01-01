@@ -1,0 +1,1026 @@
+{
+  "model": "8.2",
+  "commit": "de9ff74624043e2a1e18b1734ddc627c19db93af",
+  "runFrom": "data/model/uk",
+  "steps": [
+    "base",
+    "control-totals",
+    "copy-live",
+    "school-validation",
+    "forward",
+    "sensitivity-3596",
+    "det-raw",
+    "second-england-wales",
+    "total-cap",
+    "zero-noise",
+    "zero-noise-compare",
+    "backcast",
+    "projection-v2",
+    "religion-nativity",
+    "methodology-fixes",
+    "socioeconomic",
+    "supplementary",
+    "english-proficiency",
+    "shift-share",
+    "mixing",
+    "nationality-map",
+    "asylum-ethnicity",
+    "schools-compare",
+    "spatial-smoothing",
+    "canonicalise",
+    "reconcile",
+    "scenarios",
+    "out-of-sample",
+    "back-test-same",
+    "out-of-sample-uncapped",
+    "band-check",
+    "ranges",
+    "report",
+    "uk-national-totals",
+    "ni-base",
+    "ni-forecast",
+    "ni-second",
+    "scotland-base",
+    "scotland-projections",
+    "scotland-forecast",
+    "scotland-second",
+    "control-totals-2071",
+    "uk-national-totals-2071",
+    "published-2071",
+    "second-2071",
+    "same-to-2061",
+    "assemble",
+    "moves"
+  ],
+  "inputs": [
+    {
+      "path": "data/model/base_population_2021.json",
+      "sha256": "3aa097aad669f378248189a2d9cb6fb202c74053328c6673097bc368c5bc713e"
+    },
+    {
+      "path": "data/model/nationality_ethnicity_lookup.json",
+      "sha256": "05f213b95e68f9a20a7a7217a968a056229461406b81979332884621550323d5"
+    },
+    {
+      "path": "data/model/net_migration_rates.json",
+      "sha256": "b164402c58ce69a8e382b0b13f73ef7574cccf6dae4cb3c2bf98a7d24be66768"
+    },
+    {
+      "path": "data/model/region_groups.json",
+      "sha256": "903967853319eaa8bbb71c889f6970ce15410879be26a2a4553883333b43cdb7"
+    },
+    {
+      "path": "data/raw/census_2001_ethnicity_age/st101_ethnicity_sex_age_la.csv",
+      "sha256": "737806469b2c871e3d2f223e5825e9390d2a0fb0ac36e7829e269153b809e7cd"
+    },
+    {
+      "path": "data/raw/census_2011_ethnicity_age/dc2101ew_ethnicity_sex_age_la.csv",
+      "sha256": "9ec6fb027aac85c3c6a8e4240f4dc213460393836fa712e20bd8c8210de0944c"
+    },
+    {
+      "path": "data/raw/census_base/ks204_cob_2011.csv",
+      "sha256": "36b332b4b970a53c706d23f155428fb225754c39ebb6e022ab5c90d8ebdbbfba"
+    },
+    {
+      "path": "data/raw/census_base/ks209_religion_2011.csv",
+      "sha256": "990102830566477b9a7a21669a76c302340199c042263597d33b52f96ea13246"
+    },
+    {
+      "path": "data/raw/census_base/rm018_econ_ethnicity_2021.csv",
+      "sha256": "142cc3f737f53f92a1d58b348bd2739861b8e1739e48bea40d1e2762fc764f38"
+    },
+    {
+      "path": "data/raw/census_base/rm032_ethnic_age_sex.csv",
+      "sha256": "73484da6c437c86a9b62874de410df32932b57c9486132bab7c02dc9c05882a4"
+    },
+    {
+      "path": "data/raw/census_base/rm043_health_ethnicity_2021.csv",
+      "sha256": "61fdbeae9f34405eab4796672ff0fb7b05c5d69e2e62e9463788ba19bba49664"
+    },
+    {
+      "path": "data/raw/census_base/rm049_qualification_ethnicity_2021.csv",
+      "sha256": "9d884cbf81ee95239cbea309b5a510211aee1e317fe4000d44f573a7ef02608c"
+    },
+    {
+      "path": "data/raw/census_base/rm134_tenure_ethnicity_2021.csv",
+      "sha256": "7032ad0e07184e851f28cf3a5ad0e815376db551ab924787ebb0f72e1fe763a3"
+    },
+    {
+      "path": "data/raw/census_base/ts004_cob_2021.csv",
+      "sha256": "0c686765d2405ecb735b8dd1faf66af150c506374cca07cac84c1920feb88b85"
+    },
+    {
+      "path": "data/raw/census_base/ts009_single_year_age_sex.csv",
+      "sha256": "7294c2661c014e33415a2658f7d57634f0ea5c46dcab18791b412e67a09a8fab"
+    },
+    {
+      "path": "data/raw/census_base/ts023_multi_ethnic_2021.csv",
+      "sha256": "a518df584bcdd83762174996a99f8b71322b7ad5308c0a3cb6fd91e13fb84165"
+    },
+    {
+      "path": "data/raw/census_base/ts029_english_proficiency_2021.csv",
+      "sha256": "57f8f86fc358fb9c039376e3bb92352300a6b7cebcb4d21779c44673181e56e3"
+    },
+    {
+      "path": "data/raw/census_base/ts030_religion_2021.csv",
+      "sha256": "be64ef400b9057f204994b801a2a91a4baaf2ec9de810931988045beb308fc66"
+    },
+    {
+      "path": "data/raw/census_ethnicity_detail/census2021-ts022-ltla.csv",
+      "sha256": "6a5d4ccafa019af7d122f41b14d3f023541d6ff9d139320e6c5d4fe7b9d3f28d"
+    },
+    {
+      "path": "data/raw/census_single_year/census2021_ethnic_age_sex_la_singleyear.csv",
+      "sha256": "8ab91d8d614e6bbb0fbd7cfad4ee09fe7497ffc0c9b17ab6f5283538098f80e3"
+    },
+    {
+      "path": "data/raw/dfe_schools/spc_pupils_ethnicity_and_language_2025-26.csv",
+      "sha256": "7d64ef841b0fcc1e770145206a8be5c153632977b546ad2f04ed3525ef1876d3"
+    },
+    {
+      "path": "data/raw/newethpop/extracted/2DataArchive/OutputData/Population/Population2011_LEEDS2.csv",
+      "sha256": "f5bc3566ebf257b0ae131f22f0bc9207455fa223f492e54468ec915dd5a36094"
+    },
+    {
+      "path": "data/raw/newethpop/extracted/2DataArchive/OutputData/Population/Population2021_LEEDS2.csv",
+      "sha256": "24ba6fec8781551b2bf257f2276fb02964cccf24376c6692d1a3662099be4605"
+    },
+    {
+      "path": "data/raw/nisra_census_2001/census-2001-s303-administrative-geographies.zip",
+      "sha256": "5d69cc7213bbbcc12bd97e32f5fd70906d9214552ae5d9923ad759a1a5fedaa4"
+    },
+    {
+      "path": "data/raw/nisra_census_2011/census-2011-commissioned-table-ct0156ni.ods",
+      "sha256": "169ca6904aed7fceaef1c40b3bbe5a47aab04eb1937902a162f5e1ddf9923d4c"
+    },
+    {
+      "path": "data/raw/nisra_census_2011/census-2011-dc2101ni-administrative-geographies.zip",
+      "sha256": "de59ae4154b8062f47c19b0022c2c328b9fc3eff7db7f936cfb858864e431e5f"
+    },
+    {
+      "path": "data/raw/nisra_census_2011/KS201NILGD.json",
+      "sha256": "1126f4a056f9829a0c7e910a767854e523763d661837e88fa62696519fbf0590"
+    },
+    {
+      "path": "data/raw/nisra_census_2011/QS103NILGD.json",
+      "sha256": "9320745599420202905be800727a52427447c824ccd5a270e01786ac45c34935"
+    },
+    {
+      "path": "data/raw/nisra_census_2021/C21002LGD.json",
+      "sha256": "af02ffda8ebbda73755607dea374c3dce65831bb184a2171bb7b5ef4e97e214a"
+    },
+    {
+      "path": "data/raw/nisra_census_2021/C21002NI.json",
+      "sha256": "695ff50b160552aac2c5b77734303a547a02d97478fdd3907ffc647cfda75e07"
+    },
+    {
+      "path": "data/raw/nisra_census_2021/C21005LGD.json",
+      "sha256": "543d417f12ee270de25d0bcf433f5b9c86b9d762f730e1a7902ae574e96c7bf8"
+    },
+    {
+      "path": "data/raw/nisra_census_2021/C21005NI.json",
+      "sha256": "f82133cd204a32479d08568b5081a7dbed52ec6d6e4114d7b88507fa17272b6e"
+    },
+    {
+      "path": "data/raw/nisra_census_2021/DT-0035.csv",
+      "sha256": "5ec17eba704c4bf6b22cc05fcad656ff0f03c7332ab714c9ef2fc857810dc1c0"
+    },
+    {
+      "path": "data/raw/nisra_mye/MYE01T09.json",
+      "sha256": "fba9ffac2b09034861692e532fa2d259ac8def31f7ecf2c1f06a33b5a9bac5e3"
+    },
+    {
+      "path": "data/raw/nisra_snpp_2022/PPMY01T06.json",
+      "sha256": "82673cf80ba5ce43f3dd41d4dd070afc6b1d56345ca83925516e32911451f43a"
+    },
+    {
+      "path": "data/raw/nrs_census_2001/s201_ca2001_csv_string_2026-12-31.csv",
+      "sha256": "7a12128257dc7847f9b1e17c4e7dc8cb6212703f4a00592a7414be018c0fede4"
+    },
+    {
+      "path": "data/raw/nrs_census_2001/s235_ca2001_csv_string_2026-12-31.csv",
+      "sha256": "8f60df8105186eb181b28f282f56efb4f4f5bed5fdbd8ed6db49e0d7c6a033b6"
+    },
+    {
+      "path": "data/raw/nrs_census_2011/dc1117sc_ca2011_csv_string_2026-12-31.csv",
+      "sha256": "b41fe0f4d8fb211a6318ee4af27615b922f9f86686768049edd8b6dea40d2767"
+    },
+    {
+      "path": "data/raw/nrs_census_2011/dc2101sc_ca2011_csv_string_2026-12-31.csv",
+      "sha256": "48824aee51832d65dd71277325e6c6da989b46c150ec949561a7570ebcd96dd3"
+    },
+    {
+      "path": "data/raw/nrs_census_2022/uv102a_ca2019_csv_string_2026-12-31.csv",
+      "sha256": "1f67b1302171156ef9ee5fec9e3880e4a7ce6b0738857f1ec8bf5b4a3fed16be"
+    },
+    {
+      "path": "data/raw/nrs_census_2022/uv201a_ca2019_csv_string_2026-12-31.csv",
+      "sha256": "1518a589d098a92d83c223ea84652368b401a0e398def176b54b368181e38a20"
+    },
+    {
+      "path": "data/raw/ons_3596/rescaledpop2025to2050.xlsx",
+      "sha256": "0f5643892fbd185b6c13c34322d15a550de8c7133a0892e9725709e03cbc2003"
+    },
+    {
+      "path": "data/raw/ons_mye_timeseries/myebtablesenglandwales20112025.xlsx",
+      "sha256": "d0306f38454bfdfec4ff96003f6a4746b9da07dfbd212a29aff41905e23d592e"
+    },
+    {
+      "path": "data/raw/ons_mye/mye25tablesew.xlsx",
+      "sha256": "85b4e105e9618043884e5ac41d46e6eae8a46bb01b31790f1c76110cbe92d0d8"
+    },
+    {
+      "path": "data/raw/ons_npp_england/en1.zip",
+      "sha256": "13637064194e0f0b94b1e4d2270ab32d84bda29442669799396802a313a26e19"
+    },
+    {
+      "path": "data/raw/ons_npp_gb/gb1.zip",
+      "sha256": "bf44e36321778f7d42656b91bd2b82975b6dfdebcf92f9546ff0c9291b8628a8"
+    },
+    {
+      "path": "data/raw/ons_npp_northern_ireland/ni1.zip",
+      "sha256": "0b70e0b8c717e8f86f0d55a4ed8a6d7353bb8d0cf29a07c9f81574b4d63164c0"
+    },
+    {
+      "path": "data/raw/ons_npp_scotland/sc1.zip",
+      "sha256": "5519ad1080c06a3406655df9e08ee0aa3e23f17cdd65f192c76d7382ae6dfd9c"
+    },
+    {
+      "path": "data/raw/ons_npp_uk/uk1.zip",
+      "sha256": "35f413a59eb6836b81fa0129ba49c916eb1c00ea49eab7f3c8483df9be008d69"
+    },
+    {
+      "path": "data/raw/ons_npp_wales/wa2.zip",
+      "sha256": "f432a4e8c4a0397909b7dfa03460ad42a08f79b20ef372e42f6595d53808045a"
+    },
+    {
+      "path": "data/raw/phs_council_estimates/ca2019_pop_est_20072026.csv",
+      "sha256": "5f20f82f5e44f29785ce04198a2ff09ae86f2176adfcec39fa907d3f69782718"
+    },
+    {
+      "path": "data/raw/snpp/2022 SNPP Population persons.csv",
+      "sha256": "1fe9e4d9ccbb4aeecf0fa898e5abaf5c499b05077d4bdef6c8355b38e55f0b08"
+    },
+    {
+      "path": "data/raw/snpp/snpp_z1.zip",
+      "sha256": "66d84d0ed6d84e3bb40b1c6bb0495a8851218284f9bd96143ba010803b30c5a1"
+    },
+    {
+      "path": "data/raw/wg_lapp/wg_lapp_2022based_036507d7_raw_extended.csv",
+      "sha256": "3f4758fcbc75064812609e342b257b9b8585cc331478f4ef150f731727154638"
+    },
+    {
+      "path": "docs/model/ni-back-test-2026-12-31.json",
+      "sha256": "3fd88d2bc09717f3f69df46fd8ccd8fc56b6044bf33a4bcde498f03fc11fb40f"
+    },
+    {
+      "path": "docs/model/ni-base-record.json",
+      "sha256": "8c223ae426c1daa34431f2f07b7988ca2a10447d5d6bc26729f6f0dcdfc01208"
+    },
+    {
+      "path": "docs/model/scotland-back-test-2026-12-31.json",
+      "sha256": "8f6baf566c0dd76b39cc938ac1327fa934447fa53ef354a88e33c9c80701664b"
+    },
+    {
+      "path": "docs/model/scotland-base-record.json",
+      "sha256": "46abbe76c0f51981b633e3a25063af10d8835d013637c9ac1dcee5eb04fa543d"
+    },
+    {
+      "path": "src/data/live/age-pyramids-uk.json",
+      "sha256": "24b37261362f05cdf1d3e1390ba20423bd6c8c2b55c38907f95d974e98130f73"
+    },
+    {
+      "path": "src/data/live/census-english-proficiency.json",
+      "sha256": "e606d2920a9f14da5c6810a71efadd9adb7e0402cb6a7827a29127f8395ed8a1"
+    },
+    {
+      "path": "src/data/live/ethnic-projections.json",
+      "sha256": "072d0f1c05714004290f35c606e5535cbe97144940569b4b08c962064641fd02"
+    },
+    {
+      "path": "src/data/live/grant-rates-nationality.json",
+      "sha256": "bc6fafdc58a2a05e9106788cb7a4d7ff196aa069f5d874d3fcc58682a1804981"
+    },
+    {
+      "path": "src/data/live/language-projections.json",
+      "sha256": "38d6d94bebd2b3f3b27d876a0d221faf0face809f676bed9f190520464a68cc5"
+    },
+    {
+      "path": "src/data/live/local-route-latest.json",
+      "sha256": "ff728eb4dde34a3928378d61363407172895fec08f7ad73db6970e65a63b3a86"
+    },
+    {
+      "path": "src/data/live/ni-census-ethnic-group.json",
+      "sha256": "a1e4e59fb4dad2e06f330a5e6e478262f9bba52e987cfcd4211272fdce7570f4"
+    },
+    {
+      "path": "src/data/live/out-of-sample-validation.json",
+      "sha256": "f7d2f2b400c75d0e04d97de29f157c1133b3034656fe925908a0e36c1dac1538"
+    },
+    {
+      "path": "src/data/live/scotland-census-ethnic-group.json",
+      "sha256": "292be7201f61b0c7a87094d629b083f343c2af036290338c264b9fa9498c46f6"
+    },
+    {
+      "path": "src/data/lookups/area-code-aliases.json",
+      "sha256": "3bc8fbc277e9679e441dcabaa6bebfc8bce4e373730aeb824dc19815be295f03"
+    },
+    {
+      "path": "src/data/lookups/area-registry.json",
+      "sha256": "5c26e100201c032d7303a344100c53caf4e0eac0ca868e741545a7c997a353b2"
+    }
+  ],
+  "published": [
+    {
+      "path": "src/data/live/ethnic-projections.json",
+      "from": "data/model/uk/release/ethnic-projections.json",
+      "sha256": "91cc23f0e6c05a8fceafdc082bff5434537ab8bccb47522720251b487df397b2"
+    },
+    {
+      "path": "src/data/live/projections-second.json",
+      "from": "data/model/uk/release/projections-second.json",
+      "sha256": "4d82d252e9905bf0ce9c8a0b2c525ca433867725e10493c0a4b83f2aa6f47722"
+    },
+    {
+      "path": "src/data/live/uk-projections.json",
+      "from": "data/model/uk/release/uk-projections.json",
+      "sha256": "37507f17c0e367f43e57af948e94c793fc690aa7475ca7ea0650c26cf73b9190"
+    },
+    {
+      "path": "src/data/live/projection-scenarios.json",
+      "from": "data/model/uk/live/projection-scenarios.json",
+      "sha256": "ff1f72e5050c405e3aeffa4c405d84bee72886358339b3c3d006db958a418776"
+    }
+  ],
+  "scored": {
+    "scotland": {
+      "path": "docs/model/scotland-back-test-2026-12-31.json",
+      "sha256": "8f6baf566c0dd76b39cc938ac1327fa934447fa53ef354a88e33c9c80701664b"
+    },
+    "northern-ireland": {
+      "path": "docs/model/ni-back-test-2026-12-31.json",
+      "sha256": "3fd88d2bc09717f3f69df46fd8ccd8fc56b6044bf33a4bcde498f03fc11fb40f"
+    }
+  },
+  "proposal": {
+    "path": "docs/model/SCOTLAND_FORECAST_PROPOSAL.md",
+    "sha256": "7912167d429ed73ab2c9c8aa881c2010ba675dd8bf50b0183cc1ba0bf7212a0f",
+    "treatment": {
+      "id": "hold-mixed-other",
+      "noFigure": [],
+      "hold": [
+        "MIX",
+        "OTH"
+      ]
+    }
+  },
+  "check": {
+    "path": "docs/model/uk-publish-check.json",
+    "sha256": "281b2da57f7365738a6e665ecc69d13becd1f87ac9c8241496bf219c867da3a8"
+  },
+  "annotations": [
+    {
+      "step": "annotate-withheld-years",
+      "script": "scripts/model/annotate_withheld_years.mjs",
+      "path": "src/data/live/ethnic-projections.json",
+      "from": "91cc23f0e6c05a8fceafdc082bff5434537ab8bccb47522720251b487df397b2",
+      "sha256": "07da530da0bb9411620fb8fece532b8b9f1e0337263b600563d07950e485b118",
+      "adds": "withheldYears, withheldBecause with reasons, withholding with limits, yearBasis, knownLimitations entry other_group_carry_forward",
+      "replaces": "areas.<code>.annualChangePp; the run's values are in docs/model/annual-change-replaced.json",
+      "councilsWithheldByYear": {
+        "2041": 1,
+        "2051": 5,
+        "2061": 19
+      }
+    }
+  ],
+  "moved2051": [
+    "E07000170",
+    "W06000001",
+    "W06000002",
+    "W06000003",
+    "W06000004",
+    "W06000005",
+    "W06000006",
+    "W06000008",
+    "W06000009",
+    "W06000010",
+    "W06000011",
+    "W06000012",
+    "W06000013",
+    "W06000014",
+    "W06000015",
+    "W06000016",
+    "W06000018",
+    "W06000019",
+    "W06000020",
+    "W06000021",
+    "W06000022",
+    "W06000023",
+    "W06000024"
+  ],
+  "stops": [
+    {
+      "code": "E08000024",
+      "areaName": "Sunderland",
+      "year": 2061,
+      "now": "stopped"
+    },
+    {
+      "code": "E09000010",
+      "areaName": "Enfield",
+      "year": 2041,
+      "now": "stopped"
+    },
+    {
+      "code": "W06000016",
+      "areaName": "Rhondda Cynon Taf",
+      "year": 2061,
+      "now": "stopped"
+    },
+    {
+      "code": "E07000170",
+      "areaName": "Ashfield",
+      "year": 2051,
+      "now": "stopped"
+    },
+    {
+      "code": "E07000170",
+      "areaName": "Ashfield",
+      "year": 2061,
+      "now": "stopped"
+    },
+    {
+      "code": "W06000018",
+      "areaName": "Caerphilly",
+      "year": 2061,
+      "now": "stopped"
+    },
+    {
+      "code": "E07000218",
+      "areaName": "North Warwickshire",
+      "year": 2061,
+      "now": "stopped"
+    }
+  ],
+  "further": {
+    "year": 2071,
+    "councilsStopped": {
+      "published": [
+        {
+          "code": "E06000030",
+          "areaName": "Swindon",
+          "firstYear": 2061,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "asian",
+              "test": "quarter",
+              "multiple": 3.6959,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E06000035",
+          "areaName": "Medway",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "black",
+              "test": "quarter",
+              "multiple": 4.9555,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E06000039",
+          "areaName": "Slough",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 4.4452,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E06000057",
+          "areaName": "Northumberland",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "mixed",
+              "test": "counted-growth",
+              "multiple": 2.5,
+              "limit": 2.48
+            }
+          ]
+        },
+        {
+          "code": "E07000008",
+          "areaName": "Cambridge",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "mixed",
+              "test": "quarter",
+              "multiple": 5.4359,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E07000095",
+          "areaName": "Broxbourne",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 6.6127,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E07000107",
+          "areaName": "Dartford",
+          "firstYear": 2061,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "black",
+              "test": "quarter",
+              "multiple": 3.8462,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E07000109",
+          "areaName": "Gravesham",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "black",
+              "test": "quarter",
+              "multiple": 4.1926,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E07000170",
+          "areaName": "Ashfield",
+          "firstYear": 2051,
+          "reasons": []
+        },
+        {
+          "code": "E07000178",
+          "areaName": "Oxford",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 7.049,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E07000218",
+          "areaName": "North Warwickshire",
+          "firstYear": 2061,
+          "reasons": []
+        },
+        {
+          "code": "E08000002",
+          "areaName": "Bury",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "asian",
+              "test": "quarter",
+              "multiple": 3.1167,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E08000006",
+          "areaName": "Salford",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "black",
+              "test": "quarter",
+              "multiple": 4.3453,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E08000024",
+          "areaName": "Sunderland",
+          "firstYear": 2061,
+          "reasons": []
+        },
+        {
+          "code": "E08000029",
+          "areaName": "Solihull",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "asian",
+              "test": "quarter",
+              "multiple": 3.186,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E08000035",
+          "areaName": "Leeds",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "black",
+              "test": "quarter",
+              "multiple": 4.7585,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E08000037",
+          "areaName": "Gateshead",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 16.275,
+              "limit": null
+            },
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "counted-growth",
+              "multiple": 2.4589,
+              "limit": 2.32
+            }
+          ]
+        },
+        {
+          "code": "E09000001",
+          "areaName": "City of London",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 5.1925,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E09000003",
+          "areaName": "Barnet",
+          "firstYear": 2051,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 5,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E09000005",
+          "areaName": "Brent",
+          "firstYear": 2061,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 4.3444,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E09000007",
+          "areaName": "Camden",
+          "firstYear": 2061,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 4.4,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E09000009",
+          "areaName": "Ealing",
+          "firstYear": 2061,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 4.4025,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E09000010",
+          "areaName": "Enfield",
+          "firstYear": 2041,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 4.682,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E09000012",
+          "areaName": "Hackney",
+          "firstYear": 2051,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 5.6254,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E09000013",
+          "areaName": "Hammersmith and Fulham",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 3.5191,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E09000014",
+          "areaName": "Haringey",
+          "firstYear": 2051,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 5.1582,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E09000015",
+          "areaName": "Harrow",
+          "firstYear": 2061,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 4.6588,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E09000017",
+          "areaName": "Hillingdon",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 4.0032,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E09000018",
+          "areaName": "Hounslow",
+          "firstYear": 2061,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 4.4842,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E09000019",
+          "areaName": "Islington",
+          "firstYear": 2061,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 4.8999,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E09000020",
+          "areaName": "Kensington and Chelsea",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 3.0548,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E09000021",
+          "areaName": "Kingston upon Thames",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 4.9684,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E09000022",
+          "areaName": "Lambeth",
+          "firstYear": 2061,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 6.6901,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E09000028",
+          "areaName": "Southwark",
+          "firstYear": 2061,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 5.5063,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E09000031",
+          "areaName": "Waltham Forest",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 4.9124,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "W06000016",
+          "areaName": "Rhondda Cynon Taf",
+          "firstYear": 2061,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "mixed",
+              "test": "counted-growth",
+              "multiple": 2.9115,
+              "limit": 2.48
+            }
+          ]
+        },
+        {
+          "code": "W06000018",
+          "areaName": "Caerphilly",
+          "firstYear": 2061,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "mixed",
+              "test": "counted-growth",
+              "multiple": 2.5697,
+              "limit": 2.48
+            }
+          ]
+        }
+      ],
+      "second": [
+        {
+          "code": "E07000107",
+          "areaName": "Dartford",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "black",
+              "test": "quarter",
+              "multiple": 3.0142,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E09000010",
+          "areaName": "Enfield",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 3.2735,
+              "limit": null
+            }
+          ]
+        },
+        {
+          "code": "E09000014",
+          "areaName": "Haringey",
+          "firstYear": 2071,
+          "reasons": [
+            {
+              "year": 2071,
+              "group": "other",
+              "test": "quarter",
+              "multiple": 3.0631,
+              "limit": null
+            }
+          ]
+        }
+      ]
+    },
+    "withoutIt": {
+      "note": "The sha256 of each file made from the same run with the step to 2071 switched off. With 2071 taken out, the files above are these, byte for byte.",
+      "outputs": {
+        "ethnic-projections.json": "07da530da0bb9411620fb8fece532b8b9f1e0337263b600563d07950e485b118",
+        "projections-second.json": "4d82d252e9905bf0ce9c8a0b2c525ca433867725e10493c0a4b83f2aa6f47722",
+        "uk-projections.json": "8cdca25c77d10560e54b6a313fee166ca25309b5ebe74a88be36e23ba25235f9"
+      }
+    }
+  }
+}
