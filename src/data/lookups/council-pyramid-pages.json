@@ -1,5 +1,5 @@
 {
-  "about": "The date the sitemap gives the council population pyramid pages (/places/<slug>/population-pyramid/), and a fingerprint of what those pages say when built. scripts/check/council-pyramid-revision.mjs fails when the built pages no longer match the fingerprint; --update records the new fingerprint with that day's date. On 2026-12-23 each page took its own share image.",
+  "about": "The date the sitemap gives the council population pyramid pages (/places/<slug>/population-pyramid/), and a fingerprint of what those pages say when built. scripts/check/council-pyramid-revision.mjs fails when the built pages no longer match the fingerprint; --update records the new fingerprint with that day's date. On 2026-12-23 each page took its own share image. On 2027-01-01 the year in the JSON-LD copyright line was left out of the fingerprint: it changes with the calendar and nothing a reader sees changes with it. The pages were shown to be otherwise the same as on 2026-12-24, so the date stayed.",
   "revised": "2026-12-24",
-  "sha256": "0cde4688962c0e8176d7c0c225297bfd6d33e41c8a73f84668cd7f6759622408"
+  "sha256": "5eef4dcea98b7335688b9cdacbf5c3f3c5e0d293cfe26c4d97535f3ac43e6fb7"
 }

@@ -37,13 +37,17 @@ const pick = (html, re, what, slug) => {
   if (!found) throw new Error(`${slug}: no ${what}`);
   return found.join("\n");
 };
+// The copyright line in a page's JSON-LD carries the year of the build (BaseLayout.astro), so
+// on 1 January it changes on every page with nothing a reader sees having changed. The year
+// is left out of the fingerprint, so that a new year alone does not re-date these pages.
+const withoutCopyrightYear = (jsonLd) => jsonLd.replace(/("copyrightNotice":"© ukdemographics\.co\.uk) \d{4}/g, "$1");
 const hash = createHash("sha256");
 for (const slug of pages) {
   const html = fs.readFileSync(`dist/places/${slug}/population-pyramid/index.html`, "utf8");
   hash.update(`/places/${slug}/population-pyramid/\n`);
   hash.update(pick(html, /<title>[\s\S]*?<\/title>/g, "title", slug));
   hash.update(pick(html, /<meta name="description"[^>]*>/g, "description", slug));
-  hash.update(pick(html, /<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "JSON-LD", slug));
+  hash.update(withoutCopyrightYear(pick(html, /<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "JSON-LD", slug)));
   hash.update(pick(html, /<main[\s\S]*?<\/main>/g, "main", slug));
 }
 const sha256 = hash.digest("hex");
