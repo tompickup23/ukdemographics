@@ -6,6 +6,8 @@ import { UK_ONLY_COUNCIL_COUNT, formatObservedCouncilCount, formatPconCount, for
 import { CITATIONS } from "../lib/citations";
 import { PYRAMID_BASE_YEAR, PYRAMID_LATEST_YEAR } from "../lib/age-pyramid";
 import { CHANGE_BASE_YEAR, CHANGE_LATEST_YEAR } from "../lib/population-change";
+import { nationProjections } from "../lib/nation-projections";
+import { projectedCouncilCounts, projectedYears } from "../lib/uk-projections";
 import { BIRTHS_HUB_PATH, TENURE_HUB_PATH } from "../lib/dataset-hub-paths";
 import { LISTS, LIST_KEYS } from "../lib/council-lists";
 
@@ -22,6 +24,13 @@ const modelLine = projectionFile.modelVersion
   ? `Projections come from the site's Hamilton-Perry model, version ${projectionFile.modelVersion}${projectionFile.lastUpdated ? ` (run ${projectionFile.lastUpdated})` : ""}, projecting to ${lastYear}; the methodology page states its method, inputs and limits.`
   : `Projections come from the site's Hamilton-Perry model, projecting to ${lastYear}; the methodology page states its method, inputs and limits.`;
 
+// With the UK release on, Scotland's councils and Northern Ireland as one area have projections too.
+const nations = nationProjections();
+const coverageLine = nations.length ? "Scotland's councils also have a projection by ethnic group; Northern Ireland has one as a single area and none for its districts." : "neither has projections.";
+const nationLines = nations.length
+  ? `\n- Population projections: ${nations.map((n) => `[${n.name}](${SITE_URL}${n.path})`).join(", ")}: ONS's projected total to mid-${projectedYears().at(-1)}, and this site's two figures for each ethnic group, with no range. Scotland's ${projectedCouncilCounts().scotland} councils have the same two figures on their own pages`
+  : "";
+
 export const GET: APIRoute = async () => {
   const findings = (await getCollection("findings"))
     .sort((a, b) => a.id.localeCompare(b.id))
@@ -31,7 +40,7 @@ export const GET: APIRoute = async () => {
   );
   const body = `# UK Demographics
 
-> Population data for local authorities in England and Wales and for UK parliamentary constituencies: ONS mid-year estimates, Census 2011 and 2021 counts, and the site's own ethnic composition projections, each figure with its published source. The councils of Scotland and Northern Ireland have ONS's population estimates and age, and each nation's own census count by ethnic group in its own categories (National Records of Scotland, Census 2022; NISRA, Census 2021); neither has projections.
+> Population data for local authorities in England and Wales and for UK parliamentary constituencies: ONS mid-year estimates, Census 2011 and 2021 counts, and the site's own ethnic composition projections, each figure with its published source. The councils of Scotland and Northern Ireland have ONS's population estimates and age, and each nation's own census count by ethnic group in its own categories (National Records of Scotland, Census 2022; NISRA, Census 2021)${nations.length ? ". " : "; "}${coverageLine}
 
 Observed figures (ONS, DfE, DWP, Home Office, DHSC) and projections are labelled separately on every page. ${modelLine}
 
@@ -46,7 +55,7 @@ Observed figures (ONS, DfE, DWP, Home Office, DHSC) and projections are labelled
 - [Population change](${SITE_URL}/population-change/): births, deaths, moves within the UK and international migration for each council in England and Wales, every year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}, adding up to the ONS estimate
 - Population change for groups of whole councils, each the sum of its councils, one page per set of councils: [combined authorities](${SITE_URL}/places/combined-authorities/), [ceremonial counties](${SITE_URL}/places/ceremonial-counties/), [metropolitan counties](${SITE_URL}/places/metropolitan-counties/) and [police force areas](${SITE_URL}/places/police-force-areas/) (population only)
 - [International migration by region](${SITE_URL}/migration/by-region/): moves in from outside the UK and moves out of the UK for each region of England, Wales, county council area and council, every year from mid-${CHANGE_BASE_YEAR} to mid-${CHANGE_LATEST_YEAR}, as counts and for every 1,000 residents
-- [National](${SITE_URL}/national/): the latest ONS population estimate for the UK, NINo registrations from overseas for the UK and births by mother's country of birth for England and Wales
+- [National](${SITE_URL}/national/): the latest ONS population estimate for the UK, NINo registrations from overseas for the UK and births by mother's country of birth for England and Wales${nationLines}
 - [Arrivals and departures](${SITE_URL}/migration/arrivals-and-departures/): who came to live in the UK and who left, by age, sex and broad nationality group, with stay rates and PAYE by visa route and Universal Credit by immigration status
 - [Money sent abroad](${SITE_URL}/migration/money-sent-abroad/): transfers paid abroad and received by UK households (ONS), remittances received in Pakistan from the UK (State Bank of Pakistan) and in EU countries (Eurostat), and State Pension paid abroad (DWP), each in its own currency
 - [State Pension paid abroad](${SITE_URL}/migration/state-pension-paid-abroad/): DWP State Pension paid to people whose address was outside Great Britain or not known, each year from 1995/96, frozen and non frozen pensions, and every country of residence for the latest year in DWP's own order; money, not a count of people

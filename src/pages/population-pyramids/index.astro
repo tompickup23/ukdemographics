@@ -31,6 +31,7 @@ import {
 } from "../../lib/age-pyramid";
 import { formatObservedCouncilCount, formatPlaceCount } from "../../lib/coverage";
 import { ukCouncilsByCountry } from "../../lib/uk-councils";
+import { nationProjections } from "../../lib/nation-projections";
 import { buildAbsoluteUrl, type StructuredDataNode } from "../../lib/site";
 
 const national = pyramidFor(ENGLAND_AND_WALES)!;
@@ -43,6 +44,8 @@ const ukAreas = UK_PYRAMID_CODES.map((code) => ({ name: pyramidFor(code)!.name, 
 const ukCountries = ukCouncilsByCountry();
 const finderCouncils = [...councils, ...ukCountries.flatMap((g) => g.councils.map((c) => ({ name: c.name, href: c.pyramidPath })))]
   .sort((a, b) => a.name.localeCompare(b.name));
+// With the UK release on: a projection page for each of the four, in the order site.ts lists them.
+const projections = nationProjections();
 const letters = [...new Set(councils.map((c) => c.name[0].toUpperCase()))];
 const span = `${PYRAMID_BASE_YEAR} to ${PYRAMID_LATEST_YEAR}`;
 const pageTitle = `Population pyramids by council: age and sex, ${span} | UK Demographics`;
@@ -117,7 +120,12 @@ import { LISTS, MEDIAN_AGE_LIST_PATH } from "../../lib/council-lists";
       </p>
       <ul>
         {ukAreas.map((a) => <li><a href={a.href}>{a.name}</a></li>)}
-      </ul>
+      </ul>{projections.length > 0 && (
+        <>
+          <p>ONS's projected population of each, and this site's projection by ethnic group:</p>
+          <ul data-nation-projections>{projections.map((p) => <li><a href={p.path}>{p.name} population projection</a></li>)}</ul>
+        </>
+      )}
       {ukCountries.map((g) => (
         <div class="pyramid-letter pyramid-country" data-pyramid-country={g.code}>
           <h3 id={`pyramid-${g.country.toLowerCase().replace(/ /g, "-")}-councils`}>{g.country}: {g.councils.length} councils, A to Z</h3>

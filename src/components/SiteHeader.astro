@@ -1,6 +1,9 @@
 ---
 import { formatPconMenuLine, formatPlacesMenuLine } from "../lib/coverage";
 
+// Loaded here and not at the top: a fixed import changes the order of the style blocks on
+// 800 pages, whether the UK release is on or not.
+const { ukReleaseOn } = await import("../lib/uk-projections");
 type NavItem = { href: string; label: string; desc: string };
 type NavGroup = { label: string; items: NavItem[] };
 
@@ -9,10 +12,10 @@ const NAV_GROUPS: NavGroup[] = [
     label: "Explore",
     items: [
       { href: "/your-area/", label: "Your Area", desc: "Look up any UK community by postcode" },
-      { href: "/places/", label: "Places", desc: formatPlacesMenuLine() },
+      { href: "/places/", label: "Places", desc: formatPlacesMenuLine(ukReleaseOn()) },
       { href: "/constituencies/", label: "Constituencies", desc: formatPconMenuLine() },
       { href: "/maps/", label: "Maps", desc: "Population by year and census ethnic groups" },
-      { href: "/national/", label: "National", desc: "England and Wales projections, UK flows" },
+      { href: "/national/", label: "National", desc: ukReleaseOn() ? "Projections by nation, UK flows" : "England and Wales projections, UK flows" },
       { href: "/compare/", label: "Compare", desc: "Side-by-side any two places" },
     ],
   },

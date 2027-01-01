@@ -17,6 +17,8 @@ import { FLOWS_HUB_PATH } from "../lib/migration-flows";
 import { GROUPED_INDEX_PATHS, isGroupedChangePath } from "../lib/grouped-areas";
 import ukCouncilPages from "../data/lookups/uk-council-pages.json";
 import councilPyramidPages from "../data/lookups/council-pyramid-pages.json";
+import { nationProjections } from "../lib/nation-projections";
+import { LIVE_FILES } from "../lib/uk-projections";
 import { staticPageSources } from "../lib/static-page-sources";
 
 export const prerender = true;
@@ -94,6 +96,18 @@ export const GET: APIRoute = async () => {
     "src/lib/ni-pcon.ts",
     "src/data/live/ni-pcon-dataset.json",
   ]));
+  // The projection pages of the UK, Great Britain, Scotland and Northern Ireland: the model
+  // run they draw, or the last commit to their own code. None while the release is off.
+  const nationProjectionPaths = new Set(nationProjections().map((n) => n.path));
+  const nationProjectionDate = nationProjectionPaths.size === 0 ? null : latest(LIVE_FILES.uk.lastUpdated, lastCommitDate([
+    "src/components/NationProjectionPage.astro",
+    "src/components/TwoFigureChart.astro",
+    "src/components/TwoFigures.astro",
+    "src/lib/nation-projections.ts",
+    "src/lib/two-figures.ts",
+    "src/data/live/uk-projections.json",
+    "src/data/live/projections-second.json",
+  ]));
   const niPconPaths = new Set(getNiPcons().map((p) => `/constituencies/${p.slug}/`));
   // Age pyramids are dated by the ONS edition they draw, or by the last change to
   // what they show if that is later. The council pages share their code with the hub
@@ -134,6 +148,7 @@ export const GET: APIRoute = async () => {
     "src/lib/ni-ethnic-group.ts",
     "src/data/live/ni-census-ethnic-group.json",
     "src/lib/scotland-ethnic-group.ts",
+    "src/components/ScottishProjection.astro",
     "src/data/live/scotland-census-ethnic-group.json",
   ]));
   // The 32 Scottish pages, the 11 Northern Irish pages and the 43 pyramids share their code,
@@ -218,6 +233,7 @@ export const GET: APIRoute = async () => {
   for (const path of paths) {
     const date = path in hubDate ? hubDate[path]
       : (UK_PYRAMID_PAGE_PATHS as readonly string[]).includes(path) ? ukPyramidDate
+      : nationProjectionPaths.has(path) ? nationProjectionDate
       : ukCouncilRecord.has(path) ? ukCouncilRecord.get(path)!
       : onsChangeSet.has(path) ? onsChangeDate
       : publisherChangeSet.has(path) ? publisherChangeDate

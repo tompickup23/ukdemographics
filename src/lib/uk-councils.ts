@@ -12,8 +12,9 @@
  *
  * Since 31 December 2026 each page also has its nation's own census count by ethnic group:
  * NISRA's for 2021 in Northern Ireland, National Records of Scotland's for 2022 in Scotland
- * (src/lib/council-ethnic-group.ts). No other Census topic and no projection: the site's
- * model and its other Census tables cover England and Wales only. No births, deaths and migration: for Scotland ONS's published
+ * (src/lib/council-ethnic-group.ts). No other Census topic: the site's other Census tables
+ * cover England and Wales only. With the UK release on, each Scottish page also has a
+ * projection by ethnic group (src/lib/nation-projections.ts); no district of Northern Ireland has one. No births, deaths and migration: for Scotland ONS's published
  * parts do not add up to the change in population (the refusal in
  * population-change-uk.json, kept by the owner on 12 December 2026), and for Northern
  * Ireland's councils this page set does not add them.
@@ -43,6 +44,7 @@ import { canReport } from "./areas/dataset-coverage";
 import { slugifyAreaName } from "./site";
 import { fitTitle, plainTitleForms } from "./area-headline";
 import { councilEthnicCsvRows } from "./council-ethnic-group";
+import { councilProjectionCsvRows } from "./nation-projections";
 import rawUk from "../data/live/age-pyramids-uk.json";
 
 export const UK_COUNCILS_DATASET = "age-pyramids-uk";
@@ -236,7 +238,8 @@ export interface SeriesPicture {
   max: number;
 }
 
-export function seriesPicture(series: UkCouncil["series"]): SeriesPicture {
+/** `labelled` names the years to label; without it, every fourth year from the first, and the last. */
+export function seriesPicture(series: UkCouncil["series"], labelled?: readonly number[]): SeriesPicture {
   const G = SERIES_GEOMETRY;
   const largest = Math.max(...series.map((s) => s.population));
   const step = niceStep(largest / 4);
@@ -256,7 +259,7 @@ export function seriesPicture(series: UkCouncil["series"]): SeriesPicture {
   const lastYear = series[series.length - 1].year;
   const years = series
     .map((s, i) => ({ year: s.year, x: r1(G.left + i * slot + slot / 2) }))
-    .filter((y) => (y.year - first) % 4 === 0 || y.year === lastYear);
+    .filter((y) => (labelled ? labelled.includes(y.year) : (y.year - first) % 4 === 0 || y.year === lastYear));
   return { bars, ticks, years, max };
 }
 
@@ -294,5 +297,6 @@ export function ukCouncilCsvRows(code: string): UkCouncilCsvRow[] {
     push("median_age", "all persons, worked out by UK Demographics from single years of age", `mid-${s.year}`, s.medianAge.toFixed(1), "years", "ons-myeb1-uk", `${span};column=population_${s.year};worked out, not published by ONS`);
   }
   for (const r of councilEthnicCsvRows(code)) push(r.measure, r.category, r.period, r.value, "persons", r.source_id, r.source_locator);
+  for (const r of councilProjectionCsvRows(code)) push(r.measure, r.category, r.period, r.value, r.unit, r.source_id, r.source_locator);
   return rows;
 }
