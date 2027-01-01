@@ -1,6 +1,6 @@
 # One more step, to 2071: an amendment to the horizon design
 
-**Status: Proposal, not approved.** Written on 31 December 2026 to amend `UK_HORIZON_DESIGN.md`, which stands as approved until Tom says otherwise. Nothing has been run for publication and no page, live file or model setting has changed.
+**Status: approved by Tom on 1 January 2027, with all six questions answered yes as recommended.** One step is added, 2071, for England and Wales, England, and Wales as totals only; council pages, maps and council CSVs end at 2061. The crossing is stated as a decade on both figures and never as a year. After 2061 each council keeps its 2061 share of its nation. It goes into version 8.2. Written on 31 December 2026 to amend `UK_HORIZON_DESIGN.md`. The figures below are working figures from trial runs and have not been checked by a second program; the release run makes the figures that are published.
 
 **Why.** Tom, 31 December 2026: "The model needs to at least go to when England and Wales is a white British minority, which I would guess is around 2063."
 

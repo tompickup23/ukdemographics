@@ -114,7 +114,7 @@ export type ShareWeighting = "projected" | "census2021";
  * 8, question 2): "projected" is recommended, and is what /national/ shows. This is the one
  * line to change.
  */
-export const HOME_SHARE_WEIGHTING: ShareWeighting = "census2021";
+export const HOME_SHARE_WEIGHTING: ShareWeighting = "projected";
 
 export interface NationalShare {
   /** White British, per cent of the councils in it. */

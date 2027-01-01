@@ -1,6 +1,10 @@
 # Scotland's forecast: how to treat Mixed and Other, and whether to give ranges
 
-**Status: Proposal, not approved.** Written on 31 December 2026 for Tom to decide. No Scottish forecast has been made, none was made for this note, and none may be made until he decides. **Every figure here is a working figure for that decision, not for publication.**
+**Status: approved by Tom on 1 January 2027, with all five questions answered yes as recommended: option D, and no ranges for Scotland.** Written on 31 December 2026 as a proposal. No Scottish forecast was made for this note. The first one is made by the release run of version 8.2, with the treatment below written into the runner first. **Every figure here is a working figure for the decision, not for publication.**
+
+**Treatment: hold-mixed-other.**
+
+What the word stands for: in Scotland, and only there, Mixed, and Other apart from Arab, are carried forward with everyone's ratio for the same council, sex and age, in both figures; births still move them; Arab and every other group stay on their rule. Each group keeps a figure of its own for councils and for Scotland, so six groups are published, and Great Britain and the United Kingdom show Mixed and Other. The two groups are labelled "Not tested in Scotland". Scotland has no ranges and no level.
 
 ## The two decisions
 
