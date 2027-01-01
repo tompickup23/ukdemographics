@@ -26,6 +26,12 @@
  * the model have 19. lib/hp-methodology.mjs counts them itself since 31 December 2026, so a
  * later run writes 19 and there is nothing to correct; strip() is told which it was.
  *
+ * From version 8.2 it also sets headlineStat to null for a council whose 2051 figure is
+ * stopped (since 1 January 2027). The run writes that field for every council as a sentence
+ * giving the White British share "by 2051", with nothing beside it to say the year is
+ * stopped, and a reader of the file alone could print it. The run's sentences are kept in
+ * docs/model/headline-stat-replaced.json, and strip() puts them back.
+ *
  * publish_v81.mjs runs annotate() after it writes the run's file, so a new publish
  * carries both. It refuses to write unless the file with the added fields taken out and
  * the run's annualChangePp put back serialises to exactly the bytes the publish record
@@ -33,7 +39,7 @@
  * wrote can change here. Re-running it is safe: an annotated file is stripped and
  * annotated again.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -47,6 +53,10 @@ export const LIMITATION_ID = "other_group_carry_forward";
 const STEP = "annotate-withheld-years";
 const GROUPS_IN_RUN_TEXT = "20 ethnic groups";
 const GROUPS_HELD = "19 ethnic groups";
+/** The run's headlineStat for the councils where it is taken out, kept so the run's file can be put back. Not for publication. */
+export const STATED = "docs/model/headline-stat-replaced.json";
+/** The year headlineStat speaks of: its sentence gives the White British share "by 2051". */
+export const STATED_YEAR = 2051;
 
 /** The publish record of the run a file came from: the UK release has its own from version 8.2. */
 const recordFor = (data) => (heldToLimits(data) ? "docs/model/uk-publish-record.json" : RECORD);
@@ -89,7 +99,7 @@ async function rule(root) {
  * back. Given the run's annualChangePp values (docs/model/annual-change-replaced.json), it is
  * the file as the run wrote it. runSaid20 is false for a run whose own text says 19.
  */
-export function strip(data, replaced = null, { runSaid20 = true } = {}) {
+export function strip(data, replaced = null, { runSaid20 = true, stated = null } = {}) {
   const out = { ...data };
   delete out.withholding;
   delete out.annualChange;
@@ -102,6 +112,7 @@ export function strip(data, replaced = null, { runSaid20 = true } = {}) {
     delete a.withheldYears;
     delete a.withheldBecause;
     if (replaced?.[code]) a.annualChangePp = replaced[code];
+    if (stated?.[code]) a.headlineStat = stated[code];
     out.areas[code] = a;
   }
   return out;
@@ -139,13 +150,13 @@ function withholdingWithLimits(counts) {
     function: "scripts/model/lib/horizon-design.mjs forecastFails()",
     fields: "areas.<code>.withheldYears (every council, empty where nothing is withheld) and areas.<code>.withheldBecause (firstYear, groups, reasons) where something is. In reasons, test is quarter for the first rule, which has no limit, and counted-growth for the second; multiple is over the 2021 share for the first and over the share twenty years earlier for the second",
     councilsWithheldByYear: Object.fromEntries(Object.entries(counts).sort()),
-    figuresChanged: "none: the withholding flag adds fields only (scripts/model/annotate_withheld_years.mjs)",
+    figuresChanged: `none: the withholding flag adds fields, and sets areas.<code>.headlineStat to null where ${STATED_YEAR} is withheld, because that field gives the ${STATED_YEAR} White British share in a sentence (scripts/model/annotate_withheld_years.mjs)`,
   };
 }
 
 /** Annotate a parsed projection file in place of a copy; returns the new object and a count by year. */
-export function annotateData(data, plaus, { through } = {}) {
-  const out = strip(data);
+export function annotateData(data, plaus, { through, stated = null } = {}) {
+  const out = strip(data, null, { stated });
   out.methodology = out.methodology.replaceAll(GROUPS_IN_RUN_TEXT, GROUPS_HELD);
   if (heldToLimits(data)) return annotateWithLimits(out, through);
   const counts = {};
@@ -174,19 +185,24 @@ export function annotateData(data, plaus, { through } = {}) {
 }
 
 function annotateWithLimits(out, through) {
-  const counts = {}, all = Object.values(out.areas), years = yearsIn(all[0].projections);
+  const counts = {}, hidden = {}, all = Object.values(out.areas), years = yearsIn(all[0].projections);
   for (const a of all) if (yearsIn(a.projections).join() !== years.join()) throw new Error(`${a.areaName}: projected for ${yearsIn(a.projections).join(", ")}, and ${all[0].areaName} for ${years.join(", ")}`);
-  for (const area of Object.values(out.areas)) {
+  for (const [code, area] of Object.entries(out.areas)) {
     area.annualChangePp = annualChangeFor(area);
     Object.assign(area, stopped({ 2021: area.current.groups, ...area.projections }, area.current.groups_absolute, area.areaName, through));
+    if (area.headlineStat && area.withheldYears.includes(STATED_YEAR)) { hidden[code] = area.headlineStat; area.headlineStat = null; }
     for (const y of area.withheldYears) counts[y] = (counts[y] ?? 0) + 1;
   }
   out.knownLimitations = [...(out.knownLimitations ?? []), LIMITATION_WITH_LIMITS];
   out.yearBasis = yearBasis(years);
   out.withholding = withholdingWithLimits(counts);
   out.annualChange = ANNUAL_CHANGE_NOTE;
-  return { data: out, counts };
+  return { data: out, counts, hidden };
 }
+
+/** The text of docs/model/headline-stat-replaced.json. */
+export const statedRecord = (version, run, areas) =>
+  JSON.stringify({ about: `headlineStat as the model v${version} run wrote it, for the councils whose ${STATED_YEAR} figure is stopped. scripts/model/annotate_withheld_years.mjs sets the field to null in the published file. Not for publication.`, run, areas }, null, 1) + "\n";
 
 /** Annotate the file on disk. Refuses unless the stripped file is byte-identical to the run's published file. */
 export async function annotate({ root = process.cwd(), write = false, record: named } = {}) {
@@ -200,15 +216,18 @@ export async function annotate({ root = process.cwd(), write = false, record: na
     ? JSON.parse(readFileSync(path.join(root, REPLACED), "utf8")).areas
     : Object.fromEntries(Object.entries(parsed.areas).map(([code, area]) => [code, area.annualChangePp]));
   // Which count the run's own text gave is settled by its recorded sha256, not assumed.
-  const asRun = (runSaid20) => JSON.stringify(strip(parsed, replaced, { runSaid20 }), null, 2);
   const record = JSON.parse(readFileSync(path.join(root, recordFile), "utf8"));
   const published = record.published.find((p) => p.path === FILE);
   if (!published) throw new Error(`${recordFile} records no published ${FILE}`);
+  // The sentences taken out of this run's file, if any were: a record of another run is not read.
+  const kept = limits && existsSync(path.join(root, STATED)) ? JSON.parse(readFileSync(path.join(root, STATED), "utf8")) : null;
+  const stated = kept?.run === published.sha256 ? kept.areas : {};
+  const asRun = (runSaid20) => JSON.stringify(strip(parsed, replaced, { runSaid20, stated }), null, 2);
   const runSaid20 = sha(asRun(true)) === published.sha256;
   if (!runSaid20 && sha(asRun(false)) !== published.sha256) {
     throw new Error(`${FILE} with the annotation taken out (sha256 ${sha(asRun(true))}) is not the run's file (${published.sha256}); refusing`);
   }
-  const { data, counts } = annotateData(parsed, plaus);
+  const { data, counts, hidden = {} } = annotateData(parsed, plaus, { stated });
   const next = JSON.stringify(data, null, 2);
   if (/[\u2013\u2014]/.test(next)) throw new Error("the annotation holds an en or em dash");
   if (!write) return { changed: next !== text, counts, sha256: sha(next) };
@@ -218,6 +237,7 @@ export async function annotate({ root = process.cwd(), write = false, record: na
     JSON.stringify({ about: `annualChangePp as the model v${parsed.modelVersion} run wrote it, before scripts/model/annual_change.mjs recomputed it. Not for publication.`, run: published.sha256, areas: replaced }, null, 1) + "\n",
     "utf8",
   );
+  if (limits) writeFileSync(path.join(root, STATED), statedRecord(parsed.modelVersion, published.sha256, hidden), "utf8");
   record.annotations = (record.annotations ?? []).filter((a) => a.step !== STEP);
   record.annotations.push({
     step: STEP,
@@ -226,7 +246,7 @@ export async function annotate({ root = process.cwd(), write = false, record: na
     from: published.sha256,
     sha256: sha(next),
     adds: `areas.<code>.withheldYears, areas.<code>.withheldBecause${limits ? " (with reasons), yearBasis" : ""}, withholding${limits ? " (with limits)" : ""}, knownLimitations entry other_group_carry_forward`,
-    replaces: `areas.<code>.annualChangePp, recomputed from the file's own Census counts; the run's values are in ${REPLACED}.${runSaid20 ? ` In methodology, "${GROUPS_IN_RUN_TEXT}" to "${GROUPS_HELD}"` : ""}`,
+    replaces: `areas.<code>.annualChangePp, recomputed from the file's own Census counts; the run's values are in ${REPLACED}.${runSaid20 ? ` In methodology, "${GROUPS_IN_RUN_TEXT}" to "${GROUPS_HELD}"` : ""}${limits ? ` areas.<code>.headlineStat is null where ${STATED_YEAR} is withheld; the run's sentences are in ${STATED}.` : ""}`,
     councilsWithheldByYear: data.withholding.councilsWithheldByYear,
   });
   writeFileSync(path.join(root, recordFile), JSON.stringify(record, null, 2) + "\n", "utf8");

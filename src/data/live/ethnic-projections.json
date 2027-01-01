@@ -7238,10 +7238,7 @@
           "other": 40.09
         }
       },
-      "headlineStat": {
-        "value": "-20.4pp",
-        "trend": "WBI 36.2% → 15.7% by 2051 (20-group HP, Census-direct, SNPP-constrained)"
-      },
+      "headlineStat": null,
       "thresholds": [],
       "modelSpread2051": {
         "hamiltonPerry": 15.71,
@@ -31346,10 +31343,7 @@
           "other": 38.87
         }
       },
-      "headlineStat": {
-        "value": "-11.0pp",
-        "trend": "WBI 33.9% → 22.9% by 2051 (20-group HP, Census-direct, SNPP-constrained)"
-      },
+      "headlineStat": null,
       "thresholds": [],
       "modelSpread2051": {
         "hamiltonPerry": 22.94,
@@ -50392,10 +50386,7 @@
           "other": 48.77
         }
       },
-      "headlineStat": {
-        "value": "-21.3pp",
-        "trend": "WBI 31.3% → 9.9% by 2051 (20-group HP, Census-direct, SNPP-constrained)"
-      },
+      "headlineStat": null,
       "thresholds": [],
       "modelSpread2051": {
         "hamiltonPerry": 9.95,
@@ -80466,10 +80457,7 @@
           "other": 40.92
         }
       },
-      "headlineStat": {
-        "value": "-10.4pp",
-        "trend": "WBI 31.9% → 21.5% by 2051 (20-group HP, Census-direct, SNPP-constrained)"
-      },
+      "headlineStat": null,
       "thresholds": [],
       "modelSpread2051": {
         "hamiltonPerry": 21.49,
@@ -89162,10 +89150,7 @@
           "other": 3.3
         }
       },
-      "headlineStat": {
-        "value": "-13.9pp",
-        "trend": "WBI 91.8% → 77.9% by 2051 (20-group HP, Census-direct, SNPP-constrained)"
-      },
+      "headlineStat": null,
       "thresholds": [],
       "modelSpread2051": {
         "hamiltonPerry": 77.87,
@@ -182577,7 +182562,7 @@
       "2051": 5,
       "2061": 19
     },
-    "figuresChanged": "none: the withholding flag adds fields only (scripts/model/annotate_withheld_years.mjs)"
+    "figuresChanged": "none: the withholding flag adds fields, and sets areas.<code>.headlineStat to null where 2051 is withheld, because that field gives the 2051 White British share in a sentence (scripts/model/annotate_withheld_years.mjs)"
   },
   "annualChange": {
     "rule": "areas.<code>.annualChangePp is the 2021 Census share less the 2011 Census share, both worked from the counts in current.groups_absolute and baseline.groups_absolute, divided by ten, in percentage points a year. It is rounded once, to two decimal places, with halves away from zero.",

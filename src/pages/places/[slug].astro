@@ -1949,7 +1949,7 @@ const contentsGroups = SECTION_GROUPS
       {housing?.dataAvailable && (
         <details class="place-more">
           <summary>Tenure projection: ownership and renting in 2021{housing.projectedTenure2041 ? " and projected for 2041" : ""}</summary>
-          <p class="section-desc">Census 2021 tenure patterns by ethnicity, projected to 2041 from demographic composition change.</p>
+          <p class="section-desc">{housing.projectedTenure2041 ? "Census 2021 tenure patterns by ethnicity, projected to 2041 from demographic composition change." : `Census 2021 tenure patterns by ethnicity. ${area.areaName} has no projected figure for 2041, so no tenure is worked out for that year.`}</p>
           <div class="data-grid">
             <div class="data-item"><span class="data-label">Ownership (2021)</span><span class="data-value">{housing.currentTenure?.ownershipPct}%</span></div>
             <div class="data-item"><span class="data-label">Social rent (2021)</span><span class="data-value">{housing.currentTenure?.socialRentPct}%</span></div>

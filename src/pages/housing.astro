@@ -5,6 +5,7 @@ import DistributionChart from "../components/DistributionChart.astro";
 import { slugifyAreaName } from "../lib/site";
 import housingDemand from "../data/live/housing-demand.json";
 import { TENURE_HUB_PATH } from "../lib/dataset-hub-paths";
+import { stoppedNotes } from "../lib/stopped-years";
 
 const hd = housingDemand as any;
 const areasWithData = Object.entries(hd.areas)
@@ -12,6 +13,9 @@ const areasWithData = Object.entries(hd.areas)
   .map(([code, d]: any) => ({ code, ...d }))
   .sort((a, b) => a.areaName.localeCompare(b.areaName));
 
+// A council whose 2041 figure is stopped has no 2041 tenure in the file (the generator leaves it out).
+const stopped2041 = stoppedNotes("2041", areasWithData.map((a) => a.code));
+const with2041 = areasWithData.filter((a) => a.socialRentChangePp != null);
 const risingDemand = areasWithData.filter(a => (a.socialRentChangePp ?? 0) > 0).length;
 ---
 
@@ -31,7 +35,7 @@ const risingDemand = areasWithData.filter(a => (a.socialRentChangePp ?? 0) > 0).
   <DistributionChart
     id="social-rent-change"
     title="Projected change in the share of households in social rent, 2021 to 2041"
-    values={areasWithData.map((a) => a.socialRentChangePp)}
+    values={with2041.map((a) => a.socialRentChangePp)}
     step={1}
     min={0}
     axisLabel="Change in social rent share, percentage points"
@@ -49,11 +53,12 @@ const risingDemand = areasWithData.filter(a => (a.socialRentChangePp ?? 0) > 0).
         <span class="name">{a.areaName}</span>
         <span class="val">{a.currentTenure?.ownershipPct?.toFixed(1) ?? "-"}%</span>
         <span class="val">{a.currentTenure?.socialRentPct?.toFixed(1) ?? "-"}%</span>
-        <span class="val accent">{a.projectedTenure2041?.socialRentPct?.toFixed(1) ?? "-"}%</span>
-        <span class="val" style={`color: ${(a.socialRentChangePp ?? 0) > 0 ? 'var(--coral)' : 'var(--accent-2)'}`}>{a.socialRentChangePp != null ? `${a.socialRentChangePp > 0 ? '+' : ''}${a.socialRentChangePp.toFixed(1)}pp` : "-"}</span>
+        <span class="val accent">{a.projectedTenure2041 ? `${a.projectedTenure2041.socialRentPct.toFixed(1)}%` : "n/a"}</span>
+        <span class="val" style={`color: ${(a.socialRentChangePp ?? 0) > 0 ? 'var(--coral)' : 'var(--accent-2)'}`}>{a.socialRentChangePp != null ? `${a.socialRentChangePp > 0 ? '+' : ''}${a.socialRentChangePp.toFixed(1)}pp` : "n/a"}</span>
       </a>
     ))}
   </div>
+  {stopped2041.map((n) => <p class="desc">{n} So this page gives it no tenure for 2041.</p>)}
 </BaseLayout>
 
 <style>

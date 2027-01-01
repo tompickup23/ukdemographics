@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { plausibleThrough, publishableYears, withheldYearsFor, PROJECTION_YEARS } from "../src/lib/projection-plausibility";
-import { annotate, strip, FILE, RECORD, LIMITATION_ID } from "../scripts/model/annotate_withheld_years.mjs";
+import { annotate, strip, FILE, RECORD, LIMITATION_ID, STATED, STATED_YEAR } from "../scripts/model/annotate_withheld_years.mjs";
 import { ukReleaseOn } from "../src/lib/uk-projections";
 import { REPLACED } from "../scripts/model/annual_change.mjs";
 
@@ -98,7 +98,25 @@ describe.runIf(ukReleaseOn())("the published file of release 8.2", () => {
     const record = JSON.parse(readFileSync("docs/model/uk-publish-record.json", "utf8")), check = JSON.parse(readFileSync("docs/model/uk-publish-check.json", "utf8"));
     const sha = (s: string) => createHash("sha256").update(s).digest("hex");
     expect(record.annotations[0].sha256).toBe(sha(text));
-    for (const [name, hash] of Object.entries(check.files)) expect(sha(readFileSync(`src/data/live/${name}`, "utf8")), name).toBe(hash);
+    // The independent check read the file before headlineStat was taken out for the councils
+    // stopped at 2051 (1 January 2027), so the live file is held to it with those sentences back.
+    const kept = JSON.parse(readFileSync(STATED, "utf8"));
+    expect(kept.run).toBe(record.published.find((p: any) => p.path === FILE).sha256);
+    const asChecked = JSON.parse(text);
+    for (const [code, was] of Object.entries(kept.areas)) asChecked.areas[code].headlineStat = was;
+    expect(asChecked.withholding.figuresChanged).toMatch(/headlineStat to null where 2051 is withheld/);
+    asChecked.withholding.figuresChanged = "none: the withholding flag adds fields only (scripts/model/annotate_withheld_years.mjs)"; // as it read when checked
+    for (const [name, hash] of Object.entries(check.files)) expect(sha(name === "ethnic-projections.json" ? JSON.stringify(asChecked, null, 2) : readFileSync(`src/data/live/${name}`, "utf8")), name).toBe(hash);
     expect((await annotate()).changed).toBe(false);
   }, 60_000);
+  it("states no 2051 figure in a sentence for a council stopped at 2051", () => {
+    const kept = JSON.parse(readFileSync(STATED, "utf8")).areas;
+    const stopped = areas.filter(([, a]) => a.withheldYears.includes(STATED_YEAR));
+    expect(Object.keys(kept).sort()).toEqual(stopped.map(([code]) => code).sort());
+    for (const [, a] of stopped) expect(a.headlineStat, a.areaName).toBeNull();
+    for (const [, a] of areas) if (!a.withheldYears.includes(STATED_YEAR)) expect(a.headlineStat?.trend, a.areaName).toMatch(/by 2051/);
+    // With the sentences and the run's annualChangePp back, and the annotation out, it is the run's file.
+    const run = JSON.stringify(strip(data, JSON.parse(readFileSync(REPLACED, "utf8")).areas, { runSaid20: false, stated: kept }), null, 2);
+    expect(createHash("sha256").update(run).digest("hex")).toBe(JSON.parse(readFileSync("docs/model/uk-publish-record.json", "utf8")).published.find((p: any) => p.path === FILE).sha256);
+  });
 });

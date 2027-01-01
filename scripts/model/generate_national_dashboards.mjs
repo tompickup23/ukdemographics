@@ -251,7 +251,8 @@ console.log('3. Generating housing-demand.json...');
     }
 
     // Project 2041 tenure mix using projected ethnic composition
-    const proj2041 = proj?.['2041'];
+    // No 2041 tenure where the council's 2041 figure is stopped (withheldYears in the projection file).
+    const proj2041 = (data.withheldYears ?? []).includes(2041) ? null : proj?.['2041'];
     let socialDemand2041 = 0, privateDemand2041 = 0, ownerDemand2041 = 0;
 
     if (proj2041) {
