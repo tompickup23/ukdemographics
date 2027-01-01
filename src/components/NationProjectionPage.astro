@@ -21,6 +21,7 @@ import { GREAT_BRITAIN, NORTHERN_IRELAND, SCOTLAND, UNITED_KINGDOM } from "../li
 import { fitDescription } from "../lib/meta-description";
 import {
   GROUP_ORDER,
+  NI_ROMA_PLACEMENT,
   PROJECTION_CITE,
   SCOTTISH_CLOSE_FIGURES,
   scottishOtherGrowth,
@@ -265,6 +266,7 @@ const structuredData: StructuredDataNode[] = [
           <tbody>{mixRows(start.groups).map((r) => <tr><th scope="row">{r.label}</th><td>{count(start.groups_absolute[r.group]!)}</td><td>{r.share.toFixed(1)}%</td></tr>)}</tbody>
         </table>
         <p class="npp-muted">Source: {start.source}.</p>
+        {isNi && <p data-npp-roma>{NI_ROMA_PLACEMENT}</p>}
         <p>Northern Ireland is projected as one area. Its {pubCouncils} local government districts have no projection, because the 2001 Census table by ethnic group, age and sex covers older districts that do not fit inside today's.</p>
       </section>
     )}

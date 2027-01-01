@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { FIXTURES, MARKER, SCOTTISH, makeFixture } from "./fixtures/uk-projections/make.mjs";
 import { GREAT_BRITAIN, NORTHERN_IRELAND, SCOTLAND, UNITED_KINGDOM } from "../src/lib/areas/registry";
 import {
-  GROUP_ORDER, NO_RANGE_FOR_TOTAL, NO_RANGE_IN_NORTHERN_IRELAND, NO_RANGE_IN_SCOTLAND, ROLES, SCOTTISH_PAST_MISSES,
+  GROUP_ORDER, NI_ROMA_COUNT, NI_ROMA_PLACEMENT, NO_RANGE_FOR_TOTAL, NO_RANGE_IN_NORTHERN_IRELAND, NO_RANGE_IN_SCOTLAND, ROLES, SCOTTISH_PAST_MISSES,
   councilProjection, councilProjectionCsvRows, coverageSentences, filledSentences, groupPanels, nationCsvRows,
   nationProjectionPath, nationProjections, nationView, noRangeSentences, projectionSourceRows, SCOTTISH_ARAB_COUNTS, SCOTTISH_CLOSE_FIGURES, scottishCouncilsShown, scottishOtherGrowth, shownWords,
 } from "../src/lib/nation-projections";
@@ -201,5 +201,22 @@ describe("what a page says", () => {
     // A file at a fixed address is built whatever getStaticPaths returns.
     for (const slug of ["united-kingdom", "great-britain", "scotland", "northern-ireland"]) expect(fs.existsSync(`src/pages/places/${slug}/population-projection.astro`)).toBe(false);
     expect(fs.readFileSync("src/pages/places/[nation]/population-projection.astro", "utf8")).toContain("nationProjections()");
+  });
+});
+
+describe("Roma in Northern Ireland", () => {
+  const ni = JSON.parse(fs.readFileSync("src/data/live/ni-census-ethnic-group.json", "utf8"));
+  const count = (label: string) => ni.northernIreland.counts[ni.categories.findIndex((c: { label: string }) => c.label === label)];
+  it("is NISRA's own count, and is in Other where a release holds Northern Ireland", () => {
+    expect(ni.sources.northernIreland.table).toBe("C21005NI");
+    expect(count("Roma")).toBe(NI_ROMA_COUNT);
+    if (LIVE_FILES.uk.status !== "published") return;
+    const { groups_absolute } = LIVE_FILES.uk.areas[NORTHERN_IRELAND].census;
+    expect(groups_absolute.other).toBe(count("Roma") + count("Arab") + count("Other ethnicities"));
+    expect(groups_absolute.white).toBe(count("White") + count("Irish Traveller"));
+  });
+  it("is said in sources.csv", () => {
+    const f = files[FIXTURES[0]];
+    expect(projectionSourceRows(f).find((r) => r.id === "ukd-uk-projections")!.note).toContain(NI_ROMA_PLACEMENT);
   });
 });

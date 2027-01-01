@@ -157,6 +157,13 @@ export function filledSentences(v: NationView, files: ProjectionFiles = LIVE_FIL
 export const NO_RANGE_FOR_TOTAL = "No range is given for this total. The ranges on council pages are for one council at a time, and there is none for Scotland or Northern Ireland.";
 export const NO_RANGE_IN_SCOTLAND = "The ranges made in England and Wales did not hold for the Mixed group in Scotland, so no range is shown for any Scottish council.";
 export const NO_RANGE_IN_NORTHERN_IRELAND = "No range is given for Northern Ireland. The projection was tested there on one area over one decade, and no range has been shown to hold.";
+/** NISRA, Census 2021, table C21005NI, category "Roma". tests/nation-projections.test.ts reads it again from the held table. */
+export const NI_ROMA_COUNT = 1529;
+/**
+ * Where Roma is counted in Northern Ireland. uk-projections.json has no note on it, and its
+ * bytes are the ones the independent check read, so the reader says it here.
+ */
+export const NI_ROMA_PLACEMENT = `The ${NI_ROMA_COUNT.toLocaleString("en-GB")} Roma residents counted in Northern Ireland's 2021 Census (NISRA, table C21005NI) are in Other in Northern Ireland's figures, where England, Wales and Scotland count Roma in White, because Northern Ireland's 2001 and 2011 Censuses had no Roma category to follow them from.`;
 export const SCOTTISH_START = "The projection starts from Scotland's mix at mid-2021. That mix is an estimate and not a count, because Scotland's census was in March 2022.";
 
 /** What one test in Scotland found, in place of a range (contract, section 13.3): word for word from docs/model/SCOTLAND_FORECAST_PROPOSAL.md, Part 2. */
@@ -305,7 +312,7 @@ export const projectionSourceRows = (files: ProjectionFiles = LIVE_FILES) => (!u
   {
     id: PROJECTION_SOURCE_ID, publisher: "UK Demographics", title: `Ethnic group projections, model ${files.uk.modelVersion}`, table: "two figures, no range", edition: files.uk.lastUpdated ?? "",
     url: buildAbsoluteUrl("/methodology/"), file: "uk-projections.json", sha256: "",
-    note: "Projected share of residents by ethnic group for Scotland's councils, Scotland, Northern Ireland, Great Britain and the United Kingdom. Each year has up to two figures, one for each rule, and the rule is on every row. They are not a highest and a lowest. No range is given. A figure that is stopped has no row. The mix each Scottish council starts from is an estimate and not a count. Rows for the Mixed and Other groups in Scotland, Great Britain and the United Kingdom say they were not tested in Scotland. " + SCOTTISH_MIXED_OTHER_WARNING + " " + scottishOtherGrowth(files) + " Modelled figures, not observed ones.",
+    note: "Projected share of residents by ethnic group for Scotland's councils, Scotland, Northern Ireland, Great Britain and the United Kingdom. Each year has up to two figures, one for each rule, and the rule is on every row. They are not a highest and a lowest. No range is given. A figure that is stopped has no row. The mix each Scottish council starts from is an estimate and not a count. Rows for the Mixed and Other groups in Scotland, Great Britain and the United Kingdom say they were not tested in Scotland. " + SCOTTISH_MIXED_OTHER_WARNING + " " + scottishOtherGrowth(files) + " " + NI_ROMA_PLACEMENT + " Modelled figures, not observed ones.",
   },
   {
     id: ONS_PROJECTION_SOURCE_ID, publisher: nppUk.publisher, title: "National population projections: 2024-based", table: "principal projection, sheet Population", edition: "published 28 April 2026",

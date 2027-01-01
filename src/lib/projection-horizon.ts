@@ -59,3 +59,16 @@ export function stoppedBecause(code: string, role: Role, files: ProjectionFiles 
 export function totalFor(code: string, role: Role, year: ProjectionYear, files: ProjectionFiles = LIVE_FILES): TotalYear | null {
   return totalRecord(code, files)?.[role]?.years[year] ?? null;
 }
+
+/** The year headlineStat.trend and modelSpread2051 speak of. */
+const IN_TEXT_YEAR = "2051";
+
+/**
+ * Two fields of the projection file state the published 2051 White British share outside
+ * `projections`: headlineStat (in a sentence) and modelSpread2051. The run writes both for
+ * every council, whether or not 2051 is stopped, so they are read here and nowhere else, and
+ * are null where figureFor gives no published figure for that year.
+ */
+export function statedIn2051(code: string, files: ProjectionFiles = LIVE_FILES): Pick<ProjectionFiles["published"]["areas"][string], "headlineStat" | "modelSpread2051"> | null {
+  return figureFor(code, "published", IN_TEXT_YEAR as ProjectionYear, files) ? files.published.areas[code] : null;
+}

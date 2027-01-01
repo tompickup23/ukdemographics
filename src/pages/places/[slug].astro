@@ -348,10 +348,11 @@ if (payrollRegion?.byIndustry) {
 // Since model v8.1 every area has one (projections_detail is the signal); until then
 // 49 areas carried projections from an earlier run and were left out here.
 const modelSpread = (projData?.projections_detail
-  ? projData?.modelSpread2051
+  ? statedIn2051(area.areaCode)?.modelSpread2051
   : undefined) as { hamiltonPerry: number; cohortComponent: number; spreadPp: number } | undefined;
 
-const headlineStat = projData?.headlineStat;
+// Both state the 2051 share, so both go with it where that year is not shown.
+const headlineStat = statedIn2051(area.areaCode)?.headlineStat;
 
 // The stored trend string ends in a model tag ("20-group HP, Census-direct,
 // SNPP-constrained") that no longer describes model v8.1, which is held to this

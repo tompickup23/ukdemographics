@@ -16,9 +16,9 @@ import scotlandBase from "../../../docs/model/scotland-base-record.json";
 import { LIMITS, SPAN, STARTS, TODAY, YEARS } from "../../../scripts/model/lib/horizon-design.mjs";
 import { FLOOR } from "../../../scripts/model/lib/figure-floor.mjs";
 import { fiftyYearsWords } from "../../lib/national-share";
-import { totalFor } from "../../lib/projection-horizon";
+import { figureFor, totalFor } from "../../lib/projection-horizon";
 import type { ProjectionFiles, ProjectionYear } from "../../lib/uk-projection-types";
-import { LIVE_FILES, yearLabel } from "../../lib/uk-projections";
+import { LIVE_FILES, projectedYears, yearLabel } from "../../lib/uk-projections";
 
 // -------------------------------------------------------------------- groups
 
@@ -184,6 +184,20 @@ export function yearText(all: readonly number[] = YEARS) {
       { years: list(later.map(String)), label: "Illustration", rests: "The same decade's pattern taken three times or more. No test reaches these years." },
     ],
   };
+}
+
+/**
+ * In how many councils of England and Wales the second figure has the smaller White British
+ * share of the two in the first projected year, and in how many both are shown. So that no
+ * page calls the second figure the slower one without a year.
+ */
+export function secondSmaller(files: ProjectionFiles = LIVE_FILES) {
+  const year = projectedYears(files)[0];
+  const pairs = Object.keys(files.published.areas).flatMap((code) => {
+    const a = figureFor(code, "published", year, files)?.white_british, b = figureFor(code, "second", year, files)?.white_british;
+    return a === undefined || b === undefined ? [] : [b < a];
+  });
+  return { year, councils: pairs.length, smaller: pairs.filter(Boolean).length };
 }
 
 /**

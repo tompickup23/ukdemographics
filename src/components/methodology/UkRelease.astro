@@ -7,7 +7,7 @@
  */
 import { NOT_TESTED_IN_SCOTLAND } from "../../lib/uk-projections";
 import { SCOTTISH_CLOSE_FIGURES, SCOTTISH_MIXED_OTHER_WARNING, SCOTTISH_PAST_MISSES, scottishOtherGrowth } from "../../lib/nation-projections";
-import { TYPED, floorPeople, furtherStep, limitRows, limitStarts, niEvidence, quarterRule, scotlandEvidence, yearText } from "./uk-evidence";
+import { TYPED, floorPeople, furtherStep, limitRows, limitStarts, niEvidence, quarterRule, scotlandEvidence, secondSmaller, yearText } from "./uk-evidence";
 
 interface Props { councils: number }
 const { councils } = Astro.props;
@@ -15,6 +15,7 @@ const s = scotlandEvidence();
 const ni = niEvidence();
 const years = yearText();
 const further = furtherStep();
+const early = secondSmaller();
 const verdict = (pass: boolean) => (pass ? "Pass" : "Fail");
 const lowest = Math.min(...TYPED.between.map((r) => r.between));
 const highest = Math.max(...TYPED.between.map((r) => r.between));
@@ -170,7 +171,7 @@ const small = TYPED.smallCouncils;
     <h3>Why the second figure is not the model</h3>
     <p>The second rule was one of five alternatives scored on the England and Wales back-test, against conditions written before any was run. Its average miss over the six groups was lower than the published rule's, and it came much closer on Mixed children. It was worse for Asian and Other. The conditions said that a rule worse in any group is not adopted, so it was not.</p>
     <p>It was run in Scotland as a comparison. It was within every limit of tests 1 to 3, and like the published rule it failed test 4 on Mixed. It did not meet the separate conditions, also fixed before the run, for becoming the next version of the model. It was not tested in Northern Ireland.</p>
-    <p>The second figure often gives slower growth. That does not make it the safer one: in Northern Ireland's test the published rule was already too low for Black, Mixed and Other.</p>
+    <p>The second figure is not always the one that changes less. In {early.year} its White British share is the smaller of the two in {early.smaller} of the {early.councils} councils of England and Wales. Nor is it the safer one: in Northern Ireland's test the published rule was already too low for Black, Mixed and Other.</p>
   </section>
 
   <section id="years">

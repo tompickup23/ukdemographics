@@ -167,6 +167,9 @@ export interface PublishedAreaRecord {
   withheldYears?: number[];
   /** reasons is written from release 8.2. */
   withheldBecause?: { firstYear: number; groups: GroupKey[]; reasons?: StopReason[] };
+  /** Both state the published 2051 White British share, stopped or not: read them through statedIn2051() in projection-horizon.ts. */
+  headlineStat?: { value: string; trend: string } | null;
+  modelSpread2051?: { hamiltonPerry?: number; cohortComponent?: number; spreadPp?: number };
 }
 
 /** src/data/live/ethnic-projections.json: the 318 councils of England and Wales, published figure. */

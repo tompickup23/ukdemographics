@@ -2,10 +2,11 @@
  * The one place that decides what a projected year shows (docs/model/UK_RELEASE_CONTRACT.md,
  * section 3), on every fixture, on the live files and with the switch off.
  */
+import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FIXTURES, SCOTTISH, makeFixture, stops } from "./fixtures/uk-projections/make.mjs";
 import { forecastFails, LIMITS, TODAY } from "../scripts/model/lib/horizon-design.mjs";
-import { figureFor, stoppedBecause, totalFor, yearsShown } from "../src/lib/projection-horizon";
+import { figureFor, statedIn2051, stoppedBecause, totalFor, yearsShown } from "../src/lib/projection-horizon";
 import { PROJECTION_YEARS, RUNAWAY_CEILING_PCT, RUNAWAY_MULTIPLE, withheldYearsFor } from "../src/lib/projection-plausibility";
 import type { ProjectionFiles, ProjectionYear } from "../src/lib/uk-projection-types";
 import { LIVE_FILES, projectedYears, ukReleaseOn } from "../src/lib/uk-projections";
@@ -140,3 +141,17 @@ describe("the limits", () => {
   });
 });
 
+
+describe("the 2051 share stated outside projections", () => {
+  it.each(sets)("%s: headlineStat and modelSpread2051 are read only where 2051 has a published figure", (_, files) => {
+    for (const [code, area] of Object.entries(files.published.areas)) {
+      const stated = statedIn2051(code, files);
+      if (area.withheldYears!.includes(2051)) expect(stated, code).toBeNull();
+      else expect(stated, code).toBe(area);
+    }
+  });
+  it("no page reads either field from the file itself", () => {
+    const page = fs.readFileSync("src/pages/places/[slug].astro", "utf8");
+    expect(page).not.toMatch(/projData\??\.(headlineStat|modelSpread2051)/);
+  });
+});
