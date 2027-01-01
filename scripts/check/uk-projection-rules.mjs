@@ -123,7 +123,7 @@ const nationSlug = (rel) => /^places\/([^/]+)\/population-projection\/index\.htm
 /** Rule 9, on any file, whatever the switch says. */
 export const leftovers = (body) => TOKENS.filter((t) => body.includes(t)).map((t) => ['fixture marker or unfilled date', t]);
 
-/** Rules 1 to 8, 10 and 11 on one page. Returns [rule, text] pairs. */
+/** Rules 1 to 8 and 10 to 12 on one page. Returns [rule, text] pairs. */
 export function pageProblems(rel, html, ctx, scottishOrNorthernIrish) {
   if (!ctx) return [];
   const out = [], say = (rule, text) => out.push([rule, text]), body = main(html), slug = placeSlug(rel), nation = nationSlug(rel);
@@ -235,6 +235,9 @@ export function pageProblems(rel, html, ctx, scottishOrNorthernIrish) {
     const heads = `${c.caption} | ${c.row} | ${c.column}`, named = heads.split('|').some((h) => /^(?:UK|United Kingdom|Great Britain|Scotland)\b(?! (?:Demographics|council))/i.test(h.trim()));
     if ((withScotland || named) && untestedGroup(c.group, (nation ? total : area)?.noFigure) && !NOT_TESTED.test(`${c.row} | ${c.column}`)) say('Mixed or Other without "Not tested in Scotland"', `${heads} ${c.text}`);
   }
+
+  // 12. Scotland's Other, or the line that holds it, goes with where its growth comes from (contract, section 13.7).
+  if ((nation === 'scotland' || area?.code.startsWith('S')) && projected.some((c) => ['other', 'all_other'].includes(c.group)) && !/nearly all the growth projected for the Other group by 20\d1 is the Arab group/.test(text)) say("Scotland's Other without where its growth comes from", rel);
 
   // 8. Mixed or Other for Scotland, Great Britain or the UK goes with the note.
   const notes = nation && nation !== 'northern-ireland' ? total?.notes ?? [] : area?.notes ?? [];

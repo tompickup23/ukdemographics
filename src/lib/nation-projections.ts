@@ -165,8 +165,29 @@ export const SCOTTISH_PAST_MISSES =
 /** What goes with Scotland's Mixed and Other (contract, section 13.2): word for word from the same file, Part 1. */
 export const SCOTTISH_MIXED_OTHER_WARNING =
   "Scotland's Mixed group tripled between the 2011 and 2022 censuses, and grew among people of every age. Births cannot explain that, and people may have answered the question differently. We do not assume it will happen again. If it does, this figure will be too low.";
-/** The same file: "The page must not let that closeness look like certainty." */
-export const SCOTTISH_CLOSE_FIGURES = "For Scotland's Mixed and Other groups the two figures are close because most of each is made the same way. That does not make them more certain.";
+/** The same file: "The page must not let that closeness look like certainty." Arab is left out: it stays on each rule, and the two figures for it part. */
+export const SCOTTISH_CLOSE_FIGURES = "For Scotland's Mixed group, and its Other group apart from Arab, most of each figure is made the same way. Where the two figures are close, that does not make them more certain.";
+
+/** Arab people counted in Scotland: the 32 council rows of each table added up, because neither table has a row for Scotland. */
+export const SCOTTISH_ARAB_COUNTS = { 2011: 9366, 2022: 22311 } as const;
+
+/**
+ * Where the growth of Scotland's Other group comes from (contract, section 13.7). The one
+ * wording, used wherever a Scottish page or download gives a projected figure for a group
+ * that holds Other. The release files do not split Arab from Other, so "nearly all" and "a
+ * rate that slows" rest on the run's own workings, which section 13.7 records. The shares at the
+ * end are read from the files, and are left out where Scotland has no such pair of figures.
+ */
+export function scottishOtherGrowth(files: ProjectionFiles = LIVE_FILES): string {
+  const last = projectedYears(files).at(-1)!, { figures } = nationView(SCOTLAND, files);
+  const [first, second] = ROLES.map((role) => { const f = figures[role][last]; return f?.complete ? f.shares.other : undefined; });
+  const lower = first !== undefined && second !== undefined && second < 0.75 * first
+    ? ` Under the heading "${figureHeading("second", files)}" the Other group grows much less: it is ${second.toFixed(1)} per cent of Scotland's residents in ${last}, against ${first.toFixed(1)} per cent on the first.` : "";
+  return `In Scotland, nearly all the growth projected for the Other group by ${last} is the Arab group. `
+    + `The census counted ${count(SCOTTISH_ARAB_COUNTS[2011])} Arab people in Scotland in 2011 and ${count(SCOTTISH_ARAB_COUNTS[2022])} in 2022 (National Records of Scotland, 2011 Census, table DC2101SC, and Scotland's Census 2022, table UV201a, council figures added up). `
+    + `The figure headed "${figureHeading("published", files)}" assumes that this growth carries on, at a rate that slows each decade. `
+    + `The 2001 Census had no Arab category, so this rule could not be tested for the Arab group on its own.${lower}`;
+}
 
 /** Why the page shows no range, for a nation. */
 export const noRangeSentences = (code: string): string[] =>
@@ -284,7 +305,7 @@ export const projectionSourceRows = (files: ProjectionFiles = LIVE_FILES) => (!u
   {
     id: PROJECTION_SOURCE_ID, publisher: "UK Demographics", title: `Ethnic group projections, model ${files.uk.modelVersion}`, table: "two figures, no range", edition: files.uk.lastUpdated ?? "",
     url: buildAbsoluteUrl("/methodology/"), file: "uk-projections.json", sha256: "",
-    note: "Projected share of residents by ethnic group for Scotland's councils, Scotland, Northern Ireland, Great Britain and the United Kingdom. Each year has up to two figures, one for each rule, and the rule is on every row. They are not a highest and a lowest. No range is given. A figure that is stopped has no row. The mix each Scottish council starts from is an estimate and not a count. Rows for the Mixed and Other groups in Scotland, Great Britain and the United Kingdom say they were not tested in Scotland. " + SCOTTISH_MIXED_OTHER_WARNING + " Modelled figures, not observed ones.",
+    note: "Projected share of residents by ethnic group for Scotland's councils, Scotland, Northern Ireland, Great Britain and the United Kingdom. Each year has up to two figures, one for each rule, and the rule is on every row. They are not a highest and a lowest. No range is given. A figure that is stopped has no row. The mix each Scottish council starts from is an estimate and not a count. Rows for the Mixed and Other groups in Scotland, Great Britain and the United Kingdom say they were not tested in Scotland. " + SCOTTISH_MIXED_OTHER_WARNING + " " + scottishOtherGrowth(files) + " Modelled figures, not observed ones.",
   },
   {
     id: ONS_PROJECTION_SOURCE_ID, publisher: nppUk.publisher, title: "National population projections: 2024-based", table: "principal projection, sheet Population", edition: "published 28 April 2026",

@@ -691,4 +691,17 @@ Tom approved all of these on 1 January 2027, each as recommended. Where one diff
 4. **Release 8.2 goes ahead on the present rule** (question 4). The yes to publishing it, and to the Welsh change by name, is still asked at publish.
 5. **One more step, 2071 (`UK_HORIZON_AMENDMENT_2071.md`, all six answers).** 2071 is given for three totals only: England and Wales, England, and Wales. Council pages, maps and council CSVs end at 2061, and so do Scotland, Northern Ireland, Great Britain and the United Kingdom. The crossing is stated as a decade on both figures ("between 2061 and 2071" on the published figure beside what the second shows), never as a single year, and always as White British, with the share of all White groups given beside it. After 2061 each council keeps its 2061 share of its nation in the control totals, in place of the straight line; no figure to 2061 may change, and the run proves it. The three councils with neither figure in 2071 go into the totals with their second figure, with the number stated. It is part of 8.2. The rule that every area and total holds the same years is loosened for these three totals and nothing else; the limits for 2071 are the amendment's.
 6. **Still the owner's own jobs, and not waited for:** the NRS write-in workbook and tables MV202 and UV203, which need a browser. **Still to be written:** a separate note that looks at Northern Ireland's Mixed group in the same way (its cohorts grew 1.59 times, against 1.08 the decade before); it is wanted before the independent check reads the release.
+7. **Scotland's Arab group: the release run stands.** Decided on 1 January 2027, after the run. Arab stays on its own rule in Scotland, as approved in point 2. There is no new run, no hold and no stop for it. Every Scottish surface that gives a projected figure for the Other group, or for the line that holds it, carries one sentence on where the growth comes from: `scottishOtherGrowth()` in `src/lib/nation-projections.ts`, on the council pages, Scotland's page, the methodology page and the `ukd-uk-projections` line of `sources.csv`. It gives no cause for the rise from 2011 to 2022, and it is not a range.
+
+   What the sentence rests on, from the run's workings (every council added up, people):
+
+   | Year | Arab, published | Other apart from Arab, published | Arab, second | Other apart from Arab, second |
+   |---|---|---|---|---|
+   | 2021 | 21,152 | 25,471 | 21,152 | 25,471 |
+   | 2031 | 41,234 | 29,518 | 36,734 | 28,499 |
+   | 2041 | 73,036 | 31,270 | 53,070 | 29,712 |
+   | 2051 | 122,797 | 30,844 | 70,816 | 29,463 |
+   | 2061 | 194,807 | 28,781 | 89,219 | 28,201 |
+
+   So Arab is 98 per cent of the growth in Other from 2021 to 2061 on the published figure, and 83 per cent of it to 2031, which is why the sentence says "by 2061". On the published figure Arab grows 1.95, 1.77, 1.68 and 1.59 times in the four decades. The rate slows, but the number of people added rises each decade, so the sentence says "at a rate that slows". The second figure is much lower by 2061 and not in 2031. A new run needs these three statements checked again.
 

@@ -115,6 +115,21 @@ describe("the nine rules", () => {
   });
 });
 
+describe("12: where the growth of Scotland's Other group comes from", () => {
+  const no = /Other without where its growth comes from/, words = "<p>In Scotland, nearly all the growth projected for the Other group by 2061 is the Arab group.</p>";
+  const t = (group) => table("Shares", "2031", [[`${group} Not tested in Scotland`, "4.0%"]]);
+  it("is said on every Scottish page that projects Other, or the line that holds it", () => {
+    for (const rel of [scottish(), "places/scotland/population-projection/index.html"]) for (const g of ["Other", "All other groups"]) {
+      expect(page(rel, t(g)), `${rel} ${g}`).toMatch(no);
+      expect(page(rel, t(g) + words), `${rel} ${g}`).not.toMatch(no);
+    }
+  });
+  it("is not asked of another group or another nation", () => {
+    expect(page(scottish(), t("Asian"))).not.toMatch(no);
+    for (const rel of [UK_PAGE, "places/burnley/index.html", "places/northern-ireland/population-projection/index.html"]) expect(page(rel, t("Other")), rel).not.toMatch(no);
+  });
+});
+
 describe("11: Mixed and Other where Scotland is part of the figure", () => {
   const no = /Mixed or Other without "Not tested in Scotland"/, t = (group, caption = "Shares") => table(caption, "2031", [[group, "4.0%"]]);
   it("carry the label on every page that gives them", () => {

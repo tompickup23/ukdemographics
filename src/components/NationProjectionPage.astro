@@ -23,6 +23,7 @@ import {
   GROUP_ORDER,
   PROJECTION_CITE,
   SCOTTISH_CLOSE_FIGURES,
+  scottishOtherGrowth,
   SCOTTISH_START,
   coverageSentences,
   filledSentences,
@@ -185,6 +186,7 @@ const structuredData: StructuredDataNode[] = [
       />
       <TwoFigures published={figure("published")} second={figure("second")} scheme={v.scheme} notes={v.notes} yearsShown={v.shown} code={code} />
       {isScotland && <p class="tf-note" data-npp-close>{SCOTTISH_CLOSE_FIGURES}</p>}
+      {isScotland && <p class="tf-note" data-other-growth>{scottishOtherGrowth()}</p>}
       <h3>Why no range is shown</h3>
       {noRangeSentences(code).map((s) => <p data-npp-no-range>{s}</p>)}
       {isScotland && <p data-npp-start>{SCOTTISH_START}</p>}

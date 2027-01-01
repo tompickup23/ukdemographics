@@ -6,7 +6,7 @@
  * by ./uk-evidence.ts. The words in #scotland-mixed-other and #further-step are the approved ones.
  */
 import { NOT_TESTED_IN_SCOTLAND } from "../../lib/uk-projections";
-import { SCOTTISH_CLOSE_FIGURES, SCOTTISH_MIXED_OTHER_WARNING, SCOTTISH_PAST_MISSES } from "../../lib/nation-projections";
+import { SCOTTISH_CLOSE_FIGURES, SCOTTISH_MIXED_OTHER_WARNING, SCOTTISH_PAST_MISSES, scottishOtherGrowth } from "../../lib/nation-projections";
 import { TYPED, floorPeople, furtherStep, limitRows, limitStarts, niEvidence, quarterRule, scotlandEvidence, yearText } from "./uk-evidence";
 
 interface Props { councils: number }
@@ -110,7 +110,8 @@ const small = TYPED.smallCouncils;
     <p data-scottish-warning>{SCOTTISH_MIXED_OTHER_WARNING}</p>
     <p><strong>How they are projected.</strong> In Scotland only, the Mixed group, and the Other group apart from Arab, are carried forward at the rate of everyone of the same sex and age in the same council. Births are then added. So each group keeps the share of every birth cohort it had at the start, and grows or shrinks with the whole cohort. This is done in both figures. Arab, and every other group, keeps the model's own rule. Each group still has a figure of its own, held to the same limits as any other.</p>
     <p><strong>How they are labelled.</strong> The scored run above used the model's own rule for these groups, so it is not a test of this one. Wherever Scotland is part of the figure they are labelled "{NOT_TESTED_IN_SCOTLAND}", in the year that is a tested step for the other groups as well. That covers Scotland's councils, Scotland, Great Britain and the UK.</p>
-    <p>{SCOTTISH_CLOSE_FIGURES} Growth from people arriving in these two groups is left out, so both figures may be too low, and more so for Other.</p>
+    <p>{SCOTTISH_CLOSE_FIGURES} Growth from people arriving is left out of both, so both figures may be too low, and more so for Other apart from Arab.</p>
+    <p data-other-growth>{scottishOtherGrowth()}</p>
     <p>In the totals for Great Britain and the UK, most of both groups is in England and Wales, where nothing changes. By the latest censuses Scotland has {TYPED.scottishPart.mixed} per cent of the UK's Mixed people and {TYPED.scottishPart.other} per cent of those in Other.</p>
     <p class="source-line">Source: the working is in <code>docs/model/SCOTLAND_FORECAST_PROPOSAL.md</code>.</p>
   </section>
