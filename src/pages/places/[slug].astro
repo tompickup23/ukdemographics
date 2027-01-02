@@ -66,10 +66,8 @@ import { populationGrowthComparison, whiteBritishComparison, COMPARISON_NOTE } f
 import { SITE_URL, buildAbsoluteUrl, buildPlaceStructuredData, getPublicPlaceAreas, slugifyAreaName, type DemographicAreaSummary } from "../../lib/site";
 import rawProjections from "../../data/live/ethnic-projections.json";
 import ukPlacesRegistry from "../../data/live/ukplaces-places.json";
-import economicProfile from "../../data/live/economic-profile.json";
 import housingDemand from "../../data/live/housing-demand.json";
 import schoolPressure from "../../data/live/school-pressure.json";
-import healthDemand from "../../data/live/health-demand.json";
 import languageProjections from "../../data/live/language-projections.json";
 import fiscalResilience from "../../data/live/fiscal-resilience.json";
 import { getCollection } from "astro:content";
@@ -134,10 +132,8 @@ const shiftShareData = getShiftShareData(area.areaCode);
 const diversityIndex = getDiversityIndex(area.areaCode);
 
 // New dashboard data
-const econ = (economicProfile as any).areas?.[area.areaCode];
 const housing = (housingDemand as any).areas?.[area.areaCode];
 const school = (schoolPressure as any).areas?.[area.areaCode];
-const health = (healthDemand as any).areas?.[area.areaCode];
 const language = (languageProjections as any).areas?.[area.areaCode];
 const pressure = (fiscalResilience as any).areas?.[area.areaCode];
 
@@ -744,7 +740,7 @@ const renderedSections = new Set(Object.entries({
   "send": !!send,
   "pip": !!(pipMatch && pipConstituencies.length > 0),
   "nhs-funding": !!(nhsCtx && ihsLatest && ihsRevenueLatest),
-  "economy": !!econ?.summary,
+  "economy": !!housing?.dataAvailable,
   "housing": !!(hmo || ctSpd || housing?.dataAvailable),
   "schools": !!school?.dataAvailable,
   "constituencies": overlappingPcons.length > 0,
@@ -1887,17 +1883,19 @@ const contentsGroups = SECTION_GROUPS
     </section>
   )}
 
-  <!-- Economic profile -->
-  {econ?.summary && (
+  <!-- Economic profile. Only figures that a committed Census table gives for the whole council:
+       tenure, from the Total row of RM134. Employment and qualifications came off on 2 January
+       2027, because no table held here gives them for everyone in every council. -->
+  {housing?.dataAvailable && (
     <section class="section" id="economy">
       <h2>Economic profile</h2>
+      <p class="section-desc">How the {fmtInt(housing.households)} households in {area.areaName} held their homes at Census 2021, as a share of all households.</p>
       <div class="data-grid">
-        <div class="data-item"><span class="data-label">Avg employment rate</span><span class="data-value">{econ.summary.avgEmploymentRate}%</span></div>
-        <div class="data-item"><span class="data-label">Avg home ownership</span><span class="data-value">{econ.summary.avgOwnershipRate}%</span></div>
-        <div class="data-item"><span class="data-label">Avg social rent</span><span class="data-value">{econ.summary.avgSocialRentRate}%</span></div>
-        <div class="data-item"><span class="data-label">Degree or above</span><span class="data-value">{econ.summary.avgDegreeRate}%</span></div>
-        <div class="data-item"><span class="data-label">No qualifications</span><span class="data-value">{econ.summary.avgNoQualsRate}%</span></div>
+        <div class="data-item"><span class="data-label">Own their home</span><span class="data-value">{fmtPct(housing.currentTenure.ownershipPct)}</span></div>
+        <div class="data-item"><span class="data-label">Social rent</span><span class="data-value">{fmtPct(housing.currentTenure.socialRentPct)}</span></div>
+        <div class="data-item"><span class="data-label">Private rent</span><span class="data-value">{fmtPct(housing.currentTenure.privateRentPct)}</span></div>
       </div>
+      <p class="section-note">Source: ONS, Census 2021, <cite>RM134 Tenure by ethnic group, Household Reference Persons</cite>, all households.{housing.derivedFrom && ` Added up from the districts ${area.areaName} replaced in April 2023: ${listOf(housing.derivedFrom.map((d: any) => d.name))}.`} Owning includes shared ownership. Private rent includes households living rent free.</p>
       <SectionDates section="economy" />
     </section>
   )}

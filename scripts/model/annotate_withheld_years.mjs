@@ -32,9 +32,17 @@
  * 2027) state the 2051 White British share, so they go where withheldYears holds 2051. The
  * sentence in impactProjections.housingDemand.implication (since 2 January 2027) states a
  * projection of country of birth, which the site withdrew for every council in December 2026.
- * foreignBornGrowthPp beside it stays: the exposure index is built from it. The file lists
- * the fields and reasons under setToNull. The run's values are kept in one
- * docs/model/*-replaced.json for each field, and strip() puts them back.
+ * foreignBornGrowthPp beside it stays: the exposure index is built from it. economicActivity
+ * and qualifications (since 2 January 2027) are null for every council: the run added the
+ * Asian and Black groups into White British, and the Census tables are not held as committed
+ * JSON. The file lists the fields and reasons under setToNull.
+ *
+ * And it replaces the two fields in REBUILT, housingTenure and health, with rates worked out
+ * from the committed Census tables by lib/census-by-group.mjs, for the same reason. The file
+ * lists them under rebuiltFromCensus.
+ *
+ * The run's values of both kinds of field are kept in one docs/model/*-replaced.json for each
+ * field, and strip() puts them back.
  *
  * publish_v81.mjs runs annotate() after it writes the run's file, so a new publish
  * carries both. It refuses to write unless the file with the added fields taken out and
@@ -49,6 +57,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { ANNUAL_CHANGE_NOTE, REPLACED, annualChangeFor } from "./annual_change.mjs";
 import { projectionYears, yearBasis, yearsIn } from "./lib/projection-years.mjs";
+import { BLOCKS, censusByGroup } from "./lib/census-by-group.mjs";
 import { FIVE, forecastFails, HORIZON_DESIGN, LIMITS, SPAN, STARTS, TODAY } from "./lib/horizon-design.mjs";
 
 export const FILE = "src/data/live/ethnic-projections.json";
@@ -68,7 +77,15 @@ export const NULLED = Object.freeze([
   { field: "headlineStat", record: "docs/model/headline-stat-replaced.json", when: yearStopped, where: `withheldYears includes ${STATED_YEAR}`, reason: "year-withheld" },
   { field: "modelSpread2051", record: "docs/model/model-spread-replaced.json", when: yearStopped, where: `withheldYears includes ${STATED_YEAR}`, reason: "year-withheld" },
   { field: "impactProjections.housingDemand.implication", record: "docs/model/housing-implication-replaced.json", when: (_, was) => was.includes(String(STATED_YEAR)), where: `the run's sentence gave a projected foreign-born share for ${STATED_YEAR}`, reason: "country-of-birth-projection-withdrawn" },
+  ...[["economicActivity", "economic-activity", "RM018"], ["qualifications", "qualifications", "RM049"]].map(([field, name, table]) => ({ field, record: `docs/model/${name}-replaced.json`, when: () => true, where: `every council: the run's rates counted the Asian and Black groups as White British, and Census 2021 table ${table} is not held as committed JSON`, reason: "census-groups-pooled" })),
 ]);
+/** The fields worked out again from a committed Census table, for every council. `record` keeps the run's values. */
+export const REBUILT = Object.freeze([
+  { field: "housingTenure", record: "docs/model/housing-tenure-replaced.json", was: "the run's rates counted the Asian and Black groups as White British" },
+  { field: "health", record: "docs/model/health-replaced.json", was: "the run's rates read 100% good health in every cell, and counted the Asian and Black groups as White British" },
+].map((r) => ({ ...r, reason: "census-groups-pooled", ...BLOCKS.find((b) => b.field === r.field) })));
+/** Every field whose run values are kept in docs/model. */
+export const KEPT = Object.freeze([...NULLED, ...REBUILT]);
 
 /** The value at a dotted path, or undefined. */
 export const valueAt = (area, field) => field.split(".").reduce((at, key) => at?.[key], area);
@@ -120,7 +137,7 @@ async function rule(root) {
  * The file with every field this step adds taken out, and the run's own methodology text put
  * back. Given the run's annualChangePp values (docs/model/annual-change-replaced.json), it is
  * the file as the run wrote it. runSaid20 is false for a run whose own text says 19. `stated`
- * holds the run's values of the fields in NULLED, by field and council.
+ * holds the run's values of the fields in KEPT, by field and council.
  * @param {any} data
  * @param {any} [replaced]
  * @param {{ runSaid20?: boolean, stated?: Record<string, Record<string, any>> | null }} [options]
@@ -131,6 +148,7 @@ export function strip(data, replaced = null, { runSaid20 = true, stated = null }
   delete out.annualChange;
   delete out.yearBasis;
   delete out.setToNull;
+  delete out.rebuiltFromCensus;
   if (runSaid20) out.methodology = String(out.methodology).replaceAll(GROUPS_HELD, GROUPS_IN_RUN_TEXT);
   if (Array.isArray(out.knownLimitations)) out.knownLimitations = out.knownLimitations.filter((l) => l.id !== LIMITATION_ID);
   out.areas = {};
@@ -139,7 +157,7 @@ export function strip(data, replaced = null, { runSaid20 = true, stated = null }
     delete a.withheldYears;
     delete a.withheldBecause;
     if (replaced?.[code]) a.annualChangePp = replaced[code];
-    for (const { field } of NULLED) if (stated?.[field]?.[code]) setAt(a, field, stated[field][code]);
+    for (const { field } of KEPT) if (stated?.[field]?.[code]) setAt(a, field, stated[field][code]);
     out.areas[code] = a;
   }
   return out;
@@ -177,15 +195,15 @@ function withholdingWithLimits(counts) {
     function: "scripts/model/lib/horizon-design.mjs forecastFails()",
     fields: "areas.<code>.withheldYears (every council, empty where nothing is withheld) and areas.<code>.withheldBecause (firstYear, groups, reasons) where something is. In reasons, test is quarter for the first rule, which has no limit, and counted-growth for the second; multiple is over the 2021 share for the first and over the share twenty years earlier for the second",
     councilsWithheldByYear: Object.fromEntries(Object.entries(counts).sort()),
-    figuresChanged: "none: the withholding flag adds fields, and the fields listed under setToNull are null where it says (scripts/model/annotate_withheld_years.mjs)",
+    figuresChanged: "none: the withholding flag adds fields, and the fields listed under setToNull are null where it says (scripts/model/annotate_withheld_years.mjs). No projected figure is changed: the fields under rebuiltFromCensus are Census 2021 rates",
   };
 }
 
 /** Annotate a parsed projection file in place of a copy; returns the new object and a count by year. */
-export function annotateData(data, plaus, { through, stated = null } = {}) {
+export function annotateData(data, plaus, { through, stated = null, root = process.cwd() } = {}) {
   const out = strip(data, null, { stated });
   out.methodology = out.methodology.replaceAll(GROUPS_IN_RUN_TEXT, GROUPS_HELD);
-  if (heldToLimits(data)) return annotateWithLimits(out, through);
+  if (heldToLimits(data)) return annotateWithLimits(out, through, censusByGroup(Object.keys(out.areas), root));
   const counts = {};
   for (const [code, area] of Object.entries(out.areas)) {
     area.annualChangePp = annualChangeFor(area);
@@ -211,8 +229,8 @@ export function annotateData(data, plaus, { through, stated = null } = {}) {
   return { data: out, counts };
 }
 
-function annotateWithLimits(out, through) {
-  const counts = {}, hidden = Object.fromEntries(NULLED.map(({ field }) => [field, {}])), all = Object.values(out.areas), years = yearsIn(all[0].projections);
+function annotateWithLimits(out, through, census) {
+  const counts = {}, hidden = Object.fromEntries(KEPT.map(({ field }) => [field, {}])), all = Object.values(out.areas), years = yearsIn(all[0].projections);
   for (const a of all) if (yearsIn(a.projections).join() !== years.join()) throw new Error(`${a.areaName}: projected for ${yearsIn(a.projections).join(", ")}, and ${all[0].areaName} for ${years.join(", ")}`);
   for (const [code, area] of Object.entries(out.areas)) {
     area.annualChangePp = annualChangeFor(area);
@@ -221,25 +239,30 @@ function annotateWithLimits(out, through) {
       const was = valueAt(area, field);
       if (was && when(area, was)) { hidden[field][code] = was; setAt(area, field, null); }
     }
+    for (const { field } of REBUILT) {
+      if (area[field]) hidden[field][code] = area[field];
+      area[field] = census[field][code];
+    }
     for (const y of area.withheldYears) counts[y] = (counts[y] ?? 0) + 1;
   }
   out.knownLimitations = [...(out.knownLimitations ?? []), LIMITATION_WITH_LIMITS];
   out.yearBasis = yearBasis(years);
   out.withholding = withholdingWithLimits(counts);
   out.setToNull = NULLED.map(({ field, where, reason }) => ({ field: `areas.<code>.${field}`, where, reason, councils: Object.keys(hidden[field]).length }));
+  out.rebuiltFromCensus = REBUILT.map(({ field, table, file, was, reason }) => ({ field: `areas.<code>.${field}`, source: table, file, was, reason, councils: all.length }));
   out.annualChange = ANNUAL_CHANGE_NOTE;
   return { data: out, counts, hidden };
 }
 
-/** The text of the record of one field in NULLED: the run's values, by council. */
-export const statedRecord = ({ field, reason }, version, run, areas) =>
-  JSON.stringify({ about: `${field} as the model v${version} run wrote it, for the councils where scripts/model/annotate_withheld_years.mjs sets it to null in the published file (reason: ${reason}). Not for publication.`, run, areas }, null, 1) + "\n";
+/** The text of the record of one field in KEPT: the run's values, by council. */
+export const statedRecord = ({ field, reason, table }, version, run, areas) =>
+  JSON.stringify({ about: `${field} as the model v${version} run wrote it, for the councils where scripts/model/annotate_withheld_years.mjs ${table ? "works it out again from the Census" : "sets it to null"} in the published file (reason: ${reason}). Not for publication.`, run, areas }, null, 1) + "\n";
 
-/** What the publish record says of the fields set to null. */
-export const NULLED_NOTE = `Null where setToNull in the file says: ${NULLED.map(({ field, record }) => `areas.<code>.${field} (the run's values are in ${record})`).join("; ")}.`;
+/** What the publish record says of the fields set to null and the fields worked out again. */
+export const NULLED_NOTE = `Null where setToNull in the file says: ${NULLED.map(({ field, record }) => `areas.<code>.${field} (the run's values are in ${record})`).join("; ")}. Worked out again from committed Census 2021 tables, as rebuiltFromCensus in the file says: ${REBUILT.map(({ field, record }) => `areas.<code>.${field} (the run's values are in ${record})`).join("; ")}.`;
 
-/** The run's values of the fields in NULLED, by field and council. A record of another run is not read. */
-export const keptFrom = (root, run) => Object.fromEntries(NULLED.map(({ field, record }) => {
+/** The run's values of the fields in KEPT, by field and council. A record of another run is not read. */
+export const keptFrom = (root, run) => Object.fromEntries(KEPT.map(({ field, record }) => {
   const file = path.join(root, record), kept = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
   return [field, kept?.run === run ? kept.areas : {}];
 }));
@@ -265,7 +288,7 @@ export async function annotate({ root = process.cwd(), write = false, record: na
   if (!runSaid20 && sha(asRun(false)) !== published.sha256) {
     throw new Error(`${FILE} with the annotation taken out (sha256 ${sha(asRun(true))}) is not the run's file (${published.sha256}); refusing`);
   }
-  const { data, counts, hidden = {} } = annotateData(parsed, plaus, { stated });
+  const { data, counts, hidden = {} } = annotateData(parsed, plaus, { stated, root });
   const next = JSON.stringify(data, null, 2);
   if (/[\u2013\u2014]/.test(next)) throw new Error("the annotation holds an en or em dash");
   if (!write) return { changed: next !== text, counts, sha256: sha(next) };
@@ -275,7 +298,7 @@ export async function annotate({ root = process.cwd(), write = false, record: na
     JSON.stringify({ about: `annualChangePp as the model v${parsed.modelVersion} run wrote it, before scripts/model/annual_change.mjs recomputed it. Not for publication.`, run: published.sha256, areas: replaced }, null, 1) + "\n",
     "utf8",
   );
-  if (limits) for (const n of NULLED) writeFileSync(path.join(root, n.record), statedRecord(n, parsed.modelVersion, published.sha256, hidden[n.field]), "utf8");
+  if (limits) for (const n of KEPT) writeFileSync(path.join(root, n.record), statedRecord(n, parsed.modelVersion, published.sha256, hidden[n.field]), "utf8");
   record.annotations = (record.annotations ?? []).filter((a) => a.step !== STEP);
   record.annotations.push({
     step: STEP,
@@ -283,7 +306,7 @@ export async function annotate({ root = process.cwd(), write = false, record: na
     path: FILE,
     from: published.sha256,
     sha256: sha(next),
-    adds: `areas.<code>.withheldYears, areas.<code>.withheldBecause${limits ? " (with reasons), yearBasis" : ""}, withholding${limits ? " (with limits), setToNull" : ""}, knownLimitations entry other_group_carry_forward`,
+    adds: `areas.<code>.withheldYears, areas.<code>.withheldBecause${limits ? " (with reasons), yearBasis" : ""}, withholding${limits ? " (with limits), setToNull, rebuiltFromCensus" : ""}, knownLimitations entry other_group_carry_forward`,
     replaces: `areas.<code>.annualChangePp, recomputed from the file's own Census counts; the run's values are in ${REPLACED}.${runSaid20 ? ` In methodology, "${GROUPS_IN_RUN_TEXT}" to "${GROUPS_HELD}"` : ""}${limits ? ` ${NULLED_NOTE}` : ""}`,
     councilsWithheldByYear: data.withholding.councilsWithheldByYear,
   });

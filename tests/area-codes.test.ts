@@ -45,8 +45,6 @@ const liveFiles = fs
 
 /** The per-authority layers generate_national_dashboards.mjs builds from the projections. */
 const DERIVED_FROM_PROJECTIONS = [
-  "dependency-ratios.json",
-  "economic-profile.json",
   "ethnic-projections.json",
   "fiscal-resilience.json",
   "health-demand.json",

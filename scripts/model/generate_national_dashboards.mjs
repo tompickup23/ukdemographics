@@ -9,13 +9,17 @@
  * area count is whatever that file carries and is never hard-coded here.
  *
  * Outputs:
- *   - economic-profile.json (Census 2021 economic activity, tenure, qualifications)
  *   - school-pressure.json (DfE School Census pupil ethnicity + projections)
  *   - housing-demand.json (Census 2021 RM134 tenure, and 2041 from the projected mix of groups)
- *   - health-demand.json (socioeconomic proxy for health demand)
- *   - dependency-ratios.json (employment rate as a working-age proxy)
+ *   - health-demand.json (Census 2021 population, and the sentence on main language)
  *   - language-projections.json (Census 2021 English proficiency)
  *   - fiscal-resilience.json (demographic change and service exposure scoring)
+ *
+ * It no longer writes economic-profile.json or dependency-ratios.json, nor the health demand
+ * score, average employment rate and no-qualifications rate in health-demand.json (2 January
+ * 2027). All of them weighted group rates by the mix of groups but found rates for four of
+ * the six, so Asian and Black residents added nothing. The place page reads all-household
+ * tenure from housing-demand.json.
  *
  * It no longer computes a correlation of area asylum rates against area crime
  * rates. This site does not set nationality or immigration data against crime
@@ -91,78 +95,6 @@ if (localRoute?.areas) {
 }
 
 const NOW = new Date().toISOString().split('T')[0];
-
-// ─── 1. Economic Profile ───
-console.log('1. Generating economic-profile.json...');
-{
-  const areas = {};
-  let populated = 0;
-
-  for (const [code, data] of Object.entries(ep.areas)) {
-    const ea = data.economicActivity;
-    const ht = data.housingTenure;
-    const qu = data.qualifications;
-    const pop = data.current?.total_population;
-
-    if (!ea && !ht && !qu) {
-      areas[code] = { areaName: data.areaName, dataAvailable: false };
-      continue;
-    }
-    populated++;
-
-    // Compute weighted averages using ethnic composition
-    const groups = data.current?.groups || {};
-    let totalWeight = 0;
-    let avgEmployment = 0, avgOwnership = 0, avgSocialRent = 0, avgDegree = 0, avgNoQuals = 0;
-
-    for (const [group, pct] of Object.entries(groups)) {
-      const w = pct / 100;
-      totalWeight += w;
-      const gKey = group.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
-        .replace('White British', 'White British')
-        .replace('White Other', 'White Other');
-
-      // Try multiple key formats
-      const eaEntry = ea?.[gKey] || ea?.[group] || null;
-      const htEntry = ht?.[gKey] || ht?.[group] || null;
-      const quEntry = qu?.[gKey] || qu?.[group] || null;
-
-      if (eaEntry) avgEmployment += (eaEntry.employmentRate ?? 0) * w;
-      if (htEntry) {
-        avgOwnership += (htEntry.ownershipRate ?? 0) * w;
-        avgSocialRent += (htEntry.socialRentRate ?? 0) * w;
-      }
-      if (quEntry) {
-        avgDegree += (quEntry.degreeOrAbovePct ?? 0) * w;
-        avgNoQuals += (quEntry.noQualsPct ?? 0) * w;
-      }
-    }
-
-    areas[code] = {
-      areaName: data.areaName,
-      population: pop,
-      economicActivity: ea,
-      housingTenure: ht,
-      qualifications: qu,
-      summary: {
-        avgEmploymentRate: Math.round(avgEmployment * 10) / 10,
-        avgOwnershipRate: Math.round(avgOwnership * 10) / 10,
-        avgSocialRentRate: Math.round(avgSocialRent * 10) / 10,
-        avgDegreeRate: Math.round(avgDegree * 10) / 10,
-        avgNoQualsRate: Math.round(avgNoQuals * 10) / 10,
-      }
-    };
-  }
-
-  writeJSON('economic-profile.json', {
-    source: 'Census 2021 via ethnic-projections.json (economicActivity, housingTenure, qualifications)',
-    methodology: 'Ethnic group-level Census 2021 data extracted per local authority',
-    lastUpdated: NOW,
-    totalAreas: areaCodes.length,
-    populatedAreas: populated,
-    areas
-  });
-}
 
 // ─── 2. School Pressure ───
 console.log('2. Generating school-pressure.json...');
@@ -335,62 +267,29 @@ console.log('3. Generating housing-demand.json...');
 }
 
 // ─── 4. Health Demand ───
+// The name is kept because /compare/ and scripts/transform/transform_hmo.py read the Census 2021
+// population here. The committed file has no population for Barnsley or Sheffield; writing it
+// again adds both, which also fills that row on /compare/ for the two councils.
 console.log('4. Generating health-demand.json...');
 {
-  // Health data in ethnic-projections has sentinel values (100/0).
-  // Use qualifications + economic activity as proxies for health demand.
-  // Areas with low employment + low qualifications = higher health demand.
   const areas = {};
-  let withData = 0;
-
   for (const [code, data] of Object.entries(ep.areas)) {
-    const ea = data.economicActivity;
-    const qu = data.qualifications;
     const impact = data.impactProjections;
-
-    if (!ea && !qu) {
-      areas[code] = { areaName: data.areaName, dataAvailable: false };
-      continue;
-    }
-    withData++;
-
-    // Compute health demand proxy from socioeconomic factors
-    const groups = data.current?.groups || {};
-    let weightedEmployment = 0, weightedNoQuals = 0;
-
-    for (const [group, pct] of Object.entries(groups)) {
-      const w = pct / 100;
-      const gKey = group.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
-        .replace('White British', 'White British').replace('White Other', 'White Other');
-      const eaEntry = ea?.[gKey] || ea?.[group];
-      const quEntry = qu?.[gKey] || qu?.[group];
-      if (eaEntry) weightedEmployment += (eaEntry.employmentRate ?? 0) * w;
-      if (quEntry) weightedNoQuals += (quEntry.noQualsPct ?? 0) * w;
-    }
-
-    // Health demand score: inverse of employment + education (higher = more demand)
-    const healthDemandScore = Math.round((100 - weightedEmployment) * 0.5 + weightedNoQuals * 0.5);
-
     areas[code] = {
       areaName: data.areaName,
       dataAvailable: true,
       population: data.current?.total_population,
-      healthDemandScore,
-      avgEmploymentRate: Math.round(weightedEmployment * 10) / 10,
-      avgNoQualsRate: Math.round(weightedNoQuals * 10) / 10,
       interpreterDemandGrowthPp: impact?.interpreterDemand?.nonEnglishGrowthPp ?? null,
       interpreterImplication: impact?.interpreterDemand?.implication ?? null,
-      note: 'Health demand score is a proxy computed from economic activity and qualification levels. Direct NHS cost data by ethnicity at LA level is not publicly available.',
     };
   }
 
   writeJSON('health-demand.json', {
-    source: 'Census 2021 economic activity and qualifications as health demand proxy',
-    methodology: 'Health demand score = f(employment rate, qualification levels) by ethnic group, weighted by composition',
+    source: 'Census 2021 population and main language (TS029) via ethnic-projections.json',
+    methodology: 'Census 2021 residents, and a sentence on the share of residents whose main language is not English. This file holds no measure of health. Its health demand score, employment rate and no-qualifications rate were taken out on 2 January 2027: they left out Asian and Black residents.',
     lastUpdated: NOW,
     totalAreas: areaCodes.length,
-    areasWithData: withData,
-    caveat: 'Direct NHS cost data by ethnicity at LA level is not available. This uses socioeconomic proxies (employment, qualifications) correlated with health outcomes.',
+    areasWithData: areaCodes.length,
     areas
   });
 }
@@ -529,50 +428,6 @@ console.log('6. Generating fiscal-resilience.json...');
     highPressureAreas: ranked.filter(([_, d]) => d.category === 'High Pressure').length,
     moderatePressureAreas: ranked.filter(([_, d]) => d.category === 'Moderate Pressure').length,
     top10: ranked.slice(0, 10).map(([code, d]) => ({ code, name: d.areaName, score: d.serviceDemandPressureScore })),
-    areas
-  });
-}
-
-// ─── 8. Dependency Ratios ───
-console.log('8. Generating dependency-ratios.json...');
-{
-  // We don't have age structure in ethnic-projections.json directly.
-  // But scenario-summaries.json may have age data.
-  // For now, compute from what we have: population + working-age proxy from economic activity.
-
-  const areas = {};
-
-  for (const [code, data] of Object.entries(ep.areas)) {
-    const pop = data.current?.total_population ?? 0;
-    const ea = data.economicActivity;
-
-    // Use economically active population as a rough working-age proxy
-    // Average employment rate across groups gives an indication of working-age share
-    const groups = data.current?.groups || {};
-    let weightedEmployment = 0;
-    for (const [group, pct] of Object.entries(groups)) {
-      const w = pct / 100;
-      const gKey = group.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
-        .replace('White British', 'White British').replace('White Other', 'White Other');
-      const entry = ea?.[gKey] || ea?.[group];
-      if (entry) weightedEmployment += (entry.employmentRate ?? 0) * w;
-    }
-
-    areas[code] = {
-      areaName: data.areaName,
-      population: pop,
-      avgEmploymentRate: Math.round(weightedEmployment * 10) / 10,
-      // Dependency ratio requires age structure, so flag as estimate
-      note: 'Full age-structure dependency ratios require ONS SNPP single-year-of-age data. This provides employment rate as a proxy.',
-    };
-  }
-
-  writeJSON('dependency-ratios.json', {
-    source: 'ethnic-projections.json economic activity data',
-    methodology: 'Employment rate by ethnic group as proxy for working-age population share. Full dependency ratios require SNPP age structure data (pipeline pending).',
-    lastUpdated: NOW,
-    totalAreas: areaCodes.length,
-    caveat: 'These are proxy estimates. Proper dependency ratios (ages 0-15 + 65+) / (16-64) require SNPP single-year-of-age data not yet integrated.',
     areas
   });
 }

@@ -73,9 +73,13 @@ export interface AreaEthnicProjection {
     cannotSpeakEnglishPct: number;
   };
   migrationProfile?: { foreignBornPct: number; maturityLevel: string; implication: string };
-  economicActivity?: EthGroupMetric;
+  /** Null for every council since 2 January 2027 (setToNull in the file). */
+  economicActivity?: null;
+  /** By group from Census 2021 RM134 (rebuiltFromCensus in the file). */
   housingTenure?: EthGroupMetric;
-  qualifications?: EthGroupMetric;
+  /** Null for every council since 2 January 2027 (setToNull in the file). */
+  qualifications?: null;
+  /** By group from Census 2021 RM043 (rebuiltFromCensus in the file). */
   health?: EthGroupMetric;
   smoothedProjections?: Record<string, EthnicGroup>;
   schoolEthnicity?: {
@@ -134,17 +138,6 @@ export function getDiversityIndex(areaCode: string) {
 
 export function getMigrationProfile(areaCode: string) {
   return data.areas[areaCode]?.migrationProfile ?? null;
-}
-
-export function getSocioeconomicData(areaCode: string) {
-  const area = data.areas[areaCode];
-  if (!area) return null;
-  return {
-    economicActivity: area.economicActivity ?? null,
-    housingTenure: area.housingTenure ?? null,
-    qualifications: area.qualifications ?? null,
-    health: area.health ?? null
-  };
 }
 
 /**
