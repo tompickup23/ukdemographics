@@ -87,7 +87,8 @@ export interface AreaEthnicProjection {
   };
   impactProjections?: {
     schoolDiversity: { currentMinorityPupilsPct: number; projectedMinorityPupils2041Pct: number; ealDemandGrowthPp: number; implication: string };
-    housingDemand: { foreignBornGrowthPp: number; implication: string };
+    /** implication is null where the run's sentence gave a projected foreign-born share (setToNull in the file). */
+    housingDemand: { foreignBornGrowthPp: number; implication: string | null };
     interpreterDemand: { currentNonEnglishPct: number; implication: string };
   };
 }

@@ -66,8 +66,9 @@ const IN_TEXT_YEAR = "2051";
 /**
  * Two fields of the projection file state the published 2051 White British share outside
  * `projections`: headlineStat (in a sentence) and modelSpread2051. The run writes both for
- * every council, whether or not 2051 is stopped, so they are read here and nowhere else, and
- * are null where figureFor gives no published figure for that year.
+ * every council; annotate_withheld_years.mjs sets them to null in the published file where
+ * 2051 is withheld. They are read here and nowhere else, so that a page drops them by the
+ * same rule as the year itself.
  */
 export function statedIn2051(code: string, files: ProjectionFiles = LIVE_FILES): Pick<ProjectionFiles["published"]["areas"][string], "headlineStat" | "modelSpread2051"> | null {
   return figureFor(code, "published", IN_TEXT_YEAR as ProjectionYear, files) ? files.published.areas[code] : null;

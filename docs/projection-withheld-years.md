@@ -16,6 +16,9 @@ without copying code.
   tripped the rule in that year. From model v8.2, `reasons` gives one entry for each year
   and group: the `test` (`quarter` or `counted-growth`), the `multiple` of the 2021 share,
   and the `limit` it passed.
+- `setToNull` at the top of the file, since 2 January 2027: each field whose value is null for
+  some councils because the site has stopped or withdrawn the figure, with where, why and the
+  number of councils. See "Fields set to null" below.
 - `yearBasis` at the top of the file, from model v8.2: what each projected year rests on.
 - `withholding` at the top of the file: the rule in words, its two thresholds, the groups
   tested and a count of councils withheld by year.
@@ -53,6 +56,36 @@ from a similar starting share. `withholding.limits` holds those limits. The rule
 Every Welsh council's projected shares change with model v8.2, so a synced copy needs
 replacing whole. No English council's do.
 
+## Fields set to null
+
+The run writes some projected figures outside `projections`. Where this site has stopped or
+withdrawn one, the published file holds null, and a reader must treat null as no figure.
+
+| Field, under `areas.<code>` | Null for | Reason in `setToNull` | Since |
+| --- | --- | --- | --- |
+| `headlineStat` | the five councils whose `withheldYears` holds 2051 | `year-withheld` | 1 January 2027 |
+| `modelSpread2051` (the whole object) | the same five | `year-withheld` | 2 January 2027 |
+| `impactProjections.housingDemand.implication` | 307 councils; the other 11 say there is no projection | `country-of-birth-projection-withdrawn` | 2 January 2027 |
+
+The five come from `withheldYears`, not from a list, so a later release can change them. The
+third field was a sentence giving a projected rise in the foreign-born share to 2051. This
+site took projections of country of birth and religion off its pages in December 2026.
+`housing-demand.json` carried the same sentence as `housingImplication`; that field is gone.
+
+Still in the file, and not for publication:
+
+- `foreignBornGrowthPp` in `impactProjections.housingDemand` (and in `housing-demand.json`),
+  `foreignBornPct2051`, `muslimPct2051` and the projected years of `nativity` and `religion`.
+  They are the withdrawn projections. The first stays because the exposure index is built from it.
+- `smoothedProjections`, which holds every year, withheld or not: check `withheldYears` first.
+- `impactProjections.schoolDiversity.projectedMinorityPupils2041Pct`, worked out from the
+  projected 2041 White British share, for Enfield, whose 2041 figure is withheld.
+- `housingTenure`, `economicActivity`, `qualifications` and `health`. **Do not publish these by
+  group.** In `housingTenure` the group called White British also counts everyone in the Asian and
+  Black groups, which matches RM134 for every council with a row there; one function names the
+  groups for all four fields (`simplifyEth()` in `scripts/model/integrate_socioeconomic.mjs`).
+  For tenure by ethnic group use `census-tenure-ethnic.json` (Census 2021, RM134).
+
 ## Keeping it current
 
 `node scripts/model/publish_uk.mjs --publish` runs the annotation after it writes the
@@ -61,9 +94,9 @@ run's file. To check or redo it on the committed file alone:
     node scripts/model/annotate_withheld_years.mjs           # exits 1 if the flag is out of date
     node scripts/model/annotate_withheld_years.mjs --write
 
-The step adds fields, and changes two the run wrote: `annualChangePp`, and `headlineStat`, which
-it sets to null for a council whose 2051 figure is withheld, because that field gives the 2051
-White British share in a sentence (since 1 January 2027; the run's sentences are kept in
-`docs/model/headline-stat-replaced.json`). Treat a null `headlineStat` as no figure. It refuses to write unless the file, with the annotation taken
+The step adds fields, recomputes `annualChangePp`, and sets to null the fields in the table
+above. The run's own values are kept in `docs/model/annual-change-replaced.json`,
+`headline-stat-replaced.json`, `model-spread-replaced.json` and
+`housing-implication-replaced.json` in the same folder, which are not for publication. It refuses to write unless the file, with the annotation taken
 out, is byte for byte the file the run published (the sha256 under `published` in
 `docs/model/uk-publish-record.json` from model v8.2), and records itself under `annotations` in that file.

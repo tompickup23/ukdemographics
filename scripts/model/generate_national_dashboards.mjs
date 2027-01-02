@@ -320,7 +320,6 @@ console.log('3. Generating housing-demand.json...');
       projectedTenure2041: then ? published(then) : null,
       socialRentChangePp: then ? round1(then.socialRent - now.socialRent) : null,
       foreignBornGrowthPp: impact?.housingDemand?.foreignBornGrowthPp ?? null,
-      housingImplication: impact?.housingDemand?.implication ?? null,
     };
   }
 
