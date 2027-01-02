@@ -12,6 +12,8 @@ describe("modelSpread2051", () => {
     const off: string[] = [];
     for (const [code, a] of Object.entries(areas)) {
       const m = a.modelSpread2051;
+      // Null where the council's 2051 figure is withheld (tests/projection-withheld.test.ts).
+      if (a.withheldYears.includes(2051)) { expect(m, code).toBeNull(); continue; }
       expect(typeof m?.hamiltonPerry, code).toBe("number");
       expect(typeof m?.cohortComponent, code).toBe("number");
       const expected = Math.round(Math.abs(m.cohortComponent - m.hamiltonPerry) * 10) / 10;
@@ -49,7 +51,7 @@ describe("summariseModelSpread", () => {
 
   it("agrees with the published file", () => {
     const s = summariseModelSpread(areas);
-    const covered = Object.values(areas).filter((a) => a.projections_detail);
+    const covered = Object.values(areas).filter((a) => a.projections_detail && a.modelSpread2051);
     expect(s.compared).toBe(covered.length);
     expect(s.ccHigher + s.ccLower).toBeLessThanOrEqual(s.compared);
     expect(s.maxPp).toBe(Math.max(...covered.map((a) => a.modelSpread2051.spreadPp)));

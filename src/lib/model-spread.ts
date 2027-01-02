@@ -7,12 +7,13 @@
  * scripts/model/run_projection_v2.mjs, and spreadPp, the absolute gap between
  * them in percentage points. The comparison is only meaningful where the
  * current forward model produced the Hamilton-Perry side, which is the areas
- * with projections_detail; the place page shows it for those areas only.
+ * with projections_detail; the place page shows it for those areas only. The field is
+ * null where the area's 2051 figure is withheld.
  */
 
 type SpreadArea = {
   projections_detail?: unknown;
-  modelSpread2051?: { hamiltonPerry?: number; cohortComponent?: number; spreadPp?: number };
+  modelSpread2051?: { hamiltonPerry?: number; cohortComponent?: number; spreadPp?: number } | null;
 };
 
 export type ModelSpreadSummary = {
