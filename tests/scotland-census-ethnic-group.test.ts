@@ -216,9 +216,20 @@ describe("Scotland census ethnic group: what the page states", () => {
       expect(scotlandEthnicCsvRows(code)).toHaveLength(27);
       expect(rows[0]).toMatchObject({ measure: "census_usual_residents", value: a.publishedTotal, source_id: source.id, period: "Census 2022", unit: "persons" });
       rows.slice(1).forEach((r, i) => {
-        expect(r).toMatchObject({ measure: LEAVES.includes(i) ? "census_ethnic_group" : "census_ethnic_group_section_total", category: `${LABELS[i]} (NRS category)`, value: a.counts[i], source_id: source.id });
+        expect(r).toMatchObject({ measure: LEAVES.includes(i) ? "census_ethnic_group" : "census_ethnic_group_section_total", category: LABELS[i] === "White: Roma" ? expect.stringContaining(`${LABELS[i]} (NRS category). NRS says`) : `${LABELS[i]} (NRS category)`, value: a.counts[i], source_id: source.id });
         expect(r.source_locator).toBe(`table=UV201a;Council Area 2019=${a.name};Sex=All people;Age=Total;file line=${a.lines[i]}`);
       });
     }
+  });
+
+  it("sends NRS's Roma caution with the Roma count in every CSV and in sources.csv", () => {
+    for (const code of codes) {
+      const page = scotlandEthnicBlock(code, data.areas[code].name)!.notes.find((n) => n.id === "roma")!.text;
+      for (const q of data.roma) expect(page).toContain(q);
+      const flagged = ukCouncilCsvRows(code).filter((r) => String(r.category).includes(page));
+      expect(flagged.map((r) => [String(r.category).split(" (NRS category)")[0], r.value])).toEqual([["White: Roma", data.areas[code].counts[LABELS.indexOf("White: Roma")]]]);
+      expect(SCOTLAND_ETHNIC_SOURCE_ROWS[0].note).toContain(page);
+    }
+    expect(SCOTLAND_ETHNIC_SOURCE_ROWS[0].note).toContain(data.variable.url);
   });
 });
