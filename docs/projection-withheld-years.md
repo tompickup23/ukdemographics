@@ -61,6 +61,9 @@ run's file. To check or redo it on the committed file alone:
     node scripts/model/annotate_withheld_years.mjs           # exits 1 if the flag is out of date
     node scripts/model/annotate_withheld_years.mjs --write
 
-The step adds fields only. It refuses to write unless the file, with the annotation taken
+The step adds fields, and changes two the run wrote: `annualChangePp`, and `headlineStat`, which
+it sets to null for a council whose 2051 figure is withheld, because that field gives the 2051
+White British share in a sentence (since 1 January 2027; the run's sentences are kept in
+`docs/model/headline-stat-replaced.json`). Treat a null `headlineStat` as no figure. It refuses to write unless the file, with the annotation taken
 out, is byte for byte the file the run published (the sha256 under `published` in
 `docs/model/uk-publish-record.json` from model v8.2), and records itself under `annotations` in that file.

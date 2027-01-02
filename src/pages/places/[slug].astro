@@ -1902,7 +1902,7 @@ const contentsGroups = SECTION_GROUPS
     </section>
   )}
 
-  <!-- Housing (composition today + tenure projection) -->
+  <!-- Housing (composition today + tenure) -->
   {(hmo || ctSpd || housing?.dataAvailable) && (
     <section class="section" id="housing">
       <h2>Housing</h2>
@@ -1948,20 +1948,23 @@ const contentsGroups = SECTION_GROUPS
       )}
       {housing?.dataAvailable && (
         <details class="place-more">
-          <summary>Tenure projection: ownership and renting in 2021{housing.projectedTenure2041 ? " and projected for 2041" : ""}</summary>
-          <p class="section-desc">Census 2021 tenure patterns by ethnicity, projected to 2041 from demographic composition change.</p>
+          <summary>Tenure: ownership and renting in 2021{housing.projectedTenure2041 ? " and projected for 2041" : ""}</summary>
+          <p class="section-desc">The 2021 figures are the share of {area.areaName}'s households in each tenure at Census 2021. {housing.projectedTenure2041
+            ? "The 2041 figures keep each ethnic group's 2021 tenure fixed and scale its households by the change in its projected share of the population. That is an assumption, not a forecast of housing."
+            : `${area.areaName} has no projected figure for 2041, so no tenure is worked out for that year.`}</p>
           <div class="data-grid">
-            <div class="data-item"><span class="data-label">Ownership (2021)</span><span class="data-value">{housing.currentTenure?.ownershipPct}%</span></div>
-            <div class="data-item"><span class="data-label">Social rent (2021)</span><span class="data-value">{housing.currentTenure?.socialRentPct}%</span></div>
-            <div class="data-item"><span class="data-label">Private rent (2021)</span><span class="data-value">{housing.currentTenure?.privateRentPct}%</span></div>
+            <div class="data-item"><span class="data-label">Ownership (Census 2021)</span><span class="data-value">{housing.currentTenure?.ownershipPct.toFixed(1)}%</span></div>
+            <div class="data-item"><span class="data-label">Social rent (Census 2021)</span><span class="data-value">{housing.currentTenure?.socialRentPct.toFixed(1)}%</span></div>
+            <div class="data-item"><span class="data-label">Private rent (Census 2021)</span><span class="data-value">{housing.currentTenure?.privateRentPct.toFixed(1)}%</span></div>
             {housing.projectedTenure2041 && (
               <>
-                <div class="data-item"><span class="data-label">Ownership (2041)</span><span class="data-value" style="color: var(--accent-3);">{housing.projectedTenure2041.ownershipPct}%</span></div>
-                <div class="data-item"><span class="data-label">Social rent (2041)</span><span class="data-value" style="color: var(--accent-3);">{housing.projectedTenure2041.socialRentPct}%</span></div>
-                <div class="data-item"><span class="data-label">Social rent change</span><span class="data-value" style={`color: ${(housing.socialRentChangePp ?? 0) > 0 ? 'var(--coral)' : 'var(--accent-2)'}`}>{housing.socialRentChangePp > 0 ? '+' : ''}{housing.socialRentChangePp}pp</span></div>
+                <div class="data-item"><span class="data-label">Ownership (2041, projected)</span><span class="data-value" style="color: var(--accent-3);">{housing.projectedTenure2041.ownershipPct.toFixed(1)}%</span></div>
+                <div class="data-item"><span class="data-label">Social rent (2041, projected)</span><span class="data-value" style="color: var(--accent-3);">{housing.projectedTenure2041.socialRentPct.toFixed(1)}%</span></div>
+                <div class="data-item"><span class="data-label">Social rent change, 2021 to 2041</span><span class="data-value" style={`color: ${(housing.socialRentChangePp ?? 0) > 0 ? 'var(--coral)' : 'var(--accent-2)'}`}>{housing.socialRentChangePp > 0 ? '+' : ''}{housing.socialRentChangePp.toFixed(1)}pp</span></div>
               </>
             )}
           </div>
+          <p class="section-note">Source for 2021: ONS, Census 2021, <cite>RM134 Tenure by ethnic group, Household Reference Persons</cite>.{housing.derivedFrom && ` Added up from the districts ${area.areaName} replaced in April 2023: ${listOf(housing.derivedFrom.map((d: any) => d.name))}.`} Ownership includes shared ownership. Private rent includes households living rent free.{housing.projectedTenure2041 && " Source for 2041: this site's projected shares by ethnic group. The change is worked out before rounding."}</p>
           {/* The housing data flag was a threshold on the 2021 to 2051 foreign-born
               projection, which this site no longer shows (December 2026). */}
         </details>
@@ -1969,8 +1972,8 @@ const contentsGroups = SECTION_GROUPS
       <SectionDates section="housing" omit={[
         !(ctSpd && ctSpd.singlePersonDiscountPctOfChargeable != null) && "mhclg-ctb",
         !(hmo && hmo.hmoPer1kPopulation != null) && "census-2021-rm192",
-        topTenureByEthnic.length === 0 && "census-2021-rm134",
-        !housing?.dataAvailable && "ukd-projection",
+        topTenureByEthnic.length === 0 && !housing?.dataAvailable && "census-2021-rm134",
+        !housing?.projectedTenure2041 && "ukd-projection",
       ]} />
     </section>
   )}
