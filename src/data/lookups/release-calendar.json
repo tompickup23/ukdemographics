@@ -29,20 +29,6 @@
         "note": "ONS dataset page: 'Next release: To be announced'. The 2011 tables are followed by Census 2021, shown alongside."
       }
     },
-    "census-2021-rm018": {
-      "label": "Census 2021, RM018 Economic activity status by ethnic group",
-      "publisher": "ONS",
-      "lastUpdated": "2024-01-15",
-      "lastUpdatedNote": "ONS dataset version 3; version 1 released 28 March 2023",
-      "editionFrom": "ONS dataset API, https://api.beta.ons.gov.uk/v1/datasets/RM018/editions/2021/versions (release_date of each version), read 2026-11-04",
-      "sourceUrl": "https://www.ons.gov.uk/datasets/RM018/editions/2021/versions/3",
-      "next": null,
-      "nextChecked": {
-        "url": "https://www.nomisweb.co.uk/datasets/c2021rm018",
-        "accessed": "2026-11-04",
-        "note": "Nomis dataset page: 'Next release: None scheduled'. The next census is to be held in 2031 (Cabinet Office letter to the UK Statistics Authority, published 15 July 2025, https://www.gov.uk/government/publications/2031-census-of-england-and-wales-confirmed); no date for its results is stated."
-      }
-    },
     "census-2021-rm021": {
       "label": "Census 2021, RM021 Economic activity status by passports held",
       "publisher": "ONS",
@@ -67,20 +53,6 @@
       "next": null,
       "nextChecked": {
         "url": "https://www.nomisweb.co.uk/datasets/c2021rm043",
-        "accessed": "2026-11-04",
-        "note": "Nomis dataset page: 'Next release: None scheduled'. The next census is to be held in 2031 (Cabinet Office letter to the UK Statistics Authority, published 15 July 2025, https://www.gov.uk/government/publications/2031-census-of-england-and-wales-confirmed); no date for its results is stated."
-      }
-    },
-    "census-2021-rm049": {
-      "label": "Census 2021, RM049 Highest level of qualification by ethnic group",
-      "publisher": "ONS",
-      "lastUpdated": "2023-03-28",
-      "lastUpdatedNote": "ONS dataset version 1",
-      "editionFrom": "ONS dataset API, https://api.beta.ons.gov.uk/v1/datasets/RM049/editions/2021/versions (release_date of each version), read 2026-11-04",
-      "sourceUrl": "https://www.ons.gov.uk/datasets/RM049/editions/2021/versions/1",
-      "next": null,
-      "nextChecked": {
-        "url": "https://www.nomisweb.co.uk/datasets/c2021rm049",
         "accessed": "2026-11-04",
         "note": "Nomis dataset page: 'Next release: None scheduled'. The next census is to be held in 2031 (Cabinet Office letter to the UK Statistics Authority, published 15 July 2025, https://www.gov.uk/government/publications/2031-census-of-england-and-wales-confirmed); no date for its results is stated."
       }
@@ -512,8 +484,6 @@
       "ukd-nhs-context"
     ],
     "economy": [
-      "census-2021-rm018",
-      "census-2021-rm049",
       "census-2021-rm134"
     ],
     "housing": [

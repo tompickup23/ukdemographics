@@ -1,0 +1,7002 @@
+{
+ "about": "housingTenure as the model v8.2 run wrote it, for the councils where scripts/model/annotate_withheld_years.mjs works it out again from the Census in the published file (reason: census-groups-pooled). Not for publication.",
+ "run": "91cc23f0e6c05a8fceafdc082bff5434537ab8bccb47522720251b487df397b2",
+ "areas": {
+  "E08000025": {
+   "White British": {
+    "ownershipRate": 56.3,
+    "socialRentRate": 23.4,
+    "privateRentRate": 20.4
+   },
+   "Mixed": {
+    "ownershipRate": 30.2,
+    "socialRentRate": 40.5,
+    "privateRentRate": 29.3
+   },
+   "White Other": {
+    "ownershipRate": 40.3,
+    "socialRentRate": 14.7,
+    "privateRentRate": 45
+   },
+   "Other": {
+    "ownershipRate": 34.3,
+    "socialRentRate": 29.3,
+    "privateRentRate": 36.4
+   }
+  },
+  "E08000012": {
+   "White British": {
+    "ownershipRate": 50.4,
+    "socialRentRate": 26.6,
+    "privateRentRate": 23
+   },
+   "Mixed": {
+    "ownershipRate": 29.7,
+    "socialRentRate": 36,
+    "privateRentRate": 34.3
+   },
+   "White Other": {
+    "ownershipRate": 28.1,
+    "socialRentRate": 17.7,
+    "privateRentRate": 54.2
+   },
+   "Other": {
+    "ownershipRate": 17.1,
+    "socialRentRate": 33.5,
+    "privateRentRate": 49.4
+   }
+  },
+  "E09000017": {
+   "White British": {
+    "ownershipRate": 61.6,
+    "socialRentRate": 17.2,
+    "privateRentRate": 21.2
+   },
+   "Mixed": {
+    "ownershipRate": 43.4,
+    "socialRentRate": 23.3,
+    "privateRentRate": 33.4
+   },
+   "White Other": {
+    "ownershipRate": 42,
+    "socialRentRate": 8.5,
+    "privateRentRate": 49.4
+   },
+   "Other": {
+    "ownershipRate": 45.1,
+    "socialRentRate": 13.7,
+    "privateRentRate": 41.2
+   }
+  },
+  "E08000003": {
+   "White British": {
+    "ownershipRate": 40.3,
+    "socialRentRate": 30.5,
+    "privateRentRate": 29.2
+   },
+   "Mixed": {
+    "ownershipRate": 23.6,
+    "socialRentRate": 37.7,
+    "privateRentRate": 38.7
+   },
+   "White Other": {
+    "ownershipRate": 32.5,
+    "socialRentRate": 18,
+    "privateRentRate": 49.5
+   },
+   "Other": {
+    "ownershipRate": 19,
+    "socialRentRate": 28.1,
+    "privateRentRate": 52.9
+   }
+  },
+  "E08000035": {
+   "White British": {
+    "ownershipRate": 59.9,
+    "socialRentRate": 20.3,
+    "privateRentRate": 19.7
+   },
+   "Mixed": {
+    "ownershipRate": 33.5,
+    "socialRentRate": 31.3,
+    "privateRentRate": 35.2
+   },
+   "White Other": {
+    "ownershipRate": 38.1,
+    "socialRentRate": 16,
+    "privateRentRate": 46
+   },
+   "Other": {
+    "ownershipRate": 31.9,
+    "socialRentRate": 26.4,
+    "privateRentRate": 41.7
+   }
+  },
+  "E09000018": {
+   "White British": {
+    "ownershipRate": 51.8,
+    "socialRentRate": 23.1,
+    "privateRentRate": 25.1
+   },
+   "Mixed": {
+    "ownershipRate": 37.7,
+    "socialRentRate": 31,
+    "privateRentRate": 31.3
+   },
+   "White Other": {
+    "ownershipRate": 35.6,
+    "socialRentRate": 10.3,
+    "privateRentRate": 54.1
+   },
+   "Other": {
+    "ownershipRate": 40.3,
+    "socialRentRate": 21,
+    "privateRentRate": 38.7
+   }
+  },
+  "E08000026": {
+   "White British": {
+    "ownershipRate": 61.8,
+    "socialRentRate": 17.1,
+    "privateRentRate": 21.1
+   },
+   "Mixed": {
+    "ownershipRate": 32,
+    "socialRentRate": 31.9,
+    "privateRentRate": 36
+   },
+   "White Other": {
+    "ownershipRate": 39.4,
+    "socialRentRate": 12.8,
+    "privateRentRate": 47.8
+   },
+   "Other": {
+    "ownershipRate": 38.6,
+    "socialRentRate": 17.7,
+    "privateRentRate": 43.7
+   }
+  },
+  "E06000018": {
+   "White British": {
+    "ownershipRate": 48.4,
+    "socialRentRate": 26,
+    "privateRentRate": 25.6
+   },
+   "Mixed": {
+    "ownershipRate": 25.4,
+    "socialRentRate": 40.3,
+    "privateRentRate": 34.4
+   },
+   "White Other": {
+    "ownershipRate": 32.9,
+    "socialRentRate": 15.8,
+    "privateRentRate": 51.3
+   },
+   "Other": {
+    "ownershipRate": 26.6,
+    "socialRentRate": 22.3,
+    "privateRentRate": 51.1
+   }
+  },
+  "E08000028": {
+   "White British": {
+    "ownershipRate": 56.5,
+    "socialRentRate": 26.7,
+    "privateRentRate": 16.7
+   },
+   "Mixed": {
+    "ownershipRate": 32.2,
+    "socialRentRate": 38.4,
+    "privateRentRate": 29.4
+   },
+   "White Other": {
+    "ownershipRate": 29.1,
+    "socialRentRate": 22.6,
+    "privateRentRate": 48.3
+   },
+   "Other": {
+    "ownershipRate": 49.1,
+    "socialRentRate": 19.6,
+    "privateRentRate": 31.3
+   }
+  },
+  "E06000016": {
+   "White British": {
+    "ownershipRate": 50.5,
+    "socialRentRate": 23.7,
+    "privateRentRate": 25.8
+   },
+   "Mixed": {
+    "ownershipRate": 25.6,
+    "socialRentRate": 36.9,
+    "privateRentRate": 37.5
+   },
+   "White Other": {
+    "ownershipRate": 26.1,
+    "socialRentRate": 13.7,
+    "privateRentRate": 60.2
+   },
+   "Other": {
+    "ownershipRate": 33,
+    "socialRentRate": 22.5,
+    "privateRentRate": 44.5
+   }
+  },
+  "E09000008": {
+   "White British": {
+    "ownershipRate": 59.2,
+    "socialRentRate": 18.9,
+    "privateRentRate": 21.9
+   },
+   "Mixed": {
+    "ownershipRate": 44.5,
+    "socialRentRate": 24.5,
+    "privateRentRate": 30.9
+   },
+   "White Other": {
+    "ownershipRate": 43.8,
+    "socialRentRate": 7.9,
+    "privateRentRate": 48.2
+   },
+   "Other": {
+    "ownershipRate": 41.8,
+    "socialRentRate": 19,
+    "privateRentRate": 39.3
+   }
+  },
+  "W06000015": {
+   "White British": {
+    "ownershipRate": 61.3,
+    "socialRentRate": 17,
+    "privateRentRate": 21.7
+   },
+   "Mixed": {
+    "ownershipRate": 35.3,
+    "socialRentRate": 31.8,
+    "privateRentRate": 32.9
+   },
+   "White Other": {
+    "ownershipRate": 38.7,
+    "socialRentRate": 10.2,
+    "privateRentRate": 51.1
+   },
+   "Other": {
+    "ownershipRate": 24.7,
+    "socialRentRate": 23.5,
+    "privateRentRate": 51.8
+   }
+  },
+  "E09000003": {
+   "White British": {
+    "ownershipRate": 59.6,
+    "socialRentRate": 15.2,
+    "privateRentRate": 25.2
+   },
+   "Mixed": {
+    "ownershipRate": 38.4,
+    "socialRentRate": 19.7,
+    "privateRentRate": 41.9
+   },
+   "White Other": {
+    "ownershipRate": 43.3,
+    "socialRentRate": 7.4,
+    "privateRentRate": 49.3
+   },
+   "Other": {
+    "ownershipRate": 43.5,
+    "socialRentRate": 13.8,
+    "privateRentRate": 42.7
+   }
+  },
+  "E08000032": {
+   "White British": {
+    "ownershipRate": 64.8,
+    "socialRentRate": 14.2,
+    "privateRentRate": 21
+   },
+   "Mixed": {
+    "ownershipRate": 37.6,
+    "socialRentRate": 25.6,
+    "privateRentRate": 36.8
+   },
+   "White Other": {
+    "ownershipRate": 33.4,
+    "socialRentRate": 17.6,
+    "privateRentRate": 49
+   },
+   "Other": {
+    "ownershipRate": 33.1,
+    "socialRentRate": 17.9,
+    "privateRentRate": 48.9
+   }
+  },
+  "E08000031": {
+   "White British": {
+    "ownershipRate": 58.3,
+    "socialRentRate": 24.8,
+    "privateRentRate": 16.9
+   },
+   "Mixed": {
+    "ownershipRate": 28.9,
+    "socialRentRate": 47,
+    "privateRentRate": 24.1
+   },
+   "White Other": {
+    "ownershipRate": 27.6,
+    "socialRentRate": 22.7,
+    "privateRentRate": 49.8
+   },
+   "Other": {
+    "ownershipRate": 49.1,
+    "socialRentRate": 19.7,
+    "privateRentRate": 31.1
+   }
+  },
+  "E06000021": {
+   "White British": {
+    "ownershipRate": 59.3,
+    "socialRentRate": 22.1,
+    "privateRentRate": 18.6
+   },
+   "Mixed": {
+    "ownershipRate": 35.1,
+    "socialRentRate": 31,
+    "privateRentRate": 33.9
+   },
+   "White Other": {
+    "ownershipRate": 29.3,
+    "socialRentRate": 19.3,
+    "privateRentRate": 51.4
+   },
+   "Other": {
+    "ownershipRate": 25.6,
+    "socialRentRate": 32.7,
+    "privateRentRate": 41.7
+   }
+  },
+  "E09000009": {
+   "White British": {
+    "ownershipRate": 53.7,
+    "socialRentRate": 19.7,
+    "privateRentRate": 26.6
+   },
+   "Mixed": {
+    "ownershipRate": 35.6,
+    "socialRentRate": 27.9,
+    "privateRentRate": 36.6
+   },
+   "White Other": {
+    "ownershipRate": 38.8,
+    "socialRentRate": 9.2,
+    "privateRentRate": 52
+   },
+   "Other": {
+    "ownershipRate": 36.1,
+    "socialRentRate": 17,
+    "privateRentRate": 46.8
+   }
+  },
+  "E06000015": {
+   "White British": {
+    "ownershipRate": 62.8,
+    "socialRentRate": 18.7,
+    "privateRentRate": 18.5
+   },
+   "Mixed": {
+    "ownershipRate": 34.8,
+    "socialRentRate": 30.3,
+    "privateRentRate": 34.9
+   },
+   "White Other": {
+    "ownershipRate": 36.2,
+    "socialRentRate": 17.2,
+    "privateRentRate": 46.6
+   },
+   "Other": {
+    "ownershipRate": 40.2,
+    "socialRentRate": 18.4,
+    "privateRentRate": 41.3
+   }
+  },
+  "E08000010": {
+   "White British": {
+    "ownershipRate": 68,
+    "socialRentRate": 16.9,
+    "privateRentRate": 15.2
+   },
+   "Mixed": {
+    "ownershipRate": 50.4,
+    "socialRentRate": 17.9,
+    "privateRentRate": 31.7
+   },
+   "White Other": {
+    "ownershipRate": 43.6,
+    "socialRentRate": 18,
+    "privateRentRate": 38.4
+   },
+   "Other": {
+    "ownershipRate": 24.2,
+    "socialRentRate": 29.7,
+    "privateRentRate": 46.1
+   }
+  },
+  "E09000025": {
+   "White British": {
+    "ownershipRate": 36.6,
+    "socialRentRate": 31.6,
+    "privateRentRate": 31.8
+   },
+   "Mixed": {
+    "ownershipRate": 26.1,
+    "socialRentRate": 37.2,
+    "privateRentRate": 36.7
+   },
+   "White Other": {
+    "ownershipRate": 21.4,
+    "socialRentRate": 11.1,
+    "privateRentRate": 67.5
+   },
+   "Other": {
+    "ownershipRate": 27,
+    "socialRentRate": 25.7,
+    "privateRentRate": 47.3
+   }
+  },
+  "E08000021": {
+   "White British": {
+    "ownershipRate": 52,
+    "socialRentRate": 27.3,
+    "privateRentRate": 20.7
+   },
+   "Mixed": {
+    "ownershipRate": 31.8,
+    "socialRentRate": 27.8,
+    "privateRentRate": 40.4
+   },
+   "White Other": {
+    "ownershipRate": 29.5,
+    "socialRentRate": 21.2,
+    "privateRentRate": 49.3
+   },
+   "Other": {
+    "ownershipRate": 20,
+    "socialRentRate": 37.5,
+    "privateRentRate": 42.5
+   }
+  },
+  "E06000023": {
+   "White British": {
+    "ownershipRate": 58,
+    "socialRentRate": 19.4,
+    "privateRentRate": 22.6
+   },
+   "Mixed": {
+    "ownershipRate": 34.7,
+    "socialRentRate": 27,
+    "privateRentRate": 38.3
+   },
+   "White Other": {
+    "ownershipRate": 36.6,
+    "socialRentRate": 9.4,
+    "privateRentRate": 54
+   },
+   "Other": {
+    "ownershipRate": 27.7,
+    "socialRentRate": 24.3,
+    "privateRentRate": 48.1
+   }
+  },
+  "E08000001": {
+   "White British": {
+    "ownershipRate": 63.5,
+    "socialRentRate": 19.6,
+    "privateRentRate": 16.9
+   },
+   "Mixed": {
+    "ownershipRate": 42.5,
+    "socialRentRate": 26,
+    "privateRentRate": 31.5
+   },
+   "White Other": {
+    "ownershipRate": 40.3,
+    "socialRentRate": 19.1,
+    "privateRentRate": 40.5
+   },
+   "Other": {
+    "ownershipRate": 25.1,
+    "socialRentRate": 32.9,
+    "privateRentRate": 42.1
+   }
+  },
+  "E09000005": {
+   "White British": {
+    "ownershipRate": 45.8,
+    "socialRentRate": 26.9,
+    "privateRentRate": 27.4
+   },
+   "Mixed": {
+    "ownershipRate": 28.2,
+    "socialRentRate": 31.8,
+    "privateRentRate": 40
+   },
+   "White Other": {
+    "ownershipRate": 32,
+    "socialRentRate": 13.3,
+    "privateRentRate": 54.7
+   },
+   "Other": {
+    "ownershipRate": 26.5,
+    "socialRentRate": 19.8,
+    "privateRentRate": 53.6
+   }
+  },
+  "E08000007": {
+   "White British": {
+    "ownershipRate": 73.2,
+    "socialRentRate": 13.3,
+    "privateRentRate": 13.4
+   },
+   "Mixed": {
+    "ownershipRate": 52.1,
+    "socialRentRate": 17.9,
+    "privateRentRate": 30
+   },
+   "White Other": {
+    "ownershipRate": 65.2,
+    "socialRentRate": 10,
+    "privateRentRate": 24.8
+   },
+   "Other": {
+    "ownershipRate": 50.1,
+    "socialRentRate": 17.6,
+    "privateRentRate": 32.3
+   }
+  },
+  "E06000004": {
+   "White British": {
+    "ownershipRate": 67.3,
+    "socialRentRate": 16.3,
+    "privateRentRate": 16.4
+   },
+   "Mixed": {
+    "ownershipRate": 50.6,
+    "socialRentRate": 16.3,
+    "privateRentRate": 33.1
+   },
+   "White Other": {
+    "ownershipRate": 48.5,
+    "socialRentRate": 13.8,
+    "privateRentRate": 37.8
+   },
+   "Other": {
+    "ownershipRate": 40.5,
+    "socialRentRate": 23.4,
+    "privateRentRate": 36.1
+   }
+  },
+  "E08000024": {
+   "White British": {
+    "ownershipRate": 59,
+    "socialRentRate": 26.8,
+    "privateRentRate": 14.2
+   },
+   "Mixed": {
+    "ownershipRate": 47.5,
+    "socialRentRate": 26.3,
+    "privateRentRate": 26.1
+   },
+   "White Other": {
+    "ownershipRate": 40.4,
+    "socialRentRate": 18.4,
+    "privateRentRate": 41.2
+   },
+   "Other": {
+    "ownershipRate": 37.3,
+    "socialRentRate": 17.7,
+    "privateRentRate": 45
+   }
+  },
+  "E08000004": {
+   "White British": {
+    "ownershipRate": 62.3,
+    "socialRentRate": 20.8,
+    "privateRentRate": 16.9
+   },
+   "Mixed": {
+    "ownershipRate": 33.9,
+    "socialRentRate": 36.4,
+    "privateRentRate": 29.7
+   },
+   "White Other": {
+    "ownershipRate": 40,
+    "socialRentRate": 23.7,
+    "privateRentRate": 36.3
+   },
+   "Other": {
+    "ownershipRate": 30.2,
+    "socialRentRate": 30.1,
+    "privateRentRate": 39.7
+   }
+  },
+  "E08000015": {
+   "White British": {
+    "ownershipRate": 66.1,
+    "socialRentRate": 15.4,
+    "privateRentRate": 18.5
+   },
+   "Mixed": {
+    "ownershipRate": 54.9,
+    "socialRentRate": 18.5,
+    "privateRentRate": 26.6
+   },
+   "White Other": {
+    "ownershipRate": 56.1,
+    "socialRentRate": 14,
+    "privateRentRate": 30
+   },
+   "Other": {
+    "ownershipRate": 40.7,
+    "socialRentRate": 25.1,
+    "privateRentRate": 34.3
+   }
+  },
+  "E06000010": {
+   "White British": {
+    "ownershipRate": 51.2,
+    "socialRentRate": 27.2,
+    "privateRentRate": 21.6
+   },
+   "Mixed": {
+    "ownershipRate": 32.8,
+    "socialRentRate": 31,
+    "privateRentRate": 36.2
+   },
+   "White Other": {
+    "ownershipRate": 25.9,
+    "socialRentRate": 22,
+    "privateRentRate": 52.1
+   },
+   "Other": {
+    "ownershipRate": 19.3,
+    "socialRentRate": 37,
+    "privateRentRate": 43.6
+   }
+  },
+  "E06000008": {
+   "White British": {
+    "ownershipRate": 62.7,
+    "socialRentRate": 18.2,
+    "privateRentRate": 19.1
+   },
+   "Mixed": {
+    "ownershipRate": 37.9,
+    "socialRentRate": 27.1,
+    "privateRentRate": 34.9
+   },
+   "White Other": {
+    "ownershipRate": 33.5,
+    "socialRentRate": 28.4,
+    "privateRentRate": 38.1
+   },
+   "Other": {
+    "ownershipRate": 33.5,
+    "socialRentRate": 23.9,
+    "privateRentRate": 42.6
+   }
+  },
+  "E06000044": {
+   "White British": {
+    "ownershipRate": 55.8,
+    "socialRentRate": 18.4,
+    "privateRentRate": 25.9
+   },
+   "Mixed": {
+    "ownershipRate": 37.8,
+    "socialRentRate": 16.8,
+    "privateRentRate": 45.4
+   },
+   "White Other": {
+    "ownershipRate": 29.5,
+    "socialRentRate": 11.4,
+    "privateRentRate": 59
+   },
+   "Other": {
+    "ownershipRate": 23.9,
+    "socialRentRate": 28.6,
+    "privateRentRate": 47.4
+   }
+  },
+  "E06000038": {
+   "White British": {
+    "ownershipRate": 56.3,
+    "socialRentRate": 17.4,
+    "privateRentRate": 26.3
+   },
+   "Mixed": {
+    "ownershipRate": 30.6,
+    "socialRentRate": 28,
+    "privateRentRate": 41.4
+   },
+   "White Other": {
+    "ownershipRate": 33.5,
+    "socialRentRate": 7.6,
+    "privateRentRate": 58.9
+   },
+   "Other": {
+    "ownershipRate": 31.2,
+    "socialRentRate": 10.5,
+    "privateRentRate": 58.3
+   }
+  },
+  "E08000034": {
+   "White British": {
+    "ownershipRate": 67.7,
+    "socialRentRate": 14.2,
+    "privateRentRate": 18.1
+   },
+   "Mixed": {
+    "ownershipRate": 36.7,
+    "socialRentRate": 29.1,
+    "privateRentRate": 34.2
+   },
+   "White Other": {
+    "ownershipRate": 42.9,
+    "socialRentRate": 16.9,
+    "privateRentRate": 40.1
+   },
+   "Other": {
+    "ownershipRate": 33,
+    "socialRentRate": 28.6,
+    "privateRentRate": 38.5
+   }
+  },
+  "E08000005": {
+   "White British": {
+    "ownershipRate": 62,
+    "socialRentRate": 20.3,
+    "privateRentRate": 17.8
+   },
+   "Mixed": {
+    "ownershipRate": 36,
+    "socialRentRate": 32.1,
+    "privateRentRate": 31.9
+   },
+   "White Other": {
+    "ownershipRate": 45.1,
+    "socialRentRate": 28.2,
+    "privateRentRate": 26.7
+   },
+   "Other": {
+    "ownershipRate": 40.4,
+    "socialRentRate": 28.2,
+    "privateRentRate": 31.4
+   }
+  },
+  "E08000027": {
+   "White British": {
+    "ownershipRate": 68.1,
+    "socialRentRate": 18.7,
+    "privateRentRate": 13.2
+   },
+   "Mixed": {
+    "ownershipRate": 39.8,
+    "socialRentRate": 31.1,
+    "privateRentRate": 29.1
+   },
+   "White Other": {
+    "ownershipRate": 44.7,
+    "socialRentRate": 17.9,
+    "privateRentRate": 37.4
+   },
+   "Other": {
+    "ownershipRate": 44.2,
+    "socialRentRate": 30.5,
+    "privateRentRate": 25.3
+   }
+  },
+  "E08000036": {
+   "White British": {
+    "ownershipRate": 65.1,
+    "socialRentRate": 21.4,
+    "privateRentRate": 13.5
+   },
+   "Mixed": {
+    "ownershipRate": 48.6,
+    "socialRentRate": 23.3,
+    "privateRentRate": 28.1
+   },
+   "White Other": {
+    "ownershipRate": 33.6,
+    "socialRentRate": 25.6,
+    "privateRentRate": 40.8
+   },
+   "Other": {
+    "ownershipRate": 37.2,
+    "socialRentRate": 31.1,
+    "privateRentRate": 31.7
+   }
+  },
+  "E06000032": {
+   "White British": {
+    "ownershipRate": 59.3,
+    "socialRentRate": 17.5,
+    "privateRentRate": 23.2
+   },
+   "Mixed": {
+    "ownershipRate": 37.3,
+    "socialRentRate": 29.5,
+    "privateRentRate": 33.2
+   },
+   "White Other": {
+    "ownershipRate": 35.2,
+    "socialRentRate": 9.6,
+    "privateRentRate": 55.1
+   },
+   "Other": {
+    "ownershipRate": 41.6,
+    "socialRentRate": 10.9,
+    "privateRentRate": 47.5
+   }
+  },
+  "E06000020": {
+   "White British": {
+    "ownershipRate": 62.2,
+    "socialRentRate": 18.1,
+    "privateRentRate": 19.6
+   },
+   "Mixed": {
+    "ownershipRate": 41.4,
+    "socialRentRate": 23.5,
+    "privateRentRate": 35.1
+   },
+   "White Other": {
+    "ownershipRate": 37.6,
+    "socialRentRate": 15.3,
+    "privateRentRate": 47.1
+   },
+   "Other": {
+    "ownershipRate": 53.8,
+    "socialRentRate": 11.3,
+    "privateRentRate": 35
+   }
+  },
+  "E08000006": {
+   "White British": {
+    "ownershipRate": 50.3,
+    "socialRentRate": 25.9,
+    "privateRentRate": 23.7
+   },
+   "Mixed": {
+    "ownershipRate": 29.1,
+    "socialRentRate": 26.3,
+    "privateRentRate": 44.6
+   },
+   "White Other": {
+    "ownershipRate": 31,
+    "socialRentRate": 18.5,
+    "privateRentRate": 50.5
+   },
+   "Other": {
+    "ownershipRate": 23,
+    "socialRentRate": 29,
+    "privateRentRate": 47.9
+   }
+  },
+  "W06000011": {
+   "White British": {
+    "ownershipRate": 64.3,
+    "socialRentRate": 18.8,
+    "privateRentRate": 16.9
+   },
+   "Mixed": {
+    "ownershipRate": 34.4,
+    "socialRentRate": 27.5,
+    "privateRentRate": 38.1
+   },
+   "White Other": {
+    "ownershipRate": 38.1,
+    "socialRentRate": 21.5,
+    "privateRentRate": 40.4
+   },
+   "Other": {
+    "ownershipRate": 26.6,
+    "socialRentRate": 25.4,
+    "privateRentRate": 48
+   }
+  },
+  "E06000002": {
+   "White British": {
+    "ownershipRate": 57.2,
+    "socialRentRate": 23.3,
+    "privateRentRate": 19.5
+   },
+   "Mixed": {
+    "ownershipRate": 40.2,
+    "socialRentRate": 27.9,
+    "privateRentRate": 31.9
+   },
+   "White Other": {
+    "ownershipRate": 29.3,
+    "socialRentRate": 21.3,
+    "privateRentRate": 49.4
+   },
+   "Other": {
+    "ownershipRate": 18.9,
+    "socialRentRate": 21.3,
+    "privateRentRate": 59.9
+   }
+  },
+  "E07000067": {
+   "White British": {
+    "ownershipRate": 69.4,
+    "socialRentRate": 16.5,
+    "privateRentRate": 14
+   },
+   "Mixed": {
+    "ownershipRate": 58.4,
+    "socialRentRate": 16.7,
+    "privateRentRate": 24.8
+   },
+   "White Other": {
+    "ownershipRate": 54.2,
+    "socialRentRate": 11.6,
+    "privateRentRate": 34.1
+   },
+   "Other": {
+    "ownershipRate": 53.2,
+    "socialRentRate": 14.2,
+    "privateRentRate": 32.6
+   }
+  },
+  "E06000057": {
+   "White British": {
+    "ownershipRate": 66,
+    "socialRentRate": 17.8,
+    "privateRentRate": 16.2
+   },
+   "Mixed": {
+    "ownershipRate": 53.9,
+    "socialRentRate": 20.3,
+    "privateRentRate": 25.7
+   },
+   "White Other": {
+    "ownershipRate": 56,
+    "socialRentRate": 13.5,
+    "privateRentRate": 30.5
+   },
+   "Other": {
+    "ownershipRate": 43.9,
+    "socialRentRate": 27.9,
+    "privateRentRate": 28.2
+   }
+  },
+  "E08000030": {
+   "White British": {
+    "ownershipRate": 61.5,
+    "socialRentRate": 23.6,
+    "privateRentRate": 15
+   },
+   "Mixed": {
+    "ownershipRate": 31.6,
+    "socialRentRate": 42.2,
+    "privateRentRate": 26.1
+   },
+   "White Other": {
+    "ownershipRate": 34.2,
+    "socialRentRate": 22.5,
+    "privateRentRate": 43.3
+   },
+   "Other": {
+    "ownershipRate": 59.3,
+    "socialRentRate": 12.4,
+    "privateRentRate": 28.3
+   }
+  },
+  "E08000013": {
+   "White British": {
+    "ownershipRate": 65.8,
+    "socialRentRate": 19.9,
+    "privateRentRate": 14.3
+   },
+   "Mixed": {
+    "ownershipRate": 49.8,
+    "socialRentRate": 19.3,
+    "privateRentRate": 30.9
+   },
+   "White Other": {
+    "ownershipRate": 47.3,
+    "socialRentRate": 13,
+    "privateRentRate": 39.7
+   },
+   "Other": {
+    "ownershipRate": 36.7,
+    "socialRentRate": 22.8,
+    "privateRentRate": 40.5
+   }
+  },
+  "E06000050": {
+   "White British": {
+    "ownershipRate": 70.7,
+    "socialRentRate": 14.7,
+    "privateRentRate": 14.6
+   },
+   "Mixed": {
+    "ownershipRate": 53.3,
+    "socialRentRate": 15.6,
+    "privateRentRate": 31.1
+   },
+   "White Other": {
+    "ownershipRate": 49.8,
+    "socialRentRate": 12.4,
+    "privateRentRate": 37.8
+   },
+   "Other": {
+    "ownershipRate": 42.5,
+    "socialRentRate": 15.8,
+    "privateRentRate": 41.6
+   }
+  },
+  "E08000017": {
+   "White British": {
+    "ownershipRate": 65.8,
+    "socialRentRate": 17.2,
+    "privateRentRate": 17
+   },
+   "Mixed": {
+    "ownershipRate": 49.6,
+    "socialRentRate": 20,
+    "privateRentRate": 30.5
+   },
+   "White Other": {
+    "ownershipRate": 32.7,
+    "socialRentRate": 12.5,
+    "privateRentRate": 54.8
+   },
+   "Other": {
+    "ownershipRate": 28.7,
+    "socialRentRate": 23.6,
+    "privateRentRate": 47.7
+   }
+  },
+  "E08000037": {
+   "White British": {
+    "ownershipRate": 59.6,
+    "socialRentRate": 25.1,
+    "privateRentRate": 15.3
+   },
+   "Mixed": {
+    "ownershipRate": 39.2,
+    "socialRentRate": 24.3,
+    "privateRentRate": 36.5
+   },
+   "White Other": {
+    "ownershipRate": 38,
+    "socialRentRate": 20.1,
+    "privateRentRate": 41.9
+   },
+   "Other": {
+    "ownershipRate": 25.2,
+    "socialRentRate": 41.5,
+    "privateRentRate": 33.3
+   }
+  },
+  "E08000023": {
+   "White British": {
+    "ownershipRate": 57.5,
+    "socialRentRate": 29.6,
+    "privateRentRate": 12.9
+   },
+   "Mixed": {
+    "ownershipRate": 46.6,
+    "socialRentRate": 31.5,
+    "privateRentRate": 21.9
+   },
+   "White Other": {
+    "ownershipRate": 48.1,
+    "socialRentRate": 26,
+    "privateRentRate": 25.9
+   },
+   "Other": {
+    "ownershipRate": 37.6,
+    "socialRentRate": 28.6,
+    "privateRentRate": 33.8
+   }
+  },
+  "E08000033": {
+   "White British": {
+    "ownershipRate": 66,
+    "socialRentRate": 14.3,
+    "privateRentRate": 19.7
+   },
+   "Mixed": {
+    "ownershipRate": 45,
+    "socialRentRate": 19.9,
+    "privateRentRate": 35.1
+   },
+   "White Other": {
+    "ownershipRate": 49.3,
+    "socialRentRate": 18.1,
+    "privateRentRate": 32.6
+   },
+   "Other": {
+    "ownershipRate": 38.5,
+    "socialRentRate": 23.7,
+    "privateRentRate": 37.8
+   }
+  },
+  "E06000006": {
+   "White British": {
+    "ownershipRate": 62.2,
+    "socialRentRate": 24.6,
+    "privateRentRate": 13.3
+   },
+   "Mixed": {
+    "ownershipRate": 49.9,
+    "socialRentRate": 22.4,
+    "privateRentRate": 27.7
+   },
+   "White Other": {
+    "ownershipRate": 40.7,
+    "socialRentRate": 17.4,
+    "privateRentRate": 41.9
+   },
+   "Other": {
+    "ownershipRate": 20.8,
+    "socialRentRate": 27.9,
+    "privateRentRate": 51.3
+   }
+  },
+  "E06000061": {
+   "White British": {
+    "ownershipRate": 69,
+    "socialRentRate": 15.8,
+    "privateRentRate": 15.3
+   },
+   "Mixed": {
+    "ownershipRate": 49.7,
+    "socialRentRate": 24.8,
+    "privateRentRate": 25.5
+   },
+   "White Other": {
+    "ownershipRate": 43.2,
+    "socialRentRate": 8.9,
+    "privateRentRate": 47.9
+   },
+   "Other": {
+    "ownershipRate": 44.4,
+    "socialRentRate": 11.6,
+    "privateRentRate": 44
+   }
+  },
+  "E09000012": {
+   "White British": {
+    "ownershipRate": 29.2,
+    "socialRentRate": 44.8,
+    "privateRentRate": 26
+   },
+   "Mixed": {
+    "ownershipRate": 21.6,
+    "socialRentRate": 41.2,
+    "privateRentRate": 37.2
+   },
+   "White Other": {
+    "ownershipRate": 26,
+    "socialRentRate": 21.8,
+    "privateRentRate": 52.2
+   },
+   "Other": {
+    "ownershipRate": 15.7,
+    "socialRentRate": 54.5,
+    "privateRentRate": 29.8
+   }
+  },
+  "E06000009": {
+   "White British": {
+    "ownershipRate": 58.9,
+    "socialRentRate": 10.2,
+    "privateRentRate": 30.8
+   },
+   "Mixed": {
+    "ownershipRate": 39.7,
+    "socialRentRate": 13.6,
+    "privateRentRate": 46.7
+   },
+   "White Other": {
+    "ownershipRate": 39.4,
+    "socialRentRate": 12.7,
+    "privateRentRate": 47.9
+   },
+   "Other": {
+    "ownershipRate": 36.2,
+    "socialRentRate": 4.7,
+    "privateRentRate": 59.1
+   }
+  },
+  "E06000047": {
+   "White British": {
+    "ownershipRate": 63.3,
+    "socialRentRate": 20,
+    "privateRentRate": 16.6
+   },
+   "Mixed": {
+    "ownershipRate": 43.3,
+    "socialRentRate": 17.5,
+    "privateRentRate": 39.1
+   },
+   "White Other": {
+    "ownershipRate": 46.6,
+    "socialRentRate": 16.5,
+    "privateRentRate": 36.9
+   },
+   "Other": {
+    "ownershipRate": 37.1,
+    "socialRentRate": 18.6,
+    "privateRentRate": 44.3
+   }
+  },
+  "E07000220": {
+   "White British": {
+    "ownershipRate": 72.7,
+    "socialRentRate": 13.1,
+    "privateRentRate": 14.2
+   },
+   "Mixed": {
+    "ownershipRate": 47.3,
+    "socialRentRate": 28.4,
+    "privateRentRate": 24.3
+   },
+   "White Other": {
+    "ownershipRate": 40.6,
+    "socialRentRate": 9.4,
+    "privateRentRate": 50
+   },
+   "Other": {
+    "ownershipRate": 52.6,
+    "socialRentRate": 10.5,
+    "privateRentRate": 37
+   }
+  },
+  "E06000030": {
+   "White British": {
+    "ownershipRate": 67.1,
+    "socialRentRate": 16.1,
+    "privateRentRate": 16.8
+   },
+   "Mixed": {
+    "ownershipRate": 43.9,
+    "socialRentRate": 21.7,
+    "privateRentRate": 34.4
+   },
+   "White Other": {
+    "ownershipRate": 46.1,
+    "socialRentRate": 8,
+    "privateRentRate": 45.9
+   },
+   "Other": {
+    "ownershipRate": 48.2,
+    "socialRentRate": 11.7,
+    "privateRentRate": 40.1
+   }
+  },
+  "E06000058": {
+   "White British": {
+    "ownershipRate": 66.9,
+    "socialRentRate": 11.5,
+    "privateRentRate": 21.6
+   },
+   "Mixed": {
+    "ownershipRate": 38.9,
+    "socialRentRate": 10.8,
+    "privateRentRate": 50.3
+   },
+   "White Other": {
+    "ownershipRate": 37.2,
+    "socialRentRate": 6.3,
+    "privateRentRate": 56.5
+   },
+   "Other": {
+    "ownershipRate": 38.3,
+    "socialRentRate": 9.7,
+    "privateRentRate": 52
+   }
+  },
+  "E09000028": {
+   "White British": {
+    "ownershipRate": 32.7,
+    "socialRentRate": 44.8,
+    "privateRentRate": 22.5
+   },
+   "Mixed": {
+    "ownershipRate": 24.6,
+    "socialRentRate": 38.8,
+    "privateRentRate": 36.7
+   },
+   "White Other": {
+    "ownershipRate": 31.7,
+    "socialRentRate": 18.3,
+    "privateRentRate": 50
+   },
+   "Other": {
+    "ownershipRate": 17.3,
+    "socialRentRate": 43.4,
+    "privateRentRate": 39.3
+   }
+  },
+  "E06000063": {
+   "White British": {
+    "ownershipRate": 70,
+    "socialRentRate": 16.7,
+    "privateRentRate": 13.3
+   },
+   "Mixed": {
+    "ownershipRate": 50.6,
+    "socialRentRate": 18,
+    "privateRentRate": 31.5
+   },
+   "White Other": {
+    "ownershipRate": 43.8,
+    "socialRentRate": 17.5,
+    "privateRentRate": 38.7
+   },
+   "Other": {
+    "ownershipRate": 36.1,
+    "socialRentRate": 19.6,
+    "privateRentRate": 44.3
+   }
+  },
+  "E06000026": {
+   "White British": {
+    "ownershipRate": 60.2,
+    "socialRentRate": 18.6,
+    "privateRentRate": 21.2
+   },
+   "Mixed": {
+    "ownershipRate": 43.7,
+    "socialRentRate": 18.7,
+    "privateRentRate": 37.7
+   },
+   "White Other": {
+    "ownershipRate": 38.5,
+    "socialRentRate": 13.9,
+    "privateRentRate": 47.6
+   },
+   "Other": {
+    "ownershipRate": 27.6,
+    "socialRentRate": 23.6,
+    "privateRentRate": 48.8
+   }
+  },
+  "E09000026": {
+   "White British": {
+    "ownershipRate": 62.4,
+    "socialRentRate": 11.5,
+    "privateRentRate": 26.1
+   },
+   "Mixed": {
+    "ownershipRate": 45.1,
+    "socialRentRate": 23.6,
+    "privateRentRate": 31.3
+   },
+   "White Other": {
+    "ownershipRate": 33.9,
+    "socialRentRate": 7,
+    "privateRentRate": 59.1
+   },
+   "Other": {
+    "ownershipRate": 53.3,
+    "socialRentRate": 11.6,
+    "privateRentRate": 35.1
+   }
+  },
+  "E06000031": {
+   "White British": {
+    "ownershipRate": 62.4,
+    "socialRentRate": 19,
+    "privateRentRate": 18.6
+   },
+   "Mixed": {
+    "ownershipRate": 36.3,
+    "socialRentRate": 29.4,
+    "privateRentRate": 34.3
+   },
+   "White Other": {
+    "ownershipRate": 33.2,
+    "socialRentRate": 14.6,
+    "privateRentRate": 52.1
+   },
+   "Other": {
+    "ownershipRate": 35.1,
+    "socialRentRate": 23.9,
+    "privateRentRate": 41
+   }
+  },
+  "E08000008": {
+   "White British": {
+    "ownershipRate": 62,
+    "socialRentRate": 21,
+    "privateRentRate": 17
+   },
+   "Mixed": {
+    "ownershipRate": 48.7,
+    "socialRentRate": 22.9,
+    "privateRentRate": 28.5
+   },
+   "White Other": {
+    "ownershipRate": 48.6,
+    "socialRentRate": 22.3,
+    "privateRentRate": 29.1
+   },
+   "Other": {
+    "ownershipRate": 29.6,
+    "socialRentRate": 36.9,
+    "privateRentRate": 33.5
+   }
+  },
+  "E09000030": {
+   "White British": {
+    "ownershipRate": 26.6,
+    "socialRentRate": 43.6,
+    "privateRentRate": 29.8
+   },
+   "Mixed": {
+    "ownershipRate": 23.6,
+    "socialRentRate": 30.6,
+    "privateRentRate": 45.7
+   },
+   "White Other": {
+    "ownershipRate": 24.7,
+    "socialRentRate": 10.1,
+    "privateRentRate": 65.2
+   },
+   "Other": {
+    "ownershipRate": 17.9,
+    "socialRentRate": 34.3,
+    "privateRentRate": 47.9
+   }
+  },
+  "E06000062": {
+   "White British": {
+    "ownershipRate": 70,
+    "socialRentRate": 14.7,
+    "privateRentRate": 15.3
+   },
+   "Mixed": {
+    "ownershipRate": 46.5,
+    "socialRentRate": 26.2,
+    "privateRentRate": 27.3
+   },
+   "White Other": {
+    "ownershipRate": 40.3,
+    "socialRentRate": 9.3,
+    "privateRentRate": 50.4
+   },
+   "Other": {
+    "ownershipRate": 40.5,
+    "socialRentRate": 15.7,
+    "privateRentRate": 43.8
+   }
+  },
+  "E06000065": {
+   "White British": {
+    "ownershipRate": 70.5,
+    "socialRentRate": 11.8,
+    "privateRentRate": 17.7
+   },
+   "Mixed": {
+    "ownershipRate": 54.8,
+    "socialRentRate": 13.4,
+    "privateRentRate": 31.9
+   },
+   "White Other": {
+    "ownershipRate": 45.3,
+    "socialRentRate": 11.8,
+    "privateRentRate": 42.8
+   },
+   "Other": {
+    "ownershipRate": 38.5,
+    "socialRentRate": 17.9,
+    "privateRentRate": 43.6
+   }
+  },
+  "E06000049": {
+   "White British": {
+    "ownershipRate": 74.6,
+    "socialRentRate": 11.5,
+    "privateRentRate": 13.9
+   },
+   "Mixed": {
+    "ownershipRate": 54.2,
+    "socialRentRate": 15.1,
+    "privateRentRate": 30.7
+   },
+   "White Other": {
+    "ownershipRate": 46.1,
+    "socialRentRate": 12.3,
+    "privateRentRate": 41.6
+   },
+   "Other": {
+    "ownershipRate": 43.4,
+    "socialRentRate": 10.2,
+    "privateRentRate": 46.4
+   }
+  },
+  "E07000096": {
+   "White British": {
+    "ownershipRate": 66,
+    "socialRentRate": 22,
+    "privateRentRate": 12.1
+   },
+   "Mixed": {
+    "ownershipRate": 53.7,
+    "socialRentRate": 22.9,
+    "privateRentRate": 23.3
+   },
+   "White Other": {
+    "ownershipRate": 52.6,
+    "socialRentRate": 10.2,
+    "privateRentRate": 37.2
+   },
+   "Other": {
+    "ownershipRate": 50.4,
+    "socialRentRate": 17.5,
+    "privateRentRate": 32
+   }
+  },
+  "E07000117": {
+   "White British": {
+    "ownershipRate": 61.9,
+    "socialRentRate": 15.3,
+    "privateRentRate": 22.8
+   },
+   "Mixed": {
+    "ownershipRate": 33.9,
+    "socialRentRate": 18.3,
+    "privateRentRate": 47.7
+   },
+   "White Other": {
+    "ownershipRate": 30.9,
+    "socialRentRate": 20.9,
+    "privateRentRate": 48.2
+   },
+   "Other": {
+    "ownershipRate": 32.9,
+    "socialRentRate": 16.7,
+    "privateRentRate": 50.4
+   }
+  },
+  "E06000007": {
+   "White British": {
+    "ownershipRate": 71.6,
+    "socialRentRate": 15.1,
+    "privateRentRate": 13.3
+   },
+   "Mixed": {
+    "ownershipRate": 54.1,
+    "socialRentRate": 18,
+    "privateRentRate": 27.9
+   },
+   "White Other": {
+    "ownershipRate": 37.6,
+    "socialRentRate": 17.2,
+    "privateRentRate": 45.2
+   },
+   "Other": {
+    "ownershipRate": 45.1,
+    "socialRentRate": 24.3,
+    "privateRentRate": 30.6
+   }
+  },
+  "E07000228": {
+   "White British": {
+    "ownershipRate": 75.4,
+    "socialRentRate": 10.9,
+    "privateRentRate": 13.7
+   },
+   "Mixed": {
+    "ownershipRate": 64.6,
+    "socialRentRate": 12.7,
+    "privateRentRate": 22.7
+   },
+   "White Other": {
+    "ownershipRate": 56.6,
+    "socialRentRate": 8.3,
+    "privateRentRate": 35.1
+   },
+   "Other": {
+    "ownershipRate": 54.6,
+    "socialRentRate": 15.7,
+    "privateRentRate": 29.8
+   }
+  },
+  "E07000122": {
+   "White British": {
+    "ownershipRate": 67.3,
+    "socialRentRate": 11.5,
+    "privateRentRate": 21.1
+   },
+   "Mixed": {
+    "ownershipRate": 44.8,
+    "socialRentRate": 15,
+    "privateRentRate": 40.2
+   },
+   "White Other": {
+    "ownershipRate": 29.3,
+    "socialRentRate": 16.8,
+    "privateRentRate": 53.9
+   },
+   "Other": {
+    "ownershipRate": 30.3,
+    "socialRentRate": 13.3,
+    "privateRentRate": 56.5
+   }
+  },
+  "E08000018": {
+   "White British": {
+    "ownershipRate": 65.2,
+    "socialRentRate": 20.7,
+    "privateRentRate": 14.1
+   },
+   "Mixed": {
+    "ownershipRate": 46.6,
+    "socialRentRate": 28.3,
+    "privateRentRate": 25.1
+   },
+   "White Other": {
+    "ownershipRate": 38.5,
+    "socialRentRate": 13.9,
+    "privateRentRate": 47.6
+   },
+   "Other": {
+    "ownershipRate": 30.4,
+    "socialRentRate": 27.2,
+    "privateRentRate": 42.4
+   }
+  },
+  "E08000022": {
+   "White British": {
+    "ownershipRate": 64.7,
+    "socialRentRate": 20.7,
+    "privateRentRate": 14.6
+   },
+   "Mixed": {
+    "ownershipRate": 50.9,
+    "socialRentRate": 23.7,
+    "privateRentRate": 25.4
+   },
+   "White Other": {
+    "ownershipRate": 51.8,
+    "socialRentRate": 13.5,
+    "privateRentRate": 34.7
+   },
+   "Other": {
+    "ownershipRate": 38.3,
+    "socialRentRate": 25.6,
+    "privateRentRate": 36.1
+   }
+  },
+  "E07000222": {
+   "White British": {
+    "ownershipRate": 69.4,
+    "socialRentRate": 14.2,
+    "privateRentRate": 16.4
+   },
+   "Mixed": {
+    "ownershipRate": 44.8,
+    "socialRentRate": 21.5,
+    "privateRentRate": 33.7
+   },
+   "White Other": {
+    "ownershipRate": 45.7,
+    "socialRentRate": 11.6,
+    "privateRentRate": 42.6
+   },
+   "Other": {
+    "ownershipRate": 59.4,
+    "socialRentRate": 8.6,
+    "privateRentRate": 31.9
+   }
+  },
+  "E08000014": {
+   "White British": {
+    "ownershipRate": 68.6,
+    "socialRentRate": 14.5,
+    "privateRentRate": 16.9
+   },
+   "Mixed": {
+    "ownershipRate": 49.7,
+    "socialRentRate": 16.7,
+    "privateRentRate": 33.6
+   },
+   "White Other": {
+    "ownershipRate": 44.2,
+    "socialRentRate": 11.6,
+    "privateRentRate": 44.2
+   },
+   "Other": {
+    "ownershipRate": 37.6,
+    "socialRentRate": 17.9,
+    "privateRentRate": 44.5
+   }
+  },
+  "E07000123": {
+   "White British": {
+    "ownershipRate": 62.4,
+    "socialRentRate": 17.8,
+    "privateRentRate": 19.9
+   },
+   "Mixed": {
+    "ownershipRate": 33.2,
+    "socialRentRate": 31.8,
+    "privateRentRate": 34.9
+   },
+   "White Other": {
+    "ownershipRate": 29.2,
+    "socialRentRate": 24.3,
+    "privateRentRate": 46.5
+   },
+   "Other": {
+    "ownershipRate": 29.4,
+    "socialRentRate": 17.1,
+    "privateRentRate": 53.5
+   }
+  },
+  "E09000022": {
+   "White British": {
+    "ownershipRate": 37.5,
+    "socialRentRate": 36.5,
+    "privateRentRate": 26
+   },
+   "Mixed": {
+    "ownershipRate": 24.6,
+    "socialRentRate": 39.5,
+    "privateRentRate": 35.9
+   },
+   "White Other": {
+    "ownershipRate": 32,
+    "socialRentRate": 19.4,
+    "privateRentRate": 48.5
+   },
+   "Other": {
+    "ownershipRate": 18.9,
+    "socialRentRate": 38.4,
+    "privateRentRate": 42.7
+   }
+  },
+  "E07000120": {
+   "White British": {
+    "ownershipRate": 64.2,
+    "socialRentRate": 13,
+    "privateRentRate": 22.8
+   },
+   "Mixed": {
+    "ownershipRate": 42.5,
+    "socialRentRate": 21.7,
+    "privateRentRate": 35.8
+   },
+   "White Other": {
+    "ownershipRate": 45.6,
+    "socialRentRate": 26.9,
+    "privateRentRate": 27.5
+   },
+   "Other": {
+    "ownershipRate": 36.4,
+    "socialRentRate": 15,
+    "privateRentRate": 48.6
+   }
+  },
+  "E07000127": {
+   "White British": {
+    "ownershipRate": 73,
+    "socialRentRate": 14,
+    "privateRentRate": 13
+   },
+   "Mixed": {
+    "ownershipRate": 61.4,
+    "socialRentRate": 16.4,
+    "privateRentRate": 22.2
+   },
+   "White Other": {
+    "ownershipRate": 41.9,
+    "socialRentRate": 21.9,
+    "privateRentRate": 36.2
+   },
+   "Other": {
+    "ownershipRate": 48.2,
+    "socialRentRate": 16.9,
+    "privateRentRate": 34.9
+   }
+  },
+  "E08000009": {
+   "White British": {
+    "ownershipRate": 71.2,
+    "socialRentRate": 14.9,
+    "privateRentRate": 13.9
+   },
+   "Mixed": {
+    "ownershipRate": 46.4,
+    "socialRentRate": 29.8,
+    "privateRentRate": 23.8
+   },
+   "White Other": {
+    "ownershipRate": 60.6,
+    "socialRentRate": 11.5,
+    "privateRentRate": 27.9
+   },
+   "Other": {
+    "ownershipRate": 50.5,
+    "socialRentRate": 15.2,
+    "privateRentRate": 34.3
+   }
+  },
+  "E06000001": {
+   "White British": {
+    "ownershipRate": 59.3,
+    "socialRentRate": 23.3,
+    "privateRentRate": 17.4
+   },
+   "Mixed": {
+    "ownershipRate": 38.7,
+    "socialRentRate": 28.2,
+    "privateRentRate": 33.1
+   },
+   "White Other": {
+    "ownershipRate": 40.3,
+    "socialRentRate": 26.4,
+    "privateRentRate": 33.3
+   },
+   "Other": {
+    "ownershipRate": 30.3,
+    "socialRentRate": 36.2,
+    "privateRentRate": 33.5
+   }
+  },
+  "E08000002": {
+   "White British": {
+    "ownershipRate": 68.5,
+    "socialRentRate": 14.8,
+    "privateRentRate": 16.7
+   },
+   "Mixed": {
+    "ownershipRate": 47.8,
+    "socialRentRate": 20,
+    "privateRentRate": 32.2
+   },
+   "White Other": {
+    "ownershipRate": 56.5,
+    "socialRentRate": 13.1,
+    "privateRentRate": 30.4
+   },
+   "Other": {
+    "ownershipRate": 50.8,
+    "socialRentRate": 21.4,
+    "privateRentRate": 27.9
+   }
+  },
+  "E07000226": {
+   "White British": {
+    "ownershipRate": 60.4,
+    "socialRentRate": 24.1,
+    "privateRentRate": 15.5
+   },
+   "Mixed": {
+    "ownershipRate": 36.5,
+    "socialRentRate": 35,
+    "privateRentRate": 28.6
+   },
+   "White Other": {
+    "ownershipRate": 39.1,
+    "socialRentRate": 11.2,
+    "privateRentRate": 49.7
+   },
+   "Other": {
+    "ownershipRate": 38.6,
+    "socialRentRate": 27.3,
+    "privateRentRate": 34
+   }
+  },
+  "E09000010": {
+   "White British": {
+    "ownershipRate": 58.6,
+    "socialRentRate": 18.6,
+    "privateRentRate": 22.7
+   },
+   "Mixed": {
+    "ownershipRate": 43.5,
+    "socialRentRate": 22,
+    "privateRentRate": 34.5
+   },
+   "White Other": {
+    "ownershipRate": 45,
+    "socialRentRate": 10,
+    "privateRentRate": 45
+   },
+   "Other": {
+    "ownershipRate": 43.7,
+    "socialRentRate": 19.4,
+    "privateRentRate": 36.9
+   }
+  },
+  "E07000081": {
+   "White British": {
+    "ownershipRate": 67.8,
+    "socialRentRate": 13.6,
+    "privateRentRate": 18.6
+   },
+   "Mixed": {
+    "ownershipRate": 39.4,
+    "socialRentRate": 29.6,
+    "privateRentRate": 31
+   },
+   "White Other": {
+    "ownershipRate": 39.2,
+    "socialRentRate": 9.7,
+    "privateRentRate": 51.2
+   },
+   "Other": {
+    "ownershipRate": 38.2,
+    "socialRentRate": 11.9,
+    "privateRentRate": 49.8
+   }
+  },
+  "E06000042": {
+   "White British": {
+    "ownershipRate": 63.3,
+    "socialRentRate": 19.1,
+    "privateRentRate": 17.6
+   },
+   "Mixed": {
+    "ownershipRate": 47.5,
+    "socialRentRate": 25.4,
+    "privateRentRate": 27.1
+   },
+   "White Other": {
+    "ownershipRate": 44.4,
+    "socialRentRate": 7.8,
+    "privateRentRate": 47.8
+   },
+   "Other": {
+    "ownershipRate": 47.3,
+    "socialRentRate": 15.4,
+    "privateRentRate": 37.3
+   }
+  },
+  "E06000039": {
+   "White British": {
+    "ownershipRate": 54.1,
+    "socialRentRate": 20.6,
+    "privateRentRate": 25.4
+   },
+   "Mixed": {
+    "ownershipRate": 32.2,
+    "socialRentRate": 30.9,
+    "privateRentRate": 36.8
+   },
+   "White Other": {
+    "ownershipRate": 26.8,
+    "socialRentRate": 13.8,
+    "privateRentRate": 59.4
+   },
+   "Other": {
+    "ownershipRate": 47.8,
+    "socialRentRate": 15,
+    "privateRentRate": 37.2
+   }
+  },
+  "E07000126": {
+   "White British": {
+    "ownershipRate": 77.6,
+    "socialRentRate": 10.2,
+    "privateRentRate": 12.3
+   },
+   "Mixed": {
+    "ownershipRate": 59.8,
+    "socialRentRate": 18.5,
+    "privateRentRate": 21.7
+   },
+   "White Other": {
+    "ownershipRate": 58.3,
+    "socialRentRate": 12.9,
+    "privateRentRate": 28.9
+   },
+   "Other": {
+    "ownershipRate": 51.3,
+    "socialRentRate": 20.7,
+    "privateRentRate": 28
+   }
+  },
+  "E06000040": {
+   "White British": {
+    "ownershipRate": 69.5,
+    "socialRentRate": 13.3,
+    "privateRentRate": 17.2
+   },
+   "Mixed": {
+    "ownershipRate": 55.2,
+    "socialRentRate": 13.5,
+    "privateRentRate": 31.3
+   },
+   "White Other": {
+    "ownershipRate": 49.8,
+    "socialRentRate": 7.1,
+    "privateRentRate": 43.1
+   },
+   "Other": {
+    "ownershipRate": 56.7,
+    "socialRentRate": 10.5,
+    "privateRentRate": 32.9
+   }
+  },
+  "E07000070": {
+   "White British": {
+    "ownershipRate": 72.9,
+    "socialRentRate": 13.4,
+    "privateRentRate": 13.7
+   },
+   "Mixed": {
+    "ownershipRate": 52.6,
+    "socialRentRate": 19.5,
+    "privateRentRate": 28
+   },
+   "White Other": {
+    "ownershipRate": 47.7,
+    "socialRentRate": 10.6,
+    "privateRentRate": 41.7
+   },
+   "Other": {
+    "ownershipRate": 52.4,
+    "socialRentRate": 12.6,
+    "privateRentRate": 35
+   }
+  },
+  "E06000066": {
+   "White British": {
+    "ownershipRate": 70.1,
+    "socialRentRate": 13.7,
+    "privateRentRate": 16.2
+   },
+   "Mixed": {
+    "ownershipRate": 50.9,
+    "socialRentRate": 17.2,
+    "privateRentRate": 31.9
+   },
+   "White Other": {
+    "ownershipRate": 42.2,
+    "socialRentRate": 12.7,
+    "privateRentRate": 45.1
+   },
+   "Other": {
+    "ownershipRate": 40.2,
+    "socialRentRate": 10.7,
+    "privateRentRate": 49.1
+   }
+  },
+  "E09000013": {
+   "White British": {
+    "ownershipRate": 37.5,
+    "socialRentRate": 33.9,
+    "privateRentRate": 28.6
+   },
+   "Mixed": {
+    "ownershipRate": 22.3,
+    "socialRentRate": 39.3,
+    "privateRentRate": 38.4
+   },
+   "White Other": {
+    "ownershipRate": 29.8,
+    "socialRentRate": 15.8,
+    "privateRentRate": 54.4
+   },
+   "Other": {
+    "ownershipRate": 20.2,
+    "socialRentRate": 39.9,
+    "privateRentRate": 39.9
+   }
+  },
+  "E07000128": {
+   "White British": {
+    "ownershipRate": 74.6,
+    "socialRentRate": 7.6,
+    "privateRentRate": 17.9
+   },
+   "Mixed": {
+    "ownershipRate": 57.4,
+    "socialRentRate": 14.8,
+    "privateRentRate": 27.8
+   },
+   "White Other": {
+    "ownershipRate": 59.8,
+    "socialRentRate": 7.6,
+    "privateRentRate": 32.6
+   },
+   "Other": {
+    "ownershipRate": 44,
+    "socialRentRate": 8,
+    "privateRentRate": 48
+   }
+  },
+  "E07000095": {
+   "White British": {
+    "ownershipRate": 72,
+    "socialRentRate": 15.3,
+    "privateRentRate": 12.8
+   },
+   "Mixed": {
+    "ownershipRate": 56.9,
+    "socialRentRate": 17.2,
+    "privateRentRate": 25.8
+   },
+   "White Other": {
+    "ownershipRate": 59.4,
+    "socialRentRate": 8.1,
+    "privateRentRate": 32.5
+   },
+   "Other": {
+    "ownershipRate": 64.4,
+    "socialRentRate": 11.8,
+    "privateRentRate": 23.7
+   }
+  },
+  "E09000015": {
+   "White British": {
+    "ownershipRate": 66.8,
+    "socialRentRate": 10.9,
+    "privateRentRate": 22.3
+   },
+   "Mixed": {
+    "ownershipRate": 46,
+    "socialRentRate": 20.1,
+    "privateRentRate": 34
+   },
+   "White Other": {
+    "ownershipRate": 36.4,
+    "socialRentRate": 6,
+    "privateRentRate": 57.6
+   },
+   "Other": {
+    "ownershipRate": 40.4,
+    "socialRentRate": 11,
+    "privateRentRate": 48.5
+   }
+  },
+  "E07000148": {
+   "White British": {
+    "ownershipRate": 44.7,
+    "socialRentRate": 31.5,
+    "privateRentRate": 23.8
+   },
+   "Mixed": {
+    "ownershipRate": 27.8,
+    "socialRentRate": 26.7,
+    "privateRentRate": 45.5
+   },
+   "White Other": {
+    "ownershipRate": 30,
+    "socialRentRate": 19.8,
+    "privateRentRate": 50.2
+   },
+   "Other": {
+    "ownershipRate": 19.8,
+    "socialRentRate": 26.1,
+    "privateRentRate": 54.1
+   }
+  },
+  "W06000022": {
+   "White British": {
+    "ownershipRate": 65.6,
+    "socialRentRate": 19.6,
+    "privateRentRate": 14.8
+   },
+   "Mixed": {
+    "ownershipRate": 45.3,
+    "socialRentRate": 30.9,
+    "privateRentRate": 23.8
+   },
+   "White Other": {
+    "ownershipRate": 40.4,
+    "socialRentRate": 12.1,
+    "privateRentRate": 47.5
+   },
+   "Other": {
+    "ownershipRate": 36.2,
+    "socialRentRate": 25.5,
+    "privateRentRate": 38.3
+   }
+  },
+  "E06000045": {
+   "White British": {
+    "ownershipRate": 52.6,
+    "socialRentRate": 23.5,
+    "privateRentRate": 23.9
+   },
+   "Mixed": {
+    "ownershipRate": 33.2,
+    "socialRentRate": 24,
+    "privateRentRate": 42.8
+   },
+   "White Other": {
+    "ownershipRate": 28.2,
+    "socialRentRate": 11.7,
+    "privateRentRate": 60.1
+   },
+   "Other": {
+    "ownershipRate": 31.2,
+    "socialRentRate": 16.3,
+    "privateRentRate": 52.5
+   }
+  },
+  "E07000211": {
+   "White British": {
+    "ownershipRate": 74.4,
+    "socialRentRate": 11.9,
+    "privateRentRate": 13.7
+   },
+   "Mixed": {
+    "ownershipRate": 60.8,
+    "socialRentRate": 13.1,
+    "privateRentRate": 26.1
+   },
+   "White Other": {
+    "ownershipRate": 59.7,
+    "socialRentRate": 7.6,
+    "privateRentRate": 32.7
+   },
+   "Other": {
+    "ownershipRate": 55.3,
+    "socialRentRate": 11.9,
+    "privateRentRate": 32.8
+   }
+  },
+  "E07000066": {
+   "White British": {
+    "ownershipRate": 65.2,
+    "socialRentRate": 21.8,
+    "privateRentRate": 13
+   },
+   "Mixed": {
+    "ownershipRate": 49.6,
+    "socialRentRate": 29.7,
+    "privateRentRate": 20.7
+   },
+   "White Other": {
+    "ownershipRate": 56.8,
+    "socialRentRate": 9.5,
+    "privateRentRate": 33.7
+   },
+   "Other": {
+    "ownershipRate": 52.5,
+    "socialRentRate": 15.2,
+    "privateRentRate": 32.4
+   }
+  },
+  "E07000243": {
+   "White British": {
+    "ownershipRate": 59.6,
+    "socialRentRate": 27.6,
+    "privateRentRate": 12.8
+   },
+   "Mixed": {
+    "ownershipRate": 46.6,
+    "socialRentRate": 28.3,
+    "privateRentRate": 25
+   },
+   "White Other": {
+    "ownershipRate": 51.2,
+    "socialRentRate": 13.1,
+    "privateRentRate": 35.6
+   },
+   "Other": {
+    "ownershipRate": 55,
+    "socialRentRate": 9,
+    "privateRentRate": 36
+   }
+  },
+  "E08000011": {
+   "White British": {
+    "ownershipRate": 60.8,
+    "socialRentRate": 25.4,
+    "privateRentRate": 13.8
+   },
+   "Mixed": {
+    "ownershipRate": 49.7,
+    "socialRentRate": 25.9,
+    "privateRentRate": 24.3
+   },
+   "White Other": {
+    "ownershipRate": 50.8,
+    "socialRentRate": 19.6,
+    "privateRentRate": 29.6
+   },
+   "Other": {
+    "ownershipRate": 48.1,
+    "socialRentRate": 26.3,
+    "privateRentRate": 25.6
+   }
+  },
+  "E07000071": {
+   "White British": {
+    "ownershipRate": 67.1,
+    "socialRentRate": 13.5,
+    "privateRentRate": 19.4
+   },
+   "Mixed": {
+    "ownershipRate": 47.6,
+    "socialRentRate": 15.8,
+    "privateRentRate": 36.6
+   },
+   "White Other": {
+    "ownershipRate": 44.6,
+    "socialRentRate": 9.9,
+    "privateRentRate": 45.5
+   },
+   "Other": {
+    "ownershipRate": 41.1,
+    "socialRentRate": 11.1,
+    "privateRentRate": 47.7
+   }
+  },
+  "E09000024": {
+   "White British": {
+    "ownershipRate": 61.5,
+    "socialRentRate": 16.4,
+    "privateRentRate": 22.1
+   },
+   "Mixed": {
+    "ownershipRate": 46.4,
+    "socialRentRate": 18.4,
+    "privateRentRate": 35.1
+   },
+   "White Other": {
+    "ownershipRate": 43.2,
+    "socialRentRate": 5,
+    "privateRentRate": 51.8
+   },
+   "Other": {
+    "ownershipRate": 44.8,
+    "socialRentRate": 15.3,
+    "privateRentRate": 39.9
+   }
+  },
+  "E09000002": {
+   "White British": {
+    "ownershipRate": 45.9,
+    "socialRentRate": 34.3,
+    "privateRentRate": 19.8
+   },
+   "Mixed": {
+    "ownershipRate": 30.7,
+    "socialRentRate": 43.4,
+    "privateRentRate": 26
+   },
+   "White Other": {
+    "ownershipRate": 36.5,
+    "socialRentRate": 14.1,
+    "privateRentRate": 49.4
+   },
+   "Other": {
+    "ownershipRate": 40.6,
+    "socialRentRate": 25.2,
+    "privateRentRate": 34.1
+   }
+  },
+  "E07000219": {
+   "White British": {
+    "ownershipRate": 70.1,
+    "socialRentRate": 14.8,
+    "privateRentRate": 15.1
+   },
+   "Mixed": {
+    "ownershipRate": 49.9,
+    "socialRentRate": 21.2,
+    "privateRentRate": 28.9
+   },
+   "White Other": {
+    "ownershipRate": 50.8,
+    "socialRentRate": 7.8,
+    "privateRentRate": 41.3
+   },
+   "Other": {
+    "ownershipRate": 60.5,
+    "socialRentRate": 3.9,
+    "privateRentRate": 35.6
+   }
+  },
+  "E08000029": {
+   "White British": {
+    "ownershipRate": 73.9,
+    "socialRentRate": 14,
+    "privateRentRate": 12.1
+   },
+   "Mixed": {
+    "ownershipRate": 44.2,
+    "socialRentRate": 32.1,
+    "privateRentRate": 23.7
+   },
+   "White Other": {
+    "ownershipRate": 66.8,
+    "socialRentRate": 9.2,
+    "privateRentRate": 24.1
+   },
+   "Other": {
+    "ownershipRate": 69.9,
+    "socialRentRate": 7.9,
+    "privateRentRate": 22.3
+   }
+  },
+  "E06000012": {
+   "White British": {
+    "ownershipRate": 65.6,
+    "socialRentRate": 13.1,
+    "privateRentRate": 21.3
+   },
+   "Mixed": {
+    "ownershipRate": 46.6,
+    "socialRentRate": 18.2,
+    "privateRentRate": 35.2
+   },
+   "White Other": {
+    "ownershipRate": 35.9,
+    "socialRentRate": 14.8,
+    "privateRentRate": 49.3
+   },
+   "Other": {
+    "ownershipRate": 37.4,
+    "socialRentRate": 16.8,
+    "privateRentRate": 45.8
+   }
+  },
+  "E07000178": {
+   "White British": {
+    "ownershipRate": 51.4,
+    "socialRentRate": 23.5,
+    "privateRentRate": 25.1
+   },
+   "Mixed": {
+    "ownershipRate": 27,
+    "socialRentRate": 24.8,
+    "privateRentRate": 48.1
+   },
+   "White Other": {
+    "ownershipRate": 34.2,
+    "socialRentRate": 9.6,
+    "privateRentRate": 56.3
+   },
+   "Other": {
+    "ownershipRate": 29.2,
+    "socialRentRate": 18.9,
+    "privateRentRate": 51.9
+   }
+  },
+  "E06000014": {
+   "White British": {
+    "ownershipRate": 67.8,
+    "socialRentRate": 14.2,
+    "privateRentRate": 18.1
+   },
+   "Mixed": {
+    "ownershipRate": 43.8,
+    "socialRentRate": 11.8,
+    "privateRentRate": 44.3
+   },
+   "White Other": {
+    "ownershipRate": 44,
+    "socialRentRate": 10.3,
+    "privateRentRate": 45.7
+   },
+   "Other": {
+    "ownershipRate": 31.2,
+    "socialRentRate": 14.1,
+    "privateRentRate": 54.7
+   }
+  },
+  "E06000003": {
+   "White British": {
+    "ownershipRate": 65.6,
+    "socialRentRate": 18.8,
+    "privateRentRate": 15.6
+   },
+   "Mixed": {
+    "ownershipRate": 49.6,
+    "socialRentRate": 28,
+    "privateRentRate": 22.3
+   },
+   "White Other": {
+    "ownershipRate": 53.1,
+    "socialRentRate": 19.4,
+    "privateRentRate": 27.5
+   },
+   "Other": {
+    "ownershipRate": 20.7,
+    "socialRentRate": 31.6,
+    "privateRentRate": 47.7
+   }
+  },
+  "E09000020": {
+   "White British": {
+    "ownershipRate": 37.2,
+    "socialRentRate": 31.6,
+    "privateRentRate": 31.2
+   },
+   "Mixed": {
+    "ownershipRate": 19.7,
+    "socialRentRate": 37.4,
+    "privateRentRate": 43
+   },
+   "White Other": {
+    "ownershipRate": 30.6,
+    "socialRentRate": 14.9,
+    "privateRentRate": 54.5
+   },
+   "Other": {
+    "ownershipRate": 20.3,
+    "socialRentRate": 42,
+    "privateRentRate": 37.8
+   }
+  },
+  "E09000023": {
+   "White British": {
+    "ownershipRate": 45.5,
+    "socialRentRate": 32.3,
+    "privateRentRate": 22.2
+   },
+   "Mixed": {
+    "ownershipRate": 32.1,
+    "socialRentRate": 33.7,
+    "privateRentRate": 34.2
+   },
+   "White Other": {
+    "ownershipRate": 40.2,
+    "socialRentRate": 12.3,
+    "privateRentRate": 47.4
+   },
+   "Other": {
+    "ownershipRate": 32.2,
+    "socialRentRate": 28.8,
+    "privateRentRate": 39
+   }
+  },
+  "E06000035": {
+   "White British": {
+    "ownershipRate": 67.6,
+    "socialRentRate": 13.9,
+    "privateRentRate": 18.5
+   },
+   "Mixed": {
+    "ownershipRate": 54.7,
+    "socialRentRate": 16.5,
+    "privateRentRate": 28.8
+   },
+   "White Other": {
+    "ownershipRate": 49.1,
+    "socialRentRate": 9.2,
+    "privateRentRate": 41.7
+   },
+   "Other": {
+    "ownershipRate": 53.6,
+    "socialRentRate": 9.4,
+    "privateRentRate": 37
+   }
+  },
+  "E06000033": {
+   "White British": {
+    "ownershipRate": 63.6,
+    "socialRentRate": 11.7,
+    "privateRentRate": 24.7
+   },
+   "Mixed": {
+    "ownershipRate": 47.8,
+    "socialRentRate": 12.7,
+    "privateRentRate": 39.5
+   },
+   "White Other": {
+    "ownershipRate": 43.6,
+    "socialRentRate": 7.8,
+    "privateRentRate": 48.5
+   },
+   "Other": {
+    "ownershipRate": 43.6,
+    "socialRentRate": 11.8,
+    "privateRentRate": 44.6
+   }
+  },
+  "E07000121": {
+   "White British": {
+    "ownershipRate": 69.5,
+    "socialRentRate": 10.1,
+    "privateRentRate": 20.5
+   },
+   "Mixed": {
+    "ownershipRate": 47.1,
+    "socialRentRate": 11.6,
+    "privateRentRate": 41.2
+   },
+   "White Other": {
+    "ownershipRate": 45.8,
+    "socialRentRate": 13.6,
+    "privateRentRate": 40.5
+   },
+   "Other": {
+    "ownershipRate": 32.8,
+    "socialRentRate": 12.4,
+    "privateRentRate": 54.8
+   }
+  },
+  "E07000125": {
+   "White British": {
+    "ownershipRate": 68.4,
+    "socialRentRate": 14.7,
+    "privateRentRate": 16.9
+   },
+   "Mixed": {
+    "ownershipRate": 62,
+    "socialRentRate": 13.5,
+    "privateRentRate": 24.5
+   },
+   "White Other": {
+    "ownershipRate": 60.7,
+    "socialRentRate": 18.5,
+    "privateRentRate": 20.8
+   },
+   "Other": {
+    "ownershipRate": 47.9,
+    "socialRentRate": 10.4,
+    "privateRentRate": 41.7
+   }
+  },
+  "E07000130": {
+   "White British": {
+    "ownershipRate": 72.4,
+    "socialRentRate": 11.7,
+    "privateRentRate": 15.9
+   },
+   "Mixed": {
+    "ownershipRate": 45.5,
+    "socialRentRate": 19.5,
+    "privateRentRate": 35
+   },
+   "White Other": {
+    "ownershipRate": 48.2,
+    "socialRentRate": 9.2,
+    "privateRentRate": 42.6
+   },
+   "Other": {
+    "ownershipRate": 54.8,
+    "socialRentRate": 12.8,
+    "privateRentRate": 32.3
+   }
+  },
+  "E06000064": {
+   "White British": {
+    "ownershipRate": 73.2,
+    "socialRentRate": 10.6,
+    "privateRentRate": 16.2
+   },
+   "Mixed": {
+    "ownershipRate": 53.1,
+    "socialRentRate": 14.8,
+    "privateRentRate": 32.1
+   },
+   "White Other": {
+    "ownershipRate": 42.5,
+    "socialRentRate": 13.4,
+    "privateRentRate": 44
+   },
+   "Other": {
+    "ownershipRate": 39.5,
+    "socialRentRate": 10,
+    "privateRentRate": 50.6
+   }
+  },
+  "E09000007": {
+   "White British": {
+    "ownershipRate": 32.7,
+    "socialRentRate": 38.7,
+    "privateRentRate": 28.6
+   },
+   "Mixed": {
+    "ownershipRate": 22.2,
+    "socialRentRate": 38.4,
+    "privateRentRate": 39.4
+   },
+   "White Other": {
+    "ownershipRate": 28.2,
+    "socialRentRate": 20.3,
+    "privateRentRate": 51.5
+   },
+   "Other": {
+    "ownershipRate": 23.5,
+    "socialRentRate": 36.5,
+    "privateRentRate": 40.1
+   }
+  },
+  "E07000118": {
+   "White British": {
+    "ownershipRate": 73.7,
+    "socialRentRate": 13,
+    "privateRentRate": 13.4
+   },
+   "Mixed": {
+    "ownershipRate": 51.6,
+    "socialRentRate": 21,
+    "privateRentRate": 27.4
+   },
+   "White Other": {
+    "ownershipRate": 52.1,
+    "socialRentRate": 19.8,
+    "privateRentRate": 28.1
+   },
+   "Other": {
+    "ownershipRate": 50.9,
+    "socialRentRate": 19.6,
+    "privateRentRate": 29.4
+   }
+  },
+  "E07000106": {
+   "White British": {
+    "ownershipRate": 67.7,
+    "socialRentRate": 12.6,
+    "privateRentRate": 19.8
+   },
+   "Mixed": {
+    "ownershipRate": 44.4,
+    "socialRentRate": 11,
+    "privateRentRate": 44.6
+   },
+   "White Other": {
+    "ownershipRate": 46.8,
+    "socialRentRate": 8.3,
+    "privateRentRate": 44.9
+   },
+   "Other": {
+    "ownershipRate": 43.9,
+    "socialRentRate": 9.7,
+    "privateRentRate": 46.5
+   }
+  },
+  "E06000005": {
+   "White British": {
+    "ownershipRate": 64.5,
+    "socialRentRate": 16,
+    "privateRentRate": 19.5
+   },
+   "Mixed": {
+    "ownershipRate": 49.1,
+    "socialRentRate": 19.8,
+    "privateRentRate": 31.1
+   },
+   "White Other": {
+    "ownershipRate": 38.1,
+    "socialRentRate": 20.7,
+    "privateRentRate": 41.1
+   },
+   "Other": {
+    "ownershipRate": 34.1,
+    "socialRentRate": 17.2,
+    "privateRentRate": 48.7
+   }
+  },
+  "E07000040": {
+   "White British": {
+    "ownershipRate": 74.2,
+    "socialRentRate": 10.4,
+    "privateRentRate": 15.4
+   },
+   "Mixed": {
+    "ownershipRate": 60.8,
+    "socialRentRate": 16.5,
+    "privateRentRate": 22.7
+   },
+   "White Other": {
+    "ownershipRate": 59.2,
+    "socialRentRate": 6.6,
+    "privateRentRate": 34.2
+   },
+   "Other": {
+    "ownershipRate": 51.5,
+    "socialRentRate": 6.7,
+    "privateRentRate": 41.7
+   }
+  },
+  "E06000055": {
+   "White British": {
+    "ownershipRate": 68.6,
+    "socialRentRate": 15.9,
+    "privateRentRate": 15.5
+   },
+   "Mixed": {
+    "ownershipRate": 41.6,
+    "socialRentRate": 33,
+    "privateRentRate": 25.4
+   },
+   "White Other": {
+    "ownershipRate": 42.2,
+    "socialRentRate": 15.4,
+    "privateRentRate": 42.4
+   },
+   "Other": {
+    "ownershipRate": 48.7,
+    "socialRentRate": 18.7,
+    "privateRentRate": 32.7
+   }
+  },
+  "E06000041": {
+   "White British": {
+    "ownershipRate": 80.1,
+    "socialRentRate": 7.8,
+    "privateRentRate": 12.1
+   },
+   "Mixed": {
+    "ownershipRate": 64,
+    "socialRentRate": 11.4,
+    "privateRentRate": 24.6
+   },
+   "White Other": {
+    "ownershipRate": 58.1,
+    "socialRentRate": 5.7,
+    "privateRentRate": 36.2
+   },
+   "Other": {
+    "ownershipRate": 63.1,
+    "socialRentRate": 6.3,
+    "privateRentRate": 30.6
+   }
+  },
+  "E07000141": {
+   "White British": {
+    "ownershipRate": 71,
+    "socialRentRate": 12.4,
+    "privateRentRate": 16.6
+   },
+   "Mixed": {
+    "ownershipRate": 57.8,
+    "socialRentRate": 15.4,
+    "privateRentRate": 26.7
+   },
+   "White Other": {
+    "ownershipRate": 41.4,
+    "socialRentRate": 13.3,
+    "privateRentRate": 45.3
+   },
+   "Other": {
+    "ownershipRate": 48.8,
+    "socialRentRate": 12.8,
+    "privateRentRate": 38.4
+   }
+  },
+  "E07000199": {
+   "White British": {
+    "ownershipRate": 69.1,
+    "socialRentRate": 18.4,
+    "privateRentRate": 12.5
+   },
+   "Mixed": {
+    "ownershipRate": 50.7,
+    "socialRentRate": 29.2,
+    "privateRentRate": 20.1
+   },
+   "White Other": {
+    "ownershipRate": 43.9,
+    "socialRentRate": 8.1,
+    "privateRentRate": 48
+   },
+   "Other": {
+    "ownershipRate": 44.9,
+    "socialRentRate": 9.3,
+    "privateRentRate": 45.8
+   }
+  },
+  "E06000054": {
+   "White British": {
+    "ownershipRate": 69.2,
+    "socialRentRate": 14.5,
+    "privateRentRate": 16.3
+   },
+   "Mixed": {
+    "ownershipRate": 49.9,
+    "socialRentRate": 20.4,
+    "privateRentRate": 29.7
+   },
+   "White Other": {
+    "ownershipRate": 49.7,
+    "socialRentRate": 13.1,
+    "privateRentRate": 37.2
+   },
+   "Other": {
+    "ownershipRate": 35,
+    "socialRentRate": 21,
+    "privateRentRate": 44
+   }
+  },
+  "E06000056": {
+   "White British": {
+    "ownershipRate": 74.1,
+    "socialRentRate": 13.6,
+    "privateRentRate": 12.3
+   },
+   "Mixed": {
+    "ownershipRate": 62.4,
+    "socialRentRate": 17.3,
+    "privateRentRate": 20.3
+   },
+   "White Other": {
+    "ownershipRate": 60.2,
+    "socialRentRate": 9.1,
+    "privateRentRate": 30.6
+   },
+   "Other": {
+    "ownershipRate": 58,
+    "socialRentRate": 12.4,
+    "privateRentRate": 29.6
+   }
+  },
+  "E07000241": {
+   "White British": {
+    "ownershipRate": 59.7,
+    "socialRentRate": 27.1,
+    "privateRentRate": 13.2
+   },
+   "Mixed": {
+    "ownershipRate": 50.6,
+    "socialRentRate": 25.4,
+    "privateRentRate": 24
+   },
+   "White Other": {
+    "ownershipRate": 46.5,
+    "socialRentRate": 14.4,
+    "privateRentRate": 39.1
+   },
+   "Other": {
+    "ownershipRate": 59,
+    "socialRentRate": 13.2,
+    "privateRentRate": 27.8
+   }
+  },
+  "E07000076": {
+   "White British": {
+    "ownershipRate": 72.5,
+    "socialRentRate": 8.2,
+    "privateRentRate": 19.4
+   },
+   "Mixed": {
+    "ownershipRate": 50,
+    "socialRentRate": 9.1,
+    "privateRentRate": 40.9
+   },
+   "White Other": {
+    "ownershipRate": 63.9,
+    "socialRentRate": 7.9,
+    "privateRentRate": 28.3
+   },
+   "Other": {
+    "ownershipRate": 52.5,
+    "socialRentRate": 4.9,
+    "privateRentRate": 42.6
+   }
+  },
+  "E06000060": {
+   "White British": {
+    "ownershipRate": 73.3,
+    "socialRentRate": 13.1,
+    "privateRentRate": 13.6
+   },
+   "Mixed": {
+    "ownershipRate": 52.9,
+    "socialRentRate": 22.2,
+    "privateRentRate": 24.9
+   },
+   "White Other": {
+    "ownershipRate": 53,
+    "socialRentRate": 9.7,
+    "privateRentRate": 37.3
+   },
+   "Other": {
+    "ownershipRate": 61.6,
+    "socialRentRate": 10.4,
+    "privateRentRate": 28
+   }
+  },
+  "E07000171": {
+   "White British": {
+    "ownershipRate": 70.2,
+    "socialRentRate": 14.7,
+    "privateRentRate": 15
+   },
+   "Mixed": {
+    "ownershipRate": 51.6,
+    "socialRentRate": 20.4,
+    "privateRentRate": 28
+   },
+   "White Other": {
+    "ownershipRate": 36.9,
+    "socialRentRate": 19.5,
+    "privateRentRate": 43.6
+   },
+   "Other": {
+    "ownershipRate": 46.6,
+    "socialRentRate": 10.5,
+    "privateRentRate": 42.9
+   }
+  },
+  "E09000031": {
+   "White British": {
+    "ownershipRate": 56.6,
+    "socialRentRate": 23.9,
+    "privateRentRate": 19.5
+   },
+   "Mixed": {
+    "ownershipRate": 44.7,
+    "socialRentRate": 27.4,
+    "privateRentRate": 27.9
+   },
+   "White Other": {
+    "ownershipRate": 32.6,
+    "socialRentRate": 9.4,
+    "privateRentRate": 57.9
+   },
+   "Other": {
+    "ownershipRate": 37.6,
+    "socialRentRate": 26.9,
+    "privateRentRate": 35.6
+   }
+  },
+  "E09000014": {
+   "White British": {
+    "ownershipRate": 44.8,
+    "socialRentRate": 28.7,
+    "privateRentRate": 26.6
+   },
+   "Mixed": {
+    "ownershipRate": 30.2,
+    "socialRentRate": 27.8,
+    "privateRentRate": 42
+   },
+   "White Other": {
+    "ownershipRate": 31.2,
+    "socialRentRate": 14.3,
+    "privateRentRate": 54.5
+   },
+   "Other": {
+    "ownershipRate": 25.5,
+    "socialRentRate": 31.4,
+    "privateRentRate": 43.2
+   }
+  },
+  "E07000225": {
+   "White British": {
+    "ownershipRate": 68,
+    "socialRentRate": 15.3,
+    "privateRentRate": 16.8
+   },
+   "Mixed": {
+    "ownershipRate": 48,
+    "socialRentRate": 15,
+    "privateRentRate": 37
+   },
+   "White Other": {
+    "ownershipRate": 49.5,
+    "socialRentRate": 11.3,
+    "privateRentRate": 39.2
+   },
+   "Other": {
+    "ownershipRate": 45.1,
+    "socialRentRate": 20.3,
+    "privateRentRate": 34.6
+   }
+  },
+  "E09000016": {
+   "White British": {
+    "ownershipRate": 72.6,
+    "socialRentRate": 14.1,
+    "privateRentRate": 13.3
+   },
+   "Mixed": {
+    "ownershipRate": 54.9,
+    "socialRentRate": 19.7,
+    "privateRentRate": 25.4
+   },
+   "White Other": {
+    "ownershipRate": 53.5,
+    "socialRentRate": 7.6,
+    "privateRentRate": 38.9
+   },
+   "Other": {
+    "ownershipRate": 60.7,
+    "socialRentRate": 10.8,
+    "privateRentRate": 28.5
+   }
+  },
+  "E09000006": {
+   "White British": {
+    "ownershipRate": 71.9,
+    "socialRentRate": 13.5,
+    "privateRentRate": 14.6
+   },
+   "Mixed": {
+    "ownershipRate": 49.1,
+    "socialRentRate": 21.5,
+    "privateRentRate": 29.4
+   },
+   "White Other": {
+    "ownershipRate": 56.7,
+    "socialRentRate": 8.2,
+    "privateRentRate": 35
+   },
+   "Other": {
+    "ownershipRate": 54.4,
+    "socialRentRate": 15.3,
+    "privateRentRate": 30.2
+   }
+  },
+  "E06000034": {
+   "White British": {
+    "ownershipRate": 66,
+    "socialRentRate": 18.9,
+    "privateRentRate": 15.1
+   },
+   "Mixed": {
+    "ownershipRate": 53.5,
+    "socialRentRate": 18,
+    "privateRentRate": 28.5
+   },
+   "White Other": {
+    "ownershipRate": 48.5,
+    "socialRentRate": 7.7,
+    "privateRentRate": 43.8
+   },
+   "Other": {
+    "ownershipRate": 57.2,
+    "socialRentRate": 10.3,
+    "privateRentRate": 32.6
+   }
+  },
+  "E07000172": {
+   "White British": {
+    "ownershipRate": 73.3,
+    "socialRentRate": 11.2,
+    "privateRentRate": 15.5
+   },
+   "Mixed": {
+    "ownershipRate": 50.2,
+    "socialRentRate": 17.8,
+    "privateRentRate": 32.1
+   },
+   "White Other": {
+    "ownershipRate": 47.8,
+    "socialRentRate": 7.1,
+    "privateRentRate": 45.1
+   },
+   "Other": {
+    "ownershipRate": 42.9,
+    "socialRentRate": 6.1,
+    "privateRentRate": 51
+   }
+  },
+  "E07000072": {
+   "White British": {
+    "ownershipRate": 71.8,
+    "socialRentRate": 15.5,
+    "privateRentRate": 12.7
+   },
+   "Mixed": {
+    "ownershipRate": 58.3,
+    "socialRentRate": 16.2,
+    "privateRentRate": 25.5
+   },
+   "White Other": {
+    "ownershipRate": 57,
+    "socialRentRate": 7.3,
+    "privateRentRate": 35.7
+   },
+   "Other": {
+    "ownershipRate": 70.2,
+    "socialRentRate": 8.2,
+    "privateRentRate": 21.6
+   }
+  },
+  "E07000174": {
+   "White British": {
+    "ownershipRate": 67.1,
+    "socialRentRate": 16.7,
+    "privateRentRate": 16.2
+   },
+   "Mixed": {
+    "ownershipRate": 50.1,
+    "socialRentRate": 15.7,
+    "privateRentRate": 34.2
+   },
+   "White Other": {
+    "ownershipRate": 32.1,
+    "socialRentRate": 11.9,
+    "privateRentRate": 56
+   },
+   "Other": {
+    "ownershipRate": 39.6,
+    "socialRentRate": 13.3,
+    "privateRentRate": 47
+   }
+  },
+  "E07000105": {
+   "White British": {
+    "ownershipRate": 69.3,
+    "socialRentRate": 14.2,
+    "privateRentRate": 16.4
+   },
+   "Mixed": {
+    "ownershipRate": 55.1,
+    "socialRentRate": 13.9,
+    "privateRentRate": 31
+   },
+   "White Other": {
+    "ownershipRate": 54,
+    "socialRentRate": 10.6,
+    "privateRentRate": 35.4
+   },
+   "Other": {
+    "ownershipRate": 49.9,
+    "socialRentRate": 9.9,
+    "privateRentRate": 40.2
+   }
+  },
+  "E07000078": {
+   "White British": {
+    "ownershipRate": 67.1,
+    "socialRentRate": 12,
+    "privateRentRate": 20.9
+   },
+   "Mixed": {
+    "ownershipRate": 43.3,
+    "socialRentRate": 16.3,
+    "privateRentRate": 40.5
+   },
+   "White Other": {
+    "ownershipRate": 39.4,
+    "socialRentRate": 12.1,
+    "privateRentRate": 48.6
+   },
+   "Other": {
+    "ownershipRate": 36.3,
+    "socialRentRate": 18,
+    "privateRentRate": 45.7
+   }
+  },
+  "E07000195": {
+   "White British": {
+    "ownershipRate": 69.3,
+    "socialRentRate": 17.1,
+    "privateRentRate": 13.6
+   },
+   "Mixed": {
+    "ownershipRate": 52.2,
+    "socialRentRate": 20.6,
+    "privateRentRate": 27.2
+   },
+   "White Other": {
+    "ownershipRate": 44.8,
+    "socialRentRate": 16.9,
+    "privateRentRate": 38.3
+   },
+   "Other": {
+    "ownershipRate": 42.5,
+    "socialRentRate": 20.1,
+    "privateRentRate": 37.4
+   }
+  },
+  "E07000099": {
+   "White British": {
+    "ownershipRate": 67,
+    "socialRentRate": 19,
+    "privateRentRate": 14
+   },
+   "Mixed": {
+    "ownershipRate": 46.6,
+    "socialRentRate": 30.4,
+    "privateRentRate": 22.9
+   },
+   "White Other": {
+    "ownershipRate": 56.4,
+    "socialRentRate": 11.7,
+    "privateRentRate": 31.9
+   },
+   "Other": {
+    "ownershipRate": 64.6,
+    "socialRentRate": 13.6,
+    "privateRentRate": 21.9
+   }
+  },
+  "E07000092": {
+   "White British": {
+    "ownershipRate": 63.7,
+    "socialRentRate": 16.9,
+    "privateRentRate": 19.4
+   },
+   "Mixed": {
+    "ownershipRate": 46.7,
+    "socialRentRate": 17.9,
+    "privateRentRate": 35.4
+   },
+   "White Other": {
+    "ownershipRate": 50.8,
+    "socialRentRate": 8.8,
+    "privateRentRate": 40.4
+   },
+   "Other": {
+    "ownershipRate": 43.1,
+    "socialRentRate": 9.8,
+    "privateRentRate": 47.1
+   }
+  },
+  "W06000016": {
+   "White British": {
+    "ownershipRate": 69,
+    "socialRentRate": 13.7,
+    "privateRentRate": 17.3
+   },
+   "Mixed": {
+    "ownershipRate": 52.2,
+    "socialRentRate": 17.2,
+    "privateRentRate": 30.7
+   },
+   "White Other": {
+    "ownershipRate": 50.8,
+    "socialRentRate": 11.5,
+    "privateRentRate": 37.7
+   },
+   "Other": {
+    "ownershipRate": 39.4,
+    "socialRentRate": 14.2,
+    "privateRentRate": 46.5
+   }
+  },
+  "E07000221": {
+   "White British": {
+    "ownershipRate": 74,
+    "socialRentRate": 13.3,
+    "privateRentRate": 12.7
+   },
+   "Mixed": {
+    "ownershipRate": 56.5,
+    "socialRentRate": 18.7,
+    "privateRentRate": 24.7
+   },
+   "White Other": {
+    "ownershipRate": 51.9,
+    "socialRentRate": 13.3,
+    "privateRentRate": 34.8
+   },
+   "Other": {
+    "ownershipRate": 56.5,
+    "socialRentRate": 11.1,
+    "privateRentRate": 32.4
+   }
+  },
+  "E07000170": {
+   "White British": {
+    "ownershipRate": 68.8,
+    "socialRentRate": 15,
+    "privateRentRate": 16.2
+   },
+   "Mixed": {
+    "ownershipRate": 47.4,
+    "socialRentRate": 22.5,
+    "privateRentRate": 30.1
+   },
+   "White Other": {
+    "ownershipRate": 45.7,
+    "socialRentRate": 11.5,
+    "privateRentRate": 42.8
+   },
+   "Other": {
+    "ownershipRate": 50,
+    "socialRentRate": 8.4,
+    "privateRentRate": 41.6
+   }
+  },
+  "E07000237": {
+   "White British": {
+    "ownershipRate": 65.1,
+    "socialRentRate": 16.5,
+    "privateRentRate": 18.5
+   },
+   "Mixed": {
+    "ownershipRate": 36.7,
+    "socialRentRate": 23.6,
+    "privateRentRate": 39.6
+   },
+   "White Other": {
+    "ownershipRate": 36.2,
+    "socialRentRate": 12.2,
+    "privateRentRate": 51.6
+   },
+   "Other": {
+    "ownershipRate": 40,
+    "socialRentRate": 15,
+    "privateRentRate": 45
+   }
+  },
+  "E07000177": {
+   "White British": {
+    "ownershipRate": 70.4,
+    "socialRentRate": 13.9,
+    "privateRentRate": 15.7
+   },
+   "Mixed": {
+    "ownershipRate": 51.1,
+    "socialRentRate": 17.9,
+    "privateRentRate": 31
+   },
+   "White Other": {
+    "ownershipRate": 41.1,
+    "socialRentRate": 7.3,
+    "privateRentRate": 51.5
+   },
+   "Other": {
+    "ownershipRate": 46.1,
+    "socialRentRate": 10.4,
+    "privateRentRate": 43.5
+   }
+  },
+  "E07000036": {
+   "White British": {
+    "ownershipRate": 71.2,
+    "socialRentRate": 12.8,
+    "privateRentRate": 16
+   },
+   "Mixed": {
+    "ownershipRate": 55.1,
+    "socialRentRate": 16.6,
+    "privateRentRate": 28.3
+   },
+   "White Other": {
+    "ownershipRate": 50.4,
+    "socialRentRate": 9.6,
+    "privateRentRate": 40
+   },
+   "Other": {
+    "ownershipRate": 57.5,
+    "socialRentRate": 4.4,
+    "privateRentRate": 38.1
+   }
+  },
+  "E09000011": {
+   "White British": {
+    "ownershipRate": 44.9,
+    "socialRentRate": 34.4,
+    "privateRentRate": 20.7
+   },
+   "Mixed": {
+    "ownershipRate": 34.4,
+    "socialRentRate": 36.9,
+    "privateRentRate": 28.7
+   },
+   "White Other": {
+    "ownershipRate": 39.1,
+    "socialRentRate": 13.2,
+    "privateRentRate": 47.7
+   },
+   "Other": {
+    "ownershipRate": 35.2,
+    "socialRentRate": 27,
+    "privateRentRate": 37.8
+   }
+  },
+  "E06000025": {
+   "White British": {
+    "ownershipRate": 75.5,
+    "socialRentRate": 10.8,
+    "privateRentRate": 13.7
+   },
+   "Mixed": {
+    "ownershipRate": 52.2,
+    "socialRentRate": 18.4,
+    "privateRentRate": 29.4
+   },
+   "White Other": {
+    "ownershipRate": 45.5,
+    "socialRentRate": 7.5,
+    "privateRentRate": 47
+   },
+   "Other": {
+    "ownershipRate": 49.7,
+    "socialRentRate": 13.1,
+    "privateRentRate": 37.2
+   }
+  },
+  "E07000193": {
+   "White British": {
+    "ownershipRate": 71.4,
+    "socialRentRate": 12.6,
+    "privateRentRate": 16
+   },
+   "Mixed": {
+    "ownershipRate": 41.6,
+    "socialRentRate": 27.6,
+    "privateRentRate": 30.7
+   },
+   "White Other": {
+    "ownershipRate": 28.9,
+    "socialRentRate": 14.5,
+    "privateRentRate": 56.6
+   },
+   "Other": {
+    "ownershipRate": 39.3,
+    "socialRentRate": 19.8,
+    "privateRentRate": 40.9
+   }
+  },
+  "E07000109": {
+   "White British": {
+    "ownershipRate": 65.8,
+    "socialRentRate": 17.8,
+    "privateRentRate": 16.4
+   },
+   "Mixed": {
+    "ownershipRate": 47.8,
+    "socialRentRate": 23,
+    "privateRentRate": 29.2
+   },
+   "White Other": {
+    "ownershipRate": 38.9,
+    "socialRentRate": 13.2,
+    "privateRentRate": 48
+   },
+   "Other": {
+    "ownershipRate": 58.8,
+    "socialRentRate": 12.5,
+    "privateRentRate": 28.7
+   }
+  },
+  "E07000033": {
+   "White British": {
+    "ownershipRate": 67.6,
+    "socialRentRate": 16.4,
+    "privateRentRate": 16
+   },
+   "Mixed": {
+    "ownershipRate": 55.7,
+    "socialRentRate": 18.6,
+    "privateRentRate": 25.8
+   },
+   "White Other": {
+    "ownershipRate": 35.6,
+    "socialRentRate": 15.2,
+    "privateRentRate": 49.2
+   },
+   "Other": {
+    "ownershipRate": 46.7,
+    "socialRentRate": 17.8,
+    "privateRentRate": 35.6
+   }
+  },
+  "W06000006": {
+   "White British": {
+    "ownershipRate": 64.5,
+    "socialRentRate": 21.2,
+    "privateRentRate": 14.3
+   },
+   "Mixed": {
+    "ownershipRate": 41,
+    "socialRentRate": 33,
+    "privateRentRate": 26
+   },
+   "White Other": {
+    "ownershipRate": 36.4,
+    "socialRentRate": 16.3,
+    "privateRentRate": 47.3
+   },
+   "Other": {
+    "ownershipRate": 31.3,
+    "socialRentRate": 19.9,
+    "privateRentRate": 48.8
+   }
+  },
+  "E07000181": {
+   "White British": {
+    "ownershipRate": 70.5,
+    "socialRentRate": 13.5,
+    "privateRentRate": 16
+   },
+   "Mixed": {
+    "ownershipRate": 52.5,
+    "socialRentRate": 18.5,
+    "privateRentRate": 29
+   },
+   "White Other": {
+    "ownershipRate": 48.9,
+    "socialRentRate": 9.5,
+    "privateRentRate": 41.6
+   },
+   "Other": {
+    "ownershipRate": 51.4,
+    "socialRentRate": 16.9,
+    "privateRentRate": 31.7
+   }
+  },
+  "E07000114": {
+   "White British": {
+    "ownershipRate": 63.4,
+    "socialRentRate": 12.1,
+    "privateRentRate": 24.5
+   },
+   "Mixed": {
+    "ownershipRate": 48.1,
+    "socialRentRate": 14.6,
+    "privateRentRate": 37.3
+   },
+   "White Other": {
+    "ownershipRate": 43.1,
+    "socialRentRate": 9,
+    "privateRentRate": 47.9
+   },
+   "Other": {
+    "ownershipRate": 36.7,
+    "socialRentRate": 9.5,
+    "privateRentRate": 53.8
+   }
+  },
+  "E07000136": {
+   "White British": {
+    "ownershipRate": 68.4,
+    "socialRentRate": 18.9,
+    "privateRentRate": 12.7
+   },
+   "Mixed": {
+    "ownershipRate": 38,
+    "socialRentRate": 26.2,
+    "privateRentRate": 35.7
+   },
+   "White Other": {
+    "ownershipRate": 24.7,
+    "socialRentRate": 22.3,
+    "privateRentRate": 53
+   },
+   "Other": {
+    "ownershipRate": 17.9,
+    "socialRentRate": 11.7,
+    "privateRentRate": 70.5
+   }
+  },
+  "E07000075": {
+   "White British": {
+    "ownershipRate": 81.6,
+    "socialRentRate": 8,
+    "privateRentRate": 10.4
+   },
+   "Mixed": {
+    "ownershipRate": 65.6,
+    "socialRentRate": 12.5,
+    "privateRentRate": 21.9
+   },
+   "White Other": {
+    "ownershipRate": 73.6,
+    "socialRentRate": 8.1,
+    "privateRentRate": 18.3
+   },
+   "Other": {
+    "ownershipRate": 61.3,
+    "socialRentRate": 7.3,
+    "privateRentRate": 31.5
+   }
+  },
+  "E07000202": {
+   "White British": {
+    "ownershipRate": 60.1,
+    "socialRentRate": 20.7,
+    "privateRentRate": 19.2
+   },
+   "Mixed": {
+    "ownershipRate": 33.2,
+    "socialRentRate": 34.5,
+    "privateRentRate": 32.3
+   },
+   "White Other": {
+    "ownershipRate": 29.9,
+    "socialRentRate": 15.3,
+    "privateRentRate": 54.8
+   },
+   "Other": {
+    "ownershipRate": 21.7,
+    "socialRentRate": 29.5,
+    "privateRentRate": 48.8
+   }
+  },
+  "E07000238": {
+   "White British": {
+    "ownershipRate": 73.5,
+    "socialRentRate": 15.5,
+    "privateRentRate": 11
+   },
+   "Mixed": {
+    "ownershipRate": 55,
+    "socialRentRate": 22.9,
+    "privateRentRate": 22.1
+   },
+   "White Other": {
+    "ownershipRate": 38.5,
+    "socialRentRate": 16.9,
+    "privateRentRate": 44.6
+   },
+   "Other": {
+    "ownershipRate": 48.8,
+    "socialRentRate": 13.9,
+    "privateRentRate": 37.3
+   }
+  },
+  "E07000137": {
+   "White British": {
+    "ownershipRate": 69,
+    "socialRentRate": 11.3,
+    "privateRentRate": 19.7
+   },
+   "Mixed": {
+    "ownershipRate": 49,
+    "socialRentRate": 19.2,
+    "privateRentRate": 31.8
+   },
+   "White Other": {
+    "ownershipRate": 49.8,
+    "socialRentRate": 7.4,
+    "privateRentRate": 42.8
+   },
+   "Other": {
+    "ownershipRate": 50.4,
+    "socialRentRate": 5,
+    "privateRentRate": 44.5
+   }
+  },
+  "E09000004": {
+   "White British": {
+    "ownershipRate": 71.5,
+    "socialRentRate": 15,
+    "privateRentRate": 13.5
+   },
+   "Mixed": {
+    "ownershipRate": 55.4,
+    "socialRentRate": 22.4,
+    "privateRentRate": 22.3
+   },
+   "White Other": {
+    "ownershipRate": 57.1,
+    "socialRentRate": 9.9,
+    "privateRentRate": 33
+   },
+   "Other": {
+    "ownershipRate": 63.8,
+    "socialRentRate": 11.7,
+    "privateRentRate": 24.5
+   }
+  },
+  "E06000043": {
+   "White British": {
+    "ownershipRate": 55.7,
+    "socialRentRate": 15.8,
+    "privateRentRate": 28.5
+   },
+   "Mixed": {
+    "ownershipRate": 37,
+    "socialRentRate": 15.2,
+    "privateRentRate": 47.7
+   },
+   "White Other": {
+    "ownershipRate": 37.3,
+    "socialRentRate": 7.3,
+    "privateRentRate": 55.4
+   },
+   "Other": {
+    "ownershipRate": 31.3,
+    "socialRentRate": 20.1,
+    "privateRentRate": 48.6
+   }
+  },
+  "E07000134": {
+   "White British": {
+    "ownershipRate": 74.1,
+    "socialRentRate": 13.4,
+    "privateRentRate": 12.6
+   },
+   "Mixed": {
+    "ownershipRate": 58.5,
+    "socialRentRate": 17,
+    "privateRentRate": 24.5
+   },
+   "White Other": {
+    "ownershipRate": 46.7,
+    "socialRentRate": 17.1,
+    "privateRentRate": 36.1
+   },
+   "Other": {
+    "ownershipRate": 52.5,
+    "socialRentRate": 15.1,
+    "privateRentRate": 32.4
+   }
+  },
+  "W06000018": {
+   "White British": {
+    "ownershipRate": 68,
+    "socialRentRate": 18.9,
+    "privateRentRate": 13.1
+   },
+   "Mixed": {
+    "ownershipRate": 55.8,
+    "socialRentRate": 24.9,
+    "privateRentRate": 19.3
+   },
+   "White Other": {
+    "ownershipRate": 61.4,
+    "socialRentRate": 10.7,
+    "privateRentRate": 27.9
+   },
+   "Other": {
+    "ownershipRate": 52.1,
+    "socialRentRate": 13.7,
+    "privateRentRate": 34.2
+   }
+  },
+  "E07000180": {
+   "White British": {
+    "ownershipRate": 71.8,
+    "socialRentRate": 14.8,
+    "privateRentRate": 13.5
+   },
+   "Mixed": {
+    "ownershipRate": 52.6,
+    "socialRentRate": 15.9,
+    "privateRentRate": 31.5
+   },
+   "White Other": {
+    "ownershipRate": 55.7,
+    "socialRentRate": 8.2,
+    "privateRentRate": 36.1
+   },
+   "Other": {
+    "ownershipRate": 44.3,
+    "socialRentRate": 14.1,
+    "privateRentRate": 41.6
+   }
+  },
+  "E07000227": {
+   "White British": {
+    "ownershipRate": 75.2,
+    "socialRentRate": 11.5,
+    "privateRentRate": 13.2
+   },
+   "Mixed": {
+    "ownershipRate": 61.9,
+    "socialRentRate": 14.1,
+    "privateRentRate": 24.1
+   },
+   "White Other": {
+    "ownershipRate": 57.1,
+    "socialRentRate": 9.3,
+    "privateRentRate": 33.5
+   },
+   "Other": {
+    "ownershipRate": 54.4,
+    "socialRentRate": 18.2,
+    "privateRentRate": 27.3
+   }
+  },
+  "E07000213": {
+   "White British": {
+    "ownershipRate": 72,
+    "socialRentRate": 13.3,
+    "privateRentRate": 14.7
+   },
+   "Mixed": {
+    "ownershipRate": 52.7,
+    "socialRentRate": 16.3,
+    "privateRentRate": 31
+   },
+   "White Other": {
+    "ownershipRate": 51.3,
+    "socialRentRate": 7.1,
+    "privateRentRate": 41.6
+   },
+   "Other": {
+    "ownershipRate": 56.3,
+    "socialRentRate": 10.1,
+    "privateRentRate": 33.7
+   }
+  },
+  "E07000214": {
+   "White British": {
+    "ownershipRate": 76.9,
+    "socialRentRate": 9.6,
+    "privateRentRate": 13.5
+   },
+   "Mixed": {
+    "ownershipRate": 61.9,
+    "socialRentRate": 10,
+    "privateRentRate": 28.1
+   },
+   "White Other": {
+    "ownershipRate": 57.3,
+    "socialRentRate": 8.5,
+    "privateRentRate": 34.2
+   },
+   "Other": {
+    "ownershipRate": 60.9,
+    "socialRentRate": 10.5,
+    "privateRentRate": 28.6
+   }
+  },
+  "E07000032": {
+   "White British": {
+    "ownershipRate": 73.2,
+    "socialRentRate": 12.7,
+    "privateRentRate": 14.1
+   },
+   "Mixed": {
+    "ownershipRate": 50.6,
+    "socialRentRate": 19.3,
+    "privateRentRate": 30.2
+   },
+   "White Other": {
+    "ownershipRate": 53.2,
+    "socialRentRate": 12.9,
+    "privateRentRate": 33.9
+   },
+   "Other": {
+    "ownershipRate": 58.2,
+    "socialRentRate": 10.7,
+    "privateRentRate": 31.1
+   }
+  },
+  "E06000024": {
+   "White British": {
+    "ownershipRate": 74,
+    "socialRentRate": 9.4,
+    "privateRentRate": 16.6
+   },
+   "Mixed": {
+    "ownershipRate": 51.7,
+    "socialRentRate": 14.3,
+    "privateRentRate": 34
+   },
+   "White Other": {
+    "ownershipRate": 47.7,
+    "socialRentRate": 5.9,
+    "privateRentRate": 46.4
+   },
+   "Other": {
+    "ownershipRate": 50.9,
+    "socialRentRate": 7.1,
+    "privateRentRate": 42
+   }
+  },
+  "E07000196": {
+   "White British": {
+    "ownershipRate": 75.7,
+    "socialRentRate": 14,
+    "privateRentRate": 10.3
+   },
+   "Mixed": {
+    "ownershipRate": 59.5,
+    "socialRentRate": 20,
+    "privateRentRate": 20.5
+   },
+   "White Other": {
+    "ownershipRate": 64.8,
+    "socialRentRate": 13.6,
+    "privateRentRate": 21.5
+   },
+   "Other": {
+    "ownershipRate": 77.3,
+    "socialRentRate": 10.7,
+    "privateRentRate": 12
+   }
+  },
+  "E06000013": {
+   "White British": {
+    "ownershipRate": 69.6,
+    "socialRentRate": 14.8,
+    "privateRentRate": 15.6
+   },
+   "Mixed": {
+    "ownershipRate": 50.6,
+    "socialRentRate": 19.4,
+    "privateRentRate": 29.9
+   },
+   "White Other": {
+    "ownershipRate": 39,
+    "socialRentRate": 17,
+    "privateRentRate": 44
+   },
+   "Other": {
+    "ownershipRate": 32.6,
+    "socialRentRate": 19.1,
+    "privateRentRate": 48.3
+   }
+  },
+  "E07000034": {
+   "White British": {
+    "ownershipRate": 63.5,
+    "socialRentRate": 20.7,
+    "privateRentRate": 15.7
+   },
+   "Mixed": {
+    "ownershipRate": 42.9,
+    "socialRentRate": 30.1,
+    "privateRentRate": 26.9
+   },
+   "White Other": {
+    "ownershipRate": 47.3,
+    "socialRentRate": 18.5,
+    "privateRentRate": 34.2
+   },
+   "Other": {
+    "ownershipRate": 48.3,
+    "socialRentRate": 16.1,
+    "privateRentRate": 35.6
+   }
+  },
+  "E07000140": {
+   "White British": {
+    "ownershipRate": 75,
+    "socialRentRate": 12.6,
+    "privateRentRate": 12.4
+   },
+   "Mixed": {
+    "ownershipRate": 53.8,
+    "socialRentRate": 15.3,
+    "privateRentRate": 30.9
+   },
+   "White Other": {
+    "ownershipRate": 36.4,
+    "socialRentRate": 8,
+    "privateRentRate": 55.6
+   },
+   "Other": {
+    "ownershipRate": 29.1,
+    "socialRentRate": 9.1,
+    "privateRentRate": 61.8
+   }
+  },
+  "W06000004": {
+   "White British": {
+    "ownershipRate": 66.9,
+    "socialRentRate": 13.4,
+    "privateRentRate": 19.6
+   },
+   "Mixed": {
+    "ownershipRate": 44.3,
+    "socialRentRate": 17.4,
+    "privateRentRate": 38.3
+   },
+   "White Other": {
+    "ownershipRate": 56.8,
+    "socialRentRate": 8.5,
+    "privateRentRate": 34.6
+   },
+   "Other": {
+    "ownershipRate": 37.3,
+    "socialRentRate": 9.2,
+    "privateRentRate": 53.5
+   }
+  },
+  "E07000119": {
+   "White British": {
+    "ownershipRate": 73.4,
+    "socialRentRate": 8.1,
+    "privateRentRate": 18.5
+   },
+   "Mixed": {
+    "ownershipRate": 53,
+    "socialRentRate": 17,
+    "privateRentRate": 30
+   },
+   "White Other": {
+    "ownershipRate": 50.9,
+    "socialRentRate": 11.5,
+    "privateRentRate": 37.7
+   },
+   "Other": {
+    "ownershipRate": 40.6,
+    "socialRentRate": 11.9,
+    "privateRentRate": 47.5
+   }
+  },
+  "E07000175": {
+   "White British": {
+    "ownershipRate": 71.5,
+    "socialRentRate": 13.8,
+    "privateRentRate": 14.8
+   },
+   "Mixed": {
+    "ownershipRate": 58.7,
+    "socialRentRate": 16.6,
+    "privateRentRate": 24.7
+   },
+   "White Other": {
+    "ownershipRate": 40.9,
+    "socialRentRate": 16.8,
+    "privateRentRate": 42.3
+   },
+   "Other": {
+    "ownershipRate": 44.2,
+    "socialRentRate": 7.9,
+    "privateRentRate": 47.9
+   }
+  },
+  "E09000021": {
+   "White British": {
+    "ownershipRate": 66.1,
+    "socialRentRate": 11.7,
+    "privateRentRate": 22.2
+   },
+   "Mixed": {
+    "ownershipRate": 49.9,
+    "socialRentRate": 14.9,
+    "privateRentRate": 35.2
+   },
+   "White Other": {
+    "ownershipRate": 46.4,
+    "socialRentRate": 6.3,
+    "privateRentRate": 47.3
+   },
+   "Other": {
+    "ownershipRate": 44,
+    "socialRentRate": 13.8,
+    "privateRentRate": 42.2
+   }
+  },
+  "E09000032": {
+   "White British": {
+    "ownershipRate": 48.1,
+    "socialRentRate": 21.8,
+    "privateRentRate": 30.1
+   },
+   "Mixed": {
+    "ownershipRate": 32.5,
+    "socialRentRate": 27.6,
+    "privateRentRate": 39.9
+   },
+   "White Other": {
+    "ownershipRate": 36.3,
+    "socialRentRate": 8.3,
+    "privateRentRate": 55.4
+   },
+   "Other": {
+    "ownershipRate": 29.1,
+    "socialRentRate": 23.7,
+    "privateRentRate": 47.3
+   }
+  },
+  "E07000094": {
+   "White British": {
+    "ownershipRate": 68.1,
+    "socialRentRate": 15.6,
+    "privateRentRate": 16.3
+   },
+   "Mixed": {
+    "ownershipRate": 56.6,
+    "socialRentRate": 13.4,
+    "privateRentRate": 30
+   },
+   "White Other": {
+    "ownershipRate": 50.9,
+    "socialRentRate": 11.9,
+    "privateRentRate": 37.2
+   },
+   "Other": {
+    "ownershipRate": 42.9,
+    "socialRentRate": 16.4,
+    "privateRentRate": 40.7
+   }
+  },
+  "E07000108": {
+   "White British": {
+    "ownershipRate": 67.9,
+    "socialRentRate": 14.1,
+    "privateRentRate": 18
+   },
+   "Mixed": {
+    "ownershipRate": 53.5,
+    "socialRentRate": 14.2,
+    "privateRentRate": 32.4
+   },
+   "White Other": {
+    "ownershipRate": 54.3,
+    "socialRentRate": 10.1,
+    "privateRentRate": 35.6
+   },
+   "Other": {
+    "ownershipRate": 42.1,
+    "socialRentRate": 11.5,
+    "privateRentRate": 46.3
+   }
+  },
+  "E07000073": {
+   "White British": {
+    "ownershipRate": 56.4,
+    "socialRentRate": 31.1,
+    "privateRentRate": 12.6
+   },
+   "Mixed": {
+    "ownershipRate": 47.2,
+    "socialRentRate": 30.7,
+    "privateRentRate": 22.2
+   },
+   "White Other": {
+    "ownershipRate": 44.9,
+    "socialRentRate": 14.4,
+    "privateRentRate": 40.7
+   },
+   "Other": {
+    "ownershipRate": 51.6,
+    "socialRentRate": 18.9,
+    "privateRentRate": 29.5
+   }
+  },
+  "E07000132": {
+   "White British": {
+    "ownershipRate": 76.4,
+    "socialRentRate": 10.2,
+    "privateRentRate": 13.4
+   },
+   "Mixed": {
+    "ownershipRate": 58.5,
+    "socialRentRate": 17.1,
+    "privateRentRate": 24.4
+   },
+   "White Other": {
+    "ownershipRate": 50.6,
+    "socialRentRate": 8.9,
+    "privateRentRate": 40.6
+   },
+   "Other": {
+    "ownershipRate": 61.7,
+    "socialRentRate": 11.3,
+    "privateRentRate": 27
+   }
+  },
+  "W06000012": {
+   "White British": {
+    "ownershipRate": 67.1,
+    "socialRentRate": 19.3,
+    "privateRentRate": 13.7
+   },
+   "Mixed": {
+    "ownershipRate": 44,
+    "socialRentRate": 27.5,
+    "privateRentRate": 28.6
+   },
+   "White Other": {
+    "ownershipRate": 55.4,
+    "socialRentRate": 15.1,
+    "privateRentRate": 29.5
+   },
+   "Other": {
+    "ownershipRate": 46.9,
+    "socialRentRate": 19.6,
+    "privateRentRate": 33.6
+   }
+  },
+  "E07000173": {
+   "White British": {
+    "ownershipRate": 75.3,
+    "socialRentRate": 9.7,
+    "privateRentRate": 15
+   },
+   "Mixed": {
+    "ownershipRate": 51.7,
+    "socialRentRate": 16.6,
+    "privateRentRate": 31.7
+   },
+   "White Other": {
+    "ownershipRate": 65.2,
+    "socialRentRate": 6.3,
+    "privateRentRate": 28.4
+   },
+   "Other": {
+    "ownershipRate": 58.7,
+    "socialRentRate": 9,
+    "privateRentRate": 32.3
+   }
+  },
+  "E07000113": {
+   "White British": {
+    "ownershipRate": 69.5,
+    "socialRentRate": 13.5,
+    "privateRentRate": 17.1
+   },
+   "Mixed": {
+    "ownershipRate": 58.6,
+    "socialRentRate": 12.6,
+    "privateRentRate": 28.8
+   },
+   "White Other": {
+    "ownershipRate": 50.2,
+    "socialRentRate": 10.5,
+    "privateRentRate": 39.4
+   },
+   "Other": {
+    "ownershipRate": 46.3,
+    "socialRentRate": 11.3,
+    "privateRentRate": 42.4
+   }
+  },
+  "W06000005": {
+   "White British": {
+    "ownershipRate": 73.4,
+    "socialRentRate": 14.7,
+    "privateRentRate": 11.9
+   },
+   "Mixed": {
+    "ownershipRate": 60.4,
+    "socialRentRate": 14.9,
+    "privateRentRate": 24.7
+   },
+   "White Other": {
+    "ownershipRate": 48.3,
+    "socialRentRate": 10,
+    "privateRentRate": 41.7
+   },
+   "Other": {
+    "ownershipRate": 46.4,
+    "socialRentRate": 10.4,
+    "privateRentRate": 43.1
+   }
+  },
+  "E07000077": {
+   "White British": {
+    "ownershipRate": 73.6,
+    "socialRentRate": 13,
+    "privateRentRate": 13.4
+   },
+   "Mixed": {
+    "ownershipRate": 64.5,
+    "socialRentRate": 13.5,
+    "privateRentRate": 22.1
+   },
+   "White Other": {
+    "ownershipRate": 55.2,
+    "socialRentRate": 12.5,
+    "privateRentRate": 32.3
+   },
+   "Other": {
+    "ownershipRate": 57.3,
+    "socialRentRate": 19.3,
+    "privateRentRate": 23.4
+   }
+  },
+  "E07000062": {
+   "White British": {
+    "ownershipRate": 58.6,
+    "socialRentRate": 14.8,
+    "privateRentRate": 26.6
+   },
+   "Mixed": {
+    "ownershipRate": 47.9,
+    "socialRentRate": 13.8,
+    "privateRentRate": 38.3
+   },
+   "White Other": {
+    "ownershipRate": 44,
+    "socialRentRate": 8.3,
+    "privateRentRate": 47.8
+   },
+   "Other": {
+    "ownershipRate": 38.2,
+    "socialRentRate": 11.9,
+    "privateRentRate": 49.9
+   }
+  },
+  "W06000010": {
+   "White British": {
+    "ownershipRate": 71.6,
+    "socialRentRate": 14.3,
+    "privateRentRate": 14.1
+   },
+   "Mixed": {
+    "ownershipRate": 50.6,
+    "socialRentRate": 20.4,
+    "privateRentRate": 29
+   },
+   "White Other": {
+    "ownershipRate": 46.4,
+    "socialRentRate": 14.4,
+    "privateRentRate": 39.2
+   },
+   "Other": {
+    "ownershipRate": 46.6,
+    "socialRentRate": 13.1,
+    "privateRentRate": 40.3
+   }
+  },
+  "E06000027": {
+   "White British": {
+    "ownershipRate": 66,
+    "socialRentRate": 8.3,
+    "privateRentRate": 25.7
+   },
+   "Mixed": {
+    "ownershipRate": 46.8,
+    "socialRentRate": 13.8,
+    "privateRentRate": 39.4
+   },
+   "White Other": {
+    "ownershipRate": 47.8,
+    "socialRentRate": 6.2,
+    "privateRentRate": 46
+   },
+   "Other": {
+    "ownershipRate": 45.4,
+    "socialRentRate": 8.4,
+    "privateRentRate": 46.2
+   }
+  },
+  "E07000038": {
+   "White British": {
+    "ownershipRate": 71.6,
+    "socialRentRate": 18.5,
+    "privateRentRate": 9.9
+   },
+   "Mixed": {
+    "ownershipRate": 57,
+    "socialRentRate": 27.8,
+    "privateRentRate": 15.2
+   },
+   "White Other": {
+    "ownershipRate": 50.3,
+    "socialRentRate": 24.1,
+    "privateRentRate": 25.5
+   },
+   "Other": {
+    "ownershipRate": 63,
+    "socialRentRate": 17.3,
+    "privateRentRate": 19.8
+   }
+  },
+  "E06000011": {
+   "White British": {
+    "ownershipRate": 74.3,
+    "socialRentRate": 9.4,
+    "privateRentRate": 16.3
+   },
+   "Mixed": {
+    "ownershipRate": 61.2,
+    "socialRentRate": 12.2,
+    "privateRentRate": 26.6
+   },
+   "White Other": {
+    "ownershipRate": 49.8,
+    "socialRentRate": 8.5,
+    "privateRentRate": 41.7
+   },
+   "Other": {
+    "ownershipRate": 49.9,
+    "socialRentRate": 11.1,
+    "privateRentRate": 39
+   }
+  },
+  "E07000240": {
+   "White British": {
+    "ownershipRate": 74.3,
+    "socialRentRate": 12.4,
+    "privateRentRate": 13.2
+   },
+   "Mixed": {
+    "ownershipRate": 55.3,
+    "socialRentRate": 18.3,
+    "privateRentRate": 26.4
+   },
+   "White Other": {
+    "ownershipRate": 54.7,
+    "socialRentRate": 7.9,
+    "privateRentRate": 37.4
+   },
+   "Other": {
+    "ownershipRate": 51,
+    "socialRentRate": 19.5,
+    "privateRentRate": 29.5
+   }
+  },
+  "E07000218": {
+   "White British": {
+    "ownershipRate": 72.1,
+    "socialRentRate": 13.8,
+    "privateRentRate": 14.1
+   },
+   "Mixed": {
+    "ownershipRate": 55.3,
+    "socialRentRate": 20,
+    "privateRentRate": 24.7
+   },
+   "White Other": {
+    "ownershipRate": 54.1,
+    "socialRentRate": 7.6,
+    "privateRentRate": 38.3
+   },
+   "Other": {
+    "ownershipRate": 54.5,
+    "socialRentRate": 6.5,
+    "privateRentRate": 39
+   }
+  },
+  "W06000002": {
+   "White British": {
+    "ownershipRate": 66.5,
+    "socialRentRate": 16.9,
+    "privateRentRate": 16.6
+   },
+   "Mixed": {
+    "ownershipRate": 48,
+    "socialRentRate": 19.7,
+    "privateRentRate": 32.4
+   },
+   "White Other": {
+    "ownershipRate": 48.7,
+    "socialRentRate": 13.3,
+    "privateRentRate": 37.9
+   },
+   "Other": {
+    "ownershipRate": 32.8,
+    "socialRentRate": 6.2,
+    "privateRentRate": 61
+   }
+  },
+  "E09000019": {
+   "White British": {
+    "ownershipRate": 30.9,
+    "socialRentRate": 44.9,
+    "privateRentRate": 24.2
+   },
+   "Mixed": {
+    "ownershipRate": 21.1,
+    "socialRentRate": 43.8,
+    "privateRentRate": 35.1
+   },
+   "White Other": {
+    "ownershipRate": 26.2,
+    "socialRentRate": 23.2,
+    "privateRentRate": 50.6
+   },
+   "Other": {
+    "ownershipRate": 16.4,
+    "socialRentRate": 55.6,
+    "privateRentRate": 28
+   }
+  },
+  "E07000098": {
+   "White British": {
+    "ownershipRate": 67.9,
+    "socialRentRate": 18.9,
+    "privateRentRate": 13.3
+   },
+   "Mixed": {
+    "ownershipRate": 49.8,
+    "socialRentRate": 22.4,
+    "privateRentRate": 27.8
+   },
+   "White Other": {
+    "ownershipRate": 52.7,
+    "socialRentRate": 9.6,
+    "privateRentRate": 37.7
+   },
+   "Other": {
+    "ownershipRate": 66,
+    "socialRentRate": 10.2,
+    "privateRentRate": 23.8
+   }
+  },
+  "E07000239": {
+   "White British": {
+    "ownershipRate": 70.7,
+    "socialRentRate": 14,
+    "privateRentRate": 15.3
+   },
+   "Mixed": {
+    "ownershipRate": 53.5,
+    "socialRentRate": 21,
+    "privateRentRate": 25.5
+   },
+   "White Other": {
+    "ownershipRate": 48,
+    "socialRentRate": 16.9,
+    "privateRentRate": 35.1
+   },
+   "Other": {
+    "ownershipRate": 48.6,
+    "socialRentRate": 19,
+    "privateRentRate": 32.4
+   }
+  },
+  "W06000019": {
+   "White British": {
+    "ownershipRate": 60.8,
+    "socialRentRate": 23.7,
+    "privateRentRate": 15.4
+   },
+   "Mixed": {
+    "ownershipRate": 34.1,
+    "socialRentRate": 36.5,
+    "privateRentRate": 29.4
+   },
+   "White Other": {
+    "ownershipRate": 38.3,
+    "socialRentRate": 19.6,
+    "privateRentRate": 42
+   },
+   "Other": {
+    "ownershipRate": 40.7,
+    "socialRentRate": 18.6,
+    "privateRentRate": 40.7
+   }
+  },
+  "E07000110": {
+   "White British": {
+    "ownershipRate": 71.7,
+    "socialRentRate": 13.4,
+    "privateRentRate": 14.8
+   },
+   "Mixed": {
+    "ownershipRate": 58.3,
+    "socialRentRate": 15.6,
+    "privateRentRate": 26.1
+   },
+   "White Other": {
+    "ownershipRate": 43.1,
+    "socialRentRate": 12.1,
+    "privateRentRate": 44.8
+   },
+   "Other": {
+    "ownershipRate": 49.2,
+    "socialRentRate": 15.3,
+    "privateRentRate": 35.5
+   }
+  },
+  "W06000013": {
+   "White British": {
+    "ownershipRate": 71.2,
+    "socialRentRate": 13.8,
+    "privateRentRate": 15
+   },
+   "Mixed": {
+    "ownershipRate": 55.6,
+    "socialRentRate": 22.6,
+    "privateRentRate": 21.8
+   },
+   "White Other": {
+    "ownershipRate": 55.1,
+    "socialRentRate": 15.8,
+    "privateRentRate": 29.1
+   },
+   "Other": {
+    "ownershipRate": 56.8,
+    "socialRentRate": 16,
+    "privateRentRate": 27.2
+   }
+  },
+  "E07000142": {
+   "White British": {
+    "ownershipRate": 71.7,
+    "socialRentRate": 10.8,
+    "privateRentRate": 17.5
+   },
+   "Mixed": {
+    "ownershipRate": 56.5,
+    "socialRentRate": 13.5,
+    "privateRentRate": 30
+   },
+   "White Other": {
+    "ownershipRate": 56.6,
+    "socialRentRate": 12.4,
+    "privateRentRate": 31
+   },
+   "Other": {
+    "ownershipRate": 53.7,
+    "socialRentRate": 9.9,
+    "privateRentRate": 36.4
+   }
+  },
+  "E07000045": {
+   "White British": {
+    "ownershipRate": 73,
+    "socialRentRate": 9.6,
+    "privateRentRate": 17.4
+   },
+   "Mixed": {
+    "ownershipRate": 61.3,
+    "socialRentRate": 12.2,
+    "privateRentRate": 26.4
+   },
+   "White Other": {
+    "ownershipRate": 60.6,
+    "socialRentRate": 7.3,
+    "privateRentRate": 32.1
+   },
+   "Other": {
+    "ownershipRate": 56.8,
+    "socialRentRate": 6.8,
+    "privateRentRate": 36.5
+   }
+  },
+  "E07000244": {
+   "White British": {
+    "ownershipRate": 69.9,
+    "socialRentRate": 13.2,
+    "privateRentRate": 16.9
+   },
+   "Mixed": {
+    "ownershipRate": 53.3,
+    "socialRentRate": 17,
+    "privateRentRate": 29.7
+   },
+   "White Other": {
+    "ownershipRate": 54.8,
+    "socialRentRate": 8.9,
+    "privateRentRate": 36.3
+   },
+   "Other": {
+    "ownershipRate": 48.4,
+    "socialRentRate": 9.7,
+    "privateRentRate": 41.9
+   }
+  },
+  "E07000061": {
+   "White British": {
+    "ownershipRate": 62.8,
+    "socialRentRate": 13.6,
+    "privateRentRate": 23.7
+   },
+   "Mixed": {
+    "ownershipRate": 42.2,
+    "socialRentRate": 13.6,
+    "privateRentRate": 44.2
+   },
+   "White Other": {
+    "ownershipRate": 42.1,
+    "socialRentRate": 7.3,
+    "privateRentRate": 50.6
+   },
+   "Other": {
+    "ownershipRate": 37.8,
+    "socialRentRate": 13,
+    "privateRentRate": 49.2
+   }
+  },
+  "E07000176": {
+   "White British": {
+    "ownershipRate": 77.7,
+    "socialRentRate": 8.5,
+    "privateRentRate": 13.8
+   },
+   "Mixed": {
+    "ownershipRate": 52.7,
+    "socialRentRate": 19.5,
+    "privateRentRate": 27.8
+   },
+   "White Other": {
+    "ownershipRate": 63,
+    "socialRentRate": 6.3,
+    "privateRentRate": 30.7
+   },
+   "Other": {
+    "ownershipRate": 67.4,
+    "socialRentRate": 7.3,
+    "privateRentRate": 25.3
+   }
+  },
+  "E06000037": {
+   "White British": {
+    "ownershipRate": 70.5,
+    "socialRentRate": 14.3,
+    "privateRentRate": 15.1
+   },
+   "Mixed": {
+    "ownershipRate": 54.8,
+    "socialRentRate": 15.6,
+    "privateRentRate": 29.6
+   },
+   "White Other": {
+    "ownershipRate": 49,
+    "socialRentRate": 8.4,
+    "privateRentRate": 42.5
+   },
+   "Other": {
+    "ownershipRate": 51.8,
+    "socialRentRate": 11.3,
+    "privateRentRate": 36.9
+   }
+  },
+  "E07000135": {
+   "White British": {
+    "ownershipRate": 77.4,
+    "socialRentRate": 8,
+    "privateRentRate": 14.6
+   },
+   "Mixed": {
+    "ownershipRate": 45.8,
+    "socialRentRate": 19.2,
+    "privateRentRate": 35.1
+   },
+   "White Other": {
+    "ownershipRate": 54.1,
+    "socialRentRate": 5.9,
+    "privateRentRate": 40
+   },
+   "Other": {
+    "ownershipRate": 71,
+    "socialRentRate": 3.3,
+    "privateRentRate": 25.7
+   }
+  },
+  "E07000129": {
+   "White British": {
+    "ownershipRate": 80.2,
+    "socialRentRate": 8.3,
+    "privateRentRate": 11.6
+   },
+   "Mixed": {
+    "ownershipRate": 64,
+    "socialRentRate": 13.8,
+    "privateRentRate": 22.3
+   },
+   "White Other": {
+    "ownershipRate": 56.3,
+    "socialRentRate": 5.6,
+    "privateRentRate": 38.2
+   },
+   "Other": {
+    "ownershipRate": 73.1,
+    "socialRentRate": 4.3,
+    "privateRentRate": 22.6
+   }
+  },
+  "W06000024": {
+   "White British": {
+    "ownershipRate": 64.2,
+    "socialRentRate": 21.4,
+    "privateRentRate": 14.4
+   },
+   "Mixed": {
+    "ownershipRate": 48.9,
+    "socialRentRate": 28.1,
+    "privateRentRate": 23
+   },
+   "White Other": {
+    "ownershipRate": 25,
+    "socialRentRate": 32.6,
+    "privateRentRate": 42.4
+   },
+   "Other": {
+    "ownershipRate": 30.3,
+    "socialRentRate": 14.6,
+    "privateRentRate": 55.1
+   }
+  },
+  "E09000033": {
+   "White British": {
+    "ownershipRate": 34,
+    "socialRentRate": 31.5,
+    "privateRentRate": 34.5
+   },
+   "Mixed": {
+    "ownershipRate": 18.8,
+    "socialRentRate": 34.5,
+    "privateRentRate": 46.7
+   },
+   "White Other": {
+    "ownershipRate": 23.9,
+    "socialRentRate": 15.6,
+    "privateRentRate": 60.5
+   },
+   "Other": {
+    "ownershipRate": 15.6,
+    "socialRentRate": 41.7,
+    "privateRentRate": 42.8
+   }
+  },
+  "E07000192": {
+   "White British": {
+    "ownershipRate": 68.3,
+    "socialRentRate": 16.2,
+    "privateRentRate": 15.4
+   },
+   "Mixed": {
+    "ownershipRate": 44.2,
+    "socialRentRate": 27.9,
+    "privateRentRate": 27.9
+   },
+   "White Other": {
+    "ownershipRate": 50.7,
+    "socialRentRate": 9.6,
+    "privateRentRate": 39.7
+   },
+   "Other": {
+    "ownershipRate": 66.7,
+    "socialRentRate": 10.8,
+    "privateRentRate": 22.5
+   }
+  },
+  "E07000112": {
+   "White British": {
+    "ownershipRate": 67.6,
+    "socialRentRate": 11.1,
+    "privateRentRate": 21.4
+   },
+   "Mixed": {
+    "ownershipRate": 51.6,
+    "socialRentRate": 13.3,
+    "privateRentRate": 35.1
+   },
+   "White Other": {
+    "ownershipRate": 54.3,
+    "socialRentRate": 6.3,
+    "privateRentRate": 39.4
+   },
+   "Other": {
+    "ownershipRate": 43.7,
+    "socialRentRate": 11.9,
+    "privateRentRate": 44.4
+   }
+  },
+  "E07000124": {
+   "White British": {
+    "ownershipRate": 77.5,
+    "socialRentRate": 8,
+    "privateRentRate": 14.5
+   },
+   "Mixed": {
+    "ownershipRate": 64.9,
+    "socialRentRate": 9.7,
+    "privateRentRate": 25.3
+   },
+   "White Other": {
+    "ownershipRate": 60.5,
+    "socialRentRate": 8.9,
+    "privateRentRate": 30.6
+   },
+   "Other": {
+    "ownershipRate": 62.5,
+    "socialRentRate": 7.8,
+    "privateRentRate": 29.7
+   }
+  },
+  "E07000197": {
+   "White British": {
+    "ownershipRate": 71.9,
+    "socialRentRate": 13.5,
+    "privateRentRate": 14.6
+   },
+   "Mixed": {
+    "ownershipRate": 48.2,
+    "socialRentRate": 27.5,
+    "privateRentRate": 24.3
+   },
+   "White Other": {
+    "ownershipRate": 49.8,
+    "socialRentRate": 12.8,
+    "privateRentRate": 37.4
+   },
+   "Other": {
+    "ownershipRate": 53.7,
+    "socialRentRate": 10.9,
+    "privateRentRate": 35.5
+   }
+  },
+  "E07000087": {
+   "White British": {
+    "ownershipRate": 79.9,
+    "socialRentRate": 8.1,
+    "privateRentRate": 11.9
+   },
+   "Mixed": {
+    "ownershipRate": 64.5,
+    "socialRentRate": 13.7,
+    "privateRentRate": 21.8
+   },
+   "White Other": {
+    "ownershipRate": 60.8,
+    "socialRentRate": 6.8,
+    "privateRentRate": 32.4
+   },
+   "Other": {
+    "ownershipRate": 58.8,
+    "socialRentRate": 15,
+    "privateRentRate": 26.3
+   }
+  },
+  "E07000198": {
+   "White British": {
+    "ownershipRate": 79,
+    "socialRentRate": 8.6,
+    "privateRentRate": 12.4
+   },
+   "Mixed": {
+    "ownershipRate": 61.3,
+    "socialRentRate": 16,
+    "privateRentRate": 22.7
+   },
+   "White Other": {
+    "ownershipRate": 61.2,
+    "socialRentRate": 11.8,
+    "privateRentRate": 27
+   },
+   "Other": {
+    "ownershipRate": 62.8,
+    "socialRentRate": 4.7,
+    "privateRentRate": 32.6
+   }
+  },
+  "E09000029": {
+   "White British": {
+    "ownershipRate": 67.9,
+    "socialRentRate": 15,
+    "privateRentRate": 17.1
+   },
+   "Mixed": {
+    "ownershipRate": 54.5,
+    "socialRentRate": 18.6,
+    "privateRentRate": 26.9
+   },
+   "White Other": {
+    "ownershipRate": 53.6,
+    "socialRentRate": 7.8,
+    "privateRentRate": 38.6
+   },
+   "Other": {
+    "ownershipRate": 55,
+    "socialRentRate": 13,
+    "privateRentRate": 32
+   }
+  },
+  "W06000001": {
+   "White British": {
+    "ownershipRate": 68.9,
+    "socialRentRate": 15.7,
+    "privateRentRate": 15.4
+   },
+   "Mixed": {
+    "ownershipRate": 44.8,
+    "socialRentRate": 18.6,
+    "privateRentRate": 36.6
+   },
+   "White Other": {
+    "ownershipRate": 58.7,
+    "socialRentRate": 12,
+    "privateRentRate": 29.3
+   },
+   "Other": {
+    "ownershipRate": 53.2,
+    "socialRentRate": 11.3,
+    "privateRentRate": 35.5
+   }
+  },
+  "E06000051": {
+   "White British": {
+    "ownershipRate": 70.4,
+    "socialRentRate": 13,
+    "privateRentRate": 16.7
+   },
+   "Mixed": {
+    "ownershipRate": 52.1,
+    "socialRentRate": 22,
+    "privateRentRate": 26
+   },
+   "White Other": {
+    "ownershipRate": 47.5,
+    "socialRentRate": 12.5,
+    "privateRentRate": 40.1
+   },
+   "Other": {
+    "ownershipRate": 43.8,
+    "socialRentRate": 12.2,
+    "privateRentRate": 44
+   }
+  },
+  "E07000069": {
+   "White British": {
+    "ownershipRate": 80.9,
+    "socialRentRate": 5.5,
+    "privateRentRate": 13.6
+   },
+   "Mixed": {
+    "ownershipRate": 68.6,
+    "socialRentRate": 6.3,
+    "privateRentRate": 25.2
+   },
+   "White Other": {
+    "ownershipRate": 70.3,
+    "socialRentRate": 3.1,
+    "privateRentRate": 26.5
+   },
+   "Other": {
+    "ownershipRate": 59,
+    "socialRentRate": 5,
+    "privateRentRate": 36
+   }
+  },
+  "E07000207": {
+   "White British": {
+    "ownershipRate": 74.8,
+    "socialRentRate": 10.7,
+    "privateRentRate": 14.4
+   },
+   "Mixed": {
+    "ownershipRate": 63.6,
+    "socialRentRate": 8.4,
+    "privateRentRate": 27.9
+   },
+   "White Other": {
+    "ownershipRate": 59.8,
+    "socialRentRate": 5.6,
+    "privateRentRate": 34.6
+   },
+   "Other": {
+    "ownershipRate": 54.6,
+    "socialRentRate": 13.1,
+    "privateRentRate": 32.4
+   }
+  },
+  "E07000143": {
+   "White British": {
+    "ownershipRate": 70.7,
+    "socialRentRate": 13.9,
+    "privateRentRate": 15.5
+   },
+   "Mixed": {
+    "ownershipRate": 43.2,
+    "socialRentRate": 24.2,
+    "privateRentRate": 32.7
+   },
+   "White Other": {
+    "ownershipRate": 34.2,
+    "socialRentRate": 15.7,
+    "privateRentRate": 50.1
+   },
+   "Other": {
+    "ownershipRate": 30.7,
+    "socialRentRate": 17.4,
+    "privateRentRate": 51.9
+   }
+  },
+  "E07000068": {
+   "White British": {
+    "ownershipRate": 74.1,
+    "socialRentRate": 11.6,
+    "privateRentRate": 14.3
+   },
+   "Mixed": {
+    "ownershipRate": 56.9,
+    "socialRentRate": 15.2,
+    "privateRentRate": 27.9
+   },
+   "White Other": {
+    "ownershipRate": 55.2,
+    "socialRentRate": 6.7,
+    "privateRentRate": 38
+   },
+   "Other": {
+    "ownershipRate": 62.9,
+    "socialRentRate": 8.9,
+    "privateRentRate": 28.3
+   }
+  },
+  "E07000203": {
+   "White British": {
+    "ownershipRate": 75.5,
+    "socialRentRate": 11.3,
+    "privateRentRate": 13.3
+   },
+   "Mixed": {
+    "ownershipRate": 61.3,
+    "socialRentRate": 15.6,
+    "privateRentRate": 23.2
+   },
+   "White Other": {
+    "ownershipRate": 59.2,
+    "socialRentRate": 11.6,
+    "privateRentRate": 29.2
+   },
+   "Other": {
+    "ownershipRate": 57.8,
+    "socialRentRate": 8.9,
+    "privateRentRate": 33.3
+   }
+  },
+  "E07000179": {
+   "White British": {
+    "ownershipRate": 73.8,
+    "socialRentRate": 12.3,
+    "privateRentRate": 13.9
+   },
+   "Mixed": {
+    "ownershipRate": 54.5,
+    "socialRentRate": 14.7,
+    "privateRentRate": 30.7
+   },
+   "White Other": {
+    "ownershipRate": 54.2,
+    "socialRentRate": 7.6,
+    "privateRentRate": 38.2
+   },
+   "Other": {
+    "ownershipRate": 55.1,
+    "socialRentRate": 10.1,
+    "privateRentRate": 34.8
+   }
+  },
+  "E07000088": {
+   "White British": {
+    "ownershipRate": 65.4,
+    "socialRentRate": 16.5,
+    "privateRentRate": 18.1
+   },
+   "Mixed": {
+    "ownershipRate": 49.8,
+    "socialRentRate": 19.5,
+    "privateRentRate": 30.7
+   },
+   "White Other": {
+    "ownershipRate": 53.6,
+    "socialRentRate": 10,
+    "privateRentRate": 36.4
+   },
+   "Other": {
+    "ownershipRate": 31,
+    "socialRentRate": 12.7,
+    "privateRentRate": 56.3
+   }
+  },
+  "E07000084": {
+   "White British": {
+    "ownershipRate": 68.2,
+    "socialRentRate": 18.3,
+    "privateRentRate": 13.4
+   },
+   "Mixed": {
+    "ownershipRate": 49.2,
+    "socialRentRate": 26,
+    "privateRentRate": 24.8
+   },
+   "White Other": {
+    "ownershipRate": 49.7,
+    "socialRentRate": 11.3,
+    "privateRentRate": 39
+   },
+   "Other": {
+    "ownershipRate": 57.5,
+    "socialRentRate": 10.6,
+    "privateRentRate": 31.9
+   }
+  },
+  "W06000003": {
+   "White British": {
+    "ownershipRate": 69.5,
+    "socialRentRate": 12,
+    "privateRentRate": 18.5
+   },
+   "Mixed": {
+    "ownershipRate": 50.3,
+    "socialRentRate": 18.6,
+    "privateRentRate": 31.1
+   },
+   "White Other": {
+    "ownershipRate": 56.8,
+    "socialRentRate": 10.2,
+    "privateRentRate": 33
+   },
+   "Other": {
+    "ownershipRate": 51.3,
+    "socialRentRate": 8.2,
+    "privateRentRate": 40.5
+   }
+  },
+  "E07000041": {
+   "White British": {
+    "ownershipRate": 60.7,
+    "socialRentRate": 17.3,
+    "privateRentRate": 22.1
+   },
+   "Mixed": {
+    "ownershipRate": 38.6,
+    "socialRentRate": 16.4,
+    "privateRentRate": 45
+   },
+   "White Other": {
+    "ownershipRate": 38.8,
+    "socialRentRate": 9.1,
+    "privateRentRate": 52
+   },
+   "Other": {
+    "ownershipRate": 28.4,
+    "socialRentRate": 12.2,
+    "privateRentRate": 59.4
+   }
+  },
+  "E06000019": {
+   "White British": {
+    "ownershipRate": 69.2,
+    "socialRentRate": 13.6,
+    "privateRentRate": 17.2
+   },
+   "Mixed": {
+    "ownershipRate": 49,
+    "socialRentRate": 21.7,
+    "privateRentRate": 29.3
+   },
+   "White Other": {
+    "ownershipRate": 39.6,
+    "socialRentRate": 14.2,
+    "privateRentRate": 46.2
+   },
+   "Other": {
+    "ownershipRate": 40.1,
+    "socialRentRate": 12.9,
+    "privateRentRate": 47.1
+   }
+  },
+  "E07000215": {
+   "White British": {
+    "ownershipRate": 76.4,
+    "socialRentRate": 11.2,
+    "privateRentRate": 12.3
+   },
+   "Mixed": {
+    "ownershipRate": 64.1,
+    "socialRentRate": 12.2,
+    "privateRentRate": 23.7
+   },
+   "White Other": {
+    "ownershipRate": 68.4,
+    "socialRentRate": 8.1,
+    "privateRentRate": 23.5
+   },
+   "Other": {
+    "ownershipRate": 66.3,
+    "socialRentRate": 10.7,
+    "privateRentRate": 23
+   }
+  },
+  "E06000052": {
+   "White British": {
+    "ownershipRate": 68.2,
+    "socialRentRate": 12.8,
+    "privateRentRate": 19
+   },
+   "Mixed": {
+    "ownershipRate": 50.7,
+    "socialRentRate": 17.5,
+    "privateRentRate": 31.8
+   },
+   "White Other": {
+    "ownershipRate": 48.4,
+    "socialRentRate": 11.8,
+    "privateRentRate": 39.8
+   },
+   "Other": {
+    "ownershipRate": 63.1,
+    "socialRentRate": 12.8,
+    "privateRentRate": 24.2
+   }
+  },
+  "E07000245": {
+   "White British": {
+    "ownershipRate": 65.9,
+    "socialRentRate": 16.7,
+    "privateRentRate": 17.4
+   },
+   "Mixed": {
+    "ownershipRate": 29.9,
+    "socialRentRate": 17,
+    "privateRentRate": 53.2
+   },
+   "White Other": {
+    "ownershipRate": 29.8,
+    "socialRentRate": 11.4,
+    "privateRentRate": 58.8
+   },
+   "Other": {
+    "ownershipRate": 21.8,
+    "socialRentRate": 13,
+    "privateRentRate": 65.3
+   }
+  },
+  "E07000090": {
+   "White British": {
+    "ownershipRate": 69.2,
+    "socialRentRate": 18.9,
+    "privateRentRate": 11.9
+   },
+   "Mixed": {
+    "ownershipRate": 58.2,
+    "socialRentRate": 19.8,
+    "privateRentRate": 22
+   },
+   "White Other": {
+    "ownershipRate": 59.9,
+    "socialRentRate": 9.3,
+    "privateRentRate": 30.8
+   },
+   "Other": {
+    "ownershipRate": 52.3,
+    "socialRentRate": 21,
+    "privateRentRate": 26.7
+   }
+  },
+  "E07000011": {
+   "White British": {
+    "ownershipRate": 72.6,
+    "socialRentRate": 12.9,
+    "privateRentRate": 14.5
+   },
+   "Mixed": {
+    "ownershipRate": 52.8,
+    "socialRentRate": 18.9,
+    "privateRentRate": 28.3
+   },
+   "White Other": {
+    "ownershipRate": 45.5,
+    "socialRentRate": 11.6,
+    "privateRentRate": 42.9
+   },
+   "Other": {
+    "ownershipRate": 46.9,
+    "socialRentRate": 10.9,
+    "privateRentRate": 42.2
+   }
+  },
+  "E07000039": {
+   "White British": {
+    "ownershipRate": 75.9,
+    "socialRentRate": 9.9,
+    "privateRentRate": 14.2
+   },
+   "Mixed": {
+    "ownershipRate": 57.3,
+    "socialRentRate": 18.2,
+    "privateRentRate": 24.5
+   },
+   "White Other": {
+    "ownershipRate": 60.8,
+    "socialRentRate": 6.8,
+    "privateRentRate": 32.4
+   },
+   "Other": {
+    "ownershipRate": 82.2,
+    "socialRentRate": 3,
+    "privateRentRate": 14.8
+   }
+  },
+  "W06000014": {
+   "White British": {
+    "ownershipRate": 72.6,
+    "socialRentRate": 12.2,
+    "privateRentRate": 15.2
+   },
+   "Mixed": {
+    "ownershipRate": 53.6,
+    "socialRentRate": 23,
+    "privateRentRate": 23.5
+   },
+   "White Other": {
+    "ownershipRate": 67.5,
+    "socialRentRate": 7.1,
+    "privateRentRate": 25.4
+   },
+   "Other": {
+    "ownershipRate": 54,
+    "socialRentRate": 7.7,
+    "privateRentRate": 38.3
+   }
+  },
+  "E07000107": {
+   "White British": {
+    "ownershipRate": 69.5,
+    "socialRentRate": 14.3,
+    "privateRentRate": 16.1
+   },
+   "Mixed": {
+    "ownershipRate": 60.8,
+    "socialRentRate": 15.9,
+    "privateRentRate": 23.3
+   },
+   "White Other": {
+    "ownershipRate": 50.8,
+    "socialRentRate": 8.4,
+    "privateRentRate": 40.8
+   },
+   "Other": {
+    "ownershipRate": 61.8,
+    "socialRentRate": 7.1,
+    "privateRentRate": 31.1
+   }
+  },
+  "E07000044": {
+   "White British": {
+    "ownershipRate": 72.6,
+    "socialRentRate": 11.8,
+    "privateRentRate": 15.5
+   },
+   "Mixed": {
+    "ownershipRate": 53.6,
+    "socialRentRate": 22.4,
+    "privateRentRate": 24
+   },
+   "White Other": {
+    "ownershipRate": 61.4,
+    "socialRentRate": 9.7,
+    "privateRentRate": 28.9
+   },
+   "Other": {
+    "ownershipRate": 56.9,
+    "socialRentRate": 8.5,
+    "privateRentRate": 34.6
+   }
+  },
+  "E07000229": {
+   "White British": {
+    "ownershipRate": 70,
+    "socialRentRate": 10.1,
+    "privateRentRate": 19.9
+   },
+   "Mixed": {
+    "ownershipRate": 52.9,
+    "socialRentRate": 9.9,
+    "privateRentRate": 37.2
+   },
+   "White Other": {
+    "ownershipRate": 48,
+    "socialRentRate": 5.9,
+    "privateRentRate": 46.2
+   },
+   "Other": {
+    "ownershipRate": 47.8,
+    "socialRentRate": 10.2,
+    "privateRentRate": 42
+   }
+  },
+  "E09000027": {
+   "White British": {
+    "ownershipRate": 68,
+    "socialRentRate": 12.7,
+    "privateRentRate": 19.3
+   },
+   "Mixed": {
+    "ownershipRate": 48.6,
+    "socialRentRate": 17.9,
+    "privateRentRate": 33.5
+   },
+   "White Other": {
+    "ownershipRate": 48.1,
+    "socialRentRate": 7.3,
+    "privateRentRate": 44.6
+   },
+   "Other": {
+    "ownershipRate": 40.6,
+    "socialRentRate": 19.3,
+    "privateRentRate": 40.1
+   }
+  },
+  "E07000103": {
+   "White British": {
+    "ownershipRate": 61.4,
+    "socialRentRate": 17,
+    "privateRentRate": 21.6
+   },
+   "Mixed": {
+    "ownershipRate": 43.8,
+    "socialRentRate": 19.1,
+    "privateRentRate": 37.1
+   },
+   "White Other": {
+    "ownershipRate": 35.4,
+    "socialRentRate": 8.3,
+    "privateRentRate": 56.3
+   },
+   "Other": {
+    "ownershipRate": 41.5,
+    "socialRentRate": 13.5,
+    "privateRentRate": 45
+   }
+  },
+  "E07000133": {
+   "White British": {
+    "ownershipRate": 73,
+    "socialRentRate": 10.7,
+    "privateRentRate": 16.3
+   },
+   "Mixed": {
+    "ownershipRate": 50.7,
+    "socialRentRate": 16.4,
+    "privateRentRate": 32.9
+   },
+   "White Other": {
+    "ownershipRate": 53.3,
+    "socialRentRate": 9.4,
+    "privateRentRate": 37.2
+   },
+   "Other": {
+    "ownershipRate": 54.5,
+    "socialRentRate": 9.1,
+    "privateRentRate": 36.4
+   }
+  },
+  "E07000149": {
+   "White British": {
+    "ownershipRate": 75.1,
+    "socialRentRate": 11.7,
+    "privateRentRate": 13.1
+   },
+   "Mixed": {
+    "ownershipRate": 61.9,
+    "socialRentRate": 16.3,
+    "privateRentRate": 21.7
+   },
+   "White Other": {
+    "ownershipRate": 57.8,
+    "socialRentRate": 10.2,
+    "privateRentRate": 32
+   },
+   "Other": {
+    "ownershipRate": 57.4,
+    "socialRentRate": 10.5,
+    "privateRentRate": 32.1
+   }
+  },
+  "E07000008": {
+   "White British": {
+    "ownershipRate": 51,
+    "socialRentRate": 25.6,
+    "privateRentRate": 23.5
+   },
+   "Mixed": {
+    "ownershipRate": 31.4,
+    "socialRentRate": 24.2,
+    "privateRentRate": 44.3
+   },
+   "White Other": {
+    "ownershipRate": 32.4,
+    "socialRentRate": 13.2,
+    "privateRentRate": 54.4
+   },
+   "Other": {
+    "ownershipRate": 31.4,
+    "socialRentRate": 21.8,
+    "privateRentRate": 46.8
+   }
+  },
+  "W06000020": {
+   "White British": {
+    "ownershipRate": 65.2,
+    "socialRentRate": 23.8,
+    "privateRentRate": 10.9
+   },
+   "Mixed": {
+    "ownershipRate": 51.9,
+    "socialRentRate": 26.4,
+    "privateRentRate": 21.6
+   },
+   "White Other": {
+    "ownershipRate": 53.4,
+    "socialRentRate": 23.4,
+    "privateRentRate": 23.2
+   },
+   "Other": {
+    "ownershipRate": 61.1,
+    "socialRentRate": 16.7,
+    "privateRentRate": 22.2
+   }
+  },
+  "E07000145": {
+   "White British": {
+    "ownershipRate": 64.6,
+    "socialRentRate": 16.4,
+    "privateRentRate": 19
+   },
+   "Mixed": {
+    "ownershipRate": 36.5,
+    "socialRentRate": 20.7,
+    "privateRentRate": 42.8
+   },
+   "White Other": {
+    "ownershipRate": 27.8,
+    "socialRentRate": 12.4,
+    "privateRentRate": 59.9
+   },
+   "Other": {
+    "ownershipRate": 29.3,
+    "socialRentRate": 10,
+    "privateRentRate": 60.7
+   }
+  },
+  "E07000093": {
+   "White British": {
+    "ownershipRate": 71.9,
+    "socialRentRate": 14.4,
+    "privateRentRate": 13.6
+   },
+   "Mixed": {
+    "ownershipRate": 58.8,
+    "socialRentRate": 20,
+    "privateRentRate": 21.2
+   },
+   "White Other": {
+    "ownershipRate": 53.4,
+    "socialRentRate": 12.1,
+    "privateRentRate": 34.5
+   },
+   "Other": {
+    "ownershipRate": 61.3,
+    "socialRentRate": 10,
+    "privateRentRate": 28.7
+   }
+  },
+  "E06000022": {
+   "White British": {
+    "ownershipRate": 68.6,
+    "socialRentRate": 14.4,
+    "privateRentRate": 16.9
+   },
+   "Mixed": {
+    "ownershipRate": 41.9,
+    "socialRentRate": 21.3,
+    "privateRentRate": 36.8
+   },
+   "White Other": {
+    "ownershipRate": 42.3,
+    "socialRentRate": 11.2,
+    "privateRentRate": 46.5
+   },
+   "Other": {
+    "ownershipRate": 37.7,
+    "socialRentRate": 16.9,
+    "privateRentRate": 45.5
+   }
+  },
+  "E06000036": {
+   "White British": {
+    "ownershipRate": 70,
+    "socialRentRate": 16.4,
+    "privateRentRate": 13.6
+   },
+   "Mixed": {
+    "ownershipRate": 59.3,
+    "socialRentRate": 16.6,
+    "privateRentRate": 24.1
+   },
+   "White Other": {
+    "ownershipRate": 55.1,
+    "socialRentRate": 9.1,
+    "privateRentRate": 35.7
+   },
+   "Other": {
+    "ownershipRate": 58.2,
+    "socialRentRate": 10.8,
+    "privateRentRate": 31
+   }
+  },
+  "W06000023": {
+   "White British": {
+    "ownershipRate": 68.6,
+    "socialRentRate": 14,
+    "privateRentRate": 17.4
+   },
+   "Mixed": {
+    "ownershipRate": 51.2,
+    "socialRentRate": 19.2,
+    "privateRentRate": 29.6
+   },
+   "White Other": {
+    "ownershipRate": 45.9,
+    "socialRentRate": 17,
+    "privateRentRate": 37.1
+   },
+   "Other": {
+    "ownershipRate": 44.8,
+    "socialRentRate": 16.2,
+    "privateRentRate": 39
+   }
+  },
+  "E07000144": {
+   "White British": {
+    "ownershipRate": 78.6,
+    "socialRentRate": 9.7,
+    "privateRentRate": 11.7
+   },
+   "Mixed": {
+    "ownershipRate": 61.1,
+    "socialRentRate": 16.4,
+    "privateRentRate": 22.5
+   },
+   "White Other": {
+    "ownershipRate": 62,
+    "socialRentRate": 9,
+    "privateRentRate": 29
+   },
+   "Other": {
+    "ownershipRate": 56.1,
+    "socialRentRate": 15.8,
+    "privateRentRate": 28.1
+   }
+  },
+  "E07000146": {
+   "White British": {
+    "ownershipRate": 69.9,
+    "socialRentRate": 12.9,
+    "privateRentRate": 17.2
+   },
+   "Mixed": {
+    "ownershipRate": 45.8,
+    "socialRentRate": 19.1,
+    "privateRentRate": 35.1
+   },
+   "White Other": {
+    "ownershipRate": 37.6,
+    "socialRentRate": 23.2,
+    "privateRentRate": 39.2
+   },
+   "Other": {
+    "ownershipRate": 38.7,
+    "socialRentRate": 16.3,
+    "privateRentRate": 45
+   }
+  },
+  "E07000139": {
+   "White British": {
+    "ownershipRate": 74.5,
+    "socialRentRate": 10,
+    "privateRentRate": 15.5
+   },
+   "Mixed": {
+    "ownershipRate": 62.4,
+    "socialRentRate": 10.3,
+    "privateRentRate": 27.3
+   },
+   "White Other": {
+    "ownershipRate": 56,
+    "socialRentRate": 10.8,
+    "privateRentRate": 33.2
+   },
+   "Other": {
+    "ownershipRate": 51.1,
+    "socialRentRate": 7.2,
+    "privateRentRate": 41.7
+   }
+  },
+  "E07000085": {
+   "White British": {
+    "ownershipRate": 75.5,
+    "socialRentRate": 12.6,
+    "privateRentRate": 11.9
+   },
+   "Mixed": {
+    "ownershipRate": 66.7,
+    "socialRentRate": 11.1,
+    "privateRentRate": 22.2
+   },
+   "White Other": {
+    "ownershipRate": 57.1,
+    "socialRentRate": 11.6,
+    "privateRentRate": 31.4
+   },
+   "Other": {
+    "ownershipRate": 57,
+    "socialRentRate": 12.6,
+    "privateRentRate": 30.4
+   }
+  },
+  "E07000208": {
+   "White British": {
+    "ownershipRate": 77.9,
+    "socialRentRate": 8.8,
+    "privateRentRate": 13.3
+   },
+   "Mixed": {
+    "ownershipRate": 59.4,
+    "socialRentRate": 13.1,
+    "privateRentRate": 27.4
+   },
+   "White Other": {
+    "ownershipRate": 59.6,
+    "socialRentRate": 7.2,
+    "privateRentRate": 33.2
+   },
+   "Other": {
+    "ownershipRate": 58.3,
+    "socialRentRate": 9.9,
+    "privateRentRate": 31.8
+   }
+  },
+  "E07000037": {
+   "White British": {
+    "ownershipRate": 72.1,
+    "socialRentRate": 12.2,
+    "privateRentRate": 15.7
+   },
+   "Mixed": {
+    "ownershipRate": 57,
+    "socialRentRate": 18.2,
+    "privateRentRate": 24.7
+   },
+   "White Other": {
+    "ownershipRate": 59.9,
+    "socialRentRate": 10.2,
+    "privateRentRate": 29.8
+   },
+   "Other": {
+    "ownershipRate": 55.3,
+    "socialRentRate": 6.8,
+    "privateRentRate": 37.9
+   }
+  },
+  "E07000082": {
+   "White British": {
+    "ownershipRate": 74.7,
+    "socialRentRate": 12.3,
+    "privateRentRate": 13
+   },
+   "Mixed": {
+    "ownershipRate": 56,
+    "socialRentRate": 19.7,
+    "privateRentRate": 24.3
+   },
+   "White Other": {
+    "ownershipRate": 60.6,
+    "socialRentRate": 10.3,
+    "privateRentRate": 29.1
+   },
+   "Other": {
+    "ownershipRate": 53.3,
+    "socialRentRate": 15.4,
+    "privateRentRate": 31.3
+   }
+  },
+  "E07000200": {
+   "White British": {
+    "ownershipRate": 72.3,
+    "socialRentRate": 13.3,
+    "privateRentRate": 14.4
+   },
+   "Mixed": {
+    "ownershipRate": 59.9,
+    "socialRentRate": 16,
+    "privateRentRate": 24
+   },
+   "White Other": {
+    "ownershipRate": 58.2,
+    "socialRentRate": 11.5,
+    "privateRentRate": 30.4
+   },
+   "Other": {
+    "ownershipRate": 54.3,
+    "socialRentRate": 15.7,
+    "privateRentRate": 29.9
+   }
+  },
+  "E07000234": {
+   "White British": {
+    "ownershipRate": 79,
+    "socialRentRate": 10.8,
+    "privateRentRate": 10.2
+   },
+   "Mixed": {
+    "ownershipRate": 65.8,
+    "socialRentRate": 15.3,
+    "privateRentRate": 19
+   },
+   "White Other": {
+    "ownershipRate": 73.3,
+    "socialRentRate": 6.4,
+    "privateRentRate": 20.4
+   },
+   "Other": {
+    "ownershipRate": 74.1,
+    "socialRentRate": 5.7,
+    "privateRentRate": 20.2
+   }
+  },
+  "E07000080": {
+   "White British": {
+    "ownershipRate": 74.2,
+    "socialRentRate": 13,
+    "privateRentRate": 12.8
+   },
+   "Mixed": {
+    "ownershipRate": 62.1,
+    "socialRentRate": 15.7,
+    "privateRentRate": 22.2
+   },
+   "White Other": {
+    "ownershipRate": 52.7,
+    "socialRentRate": 12.9,
+    "privateRentRate": 34.4
+   },
+   "Other": {
+    "ownershipRate": 40.5,
+    "socialRentRate": 12.4,
+    "privateRentRate": 47.1
+   }
+  },
+  "W06000009": {
+   "White British": {
+    "ownershipRate": 68.1,
+    "socialRentRate": 16,
+    "privateRentRate": 15.9
+   },
+   "Mixed": {
+    "ownershipRate": 43.8,
+    "socialRentRate": 22.4,
+    "privateRentRate": 33.9
+   },
+   "White Other": {
+    "ownershipRate": 50.4,
+    "socialRentRate": 20.6,
+    "privateRentRate": 29
+   },
+   "Other": {
+    "ownershipRate": 33.7,
+    "socialRentRate": 12.9,
+    "privateRentRate": 53.4
+   }
+  },
+  "E07000236": {
+   "White British": {
+    "ownershipRate": 67.4,
+    "socialRentRate": 20.3,
+    "privateRentRate": 12.3
+   },
+   "Mixed": {
+    "ownershipRate": 45.7,
+    "socialRentRate": 37,
+    "privateRentRate": 17.3
+   },
+   "White Other": {
+    "ownershipRate": 42.7,
+    "socialRentRate": 15,
+    "privateRentRate": 42.3
+   },
+   "Other": {
+    "ownershipRate": 47.1,
+    "socialRentRate": 19.1,
+    "privateRentRate": 33.8
+   }
+  },
+  "E07000115": {
+   "White British": {
+    "ownershipRate": 72.9,
+    "socialRentRate": 15.7,
+    "privateRentRate": 11.4
+   },
+   "Mixed": {
+    "ownershipRate": 64.6,
+    "socialRentRate": 14.8,
+    "privateRentRate": 20.6
+   },
+   "White Other": {
+    "ownershipRate": 59.4,
+    "socialRentRate": 11.4,
+    "privateRentRate": 29.3
+   },
+   "Other": {
+    "ownershipRate": 58.3,
+    "socialRentRate": 12.1,
+    "privateRentRate": 29.6
+   }
+  },
+  "E07000046": {
+   "White British": {
+    "ownershipRate": 70.9,
+    "socialRentRate": 9.4,
+    "privateRentRate": 19.8
+   },
+   "Mixed": {
+    "ownershipRate": 52.5,
+    "socialRentRate": 13.6,
+    "privateRentRate": 33.9
+   },
+   "White Other": {
+    "ownershipRate": 57.2,
+    "socialRentRate": 7.1,
+    "privateRentRate": 35.7
+   },
+   "Other": {
+    "ownershipRate": 62,
+    "socialRentRate": 6,
+    "privateRentRate": 32
+   }
+  },
+  "E07000216": {
+   "White British": {
+    "ownershipRate": 74.3,
+    "socialRentRate": 12.5,
+    "privateRentRate": 13.2
+   },
+   "Mixed": {
+    "ownershipRate": 60.9,
+    "socialRentRate": 13.9,
+    "privateRentRate": 25.2
+   },
+   "White Other": {
+    "ownershipRate": 59,
+    "socialRentRate": 8.3,
+    "privateRentRate": 32.7
+   },
+   "Other": {
+    "ownershipRate": 48.4,
+    "socialRentRate": 16.7,
+    "privateRentRate": 34.9
+   }
+  },
+  "E06000059": {
+   "White British": {
+    "ownershipRate": 72,
+    "socialRentRate": 12.3,
+    "privateRentRate": 15.6
+   },
+   "Mixed": {
+    "ownershipRate": 57.5,
+    "socialRentRate": 17,
+    "privateRentRate": 25.5
+   },
+   "White Other": {
+    "ownershipRate": 54.7,
+    "socialRentRate": 11,
+    "privateRentRate": 34.4
+   },
+   "Other": {
+    "ownershipRate": 51.4,
+    "socialRentRate": 9.5,
+    "privateRentRate": 39.1
+   }
+  },
+  "E07000086": {
+   "White British": {
+    "ownershipRate": 74.1,
+    "socialRentRate": 13.1,
+    "privateRentRate": 12.8
+   },
+   "Mixed": {
+    "ownershipRate": 57.3,
+    "socialRentRate": 18.5,
+    "privateRentRate": 24.2
+   },
+   "White Other": {
+    "ownershipRate": 53.9,
+    "socialRentRate": 10.7,
+    "privateRentRate": 35.4
+   },
+   "Other": {
+    "ownershipRate": 65.3,
+    "socialRentRate": 7.2,
+    "privateRentRate": 27.5
+   }
+  },
+  "E07000063": {
+   "White British": {
+    "ownershipRate": 72.8,
+    "socialRentRate": 11.1,
+    "privateRentRate": 16.1
+   },
+   "Mixed": {
+    "ownershipRate": 60.6,
+    "socialRentRate": 12.4,
+    "privateRentRate": 27
+   },
+   "White Other": {
+    "ownershipRate": 64.2,
+    "socialRentRate": 6.9,
+    "privateRentRate": 28.9
+   },
+   "Other": {
+    "ownershipRate": 58.1,
+    "socialRentRate": 12.5,
+    "privateRentRate": 29.4
+   }
+  },
+  "E06000017": {
+   "White British": {
+    "ownershipRate": 73.1,
+    "socialRentRate": 10.8,
+    "privateRentRate": 16.1
+   },
+   "Mixed": {
+    "ownershipRate": 61.2,
+    "socialRentRate": 18.1,
+    "privateRentRate": 20.7
+   },
+   "White Other": {
+    "ownershipRate": 58.6,
+    "socialRentRate": 10.1,
+    "privateRentRate": 31.3
+   },
+   "Other": {
+    "ownershipRate": 39.1,
+    "socialRentRate": 25,
+    "privateRentRate": 35.9
+   }
+  },
+  "E07000111": {
+   "White British": {
+    "ownershipRate": 74.4,
+    "socialRentRate": 13.6,
+    "privateRentRate": 12
+   },
+   "Mixed": {
+    "ownershipRate": 63.2,
+    "socialRentRate": 10.8,
+    "privateRentRate": 26
+   },
+   "White Other": {
+    "ownershipRate": 61.8,
+    "socialRentRate": 7.8,
+    "privateRentRate": 30.4
+   },
+   "Other": {
+    "ownershipRate": 63.1,
+    "socialRentRate": 9.6,
+    "privateRentRate": 27.3
+   }
+  },
+  "E07000102": {
+   "White British": {
+    "ownershipRate": 73.4,
+    "socialRentRate": 15.5,
+    "privateRentRate": 11.1
+   },
+   "Mixed": {
+    "ownershipRate": 61.6,
+    "socialRentRate": 17.7,
+    "privateRentRate": 20.7
+   },
+   "White Other": {
+    "ownershipRate": 59,
+    "socialRentRate": 9,
+    "privateRentRate": 32
+   },
+   "Other": {
+    "ownershipRate": 64.6,
+    "socialRentRate": 7.6,
+    "privateRentRate": 27.8
+   }
+  },
+  "E07000009": {
+   "White British": {
+    "ownershipRate": 72.1,
+    "socialRentRate": 14.2,
+    "privateRentRate": 13.8
+   },
+   "Mixed": {
+    "ownershipRate": 52,
+    "socialRentRate": 17.8,
+    "privateRentRate": 30.2
+   },
+   "White Other": {
+    "ownershipRate": 44.5,
+    "socialRentRate": 11.5,
+    "privateRentRate": 44
+   },
+   "Other": {
+    "ownershipRate": 56,
+    "socialRentRate": 11.2,
+    "privateRentRate": 32.8
+   }
+  },
+  "E07000194": {
+   "White British": {
+    "ownershipRate": 74.9,
+    "socialRentRate": 13,
+    "privateRentRate": 12.1
+   },
+   "Mixed": {
+    "ownershipRate": 53.4,
+    "socialRentRate": 22.8,
+    "privateRentRate": 23.8
+   },
+   "White Other": {
+    "ownershipRate": 56.3,
+    "socialRentRate": 10.9,
+    "privateRentRate": 32.8
+   },
+   "Other": {
+    "ownershipRate": 66.2,
+    "socialRentRate": 11.3,
+    "privateRentRate": 22.5
+   }
+  },
+  "E07000138": {
+   "White British": {
+    "ownershipRate": 53.9,
+    "socialRentRate": 21.5,
+    "privateRentRate": 24.6
+   },
+   "Mixed": {
+    "ownershipRate": 33.3,
+    "socialRentRate": 20.1,
+    "privateRentRate": 46.7
+   },
+   "White Other": {
+    "ownershipRate": 30.6,
+    "socialRentRate": 17.6,
+    "privateRentRate": 51.8
+   },
+   "Other": {
+    "ownershipRate": 30.9,
+    "socialRentRate": 15.3,
+    "privateRentRate": 53.8
+   }
+  },
+  "E07000224": {
+   "White British": {
+    "ownershipRate": 74.8,
+    "socialRentRate": 9.5,
+    "privateRentRate": 15.8
+   },
+   "Mixed": {
+    "ownershipRate": 56.1,
+    "socialRentRate": 12.9,
+    "privateRentRate": 31
+   },
+   "White Other": {
+    "ownershipRate": 41.9,
+    "socialRentRate": 6.9,
+    "privateRentRate": 51.2
+   },
+   "Other": {
+    "ownershipRate": 52.6,
+    "socialRentRate": 9.3,
+    "privateRentRate": 38.1
+   }
+  },
+  "E07000010": {
+   "White British": {
+    "ownershipRate": 71,
+    "socialRentRate": 12.1,
+    "privateRentRate": 16.9
+   },
+   "Mixed": {
+    "ownershipRate": 54.8,
+    "socialRentRate": 16.3,
+    "privateRentRate": 28.9
+   },
+   "White Other": {
+    "ownershipRate": 33.5,
+    "socialRentRate": 17.9,
+    "privateRentRate": 48.5
+   },
+   "Other": {
+    "ownershipRate": 35.6,
+    "socialRentRate": 19,
+    "privateRentRate": 45.3
+   }
+  },
+  "E07000209": {
+   "White British": {
+    "ownershipRate": 70.5,
+    "socialRentRate": 13.2,
+    "privateRentRate": 16.3
+   },
+   "Mixed": {
+    "ownershipRate": 50.5,
+    "socialRentRate": 10.6,
+    "privateRentRate": 38.8
+   },
+   "White Other": {
+    "ownershipRate": 48.2,
+    "socialRentRate": 8.8,
+    "privateRentRate": 43
+   },
+   "Other": {
+    "ownershipRate": 44.8,
+    "socialRentRate": 10.6,
+    "privateRentRate": 44.6
+   }
+  },
+  "E07000074": {
+   "White British": {
+    "ownershipRate": 77.6,
+    "socialRentRate": 11.1,
+    "privateRentRate": 11.3
+   },
+   "Mixed": {
+    "ownershipRate": 62,
+    "socialRentRate": 11.7,
+    "privateRentRate": 26.3
+   },
+   "White Other": {
+    "ownershipRate": 61.2,
+    "socialRentRate": 15.6,
+    "privateRentRate": 23.1
+   },
+   "Other": {
+    "ownershipRate": 60.2,
+    "socialRentRate": 7.2,
+    "privateRentRate": 32.5
+   }
+  },
+  "E07000091": {
+   "White British": {
+    "ownershipRate": 75.7,
+    "socialRentRate": 10.7,
+    "privateRentRate": 13.5
+   },
+   "Mixed": {
+    "ownershipRate": 58.5,
+    "socialRentRate": 16.3,
+    "privateRentRate": 25.1
+   },
+   "White Other": {
+    "ownershipRate": 53.8,
+    "socialRentRate": 10.9,
+    "privateRentRate": 35.3
+   },
+   "Other": {
+    "ownershipRate": 54,
+    "socialRentRate": 9.4,
+    "privateRentRate": 36.6
+   }
+  },
+  "E07000043": {
+   "White British": {
+    "ownershipRate": 69.1,
+    "socialRentRate": 11.2,
+    "privateRentRate": 19.7
+   },
+   "Mixed": {
+    "ownershipRate": 45.8,
+    "socialRentRate": 13.2,
+    "privateRentRate": 41
+   },
+   "White Other": {
+    "ownershipRate": 52.8,
+    "socialRentRate": 8.2,
+    "privateRentRate": 38.9
+   },
+   "Other": {
+    "ownershipRate": 41.2,
+    "socialRentRate": 5.9,
+    "privateRentRate": 52.9
+   }
+  },
+  "E07000223": {
+   "White British": {
+    "ownershipRate": 73.5,
+    "socialRentRate": 12.6,
+    "privateRentRate": 13.8
+   },
+   "Mixed": {
+    "ownershipRate": 62.4,
+    "socialRentRate": 12.4,
+    "privateRentRate": 25.3
+   },
+   "White Other": {
+    "ownershipRate": 62.2,
+    "socialRentRate": 7,
+    "privateRentRate": 30.7
+   },
+   "Other": {
+    "ownershipRate": 51.4,
+    "socialRentRate": 14.9,
+    "privateRentRate": 33.7
+   }
+  },
+  "E07000131": {
+   "White British": {
+    "ownershipRate": 78.7,
+    "socialRentRate": 8.7,
+    "privateRentRate": 12.6
+   },
+   "Mixed": {
+    "ownershipRate": 54.7,
+    "socialRentRate": 18.7,
+    "privateRentRate": 26.7
+   },
+   "White Other": {
+    "ownershipRate": 60,
+    "socialRentRate": 7.2,
+    "privateRentRate": 32.8
+   },
+   "Other": {
+    "ownershipRate": 74.4,
+    "socialRentRate": 6.9,
+    "privateRentRate": 18.7
+   }
+  },
+  "E07000210": {
+   "White British": {
+    "ownershipRate": 75.7,
+    "socialRentRate": 11.9,
+    "privateRentRate": 12.4
+   },
+   "Mixed": {
+    "ownershipRate": 64.2,
+    "socialRentRate": 12.6,
+    "privateRentRate": 23.2
+   },
+   "White Other": {
+    "ownershipRate": 59.3,
+    "socialRentRate": 7.8,
+    "privateRentRate": 33
+   },
+   "Other": {
+    "ownershipRate": 59.6,
+    "socialRentRate": 12.1,
+    "privateRentRate": 28.3
+   }
+  },
+  "E07000064": {
+   "White British": {
+    "ownershipRate": 74.2,
+    "socialRentRate": 10.2,
+    "privateRentRate": 15.6
+   },
+   "Mixed": {
+    "ownershipRate": 61.4,
+    "socialRentRate": 11.2,
+    "privateRentRate": 27.4
+   },
+   "White Other": {
+    "ownershipRate": 63.7,
+    "socialRentRate": 8.9,
+    "privateRentRate": 27.4
+   },
+   "Other": {
+    "ownershipRate": 46.9,
+    "socialRentRate": 14.1,
+    "privateRentRate": 39
+   }
+  },
+  "E07000012": {
+   "White British": {
+    "ownershipRate": 73.6,
+    "socialRentRate": 14.9,
+    "privateRentRate": 11.5
+   },
+   "Mixed": {
+    "ownershipRate": 55.5,
+    "socialRentRate": 23,
+    "privateRentRate": 21.5
+   },
+   "White Other": {
+    "ownershipRate": 54.5,
+    "socialRentRate": 9.6,
+    "privateRentRate": 35.9
+   },
+   "Other": {
+    "ownershipRate": 55.6,
+    "socialRentRate": 14.9,
+    "privateRentRate": 29.4
+   }
+  },
+  "E07000065": {
+   "White British": {
+    "ownershipRate": 78.8,
+    "socialRentRate": 8.3,
+    "privateRentRate": 12.9
+   },
+   "Mixed": {
+    "ownershipRate": 66,
+    "socialRentRate": 11.8,
+    "privateRentRate": 22.2
+   },
+   "White Other": {
+    "ownershipRate": 65.6,
+    "socialRentRate": 8.7,
+    "privateRentRate": 25.7
+   },
+   "Other": {
+    "ownershipRate": 62.4,
+    "socialRentRate": 11,
+    "privateRentRate": 26.6
+   }
+  },
+  "E07000047": {
+   "White British": {
+    "ownershipRate": 72.2,
+    "socialRentRate": 10,
+    "privateRentRate": 17.8
+   },
+   "Mixed": {
+    "ownershipRate": 50,
+    "socialRentRate": 15,
+    "privateRentRate": 35
+   },
+   "White Other": {
+    "ownershipRate": 58.6,
+    "socialRentRate": 9.4,
+    "privateRentRate": 32
+   },
+   "Other": {
+    "ownershipRate": 66.7,
+    "socialRentRate": 11.1,
+    "privateRentRate": 22.2
+   }
+  },
+  "E07000217": {
+   "White British": {
+    "ownershipRate": 70.4,
+    "socialRentRate": 12.2,
+    "privateRentRate": 17.4
+   },
+   "Mixed": {
+    "ownershipRate": 51.2,
+    "socialRentRate": 10.7,
+    "privateRentRate": 38.2
+   },
+   "White Other": {
+    "ownershipRate": 49.2,
+    "socialRentRate": 7,
+    "privateRentRate": 43.9
+   },
+   "Other": {
+    "ownershipRate": 47.6,
+    "socialRentRate": 11.9,
+    "privateRentRate": 40.5
+   }
+  },
+  "W06000008": {
+   "White British": {
+    "ownershipRate": 70.3,
+    "socialRentRate": 10.5,
+    "privateRentRate": 19.2
+   },
+   "Mixed": {
+    "ownershipRate": 41.7,
+    "socialRentRate": 19.7,
+    "privateRentRate": 38.5
+   },
+   "White Other": {
+    "ownershipRate": 40.7,
+    "socialRentRate": 8.2,
+    "privateRentRate": 51.1
+   },
+   "Other": {
+    "ownershipRate": 33,
+    "socialRentRate": 10.1,
+    "privateRentRate": 56.9
+   }
+  },
+  "E09000001": {
+   "White British": {
+    "ownershipRate": 44.2,
+    "socialRentRate": 16.7,
+    "privateRentRate": 39.1
+   },
+   "Mixed": {
+    "ownershipRate": 21.1,
+    "socialRentRate": 18.6,
+    "privateRentRate": 60.3
+   },
+   "White Other": {
+    "ownershipRate": 24.6,
+    "socialRentRate": 7.7,
+    "privateRentRate": 67.7
+   },
+   "Other": {
+    "ownershipRate": 20.6,
+    "socialRentRate": 26.5,
+    "privateRentRate": 53
+   }
+  },
+  "E07000079": {
+   "White British": {
+    "ownershipRate": 68.1,
+    "socialRentRate": 15.6,
+    "privateRentRate": 16.3
+   },
+   "Mixed": {
+    "ownershipRate": 50.2,
+    "socialRentRate": 21.5,
+    "privateRentRate": 28.3
+   },
+   "White Other": {
+    "ownershipRate": 53.4,
+    "socialRentRate": 9.7,
+    "privateRentRate": 36.9
+   },
+   "Other": {
+    "ownershipRate": 48.4,
+    "socialRentRate": 11.9,
+    "privateRentRate": 39.7
+   }
+  },
+  "E07000035": {
+   "White British": {
+    "ownershipRate": 73.3,
+    "socialRentRate": 12.6,
+    "privateRentRate": 14.2
+   },
+   "Mixed": {
+    "ownershipRate": 58.5,
+    "socialRentRate": 22.6,
+    "privateRentRate": 18.9
+   },
+   "White Other": {
+    "ownershipRate": 63.5,
+    "socialRentRate": 12.6,
+    "privateRentRate": 23.9
+   },
+   "Other": {
+    "ownershipRate": 56.3,
+    "socialRentRate": 17.2,
+    "privateRentRate": 26.4
+   }
+  },
+  "E07000242": {
+   "White British": {
+    "ownershipRate": 73,
+    "socialRentRate": 13.4,
+    "privateRentRate": 13.6
+   },
+   "Mixed": {
+    "ownershipRate": 56.2,
+    "socialRentRate": 14.1,
+    "privateRentRate": 29.7
+   },
+   "White Other": {
+    "ownershipRate": 50.3,
+    "socialRentRate": 8.8,
+    "privateRentRate": 41
+   },
+   "Other": {
+    "ownershipRate": 54.9,
+    "socialRentRate": 13.4,
+    "privateRentRate": 31.8
+   }
+  },
+  "E07000089": {
+   "White British": {
+    "ownershipRate": 79,
+    "socialRentRate": 8.6,
+    "privateRentRate": 12.4
+   },
+   "Mixed": {
+    "ownershipRate": 63.5,
+    "socialRentRate": 11.4,
+    "privateRentRate": 25.1
+   },
+   "White Other": {
+    "ownershipRate": 59.3,
+    "socialRentRate": 10.6,
+    "privateRentRate": 30.1
+   },
+   "Other": {
+    "ownershipRate": 59.1,
+    "socialRentRate": 10.8,
+    "privateRentRate": 30.1
+   }
+  },
+  "E06000046": {
+   "White British": {
+    "ownershipRate": 68.9,
+    "socialRentRate": 11,
+    "privateRentRate": 20.1
+   },
+   "Mixed": {
+    "ownershipRate": 54.4,
+    "socialRentRate": 11.7,
+    "privateRentRate": 33.9
+   },
+   "White Other": {
+    "ownershipRate": 59.1,
+    "socialRentRate": 7.5,
+    "privateRentRate": 33.4
+   },
+   "Other": {
+    "ownershipRate": 54.2,
+    "socialRentRate": 5.8,
+    "privateRentRate": 40
+   }
+  },
+  "E06000053": {
+   "White British": {
+    "ownershipRate": 46.6,
+    "socialRentRate": 17.2,
+    "privateRentRate": 36.3
+   },
+   "Mixed": {
+    "ownershipRate": 0,
+    "socialRentRate": 100,
+    "privateRentRate": 0
+   },
+   "White Other": {
+    "ownershipRate": 27.6,
+    "socialRentRate": 6.9,
+    "privateRentRate": 65.5
+   },
+   "Other": {
+    "ownershipRate": 66.7,
+    "socialRentRate": 16.7,
+    "privateRentRate": 16.7
+   }
+  },
+  "E07000235": {
+   "White British": {
+    "ownershipRate": 73,
+    "socialRentRate": 14.1,
+    "privateRentRate": 12.8
+   },
+   "Mixed": {
+    "ownershipRate": 50.4,
+    "socialRentRate": 27.9,
+    "privateRentRate": 21.7
+   },
+   "White Other": {
+    "ownershipRate": 54.1,
+    "socialRentRate": 18.1,
+    "privateRentRate": 27.8
+   },
+   "Other": {
+    "ownershipRate": 62.8,
+    "socialRentRate": 11.6,
+    "privateRentRate": 25.6
+   }
+  },
+  "E07000042": {
+   "White British": {
+    "ownershipRate": 69.8,
+    "socialRentRate": 12.7,
+    "privateRentRate": 17.6
+   },
+   "Mixed": {
+    "ownershipRate": 53.1,
+    "socialRentRate": 16.9,
+    "privateRentRate": 30
+   },
+   "White Other": {
+    "ownershipRate": 44.7,
+    "socialRentRate": 12.1,
+    "privateRentRate": 43.2
+   },
+   "Other": {
+    "ownershipRate": 50,
+    "socialRentRate": 7.8,
+    "privateRentRate": 42.2
+   }
+  },
+  "W06000021": {
+   "White British": {
+    "ownershipRate": 72.8,
+    "socialRentRate": 14.1,
+    "privateRentRate": 13.1
+   },
+   "Mixed": {
+    "ownershipRate": 52.4,
+    "socialRentRate": 20.3,
+    "privateRentRate": 27.3
+   },
+   "White Other": {
+    "ownershipRate": 58.6,
+    "socialRentRate": 10.2,
+    "privateRentRate": 31.2
+   },
+   "Other": {
+    "ownershipRate": 55.7,
+    "socialRentRate": 13.9,
+    "privateRentRate": 30.3
+   }
+  },
+  "E07000147": {
+   "White British": {
+    "ownershipRate": 69.8,
+    "socialRentRate": 13,
+    "privateRentRate": 17.2
+   },
+   "Mixed": {
+    "ownershipRate": 58.1,
+    "socialRentRate": 19.2,
+    "privateRentRate": 22.6
+   },
+   "White Other": {
+    "ownershipRate": 56.9,
+    "socialRentRate": 11.3,
+    "privateRentRate": 31.8
+   },
+   "Other": {
+    "ownershipRate": 38.3,
+    "socialRentRate": 13.8,
+    "privateRentRate": 47.9
+   }
+  },
+  "E07000212": {
+   "White British": {
+    "ownershipRate": 70.4,
+    "socialRentRate": 13.5,
+    "privateRentRate": 16.1
+   },
+   "Mixed": {
+    "ownershipRate": 51.6,
+    "socialRentRate": 12.8,
+    "privateRentRate": 35.5
+   },
+   "White Other": {
+    "ownershipRate": 52.6,
+    "socialRentRate": 8,
+    "privateRentRate": 39.4
+   },
+   "Other": {
+    "ownershipRate": 52.7,
+    "socialRentRate": 11.1,
+    "privateRentRate": 36.1
+   }
+  },
+  "E07000083": {
+   "White British": {
+    "ownershipRate": 74.4,
+    "socialRentRate": 12.5,
+    "privateRentRate": 13.2
+   },
+   "Mixed": {
+    "ownershipRate": 54.5,
+    "socialRentRate": 21.2,
+    "privateRentRate": 24.2
+   },
+   "White Other": {
+    "ownershipRate": 49.6,
+    "socialRentRate": 16.1,
+    "privateRentRate": 34.3
+   },
+   "Other": {
+    "ownershipRate": 49.7,
+    "socialRentRate": 14.5,
+    "privateRentRate": 35.8
+   }
+  },
+  "E07000116": {
+   "White British": {
+    "ownershipRate": 68.1,
+    "socialRentRate": 14.9,
+    "privateRentRate": 17
+   },
+   "Mixed": {
+    "ownershipRate": 58.4,
+    "socialRentRate": 12,
+    "privateRentRate": 29.6
+   },
+   "White Other": {
+    "ownershipRate": 47.6,
+    "socialRentRate": 10.4,
+    "privateRentRate": 42
+   },
+   "Other": {
+    "ownershipRate": 37.8,
+    "socialRentRate": 17.4,
+    "privateRentRate": 44.8
+   }
+  },
+  "E08000016": {
+   "White British": {
+    "ownershipRate": 64.5,
+    "socialRentRate": 20,
+    "privateRentRate": 15.6
+   },
+   "Mixed": {
+    "ownershipRate": 46.6,
+    "socialRentRate": 19.2,
+    "privateRentRate": 34.2
+   },
+   "White Other": {
+    "ownershipRate": 30.4,
+    "socialRentRate": 13.7,
+    "privateRentRate": 55.8
+   },
+   "Other": {
+    "ownershipRate": 29.1,
+    "socialRentRate": 19.8,
+    "privateRentRate": 51.1
+   }
+  },
+  "E08000019": {
+   "White British": {
+    "ownershipRate": 61.2,
+    "socialRentRate": 22.2,
+    "privateRentRate": 16.6
+   },
+   "Mixed": {
+    "ownershipRate": 34.5,
+    "socialRentRate": 36.1,
+    "privateRentRate": 29.5
+   },
+   "White Other": {
+    "ownershipRate": 37.3,
+    "socialRentRate": 14.2,
+    "privateRentRate": 48.5
+   },
+   "Other": {
+    "ownershipRate": 22.5,
+    "socialRentRate": 40,
+    "privateRentRate": 37.5
+   }
+  }
+ }
+}

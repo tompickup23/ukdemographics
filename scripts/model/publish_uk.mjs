@@ -26,7 +26,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { annotate, FILE, NULLED, NULLED_NOTE, statedRecord, valueAt } from "./annotate_withheld_years.mjs";
+import { annotate, FILE, NULLED, NULLED_NOTE, REBUILT, statedRecord, valueAt } from "./annotate_withheld_years.mjs";
 import { REPLACED } from "./annual_change.mjs";
 import { censusFrom } from "./build_uk_projections.mjs";
 import { FURTHER } from "./lib/further-year.mjs";
@@ -330,6 +330,8 @@ async function main(argv) {
   writeFileSync(REPLACED, JSON.stringify({ about: `annualChangePp as the model v${UK_VERSION} run wrote it, before scripts/model/annual_change.mjs recomputed it. Not for publication.`, run: build.run, areas: Object.fromEntries(Object.entries(candidate.areas).map(([c, a]) => [c, a.annualChangePp])) }, null, 1) + "\n");
   // The run's own values of the fields the built file holds as null.
   for (const n of NULLED) writeFileSync(n.record, statedRecord(n, UK_VERSION, build.run, Object.fromEntries(Object.entries(candidate.areas).filter(([c, a]) => valueAt(a, n.field) && valueAt(files[SITE].areas[c], n.field) === null).map(([c, a]) => [c, valueAt(a, n.field)]))));
+  // And of the fields it works out again from the Census, for every council the run gave one.
+  for (const n of REBUILT) writeFileSync(n.record, statedRecord(n, UK_VERSION, build.run, Object.fromEntries(Object.entries(candidate.areas).filter(([, a]) => a[n.field]).map(([c, a]) => [c, a[n.field]]))));
   writeFileSync(UK_RECORD, JSON.stringify({
     model: UK_VERSION, commit: summary.commit, runFrom: dir, steps: records.map((r) => r.step),
     inputs: [...inputs].sort(([a], [b]) => a.localeCompare(b)).map(([f, h]) => ({ path: f, sha256: h })),
@@ -340,7 +342,7 @@ async function main(argv) {
     ],
     scored: SCORED, proposal: { path: SCOTLAND_FORECAST_PROPOSAL, sha256: hashOf(SCOTLAND_FORECAST_PROPOSAL), treatment: scotland.published.treatment },
     check: { path: CHECK_RECORD, sha256: hashOf(CHECK_RECORD) },
-    annotations: [{ step: "annotate-withheld-years", script: "scripts/model/annotate_withheld_years.mjs", path: FILE, from: build.run, sha256: hashes[SITE], adds: "withheldYears, withheldBecause with reasons, withholding with limits, yearBasis, setToNull, knownLimitations entry other_group_carry_forward", replaces: `areas.<code>.annualChangePp; the run's values are in ${REPLACED}. ${NULLED_NOTE}`, councilsWithheldByYear: files[SITE].withholding.councilsWithheldByYear }],
+    annotations: [{ step: "annotate-withheld-years", script: "scripts/model/annotate_withheld_years.mjs", path: FILE, from: build.run, sha256: hashes[SITE], adds: "withheldYears, withheldBecause with reasons, withholding with limits, yearBasis, setToNull, rebuiltFromCensus, knownLimitations entry other_group_carry_forward", replaces: `areas.<code>.annualChangePp; the run's values are in ${REPLACED}. ${NULLED_NOTE}`, councilsWithheldByYear: files[SITE].withholding.councilsWithheldByYear }],
     moved2051: m.moved2051, stops: m.stops, further: build.further,
   }, null, 2) + "\n");
   const again = await annotate({ record: UK_RECORD });

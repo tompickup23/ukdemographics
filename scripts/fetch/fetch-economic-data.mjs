@@ -18,7 +18,7 @@ refuseNomisDatasetApi({
   script: "scripts/fetch/fetch-economic-data.mjs",
   tables: "Annual Population Survey local indicators (NM_17_5); not a Census table, so it changes each quarter",
   held: [
-    "src/data/live/economic-profile.json (the committed output; this script wrote it)"
+    "none: src/data/live/economic-profile.json was taken out of the repo on 2 January 2027, and no page reads it"
   ],
   ons: [
     "LI01 Regional labour market: local indicators for counties, local and unitary authorities: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/employmentandemployeetypes/datasets/li01regionallabourmarketlocalindicatorsforcountieslocalandunitaryauthorities"

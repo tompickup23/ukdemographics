@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { plausibleThrough, publishableYears, withheldYearsFor, PROJECTION_YEARS } from "../src/lib/projection-plausibility";
-import { annotate, strip, FILE, RECORD, LIMITATION_ID, NULLED, STATED_YEAR, keptFrom, valueAt } from "../scripts/model/annotate_withheld_years.mjs";
+import { annotate, strip, FILE, RECORD, LIMITATION_ID, KEPT, NULLED, STATED_YEAR, keptFrom, valueAt } from "../scripts/model/annotate_withheld_years.mjs";
 import { ukReleaseOn } from "../src/lib/uk-projections";
 import { REPLACED } from "../scripts/model/annual_change.mjs";
 
@@ -99,15 +99,17 @@ describe.runIf(ukReleaseOn())("the published file of release 8.2", () => {
     const sha = (s: string) => createHash("sha256").update(s).digest("hex");
     expect(record.annotations[0].sha256).toBe(sha(text));
     // The independent check read the file before any field was set to null (1 and 2 January
-    // 2027), so the live file is held to it with the run's values back and the list of them out.
+    // 2027), so the live file is held to it with the run's values back and the two lists of them out. The same goes for the rates worked
+    // out again from the Census.
     const run = record.published.find((p: any) => p.path === FILE).sha256;
     const asChecked = JSON.parse(text);
-    for (const { field, record: file } of NULLED) {
+    for (const { field, record: file } of KEPT) {
       const kept = JSON.parse(readFileSync(file, "utf8")), keys = field.split("."), last = keys.pop()!;
       expect(kept.run, field).toBe(run);
       for (const [code, was] of Object.entries(kept.areas)) keys.reduce((at, k) => at[k], asChecked.areas[code])[last] = was;
     }
     delete asChecked.setToNull;
+    delete asChecked.rebuiltFromCensus;
     expect(asChecked.withholding.figuresChanged).toMatch(/fields listed under setToNull are null/);
     asChecked.withholding.figuresChanged = "none: the withholding flag adds fields only (scripts/model/annotate_withheld_years.mjs)"; // as it read when checked
     for (const [name, hash] of Object.entries(check.files)) expect(sha(name === "ethnic-projections.json" ? JSON.stringify(asChecked, null, 2) : readFileSync(`src/data/live/${name}`, "utf8")), name).toBe(hash);
@@ -141,7 +143,7 @@ describe.runIf(ukReleaseOn())("the published file of release 8.2", () => {
   });
   it("lists every field it sets to null, with the reason and the number of councils", () => {
     expect(data.setToNull).toEqual(NULLED.map(({ field, where, reason }) => ({ field: `areas.<code>.${field}`, where, reason, councils: areas.filter(([, a]) => valueAt(a, field) === null).length })));
-    expect(data.setToNull.map((f: any) => f.councils)).toEqual([5, 5, 307]);
+    expect(data.setToNull.map((f: any) => f.councils)).toEqual([5, 5, 307, 318, 318]);
     expect(JSON.stringify(data.setToNull)).not.toMatch(/[\u2013\u2014]| - /);
   });
   it("is the run's file with the run's values back and the annotation out", () => {

@@ -181,7 +181,7 @@ export function v81Steps({ outDir = "data/model/v81", withStochastic = false, si
     },
     enrich("religion-nativity", "4.1", "project_religion_nativity.mjs", [CB("ks204_cob_2011.csv"), CB("ks209_religion_2011.csv"), CB("ts004_cob_2021.csv"), CB("ts030_religion_2021.csv")]),
     enrich("methodology-fixes", "4.2", "apply_methodology_fixes.mjs", [CB("ks204_cob_2011.csv"), CB("ts004_cob_2021.csv")]),
-    enrich("socioeconomic", "4.3", "integrate_socioeconomic.mjs", [CB("rm018_econ_ethnicity_2021.csv"), CB("rm043_health_ethnicity_2021.csv"), CB("rm049_qualification_ethnicity_2021.csv"), CB("rm134_tenure_ethnicity_2021.csv")]),
+    enrich("socioeconomic", "4.3", "integrate_socioeconomic.mjs", ["src/data/live/census-tenure-ethnic.json", "src/data/live/census-health-ethnic.json", "src/data/lookups/lad22-to-lad23.json"]),
     enrich("supplementary", "4.4", "integrate_supplementary.mjs", [CB("ts029_english_proficiency_2021.csv")]),
     {
       ...enrich("english-proficiency", "4.5", "sync_english_proficiency.mjs", ["src/data/live/census-english-proficiency.json", p.language], ["--language", p.language]),

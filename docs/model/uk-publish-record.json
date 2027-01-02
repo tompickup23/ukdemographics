@@ -384,9 +384,9 @@
       "script": "scripts/model/annotate_withheld_years.mjs",
       "path": "src/data/live/ethnic-projections.json",
       "from": "91cc23f0e6c05a8fceafdc082bff5434537ab8bccb47522720251b487df397b2",
-      "sha256": "de831474efab5056642118dfdae82383ad94e40a29737583728b6a6b41818413",
-      "adds": "areas.<code>.withheldYears, areas.<code>.withheldBecause (with reasons), yearBasis, withholding (with limits), setToNull, knownLimitations entry other_group_carry_forward",
-      "replaces": "areas.<code>.annualChangePp, recomputed from the file's own Census counts; the run's values are in docs/model/annual-change-replaced.json. Null where setToNull in the file says: areas.<code>.headlineStat (the run's values are in docs/model/headline-stat-replaced.json); areas.<code>.modelSpread2051 (the run's values are in docs/model/model-spread-replaced.json); areas.<code>.impactProjections.housingDemand.implication (the run's values are in docs/model/housing-implication-replaced.json).",
+      "sha256": "a1d0940e61fb17098c5a16f9f62a6d7238edb5b4c992e66410b9871ecbda3d3b",
+      "adds": "areas.<code>.withheldYears, areas.<code>.withheldBecause (with reasons), yearBasis, withholding (with limits), setToNull, rebuiltFromCensus, knownLimitations entry other_group_carry_forward",
+      "replaces": "areas.<code>.annualChangePp, recomputed from the file's own Census counts; the run's values are in docs/model/annual-change-replaced.json. Null where setToNull in the file says: areas.<code>.headlineStat (the run's values are in docs/model/headline-stat-replaced.json); areas.<code>.modelSpread2051 (the run's values are in docs/model/model-spread-replaced.json); areas.<code>.impactProjections.housingDemand.implication (the run's values are in docs/model/housing-implication-replaced.json); areas.<code>.economicActivity (the run's values are in docs/model/economic-activity-replaced.json); areas.<code>.qualifications (the run's values are in docs/model/qualifications-replaced.json). Worked out again from committed Census 2021 tables, as rebuiltFromCensus in the file says: areas.<code>.housingTenure (the run's values are in docs/model/housing-tenure-replaced.json); areas.<code>.health (the run's values are in docs/model/health-replaced.json).",
       "councilsWithheldByYear": {
         "2041": 1,
         "2051": 5,

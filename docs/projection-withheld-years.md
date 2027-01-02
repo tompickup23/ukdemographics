@@ -19,6 +19,9 @@ without copying code.
 - `setToNull` at the top of the file, since 2 January 2027: each field whose value is null for
   some councils because the site has stopped or withdrawn the figure, with where, why and the
   number of councils. See "Fields set to null" below.
+- `rebuiltFromCensus` at the top of the file, since 2 January 2027: the two fields worked out again
+  from a committed Census table, with the source, the file and what was wrong. See "Rates by ethnic
+  group" below.
 - `yearBasis` at the top of the file, from model v8.2: what each projected year rests on.
 - `withholding` at the top of the file: the rule in words, its two thresholds, the groups
   tested and a count of councils withheld by year.
@@ -66,6 +69,8 @@ withdrawn one, the published file holds null, and a reader must treat null as no
 | `headlineStat` | the five councils whose `withheldYears` holds 2051 | `year-withheld` | 1 January 2027 |
 | `modelSpread2051` (the whole object) | the same five | `year-withheld` | 2 January 2027 |
 | `impactProjections.housingDemand.implication` | 307 councils; the other 11 say there is no projection | `country-of-birth-projection-withdrawn` | 2 January 2027 |
+| `economicActivity` (the whole object) | all 318 councils | `census-groups-pooled` | 2 January 2027 |
+| `qualifications` (the whole object) | all 318 councils | `census-groups-pooled` | 2 January 2027 |
 
 The five come from `withheldYears`, not from a list, so a later release can change them. The
 third field was a sentence giving a projected rise in the foreign-born share to 2051. This
@@ -80,11 +85,40 @@ Still in the file, and not for publication:
 - `smoothedProjections`, which holds every year, withheld or not: check `withheldYears` first.
 - `impactProjections.schoolDiversity.projectedMinorityPupils2041Pct`, worked out from the
   projected 2041 White British share, for Enfield, whose 2041 figure is withheld.
-- `housingTenure`, `economicActivity`, `qualifications` and `health`. **Do not publish these by
-  group.** In `housingTenure` the group called White British also counts everyone in the Asian and
-  Black groups, which matches RM134 for every council with a row there; one function names the
-  groups for all four fields (`simplifyEth()` in `scripts/model/integrate_socioeconomic.mjs`).
-  For tenure by ethnic group use `census-tenure-ethnic.json` (Census 2021, RM134).
+
+## Rates by ethnic group, corrected on 2 January 2027
+
+The four blocks of Census 2021 rates by ethnic group were wrong in every copy of this file before
+2 January 2027. Labels were matched by a word inside them, so Asian and Black counts were added
+into White British; "Not good health" counted as good health; and "Economically active (excluding
+full-time students): Unemployed" counted as employed. **A site that shows any of these blocks from
+an older copy is showing wrong figures.** What changed, field by field, under `areas.<code>`:
+
+| Field | Change | Councils |
+| --- | --- | --- |
+| `housingTenure["White British"]`, all three rates | changed: White British households only | ownership in 301, social rent in 245, private rent in 314; equal at one decimal in the rest |
+| `housingTenure.Asian`, `housingTenure.Black` | added, with the same three rates | 318 |
+| `housingTenure["White Other"]`, `.Mixed`, `.Other` | nine rates changed, by 0.3 points at most, because the council is now the sum of its earlier districts | North Yorkshire and Somerset |
+| `health.<group>.goodHealthPct` | changed: it read 100 in every cell | 318 (Mixed 317: in the Isles of Scilly all 23 are in good health) |
+| `health.<group>.badHealthPct` | removed: RM043 has no such category | 318 |
+| `health.<group>.notGoodHealthPct` | added: fair, bad and very bad health together | 318 |
+| `health.Asian`, `health.Black` | added | 318 |
+| `economicActivity` | null | 318 |
+| `qualifications` | null | 318 |
+
+The order of the groups in both blocks is now White British, White Other, Asian, Black, Mixed, Other.
+Tenure is from RM134 and counts households, by the ethnic group of the Household Reference Person.
+Health is from RM043 and counts people of all ages, with no allowance for age. Each of the four
+councils formed in April 2023 is the sum of the districts it replaced. At the top of the file,
+`rebuiltFromCensus` is added, `setToNull` has two more entries and `withholding.figuresChanged` has
+one more sentence.
+
+Test `economicActivity` and `qualifications` for null before reading a group. Asylum Stats opens its
+place page tab on `economicActivity` and prints tenure inside it, so after a sync that tab closes
+unless it is opened on `housingTenure` instead.
+
+Other files: `economic-profile.json` and `dependency-ratios.json` are gone. `health-demand.json` has
+lost `healthDemandScore`, `avgEmploymentRate`, `avgNoQualsRate`, `note` and the top-level `caveat`.
 
 ## Keeping it current
 
@@ -94,9 +128,10 @@ run's file. To check or redo it on the committed file alone:
     node scripts/model/annotate_withheld_years.mjs           # exits 1 if the flag is out of date
     node scripts/model/annotate_withheld_years.mjs --write
 
-The step adds fields, recomputes `annualChangePp`, and sets to null the fields in the table
-above. The run's own values are kept in `docs/model/annual-change-replaced.json`,
-`headline-stat-replaced.json`, `model-spread-replaced.json` and
-`housing-implication-replaced.json` in the same folder, which are not for publication. It refuses to write unless the file, with the annotation taken
+The step adds fields, recomputes `annualChangePp`, sets to null the fields in the table above, and
+works out `housingTenure` and `health` again from the committed Census tables. The run's own values are kept in `docs/model/annual-change-replaced.json`,
+`headline-stat-replaced.json`, `model-spread-replaced.json`, `housing-implication-replaced.json`,
+`economic-activity-replaced.json`, `qualifications-replaced.json`, `housing-tenure-replaced.json` and
+`health-replaced.json` in the same folder, which are not for publication. It refuses to write unless the file, with the annotation taken
 out, is byte for byte the file the run published (the sha256 under `published` in
 `docs/model/uk-publish-record.json` from model v8.2), and records itself under `annotations` in that file.

@@ -52,7 +52,7 @@ Run in this order. Each writes only the fields listed, so the order among them m
 |---|---|---|---|
 | 4.1 | `project_religion_nativity.mjs` | KS204, KS209, TS004, TS030 | `religion`, `nativity`, `foreignBornPct2021`, `foreignBornPct2051`, `muslimPct2051` |
 | 4.2 | `apply_methodology_fixes.mjs` | KS204, TS004 | `nativityDecomposition`, `covidCaveat`, top-level `knownLimitations` |
-| 4.3 | `integrate_socioeconomic.mjs` | RM018, RM043, RM049, RM134 | `economicActivity`, `health`, `housingTenure`, `qualifications` |
+| 4.3 | `integrate_socioeconomic.mjs` | committed `census-tenure-ethnic.json` (RM134) and `census-health-ethnic.json` (RM043) | `housingTenure`, `health`; `economicActivity` and `qualifications` are no longer written (2 January 2027) |
 | 4.4 | `integrate_supplementary.mjs` | TS029 raw CSV | `englishProficiency`, `diversityIndex` |
 | 4.5 | `sync_english_proficiency.mjs` | committed `census-english-proficiency.json` | `englishProficiency`, `currentProficiency`; also `language-projections.json` |
 | 4.6 | `compute_shift_share.mjs` | none | `shiftShare` |
@@ -79,9 +79,9 @@ Corrections to the inferred order:
 
 | Step | Script | Writes |
 |---|---|---|
-| 6.1 | `generate_national_dashboards.mjs` | `economic-profile.json`, `school-pressure.json`, `housing-demand.json`, `health-demand.json`, `dependency-ratios.json`, `language-projections.json`, `fiscal-resilience.json`, `crime-correlation.json` |
+| 6.1 | `generate_national_dashboards.mjs` | `school-pressure.json`, `housing-demand.json`, `health-demand.json`, `language-projections.json`, `fiscal-resilience.json`, `crime-correlation.json` |
 
-Step 6.1 rewrites `health-demand.json`, whose `healthDemandScore` is weighted by ethnic composition and is not a health measure. It also rewrites `crime-correlation.json`, which decision D7 retires, and `language-projections.json` after step 4.5 has corrected it. Do not run it for v8.1 until those three outputs are decided; run the parts that are needed instead.
+Step 6.1 rewrites `health-demand.json`, which since 2 January 2027 holds the Census 2021 population and a sentence on main language, and no health measure. It no longer writes `economic-profile.json` or `dependency-ratios.json`. It also rewrites `crime-correlation.json`, which decision D7 retires, and `language-projections.json` after step 4.5 has corrected it. Do not run it for v8.1 until those three outputs are decided; run the parts that are needed instead.
 
 ## 7. Validation (after the forward model)
 
